@@ -1,6 +1,6 @@
 {
   "configVersion": 1,
-  "timestamp": 1794354940358,
+  "timestamp": 1794383872927,
   "index": "./index.html",
   "assetGroups": [
     {
@@ -51,10 +51,10 @@
         "./settings.schema-CjKPoGvP.js",
         "./snack-bar-BmmJf6Q7.js",
         "./squire-7BCJDNZA.js",
-        "./src-BcVxLDSF.js",
         "./src-C5gI3HOT.js",
+        "./src-qPKossjc.js",
         "./styles.css",
-        "./template.component-CrfHQD_s.js",
+        "./template.component-BUmIY-aU.js",
         "./zh-CenHhTig.js"
       ],
       "patterns": []
@@ -215,9 +215,9 @@
     "./assets/img/menus.jpg": "6e6080aabfeed4acfbcb47c4ce546a6076b0edd0",
     "./assets/img/orders.jpg": "d444da6f6ef20ae2975da80b16fe2f751f1dcbc0",
     "./assets/locale/ar.json": "cee01ed54623a8fb215b969bd1c595898d729873",
-    "./assets/locale/en-AU.json": "dda21db6fa7cac59aaf7767b3d2e37126bac89d8",
-    "./assets/locale/en-GB.json": "4dcd20518b7c0db867fdfd08c7d7bae2cd300116",
-    "./assets/locale/en-US.json": "89675173fd0dd105029fc39b7311b4e399275aad",
+    "./assets/locale/en-AU.json": "10e47fe8c72511530a3f4548f058a5160744ba6d",
+    "./assets/locale/en-GB.json": "68b4a2aa3fbc93d6ef6527afe4a5a43c220afbfa",
+    "./assets/locale/en-US.json": "34f8f1e55524c8da3a3af4d48ba385d4d5a96043",
     "./assets/locale/es.json": "00ebe583f5c99f1ee77a40a7c8578ef6a0ca2cac",
     "./assets/locale/fr-CA.json": "85e1dc0c6741f408792dd540f64e7257b3b0b7ed",
     "./assets/locale/fr.json": "3a4f47102ea45c039b73d6450d7f5a0a97518973",
@@ -276,7 +276,7 @@
     "./index.html": "06b2a11750c4d13e47fe3af5e08764f12bae6b18",
     "./it-CKncUqxZ.js": "e86641b9ae7ebed2832b7c038f84f9aaee75e434",
     "./ja-DngrQVLH.js": "fb52890e58546e9fddbfe0cca453a27df3377541",
-    "./main.js": "cab34860d3a30b4708cfe4de56e263c5680febf8",
+    "./main.js": "65728ebfb07140a0c8ae7a521ebdefa5ca999fa7",
     "./manifest.webmanifest": "39df451c6d81fb831c7cf7df6ea3fade21510647",
     "./native-domain-overlay.component-CufKU8rv.js": "96e7e60b09bef2c3a6d0d03f56eaf522f57644bc",
     "./sentry-sdk-C9TzOLLA.js": "83428b080adacac9a15d11c70d202af477e325e7",
@@ -285,10 +285,10 @@
     "./settings.schema-CjKPoGvP.js": "a608df0fca4f8ad378df9a1180c4c9ef5a7f970a",
     "./snack-bar-BmmJf6Q7.js": "d52478fb4d88dfeeae9ba5228f8020583aa95628",
     "./squire-7BCJDNZA.js": "000e13c4201b6781e5c0d0d74006fe681b28faad",
-    "./src-BcVxLDSF.js": "ade21168f0367cf20ce1f30ecfea41e89ac41a10",
     "./src-C5gI3HOT.js": "e60cbb6c99ba128409c3677216dffa61c011fbc5",
+    "./src-qPKossjc.js": "75390274bbcb21982cb0f3418fb0ba6c7b99e80c",
     "./styles.css": "04012ded103513a2531759cc0e4c8624efc22b5e",
-    "./template.component-CrfHQD_s.js": "ea94960d4e5331e33edcdf4369d8f44092bc1006",
+    "./template.component-BUmIY-aU.js": "26ff1668e05d2a7b562ba26e136e4f39f9c444c2",
     "./zh-CenHhTig.js": "55aa38d3d73c00096c34a8d8f83a648e696e944a"
   },
   "navigationUrls": [
