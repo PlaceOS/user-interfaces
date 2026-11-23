@@ -7,7 +7,8 @@ import {
     signal,
 } from '@angular/core';
 import { AsyncHandler } from '@placeos/common';
-import { showMetadata } from '@placeos/ts-client';
+import { metadata } from '@placeos/ts-client';
+import { orThrow } from '@placeos/ts-client/compat';
 
 import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
@@ -45,10 +46,13 @@ export function zoneRulesetLoader(metadata_name: string) {
     return (zone_id: string, fresh = false) => {
         if (!zone_id) return Promise.resolve([] as AttachedResourceRuleset[]);
         if (!requests[zone_id] || fresh) {
-            requests[zone_id] = showMetadata(zone_id, metadata_name)
+            requests[zone_id] = metadata
+                .show({ id: zone_id, name: metadata_name })
+                .then(orThrow)
+                .then((data) => data[metadata_name])
                 .then((_) =>
                     _.details instanceof Array
-                        ? (_.details as AttachedResourceRuleset[])
+                        ? (_.details as unknown as AttachedResourceRuleset[])
                         : [],
                 )
                 .catch(() => [] as AttachedResourceRuleset[]);

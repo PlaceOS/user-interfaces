@@ -1,6 +1,6 @@
 import { ComponentFixtureAutoDetect } from '@angular/core/testing';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { TriggerConditionOperator } from '@placeos/ts-client';
+import { TriggerConditionOperator } from '@placeos/ts-client/compat';
 import { MockProvider } from 'ng-mocks';
 
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';

@@ -10,7 +10,8 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { StaffUser } from '@placeos/common';
-import { queryUsers } from '@placeos/ts-client';
+import { users } from '@placeos/ts-client';
+import { orThrowPage } from '@placeos/ts-client/compat';
 import { DialogCloseDirective } from 'libs/components/src/lib/controls/dialog';
 import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
@@ -90,7 +91,9 @@ export class SelectUserModalComponent {
     private readonly _users = resource({
         params: () => ({ q: this._debounced_search.value() }),
         loader: ({ params: { q } }) =>
-            queryUsers({ q })
+            users
+                .query({ q })
+                .then(orThrowPage)
                 .then((o) => o.data.map((u) => new StaffUser(u)))
                 .catch(() => [] as StaffUser[]),
     });

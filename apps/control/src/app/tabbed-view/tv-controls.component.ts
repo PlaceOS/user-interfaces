@@ -1,4 +1,5 @@
 import { Component, inject, input } from '@angular/core';
+import { getModule } from '@placeos/common';
 import {
     AuthenticatedImageDirective,
     BindingDirective,

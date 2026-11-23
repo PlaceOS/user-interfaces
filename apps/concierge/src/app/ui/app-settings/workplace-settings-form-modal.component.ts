@@ -1,7 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { form, FormField, validate } from '@angular/forms/signals';
-import { PlaceZone } from '@placeos/ts-client';
+import { type Zone } from '@placeos/ts-client';
 
 import {
     notifyError,
@@ -1524,7 +1524,7 @@ import { UploadButtonComponent } from './upload-button.component';
 })
 export class WorkplaceSettingsFormModalComponent implements OnInit {
     private _data = inject<{
-        zone: PlaceZone;
+        zone: Zone;
     }>(DIALOG_DATA);
     private _dialog_ref =
         inject<DialogRef<unknown, WorkplaceSettingsFormModalComponent>>(

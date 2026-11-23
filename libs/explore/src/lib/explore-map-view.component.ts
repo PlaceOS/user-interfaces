@@ -7,7 +7,7 @@ import {
     signal,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Point } from '@placeos/common';
+import { HashMap, Point } from '@placeos/common';
 
 import {
     AsyncHandler,
@@ -486,7 +486,7 @@ export class ExploreMapViewComponent
         if (!mod) throw i18n('EXPLORE.LOCATE_SERVICE_UNAVAILABLE');
         const priority = binding?.priority || [];
         const locations: MapLocation[] = (
-            await mod.execute('locate_user', [
+            await mod.execute<HashMap[]>('locate_user', [
                 user.email,
                 user.username || user.id,
             ])

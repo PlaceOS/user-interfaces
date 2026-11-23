@@ -1,7 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
 import { TooltipDirective } from '@placeos/components';
-import { SurveyAnswer, SurveyQuestion } from '@placeos/ts-client';
+import {
+    type SurveyAnswer,
+    type SurveyQuestion,
+} from '@placeos/ts-client/staff';
 import { QuestionType } from './types';
 
 @Component({
@@ -175,7 +178,7 @@ export class NewSurveyWidgetComponent {
         return (
             (Array.isArray(choices) ? choices : []).map((choice) => ({
                 id: choice.text,
-                name: choice.text,
+                name: `${choice.text}`,
                 percentage:
                     (this.answer_list().filter(
                         ({ answer_json }) =>

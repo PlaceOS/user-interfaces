@@ -1,9 +1,12 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { TestBed } from '@angular/core/testing';
 import { clearToasts } from '@placeos/common';
-import { SignageTemplate } from '@placeos/ts-client';
 import { TemplateMappingModalComponent } from '../../app/shared/template-mapping-modal.component';
-import { HydratedSignageTemplateMapping } from '../../app/signage-template-mapping';
+import { signageTemplate } from '../../app/signage-models';
+import {
+    type HydratedSignageTemplateMapping,
+    hydratedTemplateMapping,
+} from '../../app/signage-template-mapping';
 
 describe('TemplateMappingModalComponent', () => {
     const dialog_ref = { close: vi.fn(), disableClose: false };
@@ -20,7 +23,7 @@ describe('TemplateMappingModalComponent', () => {
                     useValue: {
                         mapping,
                         templates: [
-                            new SignageTemplate({
+                            signageTemplate({
                                 id: 'template-1',
                                 name: 'Welcome',
                                 approved: true,
@@ -125,7 +128,7 @@ describe('TemplateMappingModalComponent', () => {
 
     it('loads the mapped template and schedule for editing', async () => {
         const component = await createComponent(
-            new HydratedSignageTemplateMapping({
+            hydratedTemplateMapping({
                 id: 'mapping-1',
                 template_id: 'template-2',
                 schedule: {

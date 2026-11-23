@@ -10,6 +10,7 @@ import { BuildingManagementService } from '../../app/building-manager/building-m
 
 import { Dialog } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
+import { mockReply } from '@placeos/ts-client/compat';
 
 vi.mock('@placeos/ts-client', { spy: true });
 
@@ -51,8 +52,10 @@ describe('BuildingManagementService', () => {
             removeZone: vi.fn(),
         };
         clearToasts();
-        (ts_client.removeZone as any).mockClear();
-        (ts_client.removeZone as any).mockResolvedValue(undefined);
+        (ts_client.zones.destroy as any).mockClear();
+        (ts_client.zones.destroy as any).mockResolvedValue(
+            mockReply(undefined),
+        );
         spectator = createService({
             providers: [
                 { provide: OrganisationService, useValue: org },
@@ -122,7 +125,7 @@ describe('BuildingManagementService', () => {
             name: 'Alpha Tower',
         } as any);
 
-        expect(ts_client.removeZone).toHaveBeenCalledWith('b1');
+        expect(ts_client.zones.destroy).toHaveBeenCalledWith({ id: 'b1' });
         expect(org.removeZone).toHaveBeenCalledWith(
             expect.objectContaining({ id: 'b1', tags: ['building'] }),
         );
@@ -140,7 +143,7 @@ describe('BuildingManagementService', () => {
             name: 'Alpha Tower',
         } as any);
 
-        expect(ts_client.removeZone).not.toHaveBeenCalled();
+        expect(ts_client.zones.destroy).not.toHaveBeenCalled();
         expect(org.removeZone).not.toHaveBeenCalled();
         expect(close).toHaveBeenCalled();
     });

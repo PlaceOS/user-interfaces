@@ -5,7 +5,8 @@ import {
     withTimeout,
 } from '@placeos/common';
 import { IconComponent, SafePipe, SpinnerComponent } from '@placeos/components';
-import { showMetadata } from '@placeos/ts-client';
+import { metadata } from '@placeos/ts-client';
+import { orThrow } from '@placeos/ts-client/compat';
 import { StagehandPageComponent } from './ui/stagehand-page.component';
 
 /** Time before a stalled load shows the error state */
@@ -108,17 +109,23 @@ export class RecorderGridViewComponent extends AsyncHandler implements OnInit {
                 this._org
                     .waitUntilInitialised()
                     .then(() =>
-                        showMetadata(
-                            this._org.organisation.id,
-                            'recorder-streams',
-                        ),
-                    ),
+                        metadata
+                            .show({
+                                id: this._org.organisation.id,
+                                name: 'recorder-streams',
+                            })
+                            .then(orThrow),
+                    )
+                    .then((data) => data['recorder-streams']),
                 LOAD_TIMEOUT_MS,
             );
             // The page closed while loading: start no refresh timers
             if (this._destroy_ref.destroyed) return;
-            const { domain, api_path, images } = (block?.details ||
-                {}) as RecorderStreamMetadata;
+            const details = block?.details;
+            // The metadata is JSON that this app writes, so it has this shape
+            const { domain, api_path, images } = (
+                details && typeof details === 'object' ? details : {}
+            ) as Partial<RecorderStreamMetadata>;
             // Streams load only from a recorder host set in the metadata
             if (!domain || !images?.length) return this.state.set('empty');
             this.domain = domain;

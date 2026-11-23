@@ -1,11 +1,13 @@
 import {
+    apiKey,
+    authority,
     isMobileSafari,
     MAP_OVERLAY_CLASS,
     MapElementBounds,
     Point,
     randomString,
+    token,
 } from '@placeos/common';
-import { apiKey, authority, token } from '@placeos/ts-client';
 
 import { setAuthCookie } from './authenticated-image';
 

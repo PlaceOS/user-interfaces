@@ -8,7 +8,7 @@ import {
     SpinnerComponent,
     TranslatePipe,
 } from '@placeos/components';
-import { PlaceGroup } from '@placeos/ts-client';
+import { type Group } from '@placeos/ts-client';
 import { SignageContextService } from '../signage-context.service';
 import {
     noGroupFeaturesOn404,
@@ -190,7 +190,7 @@ type ListKey = keyof SignageGroupFeatures;
     ],
 })
 export class SignageGroupFeaturesModalComponent {
-    private readonly _data = inject<{ group: PlaceGroup }>(DIALOG_DATA);
+    private readonly _data = inject<{ group: Group }>(DIALOG_DATA);
     private readonly _dialog_ref =
         inject<DialogRef<unknown, SignageGroupFeaturesModalComponent>>(
             DialogRef,

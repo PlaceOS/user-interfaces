@@ -7,7 +7,7 @@ import {
     OrganisationService,
     SettingsService,
 } from '@placeos/common';
-import { PlaceZone } from '@placeos/ts-client';
+import { type Zone } from '@placeos/ts-client';
 
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
@@ -418,7 +418,7 @@ const DEVICE_FIELD_OPTIONS = [
 })
 export class VisitorKioskSettingsFormModalComponent implements OnInit {
     private _data = inject<{
-        zone: PlaceZone;
+        zone: Zone;
     }>(DIALOG_DATA);
     private _dialog_ref =
         inject<DialogRef<unknown, VisitorKioskSettingsFormModalComponent>>(

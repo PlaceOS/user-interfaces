@@ -1,7 +1,7 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { Component, computed, inject } from '@angular/core';
 import { i18n } from '@placeos/common';
-import { PlaceGroupZone, PlaceZone } from '@placeos/ts-client';
+import { type GroupZone, type Zone } from '@placeos/ts-client';
 import { dialogClosed } from '../signage-service.util';
 import { SignageGroupAdminService } from './signage-group-admin.service';
 import { SignageGroupMembersComponent } from './signage-group-members.component';
@@ -53,7 +53,7 @@ export class SignageGroupZonesComponent {
 
     public async addZone() {
         const zone = await dialogClosed(
-            this._dialog.open<PlaceZone>(SignageGroupZoneSelectModalComponent, {
+            this._dialog.open<Zone>(SignageGroupZoneSelectModalComponent, {
                 data: {
                     exclude_ids: this.zones().map((item) => item.zone_id),
                 },
@@ -63,7 +63,7 @@ export class SignageGroupZonesComponent {
         if (zone) await this._group_admin.addManagedGroupZone(zone);
     }
 
-    public async editZonePermissions(row: PlaceGroupZone) {
+    public async editZonePermissions(row: GroupZone) {
         const result = await dialogClosed(
             this._dialog.open<GroupPermissionsResult>(
                 SignageGroupPermissionsModalComponent,
@@ -86,7 +86,7 @@ export class SignageGroupZonesComponent {
         }
     }
 
-    public removeZone(row: PlaceGroupZone) {
+    public removeZone(row: GroupZone) {
         this._group_admin.removeManagedGroupZone(row);
     }
 }

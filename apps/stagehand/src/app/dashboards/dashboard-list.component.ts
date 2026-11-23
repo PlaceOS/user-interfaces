@@ -9,7 +9,7 @@ import {
     TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
-import { PlaceAlertDashboard } from '@placeos/ts-client';
+import { type AlertDashboard } from '@placeos/ts-client';
 import { widthBelow } from '../ui/screen-width';
 import { DashboardsService } from './dashboards.service';
 
@@ -356,7 +356,7 @@ export class DashboardListComponent implements OnInit {
         this._router.navigate(route);
     }
 
-    public async toggleChildren(dashboard: PlaceAlertDashboard) {
+    public async toggleChildren(dashboard: AlertDashboard) {
         const state = this.show_children()[dashboard.id];
         if (!state) await this._service.loadDashboardAlerts(dashboard.id);
         this.show_children.set({ [dashboard.id]: !state });

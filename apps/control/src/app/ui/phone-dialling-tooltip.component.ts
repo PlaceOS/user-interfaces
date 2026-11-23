@@ -1,11 +1,11 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { getModule } from '@placeos/common';
 import {
     FormFieldComponent,
     IconComponent,
     TranslatePipe,
 } from '@placeos/components';
-import { getModule } from '@placeos/ts-client';
 import { ControlStateService } from '../control-state.service';
 import { DialpadComponent } from './dialpad.component';
 

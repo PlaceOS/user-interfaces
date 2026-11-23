@@ -11,12 +11,22 @@ import {
     setNativeDomain,
     toasts,
 } from '@placeos/common';
+import { mockData } from '@placeos/common/tests';
 import { MockProvider } from 'ng-mocks';
 import { NEVER, of } from 'rxjs';
 
 import * as ts_client from '@placeos/ts-client';
+import {
+    mockPage,
+    mockReply,
+    TriggerConditionOperator,
+} from '@placeos/ts-client/compat';
 
 import { Dialog } from '@angular/cdk/dialog';
+import {
+    startTestPlaceClient,
+    type TestPlaceClient,
+} from 'libs/components/src/tests/test-place-client';
 import { DashboardsService } from '../app/dashboards/dashboards.service';
 import { AlertNotificationService } from '../app/push-notification.service';
 import { GroupScope, groupScope } from '../app/support-groups';
@@ -58,7 +68,7 @@ const disconnected = {
         comparisons: [
             {
                 left: 'connected',
-                operator: ts_client.TriggerConditionOperator.EQ,
+                operator: TriggerConditionOperator.EQ,
                 right: false,
             },
         ],
@@ -67,6 +77,20 @@ const disconnected = {
 
 describe('DashboardsService', () => {
     let spectator: SpectatorService<DashboardsService>;
+    let place: TestPlaceClient;
+    /** Make the next token request wait. Call the result with the token */
+    const pendingToken = () => {
+        let renew: (token: string) => void = () => undefined;
+        place.authorize.mockReturnValue(
+            new Promise((resolve) => {
+                renew = (token) => {
+                    place.setToken(token);
+                    resolve({ ok: true, value: { kind: 'bearer', token } });
+                };
+            }),
+        );
+        return (token: string) => renew(token);
+    };
     const group_id = signal('');
     const scope = signal<GroupScope | null>(null);
     const scope_ready = signal(true);
@@ -96,20 +120,33 @@ describe('DashboardsService', () => {
 
         // Passthrough spies (spy: true) call the real ts-client otherwise, so
         // stub each function the service touches with a safe default.
-        vi.mocked(ts_client.showAlert).mockResolvedValue({} as any);
-        vi.mocked(ts_client.showAlertDashboard).mockResolvedValue({} as any);
-        vi.mocked(ts_client.queryAlertDashboards).mockResolvedValue({
-            data: [],
-        } as any);
-        vi.mocked(ts_client.listDashboardAlerts).mockResolvedValue({
-            data: [],
-        } as any);
-        vi.mocked(ts_client.showSystem).mockResolvedValue(
-            new ts_client.PlaceSystem(),
+        vi.mocked(ts_client.alerts.show).mockResolvedValue(
+            mockReply({} as any),
         );
-        vi.mocked(ts_client.removeAlertDashboard).mockResolvedValue(undefined);
-        vi.mocked(ts_client.removeAlert).mockResolvedValue(undefined);
-        vi.mocked(ts_client.authorise).mockResolvedValue('jwt-token');
+        vi.mocked(ts_client.alert_dashboards.show).mockResolvedValue(
+            mockReply({} as any),
+        );
+        vi.mocked(ts_client.alert_dashboards.query).mockResolvedValue(
+            mockPage({
+                data: [],
+            } as any),
+        );
+        vi.mocked(ts_client.alert_dashboards.alerts).mockResolvedValue(
+            mockPage({
+                data: [],
+            } as any),
+        );
+        vi.mocked(ts_client.systems.show).mockResolvedValue(
+            mockReply({} as any),
+        );
+        vi.mocked(ts_client.alert_dashboards.destroy).mockResolvedValue(
+            mockReply(undefined),
+        );
+        vi.mocked(ts_client.alerts.destroy).mockResolvedValue(
+            mockReply(undefined),
+        );
+        place = startTestPlaceClient();
+        place.setToken('jwt-token');
         const broker = mock_mqtt_connect() as any;
         broker.options = {};
         mock_mqtt_connect.mockClear();
@@ -289,11 +326,15 @@ describe('DashboardsService', () => {
     describe('setAlert', () => {
         it('should load the alert and clear the loading flag', async () => {
             const alert = { id: 'alert-1', name: 'Alert One' };
-            vi.mocked(ts_client.showAlert).mockResolvedValue(alert as any);
+            vi.mocked(ts_client.alerts.show).mockResolvedValue(
+                mockReply(alert as any),
+            );
 
             await spectator.service.setAlert('alert-1');
 
-            expect(ts_client.showAlert).toHaveBeenCalledWith('alert-1');
+            expect(ts_client.alerts.show).toHaveBeenCalledWith({
+                id: 'alert-1',
+            });
             expect(spectator.service.alert()).toBe(alert);
             expect(spectator.service.loading()).not.toContain('ALERT');
         });
@@ -307,31 +348,35 @@ describe('DashboardsService', () => {
 
             expect(spectator.service.dashboard()).toBeNull();
             expect(spectator.service.alerts_list()).toEqual([]);
-            expect(ts_client.showAlertDashboard).not.toHaveBeenCalled();
+            expect(ts_client.alert_dashboards.show).not.toHaveBeenCalled();
         });
 
         it('should load the dashboard and its alerts', async () => {
             const dashboard = { id: 'dash-1', name: 'Dash' };
-            vi.mocked(ts_client.showAlertDashboard).mockResolvedValue(
-                dashboard as any,
+            vi.mocked(ts_client.alert_dashboards.show).mockResolvedValue(
+                mockReply(dashboard as any),
             );
-            vi.mocked(ts_client.listDashboardAlerts).mockResolvedValue({
-                data: [{ id: 'a1' }],
-            } as any);
+            vi.mocked(ts_client.alert_dashboards.alerts).mockResolvedValue(
+                mockPage({
+                    data: [{ id: 'a1' }],
+                } as any),
+            );
 
             await spectator.service.setDashboard('dash-1');
             await flush();
 
-            expect(ts_client.showAlertDashboard).toHaveBeenCalledWith('dash-1');
+            expect(ts_client.alert_dashboards.show).toHaveBeenCalledWith({
+                id: 'dash-1',
+            });
             expect(spectator.service.dashboard()).toBe(dashboard);
-            expect(ts_client.listDashboardAlerts).toHaveBeenCalledWith(
-                'dash-1',
-            );
+            expect(ts_client.alert_dashboards.alerts).toHaveBeenCalledWith({
+                id: 'dash-1',
+            });
             expect(spectator.service.alerts_list()).toEqual([{ id: 'a1' }]);
         });
 
         it('should clear the loading flag and report a failed load', async () => {
-            vi.mocked(ts_client.showAlertDashboard).mockRejectedValue(
+            vi.mocked(ts_client.alert_dashboards.show).mockRejectedValue(
                 new Error('offline'),
             );
 
@@ -344,13 +389,15 @@ describe('DashboardsService', () => {
 
     describe('loadDashboards', () => {
         it('should query dashboards and populate the list', async () => {
-            vi.mocked(ts_client.queryAlertDashboards).mockResolvedValue({
-                data: [{ id: 'd1' }, { id: 'd2' }],
-            } as any);
+            vi.mocked(ts_client.alert_dashboards.query).mockResolvedValue(
+                mockPage({
+                    data: [{ id: 'd1' }, { id: 'd2' }],
+                } as any),
+            );
 
             await spectator.service.loadDashboards();
 
-            expect(ts_client.queryAlertDashboards).toHaveBeenCalledWith({
+            expect(ts_client.alert_dashboards.query).toHaveBeenCalledWith({
                 limit: 100,
             });
             expect(spectator.service.dashboard_list()).toEqual([
@@ -370,7 +417,7 @@ describe('DashboardsService', () => {
                 name: 'Dash',
             } as any);
 
-            expect(ts_client.removeAlertDashboard).not.toHaveBeenCalled();
+            expect(ts_client.alert_dashboards.destroy).not.toHaveBeenCalled();
             expect(toasts()).toHaveLength(0);
         });
 
@@ -383,17 +430,17 @@ describe('DashboardsService', () => {
             } as any);
             await flush();
 
-            expect(ts_client.removeAlertDashboard).toHaveBeenCalledWith(
-                'dash-1',
-            );
+            expect(ts_client.alert_dashboards.destroy).toHaveBeenCalledWith({
+                id: 'dash-1',
+            });
             expect(dialog_close).toHaveBeenCalled();
             expect(toasts().length).toBeGreaterThan(0);
-            expect(ts_client.queryAlertDashboards).toHaveBeenCalled();
+            expect(ts_client.alert_dashboards.query).toHaveBeenCalled();
         });
 
         it('should close the confirmation and report a failed removal', async () => {
             confirm_reason = 'done';
-            vi.mocked(ts_client.removeAlertDashboard).mockRejectedValue(
+            vi.mocked(ts_client.alert_dashboards.destroy).mockRejectedValue(
                 new Error('offline'),
             );
 
@@ -405,7 +452,7 @@ describe('DashboardsService', () => {
 
             expect(dialog_close).toHaveBeenCalled();
             expect(toasts().length).toBeGreaterThan(0);
-            expect(ts_client.queryAlertDashboards).not.toHaveBeenCalled();
+            expect(ts_client.alert_dashboards.query).not.toHaveBeenCalled();
         });
     });
 
@@ -418,7 +465,7 @@ describe('DashboardsService', () => {
                 name: 'Alert',
             } as any);
 
-            expect(ts_client.removeAlert).not.toHaveBeenCalled();
+            expect(ts_client.alerts.destroy).not.toHaveBeenCalled();
             expect(toasts()).toHaveLength(0);
         });
 
@@ -432,12 +479,14 @@ describe('DashboardsService', () => {
             } as any);
             await flush();
 
-            expect(ts_client.removeAlert).toHaveBeenCalledWith('alert-1');
+            expect(ts_client.alerts.destroy).toHaveBeenCalledWith({
+                id: 'alert-1',
+            });
             expect(dialog_close).toHaveBeenCalled();
             expect(toasts().length).toBeGreaterThan(0);
-            expect(ts_client.listDashboardAlerts).toHaveBeenCalledWith(
-                'dash-1',
-            );
+            expect(ts_client.alert_dashboards.alerts).toHaveBeenCalledWith({
+                id: 'dash-1',
+            });
         });
 
         it("should refresh the alert's dashboard row in the dashboard list", async () => {
@@ -453,9 +502,9 @@ describe('DashboardsService', () => {
             } as any);
             await flush();
 
-            expect(ts_client.listDashboardAlerts).toHaveBeenCalledWith(
-                'dash-2',
-            );
+            expect(ts_client.alert_dashboards.alerts).toHaveBeenCalledWith({
+                id: 'dash-2',
+            });
             expect(spectator.service.dashboard_alert_map()['dash-2']).toEqual(
                 [],
             );
@@ -465,35 +514,39 @@ describe('DashboardsService', () => {
     describe('loadDashboardAlerts', () => {
         it('should not query when there is no dashboard and no id', async () => {
             await spectator.service.loadDashboardAlerts();
-            expect(ts_client.listDashboardAlerts).not.toHaveBeenCalled();
+            expect(ts_client.alert_dashboards.alerts).not.toHaveBeenCalled();
         });
 
         it('should populate alerts_list for the active dashboard', async () => {
             spectator.service.dashboard.set({ id: 'dash-1' } as any);
-            vi.mocked(ts_client.listDashboardAlerts).mockResolvedValue({
-                data: [{ id: 'alert-a' }],
-            } as any);
+            vi.mocked(ts_client.alert_dashboards.alerts).mockResolvedValue(
+                mockPage({
+                    data: [{ id: 'alert-a' }],
+                } as any),
+            );
 
             await spectator.service.loadDashboardAlerts();
 
-            expect(ts_client.listDashboardAlerts).toHaveBeenCalledWith(
-                'dash-1',
-            );
+            expect(ts_client.alert_dashboards.alerts).toHaveBeenCalledWith({
+                id: 'dash-1',
+            });
             expect(spectator.service.alerts_list()).toEqual([
                 { id: 'alert-a' },
             ]);
         });
 
         it('should populate the dashboard alert map when an id is provided', async () => {
-            vi.mocked(ts_client.listDashboardAlerts).mockResolvedValue({
-                data: [{ id: 'alert-b' }],
-            } as any);
+            vi.mocked(ts_client.alert_dashboards.alerts).mockResolvedValue(
+                mockPage({
+                    data: [{ id: 'alert-b' }],
+                } as any),
+            );
 
             await spectator.service.loadDashboardAlerts('dash-2');
 
-            expect(ts_client.listDashboardAlerts).toHaveBeenCalledWith(
-                'dash-2',
-            );
+            expect(ts_client.alert_dashboards.alerts).toHaveBeenCalledWith({
+                id: 'dash-2',
+            });
             expect(spectator.service.dashboard_alert_map()['dash-2']).toEqual([
                 { id: 'alert-b' },
             ]);
@@ -586,22 +639,19 @@ describe('DashboardsService', () => {
         });
 
         it('reconnects with a renewed token once the connection drops', async () => {
-            vi.mocked(ts_client.authorise).mockResolvedValue('fresh-token');
+            place.setToken('fresh-token');
 
             handler('close')();
             await vi.advanceTimersByTimeAsync(1000);
 
-            expect(ts_client.authorise).toHaveBeenCalled();
+            expect(place.authorize).toHaveBeenCalled();
             expect(broker().options.username).toBe('fresh-token');
             expect(broker().options.password).toBe('fresh-token');
             expect(broker().reconnect).toHaveBeenCalledTimes(1);
         });
 
         it('does not reconnect before a token is available', async () => {
-            let renew: (token: string) => void = () => undefined;
-            vi.mocked(ts_client.authorise).mockReturnValue(
-                new Promise<string>((resolve) => (renew = resolve)),
-            );
+            const renew = pendingToken();
 
             handler('close')();
             await vi.advanceTimersByTimeAsync(5000);
@@ -614,9 +664,8 @@ describe('DashboardsService', () => {
         });
 
         it('tries again, backing off, when the token cannot be renewed', async () => {
-            vi.mocked(ts_client.authorise)
-                .mockRejectedValueOnce('Failed to generate token')
-                .mockResolvedValue('fresh-token');
+            place.setToken('fresh-token');
+            place.authorize.mockRejectedValueOnce('Failed to generate token');
 
             handler('close')();
             await vi.advanceTimersByTimeAsync(1000);
@@ -644,17 +693,14 @@ describe('DashboardsService', () => {
         });
 
         it('does not open another connection while authorising one', async () => {
-            let renew: (token: string) => void = () => undefined;
-            vi.mocked(ts_client.authorise).mockReturnValue(
-                new Promise<string>((resolve) => (renew = resolve)),
-            );
+            const renew = pendingToken();
 
             handler('close')();
             await vi.advanceTimersByTimeAsync(1000);
-            const requests = vi.mocked(ts_client.authorise).mock.calls.length;
+            const requests = place.authorize.mock.calls.length;
             await (spectator.service as any)._connectBroker();
             await vi.advanceTimersByTimeAsync(0);
-            expect(ts_client.authorise).toHaveBeenCalledTimes(requests);
+            expect(place.authorize).toHaveBeenCalledTimes(requests);
 
             renew('fresh-token');
             await flush();
@@ -668,16 +714,16 @@ describe('DashboardsService', () => {
         });
 
         it('backs off to at most 3 minutes between attempts', async () => {
-            vi.mocked(ts_client.authorise).mockRejectedValue('offline');
+            place.authorize.mockRejectedValue('offline');
             handler('close')();
             // 1s, 2s, 4s ... 128s, then capped at 180s
             await vi.advanceTimersByTimeAsync(255_000);
-            const attempts = vi.mocked(ts_client.authorise).mock.calls.length;
+            const attempts = place.authorize.mock.calls.length;
 
             await vi.advanceTimersByTimeAsync(179_000);
-            expect(ts_client.authorise).toHaveBeenCalledTimes(attempts);
+            expect(place.authorize).toHaveBeenCalledTimes(attempts);
             await vi.advanceTimersByTimeAsync(1000);
-            expect(ts_client.authorise).toHaveBeenCalledTimes(attempts + 1);
+            expect(place.authorize).toHaveBeenCalledTimes(attempts + 1);
         });
 
         it('stops reconnecting once destroyed', async () => {
@@ -741,7 +787,7 @@ describe('DashboardsService', () => {
             expect(
                 spectator.service.dashboard_alerts().map((a) => a.location),
             ).toEqual(['sys-1', 'sys-2']);
-            expect(ts_client.showSystem).not.toHaveBeenCalled();
+            expect(ts_client.systems.show).not.toHaveBeenCalled();
 
             // Source removes the false topic when the module reconnects
             send(topic('sys-1', 'Display'), '');
@@ -790,25 +836,31 @@ describe('DashboardsService', () => {
 
         it('uses the configured severity for each offline module in system order', async () => {
             const { notifyAlert } = spectator.inject(AlertNotificationService);
-            vi.mocked(ts_client.showSystem).mockResolvedValue(
-                new ts_client.PlaceSystem({
-                    modules: ['mod-a', 'mod-b', 'mod-c', 'mod-d'],
-                    module_data: [
-                        {
-                            id: 'mod-d',
-                            name: 'Display',
-                            custom_name: 'Projector',
-                            alert_level: 'low',
-                        },
-                        {
-                            id: 'mod-b',
-                            name: 'Display',
-                            alert_level: 'critical',
-                        },
-                        { id: 'mod-a', name: 'Display', alert_level: null },
-                        { id: 'mod-c', name: 'Display', alert_level: 'high' },
-                    ] as ts_client.PlaceModule[],
-                }),
+            vi.mocked(ts_client.systems.show).mockResolvedValue(
+                mockReply(
+                    mockData(ts_client.System, {
+                        modules: ['mod-a', 'mod-b', 'mod-c', 'mod-d'],
+                        module_data: [
+                            {
+                                id: 'mod-d',
+                                name: 'Display',
+                                custom_name: 'Projector',
+                                alert_level: 'low',
+                            },
+                            {
+                                id: 'mod-b',
+                                name: 'Display',
+                                alert_level: 'critical',
+                            },
+                            { id: 'mod-a', name: 'Display', alert_level: null },
+                            {
+                                id: 'mod-c',
+                                name: 'Display',
+                                alert_level: 'high',
+                            },
+                        ],
+                    }),
+                ),
             );
             send(topic('sys-1', 'Display'), false);
             send(topic('sys-1', 'Display', 2), false);
@@ -816,10 +868,10 @@ describe('DashboardsService', () => {
             send(topic('sys-1', 'Projector'), false);
             await vi.advanceTimersByTimeAsync(100);
 
-            expect(ts_client.showSystem).toHaveBeenCalledExactlyOnceWith(
-                'sys-1',
-                { complete: true },
-            );
+            expect(ts_client.systems.show).toHaveBeenCalledExactlyOnceWith({
+                sys_id: 'sys-1',
+                complete: true,
+            });
             expect(
                 spectator.service
                     .dashboard_alerts()
@@ -840,7 +892,7 @@ describe('DashboardsService', () => {
         });
 
         it('keeps offline alerts at medium when system details cannot be loaded', async () => {
-            vi.mocked(ts_client.showSystem).mockRejectedValue(
+            vi.mocked(ts_client.systems.show).mockRejectedValue(
                 new Error('Unavailable'),
             );
             send(topic('sys-1', 'Display'), false);
@@ -978,17 +1030,14 @@ describe('DashboardsService', () => {
 
         it('keeps the cooldown when module details are temporarily unavailable', async () => {
             const { notifyAlert } = spectator.inject(AlertNotificationService);
-            vi.mocked(ts_client.showSystem)
+            vi.mocked(ts_client.systems.show)
                 .mockResolvedValueOnce(
-                    new ts_client.PlaceSystem({
-                        modules: ['mod-1'],
-                        module_data: [
-                            new ts_client.PlaceModule({
-                                id: 'mod-1',
-                                name: 'Display',
-                            }),
-                        ],
-                    }),
+                    mockReply(
+                        mockData(ts_client.System, {
+                            modules: ['mod-1'],
+                            module_data: [{ id: 'mod-1', name: 'Display' }],
+                        }),
+                    ),
                 )
                 .mockRejectedValueOnce(new Error('Unavailable'));
             const device = topic('sys-1', 'Display');
@@ -1004,17 +1053,15 @@ describe('DashboardsService', () => {
         it('allows a new module at the same topic to notify immediately', async () => {
             const { notifyAlert } = spectator.inject(AlertNotificationService);
             const system = (id: string) =>
-                new ts_client.PlaceSystem({
-                    modules: [id],
-                    module_data: [
-                        new ts_client.PlaceModule({
-                            id,
-                            name: 'Display',
-                            alert_level: 'critical',
-                        }),
-                    ],
-                });
-            vi.mocked(ts_client.showSystem)
+                mockReply(
+                    mockData(ts_client.System, {
+                        modules: [id],
+                        module_data: [
+                            { id, name: 'Display', alert_level: 'critical' },
+                        ],
+                    }),
+                );
+            vi.mocked(ts_client.systems.show)
                 .mockResolvedValueOnce(system('mod-1'))
                 .mockResolvedValueOnce(system('mod-2'));
 

@@ -1,4 +1,5 @@
-import { listChildMetadata, updateMetadata } from '@placeos/ts-client';
+import { type JsonValue, metadata } from '@placeos/ts-client';
+import { orThrow } from '@placeos/ts-client/compat';
 import { NavLevel } from './route';
 import { LevelNavData, parseLevelNavData, WAYFINDING_METADATA } from './types';
 
@@ -14,9 +15,9 @@ export interface LoadedNavLevel extends NavLevel {
 export async function loadBuildingNav(
     building_id: string,
 ): Promise<LoadedNavLevel[]> {
-    const items = await listChildMetadata(building_id, {
-        name: WAYFINDING_METADATA,
-    });
+    const items = await metadata
+        .childrenMetadata({ id: building_id, name: WAYFINDING_METADATA })
+        .then(orThrow);
     const levels: LoadedNavLevel[] = [];
     for (const item of items) {
         const data = parseLevelNavData(
@@ -35,9 +36,16 @@ export function fitsMap(level: LoadedNavLevel): boolean {
 
 /** Save the wayfinding data of a level to its zone metadata */
 export async function saveLevelNav(level_id: string, data: LevelNavData) {
-    await updateMetadata(level_id, {
-        name: WAYFINDING_METADATA,
-        details: data,
-        description: 'Wayfinding grid and points of the level',
-    });
+    // The level data is plain JSON: numbers, strings, lists and objects
+    const details: JsonValue = JSON.parse(JSON.stringify(data));
+    await metadata
+        .update({
+            id: level_id,
+            body: {
+                name: WAYFINDING_METADATA,
+                details,
+                description: 'Wayfinding grid and points of the level',
+            },
+        })
+        .then(orThrow);
 }

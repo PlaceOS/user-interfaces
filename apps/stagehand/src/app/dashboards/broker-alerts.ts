@@ -1,9 +1,9 @@
 import { unique } from '@placeos/common';
 import {
-    PlaceAlert,
-    TriggerComparison,
-    TriggerConditionOperator,
+    type Alert as AlertV7,
+    type TriggerConditionsComparison as TriggerComparison,
 } from '@placeos/ts-client';
+import { TriggerConditionOperator } from '@placeos/ts-client/compat';
 import { ZoneFilter } from '../support-groups';
 
 type AlertSeverity = 'critical' | 'high' | 'medium' | 'low';
@@ -223,7 +223,7 @@ export function findCompareMatches(
 
 /** The hot list alert that a broker value raises for a definition */
 function toAlert(
-    alert: PlaceAlert,
+    alert: AlertV7,
     { time, topic, topic_str, value }: BrokerValue,
 ): Alert {
     const device = `${topic.module_name}_${topic.module_index}`;
@@ -253,7 +253,7 @@ function toAlert(
  * their order and their state, so nothing here is checked again over REST.
  */
 export function raisedAlerts(
-    definitions: PlaceAlert[],
+    definitions: AlertV7[],
     values: Iterable<BrokerValue>,
 ): Alert[] {
     const list = [...values];

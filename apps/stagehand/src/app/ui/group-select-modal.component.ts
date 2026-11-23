@@ -6,11 +6,11 @@ import {
     FormFieldComponent,
     IconComponent,
 } from '@placeos/components';
-import { PlaceCurrentGroup } from '@placeos/ts-client';
+import type { GroupsCurrentGroup } from '@placeos/ts-client';
 import { groupHierarchy } from '../support-groups';
 
 export interface GroupSelectModalData {
-    groups: PlaceCurrentGroup[];
+    groups: GroupsCurrentGroup[];
     selected_group_id?: string;
     show_all_groups?: boolean;
 }

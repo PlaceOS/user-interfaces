@@ -7,7 +7,7 @@
  *
  * Needs ADMIN.
  */
-import type { PlaceModule } from '@placeos/ts-client';
+import type { Module } from '@placeos/ts-client';
 import { APIRequestContext } from '@playwright/test';
 import { ENGINE_API, asList, getJson, uniqueTitle, zonesWithTag } from '../api';
 import { moduleState } from '../drivers/drivers.api';
@@ -174,7 +174,7 @@ export async function addHarness(
     driver_id: string,
     options: {
         custom_name?: string;
-        alert_level?: PlaceModule['alert_level'];
+        alert_level?: Module['alert_level'];
     } = {},
 ): Promise<HarnessModule> {
     const res = await api.post(`${ENGINE_API}/modules`, {
