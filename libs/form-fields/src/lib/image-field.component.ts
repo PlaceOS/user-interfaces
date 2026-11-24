@@ -9,13 +9,8 @@ import {
     viewChild,
 } from '@angular/core';
 import { ControlValueAccessor } from '@angular/forms';
-import {
-    i18n,
-    notifyError,
-    notifyInfo,
-    provideValueAccessor,
-    UploadsService,
-} from '@placeos/common';
+import { i18n, notifyError, notifyInfo, UploadsService } from '@placeos/common';
+import { provideValueAccessor } from '@placeos/common/value-accessor';
 import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticated-image.directive';
 import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
 import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';

@@ -1,6 +1,7 @@
 import { Component, input, signal } from '@angular/core';
 import { ControlValueAccessor } from '@angular/forms';
-import { Attachment, provideValueAccessor, randomInt } from '@placeos/common';
+import { Attachment, randomInt } from '@placeos/common';
+import { provideValueAccessor } from '@placeos/common/value-accessor';
 
 import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';

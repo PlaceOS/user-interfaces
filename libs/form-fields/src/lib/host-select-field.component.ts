@@ -4,11 +4,11 @@ import { ControlValueAccessor, FormsModule } from '@angular/forms';
 import {
     Calendar,
     currentUser,
-    provideValueAccessor,
     StaffUser,
     unique,
     User,
 } from '@placeos/common';
+import { provideValueAccessor } from '@placeos/common/value-accessor';
 import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
 import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
 import { SelectComponent } from 'libs/components/src/lib/controls/select.component';

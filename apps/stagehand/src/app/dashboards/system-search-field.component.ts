@@ -13,7 +13,8 @@ import { type System, systems } from '@placeos/ts-client';
 import { orThrowPage } from '@placeos/ts-client/compat';
 
 import { CommonModule } from '@angular/common';
-import { AsyncHandler, provideValueAccessor } from '@placeos/common';
+import { AsyncHandler } from '@placeos/common';
+import { provideValueAccessor } from '@placeos/common/value-accessor';
 import {
     AutocompleteComponent,
     AutocompleteTriggerDirective,

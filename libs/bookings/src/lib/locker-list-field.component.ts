@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { ControlValueAccessor } from '@angular/forms';
 
 import { Dialog } from '@angular/cdk/dialog';
-import { provideValueAccessor } from '@placeos/common';
+import { provideValueAccessor } from '@placeos/common/value-accessor';
 import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticated-image.directive';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { LevelPipe } from 'libs/components/src/lib/level.pipe';

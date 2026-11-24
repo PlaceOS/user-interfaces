@@ -17,11 +17,11 @@ import {
     i18n,
     notifyError,
     notifyInfo,
-    provideValueAccessor,
     randomString,
     unique,
     UploadsService,
 } from '@placeos/common';
+import { provideValueAccessor } from '@placeos/common/value-accessor';
 import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticated-image.directive';
 import { ChipListComponent } from 'libs/components/src/lib/controls/chip-list.component';
 import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
