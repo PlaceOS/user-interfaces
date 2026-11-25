@@ -2,7 +2,7 @@ vi.mock('@placeos/ts-client/staff', { spy: true });
 
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { User } from '@placeos/common';
-import { mockData } from '@placeos/common/tests';
+import { httpFailure, mockData } from '@placeos/common/tests';
 import { mockReply } from '@placeos/ts-client/compat';
 import { PlaceCalendarUser, staff } from '@placeos/ts-client/staff';
 import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
@@ -10,7 +10,6 @@ import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { UserAvatarComponent } from 'libs/components/src/lib/user-avatar.component';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { AttendeeListComponent } from '../lib/attendee-list.component';
-import { httpFailure } from './staff-test-data';
 
 describe('AttendeeListComponent', () => {
     let spectator: Spectator<AttendeeListComponent>;

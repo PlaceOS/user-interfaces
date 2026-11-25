@@ -24,7 +24,7 @@ import type { Payment } from 'libs/payments/src/lib/payment.types';
 import { PaymentsService } from 'libs/payments/src/lib/payments.service';
 
 import { Dialog } from '@angular/cdk/dialog';
-import { mockData } from '@placeos/common/tests';
+import { httpFailure, mockData } from '@placeos/common/tests';
 import * as ts_client from '@placeos/ts-client';
 import { System, type SystemInput } from '@placeos/ts-client';
 import { fromV1Mock, mockPage, mockReply } from '@placeos/ts-client/compat';
@@ -39,7 +39,6 @@ import {
 } from '@placeos/ts-client/staff';
 import { CalendarService } from '../lib/calendar.service';
 import { EventFormService } from '../lib/event-form.service';
-import { httpFailure } from './staff-test-data';
 
 // Only the ts-client API layers are stubbed; the real events.fn and
 // bookings.fn wrappers run (findEventClashes is steered by stubbing the staff
