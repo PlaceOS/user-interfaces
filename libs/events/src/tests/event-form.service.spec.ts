@@ -2827,11 +2827,11 @@ describe('EventFormService', () => {
         vi.mocked(events.clashingAssets).mockClear();
         vi.mocked(events.clashingAssets).mockResolvedValue(
             mockReply([
+                // Staff API gives the room and times of an event clash
                 {
-                    asset_id: 'space-1',
-                    booking_start: Math.floor(date / 1000) + 24 * 60 * 60,
-                    booking_end:
-                        Math.floor(date / 1000) + 24 * 60 * 60 + 60 * 60,
+                    system_id: 'space-1',
+                    event_start: Math.floor(date / 1000) + 24 * 60 * 60,
+                    event_end: Math.floor(date / 1000) + 24 * 60 * 60 + 60 * 60,
                 },
             ]),
         );
