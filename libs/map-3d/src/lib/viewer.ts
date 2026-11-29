@@ -1,4 +1,5 @@
 import {
+    Box3,
     BufferAttribute,
     BufferGeometry,
     CanvasTexture,
@@ -14,6 +15,7 @@ import {
     Raycaster,
     Scene,
     ShapeUtils,
+    Sphere,
     SRGBColorSpace,
     TOUCH,
     Vector2,
@@ -34,9 +36,11 @@ import {
 import {
     buildMesh,
     Footprint,
-    footprintAtIndex,
     footprintsOf,
+    intersectMesh,
     MeshData,
+    MeshHit,
+    rangeBounds,
 } from './mesh';
 import { MapShape, ParsedMap, parseMap, Point2 } from './shapes';
 
@@ -410,7 +414,17 @@ export class Map3DViewer {
     private _selection_fill: Mesh<BufferGeometry, MeshBasicMaterial>;
     private _hover: LineSegments<BufferGeometry, LineBasicMaterial>;
     private _hover_fill: Mesh<BufferGeometry, MeshBasicMaterial>;
-    private _meshes: { solid: MeshData; glass: MeshData } | null = null;
+    private _meshes: ReturnType<typeof buildMesh> | null = null;
+    /**
+     * Outlines in metres of the raised elements whose outlines were
+     * simplified for their mesh, by shape index, to highlight what is drawn
+     */
+    private _simplified_by_shape = new Map<
+        number,
+        readonly { outer: Point2[]; holes: Point2[][] }[]
+    >();
+    /** Boxes around the ranges of each mesh, to find what a ray hits quickly */
+    private _bounds: { solid: Float64Array; glass: Float64Array } | null = null;
     /** Map size in metres */
     private _width = 1;
     private _depth = 1;
@@ -472,9 +486,10 @@ export class Map3DViewer {
             new BufferGeometry(),
             new MeshBasicMaterial({ transparent: true }),
         );
+        // Only the side of a face towards the camera is drawn: tops face up
+        // and sides face out, and the faces below them are never seen
         const solid = new MeshBasicMaterial({
             vertexColors: true,
-            side: DoubleSide,
         });
         // Vertical faces carry a vertex shade below 1. Ones darker than
         // MIN_SIDE_COLOUR are drawn at it, so the faces of black walls show.
@@ -689,8 +704,12 @@ export class Map3DViewer {
             depth: this._depth,
             texel: this._width / texture_size.width,
         });
-        this._setGeometry(this._solid, this._meshes.solid);
-        this._setGeometry(this._glass, this._meshes.glass);
+        this._bounds = {
+            solid: rangeBounds(this._meshes.solid),
+            glass: rangeBounds(this._meshes.glass),
+        };
+        this._setGeometry(this._solid, this._meshes.solid, this._bounds.solid);
+        this._setGeometry(this._glass, this._meshes.glass, this._bounds.glass);
         this._glass_depth.geometry = this._glass.geometry;
         this._glass_depth.visible = this._glass.visible;
 
@@ -727,6 +746,13 @@ export class Map3DViewer {
 
         this._top_by_id.clear();
         this._top_by_shape.clear();
+        this._simplified_by_shape.clear();
+        for (const [index, polygons] of this._meshes.simplified) {
+            this._simplified_by_shape.set(
+                this.footprints[index].shape,
+                polygons,
+            );
+        }
         for (const footprint of this.footprints) {
             this._top_by_shape.set(footprint.shape, footprint.top);
             let current: Element | null = footprint.element;
@@ -1104,7 +1130,11 @@ export class Map3DViewer {
         return mesh;
     }
 
-    private _setGeometry(mesh: Mesh<BufferGeometry>, data: MeshData) {
+    private _setGeometry(
+        mesh: Mesh<BufferGeometry>,
+        data: MeshData,
+        bounds: Float64Array,
+    ) {
         const geometry = new BufferGeometry();
         geometry.setAttribute(
             'position',
@@ -1113,7 +1143,20 @@ export class Map3DViewer {
         geometry.setAttribute('uv', new BufferAttribute(data.uvs, 2));
         geometry.setAttribute('color', new BufferAttribute(data.colors, 3));
         geometry.setIndex(new BufferAttribute(data.indices, 1));
-        geometry.computeBoundingSphere();
+        // The boxes of the ranges hold every vertex, so no pass over them
+        const box = new Box3();
+        for (let i = 0; i < bounds.length; i += 6) {
+            if (!(bounds[i] <= bounds[i + 3])) continue;
+            box.expandByPoint(
+                new Vector3(bounds[i], bounds[i + 1], bounds[i + 2]),
+            );
+            box.expandByPoint(
+                new Vector3(bounds[i + 3], bounds[i + 4], bounds[i + 5]),
+            );
+        }
+        geometry.boundingSphere = box.isEmpty()
+            ? new Sphere()
+            : box.getBoundingSphere(new Sphere());
         mesh.geometry.dispose();
         mesh.geometry = geometry;
         mesh.visible = data.indices.length > 0;
@@ -1130,25 +1173,46 @@ export class Map3DViewer {
         const fill_indices: number[] = [];
         const view_box = this.parsed?.view_box;
         if (view_box) {
-            const x = (point: Point2) => (point[0] - view_box.x) / this._unit;
-            const z = (point: Point2) => (point[1] - view_box.y) / this._unit;
+            const metres = (point: Point2): Point2 => [
+                (point[0] - view_box.x) / this._unit,
+                (point[1] - view_box.y) / this._unit,
+            ];
             for (const shape of shapes) {
                 const y = (this._top_by_shape.get(shape.index) || 0) + 0.03;
-                for (const sub of shape.subpaths) {
-                    const count = sub.points.length;
-                    const segments = sub.closed ? count : count - 1;
+                // A simplified element is outlined as its mesh is drawn
+                const simplified = this._simplified_by_shape.get(shape.index);
+                const outlines = simplified
+                    ? simplified.flatMap((polygon) =>
+                          [polygon.outer, ...polygon.holes].map((points) => ({
+                              points,
+                              closed: true,
+                          })),
+                      )
+                    : shape.subpaths.map((sub) => ({
+                          points: sub.points.map(metres),
+                          closed: sub.closed,
+                      }));
+                for (const { points, closed } of outlines) {
+                    const count = points.length;
+                    const segments = closed ? count : count - 1;
                     for (let i = 0; i < segments; i++) {
-                        const a = sub.points[i];
-                        const b = sub.points[(i + 1) % count];
-                        positions.push(x(a), y, z(a), x(b), y, z(b));
+                        const [ax, az] = points[i];
+                        const [bx, bz] = points[(i + 1) % count];
+                        positions.push(ax, y, az, bx, y, bz);
                     }
                 }
                 if (!shape.has_fill) continue;
-                for (const polygon of shape.polygons) {
+                const polygons =
+                    simplified ||
+                    shape.polygons.map((polygon) => ({
+                        outer: polygon.outer.map(metres),
+                        holes: polygon.holes.map((hole) => hole.map(metres)),
+                    }));
+                for (const polygon of polygons) {
                     const first = fill_positions.length / 3;
                     for (const ring of [polygon.outer, ...polygon.holes]) {
-                        for (const point of ring) {
-                            fill_positions.push(x(point), y, z(point));
+                        for (const [px, pz] of ring) {
+                            fill_positions.push(px, y, pz);
                         }
                     }
                     try {
@@ -1645,31 +1709,36 @@ export class Map3DViewer {
         );
         this._camera.updateMatrixWorld();
         this._raycaster.setFromCamera(pointer, this._camera);
-        const [hit] = this._raycaster.intersectObjects(
-            [this._floor, this._solid, this._glass],
-            false,
-        );
-        if (!hit) return null;
-        let footprint: Footprint | null = null;
-        if (
-            hit.object !== this._floor &&
-            this._meshes &&
-            hit.faceIndex != null
-        ) {
-            const mesh =
-                hit.object === this._glass
-                    ? this._meshes.glass
-                    : this._meshes.solid;
-            footprint =
-                this.footprints[footprintAtIndex(mesh, hit.faceIndex * 3)] ||
-                null;
+        const { ray } = this._raycaster;
+        let best: MeshHit | null = null;
+        // The floor is two triangles, which three tests quickly
+        const [floor] = this._raycaster.intersectObject(this._floor, false);
+        if (floor) {
+            best = {
+                footprint: -1,
+                distance: floor.distance,
+                point: floor.point,
+            };
         }
+        if (this._meshes && this._bounds) {
+            for (const kind of ['solid', 'glass'] as const) {
+                // Solids are hit only from the side that is drawn
+                const hit = intersectMesh(
+                    ray,
+                    this._meshes[kind],
+                    this._bounds[kind],
+                    kind === 'glass',
+                );
+                if (hit && (!best || hit.distance < best.distance)) best = hit;
+            }
+        }
+        if (!best) return null;
         return {
             point: {
-                x: hit.point.x / this._width,
-                y: hit.point.z / this._depth,
+                x: best.point.x / this._width,
+                y: best.point.z / this._depth,
             },
-            footprint,
+            footprint: this.footprints[best.footprint] || null,
         };
     }
 
