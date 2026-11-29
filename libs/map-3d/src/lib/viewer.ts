@@ -3,6 +3,7 @@ import {
     BufferAttribute,
     BufferGeometry,
     CanvasTexture,
+    CustomBlending,
     DoubleSide,
     GLSL3,
     Group,
@@ -13,6 +14,8 @@ import {
     Mesh,
     MeshBasicMaterial,
     MOUSE,
+    OneFactor,
+    OneMinusSrcAlphaFactor,
     PerspectiveCamera,
     PlaneGeometry,
     Raycaster,
@@ -155,10 +158,33 @@ const SETTLE_DELAY = 150;
 const LABEL_CELLS = 512;
 /** Metres apart that marks still belong to the same label, such as its lines */
 const LABEL_REACH = 0.3;
+/** Metres wide the outline around a label is */
+const LABEL_OUTLINE = 0.02;
+/** Colours of the outline around light marks and around dark ones */
+const LABEL_DARK_OUTLINE = [31, 41, 55];
+const LABEL_LIGHT_OUTLINE = [255, 255, 255];
+/** Linear light above which a mark is light, and outlined in the dark colour */
+const LABEL_LIGHT = 0.18;
+/** Most pixels wide the outline around a label is */
+const MAX_LABEL_OUTLINE = 6;
+/** How opaque the outline around a label is */
+const LABEL_OUTLINE_OPACITY = 0.75;
 /** Most cells apart that marks are joined into a label, for a map at a tiny scale */
 const MAX_LABEL_REACH = 64;
 /** How far texture filtering reaches, in the footprints of a pixel */
 const FILTER_REACH = 4;
+/**
+ * Blending for a texture premultiplied on upload: its colour is already
+ * multiplied by its alpha, so it is not multiplied again
+ */
+const PREMULTIPLIED_BLENDING = {
+    transparent: true,
+    blending: CustomBlending,
+    blendSrc: OneFactor,
+    blendDst: OneMinusSrcAlphaFactor,
+    blendSrcAlpha: OneFactor,
+    blendDstAlpha: OneMinusSrcAlphaFactor,
+};
 /** Scratch point for a corner of the map */
 const _corner_point = new Vector3();
 /** Scratch point for `_project` */
@@ -292,7 +318,14 @@ interface LabelPart {
     /** Size of its texture in texels */
     size?: [number, number];
     /** The cells of the cut that are the label's own, row by row from the top */
-    mask?: { columns: number; rows: number; block: number; cells: Uint8Array };
+    mask?: {
+        columns: number;
+        rows: number;
+        block: number;
+        /** Pixels of space around the cells, for the outline */
+        offset: number;
+        cells: Uint8Array;
+    };
 }
 
 /** A grid over a drawn layer, read back a pixel a cell */
@@ -512,6 +545,96 @@ function cellBlock(width: number, height: number, max_cells: number): number {
         block *= 2;
     }
     return block;
+}
+
+/** Linear light of each 8-bit sRGB value */
+const LINEAR = Array.from({ length: 256 }, (_, value) => {
+    const c = value / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+});
+
+/** Canvases reused while outlining labels, one after another */
+const SCRATCH: HTMLCanvasElement[] = [];
+
+/** An empty canvas of a size, reused from one label to the next */
+function scratchCanvas(index: number, width: number, height: number) {
+    const canvas = (SCRATCH[index] ??= document.createElement('canvas'));
+    if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+    } else {
+        canvas.getContext('2d')?.clearRect(0, 0, width, height);
+    }
+    return canvas;
+}
+
+/**
+ * Put an outline around what a canvas holds, so it shows over anything of
+ * its own colour: dark around light marks and light around dark ones, by
+ * the linear light of each mark's own pixels, so dark text beside a white
+ * badge is outlined in white. The outline is the marks' shapes drawn in its
+ * colours all round them, with the marks drawn again on top. The canvas is
+ * left as it was when the outline cannot be drawn.
+ * @param radius Width of the outline in pixels
+ */
+export function outlineLabel(canvas: HTMLCanvasElement, radius: number) {
+    const { width, height } = canvas;
+    const context = canvas.getContext('2d');
+    if (!context || !width || !height || radius < 1) return;
+    const image = context.getImageData(0, 0, width, height);
+    const { data } = image;
+    const shapes = [
+        scratchCanvas(0, width, height),
+        scratchCanvas(1, width, height),
+    ];
+    const outline = scratchCanvas(2, width, height);
+    const marks = scratchCanvas(3, width, height);
+    const contexts = [...shapes, outline, marks].map((_) => _.getContext('2d'));
+    if (contexts.some((_) => !_)) return;
+    const [light_context, dark_context, outline_context, marks_context] =
+        contexts as CanvasRenderingContext2D[];
+    // The shapes of the light marks and the dark marks, each in the colour
+    // of its outline
+    const around_light = light_context.createImageData(width, height);
+    const around_dark = dark_context.createImageData(width, height);
+    for (let i = 0; i < data.length; i += 4) {
+        const alpha = data[i + 3];
+        if (!alpha) continue;
+        const light =
+            0.2126 * LINEAR[data[i]] +
+                0.7152 * LINEAR[data[i + 1]] +
+                0.0722 * LINEAR[data[i + 2]] >
+            LABEL_LIGHT;
+        const [target, colour] = light
+            ? [around_light, LABEL_DARK_OUTLINE]
+            : [around_dark, LABEL_LIGHT_OUTLINE];
+        target.data[i] = colour[0];
+        target.data[i + 1] = colour[1];
+        target.data[i + 2] = colour[2];
+        target.data[i + 3] = alpha;
+    }
+    light_context.putImageData(around_light, 0, 0);
+    dark_context.putImageData(around_dark, 0, 0);
+    // The outline: each shape drawn all round, at the radius and half of it
+    const steps = 8;
+    for (const shape of shapes) {
+        for (let step = 0; step < steps; step++) {
+            const angle = (step / steps) * Math.PI * 2;
+            for (const distance of [radius, radius / 2]) {
+                outline_context.drawImage(
+                    shape,
+                    Math.cos(angle) * distance,
+                    Math.sin(angle) * distance,
+                );
+            }
+        }
+    }
+    marks_context.putImageData(image, 0, 0);
+    context.clearRect(0, 0, width, height);
+    context.globalAlpha = LABEL_OUTLINE_OPACITY;
+    context.drawImage(outline, 0, 0);
+    context.globalAlpha = 1;
+    context.drawImage(marks, 0, 0);
 }
 
 /**
@@ -853,6 +976,10 @@ export class Map3DViewer {
     private _label_cell: [number, number] | null = null;
     /** Cells apart that marks were joined into a label */
     private _label_reach = 0;
+    /** Width in pixels of the label layer the labels were cut from */
+    private _label_layer_width = 0;
+    /** Width in pixels of the outline around the labels */
+    private _label_outline = 0;
     /** Box around each label, which turns to face the camera */
     private _label_bounds = new Float64Array(0);
     private _solid: Mesh<BufferGeometry, MeshBasicMaterial>;
@@ -1021,8 +1148,7 @@ export class Map3DViewer {
         this._spaces = new Mesh(
             new BufferGeometry(),
             new MeshBasicMaterial({
-                transparent: true,
-                premultipliedAlpha: true,
+                ...PREMULTIPLIED_BLENDING,
                 depthWrite: false,
                 // Lies in the plane of the floor and is drawn over it
                 polygonOffset: true,
@@ -1306,7 +1432,10 @@ export class Map3DViewer {
         const key = this._textureKey();
         const cell = this._label_cell;
         const regroup =
-            !!cell && this._labelReach(...cell) !== this._label_reach;
+            !!cell &&
+            (this._labelReach(...cell) !== this._label_reach ||
+                this._outlineRadius(this._label_layer_width) !==
+                    this._label_outline);
         if (regroup) this._texture_key = null;
         if (key !== this._texture_key && key !== this._pending_texture_key) {
             this._renderMapImage();
@@ -2134,13 +2263,16 @@ export class Map3DViewer {
                 .catch(() => undefined);
         }
         if (labels) {
-            this._findLabels(labels, current)
-                .catch(() => undefined)
-                // Nothing reads the layer once its labels are cut out
-                .finally(() => {
-                    labels.width = 0;
-                    labels.height = 0;
-                });
+            // Nothing reads the layer once its labels are cut out, unless it
+            // is the labels' texture, which empties it once uploaded
+            const release = () => {
+                labels.width = 0;
+                labels.height = 0;
+            };
+            this._findLabels(labels, current).then(
+                (kept) => kept || release(),
+                release,
+            );
         }
     }
 
@@ -2237,11 +2369,12 @@ export class Map3DViewer {
      * cell around them. A label's cut clears the cells of any other label
      * inside it, and each texture is filtered on its own.
      * @param current Whether the layer is still the one on show
+     * @returns Whether the layer is kept as the labels' texture
      */
     private async _findLabels(
         canvas: HTMLCanvasElement,
         current: () => boolean,
-    ) {
+    ): Promise<boolean> {
         const { width, height } = canvas;
         // A texture to scan with, which leaves the canvas to cut from. The
         // scan reads only its full size, so it has no smaller levels.
@@ -2261,9 +2394,9 @@ export class Map3DViewer {
         } finally {
             scan_texture.dispose();
         }
-        if (!current()) return;
+        if (!current()) return false;
         scan ??= scanOnCpu(canvas, LABEL_CELLS);
-        if (!scan) return;
+        if (!scan) return false;
         const { columns, rows, block } = scan;
         const reach = this._labelReach(scan.cell_u, scan.cell_v);
         const { boxes, membership } = cellGroups(
@@ -2304,8 +2437,12 @@ export class Map3DViewer {
         this._label_parts = parts;
         this._label_cell = [scan.cell_u, scan.cell_v];
         this._label_reach = reach;
+        this._label_layer_width = width;
+        this._label_outline = this._outlineRadius(width);
         this._setLabels();
         this._invalidate();
+        // The flat label texture is the layer itself
+        return !!parts[0]?.flat;
     }
 
     /**
@@ -2343,20 +2480,30 @@ export class Map3DViewer {
         const { first_column, first_row, last_column, last_row } = cells;
         const x = first_column * block;
         const y = first_row * block;
+        const inner_width = Math.max(
+            1,
+            Math.min(width, (last_column + 1) * block) - x,
+        );
+        const inner_height = Math.max(
+            1,
+            Math.min(height, (last_row + 1) * block) - y,
+        );
+        // Space all round for the outline, also at the edge of the map
+        const pad = this._outlineRadius(width);
         const cut = document.createElement('canvas');
-        cut.width = Math.max(1, Math.min(width, (last_column + 1) * block) - x);
-        cut.height = Math.max(1, Math.min(height, (last_row + 1) * block) - y);
+        cut.width = inner_width + pad * 2;
+        cut.height = inner_height + pad * 2;
         const context = cut.getContext('2d');
         context?.drawImage(
             canvas,
             x,
             y,
-            cut.width,
-            cut.height,
-            0,
-            0,
-            cut.width,
-            cut.height,
+            inner_width,
+            inner_height,
+            pad,
+            pad,
+            inner_width,
+            inner_height,
         );
         const mask_columns = last_column - first_column + 1;
         const mask_rows = last_row - first_row + 1;
@@ -2371,32 +2518,47 @@ export class Map3DViewer {
                 } else if (owner >= 0) {
                     // Another label's marks inside the cut are not this label's
                     context?.clearRect(
-                        column * block - x,
-                        row * block - y,
+                        column * block - x + pad,
+                        row * block - y + pad,
                         block,
                         block,
                     );
                 }
             }
         }
+        // An outline keeps the label readable over anything its own colour
+        outlineLabel(cut, pad);
         const texture = this._textureOf(cut);
         texture.premultiplyAlpha = true;
         return {
             region: [
-                x / width,
-                y / height,
-                (x + cut.width) / width,
-                (y + cut.height) / height,
+                (x - pad) / width,
+                (y - pad) / height,
+                (x + inner_width + pad) / width,
+                (y + inner_height + pad) / height,
             ],
             texture,
             mask: {
                 columns: mask_columns,
                 rows: mask_rows,
                 block,
+                offset: pad,
                 cells: mask,
             },
             size: [cut.width, cut.height],
         };
+    }
+
+    /**
+     * Pixels wide the outline around a label is, in a label layer of the
+     * given width: `LABEL_OUTLINE` on the map, at least a pixel
+     */
+    private _outlineRadius(layer_width: number): number {
+        const texels_per_metre = layer_width / (this._width || 1);
+        return Math.min(
+            MAX_LABEL_OUTLINE,
+            Math.max(1, Math.round(LABEL_OUTLINE * texels_per_metre)),
+        );
     }
 
     /**
@@ -2420,9 +2582,8 @@ export class Map3DViewer {
             const mesh = new Mesh(
                 new PlaneGeometry(1, 1),
                 new MeshBasicMaterial({
+                    ...PREMULTIPLIED_BLENDING,
                     map: texture,
-                    transparent: true,
-                    premultipliedAlpha: true,
                     depthTest: false,
                     depthWrite: false,
                 }),
@@ -2943,8 +3104,12 @@ export class Map3DViewer {
                 const { mask, size } = part;
                 if (!mask || !size || !hit.uv) continue;
                 // The texture's rows run up from the bottom of the cut
-                const column = Math.floor((hit.uv.x * size[0]) / mask.block);
-                const row = Math.floor(((1 - hit.uv.y) * size[1]) / mask.block);
+                const column = Math.floor(
+                    (hit.uv.x * size[0] - mask.offset) / mask.block,
+                );
+                const row = Math.floor(
+                    ((1 - hit.uv.y) * size[1] - mask.offset) / mask.block,
+                );
                 if (column < 0 || column >= mask.columns) continue;
                 if (row < 0 || row >= mask.rows) continue;
                 if (!mask.cells[row * mask.columns + column]) continue;
