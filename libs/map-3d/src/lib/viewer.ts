@@ -133,10 +133,23 @@ const ISOMETRIC_FIELD_OF_VIEW = 2;
 const TURN_DURATION = 300;
 /** Furthest the camera tilts from straight down, in degrees */
 const MAX_TILT = 78;
+/** Highest pixel ratio the view is drawn at */
+const MAX_PIXEL_RATIO = 2;
+/**
+ * Lowest pixel ratio of a screen that needs no multisampling: its pixels
+ * are small enough to smooth the edges. Multisampling costs more than the
+ * map itself on a large screen, as each pixel is drawn four times: a screen
+ * at 1.5 without it draws fewer samples than one at 1 with it.
+ */
+const SMOOTH_PIXEL_RATIO = 1.5;
+/** Milliseconds after the view last moved that it counts as still */
+const SETTLE_DELAY = 150;
 /** Scratch point for `_project` */
 const _view_point = new Vector3();
 /** Metres a highlight is drawn above the top of what it marks */
 const HIGHLIGHT_LIFT = 0.03;
+/** Most samples a texture is filtered with at an angle */
+const MAX_ANISOTROPY = 8;
 /** Longest side of the map texture in pixels */
 const DESKTOP_TEXTURE_SIZE = 4096;
 const MOBILE_TEXTURE_SIZE = 2048;
@@ -187,6 +200,63 @@ const FLOOR_CSS = layerCss(
 );
 const LABEL_CSS = layerCss((kind) => kind === 'label', false);
 const SPACE_CSS = layerCss((kind) => kind === 'space', false);
+
+/** Numbers that stand for elements in a texture key, which last while they do */
+const ELEMENT_IDS = new WeakMap<Element, number>();
+let next_element_id = 0;
+
+function elementId(element: Element): number {
+    let id = ELEMENT_IDS.get(element);
+    if (id === undefined) ELEMENT_IDS.set(element, (id = next_element_id++));
+    return id;
+}
+
+/**
+ * What the map textures are drawn from besides the SVG itself: which
+ * elements are annotated, as labels, spaces or other kinds, and which are
+ * hidden. The layers show an annotated element whatever its own styles say,
+ * so any annotation counts, but not its height or which raised kind it is.
+ * A change of those, such as a desk turned into a seat, leaves the key the
+ * same, so the textures are not drawn again for it.
+ * @param raw Whether styles refer to the annotations, which makes every
+ * value of them count
+ */
+export function textureKey(svg: Element, raw = false): string {
+    if (raw) return rawTextureKey(svg);
+    const parts: string[] = [];
+    for (const element of Array.from(
+        svg.querySelectorAll(`[${KIND_ATTR}], [${HIDDEN_ATTR}]`),
+    )) {
+        const kind = element.getAttribute(KIND_ATTR);
+        const hidden = element.hasAttribute(HIDDEN_ATTR);
+        const category =
+            kind === 'label' || kind === 'space' ? kind : kind ? 'other' : '';
+        parts.push(`${elementId(element)}:${category}:${hidden ? 1 : 0}`);
+    }
+    return parts.join(' ');
+}
+
+/** Every annotation of the map, with its values, for styles that select them */
+function rawTextureKey(svg: Element): string {
+    const parts: string[] = ['raw'];
+    for (const element of [svg, ...Array.from(svg.querySelectorAll('*'))]) {
+        const values = Array.from(element.attributes)
+            .filter((attribute) => attribute.name.startsWith('data-3d-'))
+            .map((attribute) => [attribute.name, attribute.value]);
+        if (values.length) {
+            parts.push(`${elementId(element)}:${JSON.stringify(values)}`);
+        }
+    }
+    return parts.join(' ');
+}
+
+/** Whether CSS in the map or set on the viewer refers to the annotations */
+function stylesReferTo3D(svg: Element, styles: string): boolean {
+    if (styles.includes('data-3d-')) return true;
+    return Array.from(svg.querySelectorAll('style')).some((style) =>
+        style.textContent?.includes('data-3d-'),
+    );
+}
 
 /** Action events that end a press, which a drag must not trigger */
 const RELEASE_EVENTS = new Set(['click', 'mouseup', 'pointerup', 'touchend']);
@@ -293,6 +363,64 @@ export function nearestDrawn(
         }
     }
     return nearest;
+}
+
+/**
+ * Pixel ratio to draw the view at.
+ * @param device Pixel ratio of the screen
+ */
+export function renderPixelRatio(device: number): number {
+    return Math.min(device || 1, MAX_PIXEL_RATIO);
+}
+
+/**
+ * Whether the view is drawn with multisampling to smooth its edges.
+ * @param device Pixel ratio of the screen
+ */
+export function multisampled(device: number): boolean {
+    return (device || 1) < SMOOTH_PIXEL_RATIO;
+}
+
+/**
+ * Whether the view is moving, from the frames drawn after it moved. A view
+ * is moving when a frame after a move follows another within `delay`. It
+ * stops `delay` after the last of them, when `onSettle` is called.
+ */
+export class ViewMotion {
+    public moving = false;
+    private _last_frame = -Infinity;
+    private _timer: ReturnType<typeof setTimeout> | null = null;
+
+    constructor(
+        private _onSettle: () => void,
+        private _delay = SETTLE_DELAY,
+    ) {}
+
+    /**
+     * Note a frame drawn after the view moved.
+     * @param now Time of the frame in milliseconds
+     */
+    public frame(now: number) {
+        this.moving = now - this._last_frame < this._delay;
+        this._last_frame = now;
+        this._clearTimer();
+        if (!this.moving) return;
+        this._timer = setTimeout(() => {
+            this._timer = null;
+            this.moving = false;
+            this._onSettle();
+        }, this._delay);
+    }
+
+    public dispose() {
+        this._clearTimer();
+        this.moving = false;
+    }
+
+    private _clearTimer() {
+        if (this._timer !== null) clearTimeout(this._timer);
+        this._timer = null;
+    }
 }
 
 function reducedMotion(): boolean {
@@ -474,10 +602,29 @@ export class Map3DViewer {
     private _load?: (path: string) => Promise<Map3DDetails>;
     private _map_path = '';
     private _image_generation = 0;
+    /** Texture key of the textures on show, and of those being drawn */
+    private _texture_key: string | null = null;
+    private _pending_texture_key: string | null = null;
     private _image_frame_id: number | null = null;
     private _draw_frame_id: number | null = null;
     private _notify_frame_id: number | null = null;
+    /** Whether the view is moving, while which what is under the pointer is not checked */
+    private _motion = new ViewMotion(() => this._queueHoverCheck());
+    /** Media query that changes when the screen's pixel ratio does */
+    private _pixel_ratio_query: MediaQueryList | null = null;
+    private _onPixelRatioChange = () => {
+        this._watchPixelRatio();
+        // The ratio drawn at is capped, so a change can leave it the same
+        const ratio = renderPixelRatio(window.devicePixelRatio);
+        if (ratio !== this._renderer.getPixelRatio()) this._invalidate();
+    };
+    /** Whether the view moved since the last frame was drawn */
+    private _moved_since_frame = false;
     private _resize_observer: ResizeObserver | null = null;
+    /** Whether the view has been sized to its container */
+    private _sized = false;
+    /** Size of the container in CSS pixels, as of the last resize */
+    private _view_size = { width: 1, height: 1 };
     private _overlay_instances: OverlayInstance[] = [];
     private _actions: Map3DAction[] = [];
     private _action_handlers = new Map<string, (e: Event) => void>();
@@ -488,6 +635,12 @@ export class Map3DViewer {
     /** Pointers pressed on the map now */
     private _pointers = new Set<number>();
     private _hover_shape: MapShape | null = null;
+    /** Elements outlined as selected and as hovered */
+    private _highlighted: readonly MapShape[] = [];
+    private _hovered: MapShape | null = null;
+    /** Where the pointer last was, for the hover check on the next frame */
+    private _hover_pointer: { clientX: number; clientY: number } | null = null;
+    private _hover_frame_id: number | null = null;
     /** Height in metres of the top of each raised element, by element ID */
     private _top_by_id = new Map<string, number>();
     private _top_by_shape = new Map<number, number>();
@@ -511,8 +664,15 @@ export class Map3DViewer {
         this.container.style.overflow = 'hidden';
         this.container.style.touchAction = 'none';
 
-        this._renderer = new WebGLRenderer({ antialias: true, alpha: true });
-        this._renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        // Multisampling is chosen for the screen the view opens on and kept,
+        // as a WebGL context cannot change it. A window moved to another
+        // screen keeps it until the view is made again.
+        this._renderer = new WebGLRenderer({
+            antialias: multisampled(window.devicePixelRatio),
+            alpha: true,
+        });
+        this._renderer.setPixelRatio(renderPixelRatio(window.devicePixelRatio));
+        this._watchPixelRatio();
         this._renderer.outputColorSpace = SRGBColorSpace;
         this.canvas = this._renderer.domElement;
         this.canvas.style.cssText =
@@ -620,7 +780,9 @@ export class Map3DViewer {
         this._controls.addEventListener('change', () => this._onControls());
 
         this._resize_observer = new ResizeObserver(() => this._onResize());
-        this._resize_observer.observe(this.container);
+        // The canvas fills the padding box of the container, which the view
+        // is sized from, whatever its border or padding do
+        this._resize_observer.observe(this.canvas);
 
         this._listen(this.container, 'pointerdown', (e) => {
             const event = e as PointerEvent;
@@ -631,6 +793,7 @@ export class Map3DViewer {
             this._dragged = this._pointers.size > 0;
             this._pointers.add(event.pointerId);
             this._pointer_down = { x: event.clientX, y: event.clientY };
+            this._cancelHoverFrame();
             // The controls have captured the pointer, which sends the click
             // to the container and not to content placed over the map
             if (
@@ -640,20 +803,30 @@ export class Map3DViewer {
                 this.container.releasePointerCapture(event.pointerId);
             }
         });
+        // A press can end away from the map, or over content that released
+        // the pointer, so its release is heard on the whole page
+        const page = this.container.ownerDocument || document;
         for (const name of ['pointerup', 'pointercancel']) {
-            this._listen(this.container, name, (e) =>
-                this._pointers.delete((e as PointerEvent).pointerId),
-            );
+            this._listen(page, name, (e) => {
+                this._pointers.delete((e as PointerEvent).pointerId);
+                // A drag moved the map under the pointer
+                if (this._dragged) this._queueHoverCheck();
+            });
         }
         this._listen(this.container, 'click', (e) => this._onClick(e));
         this._listen(this.container, 'pointermove', (e) =>
             this._onPointerMove(e as PointerEvent),
         );
-        this._listen(this.container, 'pointerleave', () =>
-            this._setHover(null),
-        );
+        this._listen(this.container, 'pointerleave', () => {
+            this._cancelHoverFrame();
+            this._hover_pointer = null;
+            this._setHover(null);
+        });
         // The texture canvases are released after upload, so draw them again
         this._listen(this.canvas, 'webglcontextrestored', () => {
+            // No texture is on show until they are drawn again
+            this._texture_key = null;
+            this._pending_texture_key = null;
             this._renderMapImage();
             this._invalidate();
         });
@@ -708,8 +881,18 @@ export class Map3DViewer {
         this.parsed = parsed || parseMap(map.raw_data);
         // The previous map's textures do not fit this one
         this._image_generation++;
+        this._texture_key = null;
+        this._pending_texture_key = null;
         this._setTextures(null, null, null);
+        // The outlined elements belong to the previous map
+        this._highlighted = [];
+        this._hovered = null;
+        this._hover_shape = null;
+        this._setOutline(this._selection, this._selection_fill, []);
+        this._setOutline(this._hover, this._hover_fill, []);
         this.refresh();
+        // What is under the pointer is on the new map
+        this._queueHoverCheck();
     }
 
     /**
@@ -809,7 +992,22 @@ export class Map3DViewer {
             }
         }
         this._placeCamera(tilt, bearing);
-        this._renderMapImage();
+        // Outlines follow the new tops of what they mark
+        if (this._highlighted.length) {
+            this._setOutline(
+                this._selection,
+                this._selection_fill,
+                this._highlighted,
+            );
+        }
+        if (this._hovered) {
+            this._setOutline(this._hover, this._hover_fill, [this._hovered]);
+        }
+        // Most changes, such as heights, do not change what the textures show
+        const key = this._textureKey();
+        if (key !== this._texture_key && key !== this._pending_texture_key) {
+            this._renderMapImage();
+        }
         this._invalidate();
     }
 
@@ -832,7 +1030,7 @@ export class Map3DViewer {
         target.z += dz;
         this._camera.position.x += dx;
         this._camera.position.z += dz;
-        this._invalidate();
+        this._moved();
     }
 
     public setZoom(new_zoom: number) {
@@ -842,7 +1040,7 @@ export class Map3DViewer {
         const offset = this._camera.position.clone().sub(this._controls.target);
         offset.setLength(this._fitDistance() / new_zoom);
         this._camera.position.copy(this._controls.target).add(offset);
-        this._invalidate();
+        this._moved();
     }
 
     /**
@@ -852,8 +1050,13 @@ export class Map3DViewer {
     public setAngles(tilt: number, bearing: number) {
         this._cancelTurn();
         if (this.isometric) tilt = ISOMETRIC_TILT;
+        // Angles the view already has draw nothing new
+        let turned = bearing - this.bearing;
+        turned -= Math.round(turned / 360) * 360;
+        const tilted = Math.max(0.01, Math.min(MAX_TILT, tilt)) - this.tilt;
+        if (Math.abs(turned) < 1e-4 && Math.abs(tilted) < 1e-4) return;
         this._placeCamera(tilt, bearing);
-        this._invalidate();
+        this._moved();
         // An isometric turn can move the centre, which hosts keep in step with
         this._notifyViewChange();
     }
@@ -887,7 +1090,7 @@ export class Map3DViewer {
         if (this.isometric)
             this._placeCamera(ISOMETRIC_TILT, ISOMETRIC_BEARING);
         else this._placeCamera(DEFAULT_TILT, 0);
-        this._invalidate();
+        this._moved();
     }
 
     /**
@@ -910,7 +1113,7 @@ export class Map3DViewer {
         // The view goes to its corner where it is, not about the middle of the map
         this._pivot_bearing = bearing;
         this._placeCamera(isometric ? ISOMETRIC_TILT : DEFAULT_TILT, bearing);
-        this._invalidate();
+        this._moved();
         this._notifyViewChange();
     }
 
@@ -960,16 +1163,26 @@ export class Map3DViewer {
         this._notifyViewChange();
     }
 
-    /** Outline drawn elements as selected, and clear the hovered one. */
+    /**
+     * Outline drawn elements as selected, and clear the hovered one. The
+     * same selection again draws nothing new.
+     */
     public setHighlight(selected: readonly MapShape[]) {
-        this._setOutline(this._selection, this._selection_fill, selected);
+        const same =
+            selected.length === this._highlighted.length &&
+            selected.every((shape, i) => shape === this._highlighted[i]);
+        if (!same) {
+            this._highlighted = [...selected];
+            this._setOutline(this._selection, this._selection_fill, selected);
+        }
         this.setHover(null);
     }
 
-    /** Outline one drawn element as hovered, or none. */
+    /** Outline one drawn element as hovered, or none. The same one again draws nothing new. */
     public setHover(hover: MapShape | null) {
+        if (hover === this._hovered) return;
+        this._hovered = hover;
         this._setOutline(this._hover, this._hover_fill, hover ? [hover] : []);
-        this._invalidate();
     }
 
     public setOverlays(overlays: Map3DOverlay[]) {
@@ -1054,6 +1267,12 @@ export class Map3DViewer {
         this._image_generation++;
         this._resize_observer?.disconnect();
         this._resize_observer = null;
+        this._motion.dispose();
+        this._pixel_ratio_query?.removeEventListener(
+            'change',
+            this._onPixelRatioChange,
+        );
+        this._pixel_ratio_query = null;
         for (const [target, name, handler] of this._listeners) {
             target.removeEventListener(name, handler);
         }
@@ -1068,6 +1287,7 @@ export class Map3DViewer {
             this._draw_frame_id,
             this._notify_frame_id,
             this._turn_frame_id,
+            this._hover_frame_id,
         ]) {
             if (id !== null) cancelAnimationFrame(id);
         }
@@ -1109,7 +1329,7 @@ export class Map3DViewer {
         );
         const eased = 1 - Math.pow(1 - progress, 3);
         this._placeCamera(turn.tilt, turn.from + (turn.to - turn.from) * eased);
-        this._invalidate();
+        this._moved();
         this._notifyViewChange();
         if (progress >= 1) {
             this._turn = null;
@@ -1219,6 +1439,8 @@ export class Map3DViewer {
                 (point[1] - view_box.y) / this._unit,
             ];
             for (const shape of shapes) {
+                // A hidden element is not drawn, so it is not outlined
+                if (isHidden(shape.element)) continue;
                 const y =
                     (this._top_by_shape.get(shape.index) || 0) + HIGHLIGHT_LIFT;
                 // A simplified element is outlined as its mesh is drawn
@@ -1308,6 +1530,7 @@ export class Map3DViewer {
             }
         }
         this._outline_bounds.set(lines, new Float64Array(box));
+        this._invalidate();
     }
 
     /** Distance from the target at which the whole map fits the view */
@@ -1443,13 +1666,20 @@ export class Map3DViewer {
         this.zoom =
             this._fitDistance() /
             (this._camera.position.distanceTo(target) || 1);
-        this._invalidate();
+        this._moved();
         this._notifyViewChange();
     }
 
     private _onResize() {
         const width = this.container.clientWidth || 1;
         const height = this.container.clientHeight || 1;
+        // A resize to the size the view already has draws nothing new
+        const size = this._view_size;
+        if (this._sized && size.width === width && size.height === height) {
+            return;
+        }
+        this._sized = true;
+        this._view_size = { width, height };
         this._renderer.setSize(width, height, false);
         this._camera.aspect = width / height;
         this._camera.updateProjectionMatrix();
@@ -1488,6 +1718,8 @@ export class Map3DViewer {
     private async _doRenderMapImage(): Promise<boolean> {
         if (!this.map?.raw_data || !this.parsed) return true;
         const generation = ++this._image_generation;
+        const key = this._textureKey();
+        this._pending_texture_key = key;
         const { width, height } = this._textureSize();
         const has_labels = !!this.parsed.svg.querySelector(
             `[${KIND_ATTR}="label"]`,
@@ -1514,12 +1746,26 @@ export class Map3DViewer {
         if (generation !== this._image_generation || this._destroyed) {
             return true;
         }
+        this._pending_texture_key = null;
         if (!floor) {
             console.error('Failed to load map image');
             return false;
         }
+        // The map changed back while this was drawn, such as by an undo
+        const current = this._textureKey();
+        if (key !== current) {
+            if (current !== this._texture_key) this._renderMapImage();
+            return true;
+        }
         this._setTextures(floor, spaces, labels);
+        this._texture_key = key;
         return true;
+    }
+
+    private _textureKey(): string {
+        const svg = this.parsed?.svg;
+        if (!svg) return '';
+        return textureKey(svg, stylesReferTo3D(svg, this.styles_string));
     }
 
     /** Replace the textures. A layer with no canvas is not drawn. */
@@ -1572,7 +1818,11 @@ export class Map3DViewer {
             canvas.height = 0;
         };
         texture.colorSpace = SRGBColorSpace;
-        texture.anisotropy = this._renderer.capabilities.getMaxAnisotropy();
+        // Sharp enough at a steep tilt, at less cost than the most the GPU has
+        texture.anisotropy = Math.min(
+            MAX_ANISOTROPY,
+            this._renderer.capabilities.getMaxAnisotropy(),
+        );
         texture.minFilter = LinearMipmapLinearFilter;
         texture.magFilter = LinearFilter;
         return texture;
@@ -1638,10 +1888,65 @@ export class Map3DViewer {
         });
     }
 
+    /**
+     * Draw the view, which has moved. A view that keeps moving counts as
+     * moving until it has not moved for `SETTLE_DELAY`. A single move, such
+     * as a jump to an element, does not, also when it changes the centre and
+     * the zoom together.
+     */
+    private _moved() {
+        this._moved_since_frame = true;
+        this._invalidate();
+    }
+
+    /**
+     * Note a frame drawn after the view moved. What is under the pointer is
+     * checked again after a single move, or once a moving view settles.
+     */
+    /** Draw again when the screen's pixel ratio changes, even if nothing moves */
+    private _watchPixelRatio() {
+        this._pixel_ratio_query?.removeEventListener(
+            'change',
+            this._onPixelRatioChange,
+        );
+        this._pixel_ratio_query =
+            typeof window.matchMedia === 'function'
+                ? window.matchMedia(
+                      `(resolution: ${window.devicePixelRatio || 1}dppx)`,
+                  )
+                : null;
+        this._pixel_ratio_query?.addEventListener(
+            'change',
+            this._onPixelRatioChange,
+        );
+    }
+
+    private _noteMove(now: number) {
+        if (!this._moved_since_frame) return;
+        this._moved_since_frame = false;
+        this._motion.frame(now);
+        if (!this._motion.moving) this._queueHoverCheck();
+    }
+
+    /**
+     * Follow a change of the screen's pixel ratio, such as when the window
+     * moves to another screen. Called just before a frame is drawn, as
+     * resizing the buffer empties it.
+     */
+    private _applyPixelRatio() {
+        const ratio = renderPixelRatio(window.devicePixelRatio);
+        // Keeps the size in CSS pixels the last resize set
+        if (ratio !== this._renderer.getPixelRatio()) {
+            this._renderer.setPixelRatio(ratio);
+        }
+    }
+
     private _invalidate() {
         if (this._draw_frame_id !== null || this._destroyed) return;
-        this._draw_frame_id = requestAnimationFrame(() => {
+        this._draw_frame_id = requestAnimationFrame((now) => {
             this._draw_frame_id = null;
+            this._noteMove(now);
+            this._applyPixelRatio();
             this._fitClipPlanes();
             this._renderer.render(this._scene, this._camera);
             this._updateOverlayPositions();
@@ -1679,11 +1984,8 @@ export class Map3DViewer {
         if (!this.map?.element_bounds) return;
         this._camera.updateMatrixWorld();
         const point = new Vector3();
-        // Read before the loop writes styles, so the layout is read once
-        const view = {
-            width: this.container.clientWidth || 1,
-            height: this.container.clientHeight || 1,
-        };
+        // Kept from the last resize, so drawing a frame reads no layout
+        const view = this._view_size;
         const setDisplay = (instance: OverlayInstance, value: string) => {
             if (instance.last_display === value) return;
             instance.last_display = value;
@@ -1865,9 +2167,33 @@ export class Map3DViewer {
         ) {
             this._dragged = true;
         }
-        if (!this.onHover || e.buttons) return;
-        const hit = this._hit(e);
-        this._setHover(hit ? this._shapeAt(hit) : null);
+        this._hover_pointer = { clientX: e.clientX, clientY: e.clientY };
+        if (!e.buttons) this._queueHoverCheck();
+    }
+
+    /**
+     * Check what is under the pointer on the next frame. Pointer events can
+     * come faster than frames, so it is checked once a frame at most. It is
+     * not checked while a press is held or the view moves; the release or
+     * the end of the move checks it again.
+     */
+    private _queueHoverCheck() {
+        if (!this.onHover || this._hover_frame_id !== null) return;
+        if (this._destroyed) return;
+        this._hover_frame_id = requestAnimationFrame(() => {
+            this._hover_frame_id = null;
+            const pointer = this._hover_pointer;
+            if (!pointer || this._motion.moving || this._pointers.size) return;
+            const hit = this._hit(pointer);
+            this._setHover(hit ? this._shapeAt(hit) : null);
+        });
+    }
+
+    private _cancelHoverFrame() {
+        if (this._hover_frame_id !== null) {
+            cancelAnimationFrame(this._hover_frame_id);
+        }
+        this._hover_frame_id = null;
     }
 
     private _setHover(shape: MapShape | null) {

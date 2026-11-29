@@ -1,4 +1,14 @@
-import { nearestDrawn, panCentre, turnAbout, turnTarget } from '../lib/viewer';
+import { setAnnotation } from '../lib/annotations';
+import {
+    multisampled,
+    nearestDrawn,
+    panCentre,
+    renderPixelRatio,
+    textureKey,
+    turnAbout,
+    turnTarget,
+    ViewMotion,
+} from '../lib/viewer';
 
 describe('nearestDrawn', () => {
     // A box 1 to 2 m across, up to 1 m high, 1 to 2 m down the map
@@ -26,6 +36,167 @@ describe('nearestDrawn', () => {
             -Infinity,
         ]);
         expect(nearestDrawn({ x: 1.5, y: 2, z: 1.5 }, [empty])).toBe(2);
+    });
+});
+
+describe('textureKey', () => {
+    function setup() {
+        const svg = new DOMParser().parseFromString(
+            `<svg xmlns="http://www.w3.org/2000/svg">
+                <rect id="desk"/>
+                <g id="room"><rect id="table"/></g>
+            </svg>`,
+            'image/svg+xml',
+        ).documentElement;
+        const $ = (id: string) => svg.querySelector(`#${id}`)!;
+        return { svg, $ };
+    }
+
+    it('stays the same when a height or a raised kind changes', () => {
+        const { svg, $ } = setup();
+        setAnnotation($('desk'), { kind: 'desk', height: 0.7 });
+        const key = textureKey(svg);
+        setAnnotation($('desk'), { kind: 'seat', height: 0.45 });
+        expect(textureKey(svg)).toBe(key);
+    });
+
+    it('changes when an element becomes a label or a space', () => {
+        const { svg, $ } = setup();
+        const key = textureKey(svg);
+        setAnnotation($('room'), { kind: 'space' });
+        const space = textureKey(svg);
+        expect(space).not.toBe(key);
+        setAnnotation($('room'), { kind: 'label' });
+        expect(textureKey(svg)).not.toBe(space);
+    });
+
+    it('changes when an element inside a space takes its own kind', () => {
+        const { svg, $ } = setup();
+        setAnnotation($('room'), { kind: 'space' });
+        const key = textureKey(svg);
+        setAnnotation($('table'), { kind: 'desk', height: 0.7 });
+        const desk = textureKey(svg);
+        expect(desk).not.toBe(key);
+        // Its height does not change what the floor shows
+        setAnnotation($('table'), { kind: 'desk', height: 0.9 });
+        expect(textureKey(svg)).toBe(desk);
+    });
+
+    it('changes when any element is annotated, which shows it in the floor', () => {
+        const { svg, $ } = setup();
+        const key = textureKey(svg);
+        // The floor layer shows an annotated group whatever its own styles say
+        setAnnotation($('room'), { kind: 'flat' });
+        expect(textureKey(svg)).not.toBe(key);
+    });
+
+    it('counts every value when styles refer to the annotations', () => {
+        const { svg, $ } = setup();
+        setAnnotation($('desk'), { kind: 'desk', height: 0.7 });
+        const key = textureKey(svg, true);
+        setAnnotation($('desk'), { kind: 'desk', height: 0.9 });
+        expect(textureKey(svg, true)).not.toBe(key);
+        expect(textureKey(svg, false)).not.toBe(key);
+    });
+
+    it('counts the scale and lone values when styles refer to them', () => {
+        const { svg, $ } = setup();
+        const key = textureKey(svg, true);
+        svg.setAttribute('data-3d-unit', '20');
+        const scaled = textureKey(svg, true);
+        expect(scaled).not.toBe(key);
+        $('desk').setAttribute('data-3d-height', '2');
+        expect(textureKey(svg, true)).not.toBe(scaled);
+    });
+
+    it('changes when an element is hidden', () => {
+        const { svg, $ } = setup();
+        const key = textureKey(svg);
+        $('desk').setAttribute('data-3d-hidden', '');
+        expect(textureKey(svg)).not.toBe(key);
+    });
+});
+
+describe('ViewMotion', () => {
+    let settled = 0;
+    let motion: ViewMotion;
+
+    beforeEach(() => {
+        vi.useFakeTimers();
+        settled = 0;
+        motion = new ViewMotion(() => settled++, 150);
+    });
+
+    afterEach(() => {
+        motion.dispose();
+        vi.useRealTimers();
+    });
+
+    it('leaves a single move still', () => {
+        motion.frame(1000);
+        expect(motion.moving).toBe(false);
+        vi.advanceTimersByTime(500);
+        expect(settled).toBe(0);
+    });
+
+    it('moves while frames follow each other, then settles once', () => {
+        motion.frame(1000);
+        motion.frame(1016);
+        expect(motion.moving).toBe(true);
+        vi.advanceTimersByTime(100);
+        motion.frame(1116);
+        expect(motion.moving).toBe(true);
+        // The timer starts again from the last frame
+        vi.advanceTimersByTime(100);
+        expect(settled).toBe(0);
+        vi.advanceTimersByTime(50);
+        expect(motion.moving).toBe(false);
+        expect(settled).toBe(1);
+    });
+
+    it('treats a move after a pause as a single move', () => {
+        motion.frame(1000);
+        motion.frame(1016);
+        // A late timer has not run yet when the next move is drawn
+        motion.frame(1300);
+        expect(motion.moving).toBe(false);
+        vi.advanceTimersByTime(500);
+        expect(settled).toBe(0);
+    });
+
+    it('does not settle once disposed', () => {
+        motion.frame(1000);
+        motion.frame(1016);
+        motion.dispose();
+        vi.advanceTimersByTime(500);
+        expect(motion.moving).toBe(false);
+        expect(settled).toBe(0);
+    });
+});
+
+describe('renderPixelRatio', () => {
+    it('draws at the screen resolution, up to 2', () => {
+        expect(renderPixelRatio(1)).toBe(1);
+        expect(renderPixelRatio(1.5)).toBe(1.5);
+        expect(renderPixelRatio(3)).toBe(2);
+    });
+
+    it('treats an unknown screen resolution as 1', () => {
+        expect(renderPixelRatio(0)).toBe(1);
+    });
+});
+
+describe('multisampled', () => {
+    it('smooths edges on a screen whose pixels show them', () => {
+        expect(multisampled(1)).toBe(true);
+        expect(multisampled(1.25)).toBe(true);
+        expect(multisampled(0)).toBe(true);
+    });
+
+    it('leaves a high resolution screen to smooth them itself', () => {
+        expect(multisampled(1.5)).toBe(false);
+        expect(multisampled(2)).toBe(false);
+        expect(multisampled(3)).toBe(false);
     });
 });
 
