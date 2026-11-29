@@ -1,5 +1,6 @@
 import { setAnnotation } from '../lib/annotations';
 import {
+    cellGroups,
     coveredRuns,
     multisampled,
     nearestDrawn,
@@ -41,6 +42,104 @@ describe('coveredRuns', () => {
             [2, 0, 1],
             [3, 0, 1],
         ]);
+    });
+});
+
+describe('cellGroups', () => {
+    /** A grid with the cells given covered */
+    function grid(columns: number, rows: number, cells: [number, number][]) {
+        const pixels = new Uint8Array(columns * rows * 4);
+        for (const [column, row] of cells) {
+            pixels[(row * columns + column) * 4 + 3] = 255;
+        }
+        return pixels;
+    }
+
+    it('finds no group in an empty grid', () => {
+        expect(cellGroups(grid(10, 10, []), 10, 10, 2).boxes).toEqual([]);
+    });
+
+    it('joins marks within reach, such as the lines of a label', () => {
+        // Two lines one row apart, and a label far from them
+        const pixels = grid(20, 10, [
+            [2, 2],
+            [3, 2],
+            [4, 2],
+            [2, 4],
+            [3, 4],
+            [15, 8],
+        ]);
+        const { boxes, membership } = cellGroups(pixels, 20, 10, 2);
+        expect(boxes).toEqual([
+            [2, 2, 4, 4],
+            [15, 8, 15, 8],
+        ]);
+        expect(membership[4 * 20 + 2]).toBe(0);
+        expect(membership[8 * 20 + 15]).toBe(1);
+        expect(membership[0]).toBe(-1);
+    });
+
+    it('gives each cell of an L the group, around a label inside its box', () => {
+        // An L whose box holds a separate mark, which keeps its own group
+        const pixels = grid(10, 10, [
+            [0, 0],
+            [0, 1],
+            [0, 2],
+            [0, 3],
+            [1, 3],
+            [2, 3],
+            [3, 3],
+            [3, 0],
+        ]);
+        const { boxes, membership } = cellGroups(pixels, 10, 10, 1);
+        expect(boxes).toEqual([
+            [0, 0, 3, 3],
+            [3, 0, 3, 0],
+        ]);
+        expect(membership[0 * 10 + 3]).toBe(1);
+        expect(membership[3 * 10 + 3]).toBe(0);
+    });
+
+    it('joins cells up to the reach apart, and no further, both ways', () => {
+        for (const reach of [1, 2, 3, 4]) {
+            for (const [dx, dy] of [
+                [1, 0],
+                [0, 1],
+            ]) {
+                const at = (d: number) =>
+                    grid(12, 12, [
+                        [0, 0],
+                        [dx * d, dy * d],
+                    ]);
+                expect(cellGroups(at(reach), 12, 12, reach).boxes).toHaveLength(
+                    1,
+                );
+                expect(
+                    cellGroups(at(reach + 1), 12, 12, reach).boxes,
+                ).toHaveLength(2);
+            }
+        }
+    });
+
+    it('takes the same time whatever the reach', () => {
+        // A full 512 by 512 grid at a reach of 64 cells
+        const pixels = new Uint8Array(512 * 512 * 4).fill(255);
+        const start = performance.now();
+        const { boxes } = cellGroups(pixels, 512, 512, 64);
+        expect(boxes).toEqual([[0, 0, 511, 511]]);
+        expect(performance.now() - start).toBeLessThan(1000);
+    });
+
+    it('keeps marks further apart than the reach in their own groups', () => {
+        const pixels = grid(20, 4, [
+            [1, 1],
+            [5, 1],
+        ]);
+        expect(cellGroups(pixels, 20, 4, 3).boxes).toEqual([
+            [1, 1, 1, 1],
+            [5, 1, 5, 1],
+        ]);
+        expect(cellGroups(pixels, 20, 4, 4).boxes).toEqual([[1, 1, 5, 1]]);
     });
 });
 

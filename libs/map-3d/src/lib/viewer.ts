@@ -5,6 +5,7 @@ import {
     CanvasTexture,
     DoubleSide,
     GLSL3,
+    Group,
     LinearFilter,
     LinearMipmapLinearFilter,
     LineBasicMaterial,
@@ -150,6 +151,12 @@ const MAX_PIXEL_RATIO = 2;
 const SMOOTH_PIXEL_RATIO = 1.5;
 /** Milliseconds after the view last moved that it counts as still */
 const SETTLE_DELAY = 150;
+/** Most cells across the longer side of the map in the grid labels are found in */
+const LABEL_CELLS = 512;
+/** Metres apart that marks still belong to the same label, such as its lines */
+const LABEL_REACH = 0.3;
+/** Most cells apart that marks are joined into a label, for a map at a tiny scale */
+const MAX_LABEL_REACH = 64;
 /** How far texture filtering reaches, in the footprints of a pixel */
 const FILTER_REACH = 4;
 /** Scratch point for a corner of the map */
@@ -275,6 +282,32 @@ function stylesReferTo3D(svg: Element, styles: string): boolean {
     );
 }
 
+/** A label cut out of the label layer */
+interface LabelPart {
+    /** Where it is, as a part of the map's width and depth: `[left, top, right, bottom]` */
+    region: [number, number, number, number];
+    texture: CanvasTexture;
+    /** Whether it is the whole layer, lying on the floor */
+    flat?: boolean;
+    /** Size of its texture in texels */
+    size?: [number, number];
+    /** The cells of the cut that are the label's own, row by row from the top */
+    mask?: { columns: number; rows: number; block: number; cells: Uint8Array };
+}
+
+/** A grid over a drawn layer, read back a pixel a cell */
+interface LayerScan {
+    columns: number;
+    rows: number;
+    /** Texels along each side of a cell */
+    block: number;
+    /** Size of a cell as a part of the layer's width and height */
+    cell_u: number;
+    cell_v: number;
+    /** RGBA of each cell, row by row from the top, alpha above 0 when covered */
+    pixels: Uint8Array;
+}
+
 /** Cells of a grid over a drawn layer that it has anything in */
 interface LayerCells {
     /** Size of a cell as a part of the layer's width and height */
@@ -353,6 +386,166 @@ export function panCentre(
     return {
         x: centre.x + step * (across * cos - down * sin),
         y: centre.y + step * aspect * (across * sin + down * cos),
+    };
+}
+
+/**
+ * Groups of covered cells of a grid, where cells up to `reach` cells apart
+ * belong to one group, such as the lines and marks of a label. The covered
+ * cells are grown by half the reach and the grown areas that touch are
+ * joined, which takes the same time whatever the reach.
+ * @param pixels RGBA values of the grid, a pixel a cell, row by row, with
+ * alpha above 0 for a covered cell
+ * @returns `boxes`, the `[first column, first row, last column, last row]`
+ * of the covered cells of each group, in the order their first cells come
+ * row by row, and `membership`, the group of each covered cell or -1
+ */
+export function cellGroups(
+    pixels: ArrayLike<number>,
+    columns: number,
+    rows: number,
+    reach: number,
+): { boxes: [number, number, number, number][]; membership: Int32Array } {
+    const count = columns * rows;
+    const covered = new Uint8Array(count);
+    for (let i = 0; i < count; i++) if (pixels[i * 4 + 3] > 0) covered[i] = 1;
+    // Each cell grows `before` cells back and `after` cells on, so the grown
+    // areas of two cells touch when they are up to `reach` cells apart. A
+    // cell is grown when a covered cell is from `after` back to `before` on.
+    const before = Math.max(0, Math.floor((reach - 1) / 2));
+    const after = Math.max(0, reach - 1 - before);
+    const across = new Uint8Array(count);
+    for (let row = 0; row < rows; row++) {
+        let in_window = 0;
+        const offset = row * columns;
+        for (let column = -before; column < columns + after; column++) {
+            const entering = column + before;
+            const leaving = column - after - 1;
+            if (entering < columns && covered[offset + entering]) in_window++;
+            if (leaving >= 0 && covered[offset + leaving]) in_window--;
+            if (column >= 0 && column < columns && in_window > 0) {
+                across[offset + column] = 1;
+            }
+        }
+    }
+    const grown = new Uint8Array(count);
+    for (let column = 0; column < columns; column++) {
+        let in_window = 0;
+        for (let row = -before; row < rows + after; row++) {
+            const entering = row + before;
+            const leaving = row - after - 1;
+            if (entering < rows && across[entering * columns + column]) {
+                in_window++;
+            }
+            if (leaving >= 0 && across[leaving * columns + column]) in_window--;
+            if (row >= 0 && row < rows && in_window > 0) {
+                grown[row * columns + column] = 1;
+            }
+        }
+    }
+    // Areas of the grown grid, joined with their 8 neighbours
+    const area = new Int32Array(count).fill(-1);
+    let areas = 0;
+    const queue: number[] = [];
+    for (let start = 0; start < count; start++) {
+        if (!grown[start] || area[start] >= 0) continue;
+        area[start] = areas;
+        queue.length = 0;
+        queue.push(start);
+        while (queue.length) {
+            const cell = queue.pop()!;
+            const c = cell % columns;
+            const r = Math.floor(cell / columns);
+            for (
+                let y = Math.max(0, r - 1);
+                y <= Math.min(rows - 1, r + 1);
+                y++
+            ) {
+                for (
+                    let x = Math.max(0, c - 1);
+                    x <= Math.min(columns - 1, c + 1);
+                    x++
+                ) {
+                    const next = y * columns + x;
+                    if (!grown[next] || area[next] >= 0) continue;
+                    area[next] = areas;
+                    queue.push(next);
+                }
+            }
+        }
+        areas++;
+    }
+    // Groups numbered by their first covered cell, boxed by covered cells
+    const group_of_area = new Int32Array(areas).fill(-1);
+    const membership = new Int32Array(count).fill(-1);
+    const boxes: [number, number, number, number][] = [];
+    for (let cell = 0; cell < count; cell++) {
+        if (!covered[cell]) continue;
+        const c = cell % columns;
+        const r = Math.floor(cell / columns);
+        let group = group_of_area[area[cell]];
+        if (group < 0) {
+            group = group_of_area[area[cell]] = boxes.length;
+            boxes.push([c, r, c, r]);
+        }
+        membership[cell] = group;
+        const box = boxes[group];
+        box[0] = Math.min(box[0], c);
+        box[1] = Math.min(box[1], r);
+        box[2] = Math.max(box[2], c);
+        box[3] = Math.max(box[3], r);
+    }
+    return { boxes, membership };
+}
+
+/**
+ * The number of texels along each side of a cell of a grid over a layer:
+ * the smallest power of two that leaves at most `max_cells` cells along
+ * the longer side.
+ */
+function cellBlock(width: number, height: number, max_cells: number): number {
+    let block = 1;
+    while (
+        Math.max(Math.ceil(width / block), Math.ceil(height / block)) >
+        max_cells
+    ) {
+        block *= 2;
+    }
+    return block;
+}
+
+/**
+ * Scan a drawn layer on the CPU, as the GPU pass does: slower, for when
+ * that pass cannot run.
+ */
+function scanOnCpu(
+    canvas: HTMLCanvasElement,
+    max_cells: number,
+): LayerScan | null {
+    const { width, height } = canvas;
+    const context = canvas.getContext('2d');
+    if (!context || !width || !height) return null;
+    const block = cellBlock(width, height, max_cells);
+    const columns = Math.ceil(width / block);
+    const rows = Math.ceil(height / block);
+    const pixels = new Uint8Array(columns * rows * 4);
+    const data = context.getImageData(0, 0, width, height).data;
+    for (let y = 0; y < height; y++) {
+        const row = Math.floor(y / block);
+        for (let x = 0; x < width; x++) {
+            if (!data[(y * width + x) * 4 + 3]) continue;
+            const cell = row * columns + Math.floor(x / block);
+            pixels[cell * 4] = 255;
+            pixels[cell * 4 + 3] = 255;
+        }
+    }
+    return {
+        columns,
+        rows,
+        block,
+        cell_u: block / width,
+        cell_v: block / height,
+        pixels,
     };
 }
 
@@ -643,11 +836,25 @@ export class Map3DViewer {
     private _controls: OrbitControls;
     private _raycaster = new Raycaster();
     private _texture: CanvasTexture | null = null;
-    private _label_texture: CanvasTexture | null = null;
     private _space_texture: CanvasTexture | null = null;
     private _floor: Mesh<BufferGeometry, MeshBasicMaterial>;
-    /** Labels, drawn on the floor over everything else */
-    private _labels: Mesh<BufferGeometry, MeshBasicMaterial>;
+    /**
+     * Labels, each a billboard that faces the camera and stands upright,
+     * drawn over everything else
+     */
+    private _labels = new Group();
+    /**
+     * Each label cut out of the label layer: where it is on the map, as a
+     * part of its width and depth (`[left, top, right, bottom]`), and its
+     * own texture
+     */
+    private _label_parts: LabelPart[] = [];
+    /** Size of a cell of the grid the labels were found in, as a part of the layer */
+    private _label_cell: [number, number] | null = null;
+    /** Cells apart that marks were joined into a label */
+    private _label_reach = 0;
+    /** Box around each label, which turns to face the camera */
+    private _label_bounds = new Float64Array(0);
     private _solid: Mesh<BufferGeometry, MeshBasicMaterial>;
     private _glass: Mesh<BufferGeometry, MeshBasicMaterial>;
     /**
@@ -685,11 +892,10 @@ export class Map3DViewer {
     private _load?: (path: string) => Promise<Map3DDetails>;
     private _map_path = '';
     private _image_generation = 0;
-    /** Cells of the layer grid the label and space layers are drawn over */
+    /** Cells of the layer grid the space layer is drawn over */
     private _layer_cells: {
-        labels: LayerCells | null;
         spaces: LayerCells | null;
-    } = { labels: null, spaces: null };
+    } = { spaces: null };
     /** Counts the drawings of the layers, so cells found for an older one are dropped */
     private _layer_generation = 0;
     /** The pass that finds the cells of a layer */
@@ -700,9 +906,8 @@ export class Map3DViewer {
     } | null = null;
     /** Quads over the cells of each layer, which the layer is drawn with when near enough */
     private _layer_geometry: {
-        labels: BufferGeometry | null;
         spaces: BufferGeometry | null;
-    } = { labels: null, spaces: null };
+    } = { spaces: null };
     /** Texture key of the textures on show, and of those being drawn */
     private _texture_key: string | null = null;
     private _pending_texture_key: string | null = null;
@@ -838,17 +1043,6 @@ export class Map3DViewer {
         this._glass_depth.renderOrder = -2;
         this._spaces.renderOrder = -1;
         this._spaces.visible = false;
-        this._labels = new Mesh(
-            new BufferGeometry(),
-            new MeshBasicMaterial({
-                transparent: true,
-                premultipliedAlpha: true,
-                depthTest: false,
-                depthWrite: false,
-            }),
-        );
-        this._labels.renderOrder = 5;
-        this._labels.visible = false;
         this._selection = this._outline(SELECT_COLOUR);
         this._selection_fill = this._tint(SELECT_COLOUR, 0.4);
         this._hover = this._outline(HOVER_COLOUR);
@@ -925,9 +1119,11 @@ export class Map3DViewer {
         });
         // The texture canvases are released after upload, so draw them again
         this._listen(this.canvas, 'webglcontextrestored', () => {
-            // No texture is on show until they are drawn again
+            // The textures' canvases are empty, so nothing draws from them,
+            // and scans under way are of the textures that were lost
             this._texture_key = null;
             this._pending_texture_key = null;
+            this._setTextures(null, null, null);
             this._renderMapImage();
             this._invalidate();
         });
@@ -1067,6 +1263,7 @@ export class Map3DViewer {
         const previous_floor = this._floor.geometry;
         this._floor.geometry = floor;
         this._setLayerGeometry();
+        this._setLabels();
         previous_floor.dispose();
 
         this._top_by_id.clear();
@@ -1104,8 +1301,13 @@ export class Map3DViewer {
         if (this._hovered) {
             this._setOutline(this._hover, this._hover_fill, [this._hovered]);
         }
-        // Most changes, such as heights, do not change what the textures show
+        // Most changes, such as heights, do not change what the textures show.
+        // A new scale can change which marks are near enough to be a label.
         const key = this._textureKey();
+        const cell = this._label_cell;
+        const regroup =
+            !!cell && this._labelReach(...cell) !== this._label_reach;
+        if (regroup) this._texture_key = null;
         if (key !== this._texture_key && key !== this._pending_texture_key) {
             this._renderMapImage();
         }
@@ -1399,17 +1601,17 @@ export class Map3DViewer {
         this._controls.dispose();
         // Some meshes share a geometry, which is disposed of once
         const geometries = new Set<BufferGeometry>(
-            [this._layer_geometry.labels, this._layer_geometry.spaces].filter(
+            [this._layer_geometry.spaces].filter(
                 (geometry): geometry is BufferGeometry => !!geometry,
             ),
         );
+        this._clearLabels();
         for (const object of [
             this._floor,
             this._solid,
             this._glass,
             this._glass_depth,
             this._spaces,
-            this._labels,
             this._selection,
             this._selection_fill,
             this._hover,
@@ -1423,7 +1625,6 @@ export class Map3DViewer {
         this._layer_pass?.quad.geometry.dispose();
         this._layer_pass = null;
         this._texture?.dispose();
-        this._label_texture?.dispose();
         this._space_texture?.dispose();
         this._renderer.dispose();
         this._renderer.forceContextLoss();
@@ -1679,6 +1880,7 @@ export class Map3DViewer {
                   this._bounds.solid,
                   this._bounds.glass,
                   ...this._outline_bounds.values(),
+                  this._label_bounds,
               ])
             : camera.position.y;
         const tan_up = Math.tan((camera.fov * Math.PI) / 360);
@@ -1909,62 +2111,77 @@ export class Map3DViewer {
         this._spaces.material.needsUpdate = true;
         this._spaces.visible = !!spaces;
 
-        this._label_texture?.dispose();
-        this._label_texture = null;
-        if (labels) {
-            this._label_texture = this._textureOf(labels);
-            this._label_texture.premultiplyAlpha = true;
-        }
-        this._labels.material.map = this._label_texture;
-        this._labels.material.needsUpdate = true;
-        this._labels.visible = !!labels;
+        // The labels show once they are found in their layer
+        this._clearLabels();
 
-        // The layers cover the floor until the cells they are in are known
-        this._layer_cells = { labels: null, spaces: null };
+        // The space layer covers the floor until its cells are known
+        this._layer_cells = { spaces: null };
         this._setLayerGeometry();
         this._invalidate();
         const generation = ++this._layer_generation;
-        const label_texture = this._label_texture;
+        const current = () =>
+            generation === this._layer_generation && !this._destroyed;
         const space_texture = this._space_texture;
-        Promise.all([
-            label_texture && label_size
-                ? this._cellsOf(label_texture, label_size[0], label_size[1])
-                : null,
-            space_texture && space_size
-                ? this._cellsOf(space_texture, space_size[0], space_size[1])
-                : null,
-        ])
-            .then(([labels, spaces]) => {
-                // Textures drawn since replace these cells
-                if (generation !== this._layer_generation) return;
-                if (this._destroyed) return;
-                this._layer_cells = { labels, spaces };
-                this._setLayerGeometry();
-                this._invalidate();
-            })
-            // The layers keep covering the floor
-            .catch(() => undefined);
+        if (space_texture && space_size) {
+            this._cellsOf(space_texture, space_size[0], space_size[1])
+                .then((spaces) => {
+                    if (!current()) return;
+                    this._layer_cells = { spaces };
+                    this._setLayerGeometry();
+                    this._invalidate();
+                })
+                // The space layer keeps covering the floor
+                .catch(() => undefined);
+        }
+        if (labels) {
+            this._findLabels(labels, current)
+                .catch(() => undefined)
+                // Nothing reads the layer once its labels are cut out
+                .finally(() => {
+                    labels.width = 0;
+                    labels.height = 0;
+                });
+        }
     }
 
-    /**
-     * The cells of a grid over a drawn layer that it has anything in. Each
-     * cell is a square of texels, the smallest power of two that leaves at
-     * most `LAYER_CELLS` cells along the longer side. The GPU reads every
-     * texel of each cell and marks the cell when any is not transparent, so
-     * nothing faint is missed. Only the small grid is read back, without
-     * waiting on the GPU. Resolves `null` when the pass could not be drawn.
-     * @param width Size of the layer in texels
-     */
+    /** The cells of a grid over a drawn layer that it has anything in, as runs */
     private async _cellsOf(
         texture: CanvasTexture,
         width: number,
         height: number,
     ): Promise<LayerCells | null> {
+        const scan = await this._scanCells(texture, width, height, LAYER_CELLS);
+        if (!scan) return null;
+        const { columns, rows, pixels } = scan;
+        return {
+            cell_u: scan.cell_u,
+            cell_v: scan.cell_v,
+            runs: coveredRuns(pixels, columns, rows, columns, rows),
+        };
+    }
+
+    /**
+     * Which cells of a grid over a drawn layer it has anything in. Each cell
+     * is a square of texels, the smallest power of two that leaves at most
+     * `max_cells` cells along the longer side. The GPU reads every texel of
+     * each cell and marks the cell when any is not transparent, so nothing
+     * faint is missed. Only the small grid is read back, without waiting on
+     * the GPU. Resolves `null` when the pass could not be drawn.
+     * @param width Size of the layer in texels
+     * @returns A pixel a cell, row by row from the top, alpha above 0 for
+     * a cell with anything in it
+     */
+    private async _scanCells(
+        texture: CanvasTexture,
+        width: number,
+        height: number,
+        max_cells: number,
+    ): Promise<LayerScan | null> {
         if (!width || !height) return null;
         let block = 1;
         while (
             Math.max(Math.ceil(width / block), Math.ceil(height / block)) >
-            LAYER_CELLS
+            max_cells
         ) {
             block *= 2;
         }
@@ -2002,13 +2219,258 @@ export class Map3DViewer {
             target.dispose();
         }
         // A pass that did not run, such as when the shader could not be
-        // made, leaves the layer drawn over the whole floor
+        // made, finds nothing
         if (!pixels[0]) return null;
         return {
+            columns,
+            rows,
+            block,
             cell_u: block / width,
             cell_v: block / height,
-            runs: coveredRuns(pixels, columns, rows, columns, rows),
+            pixels,
         };
+    }
+
+    /**
+     * Find the labels in the label layer and cut each out into a texture of
+     * its own: the marks near enough to each other to be one label, with a
+     * cell around them. A label's cut clears the cells of any other label
+     * inside it, and each texture is filtered on its own.
+     * @param current Whether the layer is still the one on show
+     */
+    private async _findLabels(
+        canvas: HTMLCanvasElement,
+        current: () => boolean,
+    ) {
+        const { width, height } = canvas;
+        // A texture to scan with, which leaves the canvas to cut from. The
+        // scan reads only its full size, so it has no smaller levels.
+        const scan_texture = new CanvasTexture(canvas);
+        scan_texture.generateMipmaps = false;
+        scan_texture.minFilter = LinearFilter;
+        let scan: LayerScan | null = null;
+        try {
+            scan = await this._scanCells(
+                scan_texture,
+                width,
+                height,
+                LABEL_CELLS,
+            );
+        } catch {
+            scan = null;
+        } finally {
+            scan_texture.dispose();
+        }
+        if (!current()) return;
+        scan ??= scanOnCpu(canvas, LABEL_CELLS);
+        if (!scan) return;
+        const { columns, rows, block } = scan;
+        const reach = this._labelReach(scan.cell_u, scan.cell_v);
+        const { boxes, membership } = cellGroups(
+            scan.pixels,
+            columns,
+            rows,
+            reach,
+        );
+        // Each label with a cell around it, in cells of the grid
+        const cuts = boxes.map((box) => ({
+            first_column: Math.max(0, box[0] - 1),
+            first_row: Math.max(0, box[1] - 1),
+            last_column: Math.min(columns - 1, box[2] + 1),
+            last_row: Math.min(rows - 1, box[3] + 1),
+        }));
+        const area = cuts.reduce(
+            (sum, cut) =>
+                sum +
+                (cut.last_column - cut.first_column + 1) *
+                    (cut.last_row - cut.first_row + 1) *
+                    block *
+                    block,
+            0,
+        );
+        let parts: LabelPart[];
+        if (area > width * height) {
+            // Labels whose boxes hold each other would need more than the
+            // layer itself, so the layer lies on the floor as one
+            const texture = this._textureOf(canvas);
+            texture.premultiplyAlpha = true;
+            parts = [{ region: [0, 0, 1, 1], texture, flat: true }];
+        } else {
+            parts = cuts.map((cut, id) =>
+                this._cutLabel(canvas, scan, membership, cut, id),
+            );
+        }
+        this._clearLabels();
+        this._label_parts = parts;
+        this._label_cell = [scan.cell_u, scan.cell_v];
+        this._label_reach = reach;
+        this._setLabels();
+        this._invalidate();
+    }
+
+    /**
+     * Cells of the label grid apart that marks still belong to one label,
+     * for cells of the given size, as a part of the layer
+     */
+    private _labelReach(cell_u: number, cell_v: number): number {
+        const cell_metres =
+            Math.min(cell_u * this._width, cell_v * this._depth) || 1;
+        return Math.min(
+            MAX_LABEL_REACH,
+            Math.max(1, Math.ceil(LABEL_REACH / cell_metres)),
+        );
+    }
+
+    /**
+     * Cut a label out of the label layer into a texture of its own. The
+     * cells of other labels inside the cut are cleared, and the cells that
+     * are the label's own are kept, for picking.
+     */
+    private _cutLabel(
+        canvas: HTMLCanvasElement,
+        scan: LayerScan,
+        membership: Int32Array,
+        cells: {
+            first_column: number;
+            first_row: number;
+            last_column: number;
+            last_row: number;
+        },
+        id: number,
+    ): LabelPart {
+        const { width, height } = canvas;
+        const { columns, block } = scan;
+        const { first_column, first_row, last_column, last_row } = cells;
+        const x = first_column * block;
+        const y = first_row * block;
+        const cut = document.createElement('canvas');
+        cut.width = Math.max(1, Math.min(width, (last_column + 1) * block) - x);
+        cut.height = Math.max(1, Math.min(height, (last_row + 1) * block) - y);
+        const context = cut.getContext('2d');
+        context?.drawImage(
+            canvas,
+            x,
+            y,
+            cut.width,
+            cut.height,
+            0,
+            0,
+            cut.width,
+            cut.height,
+        );
+        const mask_columns = last_column - first_column + 1;
+        const mask_rows = last_row - first_row + 1;
+        const mask = new Uint8Array(mask_columns * mask_rows);
+        for (let row = first_row; row <= last_row; row++) {
+            for (let column = first_column; column <= last_column; column++) {
+                const owner = membership[row * columns + column];
+                if (owner === id) {
+                    mask[
+                        (row - first_row) * mask_columns + column - first_column
+                    ] = 1;
+                } else if (owner >= 0) {
+                    // Another label's marks inside the cut are not this label's
+                    context?.clearRect(
+                        column * block - x,
+                        row * block - y,
+                        block,
+                        block,
+                    );
+                }
+            }
+        }
+        const texture = this._textureOf(cut);
+        texture.premultiplyAlpha = true;
+        return {
+            region: [
+                x / width,
+                y / height,
+                (x + cut.width) / width,
+                (y + cut.height) / height,
+            ],
+            texture,
+            mask: {
+                columns: mask_columns,
+                rows: mask_rows,
+                block,
+                cells: mask,
+            },
+            size: [cut.width, cut.height],
+        };
+    }
+
+    /**
+     * Make a billboard for each label: a plane that shows its texture, the
+     * size it is on the map, centred on its place, which is turned to face
+     * the camera before each frame.
+     */
+    private _setLabels() {
+        for (const mesh of [...this._labels.children] as Mesh<
+            BufferGeometry,
+            MeshBasicMaterial
+        >[]) {
+            mesh.geometry.dispose();
+            mesh.material.dispose();
+            this._labels.remove(mesh);
+        }
+        const bounds = new Float64Array(this._label_parts.length * 6);
+        this._label_parts.forEach((part, i) => {
+            const { region, texture } = part;
+            const [left, top, right, bottom] = region;
+            const mesh = new Mesh(
+                new PlaneGeometry(1, 1),
+                new MeshBasicMaterial({
+                    map: texture,
+                    transparent: true,
+                    premultipliedAlpha: true,
+                    depthTest: false,
+                    depthWrite: false,
+                }),
+            );
+            const width = (right - left) * this._width;
+            const depth = (bottom - top) * this._depth;
+            const x = ((left + right) / 2) * this._width;
+            const z = ((top + bottom) / 2) * this._depth;
+            mesh.scale.set(width, depth, 1);
+            mesh.position.set(x, 0, z);
+            mesh.renderOrder = 5;
+            mesh.userData['part'] = part;
+            // The whole layer lies on the floor, as labels did before
+            if (part.flat) mesh.rotation.x = -Math.PI / 2;
+            this._labels.add(mesh);
+            // Turned to face the camera, it stays within this box
+            const radius = Math.hypot(width, depth) / 2;
+            bounds.set(
+                [
+                    x - radius,
+                    -radius,
+                    z - radius,
+                    x + radius,
+                    radius,
+                    z + radius,
+                ],
+                i * 6,
+            );
+        });
+        this._label_bounds = bounds;
+        this._faceLabels();
+    }
+
+    /** Turn the labels to face the camera, upright on the screen */
+    private _faceLabels() {
+        for (const label of this._labels.children) {
+            if ((label.userData['part'] as LabelPart).flat) continue;
+            label.quaternion.copy(this._camera.quaternion);
+        }
+        this._labels.updateMatrixWorld(true);
+    }
+
+    /** Remove the labels and their textures */
+    private _clearLabels() {
+        for (const { texture } of this._label_parts) texture.dispose();
+        this._label_parts = [];
+        this._label_cell = null;
+        this._setLabels();
     }
 
     /** The pass that finds the cells of a layer, made once and kept */
@@ -2066,7 +2528,7 @@ export class Map3DViewer {
      * have anything in, in metres on the map as it is now.
      */
     private _setLayerGeometry() {
-        for (const name of ['labels', 'spaces'] as const) {
+        for (const name of ['spaces'] as const) {
             this._layer_geometry[name]?.dispose();
             this._layer_geometry[name] = null;
             const cells = this._layer_cells[name];
@@ -2149,8 +2611,8 @@ export class Map3DViewer {
         // Filtering between the levels of a mipmap reaches out about four
         // times the footprint of a pixel, which the cell around it must hold
         const reach = footprint * FILTER_REACH;
-        for (const name of ['labels', 'spaces'] as const) {
-            const mesh = name === 'labels' ? this._labels : this._spaces;
+        for (const name of ['spaces'] as const) {
+            const mesh = this._spaces;
             const cells = this._layer_cells[name];
             const geometry = this._layer_geometry[name];
             const cell = cells
@@ -2307,6 +2769,7 @@ export class Map3DViewer {
             this._applyPixelRatio();
             this._fitClipPlanes();
             this._chooseLayerGeometry();
+            this._faceLabels();
             this._renderer.render(this._scene, this._camera);
             this._updateOverlayPositions();
         });
@@ -2447,8 +2910,16 @@ export class Map3DViewer {
         }
     }
 
-    /** What the pointer is over: where on the map, and which raised element. */
-    private _hit(e: { clientX: number; clientY: number }): {
+    /**
+     * What the pointer is over: where on the map, and which raised element.
+     * @param labels Whether a label in the way counts, as the place on the
+     * map it stands on. Actions look through labels, as they did when the
+     * labels lay on the floor.
+     */
+    private _hit(
+        e: { clientX: number; clientY: number },
+        labels = false,
+    ): {
         point: Map3DPoint;
         footprint: Footprint | null;
     } | null {
@@ -2460,6 +2931,33 @@ export class Map3DViewer {
         );
         this._camera.updateMatrixWorld();
         this._raycaster.setFromCamera(pointer, this._camera);
+        if (labels && this._labels.children.length) {
+            // Labels are drawn over everything, so one in the way is hit
+            // where it shows anything, as the place on the map it shows
+            this._faceLabels();
+            for (const hit of this._raycaster.intersectObjects(
+                this._labels.children,
+                false,
+            )) {
+                const part = hit.object.userData['part'] as LabelPart;
+                const { mask, size } = part;
+                if (!mask || !size || !hit.uv) continue;
+                // The texture's rows run up from the bottom of the cut
+                const column = Math.floor((hit.uv.x * size[0]) / mask.block);
+                const row = Math.floor(((1 - hit.uv.y) * size[1]) / mask.block);
+                if (column < 0 || column >= mask.columns) continue;
+                if (row < 0 || row >= mask.rows) continue;
+                if (!mask.cells[row * mask.columns + column]) continue;
+                const [left, top, right, bottom] = part.region;
+                return {
+                    point: {
+                        x: left + hit.uv.x * (right - left),
+                        y: top + (1 - hit.uv.y) * (bottom - top),
+                    },
+                    footprint: null,
+                };
+            }
+        }
         const { ray } = this._raycaster;
         let best: MeshHit | null = null;
         // The floor is two triangles, which three tests quickly
@@ -2518,7 +3016,7 @@ export class Map3DViewer {
     private _onClick(e: Event) {
         const event = e as MouseEvent;
         if (!this.onPick || this._dragged) return;
-        const hit = this._hit(event);
+        const hit = this._hit(event, true);
         if (!hit) return;
         this.onPick({ point: hit.point, shape: this._shapeAt(hit), event });
     }
@@ -2549,7 +3047,7 @@ export class Map3DViewer {
             this._hover_frame_id = null;
             const pointer = this._hover_pointer;
             if (!pointer || this._motion.moving || this._pointers.size) return;
-            const hit = this._hit(pointer);
+            const hit = this._hit(pointer, true);
             this._setHover(hit ? this._shapeAt(hit) : null);
         });
     }
