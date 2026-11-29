@@ -168,13 +168,13 @@ describe('Map3DPageComponent', () => {
     it('sets a height for the selection and for a whole kind', async () => {
         await mount();
         const { component } = spectator;
-        component.setKindHeight('wall', '2');
+        component.setKindHeight('wall', 2);
         expect(component.heights().wall).toBe(2);
         const [table] = component
             .layers()
             .filter((_) => _.name === 'furniture');
         component.selectElement(table.element);
-        component.setSelectionHeight('1.1');
+        component.setSelectionHeight(1.1);
         expect(component.selection_height()).toBe(1.1);
     });
 

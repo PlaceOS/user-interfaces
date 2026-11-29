@@ -28,6 +28,7 @@ import {
     openConfirmModal,
     TranslatePipe,
 } from '@placeos/components';
+import { CounterComponent } from '@placeos/form-fields';
 import {
     DEFAULT_TILT,
     FLOOR_KINDS,
@@ -102,7 +103,7 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
     },
     template: `
         <header
-            class="border-base-200 bg-base-100 flex min-h-16 flex-none flex-wrap items-center gap-x-3 gap-y-1 border-b py-2 pr-4 pl-2"
+            class="border-base-300 bg-base-100 flex min-h-16 flex-none flex-wrap items-center gap-x-3 gap-y-1 border-b py-2 pr-4 pl-2"
         >
             <a
                 icon
@@ -147,6 +148,7 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
                     </p>
                     <button
                         icon
+                        default
                         matRipple
                         [disabled]="!can_undo()"
                         [matTooltip]="'APP.CONCIERGE.MAPS_3D_UNDO' | translate"
@@ -159,6 +161,7 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
                     </button>
                     <button
                         icon
+                        default
                         matRipple
                         [disabled]="!can_redo()"
                         [matTooltip]="'APP.CONCIERGE.MAPS_3D_REDO' | translate"
@@ -171,6 +174,7 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
                     </button>
                     <button
                         icon
+                        default
                         matRipple
                         more-actions
                         [disabled]="!!saving()"
@@ -202,22 +206,29 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
                         }
                     </mat-menu>
                     <button
-                        btn
+                        icon
+                        default
+                        error
                         matRipple
-                        class="inverse"
                         [disabled]="!dirty() || !!saving()"
                         (click)="discard()"
+                        [matTooltip]="'APP.CONCIERGE.MAPS_DISCARD' | translate"
                     >
-                        {{ 'APP.CONCIERGE.MAPS_DISCARD' | translate }}
+                        <icon>delete</icon>
                     </button>
                     <button
-                        btn
+                        icon
+                        default
                         matRipple
-                        class="w-24 md:w-32"
                         [disabled]="!dirty() || !!saving()"
                         (click)="save()"
+                        [matTooltip]="saving() || ('COMMON.SAVE' | translate)"
                     >
-                        {{ saving() || ('COMMON.SAVE' | translate) }}
+                        @if (saving()) {
+                            <mat-spinner />
+                        } @else {
+                            <icon>save</icon>
+                        }
                     </button>
                 }
             </div>
@@ -232,7 +243,7 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
         }
         <div
             role="tablist"
-            class="border-base-200 bg-base-100 flex flex-none border-b md:hidden"
+            class="border-base-300 bg-base-100 flex flex-none border-b md:hidden"
             [class.hidden]="!!error()"
         >
             @for (tab of narrow_tabs; track tab.id) {
@@ -261,10 +272,10 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
             <aside
                 id="map-3d-details"
                 [class]="narrow_tab() === 'details' ? '' : 'max-md:hidden'"
-                class="border-base-200 bg-base-100 flex min-h-0 w-full flex-1 flex-col overflow-y-auto text-sm md:w-80 md:flex-none md:border-r"
+                class="border-base-300 bg-base-100 flex min-h-0 w-full flex-1 flex-col overflow-y-auto text-sm md:w-80 md:flex-none md:border-r"
             >
                 @if (ready()) {
-                    <section class="border-base-200 border-b p-4">
+                    <section class="border-base-300 border-b p-4">
                         <h2 class="mb-2 font-medium">
                             {{ 'APP.CONCIERGE.MAPS_3D_FOUND' | translate }}
                         </h2>
@@ -311,38 +322,32 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
                             </p>
                         }
                     </section>
-                    <section class="border-base-200 border-b p-4">
+                    <section class="border-base-300 border-b p-4">
                         <h2 class="mb-2 font-medium">
                             {{ 'APP.CONCIERGE.MAPS_3D_SCALE' | translate }}
                         </h2>
                         <div class="flex items-center justify-between gap-2">
-                            <span>{{
+                            <label for="map-3d-width" class="min-w-0">{{
                                 'APP.CONCIERGE.MAPS_3D_WIDTH' | translate
-                            }}</span>
-                            <span class="flex items-center gap-1">
-                                <input
-                                    type="number"
-                                    name="map-width"
-                                    min="1"
-                                    step="0.1"
-                                    class="border-base-300 bg-base-100 h-8 w-20 rounded border px-2 text-right"
-                                    [attr.aria-label]="
-                                        'APP.CONCIERGE.MAPS_3D_WIDTH'
-                                            | translate
-                                    "
-                                    [ngModel]="width_metres()"
-                                    (change)="
-                                        setWidth($any($event.target).value)
-                                    "
-                                />
-                                <span class="w-4 opacity-60">m</span>
-                            </span>
+                            }}</label>
+                            <a-counter
+                                [compact]="true"
+                                name="map-width"
+                                input_id="map-3d-width"
+                                class="w-32 flex-none"
+                                [min]="1"
+                                [max]="10000"
+                                [step]="0.01"
+                                [render_fn]="metres"
+                                [ngModel]="width_metres()"
+                                (ngModelChange)="setWidth($event)"
+                            />
                         </div>
                         <p class="mt-2 text-xs leading-4 opacity-70">
                             {{ 'APP.CONCIERGE.MAPS_3D_WIDTH_HINT' | translate }}
                         </p>
                     </section>
-                    <section class="border-base-200 border-b p-4">
+                    <section class="border-base-300 border-b p-4">
                         <h2 class="mb-2 font-medium">
                             {{ 'APP.CONCIERGE.MAPS_3D_HEIGHTS' | translate }}
                         </h2>
@@ -351,7 +356,10 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
                                 <div
                                     class="flex items-center justify-between gap-2"
                                 >
-                                    <span class="flex items-center gap-2">
+                                    <label
+                                        class="flex min-w-0 items-center gap-2"
+                                        [for]="'map-3d-height-' + option.id"
+                                    >
                                         <span
                                             class="size-2 rounded-full"
                                             [style.background]="option.colour"
@@ -373,28 +381,23 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
                                                 >info</icon
                                             >
                                         }
-                                    </span>
-                                    <span class="flex items-center gap-1">
-                                        <input
-                                            type="number"
-                                            [name]="'height-' + option.id"
-                                            min="0.05"
-                                            max="20"
-                                            step="0.01"
-                                            class="border-base-300 bg-base-100 h-8 w-20 rounded border px-2 text-right"
-                                            [attr.aria-label]="
-                                                option.name | translate
-                                            "
-                                            [ngModel]="heights()[option.id]"
-                                            (change)="
-                                                setKindHeight(
-                                                    option.id,
-                                                    $any($event.target).value
-                                                )
-                                            "
-                                        />
-                                        <span class="w-4 opacity-60">m</span>
-                                    </span>
+                                    </label>
+                                    <a-counter
+                                        [compact]="true"
+                                        class="w-32 flex-none"
+                                        [name]="'height-' + option.id"
+                                        [input_id]="
+                                            'map-3d-height-' + option.id
+                                        "
+                                        [min]="0.05"
+                                        [max]="20"
+                                        [step]="0.01"
+                                        [render_fn]="metres"
+                                        [ngModel]="heights()[option.id]"
+                                        (ngModelChange)="
+                                            setKindHeight(option.id, $event)
+                                        "
+                                    />
                                 </div>
                             }
                         </div>
@@ -660,11 +663,12 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
                             </button>
                         </div>
                         <div
-                            class="bg-base-100 divide-base-300 border-base-300 flex divide-x overflow-hidden rounded-lg border shadow-sm md:flex-col md:divide-x-0 md:divide-y"
+                            class="bg-base-100 border-base-300 flex overflow-hidden rounded-lg border shadow-sm md:flex-col"
                         >
                             <button
                                 icon
                                 matRipple
+                                class="hover:bg-base-200 rounded-lg"
                                 matTooltipPosition="left"
                                 [matTooltip]="'EXPLORE.ROTATE_LEFT' | translate"
                                 [attr.aria-label]="
@@ -677,6 +681,7 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
                             <button
                                 icon
                                 matRipple
+                                class="hover:bg-base-200 rounded"
                                 matTooltipPosition="left"
                                 [matTooltip]="
                                     'EXPLORE.ROTATE_RIGHT' | translate
@@ -691,6 +696,7 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
                             <button
                                 icon
                                 matRipple
+                                class="hover:bg-base-200 rounded"
                                 matTooltipPosition="left"
                                 [matTooltip]="'EXPLORE.ZOOM_IN' | translate"
                                 [attr.aria-label]="
@@ -703,6 +709,7 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
                             <button
                                 icon
                                 matRipple
+                                class="hover:bg-base-200 rounded"
                                 matTooltipPosition="left"
                                 [matTooltip]="'EXPLORE.ZOOM_OUT' | translate"
                                 [attr.aria-label]="
@@ -715,6 +722,7 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
                             <button
                                 icon
                                 matRipple
+                                class="hover:bg-base-200 rounded"
                                 matTooltipPosition="left"
                                 [matTooltip]="'EXPLORE.ZOOM_RESET' | translate"
                                 [attr.aria-label]="
@@ -829,29 +837,28 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
                                 <div
                                     class="ml-auto flex flex-none items-center gap-1"
                                 >
-                                    <span class="text-xs opacity-70">{{
-                                        'APP.CONCIERGE.MAPS_3D_HEIGHT'
-                                            | translate
-                                    }}</span>
-                                    <input
-                                        type="number"
-                                        name="selection-height"
-                                        min="0.05"
-                                        max="20"
-                                        step="0.01"
-                                        class="border-base-300 bg-base-100 h-8 w-20 rounded border px-2 text-right"
-                                        [attr.aria-label]="
+                                    <label
+                                        for="map-3d-selection-height"
+                                        class="min-w-0 text-xs opacity-70"
+                                        >{{
                                             'APP.CONCIERGE.MAPS_3D_HEIGHT'
                                                 | translate
-                                        "
+                                        }}</label
+                                    >
+                                    <a-counter
+                                        [compact]="true"
+                                        name="selection-height"
+                                        input_id="map-3d-selection-height"
+                                        class="w-32 flex-none"
+                                        [min]="0.05"
+                                        [max]="20"
+                                        [step]="0.01"
+                                        [render_fn]="metres"
                                         [ngModel]="selection_height()"
-                                        (change)="
-                                            setSelectionHeight(
-                                                $any($event.target).value
-                                            )
+                                        (ngModelChange)="
+                                            setSelectionHeight($event)
                                         "
                                     />
-                                    <span class="opacity-60">m</span>
                                 </div>
                             }
                         </div>
@@ -901,6 +908,7 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
         MatTooltipModule,
         IconComponent,
         TranslatePipe,
+        CounterComponent,
     ],
 })
 export class Map3DPageComponent implements OnInit, HasUnsavedChanges {
@@ -970,7 +978,7 @@ export class Map3DPageComponent implements OnInit, HasUnsavedChanges {
     });
     public readonly width_metres = computed(() => {
         this._revision();
-        return Math.round((this._session?.width_metres || 0) * 10) / 10;
+        return toStep(this._session?.width_metres || 0);
     });
     public readonly heights = computed(() => {
         this._revision();
@@ -1193,13 +1201,15 @@ export class Map3DPageComponent implements OnInit, HasUnsavedChanges {
         this.clearSelection();
     }
 
-    public setWidth(value: string) {
-        const metres = parseFloat(value);
+    /** Shows a counter value in metres with 2 decimal places */
+    public readonly metres = (value: number | null) =>
+        value == null || `${value}` === '' ? '–' : `${(+value).toFixed(2)} m`;
+
+    public setWidth(metres: number) {
         if (metres > 0) this._session?.setWidthMetres(metres);
     }
 
-    public setKindHeight(kind: Map3DKind, value: string) {
-        const height = parseFloat(value);
+    public setKindHeight(kind: Map3DKind, height: number) {
         if (height > 0) this._session?.setKindHeight(kind, height);
     }
 
@@ -1212,8 +1222,7 @@ export class Map3DPageComponent implements OnInit, HasUnsavedChanges {
         this._session?.assign([layer.element], kind);
     }
 
-    public setSelectionHeight(value: string) {
-        const height = parseFloat(value);
+    public setSelectionHeight(height: number) {
         const kind = this.selection_kind();
         if (!(height > 0) || !kind) return;
         this._session?.assign(this.targets(), kind, height);

@@ -51,7 +51,7 @@ type StepEvent =
                 <input
                     type="text"
                     inputmode="decimal"
-                    class="absolute inset-0 rounded-none p-2 opacity-0 focus:opacity-100"
+                    class="absolute inset-0 h-full w-full min-w-0 rounded-none p-2 opacity-0 focus:opacity-100"
                     [attr.id]="input_id() || null"
                     [disabled]="disabled()"
                     [ngModel]="value()"
