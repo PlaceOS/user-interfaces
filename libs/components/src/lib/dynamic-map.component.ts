@@ -905,6 +905,7 @@ export class DynamicMapComponent implements OnInit, OnDestroy {
                 scale_with_zoom: !fill_bounds,
                 hover: feature.hover,
                 z_index: feature.z_index,
+                top_face: feature.top_face,
             });
         }
 

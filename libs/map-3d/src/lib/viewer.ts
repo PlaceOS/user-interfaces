@@ -70,6 +70,8 @@ export interface Map3DOverlay {
     hover?: boolean;
     min_zoom?: number;
     z_index?: string | number;
+    /** Whether a box covers only the top face of a raised element, not all of it */
+    top_face?: boolean;
 }
 
 /** Same shape as the 2D viewer's action */
@@ -2024,13 +2026,19 @@ export class Map3DViewer {
             }
 
             if (overlay.type === 'box' && bounds.w > 0 && bounds.h > 0) {
-                // The box covers the element on screen, from floor to top
+                // The box covers the element on screen from floor to top, or
+                // only its top face, so a desk's tooltip sits on the desk
                 let min_x = Infinity;
                 let min_y = Infinity;
                 let max_x = -Infinity;
                 let max_y = -Infinity;
                 let visible = true;
-                for (const height of top ? [0, top] : [0]) {
+                const heights = !top
+                    ? [0]
+                    : overlay.top_face
+                      ? [top]
+                      : [0, top];
+                for (const height of heights) {
                     for (const [dx, dy] of [
                         [0, 0],
                         [1, 0],

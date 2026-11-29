@@ -421,6 +421,8 @@ export class ExploreDesksService extends AsyncHandler implements OnDestroy {
                 content: ExploreDeskInfoComponent,
                 full_size: true,
                 no_scale: true,
+                // In 3D, the tooltip sits on the top of the desk
+                top_face: true,
                 data: {
                     id: d_id,
                     map_id: desk.name,
