@@ -61,6 +61,8 @@ Run only a target listed in that project configuration.
 
 If hot module replacement causes browser errors, serve the project with `--no-hmr`.
 
+After a change adds a package, for example after you pull or run `bun install`, restart the development server. A running server can prepare the new package when a page first imports it. A page can then load two copies of Angular. This can cause errors such as `NG0203: inject() function must be called from an injection context`. To find this cause, look in the stack trace for the same Angular file in `.angular/cache/.../vite/deps` with two different `?v=` values.
+
 ## Debugging panels
 
 Right-click within the bottom-left 32-pixel square of an application to open
