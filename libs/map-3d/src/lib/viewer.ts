@@ -158,13 +158,19 @@ const SETTLE_DELAY = 150;
 const LABEL_CELLS = 512;
 /** Metres apart that marks still belong to the same label, such as its lines */
 const LABEL_REACH = 0.3;
-/** Metres wide the outline around a label is */
+/** Most metres wide the outline around a label is */
 const LABEL_OUTLINE = 0.02;
 /** Colours of the outline around light marks and around dark ones */
 const LABEL_DARK_OUTLINE = [31, 41, 55];
 const LABEL_LIGHT_OUTLINE = [255, 255, 255];
-/** Linear light above which a mark is light, and outlined in the dark colour */
-const LABEL_LIGHT = 0.18;
+/**
+ * Linear light above which a mark is light, and outlined in the dark colour:
+ * where white gives it less than 3:1 contrast. Mid tones keep a light
+ * outline, which a dark one would read as the edge of each letter.
+ */
+const LABEL_LIGHT = 0.3;
+/** Width of the outline as a share of the width of a label's strokes */
+const LABEL_OUTLINE_SHARE = 0.4;
 /** Most pixels wide the outline around a label is */
 const MAX_LABEL_OUTLINE = 6;
 /** How opaque the outline around a label is */
@@ -569,20 +575,55 @@ function scratchCanvas(index: number, width: number, height: number) {
 }
 
 /**
+ * Pixels across the strokes of what an image holds: the mean length of the
+ * runs of solid pixels along its rows or its columns, whichever is shorter,
+ * so the long bars of letters count for little. 0 when it holds nothing.
+ * @param data RGBA pixels of the image
+ */
+export function strokeWidth(
+    data: ArrayLike<number>,
+    width: number,
+    height: number,
+): number {
+    let solid = 0;
+    let row_runs = 0;
+    let column_runs = 0;
+    for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+            const i = (y * width + x) * 4;
+            if (data[i + 3] < 128) continue;
+            solid++;
+            if (!x || data[i - 1] < 128) row_runs++;
+            if (!y || data[i - width * 4 + 3] < 128) column_runs++;
+        }
+    }
+    if (!solid) return 0;
+    return solid / Math.max(row_runs, column_runs);
+}
+
+/**
  * Put an outline around what a canvas holds, so it shows over anything of
  * its own colour: dark around light marks and light around dark ones, by
  * the linear light of each mark's own pixels, so dark text beside a white
  * badge is outlined in white. The outline is the marks' shapes drawn in its
- * colours all round them, with the marks drawn again on top. The canvas is
- * left as it was when the outline cannot be drawn.
- * @param radius Width of the outline in pixels
+ * colours all round them, with the marks drawn again on top, and is a share
+ * of the width of their strokes so it does not swamp thin text. The canvas
+ * is left as it was when the outline cannot be drawn.
+ * @param max_radius Most pixels wide the outline can be
  */
-export function outlineLabel(canvas: HTMLCanvasElement, radius: number) {
+export function outlineLabel(canvas: HTMLCanvasElement, max_radius: number) {
     const { width, height } = canvas;
     const context = canvas.getContext('2d');
-    if (!context || !width || !height || radius < 1) return;
+    if (!context || !width || !height || max_radius < 1) return;
     const image = context.getImageData(0, 0, width, height);
     const { data } = image;
+    const radius = Math.min(
+        max_radius,
+        Math.max(
+            1,
+            Math.round(strokeWidth(data, width, height) * LABEL_OUTLINE_SHARE),
+        ),
+    );
     const shapes = [
         scratchCanvas(0, width, height),
         scratchCanvas(1, width, height),
@@ -2550,8 +2591,8 @@ export class Map3DViewer {
     }
 
     /**
-     * Pixels wide the outline around a label is, in a label layer of the
-     * given width: `LABEL_OUTLINE` on the map, at least a pixel
+     * Most pixels wide the outline around a label is, in a label layer of
+     * the given width: `LABEL_OUTLINE` on the map, at least a pixel
      */
     private _outlineRadius(layer_width: number): number {
         const texels_per_metre = layer_width / (this._width || 1);

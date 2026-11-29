@@ -6,6 +6,7 @@ import {
     nearestDrawn,
     panCentre,
     renderPixelRatio,
+    strokeWidth,
     textureKey,
     turnAbout,
     turnTarget,
@@ -384,5 +385,48 @@ describe('panCentre', () => {
         const { x, y } = panCentre(centre, 1, 45, 2, 1, 0);
         // In map units, the move is along the screen's right: 45 degrees
         expect((y - 0.5) / 2 / (x - 0.5)).toBeCloseTo(1);
+    });
+});
+
+describe('strokeWidth', () => {
+    /** An image of the size given, with opaque pixels in the boxes given */
+    function image(
+        width: number,
+        height: number,
+        boxes: [number, number, number, number][],
+    ) {
+        const pixels = new Uint8ClampedArray(width * height * 4);
+        for (const [left, top, right, bottom] of boxes) {
+            for (let y = top; y < bottom; y++) {
+                for (let x = left; x < right; x++) {
+                    pixels[(y * width + x) * 4 + 3] = 255;
+                }
+            }
+        }
+        return pixels;
+    }
+
+    it('is 0 for an empty image', () => {
+        expect(strokeWidth(image(10, 10, []), 10, 10)).toBe(0);
+    });
+
+    it('measures upright and level strokes alike', () => {
+        expect(strokeWidth(image(20, 20, [[5, 0, 8, 20]]), 20, 20)).toBe(3);
+        expect(strokeWidth(image(20, 20, [[0, 5, 20, 8]]), 20, 20)).toBe(3);
+    });
+
+    it('counts the bars of a letter for little', () => {
+        // A T: a bar 2 pixels deep over a stem 2 pixels wide
+        const t = image(20, 20, [
+            [0, 0, 20, 2],
+            [9, 2, 11, 20],
+        ]);
+        expect(strokeWidth(t, 20, 20)).toBeLessThan(4);
+    });
+
+    it('ignores faint pixels', () => {
+        const pixels = image(10, 10, [[2, 0, 4, 10]]);
+        pixels[(5 * 10 + 6) * 4 + 3] = 100;
+        expect(strokeWidth(pixels, 10, 10)).toBe(2);
     });
 });
