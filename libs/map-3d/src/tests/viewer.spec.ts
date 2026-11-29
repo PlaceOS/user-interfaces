@@ -1,4 +1,33 @@
-import { panCentre, turnAbout, turnTarget } from '../lib/viewer';
+import { nearestDrawn, panCentre, turnAbout, turnTarget } from '../lib/viewer';
+
+describe('nearestDrawn', () => {
+    // A box 1 to 2 m across, up to 1 m high, 1 to 2 m down the map
+    const box = new Float64Array([1, 0, 1, 2, 1, 2]);
+
+    it('is the height above the floor with nothing raised near', () => {
+        expect(nearestDrawn({ x: 10, y: 3, z: 10 }, [box])).toBe(3);
+    });
+
+    it('is the distance to the nearest raised box', () => {
+        expect(nearestDrawn({ x: 2.5, y: 1, z: 1.5 }, [box])).toBeCloseTo(0.5);
+        expect(nearestDrawn({ x: 1.5, y: 1.2, z: 1.5 }, [box])).toBeCloseTo(
+            0.2,
+        );
+    });
+
+    it('is nothing inside a box, and skips an empty one', () => {
+        expect(nearestDrawn({ x: 1.5, y: 0.5, z: 1.5 }, [box])).toBe(0);
+        const empty = new Float64Array([
+            Infinity,
+            Infinity,
+            Infinity,
+            -Infinity,
+            -Infinity,
+            -Infinity,
+        ]);
+        expect(nearestDrawn({ x: 1.5, y: 2, z: 1.5 }, [empty])).toBe(2);
+    });
+});
 
 describe('turnTarget', () => {
     it('turns a free view by the angle asked for', () => {

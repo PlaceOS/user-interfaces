@@ -133,6 +133,10 @@ const ISOMETRIC_FIELD_OF_VIEW = 2;
 const TURN_DURATION = 300;
 /** Furthest the camera tilts from straight down, in degrees */
 const MAX_TILT = 78;
+/** Scratch point for `_project` */
+const _view_point = new Vector3();
+/** Metres a highlight is drawn above the top of what it marks */
+const HIGHLIGHT_LIFT = 0.03;
 /** Longest side of the map texture in pixels */
 const DESKTOP_TEXTURE_SIZE = 4096;
 const MOBILE_TEXTURE_SIZE = 2048;
@@ -254,6 +258,41 @@ export function panCentre(
         x: centre.x + step * (across * cos - down * sin),
         y: centre.y + step * aspect * (across * sin + down * cos),
     };
+}
+
+/**
+ * Distance from a point to the nearest thing drawn: the floor below it, or
+ * the box of a raised element. The near plane goes no further than this,
+ * as the nearer it is the less exact the depth of everything else.
+ * @param boxes Boxes of the meshes' ranges, from `rangeBounds`
+ */
+export function nearestDrawn(
+    point: { x: number; y: number; z: number },
+    boxes: readonly Float64Array[],
+): number {
+    let nearest = Math.max(0, point.y);
+    for (const bounds of boxes) {
+        for (let i = 0; i < bounds.length; i += 6) {
+            if (!(bounds[i] <= bounds[i + 3])) continue;
+            const dx = Math.max(
+                bounds[i] - point.x,
+                0,
+                point.x - bounds[i + 3],
+            );
+            const dy = Math.max(
+                bounds[i + 1] - point.y,
+                0,
+                point.y - bounds[i + 4],
+            );
+            const dz = Math.max(
+                bounds[i + 2] - point.z,
+                0,
+                point.z - bounds[i + 5],
+            );
+            nearest = Math.min(nearest, Math.hypot(dx, dy, dz));
+        }
+    }
+    return nearest;
 }
 
 function reducedMotion(): boolean {
@@ -425,6 +464,8 @@ export class Map3DViewer {
     >();
     /** Boxes around the ranges of each mesh, to find what a ray hits quickly */
     private _bounds: { solid: Float64Array; glass: Float64Array } | null = null;
+    /** Box around each highlight, which can reach past the meshes' boxes */
+    private _outline_bounds = new Map<object, Float64Array>();
     /** Map size in metres */
     private _width = 1;
     private _depth = 1;
@@ -1178,7 +1219,8 @@ export class Map3DViewer {
                 (point[1] - view_box.y) / this._unit,
             ];
             for (const shape of shapes) {
-                const y = (this._top_by_shape.get(shape.index) || 0) + 0.03;
+                const y =
+                    (this._top_by_shape.get(shape.index) || 0) + HIGHLIGHT_LIFT;
                 // A simplified element is outlined as its mesh is drawn
                 const simplified = this._simplified_by_shape.get(shape.index);
                 const outlines = simplified
@@ -1249,6 +1291,23 @@ export class Map3DViewer {
         fill.geometry.dispose();
         fill.geometry = fill_geometry;
         fill.visible = fill_indices.length > 0;
+
+        const box = [
+            Infinity,
+            Infinity,
+            Infinity,
+            -Infinity,
+            -Infinity,
+            -Infinity,
+        ];
+        for (const list of [positions, fill_positions]) {
+            for (let i = 0; i < list.length; i++) {
+                const axis = i % 3;
+                box[axis] = Math.min(box[axis], list[i]);
+                box[axis + 3] = Math.max(box[axis + 3], list[i]);
+            }
+        }
+        this._outline_bounds.set(lines, new Float64Array(box));
     }
 
     /** Distance from the target at which the whole map fits the view */
@@ -1273,12 +1332,32 @@ export class Map3DViewer {
 
     /** Keep the near and far planes close around the map, for depth precision at any distance */
     private _fitClipPlanes() {
-        const distance = this._camera.position.distanceTo(
-            this._controls.target,
-        );
-        const reach = Math.hypot(this._width, this._depth) + MAX_HEIGHT;
+        const camera = this._camera;
+        const distance = camera.position.distanceTo(this._controls.target);
+        // Tops are as high as the highest base and height together
+        const reach = Math.hypot(this._width, this._depth) + MAX_HEIGHT * 2;
         const far = distance + reach;
-        const near = Math.max(far / 20000, distance - reach);
+        // Nothing drawn is nearer than the floor or the nearest raised
+        // element, less the lift of a highlight. A point that far away is
+        // nearest to the camera's plane at a corner of the view.
+        const nearest = this._bounds
+            ? nearestDrawn(camera.position, [
+                  this._bounds.solid,
+                  this._bounds.glass,
+                  ...this._outline_bounds.values(),
+              ])
+            : camera.position.y;
+        const tan_up = Math.tan((camera.fov * Math.PI) / 360);
+        const tan_across = tan_up * (camera.aspect || 1);
+        const corner = 1 / Math.sqrt(1 + tan_up ** 2 + tan_across ** 2);
+        const near = Math.min(
+            far / 2,
+            Math.max(
+                far / 20000,
+                distance - reach,
+                (nearest - HIGHLIGHT_LIFT * 2) * corner * 0.95,
+            ),
+        );
         if (near === this._camera.near && far === this._camera.far) return;
         this._camera.near = near;
         this._camera.far = far;
@@ -1580,9 +1659,14 @@ export class Map3DViewer {
         view: { width: number; height: number },
         out: Vector3,
     ) {
-        out.set(x * this._width, height, y * this._depth).project(this._camera);
+        out.set(x * this._width, height, y * this._depth);
+        // In front of the camera, whatever the near and far planes are, as
+        // those are fitted to the map and not to the overlays
+        const visible =
+            _view_point.copy(out).applyMatrix4(this._camera.matrixWorldInverse)
+                .z < 0;
+        out.project(this._camera);
         const { width, height: view_height } = view;
-        const visible = out.z > -1 && out.z < 1;
         out.set(
             ((out.x + 1) / 2) * width,
             ((1 - out.y) / 2) * view_height,
