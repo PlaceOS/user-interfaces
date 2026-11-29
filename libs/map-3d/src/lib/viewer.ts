@@ -4,6 +4,7 @@ import {
     BufferGeometry,
     CanvasTexture,
     DoubleSide,
+    GLSL3,
     LinearFilter,
     LinearMipmapLinearFilter,
     LineBasicMaterial,
@@ -12,8 +13,10 @@ import {
     MeshBasicMaterial,
     MOUSE,
     PerspectiveCamera,
+    PlaneGeometry,
     Raycaster,
     Scene,
+    ShaderMaterial,
     ShapeUtils,
     Sphere,
     SRGBColorSpace,
@@ -21,6 +24,7 @@ import {
     Vector2,
     Vector3,
     WebGLRenderer,
+    WebGLRenderTarget,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
@@ -146,10 +150,21 @@ const MAX_PIXEL_RATIO = 2;
 const SMOOTH_PIXEL_RATIO = 1.5;
 /** Milliseconds after the view last moved that it counts as still */
 const SETTLE_DELAY = 150;
+/** How far texture filtering reaches, in the footprints of a pixel */
+const FILTER_REACH = 4;
+/** Scratch point for a corner of the map */
+const _corner_point = new Vector3();
 /** Scratch point for `_project` */
 const _view_point = new Vector3();
 /** Metres a highlight is drawn above the top of what it marks */
 const HIGHLIGHT_LIFT = 0.03;
+/**
+ * Most cells across the longer side of the map in the grid the label and
+ * space layers are drawn over. Each is drawn only over the cells it has
+ * anything in, not over the whole floor, as each costs a pass over every
+ * pixel of the view.
+ */
+const LAYER_CELLS = 128;
 /** Most samples a texture is filtered with at an angle */
 const MAX_ANISOTROPY = 8;
 /** Longest side of the map texture in pixels */
@@ -260,6 +275,15 @@ function stylesReferTo3D(svg: Element, styles: string): boolean {
     );
 }
 
+/** Cells of a grid over a drawn layer that it has anything in */
+interface LayerCells {
+    /** Size of a cell as a part of the layer's width and height */
+    cell_u: number;
+    cell_v: number;
+    /** `[row, first column, last column]` of each run of cells */
+    runs: [number, number, number][];
+}
+
 /** Action events that end a press, which a drag must not trigger */
 const RELEASE_EVENTS = new Set(['click', 'mouseup', 'pointerup', 'touchend']);
 
@@ -365,6 +389,63 @@ export function nearestDrawn(
         }
     }
     return nearest;
+}
+
+/**
+ * The cells of a grid over an image that hold anything not transparent,
+ * with the cells next to them, as runs along each row.
+ * @param pixels RGBA values of the image, row by row
+ * @returns `[row, first column, last column]` of each run
+ */
+export function coveredRuns(
+    pixels: ArrayLike<number>,
+    width: number,
+    height: number,
+    columns: number,
+    rows: number,
+): [number, number, number][] {
+    const covered = new Uint8Array(columns * rows);
+    for (let y = 0; y < height; y++) {
+        const row = Math.min(rows - 1, Math.floor((y * rows) / height));
+        const offset = y * width * 4;
+        for (let x = 0; x < width; x++) {
+            if (!pixels[offset + x * 4 + 3]) continue;
+            const column = Math.min(
+                columns - 1,
+                Math.floor((x * columns) / width),
+            );
+            covered[row * columns + column] = 1;
+        }
+    }
+    // The cells next to one that is covered take the edge of what is in it,
+    // which texture filtering spreads a little
+    const grown = new Uint8Array(columns * rows);
+    for (let row = 0; row < rows; row++) {
+        for (let column = 0; column < columns; column++) {
+            if (!covered[row * columns + column]) continue;
+            for (let dy = -1; dy <= 1; dy++) {
+                for (let dx = -1; dx <= 1; dx++) {
+                    const r = row + dy;
+                    const c = column + dx;
+                    if (r < 0 || r >= rows || c < 0 || c >= columns) continue;
+                    grown[r * columns + c] = 1;
+                }
+            }
+        }
+    }
+    const runs: [number, number, number][] = [];
+    for (let row = 0; row < rows; row++) {
+        let start = -1;
+        for (let column = 0; column <= columns; column++) {
+            const on = column < columns && grown[row * columns + column];
+            if (on && start < 0) start = column;
+            if (!on && start >= 0) {
+                runs.push([row, start, column - 1]);
+                start = -1;
+            }
+        }
+    }
+    return runs;
 }
 
 /**
@@ -604,6 +685,24 @@ export class Map3DViewer {
     private _load?: (path: string) => Promise<Map3DDetails>;
     private _map_path = '';
     private _image_generation = 0;
+    /** Cells of the layer grid the label and space layers are drawn over */
+    private _layer_cells: {
+        labels: LayerCells | null;
+        spaces: LayerCells | null;
+    } = { labels: null, spaces: null };
+    /** Counts the drawings of the layers, so cells found for an older one are dropped */
+    private _layer_generation = 0;
+    /** The pass that finds the cells of a layer */
+    private _layer_pass: {
+        scene: Scene;
+        material: ShaderMaterial;
+        quad: Mesh;
+    } | null = null;
+    /** Quads over the cells of each layer, which the layer is drawn with when near enough */
+    private _layer_geometry: {
+        labels: BufferGeometry | null;
+        spaces: BufferGeometry | null;
+    } = { labels: null, spaces: null };
     /** Texture key of the textures on show, and of those being drawn */
     private _texture_key: string | null = null;
     private _pending_texture_key: string | null = null;
@@ -965,10 +1064,10 @@ export class Map3DViewer {
             new BufferAttribute(new Float32Array([0, 1, 1, 1, 1, 0, 0, 0]), 2),
         );
         floor.setIndex([0, 2, 1, 0, 3, 2]);
-        this._floor.geometry.dispose();
+        const previous_floor = this._floor.geometry;
         this._floor.geometry = floor;
-        this._labels.geometry = floor;
-        this._spaces.geometry = floor;
+        this._setLayerGeometry();
+        previous_floor.dispose();
 
         this._top_by_id.clear();
         this._top_by_shape.clear();
@@ -1298,6 +1397,12 @@ export class Map3DViewer {
         }
         this._overlay_instances = [];
         this._controls.dispose();
+        // Some meshes share a geometry, which is disposed of once
+        const geometries = new Set<BufferGeometry>(
+            [this._layer_geometry.labels, this._layer_geometry.spaces].filter(
+                (geometry): geometry is BufferGeometry => !!geometry,
+            ),
+        );
         for (const object of [
             this._floor,
             this._solid,
@@ -1310,9 +1415,13 @@ export class Map3DViewer {
             this._hover,
             this._hover_fill,
         ]) {
-            object.geometry.dispose();
+            geometries.add(object.geometry);
             object.material.dispose();
         }
+        for (const geometry of geometries) geometry.dispose();
+        this._layer_pass?.material.dispose();
+        this._layer_pass?.quad.geometry.dispose();
+        this._layer_pass = null;
         this._texture?.dispose();
         this._label_texture?.dispose();
         this._space_texture?.dispose();
@@ -1776,6 +1885,9 @@ export class Map3DViewer {
         spaces: HTMLCanvasElement | null,
         labels: HTMLCanvasElement | null,
     ) {
+        // Sizes of the layers, before the textures take the canvases
+        const label_size = labels && [labels.width, labels.height];
+        const space_size = spaces && [spaces.width, spaces.height];
         this.map_image = floor
             ? { width: floor.width, height: floor.height }
             : null;
@@ -1806,7 +1918,251 @@ export class Map3DViewer {
         this._labels.material.map = this._label_texture;
         this._labels.material.needsUpdate = true;
         this._labels.visible = !!labels;
+
+        // The layers cover the floor until the cells they are in are known
+        this._layer_cells = { labels: null, spaces: null };
+        this._setLayerGeometry();
         this._invalidate();
+        const generation = ++this._layer_generation;
+        const label_texture = this._label_texture;
+        const space_texture = this._space_texture;
+        Promise.all([
+            label_texture && label_size
+                ? this._cellsOf(label_texture, label_size[0], label_size[1])
+                : null,
+            space_texture && space_size
+                ? this._cellsOf(space_texture, space_size[0], space_size[1])
+                : null,
+        ])
+            .then(([labels, spaces]) => {
+                // Textures drawn since replace these cells
+                if (generation !== this._layer_generation) return;
+                if (this._destroyed) return;
+                this._layer_cells = { labels, spaces };
+                this._setLayerGeometry();
+                this._invalidate();
+            })
+            // The layers keep covering the floor
+            .catch(() => undefined);
+    }
+
+    /**
+     * The cells of a grid over a drawn layer that it has anything in. Each
+     * cell is a square of texels, the smallest power of two that leaves at
+     * most `LAYER_CELLS` cells along the longer side. The GPU reads every
+     * texel of each cell and marks the cell when any is not transparent, so
+     * nothing faint is missed. Only the small grid is read back, without
+     * waiting on the GPU. Resolves `null` when the pass could not be drawn.
+     * @param width Size of the layer in texels
+     */
+    private async _cellsOf(
+        texture: CanvasTexture,
+        width: number,
+        height: number,
+    ): Promise<LayerCells | null> {
+        if (!width || !height) return null;
+        let block = 1;
+        while (
+            Math.max(Math.ceil(width / block), Math.ceil(height / block)) >
+            LAYER_CELLS
+        ) {
+            block *= 2;
+        }
+        const columns = Math.ceil(width / block);
+        const rows = Math.ceil(height / block);
+        const renderer = this._renderer;
+        // The texture goes to the GPU now, which empties its canvas
+        renderer.initTexture(texture);
+        const pass = this._layerPass();
+        pass.material.uniforms['layer'].value = texture;
+        pass.material.uniforms['size'].value.set(width, height);
+        pass.material.uniforms['block'].value = block;
+        const target = new WebGLRenderTarget(columns, rows, {
+            depthBuffer: false,
+        });
+        const pixels = new Uint8Array(columns * rows * 4);
+        const previous = renderer.getRenderTarget();
+        try {
+            renderer.setRenderTarget(target);
+            renderer.render(pass.scene, this._camera);
+        } finally {
+            renderer.setRenderTarget(previous);
+            pass.material.uniforms['layer'].value = null;
+        }
+        try {
+            await renderer.readRenderTargetPixelsAsync(
+                target,
+                0,
+                0,
+                columns,
+                rows,
+                pixels,
+            );
+        } finally {
+            target.dispose();
+        }
+        // A pass that did not run, such as when the shader could not be
+        // made, leaves the layer drawn over the whole floor
+        if (!pixels[0]) return null;
+        return {
+            cell_u: block / width,
+            cell_v: block / height,
+            runs: coveredRuns(pixels, columns, rows, columns, rows),
+        };
+    }
+
+    /** The pass that finds the cells of a layer, made once and kept */
+    private _layerPass() {
+        if (this._layer_pass) return this._layer_pass;
+        const material = new ShaderMaterial({
+            glslVersion: GLSL3,
+            uniforms: {
+                layer: { value: null },
+                size: { value: new Vector2() },
+                block: { value: 1 },
+            },
+            vertexShader: `void main() {
+                gl_Position = vec4(position.xy, 0.0, 1.0);
+            }`,
+            // Rows of the texture run up from the bottom of the canvas
+            fragmentShader: `uniform sampler2D layer;
+            uniform vec2 size;
+            uniform float block;
+            out highp vec4 cell_colour;
+            void main() {
+                ivec2 cell = ivec2(gl_FragCoord.xy);
+                int b = int(block);
+                int w = int(size.x);
+                int h = int(size.y);
+                float found = 0.0;
+                for (int dy = 0; dy < 1024; dy++) {
+                    int y = cell.y * b + dy;
+                    if (dy >= b || y >= h || found > 0.0) break;
+                    for (int dx = 0; dx < 1024; dx++) {
+                        int x = cell.x * b + dx;
+                        if (dx >= b || x >= w) break;
+                        if (texelFetch(layer, ivec2(x, h - 1 - y), 0).a > 0.0) {
+                            found = 1.0;
+                            break;
+                        }
+                    }
+                }
+                // Red marks that the cell was read, alpha that it holds anything
+                cell_colour = vec4(1.0, 0.0, 0.0, found);
+            }`,
+            depthTest: false,
+            depthWrite: false,
+        });
+        const quad = new Mesh(new PlaneGeometry(2, 2), material);
+        quad.frustumCulled = false;
+        const scene = new Scene();
+        scene.add(quad);
+        this._layer_pass = { scene, material, quad };
+        return this._layer_pass;
+    }
+
+    /**
+     * Build quads for the label and space layers over only the cells they
+     * have anything in, in metres on the map as it is now.
+     */
+    private _setLayerGeometry() {
+        for (const name of ['labels', 'spaces'] as const) {
+            this._layer_geometry[name]?.dispose();
+            this._layer_geometry[name] = null;
+            const cells = this._layer_cells[name];
+            if (!cells) continue;
+            const { cell_u, cell_v, runs } = cells;
+            const positions = new Float32Array(runs.length * 12);
+            const uvs = new Float32Array(runs.length * 8);
+            const indices: number[] = [];
+            runs.forEach(([row, first, last], i) => {
+                const u0 = first * cell_u;
+                const u1 = Math.min(1, (last + 1) * cell_u);
+                const v0 = row * cell_v;
+                const v1 = Math.min(1, (row + 1) * cell_v);
+                const corners = [
+                    [u0, v0],
+                    [u1, v0],
+                    [u1, v1],
+                    [u0, v1],
+                ];
+                corners.forEach(([u, v], k) => {
+                    positions.set(
+                        [u * this._width, 0, v * this._depth],
+                        (i * 4 + k) * 3,
+                    );
+                    uvs.set([u, 1 - v], (i * 4 + k) * 2);
+                });
+                const first_vertex = i * 4;
+                indices.push(
+                    first_vertex,
+                    first_vertex + 2,
+                    first_vertex + 1,
+                    first_vertex,
+                    first_vertex + 3,
+                    first_vertex + 2,
+                );
+            });
+            const geometry = new BufferGeometry();
+            geometry.setAttribute(
+                'position',
+                new BufferAttribute(positions, 3),
+            );
+            geometry.setAttribute('uv', new BufferAttribute(uvs, 2));
+            geometry.setIndex(indices);
+            geometry.computeBoundingSphere();
+            this._layer_geometry[name] = geometry;
+        }
+        this._chooseLayerGeometry();
+    }
+
+    /**
+     * Draw each layer over its cells, or over the whole floor when the view
+     * is so far out that filtering a pixel of the layer reaches further than
+     * the cell around what it has in it. That is measured at the furthest
+     * corner of the map, along the floor where it is seen at an angle.
+     */
+    private _chooseLayerGeometry() {
+        const camera = this._camera;
+        const height = this._renderer.getContext().drawingBufferHeight || 1;
+        let footprint = 0;
+        for (const [x, z] of [
+            [0, 0],
+            [this._width, 0],
+            [this._width, this._depth],
+            [0, this._depth],
+        ]) {
+            const distance = camera.position.distanceTo(
+                _corner_point.set(x, 0, z),
+            );
+            // Metres a pixel covers there, across and along the floor
+            const across =
+                (2 * distance * Math.tan((camera.fov * Math.PI) / 360)) /
+                height;
+            // A camera at the floor sees it edge on, so the floor is used
+            const along =
+                camera.position.y > 0.01
+                    ? (across * distance) / camera.position.y
+                    : Infinity;
+            footprint = Math.max(footprint, along);
+        }
+        // Filtering between the levels of a mipmap reaches out about four
+        // times the footprint of a pixel, which the cell around it must hold
+        const reach = footprint * FILTER_REACH;
+        for (const name of ['labels', 'spaces'] as const) {
+            const mesh = name === 'labels' ? this._labels : this._spaces;
+            const cells = this._layer_cells[name];
+            const geometry = this._layer_geometry[name];
+            const cell = cells
+                ? Math.min(
+                      cells.cell_u * this._width,
+                      cells.cell_v * this._depth,
+                  )
+                : 0;
+            const target =
+                geometry && reach <= cell ? geometry : this._floor.geometry;
+            if (mesh.geometry !== target) mesh.geometry = target;
+        }
     }
 
     /**
@@ -1950,6 +2306,7 @@ export class Map3DViewer {
             this._noteMove(now);
             this._applyPixelRatio();
             this._fitClipPlanes();
+            this._chooseLayerGeometry();
             this._renderer.render(this._scene, this._camera);
             this._updateOverlayPositions();
         });

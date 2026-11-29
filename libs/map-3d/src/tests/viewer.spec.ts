@@ -1,5 +1,6 @@
 import { setAnnotation } from '../lib/annotations';
 import {
+    coveredRuns,
     multisampled,
     nearestDrawn,
     panCentre,
@@ -9,6 +10,39 @@ import {
     turnTarget,
     ViewMotion,
 } from '../lib/viewer';
+
+describe('coveredRuns', () => {
+    /** An image of the size given, with opaque pixels at the points given */
+    function image(width: number, height: number, points: [number, number][]) {
+        const pixels = new Uint8ClampedArray(width * height * 4);
+        for (const [x, y] of points) pixels[(y * width + x) * 4 + 3] = 255;
+        return pixels;
+    }
+
+    it('covers nothing in an empty image', () => {
+        expect(coveredRuns(image(40, 40, []), 40, 40, 4, 4)).toEqual([]);
+    });
+
+    it('covers the cell of a pixel and the cells around it, as runs', () => {
+        // 10 px cells: the pixel at 25, 15 is in column 2, row 1
+        const runs = coveredRuns(image(40, 40, [[25, 15]]), 40, 40, 4, 4);
+        expect(runs).toEqual([
+            [0, 1, 3],
+            [1, 1, 3],
+            [2, 1, 3],
+        ]);
+    });
+
+    it('finds a single faint pixel, as thin text has', () => {
+        const pixels = image(400, 400, []);
+        pixels[(399 * 400 + 0) * 4 + 3] = 1;
+        const runs = coveredRuns(pixels, 400, 400, 4, 4);
+        expect(runs).toEqual([
+            [2, 0, 1],
+            [3, 0, 1],
+        ]);
+    });
+});
 
 describe('nearestDrawn', () => {
     // A box 1 to 2 m across, up to 1 m high, 1 to 2 m down the map
