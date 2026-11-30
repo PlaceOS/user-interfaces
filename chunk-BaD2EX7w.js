@@ -1,0 +1,1 @@
+import{t as Fo}from"./main-BSS5E45G.js";function n(){Fo(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
