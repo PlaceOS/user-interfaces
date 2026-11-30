@@ -687,14 +687,14 @@ export class MeetingFlowOptionsComponent {
             );
             if (result.reason !== 'done') return;
         }
+        // The template calls this without a handler, so it must not reject.
         this.loading.set(true);
         try {
-            await this._event_form.postForm().catch((_) => {
-                notifyError(_);
-                throw _;
-            });
+            await this._event_form.postForm();
             this._router.navigate(['/book', 'meeting', 'success']);
             notifySuccess(i18n('APP.WORKPLACE.MEETING_BOOKED'));
+        } catch (e) {
+            notifyError(e);
         } finally {
             this.loading.set(false);
         }

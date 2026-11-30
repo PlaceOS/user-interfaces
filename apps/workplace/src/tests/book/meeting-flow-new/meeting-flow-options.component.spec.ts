@@ -306,7 +306,9 @@ describe('MeetingFlowOptionsComponent', () => {
 
     it('should surface an error and reset loading when posting fails', async () => {
         post_form.mockRejectedValue('boom');
-        await expect(spectator.component.confirmBooking()).rejects.toBe('boom');
+        await expect(
+            spectator.component.confirmBooking(),
+        ).resolves.toBeUndefined();
         expect(snackbar.open).toHaveBeenCalledWith(
             'boom',
             'OK',

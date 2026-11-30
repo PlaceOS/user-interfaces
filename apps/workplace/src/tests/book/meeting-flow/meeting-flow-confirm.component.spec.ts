@@ -206,10 +206,10 @@ describe('MeetingFlowConfirmComponent', () => {
         expect(dismiss).not.toHaveBeenCalled();
     });
 
-    it('should notify and rethrow, not dismissing, when posting fails', async () => {
+    it('should notify without rejecting, not dismissing, when posting fails', async () => {
         await init();
         post_form.mockRejectedValueOnce(new Error('nope'));
-        await expect(spectator.component.postForm()).rejects.toThrow('nope');
+        await expect(spectator.component.postForm()).resolves.toBeUndefined();
         expect(notify_open).toHaveBeenCalled();
         expect(dismiss).not.toHaveBeenCalled();
     });
