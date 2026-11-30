@@ -103,6 +103,9 @@ describe('DashboardsService', () => {
         vi.mocked(ts_client.listDashboardAlerts).mockResolvedValue({
             data: [],
         } as any);
+        vi.mocked(ts_client.showSystem).mockResolvedValue(
+            new ts_client.PlaceSystem(),
+        );
         vi.mocked(ts_client.removeAlertDashboard).mockResolvedValue(undefined);
         vi.mocked(ts_client.removeAlert).mockResolvedValue(undefined);
         vi.mocked(ts_client.authorise).mockResolvedValue('jwt-token');
@@ -701,6 +704,7 @@ describe('DashboardsService', () => {
             expect(
                 spectator.service.dashboard_alerts().map((a) => a.location),
             ).toEqual(['sys-1', 'sys-2']);
+            expect(ts_client.showSystem).not.toHaveBeenCalled();
 
             // Source removes the false topic when the module reconnects
             send(topic('sys-1', 'Display'), '');
@@ -745,6 +749,72 @@ describe('DashboardsService', () => {
                 spectator.service.dashboard_alerts().map((a) => a.location),
             ).toEqual(['sys-1']);
             (spectator.service as any).destroy();
+        });
+
+        it('uses the configured severity for each offline module in system order', async () => {
+            const { notifyAlert } = spectator.inject(AlertNotificationService);
+            vi.mocked(ts_client.showSystem).mockResolvedValue(
+                new ts_client.PlaceSystem({
+                    modules: ['mod-a', 'mod-b', 'mod-c', 'mod-d'],
+                    module_data: [
+                        {
+                            id: 'mod-d',
+                            name: 'Display',
+                            custom_name: 'Projector',
+                            alert_level: 'low',
+                        },
+                        {
+                            id: 'mod-b',
+                            name: 'Display',
+                            alert_level: 'critical',
+                        },
+                        { id: 'mod-a', name: 'Display', alert_level: null },
+                        { id: 'mod-c', name: 'Display', alert_level: 'high' },
+                    ] as ts_client.PlaceModule[],
+                }),
+            );
+            send(topic('sys-1', 'Display'), false);
+            send(topic('sys-1', 'Display', 2), false);
+            send(topic('sys-1', 'Display', 3), false);
+            send(topic('sys-1', 'Projector'), false);
+            await vi.advanceTimersByTimeAsync(100);
+
+            expect(ts_client.showSystem).toHaveBeenCalledExactlyOnceWith(
+                'sys-1',
+                { complete: true },
+            );
+            expect(
+                spectator.service
+                    .dashboard_alerts()
+                    .map(({ device, severity }) => [device, severity]),
+            ).toEqual([
+                ['Display_1', 'medium'],
+                ['Display_2', 'critical'],
+                ['Display_3', 'high'],
+                ['Projector_1', 'low'],
+            ]);
+            expect(notifyAlert).toHaveBeenCalledTimes(4);
+            expect(notifyAlert).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    device: 'Display_2',
+                    severity: 'critical',
+                }),
+            );
+        });
+
+        it('keeps offline alerts at medium when system details cannot be loaded', async () => {
+            vi.mocked(ts_client.showSystem).mockRejectedValue(
+                new Error('Unavailable'),
+            );
+            send(topic('sys-1', 'Display'), false);
+            await vi.advanceTimersByTimeAsync(100);
+
+            expect(spectator.service.dashboard_alerts()).toEqual([
+                expect.objectContaining({
+                    device: 'Display_1',
+                    severity: 'medium',
+                }),
+            ]);
         });
 
         it('drops the alert of a topic the broker removes', () => {

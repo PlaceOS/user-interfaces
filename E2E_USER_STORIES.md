@@ -459,10 +459,8 @@ runs `source` and `mosquitto` for this, and the specs drive state with a purpose
 set through `exec`). See "MQTT" in `e2e/README.md`.
 
 **The broker is asserted directly, not only through the page.** Stagehand builds the hot list
-from the broker's retained state alone: the latest value of each topic, with an emptied topic
-removed. It used to re-check every alert over REST (a module list and a state read per alert, on
-every message), which made it slow and hid wrong data on the broker; that went once the MQTT rows
-below were green.
+from the latest value of each retained topic, with an emptied topic removed. For the built-in
+disconnected-device alerts, Stagehand reads severity from the affected system's module configuration.
 
 | ID | P | Story | Status |
 |----|---|-------|--------|
@@ -485,6 +483,7 @@ below were green.
 | SH-MQTT-21 | P1 | Retained topics nothing maps to (left by a module deleted while source was down, or by an older source) are removed when source starts. | **done, not automated** — verified by hand with a planted topic. source spec `sweeps retained topics that nothing maps to`. |
 | SH-HOT-02 | P1 | A module added to a system after stagehand has loaded it can still raise an alert. | **done** — `local/stagehand-hotlist.spec.ts`. Was a module list cached forever by the REST re-check, which is gone. |
 | SH-HOT-03 | P0 | A deleted module leaves the hot list, the module after it is listed at its index, and the page makes no per-alert REST calls. | **done** — `local/stagehand-hotlist.spec.ts`. Red against the REST re-checking stagehand: an emptied topic failed to parse, so the deleted module stayed listed. |
+| SH-HOT-04 | P1 | An offline device uses its configured severity, including after its index changes. | Covered by `local/stagehand-hotlist.spec.ts`. |
 
 ### Support groups
 

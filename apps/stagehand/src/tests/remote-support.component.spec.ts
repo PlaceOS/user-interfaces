@@ -300,6 +300,20 @@ describe('RemoteSupportComponent', () => {
         ]);
     });
 
+    it('shows a critical issue ahead of lower-severity issues in a room', () => {
+        spectator.component.room_list.set([room({ id: 'a' })] as any);
+        dashboard_alerts.set([
+            { id: 'al-1', location: 'a', severity: 'medium' },
+            { id: 'al-2', location: 'a', severity: 'critical' },
+        ]);
+
+        expect(
+            spectator.component
+                .room_data()[0]
+                .issues.map((issue) => issue.severity),
+        ).toEqual(['critical', 'medium']);
+    });
+
     it('should sort alert columns by number of alerts', () => {
         expect(spectator.component.alert_sort([1, 2], [1, 2, 3])).toBe(-1);
         expect(spectator.component.alert_sort([], [1])).toBe(-1);

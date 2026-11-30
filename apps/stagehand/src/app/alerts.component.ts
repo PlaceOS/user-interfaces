@@ -21,6 +21,7 @@ import { IconComponent, SimpleTableComponent } from '@placeos/components';
 import { showSystem } from '@placeos/ts-client';
 import { DashboardsService } from './dashboards/dashboards.service';
 import { afterPageTransition } from './page-transitions';
+import { ALERT_SEVERITY_DISPLAY } from './ui/alert-severity';
 import { PulseOnChangeDirective } from './ui/pulse-on-change.directive';
 import { backofficeLink } from './ui/sidebar.component';
 import { StagehandPageComponent } from './ui/stagehand-page.component';
@@ -394,12 +395,7 @@ export class AlertsComponent extends AsyncHandler implements OnInit {
     });
 
     public readonly search = signal('');
-    public readonly severity_types = {
-        critical: { icon: 'dangerous', class: 'text-error', text: 'Critical' },
-        high: { icon: 'warning', class: 'text-warning', text: 'Warning' },
-        medium: { icon: 'info', class: 'text-info', text: 'Info' },
-        low: { icon: 'info', class: 'text-info', text: 'Low' },
-    };
+    public readonly severity_types = ALERT_SEVERITY_DISPLAY;
     public readonly device_types = {
         display: { icon: 'devices', text: 'Display' },
         audio: { icon: 'mic', text: 'Audio' },

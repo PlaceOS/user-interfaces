@@ -7,8 +7,8 @@
  *   harness reports connected: true                 -> gone again
  *
  * The broker is asserted alongside the page at every step. Stagehand takes the
- * hot list straight from the broker's retained state, with no REST checks, so
- * these are what say the page follows the broker.
+ * hot list from the broker's retained state and reads severity from module
+ * configuration, so the broker proves whether a device belongs on the list.
  *
  * "Not listed" needs a control (see e2e/README.md, Conventions): the page shows
  * a spinner, not an empty table, until its first alert. So the system also
@@ -222,16 +222,32 @@ test('SH-HOT-03: a deleted module leaves the list, and the module after it takes
         await openHotList(page);
 
         const first = await addHarness(adminApi, system.id, harnessDriverId);
-        const second = await addHarness(adminApi, system.id, harnessDriverId);
+        const second = await addHarness(adminApi, system.id, harnessDriverId, {
+            alert_level: 'critical',
+        });
         await waitForConnected(adminApi, first.id, true);
         await waitForConnected(adminApi, second.id, true);
         await setConnected(adminApi, first.id, false);
         await setConnected(adminApi, second.id, false);
         await expectHotList(page, system.id, ['Display_1', 'Display_2']);
+        await expect
+            .poll(async () => {
+                const rows = await hotListRows(page, system.id);
+                return rows
+                    .find((row) => row.device === 'Display_2')
+                    ?.cells.join(' ');
+            })
+            .toContain('Critical');
 
         // the second becomes Display_1; nothing is left at Display_2
         await deleteModule(adminApi, first.id);
         await expectHotList(page, system.id, ['Display_1']);
+        await expect
+            .poll(async () => {
+                const [row] = await hotListRows(page, system.id);
+                return row?.cells.join(' ');
+            })
+            .toContain('Critical');
 
         // and it is the second module listed there, so reconnecting it clears it
         await setConnected(adminApi, second.id, true);

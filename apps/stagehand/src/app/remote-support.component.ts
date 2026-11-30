@@ -39,6 +39,7 @@ import { Alert } from './dashboards/broker-alerts';
 import { DashboardsService } from './dashboards/dashboards.service';
 import { afterPageTransition } from './page-transitions';
 import { SupportService } from './support.service';
+import { ALERT_SEVERITY_DISPLAY } from './ui/alert-severity';
 import { CameraImageComponent } from './ui/camera-image.component';
 import { PulseOnChangeDirective } from './ui/pulse-on-change.directive';
 import { backofficeLink } from './ui/sidebar.component';
@@ -304,26 +305,14 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                 <ng-template #issue_template let-data="data">
                     @if (data?.length) {
                         @let issue = data[0];
+                        @let severity = severity_types[issue.severity];
                         <div class="flex items-center space-x-2 p-4">
                             <icon
                                 className="material-symbols-outlined"
                                 class="text-2xl"
-                                [class.text-error]="
-                                    issue.severity === 'critical'
-                                "
-                                [class.text-warning]="
-                                    issue.severity !== 'critical'
-                                "
-                                [label]="
-                                    issue.severity === 'critical'
-                                        ? 'Critical'
-                                        : 'Warning'
-                                "
-                                >{{
-                                    issue.severity === 'critical'
-                                        ? 'warning'
-                                        : 'error'
-                                }}</icon
+                                [class]="severity?.class"
+                                [label]="severity?.text"
+                                >{{ severity?.icon }}</icon
                             >
                             <div class="flex flex-col">
                                 <div>{{ issue.subject }}</div>
@@ -426,6 +415,7 @@ export class RemoteSupportComponent extends AsyncHandler implements OnInit {
     public readonly loading = this._support.loading;
 
     public readonly alerts = this._dashboard.dashboard_alerts;
+    public readonly severity_types = ALERT_SEVERITY_DISPLAY;
     public readonly alert_sort = (a: unknown[], b: unknown[]) =>
         (a?.length || 0) - (b?.length || 0);
 
@@ -478,6 +468,13 @@ export class RemoteSupportComponent extends AsyncHandler implements OnInit {
         for (const alert of this.alerts()) {
             if (!issues.has(alert.location)) issues.set(alert.location, []);
             issues.get(alert.location).push(alert);
+        }
+        for (const room_issues of issues.values()) {
+            room_issues.sort(
+                (a, b) =>
+                    (this.severity_types[b.severity]?.rank ?? 0) -
+                    (this.severity_types[a.severity]?.rank ?? 0),
+            );
         }
         return this.zone_rooms().map((rm) => ({
             ...rm,
