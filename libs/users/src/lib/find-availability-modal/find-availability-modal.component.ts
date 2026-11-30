@@ -1,3 +1,4 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
 import {
     AfterViewInit,
@@ -13,12 +14,6 @@ import {
     viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
 import { AsyncHandler, User } from '@placeos/common';
 import {
     addMinutes,
@@ -30,6 +25,7 @@ import {
     setHours,
     startOfDay,
 } from 'date-fns';
+import { DialogCloseDirective } from 'libs/components/src/lib/controls/dialog';
 import { DurationPipe } from 'libs/components/src/lib/duration.pipe';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
@@ -67,8 +63,8 @@ function sameEmail(a: string, b: string) {
                 <button
                     [attr.aria-label]="'COMMON.CLOSE' | translate"
                     icon
-                    matRipple
-                    mat-dialog-close
+                    ripple
+                    appDialogClose
                 >
                     <icon>close</icon>
                 </button>
@@ -255,8 +251,8 @@ function sameEmail(a: string, b: string) {
             >
                 <button
                     btn
-                    matRipple
-                    [mat-dialog-close]="true"
+                    ripple
+                    [appDialogClose]="true"
                     class="clear text-secondary"
                 >
                     <div class="flex items-center">
@@ -287,14 +283,13 @@ function sameEmail(a: string, b: string) {
     ],
     imports: [
         CommonModule,
-        MatRippleModule,
         TranslatePipe,
         UserAvailabilityComponent,
         UserAvatarComponent,
         UserSearchFieldComponent,
         DateFieldComponent,
         IconComponent,
-        MatDialogModule,
+        DialogCloseDirective,
         DurationPipe,
         FormsModule,
     ],
@@ -303,10 +298,10 @@ export class FindAvailabilityModalComponent
     extends AsyncHandler
     implements AfterViewInit
 {
-    private _data = inject<FindAvailabilityData>(MAT_DIALOG_DATA);
+    private _data = inject<FindAvailabilityData>(DIALOG_DATA);
     private _renderer = inject(Renderer2);
     private _dialog_ref =
-        inject<MatDialogRef<FindAvailabilityModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, FindAvailabilityModalComponent>>(DialogRef);
     private _injector = inject(Injector);
 
     public readonly users = signal<User[]>([...this._data.users]);

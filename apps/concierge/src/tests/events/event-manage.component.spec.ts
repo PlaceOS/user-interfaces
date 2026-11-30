@@ -77,24 +77,11 @@ describe('EventManageComponent', () => {
         spectator = createComponent();
     });
 
-    it('should add and remove tags on the model', () => {
-        const input = { value: '' } as HTMLInputElement;
-        spectator.component.addTag({
-            value: 'vip',
-            chipInput: { inputElement: input },
-        } as any);
-        expect(spectator.component.tag_list()).toContain('vip');
-        expect(input.value).toBe('');
+    it('should set the tags on the model', () => {
+        spectator.component.setTags(['vip']);
+        expect(spectator.component.tag_list()).toEqual(['vip']);
 
-        spectator.component.removeTag('vip');
-        expect(spectator.component.tag_list()).not.toContain('vip');
-    });
-
-    it('should ignore blank tags', () => {
-        spectator.component.addTag({
-            value: '   ',
-            chipInput: { inputElement: { value: '' } },
-        } as any);
+        spectator.component.setTags([]);
         expect(spectator.component.tag_list()).toEqual([]);
     });
 
@@ -112,11 +99,11 @@ describe('EventManageComponent', () => {
 
     it('should update the event access from the publish select', async () => {
         spectator.detectChanges();
-        spectator.click('mat-select');
+        spectator.click('app-select');
         await spectator.fixture.whenStable();
 
         const options = Array.from(
-            document.querySelectorAll<HTMLElement>('mat-option'),
+            document.querySelectorAll<HTMLElement>('app-option'),
         );
         options[2].click();
         await spectator.fixture.whenStable();

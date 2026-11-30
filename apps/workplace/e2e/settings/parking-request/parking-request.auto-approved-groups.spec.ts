@@ -88,12 +88,12 @@ async function untouchedForm(page: Page) {
     await expect(page).toHaveURL(/#\/book\/parking-request\/form$/);
 }
 
-/** The approver mat-select has no name or id; reach it through its heading. */
+/** The approver app-select has no name or id; reach it through its heading. */
 function approverHeading(root: Locator) {
     return root.locator('h3').filter({ hasText: 'Approver Group' });
 }
 function approverSelect(root: Locator) {
-    return approverHeading(root).locator('xpath=..').locator('mat-select');
+    return approverHeading(root).locator('xpath=..').locator('app-select');
 }
 
 test.describe('parking.auto_approved_groups', () => {
@@ -106,7 +106,7 @@ test.describe('parking.auto_approved_groups', () => {
         await expect(approverHeading(root)).toHaveCount(0);
         await expect(approverSelect(root)).toHaveCount(0);
         // The form itself still rendered: only the approver block was removed.
-        await expect(root.locator('mat-select').first()).toBeVisible();
+        await expect(root.locator('app-select').first()).toBeVisible();
         await untouchedForm(staffPage);
     });
 

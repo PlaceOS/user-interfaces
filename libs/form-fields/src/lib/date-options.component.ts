@@ -11,8 +11,6 @@ import {
     output,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AsyncHandler } from '@placeos/common';
 import {
@@ -28,6 +26,7 @@ import {
     startOfWeek,
     subDays,
 } from 'date-fns';
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 import { CustomTooltipComponent } from 'libs/components/src/lib/custom-tooltip.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
@@ -41,7 +40,7 @@ type DayOfWeek = 0 | 1 | 2 | 3 | 4 | 5 | 6;
         @if (is_new()) {
             <button
                 icon
-                matRipple
+                ripple
                 class="relative rounded-sm"
                 customTooltip
                 [content]="calendar_picker"
@@ -55,7 +54,7 @@ type DayOfWeek = 0 | 1 | 2 | 3 | 4 | 5 | 6;
         }
         <button
             icon
-            matRipple
+            ripple
             class="hover:bg-base-200 rounded-sm"
             data-shortcut="previous"
             [disabled]="disabled()"
@@ -67,7 +66,7 @@ type DayOfWeek = 0 | 1 | 2 | 3 | 4 | 5 | 6;
         @if (!is_new()) {
             <button
                 icon
-                matRipple
+                ripple
                 class="hover:bg-base-200 rounded-sm"
                 data-shortcut="next"
                 [disabled]="disabled()"
@@ -78,7 +77,7 @@ type DayOfWeek = 0 | 1 | 2 | 3 | 4 | 5 | 6;
             </button>
         }
         <button
-            matRipple
+            ripple
             data-shortcut="today"
             [disabled]="disabled()"
             (click)="setDate()"
@@ -117,7 +116,7 @@ type DayOfWeek = 0 | 1 | 2 | 3 | 4 | 5 | 6;
         @if (is_new()) {
             <button
                 icon
-                matRipple
+                ripple
                 class="hover:bg-base-200 rounded-sm"
                 data-shortcut="next"
                 [disabled]="disabled()"
@@ -128,11 +127,11 @@ type DayOfWeek = 0 | 1 | 2 | 3 | 4 | 5 | 6;
             </button>
         }
         @if (!is_new()) {
-            <div [matTooltip]="'COMMON.SELECT_DATE' | translate">
+            <div [appTooltip]="'COMMON.SELECT_DATE' | translate">
                 <button
                     icon
                     default
-                    matRipple
+                    ripple
                     customTooltip
                     [content]="calendar_picker"
                     yPosition="top"
@@ -170,12 +169,11 @@ type DayOfWeek = 0 | 1 | 2 | 3 | 4 | 5 | 6;
     imports: [
         CommonModule,
         FormsModule,
-        MatRippleModule,
         TranslatePipe,
         CustomTooltipComponent,
         DateCalendarComponent,
         IconComponent,
-        MatTooltipModule,
+        TooltipDirective,
     ],
 })
 export class DateOptionsComponent

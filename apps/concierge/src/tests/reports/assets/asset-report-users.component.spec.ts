@@ -1,7 +1,10 @@
 import { signal } from '@angular/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { IconComponent, SimpleTableComponent } from '@placeos/components';
+import {
+    IconComponent,
+    SimpleTableComponent,
+    TooltipDirective,
+} from '@placeos/components';
 import { MockComponent, MockProvider } from 'ng-mocks';
 
 import { AssetReportUsersComponent } from 'apps/concierge/src/app/reports/assets/asset-report-users.component';
@@ -22,7 +25,7 @@ describe('AssetReportUsersComponent', () => {
             MockComponent(IconComponent),
             MockComponent(ReportMetricGuideComponent),
         ],
-        imports: [MatTooltipModule],
+        imports: [TooltipDirective],
         providers: [MockProvider(AssetsReportService, {})],
     });
 

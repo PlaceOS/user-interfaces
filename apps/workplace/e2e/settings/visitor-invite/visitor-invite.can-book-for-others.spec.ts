@@ -21,7 +21,7 @@ for (const enabled of [false, true]) {
             );
             if (enabled)
                 await expect(
-                    form.root.locator('host-select-field mat-select'),
+                    form.root.locator('host-select-field app-select'),
                 ).toBeVisible();
             await expect(form.visitorName).toBeVisible();
             await untouchedVisitor(form);

@@ -1,3 +1,4 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
 import {
     Component,
@@ -7,9 +8,6 @@ import {
     OnInit,
     signal,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterModule } from '@angular/router';
 import {
     CalendarEvent,
@@ -28,7 +26,7 @@ import { SpacePipe } from './space.pipe';
     template: `
         @if (!featured()) {
             <button
-                matRipple
+                ripple
                 (click)="viewDetails()"
                 class="border-base-300 bg-base-100 hover:border-info flex h-80 w-60 flex-col overflow-hidden rounded-xl border shadow-sm hover:shadow-2xl"
             >
@@ -103,7 +101,7 @@ import { SpacePipe } from './space.pipe';
             </button>
         } @else {
             <button
-                matRipple
+                ripple
                 (click)="viewDetails()"
                 class="border-base-300 bg-base-100 hover:border-info mx-auto flex h-56 w-252 max-w-full overflow-hidden rounded-xl border shadow-sm hover:shadow-2xl"
             >
@@ -219,15 +217,13 @@ import { SpacePipe } from './space.pipe';
     imports: [
         CommonModule,
         TranslatePipe,
-        MatRippleModule,
         RouterModule,
-        MatTooltipModule,
         IconComponent,
         AuthenticatedImageDirective,
     ],
 })
 export class GroupEventCardComponent implements OnInit {
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _org = inject(OrganisationService);
 
     public readonly event = input<CalendarEvent>(undefined);

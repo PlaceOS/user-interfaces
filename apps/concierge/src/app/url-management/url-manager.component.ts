@@ -1,8 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { TranslatePipe } from '@placeos/components';
+import { FormFieldComponent, TranslatePipe } from '@placeos/components';
 import { ApplicationSidebarComponent } from '../ui/app-sidebar.component';
 import { UrlListComponent } from './url-list.component';
 import { UrlManagementService } from './url-management.service';
@@ -19,20 +17,19 @@ import { UrlManagementService } from './url-management.service';
                     <h2 class="text-2xl font-medium">
                         {{ 'APP.CONCIERGE.URLS_HEADER' | translate }}
                     </h2>
-                    <button btn matRipple data-shortcut="new" (click)="new()">
+                    <button btn ripple data-shortcut="new" (click)="new()">
                         {{ 'APP.CONCIERGE.URLS_ADD' | translate }}
                     </button>
                 </header>
                 <div class="flex justify-end px-8 pb-4">
-                    <mat-form-field appearance="outline" class="no-subscript">
+                    <app-form-field class="no-subscript">
                         <input
-                            matInput
                             data-shortcut="search"
                             placeholder="Search"
                             [(ngModel)]="search_term"
                             (ngModelChange)="updateSearch($event)"
                         />
-                    </mat-form-field>
+                    </app-form-field>
                 </div>
                 <short-url-list
                     class="relative block h-1/2 w-full flex-1"
@@ -61,8 +58,7 @@ import { UrlManagementService } from './url-management.service';
     ],
     imports: [
         ApplicationSidebarComponent,
-        MatFormFieldModule,
-        MatInputModule,
+        FormFieldComponent,
         FormsModule,
         TranslatePipe,
         UrlListComponent,

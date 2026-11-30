@@ -1,9 +1,9 @@
-import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { AssetGroup, SettingsService } from '@placeos/common';
 import { createSettingsServiceMock } from '@placeos/common/tests';
 import { MockComponent, MockProvider } from 'ng-mocks';
 
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { AssetDetailsComponent } from '../lib/asset-select-modal/asset-details.component';
 import { AssetFiltersComponent } from '../lib/asset-select-modal/asset-filters.component';
 import { AssetListComponent } from '../lib/asset-select-modal/asset-list.component';
@@ -18,7 +18,7 @@ describe('AssetSelectModalComponent', () => {
 
     const createComponent = createComponentFactory({
         component: AssetSelectModalComponent,
-        imports: [MatDialogModule],
+        imports: [],
         declarations: [
             MockComponent(AssetFiltersComponent),
             MockComponent(AssetListComponent),
@@ -27,7 +27,7 @@ describe('AssetSelectModalComponent', () => {
         providers: [
             { provide: SettingsService, useFactory: () => settings_mock },
             MockProvider(AssetStateService, { setOptions: set_options }),
-            { provide: MAT_DIALOG_DATA, useFactory: () => dialog_data },
+            { provide: DIALOG_DATA, useFactory: () => dialog_data },
         ],
     });
 

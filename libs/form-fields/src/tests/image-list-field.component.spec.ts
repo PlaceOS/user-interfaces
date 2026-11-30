@@ -1,18 +1,18 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatChipInputEvent, MatChipsModule } from '@angular/material/chips';
-import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockComponent, MockProvider } from 'ng-mocks';
 import { of } from 'rxjs';
 import type { Mock } from 'vitest';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { UploadDetails, UploadsService } from '@placeos/common';
 import { mockDirective } from '@placeos/common/tests';
-import { setNotifyOutlet } from 'libs/common/src/lib/notifications';
+import { clearToasts, toasts } from 'libs/common/src/lib/notifications';
 import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticated-image.directive';
+import { ChipListComponent } from 'libs/components/src/lib/controls/chip-list.component';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { ImageListFieldComponent } from '../lib/image-list-field.component';
 
@@ -28,12 +28,6 @@ const uploadState = (details: Partial<UploadDetails>) =>
         upload: null,
         ...details,
     } as UploadDetails);
-
-const chipEvent = (value: string): MatChipInputEvent =>
-    ({
-        value,
-        chipInput: { inputElement: { value } },
-    }) as unknown as MatChipInputEvent;
 
 describe('ImageListFieldComponent', () => {
     let spectator: Spectator<ImageListFieldComponent>;
@@ -52,11 +46,11 @@ describe('ImageListFieldComponent', () => {
                 uploadFileWithProgress: vi.fn(() => signal(null)),
             }),
             MockProvider(Clipboard, { copy: vi.fn(() => true) }),
-            MockProvider(MatDialog, {
-                open: vi.fn(() => ({ afterClosed: () => of(null) })),
+            MockProvider(Dialog, {
+                open: vi.fn(() => ({ closed: of(null) })),
             } as any),
         ],
-        imports: [MatChipsModule, MatFormFieldModule],
+        imports: [ChipListComponent, FormFieldComponent],
     });
 
     beforeEach(() => {
@@ -68,7 +62,7 @@ describe('ImageListFieldComponent', () => {
         spectator.component.writeValue(['a.png', 'b.png']);
         spectator.detectChanges();
         expect(spectator.component.list()).toEqual(['a.png', 'b.png']);
-        expect(spectator.queryAll('mat-chip-row')).toHaveLength(2);
+        expect(spectator.queryAll('.chip')).toHaveLength(2);
     });
 
     it('should default missing written values to an empty list', () => {
@@ -79,7 +73,11 @@ describe('ImageListFieldComponent', () => {
     it('should add a url via the chip input', () => {
         const on_change = vi.fn();
         spectator.component.registerOnChange(on_change);
-        spectator.component.addImage(chipEvent('new.png'));
+        const input = spectator.query<HTMLInputElement>('.chip-input');
+        spectator.typeInElement('new.png', input);
+        input.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }),
+        );
         expect(spectator.component.list()).toEqual(['new.png']);
         expect(on_change).toHaveBeenCalledWith(['new.png']);
     });
@@ -127,7 +125,7 @@ describe('ImageListFieldComponent', () => {
     });
 
     it('should open the image viewer dialog', () => {
-        const dialog = spectator.inject(MatDialog);
+        const dialog = spectator.inject(Dialog);
         spectator.component.viewImage('view.png');
         expect(dialog.open).toHaveBeenCalledWith(expect.anything(), {
             data: 'view.png',
@@ -135,20 +133,9 @@ describe('ImageListFieldComponent', () => {
     });
 
     describe('upload failures', () => {
-        // Fake notification outlet so notifyError() is observable; it runs for
-        // real one layer above this spy.
-        const notify_open = vi.fn(() => ({
-            onAction: () => of(),
-            dismiss: vi.fn(),
-        }));
         const fileEvent = (...files: File[]) => ({ target: { files } }) as any;
 
-        beforeEach(() => {
-            notify_open.mockClear();
-            setNotifyOutlet({ open: notify_open } as any, true);
-        });
-
-        afterEach(() => setNotifyOutlet(null, true));
+        beforeEach(() => clearToasts());
 
         it('should upload the remaining files after one fails', () => {
             uploadMock()
@@ -166,7 +153,7 @@ describe('ImageListFieldComponent', () => {
             expect(uploadMock()).toHaveBeenCalledTimes(2);
             expect(spectator.component.list()).toEqual(['https://x/b.png']);
             expect(spectator.component.uploads()[0].error).toBe('Status 500');
-            expect(notify_open).toHaveBeenCalledTimes(1);
+            expect(toasts()).toHaveLength(1);
         });
 
         it('should upload a failed file again on retry', () => {

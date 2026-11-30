@@ -1,4 +1,4 @@
-import { MatDialog } from '@angular/material/dialog';
+import { Dialog } from '@angular/cdk/dialog';
 import { Booking, i18n } from '@placeos/common';
 import { BulkActionOptions } from '@placeos/components';
 
@@ -22,7 +22,7 @@ export function selectedBookings<T extends BookingRowKeyFields>(
 /** Bulk action options that ask the user before they reject bookings */
 export function bulkRejectOptions(
     count: number,
-    dialog: MatDialog,
+    dialog: Dialog,
 ): BulkActionOptions {
     return {
         dialog,

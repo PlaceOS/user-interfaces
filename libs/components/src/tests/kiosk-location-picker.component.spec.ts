@@ -42,10 +42,10 @@ describe('KioskLocationPickerComponent', () => {
         const submitted = vi.fn();
         spectator.output('submitted').subscribe(submitted);
         expect('[level]').not.toExist();
-        expect('mat-select').toHaveLength(1);
+        expect('app-select').toHaveLength(1);
         expect('button').toBeDisabled();
         spectator.click('[building]');
-        spectator.click(document.querySelector('mat-option'));
+        spectator.click(document.querySelector('app-option'));
         spectator.detectChanges();
 
         expect(spectator.component.active_building()?.id).toBe('1');
@@ -53,7 +53,7 @@ describe('KioskLocationPickerComponent', () => {
         expect('[level]').toExist();
         expect('button').toBeDisabled();
         spectator.click('[level]');
-        spectator.click(document.querySelector('mat-option'));
+        spectator.click(document.querySelector('app-option'));
         spectator.detectChanges();
         expect('button').not.toBeDisabled();
 

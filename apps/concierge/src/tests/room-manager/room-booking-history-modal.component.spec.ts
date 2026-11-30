@@ -1,8 +1,8 @@
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { SettingsService } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 import { RoomBookingHistoryModalComponent } from '../../app/room-manager/room-booking-history-modal.component';
 
@@ -21,7 +21,7 @@ describe('RoomBookingHistoryModalComponent', () => {
         component: RoomBookingHistoryModalComponent,
         providers: [
             {
-                provide: MAT_DIALOG_DATA,
+                provide: DIALOG_DATA,
                 useValue: { room: { id: 'sys-1', name: 'Boardroom' } },
             },
             MockProvider(SettingsService, { time_format: 'h:mm a' }),

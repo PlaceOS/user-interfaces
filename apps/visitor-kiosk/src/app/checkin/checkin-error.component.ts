@@ -1,5 +1,4 @@
 import { Component, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { RouterModule } from '@angular/router';
 import { isPublicMode } from '@placeos/common';
 import { TranslatePipe } from '@placeos/components';
@@ -24,13 +23,13 @@ import { CheckinStateService } from './checkin-state.service';
                 <div class="flex items-center gap-2">
                     <a
                         btn
-                        matRipple
+                        ripple
                         class="inverse w-32"
                         [routerLink]="['..', 'scan']"
                     >
                         {{ 'COMMON.RETRY' | translate }}
                     </a>
-                    <a btn matRipple class="w-32" [routerLink]="['/welcome']">
+                    <a btn ripple class="w-32" [routerLink]="['/welcome']">
                         {{ 'APP.VISITOR_KIOSK.CONFIRM' | translate }}
                     </a>
                 </div>
@@ -45,12 +44,7 @@ import { CheckinStateService } from './checkin-state.service';
             }
         `,
     ],
-    imports: [
-        PageHeadingDirective,
-        TranslatePipe,
-        MatRippleModule,
-        RouterModule,
-    ],
+    imports: [PageHeadingDirective, TranslatePipe, RouterModule],
 })
 export class CheckinErrorComponent {
     private _checkin = inject(CheckinStateService);

@@ -1,13 +1,11 @@
 import { Component, ElementRef, inject, viewChildren } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterLink } from '@angular/router';
 import {
+    FormFieldComponent,
     IconComponent,
     LoadErrorComponent,
+    SpinnerComponent,
     TranslatePipe,
 } from '@placeos/components';
 import { SignagePlaylist } from '@placeos/ts-client';
@@ -30,12 +28,8 @@ import { SignagePlaylistService } from './signage-playlist.service';
             <div
                 class="border-base-300 bg-base-100 sticky top-0 z-10 border-b p-2"
             >
-                <mat-form-field
-                    appearance="outline"
-                    class="no-subscript w-full"
-                >
+                <app-form-field class="no-subscript w-full">
                     <input
-                        matInput
                         [placeholder]="
                             'SIGNAGE_MANAGER.SEARCH_PLAYLISTS' | translate
                         "
@@ -44,13 +38,13 @@ import { SignagePlaylistService } from './signage-playlist.service';
                             'SIGNAGE_MANAGER.SEARCH_PLAYLISTS' | translate
                         "
                     />
-                </mat-form-field>
+                </app-form-field>
             </div>
             @if (playlists().length > 0) {
                 @for (playlist of playlists(); track playlist.id) {
                     <a
                         #playlist_item
-                        matRipple
+                        ripple
                         class="motion-fade-in border-base-300 relative z-0 flex w-full cursor-pointer items-center gap-3 border-b px-2 py-1 text-left no-underline transition-colors"
                         [class.bg-primary]="selected()?.id === playlist.id"
                         [class.bg-warning/10]="
@@ -144,7 +138,7 @@ import { SignagePlaylistService } from './signage-playlist.service';
                 <div
                     class="text-base-content/70 flex flex-1 flex-col items-center justify-center space-y-2 p-8"
                 >
-                    <mat-spinner diameter="32" />
+                    <app-spinner diameter="32" />
                     <p>{{ 'COMMON.LOADING' | translate }}</p>
                 </div>
             } @else if (error()) {
@@ -178,10 +172,8 @@ import { SignagePlaylistService } from './signage-playlist.service';
         PlaylistStatusBadgeComponent,
         FormsModule,
         RouterLink,
-        MatRippleModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatProgressSpinnerModule,
+        FormFieldComponent,
+        SpinnerComponent,
         IconComponent,
         LoadErrorComponent,
         TranslatePipe,

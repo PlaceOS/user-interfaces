@@ -1,14 +1,10 @@
-import {
-    MAT_DIALOG_DATA,
-    MatDialog,
-    MatDialogRef,
-} from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { OrganisationService } from '@placeos/common';
 import * as ts_client from '@placeos/ts-client';
 import { MockProvider } from 'ng-mocks';
 import { NEVER } from 'rxjs';
 
+import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
     DeskModalComponent,
     DeskModalData,
@@ -25,12 +21,12 @@ describe('DeskModalComponent', () => {
         component: DeskModalComponent,
         shallow: true,
         providers: [
-            { provide: MAT_DIALOG_DATA, useFactory: () => dialog_data },
+            { provide: DIALOG_DATA, useFactory: () => dialog_data },
             MockProvider(OrganisationService, {
                 organisation: { id: 'org-1' },
                 building: { id: 'bld-1', parent_id: 'region-1' },
             } as any),
-            MockProvider(MatDialog, { open: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn() }),
         ],
     });
 
@@ -52,7 +48,7 @@ describe('DeskModalComponent', () => {
 
     function build() {
         return createComponent({
-            providers: [{ provide: MatDialogRef, useValue: dialog_ref }],
+            providers: [{ provide: DialogRef, useValue: dialog_ref }],
         });
     }
 
@@ -129,10 +125,10 @@ describe('DeskModalComponent', () => {
             zone_id: 'level-1',
         };
         spectator = build();
-        // The component imports its own MatDialog, so spy on that instance.
+        // The component imports its own Dialog, so spy on that instance.
         const open = vi
-            .spyOn((spectator.component as any)._dialog as MatDialog, 'open')
-            .mockReturnValue({ afterClosed: () => NEVER } as any);
+            .spyOn((spectator.component as any)._dialog as Dialog, 'open')
+            .mockReturnValue({ closed: NEVER } as any);
 
         spectator.component.selectItemfromMap();
 

@@ -1,6 +1,6 @@
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { Component, inject, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
+import { DialogCloseDirective } from './controls/dialog';
 import { IconComponent } from './icon.component';
 import { SafePipe } from './safe.pipe';
 import { TranslatePipe } from './translate.pipe';
@@ -11,8 +11,8 @@ import { TranslatePipe } from './translate.pipe';
         <div class="bg-base-200 relative h-screen w-screen">
             <button
                 icon
-                matRipple
-                mat-dialog-close
+                ripple
+                appDialogClose
                 class="border-base-300 bg-base-100 absolute top-2 right-2 rounded border"
                 [attr.aria-label]="'COMMON.CLOSE' | translate"
             >
@@ -26,15 +26,9 @@ import { TranslatePipe } from './translate.pipe';
         </div>
     `,
     styles: [``],
-    imports: [
-        IconComponent,
-        MatRippleModule,
-        SafePipe,
-        TranslatePipe,
-        MatDialogModule,
-    ],
+    imports: [IconComponent, SafePipe, TranslatePipe, DialogCloseDirective],
 })
 export class FullscreenEmbedComponent {
-    private _data: string = inject(MAT_DIALOG_DATA);
+    private _data: string = inject(DIALOG_DATA);
     public readonly embed_url = signal(this._data);
 }

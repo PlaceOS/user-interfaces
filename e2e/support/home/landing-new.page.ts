@@ -214,7 +214,7 @@ export class LandingNewPage {
             })
             .click();
         const action = this.page
-            .locator('.cdk-overlay-container button[mat-menu-item]')
+            .locator('.cdk-overlay-container button.cdk-menu-item')
             .filter({
                 has: this.page.locator('icon', {
                     hasText: new RegExp(`^\\s*${icon}\\s*$`),

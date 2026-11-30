@@ -171,7 +171,7 @@ test.describe('US-18: Use Survey on Mobile Devices', () => {
         await waitForSurveyLoaded(page);
 
         // Text input should be full width
-        const formField = page.locator('mat-form-field').first();
+        const formField = page.locator('app-form-field').first();
         await expect(formField).toBeVisible({ timeout: LOAD_TIMEOUT });
 
         // Check it has w-full class

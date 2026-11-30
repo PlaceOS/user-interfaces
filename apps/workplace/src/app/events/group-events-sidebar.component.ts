@@ -1,12 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import { AsyncHandler, SettingsService } from '@placeos/common';
-import { TranslatePipe } from '@placeos/components';
+import {
+    FormFieldComponent,
+    OptionComponent,
+    SelectComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import { DateCalendarComponent } from '@placeos/form-fields';
 import {
     addDays,
@@ -25,7 +26,7 @@ import { GroupEventsStateService } from './group-events-state.service';
             <div class="flex items-center space-x-2 p-2">
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="flex-1"
                     [class.inverse]="period() !== 'week'"
                     (click)="setPeriodType('week')"
@@ -34,7 +35,7 @@ import { GroupEventsStateService } from './group-events-state.service';
                 </button>
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="flex-1"
                     [class.inverse]="period() !== 'month'"
                     (click)="setPeriodType('month')"
@@ -43,11 +44,8 @@ import { GroupEventsStateService } from './group-events-state.service';
                 </button>
             </div>
             <div class="flex flex-col items-center space-y-2 px-2 pb-2">
-                <mat-form-field
-                    appearance="outline"
-                    class="no-subscript w-full"
-                >
-                    <mat-select
+                <app-form-field class="no-subscript w-full">
+                    <app-select
                         [(ngModel)]="selected_range"
                         (ngModelChange)="setPeriod($event)"
                         [placeholder]="
@@ -55,12 +53,12 @@ import { GroupEventsStateService } from './group-events-state.service';
                         "
                     >
                         @for (range of period_list(); track range) {
-                            <mat-option [value]="range.id">
+                            <app-option [value]="range.id">
                                 {{ range.display }}
-                            </mat-option>
+                            </app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
+                    </app-select>
+                </app-form-field>
             </div>
             <hr
                 class="border-base-200 mx-auto hidden w-[calc(100%-1rem)] sm:block"
@@ -85,17 +83,24 @@ import { GroupEventsStateService } from './group-events-state.service';
                             <h3>{{ 'COMMON.TAGS' | translate }}</h3>
                             @for (tag of tags(); track tag) {
                                 <button
-                                    matRipple
-                                    class="flex items-center rounded-sm text-left sm:w-full"
+                                    ripple
+                                    class="flex items-center gap-3 rounded-sm p-2 text-left sm:w-full"
+                                    [attr.aria-pressed]="
+                                        !!filters().tags?.includes(tag)
+                                    "
                                     (click)="toggleTag(tag)"
                                 >
-                                    <mat-checkbox
-                                        [ngModel]="
-                                            filters().tags?.includes(tag)
+                                    <!-- Only shows the state. The button toggles the tag -->
+                                    <input
+                                        type="checkbox"
+                                        class="pointer-events-none"
+                                        tabindex="-1"
+                                        aria-hidden="true"
+                                        [checked]="
+                                            !!filters().tags?.includes(tag)
                                         "
-                                    >
-                                        {{ tag }}
-                                    </mat-checkbox>
+                                    />
+                                    {{ tag }}
                                 </button>
                             }
                         </div>
@@ -108,11 +113,10 @@ import { GroupEventsStateService } from './group-events-state.service';
     imports: [
         CommonModule,
         FormsModule,
-        MatCheckboxModule,
-        MatRippleModule,
         DateCalendarComponent,
-        MatFormFieldModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         TranslatePipe,
     ],
 })

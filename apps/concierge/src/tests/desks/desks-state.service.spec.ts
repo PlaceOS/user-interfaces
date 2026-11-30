@@ -1,5 +1,4 @@
 import { EventEmitter, WritableSignal, signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
     SpectatorService,
     createServiceFactory,
@@ -9,12 +8,14 @@ import {
     Desk,
     OrganisationService,
     SettingsService,
-    setNotifyOutlet,
+    clearToasts,
     setTimeInTimezone,
+    toasts,
 } from '@placeos/common';
 import { addHours, getUnixTime } from 'date-fns';
 import { NEVER, of } from 'rxjs';
 
+import { Dialog } from '@angular/cdk/dialog';
 import * as ts_client_mod from '@placeos/ts-client';
 import { MockProvider } from 'ng-mocks';
 import { DeskModalComponent } from '../../app/desks/desk-modal.component';
@@ -33,7 +34,6 @@ describe('DesksStateService', () => {
     let active_region: WritableSignal<unknown>;
     let current_building: unknown;
     let settings_map: Record<string, any>;
-    let notify_open: ReturnType<typeof vi.fn>;
     const organisation_service: any = {
         active_levels: signal([]),
         initialised: signal(true),
@@ -55,7 +55,7 @@ describe('DesksStateService', () => {
     const createService = createServiceFactory({
         service: DesksStateService,
         providers: [
-            MockProvider(MatDialog, { open: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn() }),
             MockProvider(SettingsService, {
                 get: (name: string) => settings_map[name],
             }),
@@ -76,22 +76,22 @@ describe('DesksStateService', () => {
     const del_urls = () =>
         vi.mocked(ts_client_mod.del).mock.calls.map(([url]) => String(url));
 
-    // The real `openConfirmModal` runs against a fake MatDialog ref: its
+    // The real `openConfirmModal` runs against a fake Dialog ref: its
     // `event` emitter resolves the confirmation ({ reason: 'done' } emitted on
     // the next macrotask, after openConfirmModal has subscribed), while
-    // `afterClosed` must stay pending or it wins the internal Promise.race
+    // `closed` must stay pending or it wins the internal Promise.race
     // with an empty result.
     const mockConfirm = () => {
         const confirm_event = new EventEmitter<any>();
         const confirm_ref = {
-            afterClosed: () => NEVER,
+            closed: NEVER,
             componentInstance: {
                 event: confirm_event,
                 loading: { set: vi.fn() },
             },
             close: vi.fn(),
         };
-        (spectator.inject(MatDialog).open as any).mockReturnValue(confirm_ref);
+        (spectator.inject(Dialog).open as any).mockReturnValue(confirm_ref);
         setTimeout(() => confirm_event.emit({ reason: 'done' }));
         return confirm_ref;
     };
@@ -105,11 +105,7 @@ describe('DesksStateService', () => {
         organisation_service.active_building = active_building;
         organisation_service.active_region = active_region;
         organisation_service.region = { id: 'region-1' };
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         vi.mocked(ts_client_mod.get).mockResolvedValue([] as any);
         vi.mocked(ts_client_mod.post).mockResolvedValue({} as any);
         vi.mocked(ts_client_mod.patch).mockResolvedValue({} as any);
@@ -126,7 +122,7 @@ describe('DesksStateService', () => {
     });
 
     afterEach(() => {
-        setNotifyOutlet(null, true);
+        clearToasts();
         vi.restoreAllMocks();
     });
 
@@ -177,7 +173,7 @@ describe('DesksStateService', () => {
                 rejected: true,
             });
             await spectator.service.cancelBooking(booking, series);
-            expect(spectator.inject(MatDialog).open).not.toHaveBeenCalled();
+            expect(spectator.inject(Dialog).open).not.toHaveBeenCalled();
             expect(del_urls()).toEqual([]);
             expect(booking.status).toBe('declined');
         },
@@ -367,7 +363,7 @@ describe('DesksStateService', () => {
 
         spectator.service.viewBookingHistory(booking);
 
-        expect(spectator.inject(MatDialog).open).toHaveBeenCalledWith(
+        expect(spectator.inject(Dialog).open).toHaveBeenCalledWith(
             BookingHistoryModalComponent,
             {
                 data: { booking },
@@ -379,28 +375,27 @@ describe('DesksStateService', () => {
 
     it('should default a new desk to the selected level and save the chosen level', async () => {
         const dialog_ref = {
-            afterClosed: () =>
-                of({
-                    reason: 'done',
-                    metadata: {
-                        id: 'desk-new',
-                        name: 'New Desk',
-                        map_id: 'desk-new',
-                        zone_id: 'level-chosen',
-                    },
-                }),
+            closed: of({
+                reason: 'done',
+                metadata: {
+                    id: 'desk-new',
+                    name: 'New Desk',
+                    map_id: 'desk-new',
+                    zone_id: 'level-chosen',
+                },
+            }),
             componentInstance: {
                 event: NEVER,
                 loading: { set: vi.fn() },
             },
             close: vi.fn(),
         };
-        (spectator.inject(MatDialog).open as any).mockReturnValue(dialog_ref);
+        (spectator.inject(Dialog).open as any).mockReturnValue(dialog_ref);
         spectator.service.setFilters({ zones: ['level-selected'] });
 
         await spectator.service.editDesk();
 
-        expect(spectator.inject(MatDialog).open).toHaveBeenCalledWith(
+        expect(spectator.inject(Dialog).open).toHaveBeenCalledWith(
             DeskModalComponent,
             {
                 data: {
@@ -424,22 +419,21 @@ describe('DesksStateService', () => {
     });
 
     const newDeskDialogRef = () => ({
-        afterClosed: () =>
-            of({
-                reason: 'done',
-                metadata: {
-                    id: 'desk-new',
-                    name: 'New Desk',
-                    map_id: 'desk-new',
-                    zone_id: 'level-other',
-                },
-            }),
+        closed: of({
+            reason: 'done',
+            metadata: {
+                id: 'desk-new',
+                name: 'New Desk',
+                map_id: 'desk-new',
+                zone_id: 'level-other',
+            },
+        }),
         componentInstance: { event: NEVER, loading: { set: vi.fn() } },
         close: vi.fn(),
     });
 
     it('should keep stored desks on a level that is not loaded when saving', async () => {
-        (spectator.inject(MatDialog).open as any).mockReturnValue(
+        (spectator.inject(Dialog).open as any).mockReturnValue(
             newDeskDialogRef(),
         );
         vi.mocked(ts_client_mod.showMetadata).mockImplementation(
@@ -467,7 +461,7 @@ describe('DesksStateService', () => {
     });
 
     it('should not write desks when the stored list cannot be read', async () => {
-        (spectator.inject(MatDialog).open as any).mockReturnValue(
+        (spectator.inject(Dialog).open as any).mockReturnValue(
             newDeskDialogRef(),
         );
         vi.mocked(ts_client_mod.showMetadata).mockRejectedValue('offline');
@@ -483,12 +477,11 @@ describe('DesksStateService', () => {
         vi.mocked(ts_client_mod.showMetadata).mockResolvedValue({
             details: [{ id: 'desk-dup', name: 'Old' }],
         } as never);
-        (spectator.inject(MatDialog).open as any).mockReturnValue({
-            afterClosed: () =>
-                of({
-                    reason: 'done',
-                    metadata: { id: 'desk-dup', name: 'New', zone_id: 'lvl-1' },
-                }),
+        (spectator.inject(Dialog).open as any).mockReturnValue({
+            closed: of({
+                reason: 'done',
+                metadata: { id: 'desk-dup', name: 'New', zone_id: 'lvl-1' },
+            }),
             componentInstance: { event: NEVER, loading: { set: vi.fn() } },
             close: vi.fn(),
         });
@@ -496,10 +489,11 @@ describe('DesksStateService', () => {
         await spectator.service.editDesk();
 
         expect(ts_client_mod.updateMetadata).not.toHaveBeenCalled();
-        expect(notify_open).toHaveBeenCalledWith(
-            'A desk with the ID "desk-dup" already exists.',
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: 'A desk with the ID "desk-dup" already exists.',
+            }),
         );
     });
 
@@ -512,12 +506,11 @@ describe('DesksStateService', () => {
                 asset_type_id: 'desk-type',
             } as any),
         ]);
-        (spectator.inject(MatDialog).open as any).mockReturnValue({
-            afterClosed: () =>
-                of({
-                    reason: 'done',
-                    metadata: { id: 'desk-dup', name: 'New', zone_id: 'lvl-1' },
-                }),
+        (spectator.inject(Dialog).open as any).mockReturnValue({
+            closed: of({
+                reason: 'done',
+                metadata: { id: 'desk-dup', name: 'New', zone_id: 'lvl-1' },
+            }),
             componentInstance: { event: NEVER, loading: { set: vi.fn() } },
             close: vi.fn(),
         });
@@ -525,27 +518,28 @@ describe('DesksStateService', () => {
         await spectator.service.editDesk();
 
         expect(ts_client_mod.addAsset).not.toHaveBeenCalled();
-        expect(notify_open).toHaveBeenCalledWith(
-            'A desk with the ID "desk-dup" already exists.',
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: 'A desk with the ID "desk-dup" already exists.',
+            }),
         );
     });
 
     it('should default a new desk to the first level when none is selected', async () => {
         const dialog_ref = {
-            afterClosed: () => of(undefined),
+            closed: of(undefined),
             componentInstance: {
                 event: NEVER,
                 loading: { set: vi.fn() },
             },
         };
-        (spectator.inject(MatDialog).open as any).mockReturnValue(dialog_ref);
+        (spectator.inject(Dialog).open as any).mockReturnValue(dialog_ref);
         spectator.service.setFilters({ zones: [] });
 
         await spectator.service.editDesk();
 
-        expect(spectator.inject(MatDialog).open).toHaveBeenCalledWith(
+        expect(spectator.inject(Dialog).open).toHaveBeenCalledWith(
             DeskModalComponent,
             expect.objectContaining({
                 data: expect.objectContaining({ zone_id: 'bld-1-lvl-1' }),
@@ -801,24 +795,23 @@ describe('DesksStateService', () => {
             'Australia/Sydney',
         );
         const dialog_ref = {
-            afterClosed: () =>
-                of({
-                    reason: 'done',
-                    metadata: {
-                        id: 'desk-1',
-                        name: 'Desk 1',
-                        bookable: false,
-                        assigned_to: 'staff@example.com',
-                        assigned_name: 'Staff Name',
-                    },
-                }),
+            closed: of({
+                reason: 'done',
+                metadata: {
+                    id: 'desk-1',
+                    name: 'Desk 1',
+                    bookable: false,
+                    assigned_to: 'staff@example.com',
+                    assigned_name: 'Staff Name',
+                },
+            }),
             componentInstance: {
                 event: new EventEmitter<any>(),
                 loading: { set: vi.fn() },
             },
             close: vi.fn(),
         };
-        (spectator.inject(MatDialog).open as any).mockReturnValue(dialog_ref);
+        (spectator.inject(Dialog).open as any).mockReturnValue(dialog_ref);
         spectator.service.setFilters({ zones: ['level-1'] });
 
         await spectator.service.editDesk({ id: 'desk-1' } as any);
@@ -837,23 +830,22 @@ describe('DesksStateService', () => {
             of({}) as any,
         );
         const dialog_ref = {
-            afterClosed: () =>
-                of({
-                    reason: 'done',
-                    metadata: {
-                        id: 'desk-1',
-                        name: 'Desk 1',
-                        map_id: 'desk-1',
-                        homebase: 'Sydney HQ',
-                    },
-                }),
+            closed: of({
+                reason: 'done',
+                metadata: {
+                    id: 'desk-1',
+                    name: 'Desk 1',
+                    map_id: 'desk-1',
+                    homebase: 'Sydney HQ',
+                },
+            }),
             componentInstance: {
                 event: new EventEmitter<any>(),
                 loading: { set: vi.fn() },
             },
             close: vi.fn(),
         };
-        (spectator.inject(MatDialog).open as any).mockReturnValue(dialog_ref);
+        (spectator.inject(Dialog).open as any).mockReturnValue(dialog_ref);
         spectator.service.setFilters({ zones: ['level-1'] });
 
         await spectator.service.editDesk({ id: 'desk-1' } as any);
@@ -893,23 +885,22 @@ describe('DesksStateService', () => {
             },
         ] as never);
         const dialog_ref = {
-            afterClosed: () =>
-                of({
-                    reason: 'done',
-                    metadata: {
-                        id: 'G-033',
-                        name: 'G-033',
-                        assigned_to: 'staff@example.com',
-                        assigned_name: 'Staff Name',
-                    },
-                }),
+            closed: of({
+                reason: 'done',
+                metadata: {
+                    id: 'G-033',
+                    name: 'G-033',
+                    assigned_to: 'staff@example.com',
+                    assigned_name: 'Staff Name',
+                },
+            }),
             componentInstance: {
                 event: new EventEmitter<any>(),
                 loading: { set: vi.fn() },
             },
             close: vi.fn(),
         };
-        (spectator.inject(MatDialog).open as any).mockReturnValue(dialog_ref);
+        (spectator.inject(Dialog).open as any).mockReturnValue(dialog_ref);
         spectator.service.setFilters({ zones: ['ground-floor'] });
 
         await spectator.service.editDesk({ id: 'G-033' } as Desk);
@@ -939,33 +930,33 @@ describe('DesksStateService', () => {
             ],
         } as never);
         const dialog_ref = {
-            afterClosed: () =>
-                of({
-                    reason: 'done',
-                    metadata: {
-                        id: 'desk-new',
-                        name: 'Desk New',
-                        assigned_to: 'staff@example.com',
-                        assigned_name: 'Staff Name',
-                    },
-                }),
+            closed: of({
+                reason: 'done',
+                metadata: {
+                    id: 'desk-new',
+                    name: 'Desk New',
+                    assigned_to: 'staff@example.com',
+                    assigned_name: 'Staff Name',
+                },
+            }),
             componentInstance: {
                 event: new EventEmitter<any>(),
                 loading: { set: vi.fn() },
             },
             close: vi.fn(),
         };
-        (spectator.inject(MatDialog).open as any).mockReturnValue(dialog_ref);
+        (spectator.inject(Dialog).open as any).mockReturnValue(dialog_ref);
         spectator.service.setFilters({ zones: ['level-1'] });
 
         await spectator.service
             .editDesk({ id: 'desk-new-2' } as any)
             .catch(() => undefined);
 
-        expect(notify_open).toHaveBeenCalledWith(
-            'Users can only have 1 assigned desk at a time.',
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: 'Users can only have 1 assigned desk at a time.',
+            }),
         );
         expect(ts_client_mod.updateMetadata).not.toHaveBeenCalled();
         expect(posted_bookings()).toHaveLength(0);
@@ -984,22 +975,21 @@ describe('DesksStateService', () => {
             zones: ['level-1'],
         } as any;
         const dialog_ref = {
-            afterClosed: () =>
-                of({
-                    reason: 'done',
-                    metadata: {
-                        ...original_desk,
-                        assigned_to: 'new.staff@example.com',
-                        assigned_name: 'New Staff',
-                    },
-                }),
+            closed: of({
+                reason: 'done',
+                metadata: {
+                    ...original_desk,
+                    assigned_to: 'new.staff@example.com',
+                    assigned_name: 'New Staff',
+                },
+            }),
             componentInstance: {
                 event: new EventEmitter<any>(),
                 loading: { set: vi.fn() },
             },
             close: vi.fn(),
         };
-        (spectator.inject(MatDialog).open as any).mockReturnValue(dialog_ref);
+        (spectator.inject(Dialog).open as any).mockReturnValue(dialog_ref);
         spectator.service.setFilters({ zones: ['level-1'] });
         // `_clearAssignedBooking` looks the old booking up with a paged query
         vi.mocked(ts_client_mod.query).mockResolvedValueOnce({
@@ -1072,10 +1062,11 @@ describe('DesksStateService', () => {
         expect(booking.approved).toBe(false);
         expect(booking.rejected).toBe(true);
         expect(booking.status).toBe('declined');
-        expect(notify_open).toHaveBeenCalledWith(
-            'APP.CONCIERGE.DESKS_REJECT_SUCCESS',
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['success'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'success',
+                message: 'APP.CONCIERGE.DESKS_REJECT_SUCCESS',
+            }),
         );
     });
 
@@ -1097,10 +1088,11 @@ describe('DesksStateService', () => {
         );
 
         expect(booking.checked_in).toBe(false);
-        expect(notify_open).toHaveBeenCalledWith(
-            'APP.CONCIERGE.DESKS_CHECKIN_ERROR',
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: 'APP.CONCIERGE.DESKS_CHECKIN_ERROR',
+            }),
         );
     });
 
@@ -1240,10 +1232,11 @@ describe('DesksStateService', () => {
             'APP.CONCIERGE.DESKS_REJECT_ALL_LOADING',
         );
         expect(confirm_ref.close).toHaveBeenCalled();
-        expect(notify_open).toHaveBeenCalledWith(
-            'APP.CONCIERGE.DESKS_REJECT_ALL_SUCCESS',
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['success'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'success',
+                message: 'APP.CONCIERGE.DESKS_REJECT_ALL_SUCCESS',
+            }),
         );
         expect(list.map((desk) => desk.status)).toEqual([
             'declined',
@@ -1297,10 +1290,11 @@ describe('DesksStateService', () => {
         await spectator.service.rejectAllDesks();
 
         expect(confirm_ref.close).toHaveBeenCalled();
-        expect(notify_open).toHaveBeenCalledWith(
-            'COMMON.BULK_PARTIAL',
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: 'COMMON.BULK_PARTIAL',
+            }),
         );
         expect(list.map((desk) => desk.status)).toEqual([
             'tentative',
@@ -1333,7 +1327,7 @@ describe('DesksStateService', () => {
         expect(posted_bookings().map(([url]) => url)).toEqual([
             expect.stringContaining('/bookings/booking-1/approve'),
         ]);
-        expect(spectator.inject(MatDialog).open).not.toHaveBeenCalled();
+        expect(spectator.inject(Dialog).open).not.toHaveBeenCalled();
         expect(refresh_spy).toHaveBeenCalled();
     });
 });

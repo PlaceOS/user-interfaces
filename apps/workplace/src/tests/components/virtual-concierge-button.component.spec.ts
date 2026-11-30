@@ -1,9 +1,10 @@
-import { MatDialog } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { settingSignal } from '@placeos/common';
 import { FullscreenEmbedComponent } from '@placeos/components';
 import { MockProvider } from 'ng-mocks';
 
+import { Dialog } from '@angular/cdk/dialog';
+import { GlobalPositionStrategy } from '@angular/cdk/overlay';
 import { SidebarEmbedComponent } from '../../app/components/sidebar-embed.component';
 import { VirtualConciergeButtonComponent } from '../../app/components/virtual-concierge-button.component';
 
@@ -13,7 +14,7 @@ describe('VirtualConciergeButtonComponent', () => {
 
     const createComponent = createComponentFactory({
         component: VirtualConciergeButtonComponent,
-        providers: [MockProvider(MatDialog)],
+        providers: [MockProvider(Dialog)],
     });
 
     const setUrl = (value: string) =>
@@ -35,7 +36,7 @@ describe('VirtualConciergeButtonComponent', () => {
         setSide('left');
         spectator = createComponent();
         open = vi.fn();
-        (spectator.inject(MatDialog) as any).open = open;
+        (spectator.inject(Dialog) as any).open = open;
     });
 
     it('hides the button when no virtual concierge url is configured', () => {
@@ -94,7 +95,7 @@ describe('VirtualConciergeButtonComponent', () => {
             expect.objectContaining({
                 data: { url: 'https://concierge.example', side: 'left' },
                 width: '28rem',
-                position: { left: '0', top: '0' },
+                positionStrategy: expect.any(GlobalPositionStrategy),
                 panelClass: [
                     'sidebar-embed-dialog',
                     'sidebar-embed-dialog-left',
@@ -114,7 +115,7 @@ describe('VirtualConciergeButtonComponent', () => {
             SidebarEmbedComponent,
             expect.objectContaining({
                 data: { url: 'https://concierge.example', side: 'right' },
-                position: { right: '0', top: '0' },
+                positionStrategy: expect.any(GlobalPositionStrategy),
                 panelClass: [
                     'sidebar-embed-dialog',
                     'sidebar-embed-dialog-right',

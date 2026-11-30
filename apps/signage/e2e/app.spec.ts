@@ -44,11 +44,11 @@ test.describe('Signage App Initialization', () => {
         await expect(page).toHaveURL(/#\//, { timeout: LOAD_TIMEOUT });
     });
 
-    test('should load Angular Material controls', async ({ page }) => {
+    test('should load the form controls', async ({ page }) => {
         await initializeAppWithMock(page);
         await waitForAppReady(page);
 
-        await expect(page.locator('mat-select[name="display"]')).toBeVisible({
+        await expect(page.locator('app-select[name="display"]')).toBeVisible({
             timeout: LOAD_TIMEOUT,
         });
     });

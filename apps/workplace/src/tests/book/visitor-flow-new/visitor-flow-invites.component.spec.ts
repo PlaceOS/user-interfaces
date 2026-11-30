@@ -20,8 +20,8 @@ import { UserListFieldComponent } from '@placeos/form-fields';
 
 import { VisitorFlowInvitesComponent } from '../../../app/book/visitor-flow-new/visitor-flow-invites.component';
 
-// Stub for the user list field. A ng-mocks mock of the real field also mocks
-// its Material imports, which removes the checkboxes and radios under test.
+// Stub for the user list field, so the test does not need the real field and
+// its dependencies.
 @Component({ selector: 'a-user-list-field', template: '' })
 class UserListFieldStub implements FormValueControl<User[]> {
     readonly value = modelSignal<User[]>([]);
@@ -273,8 +273,9 @@ describe('VisitorFlowInvitesComponent', () => {
                 .map((el) => el.textContent.trim());
             expect(names).toEqual(['Adam Brown', 'Adam Zeta', 'Zoe Amos']);
             expect(
-                spectator.queryAll('.international-visitors mat-checkbox')
-                    .length,
+                spectator.queryAll(
+                    '.international-visitors input[type="checkbox"]',
+                ).length,
             ).toBe(3);
         });
 

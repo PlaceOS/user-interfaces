@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { Asset, OrganisationService } from '@placeos/common';
@@ -9,6 +8,7 @@ import { addMinutes } from 'date-fns';
 import { MockProvider } from 'ng-mocks';
 import { NEVER, of } from 'rxjs';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { AssetLocationModalComponent } from '../../app/asset-manager/asset-location-modal.component';
 import { AssetManagerStateService } from '../../app/asset-manager/asset-manager-state.service';
 import { AssetViewComponent } from '../../app/asset-manager/asset-view.component';
@@ -41,7 +41,7 @@ describe('AssetViewComponent', () => {
                 setOptions: vi.fn(),
             } as any),
             MockProvider(OrganisationService, { currency_code: 'AUD' }),
-            MockProvider(MatDialog, { open: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn() }),
             MockProvider(Router, { navigate: vi.fn() }),
             MockProvider(ActivatedRoute, { paramMap: of(new Map()) } as any),
         ],
@@ -129,12 +129,12 @@ describe('AssetViewComponent', () => {
 
     it('should remove a deleted individual asset from the asset list', async () => {
         extra_assets.set([{ id: 'a1', asset_type_id: 'g1' } as Asset]);
-        vi.mocked(spectator.inject(MatDialog).open).mockReturnValue({
+        vi.mocked(spectator.inject(Dialog).open).mockReturnValue({
             componentInstance: {
                 event: of({ reason: 'done' }),
                 loading: { set: vi.fn() },
             },
-            afterClosed: () => NEVER,
+            closed: NEVER,
             close: vi.fn(),
         } as never);
 
@@ -148,7 +148,7 @@ describe('AssetViewComponent', () => {
     it('should open the location modal when viewing locations', () => {
         spectator.component.viewLocations();
 
-        expect(spectator.inject(MatDialog).open).toHaveBeenCalledWith(
+        expect(spectator.inject(Dialog).open).toHaveBeenCalledWith(
             AssetLocationModalComponent,
         );
     });

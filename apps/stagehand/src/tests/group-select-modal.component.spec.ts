@@ -1,10 +1,10 @@
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { IconComponent } from '@placeos/components';
 import { PlaceCurrentGroup } from '@placeos/ts-client';
 import { MockComponent } from 'ng-mocks';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
     GroupSelectModalComponent,
     GroupSelectModalData,
@@ -23,12 +23,12 @@ describe('GroupSelectModalComponent', () => {
         component: GroupSelectModalComponent,
         imports: [NoopAnimationsModule],
         declarations: [MockComponent(IconComponent)],
-        providers: [{ provide: MatDialogRef, useValue: { close: vi.fn() } }],
+        providers: [{ provide: DialogRef, useValue: { close: vi.fn() } }],
     });
 
     const build = (data: GroupSelectModalData) =>
         (spectator = createComponent({
-            providers: [{ provide: MAT_DIALOG_DATA, useValue: data }],
+            providers: [{ provide: DIALOG_DATA, useValue: data }],
         }));
 
     const options = () =>

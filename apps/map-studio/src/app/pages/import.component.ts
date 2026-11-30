@@ -1,10 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatFormField } from '@angular/material/form-field';
-import { MatInput } from '@angular/material/input';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { errorMessage } from '@placeos/common';
-import { IconComponent } from '@placeos/components';
+import { FormFieldComponent, IconComponent } from '@placeos/components';
 
 import { StoreService } from '../data/store.service';
 import { analyzeSvg, SvgAnalysis } from '../data/svg-import';
@@ -514,12 +512,10 @@ interface ObjectMapping {
                                         <label for="import-project"
                                             >Project Name</label
                                         >
-                                        <mat-form-field
-                                            appearance="outline"
+                                        <app-form-field
                                             class="no-subscript w-full"
                                         >
                                             <input
-                                                matInput
                                                 id="import-project"
                                                 required
                                                 placeholder="e.g. Sydney HQ"
@@ -528,17 +524,13 @@ interface ObjectMapping {
                                                     standalone: true,
                                                 }"
                                             />
-                                        </mat-form-field>
+                                        </app-form-field>
                                     </div>
                                 }
                                 <div>
                                     <label for="import-floor">Floor Name</label>
-                                    <mat-form-field
-                                        appearance="outline"
-                                        class="no-subscript w-full"
-                                    >
+                                    <app-form-field class="no-subscript w-full">
                                         <input
-                                            matInput
                                             id="import-floor"
                                             required
                                             placeholder="e.g. Level 1"
@@ -547,7 +539,7 @@ interface ObjectMapping {
                                                 standalone: true,
                                             }"
                                         />
-                                    </mat-form-field>
+                                    </app-form-field>
                                 </div>
                             </div>
                         </div>
@@ -588,7 +580,7 @@ interface ObjectMapping {
             }
         </div>
     `,
-    imports: [FormsModule, IconComponent, MatFormField, MatInput, RouterLink],
+    imports: [FormsModule, IconComponent, FormFieldComponent, RouterLink],
 })
 export class ImportComponent {
     private readonly _store = inject(StoreService);

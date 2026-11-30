@@ -1,5 +1,5 @@
 import { EventEmitter } from '@angular/core';
-import { setNotifyOutlet } from '@placeos/common';
+import { clearToasts, toasts } from '@placeos/common';
 import { NEVER, of, Subject } from 'rxjs';
 
 import {
@@ -11,26 +11,20 @@ import {
 const CONFIRM = { title: 'Remove', content: '', icon: { content: 'delete' } };
 
 describe('modal actions', () => {
-    let notify_open: ReturnType<typeof vi.fn>;
-
     beforeEach(() => {
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
     });
 
-    afterEach(() => setNotifyOutlet(null, true));
+    afterEach(() => clearToasts());
 
-    /** Fake MatDialog for `openConfirmModal` that confirms or cancels. */
+    /** Fake CDK Dialog for `openConfirmModal` that confirms or cancels. */
     const confirmDialog = (confirmed: boolean) => {
         const ref = {
             componentInstance: {
                 event: confirmed ? of({ reason: 'done' }) : NEVER,
                 loading: { set: vi.fn() },
             },
-            afterClosed: () => (confirmed ? NEVER : of(undefined)),
+            closed: confirmed ? NEVER : of(undefined),
             close: vi.fn(),
         };
         return { dialog: { open: () => ref } as any, ref };
@@ -47,10 +41,11 @@ describe('modal actions', () => {
 
         expect(result).toBe(false);
         expect(ref.close).toHaveBeenCalled();
-        expect(notify_open).toHaveBeenCalledWith(
-            'Failed. offline',
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: 'Failed. offline',
+            }),
         );
     });
 
@@ -84,7 +79,7 @@ describe('modal actions', () => {
                 event: new EventEmitter<unknown>(),
                 loading: { set: vi.fn() },
             },
-            afterClosed: () => closed,
+            closed: closed,
             close: vi.fn(),
         };
         const save = vi.fn();

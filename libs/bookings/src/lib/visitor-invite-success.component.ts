@@ -8,7 +8,6 @@ import {
     output,
     signal,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import {
     Booking,
     OrganisationService,
@@ -77,7 +76,7 @@ import { BookingFormService } from './booking-form.service';
                     >
                         <a
                             btn
-                            matRipple
+                            ripple
                             name="desk-outlook-link"
                             class="inverse flex w-64 items-center space-x-2 rounded-sm p-2 pr-4"
                             [href]="outlook_link()"
@@ -91,7 +90,7 @@ import { BookingFormService } from './booking-form.service';
                         </a>
                         <a
                             btn
-                            matRipple
+                            ripple
                             name="desk-google-link"
                             class="inverse flex w-64 items-center space-x-2 rounded-sm p-2 pr-4"
                             [href]="google_link()"
@@ -105,7 +104,7 @@ import { BookingFormService } from './booking-form.service';
                         </a>
                         <a
                             btn
-                            matRipple
+                            ripple
                             name="desk-ical-link"
                             class="inverse flex w-64 items-center space-x-2 rounded-sm p-2 pr-4"
                             [href]="ical_link()"
@@ -122,15 +121,10 @@ import { BookingFormService } from './booking-form.service';
                 <div
                     class="mx-auto flex w-full max-w-lg items-center space-x-2"
                 >
-                    <button btn matRipple class="flex-1" (click)="done.emit()">
+                    <button btn ripple class="flex-1" (click)="done.emit()">
                         {{ 'APP.WORKPLACE.BOOKING_FINISHED' | translate }}
                     </button>
-                    <button
-                        btn
-                        matRipple
-                        class="flex-1"
-                        (click)="another.emit()"
-                    >
+                    <button btn ripple class="flex-1" (click)="another.emit()">
                         {{
                             (multiple() && last_count() > 1
                                 ? 'BOOKINGS.VISITOR_BOOK_ANOTHER_MULTIPLE'
@@ -143,7 +137,7 @@ import { BookingFormService } from './booking-form.service';
         </div>
     `,
     styles: [``],
-    imports: [MatRippleModule, IconComponent, TranslatePipe, DatePipe],
+    imports: [IconComponent, TranslatePipe, DatePipe],
 })
 export class VisitorInviteSuccessComponent implements OnInit {
     private _form = inject(BookingFormService);

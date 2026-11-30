@@ -1,8 +1,6 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject, signal } from '@angular/core';
 import { form, FormField, required } from '@angular/forms/signals';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import {
     AsyncHandler,
     getInvalidSignalFields,
@@ -11,6 +9,7 @@ import {
     ShortURL,
 } from '@placeos/common';
 import {
+    FormFieldComponent,
     FullscreenModalShellComponent,
     SettingsToggleComponent,
     TranslatePipe,
@@ -38,27 +37,25 @@ import { errorText } from '../ui/modal-actions';
                     <label for="url-modal-name">
                         {{ 'FORM.NAME' | translate }}<span>*</span>
                     </label>
-                    <mat-form-field appearance="outline">
+                    <app-form-field>
                         <input
                             id="url-modal-name"
-                            matInput
                             placeholder="Name"
                             [formField]="form.name"
                         />
-                    </mat-form-field>
+                    </app-form-field>
                 </div>
                 <div class="flex flex-col">
                     <label for="url-modal-uri">
                         {{ 'APP.CONCIERGE.URLS_URI' | translate }}<span>*</span>
                     </label>
-                    <mat-form-field appearance="outline">
+                    <app-form-field>
                         <input
                             id="url-modal-uri"
-                            matInput
                             [placeholder]="'APP.CONCIERGE.URLS_URI' | translate"
                             [formField]="form.uri"
                         />
-                    </mat-form-field>
+                    </app-form-field>
                 </div>
                 <div class="flex flex-col">
                     <label
@@ -104,16 +101,15 @@ import { errorText } from '../ui/modal-actions';
         FullscreenModalShellComponent,
         SettingsToggleComponent,
         RichTextInputComponent,
-        MatFormFieldModule,
-        MatInputModule,
+        FormFieldComponent,
         TranslatePipe,
         FormField,
     ],
 })
 export class ShortUrlModalComponent extends AsyncHandler {
-    private _data = inject<ShortURL | undefined>(MAT_DIALOG_DATA);
+    private _data = inject<ShortURL | undefined>(DIALOG_DATA);
     private _dialog_ref =
-        inject<MatDialogRef<ShortUrlModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, ShortUrlModalComponent>>(DialogRef);
 
     public readonly loading = signal(false);
 

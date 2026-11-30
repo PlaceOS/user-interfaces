@@ -1,15 +1,13 @@
 import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import {
+    FormFieldComponent,
     IconComponent,
     LoadErrorComponent,
+    SpinnerComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { SignageMedia, SignagePlaylist } from '@placeos/ts-client';
@@ -48,27 +46,23 @@ import { SignageMediaService } from './signage-media.service';
                             icon
                             default
                             type="button"
-                            matRipple
+                            ripple
                             (click)="addPlaylist()"
                             [attr.aria-label]="
                                 'SIGNAGE_MANAGER.CREATE_NEW_PLAYLIST'
                                     | translate
                             "
-                            [matTooltip]="
+                            [appTooltip]="
                                 'SIGNAGE_MANAGER.NEW_PLAYLIST' | translate
                             "
-                            matTooltipPosition="right"
+                            appTooltipPosition="right"
                         >
                             <icon>add</icon>
                         </button>
                     }
                 </div>
-                <mat-form-field
-                    appearance="outline"
-                    class="no-subscript w-full"
-                >
+                <app-form-field class="no-subscript w-full">
                     <input
-                        matInput
                         [placeholder]="
                             'SIGNAGE_MANAGER.SEARCH_PLAYLISTS' | translate
                         "
@@ -77,7 +71,7 @@ import { SignageMediaService } from './signage-media.service';
                             'SIGNAGE_MANAGER.SEARCH_PLAYLISTS' | translate
                         "
                     />
-                </mat-form-field>
+                </app-form-field>
             </div>
             <div class="flex-1 overflow-auto p-2">
                 @if (filtered_playlists()?.length) {
@@ -101,7 +95,7 @@ import { SignageMediaService } from './signage-media.service';
                                 (fileDrop)="uploadFiles(playlist, $event)"
                                 [fileDropDisabled]="!can_upload()"
                                 class="border-base-300 mb-2 flex items-center gap-3 rounded-lg border p-0.5 transition-colors"
-                                matRipple
+                                ripple
                             >
                                 <playlist-thumbnail
                                     [playlist]="playlist"
@@ -158,7 +152,7 @@ import { SignageMediaService } from './signage-media.service';
                     }
                 } @else if (loading()) {
                     <div class="flex items-center justify-center p-8">
-                        <mat-spinner diameter="32" />
+                        <app-spinner diameter="32" />
                     </div>
                 } @else if (error()) {
                     <load-error (retry)="retry()" />
@@ -200,14 +194,12 @@ import { SignageMediaService } from './signage-media.service';
         DragDropModule,
         FileDropDirective,
         FormsModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatProgressSpinnerModule,
+        FormFieldComponent,
+        SpinnerComponent,
         IconComponent,
         RouterLink,
-        MatRippleModule,
         TranslatePipe,
-        MatTooltipModule,
+        TooltipDirective,
         IntersectDirective,
         LoadErrorComponent,
         PlaylistThumbnailComponent,

@@ -64,7 +64,7 @@ for (const enabled of [true, false]) {
                 'explore-map-view explore-sensor-info button',
             );
             await expect(sensor_button).toHaveCount(enabled ? 1 : 0);
-            await expect(page.locator('mat-dialog-container')).toHaveCount(0);
+            await expect(page.locator('.cdk-dialog-container')).toHaveCount(0);
             if (enabled) {
                 await expect(sensor_button).toBeVisible();
                 await sensor_button.click();
@@ -75,7 +75,7 @@ for (const enabled of [true, false]) {
                 await expect(tooltip).toBeVisible();
                 await expect(tooltip).toContainText('23˚C');
                 await expect(tooltip).toContainText('45%');
-                await expect(page.locator('mat-dialog-container')).toHaveCount(
+                await expect(page.locator('.cdk-dialog-container')).toHaveCount(
                     0,
                 );
                 await page.keyboard.press('Escape');

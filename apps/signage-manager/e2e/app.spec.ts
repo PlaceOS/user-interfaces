@@ -192,8 +192,8 @@ test.describe('US-SGM-004: Add Media', () => {
         await expect(
             page.getByRole('button', { name: /^add$/i }),
         ).toBeDisabled();
-        await expect(page.locator('media-add-modal mat-select')).toBeVisible();
-        await page.locator('media-add-modal mat-select').click();
+        await expect(page.locator('media-add-modal app-select')).toBeVisible();
+        await page.locator('media-add-modal app-select').click();
         await page.getByRole('option', { name: /weather/i }).click();
         await expect(
             page.getByRole('button', { name: /^add$/i }),

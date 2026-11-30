@@ -1,16 +1,16 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import {
     createServiceFactory,
     SpectatorService,
 } from '@ngneat/spectator/vitest';
-import { OrganisationService, setNotifyOutlet } from '@placeos/common';
+import { clearToasts, OrganisationService, toasts } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 import { NEVER, of } from 'rxjs';
 
 import * as ts_client from '@placeos/ts-client';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { DashboardsService } from '../app/dashboards/dashboards.service';
 import { AlertNotificationService } from '../app/push-notification.service';
 import { GroupScope, groupScope } from '../app/support-groups';
@@ -67,7 +67,6 @@ describe('DashboardsService', () => {
     const groups = { group_id, scope, scope_ready } as any;
     let org: unknown;
     let active_region: ReturnType<typeof signal<unknown>>;
-    let notify_open: ReturnType<typeof vi.fn>;
     let dialog_close: ReturnType<typeof vi.fn>;
     let confirm_reason: string;
     let dialog: unknown;
@@ -75,7 +74,7 @@ describe('DashboardsService', () => {
     const createService = createServiceFactory({
         service: DashboardsService,
         providers: [
-            MockProvider(MatDialog, { open: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn() }),
             MockProvider(AlertNotificationService, {
                 notifyAlert: vi.fn(),
             }),
@@ -87,11 +86,7 @@ describe('DashboardsService', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         location.hash = '';
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
 
         // Passthrough spies (spy: true) call the real ts-client otherwise, so
         // stub each function the service touches with a safe default.
@@ -118,7 +113,7 @@ describe('DashboardsService', () => {
         dialog = {
             open: vi.fn(() => ({
                 componentInstance: { event: NEVER, loading: { set: vi.fn() } },
-                afterClosed: () => of({ reason: confirm_reason }),
+                closed: of({ reason: confirm_reason }),
                 close: dialog_close,
             })),
         };
@@ -139,7 +134,7 @@ describe('DashboardsService', () => {
                 MockProvider(AlertNotificationService, {
                     notifyAlert: vi.fn(),
                 }),
-                MockProvider(MatDialog, dialog),
+                MockProvider(Dialog, dialog),
                 MockProvider(SupportGroupsService, groups),
             ],
         });
@@ -147,7 +142,6 @@ describe('DashboardsService', () => {
 
     afterEach(() => {
         spectator.service.ngOnDestroy?.();
-        setNotifyOutlet(null, true);
     });
 
     describe('setRegionFromParams', () => {
@@ -338,7 +332,7 @@ describe('DashboardsService', () => {
             await spectator.service.setDashboard('dash-1');
 
             expect(spectator.service.loading()).not.toContain('DASHBOARD');
-            expect(notify_open).toHaveBeenCalled();
+            expect(toasts().length).toBeGreaterThan(0);
         });
     });
 
@@ -371,7 +365,7 @@ describe('DashboardsService', () => {
             } as any);
 
             expect(ts_client.removeAlertDashboard).not.toHaveBeenCalled();
-            expect(notify_open).not.toHaveBeenCalled();
+            expect(toasts()).toHaveLength(0);
         });
 
         it('should remove the dashboard and reload when confirmed', async () => {
@@ -387,7 +381,7 @@ describe('DashboardsService', () => {
                 'dash-1',
             );
             expect(dialog_close).toHaveBeenCalled();
-            expect(notify_open).toHaveBeenCalled();
+            expect(toasts().length).toBeGreaterThan(0);
             expect(ts_client.queryAlertDashboards).toHaveBeenCalled();
         });
 
@@ -404,7 +398,7 @@ describe('DashboardsService', () => {
             await flush();
 
             expect(dialog_close).toHaveBeenCalled();
-            expect(notify_open).toHaveBeenCalled();
+            expect(toasts().length).toBeGreaterThan(0);
             expect(ts_client.queryAlertDashboards).not.toHaveBeenCalled();
         });
     });
@@ -419,7 +413,7 @@ describe('DashboardsService', () => {
             } as any);
 
             expect(ts_client.removeAlert).not.toHaveBeenCalled();
-            expect(notify_open).not.toHaveBeenCalled();
+            expect(toasts()).toHaveLength(0);
         });
 
         it('should remove the alert and reload dashboard alerts when confirmed', async () => {
@@ -434,7 +428,7 @@ describe('DashboardsService', () => {
 
             expect(ts_client.removeAlert).toHaveBeenCalledWith('alert-1');
             expect(dialog_close).toHaveBeenCalled();
-            expect(notify_open).toHaveBeenCalled();
+            expect(toasts().length).toBeGreaterThan(0);
             expect(ts_client.listDashboardAlerts).toHaveBeenCalledWith(
                 'dash-1',
             );

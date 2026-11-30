@@ -55,9 +55,7 @@ describe('PaymentsComponent', () => {
     }
 
     const links = () =>
-        spectator
-            .queryAll('a[mat-tab-link]')
-            .map((a) => a.getAttribute('href'));
+        spectator.queryAll('a.tab').map((a) => a.getAttribute('href'));
 
     beforeEach(() => privileged.set(true));
 

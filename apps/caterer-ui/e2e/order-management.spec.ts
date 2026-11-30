@@ -185,7 +185,7 @@ test.describe('US-ORDER-007: Filter Orders by Zone/Level', () => {
             .waitFor({ timeout: LOAD_TIMEOUT });
 
         // Should show level select
-        const level_select = page.locator('mat-select').first();
+        const level_select = page.locator('app-select').first();
         await expect(level_select).toBeVisible({ timeout: ACTION_TIMEOUT });
     });
 
@@ -199,7 +199,7 @@ test.describe('US-ORDER-007: Filter Orders by Zone/Level', () => {
         await page.waitForTimeout(2000);
 
         // Click on level select
-        const level_select = page.locator('mat-select').first();
+        const level_select = page.locator('app-select').first();
         await level_select.click();
 
         // Wait for dropdown to open
@@ -225,7 +225,7 @@ test.describe('US-ORDER-008: Filter Orders by Caterer/Provider', () => {
         await page.waitForTimeout(2000);
 
         // Check if caterer select is visible (only shows if multiple caterers)
-        const selects = page.locator('mat-select');
+        const selects = page.locator('app-select');
         const count = await selects.count();
         expect(count).toBeGreaterThanOrEqual(1); // At least level select
     });
@@ -239,7 +239,9 @@ test.describe('US-ORDER-009: Search Orders', () => {
             .waitFor({ timeout: LOAD_TIMEOUT });
 
         // Should show search input
-        const search_input = page.locator('input[matInput]');
+        const search_input = page.locator(
+            'catering-topbar app-form-field input',
+        );
         await expect(search_input).toBeVisible({ timeout: ACTION_TIMEOUT });
     });
 
@@ -253,7 +255,9 @@ test.describe('US-ORDER-009: Search Orders', () => {
         await page.waitForTimeout(2000);
 
         // Type in search
-        const search_input = page.locator('input[matInput]');
+        const search_input = page.locator(
+            'catering-topbar app-form-field input',
+        );
         await search_input.fill('meeting');
 
         // Wait for filter to apply
@@ -304,7 +308,7 @@ test.describe('US-ORDER-010 to US-ORDER-014: Order Status Management', () => {
             await status_buttons.first().click();
 
             // Should show status menu
-            const menu = page.locator('mat-menu');
+            const menu = page.locator('[role="menu"]');
             await expect(menu).toBeAttached({ timeout: ACTION_TIMEOUT });
         }
     });
@@ -327,7 +331,7 @@ test.describe('US-ORDER-010 to US-ORDER-014: Order Status Management', () => {
             await status_buttons.first().click();
 
             // Should show status options
-            const menu_items = page.locator('[mat-menu-item]');
+            const menu_items = page.locator('.cdk-menu-item');
             const items_count = await menu_items.count();
             expect(items_count).toBeGreaterThan(0);
         }

@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { OrganisationService, setNotifyOutlet } from '@placeos/common';
+import { clearToasts, OrganisationService, toasts } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 
 import { BuildingFormComponent } from '../../app/building-manager/building-form.component';
@@ -11,7 +11,6 @@ vi.mock('@placeos/ts-client', { spy: true });
 
 describe('BuildingFormComponent', () => {
     let spectator: Spectator<BuildingFormComponent>;
-    let notify_open: ReturnType<typeof vi.fn>;
 
     const createComponent = createComponentFactory({
         component: BuildingFormComponent,
@@ -35,11 +34,7 @@ describe('BuildingFormComponent', () => {
     };
 
     beforeEach(() => {
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         (ts_client.authority as any).mockReturnValue({ description: 'ACME' });
         (ts_client.addZone as any).mockReset();
         (ts_client.updateZone as any).mockReset();
@@ -49,7 +44,7 @@ describe('BuildingFormComponent', () => {
     });
 
     afterEach(() => {
-        setNotifyOutlet(null, true);
+        clearToasts();
         vi.restoreAllMocks();
     });
 
@@ -81,10 +76,8 @@ describe('BuildingFormComponent', () => {
 
         await spectator.component.saveChanges();
 
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'error' }),
         );
         expect(ts_client.addZone).not.toHaveBeenCalled();
         expect(ts_client.updateZone).not.toHaveBeenCalled();
@@ -108,10 +101,8 @@ describe('BuildingFormComponent', () => {
                 display_name: 'New Tower',
             }),
         );
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['success'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'success' }),
         );
         expect(emitted).toEqual({ id: 'new-bld' });
         expect(spectator.component.loading()).toBe(false);
@@ -156,10 +147,8 @@ describe('BuildingFormComponent', () => {
 
         await spectator.component.saveChanges().catch(() => undefined);
 
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'error' }),
         );
         expect(spectator.component.loading()).toBe(false);
     });

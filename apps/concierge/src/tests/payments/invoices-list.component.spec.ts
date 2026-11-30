@@ -1,4 +1,3 @@
-import { MatDialog } from '@angular/material/dialog';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import {
@@ -10,6 +9,7 @@ import {
 } from '@placeos/payments';
 import { MockProvider } from 'ng-mocks';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { InvoicesListComponent } from '../../app/payments/invoices-list.component';
 
 function invoice(id: string, status: InvoiceStatus): Invoice {
@@ -51,7 +51,7 @@ describe('InvoicesListComponent', () => {
             MockProvider(PaymentsService, {
                 call: call as unknown as PaymentsService['call'],
             }),
-            MockProvider(MatDialog),
+            MockProvider(Dialog),
         ],
         detectChanges: false,
     });

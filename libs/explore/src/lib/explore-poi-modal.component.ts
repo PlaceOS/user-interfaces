@@ -1,3 +1,4 @@
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import {
     Component,
     ElementRef,
@@ -5,9 +6,8 @@ import {
     signal,
     viewChild,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticated-image.directive';
+import { DialogCloseDirective } from 'libs/components/src/lib/controls/dialog';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 
 export interface POI {
@@ -34,7 +34,7 @@ export interface POI {
         >
             <header>
                 <h2>{{ item().name }}</h2>
-                <button aria-label="Close" icon matRipple mat-dialog-close>
+                <button aria-label="Close" icon ripple appDialogClose>
                     <icon>close</icon>
                 </button>
             </header>
@@ -93,7 +93,7 @@ export interface POI {
                                         : 'Read aloud'
                                 "
                                 icon
-                                matRipple
+                                ripple
                                 class="bg-base-200 relative h-12 w-12"
                                 (click)="togglePlay()"
                             >
@@ -123,15 +123,10 @@ export interface POI {
         </div>
     `,
     styles: [``],
-    imports: [
-        MatRippleModule,
-        MatDialogModule,
-        IconComponent,
-        AuthenticatedImageDirective,
-    ],
+    imports: [DialogCloseDirective, IconComponent, AuthenticatedImageDirective],
 })
 export class ExplorePointOfInterestModalComponent {
-    public readonly item = signal<POI>(inject(MAT_DIALOG_DATA));
+    public readonly item = signal<POI>(inject(DIALOG_DATA));
     public readonly playing = signal(false);
 
     private _media_el =

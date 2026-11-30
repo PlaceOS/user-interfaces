@@ -6,14 +6,16 @@ import {
     input,
     signal,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import {
     notifyError,
     provideValueAccessor,
     UploadsService,
 } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    SpinnerComponent,
+    TranslatePipe,
+} from '@placeos/components';
 
 @Component({
     selector: 'upload-button',
@@ -25,7 +27,7 @@ import { IconComponent, TranslatePipe } from '@placeos/components';
         <button
             type="button"
             icon
-            matRipple
+            ripple
             [disabled]="uploading()"
             class="bg-secondary text-secondary-content h-12 w-12 overflow-hidden rounded-sm"
             [title]="value()"
@@ -44,20 +46,14 @@ import { IconComponent, TranslatePipe } from '@placeos/components';
                 (change)="uploadImage($event)"
             />
             @if (uploading()) {
-                <mat-spinner
-                    [mode]="!progress() ? 'indeterminate' : 'determinate'"
+                <app-spinner
                     diameter="32"
-                    [value]="progress()"
-                ></mat-spinner>
+                    [value]="progress() || undefined"
+                ></app-spinner>
             }
         </button>
     `,
-    imports: [
-        MatProgressSpinnerModule,
-        IconComponent,
-        MatRippleModule,
-        TranslatePipe,
-    ],
+    imports: [SpinnerComponent, IconComponent, TranslatePipe],
     providers: [provideValueAccessor(() => UploadButtonComponent)],
 })
 export class UploadButtonComponent {

@@ -1,5 +1,4 @@
 import { signal } from '@angular/core';
-import { By } from '@angular/platform-browser';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { IconComponent } from '@placeos/components';
@@ -20,7 +19,7 @@ describe('PushNotificationSettingsComponent', () => {
     });
 
     const toggles = () =>
-        spectator.debugElement.queryAll(By.css('mat-slide-toggle'));
+        spectator.queryAll<HTMLInputElement>('input[role="switch"]');
 
     beforeEach(() => {
         push = {
@@ -77,7 +76,7 @@ describe('PushNotificationSettingsComponent', () => {
             low: false,
         });
         spectator.detectChanges();
-        expect(toggles().map((t) => t.componentInstance.checked)).toEqual([
+        expect(toggles().map((t) => t.checked)).toEqual([
             true,
             false,
             true,
@@ -88,7 +87,9 @@ describe('PushNotificationSettingsComponent', () => {
     it('should save the severity a toggle is switched for', () => {
         spectator.detectChanges();
         // critical, high, medium, low
-        toggles()[1].triggerEventHandler('change', { checked: true });
+        const toggle = toggles()[1];
+        toggle.checked = true;
+        spectator.dispatchFakeEvent(toggle, 'change');
         expect(push.setSeverityEnabled).toHaveBeenCalledWith('high', true);
     });
 });

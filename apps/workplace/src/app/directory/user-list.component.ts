@@ -2,14 +2,13 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterModule } from '@angular/router';
 import { AsyncHandler, SettingsService, User } from '@placeos/common';
 import {
+    FormFieldComponent,
     IconComponent,
     SafePipe,
+    SpinnerComponent,
     TranslatePipe,
     UserAvatarComponent,
 } from '@placeos/components';
@@ -42,27 +41,22 @@ function nameGroup(name: string) {
                 class="relative z-0 flex h-1/2 flex-1 flex-col overflow-hidden sm:h-auto"
             >
                 <div class="flex w-full items-center justify-center p-2">
-                    <mat-form-field
-                        overlay
-                        class="rounded-sm"
-                        appearance="outline"
-                    >
-                        <icon class="text-xl" matPrefix>search</icon>
+                    <app-form-field overlay class="rounded-sm">
+                        <icon class="text-xl" prefix>search</icon>
                         <input
-                            matInput
                             [(ngModel)]="search"
                             [placeholder]="
                                 'COMMON.SELECT_USER_SEARCH' | translate
                             "
                         />
                         @if (loading()) {
-                            <mat-spinner
-                                matSuffix
+                            <app-spinner
+                                suffix
                                 class="top-2"
                                 [diameter]="32"
-                            ></mat-spinner>
+                            ></app-spinner>
                         }
-                    </mat-form-field>
+                    </app-form-field>
                 </div>
                 <main class="h-1/2 w-full flex-1 overflow-auto">
                     @let user_list = search_results();
@@ -109,7 +103,7 @@ function nameGroup(name: string) {
                                         >
                                             <a
                                                 btn
-                                                matRipple
+                                                ripple
                                                 class="w-32 flex-1 sm:flex-none"
                                                 [routerLink]="['/explore']"
                                                 [queryParams]="{
@@ -124,7 +118,7 @@ function nameGroup(name: string) {
                                             @if (user.phone) {
                                                 <a
                                                     btn
-                                                    matRipple
+                                                    ripple
                                                     class="sm:flex-nones w-32 flex-1"
                                                     [href]="
                                                         'tel:' + user.phone
@@ -188,7 +182,7 @@ function nameGroup(name: string) {
                 background: #f0f0f0;
             }
 
-            mat-form-field {
+            app-form-field {
                 width: 48rem;
                 max-width: calc(100% - 2rem);
             }
@@ -202,9 +196,8 @@ function nameGroup(name: string) {
         VirtualConciergeButtonComponent,
         SafePipe,
         UserAvatarComponent,
-        MatFormFieldModule,
-        MatProgressSpinnerModule,
-        MatInputModule,
+        FormFieldComponent,
+        SpinnerComponent,
         FormsModule,
         RouterModule,
         TranslatePipe,

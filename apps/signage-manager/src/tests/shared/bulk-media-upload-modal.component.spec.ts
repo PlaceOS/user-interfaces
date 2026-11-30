@@ -1,16 +1,11 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { TestBed } from '@angular/core/testing';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { setNotifyOutlet } from '@placeos/common';
+import { clearToasts, toasts } from '@placeos/common';
 import { SignageMedia } from '@placeos/ts-client';
 import {
     BulkMediaUploadModalComponent,
     BulkMediaUploadModalData,
 } from '../../app/shared/bulk-media-upload-modal.component';
-
-const notify_open = vi.fn(() => ({
-    onAction: () => ({ subscribe: () => ({ unsubscribe: () => {} }) }),
-    dismiss: vi.fn(),
-}));
 
 function uploadItem(name: string) {
     return {
@@ -30,7 +25,7 @@ describe('BulkMediaUploadModalComponent', () => {
 
     beforeEach(async () => {
         vi.clearAllMocks();
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         dialog_ref.disableClose = false;
         onUpload.mockResolvedValue(new SignageMedia({ id: 'media-1' }));
         modal_data = {
@@ -40,8 +35,8 @@ describe('BulkMediaUploadModalComponent', () => {
         await TestBed.configureTestingModule({
             imports: [BulkMediaUploadModalComponent],
             providers: [
-                { provide: MAT_DIALOG_DATA, useValue: modal_data },
-                { provide: MatDialogRef, useValue: dialog_ref },
+                { provide: DIALOG_DATA, useValue: modal_data },
+                { provide: DialogRef, useValue: dialog_ref },
             ],
         })
             .overrideComponent(BulkMediaUploadModalComponent, {
@@ -62,10 +57,8 @@ describe('BulkMediaUploadModalComponent', () => {
             expect.any(Function),
         );
         expect(component.done_count()).toBe(2);
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['success'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'success' }),
         );
         expect(dialog_ref.close).toHaveBeenCalledWith(2);
         expect(dialog_ref.disableClose).toBe(false);
@@ -83,10 +76,8 @@ describe('BulkMediaUploadModalComponent', () => {
         expect(component.error_count()).toBe(1);
         expect(component.done_count()).toBe(1);
         expect(component.rows()[0].error).toBe('Network error');
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'error' }),
         );
         expect(dialog_ref.close).not.toHaveBeenCalled();
 
@@ -178,8 +169,8 @@ describe('BulkMediaUploadModalComponent', () => {
         await TestBed.configureTestingModule({
             imports: [BulkMediaUploadModalComponent],
             providers: [
-                { provide: MAT_DIALOG_DATA, useValue: modal_data },
-                { provide: MatDialogRef, useValue: dialog_ref },
+                { provide: DIALOG_DATA, useValue: modal_data },
+                { provide: DialogRef, useValue: dialog_ref },
             ],
         }).compileComponents();
         const fixture = TestBed.createComponent(BulkMediaUploadModalComponent);

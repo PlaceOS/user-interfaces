@@ -1,19 +1,19 @@
+import { DialogRef } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
-import { MatBottomSheetRef } from '@angular/material/bottom-sheet';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { BookingFormService } from '@placeos/bookings';
 import {
+    clearToasts,
     i18n,
     OrganisationService,
-    setNotifyOutlet,
     SettingsService,
+    toasts,
 } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 import { NewDeskFlowConfirmComponent } from '../../../app/book/desk-flow/desk-flow-confirm.component';
 
 describe('NewDeskFlowConfirmComponent', () => {
     let spectator: Spectator<NewDeskFlowConfirmComponent>;
-    let notify_open: any;
     let model: ReturnType<typeof signal<Record<string, unknown>>>;
     let options: ReturnType<typeof signal<Record<string, unknown>>>;
     let post_form: any;
@@ -55,16 +55,12 @@ describe('NewDeskFlowConfirmComponent', () => {
                 levels: [{ id: 'lvl-1', name: 'Level 1', display_name: 'L1' }],
                 building: { id: 'bld-1', timezone: 'Australia/Sydney' },
             } as any),
-            MockProvider(MatBottomSheetRef, { dismiss: vi.fn() }),
+            MockProvider(DialogRef, { close: vi.fn() }),
         ],
     });
 
     beforeEach(() => {
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         model = signal(base_model());
         options = signal<Record<string, unknown>>({
             type: 'desk',
@@ -97,7 +93,7 @@ describe('NewDeskFlowConfirmComponent', () => {
                 } as any),
             ],
         });
-        dismiss = spectator.inject(MatBottomSheetRef).dismiss;
+        dismiss = spectator.inject(DialogRef).close;
         dismiss.mockClear();
         // The SettingsService mock lives on the component factory, so its
         // `get` spy is shared across every test. Reset it here so an impl set
@@ -106,7 +102,7 @@ describe('NewDeskFlowConfirmComponent', () => {
         vi.mocked(spectator.inject(SettingsService).get).mockReset();
     });
 
-    afterEach(() => setNotifyOutlet(null, true));
+    afterEach(() => clearToasts());
 
     it('should post a lone booking and dismiss with success', async () => {
         await spectator.component.postForm();
@@ -160,10 +156,10 @@ describe('NewDeskFlowConfirmComponent', () => {
 
         await spectator.component.postForm();
 
-        expect(notify_open).toHaveBeenCalledWith(
-            'Some assets are already booked for the selected time',
-            expect.anything(),
-            expect.anything(),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                message: 'Some assets are already booked for the selected time',
+            }),
         );
         expect(dismiss).not.toHaveBeenCalledWith(true);
     });
@@ -173,10 +169,10 @@ describe('NewDeskFlowConfirmComponent', () => {
 
         await spectator.component.postForm();
 
-        expect(notify_open).toHaveBeenCalledWith(
-            i18n('BOOKINGS.DESK_AVAILABLE_ERROR'),
-            expect.anything(),
-            expect.anything(),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                message: i18n('BOOKINGS.DESK_AVAILABLE_ERROR'),
+            }),
         );
     });
 
@@ -185,10 +181,8 @@ describe('NewDeskFlowConfirmComponent', () => {
 
         await spectator.component.postForm();
 
-        expect(notify_open).toHaveBeenCalledWith(
-            'Desk taken',
-            expect.anything(),
-            expect.anything(),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ message: 'Desk taken' }),
         );
     });
 

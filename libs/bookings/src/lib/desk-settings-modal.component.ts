@@ -1,20 +1,17 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
-import { MatSliderModule } from '@angular/material/slider';
+
 import {
     OrganisationService,
     SettingsService,
     notifyError,
     notifySuccess,
 } from '@placeos/common';
+import { DialogCloseDirective } from 'libs/components/src/lib/controls/dialog';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
 import { DeskHeightPresetsComponent } from 'libs/components/src/lib/desk-height-presets.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 
@@ -32,61 +29,54 @@ import { IconComponent } from 'libs/components/src/lib/icon.component';
                 <div class="mt-2 mb-4 flex flex-col">
                     <label>Presets</label>
                     <div class="flex items-center space-x-2 pb-4">
-                        <mat-form-field
-                            appearance="outline"
-                            class="no-subscript w-1/2 flex-1"
-                        >
-                            <mat-select
+                        <app-form-field class="no-subscript w-1/2 flex-1">
+                            <app-select
                                 placeholder="No selected preset"
                                 [ngModel]="preset()"
                                 (ngModelChange)="setPreset($event)"
                             >
-                                <mat-option value="">None</mat-option>
-                                <mat-option value="standing"
-                                    >Standing</mat-option
+                                <app-option value="">None</app-option>
+                                <app-option value="standing"
+                                    >Standing</app-option
                                 >
-                                <mat-option value="sitting">Seated</mat-option>
-                            </mat-select>
-                        </mat-form-field>
+                                <app-option value="sitting">Seated</app-option>
+                            </app-select>
+                        </app-form-field>
                         <button
                             aria-label="Edit presets"
                             icon
-                            matRipple
+                            ripple
                             (click)="edit_presets.set(true)"
                             class="bg-secondary text-secondary-content h-12 w-12 rounded-sm"
                         >
                             <icon>edit</icon>
                         </button>
                     </div>
-                    <label>Current Height</label>
+                    <label for="desk-height">Current Height</label>
                     <div class="flex items-center space-x-2">
-                        <mat-slider
+                        <input
+                            id="desk-height"
+                            type="range"
                             min="60"
                             max="120"
                             step="0.5"
-                            discrete
                             class="flex-1"
-                            [displayWith]="formatLabel"
-                        >
-                            <input
-                                matSliderThumb
-                                [ngModel]="height()"
-                                (ngModelChange)="updateHeight($event)"
-                            />
-                        </mat-slider>
+                            [ngModel]="height()"
+                            (ngModelChange)="updateHeight($event)"
+                        />
                         <div class="w-12 text-right text-sm">
-                            {{ height().toFixed(1) }}cm
+                            {{ formatLabel(height()) }}
                         </div>
                     </div>
                 </div>
-                <button btn matRipple (click)="setDeskHeight()" class="w-full">
+                <button btn ripple (click)="setDeskHeight()" class="w-full">
                     Apply Settings
                 </button>
                 <button
                     aria-label="Close"
                     icon
-                    matRipple
-                    mat-dialog-close
+                    ripple
+                    appDialogClose
                     class="absolute top-2 right-2"
                 >
                     <icon>close</icon>
@@ -102,11 +92,11 @@ import { IconComponent } from 'libs/components/src/lib/icon.component';
     styles: [],
     imports: [
         IconComponent,
-        MatDialogModule,
-        MatFormFieldModule,
-        MatSelectModule,
-        MatSliderModule,
-        MatRippleModule,
+        DialogCloseDirective,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
+
         FormsModule,
         DeskHeightPresetsComponent,
     ],
@@ -114,11 +104,11 @@ import { IconComponent } from 'libs/components/src/lib/icon.component';
 export class DeskSettingsModalComponent implements OnInit {
     private _data = inject<{
         id: string;
-    }>(MAT_DIALOG_DATA);
+    }>(DIALOG_DATA);
     private _org = inject(OrganisationService);
     private _settings = inject(SettingsService);
     private _dialog_ref =
-        inject<MatDialogRef<DeskSettingsModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, DeskSettingsModalComponent>>(DialogRef);
 
     public readonly desk_id = this._data.id;
     public readonly edit_presets = signal(false);
@@ -199,6 +189,7 @@ export class DeskSettingsModalComponent implements OnInit {
         this._dialog_ref.close();
     }
 
+    /** Text of a desk height, e.g. "72.0cm" */
     public formatLabel(value: number) {
         return `${value.toFixed(1)}cm`;
     }

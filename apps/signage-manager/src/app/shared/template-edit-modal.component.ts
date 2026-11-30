@@ -1,13 +1,6 @@
+import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, computed, inject, signal } from '@angular/core';
 import { form, FormField, required, submit } from '@angular/forms/signals';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialog,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import {
     i18n,
     notifyError,
@@ -16,6 +9,7 @@ import {
 } from '@placeos/common';
 import {
     AuthenticatedImageDirective,
+    FormFieldComponent,
     FullscreenModalShellComponent,
     IconComponent,
     SettingsToggleComponent,
@@ -73,9 +67,8 @@ export interface TemplateEditFormModel {
                 <label for="name"
                     >{{ 'FORM.NAME' | translate }}<span required>*</span></label
                 >
-                <mat-form-field appearance="outline" class="w-full">
+                <app-form-field class="w-full">
                     <input
-                        matInput
                         id="name"
                         [placeholder]="'FORM.NAME' | translate"
                         [formField]="form.name"
@@ -83,16 +76,13 @@ export interface TemplateEditFormModel {
                             'SIGNAGE_MANAGER.TEMPLATE_NAME_ARIA' | translate
                         "
                     />
-                    <mat-error>{{
-                        'FORM.NAME_REQUIRED' | translate
-                    }}</mat-error>
-                </mat-form-field>
+                    <div error>{{ 'FORM.NAME_REQUIRED' | translate }}</div>
+                </app-form-field>
                 <label for="description">{{
                     'COMMON.DESCRIPTION' | translate
                 }}</label>
-                <mat-form-field appearance="outline" class="w-full">
+                <app-form-field class="w-full">
                     <textarea
-                        matInput
                         id="description"
                         [placeholder]="'COMMON.DESCRIPTION' | translate"
                         [formField]="form.description"
@@ -102,7 +92,7 @@ export interface TemplateEditFormModel {
                                 | translate
                         "
                     ></textarea>
-                </mat-form-field>
+                </app-form-field>
                 <fieldset class="mb-4">
                     <legend class="mb-1">
                         {{ 'SIGNAGE_MANAGER.TEMPLATE_BACKGROUND' | translate }}
@@ -158,7 +148,7 @@ export interface TemplateEditFormModel {
                         <div class="ml-auto flex shrink-0 items-center gap-1">
                             <button
                                 type="button"
-                                matRipple
+                                ripple
                                 class="hover:bg-base-200 rounded px-3 py-2 text-sm font-medium"
                                 (click)="selectBackground()"
                             >
@@ -173,7 +163,7 @@ export interface TemplateEditFormModel {
                                 <button
                                     icon
                                     type="button"
-                                    matRipple
+                                    ripple
                                     class="text-error"
                                     (click)="clearBackground()"
                                     [attr.aria-label]="
@@ -223,17 +213,17 @@ export interface TemplateEditFormModel {
         SettingsToggleComponent,
         FormField,
         TranslatePipe,
-        MatRippleModule,
-        MatFormFieldModule,
-        MatInputModule,
+        FormFieldComponent,
         SignageSharedWithComponent,
     ],
 })
 export class TemplateEditModalComponent {
-    private readonly _data = inject<TemplateEditModalData>(MAT_DIALOG_DATA);
-    private readonly _dialog = inject(MatDialog);
+    private readonly _data = inject<TemplateEditModalData>(DIALOG_DATA);
+    private readonly _dialog = inject(Dialog);
     private readonly _dialog_ref =
-        inject<MatDialogRef<TemplateEditModalComponent>>(MatDialogRef);
+        inject<DialogRef<SignageTemplate, TemplateEditModalComponent>>(
+            DialogRef,
+        );
 
     public readonly loading = signal(false);
     public readonly template = this._data.template;
@@ -260,14 +250,14 @@ export class TemplateEditModalComponent {
 
     public async selectBackground() {
         const ref = this._dialog.open<
-            MediaSelectModalComponent,
+            SignageMedia,
             MediaSelectModalData,
-            SignageMedia
+            MediaSelectModalComponent
         >(MediaSelectModalComponent, {
             data: { selected_id: this.model().background_item_id },
             panelClass: 'mobile-fullscreen',
         });
-        const media = await firstValueFrom(ref.afterClosed());
+        const media = await firstValueFrom(ref.closed);
         if (!media) return;
         this.selected_background.set(media);
         this.model.update((value) => ({

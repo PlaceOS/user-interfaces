@@ -9,11 +9,11 @@ import {
     resource,
     signal,
 } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
     AsyncHandler,
     BuildingLevel,
     CalendarEvent,
+    DialogEvent,
     MINUTES,
     OrganisationService,
     SettingsService,
@@ -45,6 +45,7 @@ import {
     startOfWeek,
 } from 'date-fns';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { openConfirmModal } from '@placeos/components';
 import { buildingDayEnd, buildingDayStart } from '../ui/building-time';
 import { EventBookModalComponent } from './event-book-modal.component';
@@ -108,7 +109,7 @@ function periodFor(period, date, timezone = '', week_start: DayOfWeek = 0) {
 })
 export class EventsStateService extends AsyncHandler {
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _settings = inject(SettingsService);
     private _injector = inject(Injector);
 
@@ -513,7 +514,7 @@ export class EventsStateService extends AsyncHandler {
             data: { event },
         });
         const details = await Promise.race([
-            new Promise((resolve) => {
+            new Promise<DialogEvent>((resolve) => {
                 const subscription = ref.componentInstance.event.subscribe(
                     (details) => {
                         if (details?.reason !== 'done') return;
@@ -522,7 +523,8 @@ export class EventsStateService extends AsyncHandler {
                     },
                 );
             }),
-            nextValueFrom(ref.afterClosed()),
+            // The modal closes without a value
+            nextValueFrom(ref.closed).then(() => undefined),
         ]);
         if (details?.reason !== 'done') return;
         this.replace(details.metadata);
@@ -551,10 +553,13 @@ export class EventsStateService extends AsyncHandler {
             'actions',
             ref.componentInstance.action.subscribe(async (action) => {
                 if (!action.includes('breakdown')) return;
-                const ref = this._dialog.open(SetupBreakdownModalComponent, {
-                    data: event,
-                });
-                const data = await nextValueFrom(ref.afterClosed());
+                const ref = this._dialog.open<CalendarEvent>(
+                    SetupBreakdownModalComponent,
+                    {
+                        data: event,
+                    },
+                );
+                const data = await nextValueFrom(ref.closed);
                 if (data) this.replace(data);
             }),
         );

@@ -1,12 +1,13 @@
 import { Component, computed, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    FormFieldComponent,
+    IconComponent,
+    OptionComponent,
+    SelectComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 
 import { BRAND_FONTS } from '../branding/brand-fonts';
 import {
@@ -54,12 +55,8 @@ export function newTextBlock(
                     class="border-base-300 flex flex-col gap-2 rounded-lg border p-3"
                 >
                     <div class="flex items-start gap-2">
-                        <mat-form-field
-                            appearance="outline"
-                            class="no-subscript flex-1"
-                        >
+                        <app-form-field class="no-subscript flex-1">
                             <textarea
-                                matInput
                                 rows="2"
                                 [ngModel]="block.text"
                                 (ngModelChange)="
@@ -72,14 +69,14 @@ export function newTextBlock(
                                     placeholderFor(block.role) | translate
                                 "
                             ></textarea>
-                        </mat-form-field>
+                        </app-form-field>
                         <button
                             icon
                             default
                             error
                             type="button"
                             [disabled]="state().blocks.length < 2"
-                            [matTooltip]="
+                            [appTooltip]="
                                 'SIGNAGE_MANAGER.IMAGE_GEN_REMOVE_TEXT'
                                     | translate
                             "
@@ -94,11 +91,8 @@ export function newTextBlock(
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2">
-                        <mat-form-field
-                            appearance="outline"
-                            class="no-subscript w-32"
-                        >
-                            <mat-select
+                        <app-form-field class="no-subscript w-32">
+                            <app-select
                                 [ngModel]="block.role"
                                 (ngModelChange)="
                                     patchBlock(block.id, { role: $event })
@@ -108,26 +102,23 @@ export function newTextBlock(
                                         | translate
                                 "
                             >
-                                <mat-option value="headline">{{
+                                <app-option value="headline">{{
                                     'SIGNAGE_MANAGER.IMAGE_GEN_ROLE_HEADLINE'
                                         | translate
-                                }}</mat-option>
-                                <mat-option value="subheading">{{
+                                }}</app-option>
+                                <app-option value="subheading">{{
                                     'SIGNAGE_MANAGER.IMAGE_GEN_ROLE_SUBHEADING'
                                         | translate
-                                }}</mat-option>
-                                <mat-option value="body">{{
+                                }}</app-option>
+                                <app-option value="body">{{
                                     'SIGNAGE_MANAGER.IMAGE_GEN_ROLE_BODY'
                                         | translate
-                                }}</mat-option>
-                            </mat-select>
-                        </mat-form-field>
+                                }}</app-option>
+                            </app-select>
+                        </app-form-field>
 
-                        <mat-form-field
-                            appearance="outline"
-                            class="no-subscript w-32"
-                        >
-                            <mat-select
+                        <app-form-field class="no-subscript w-32">
+                            <app-select
                                 [ngModel]="block.align"
                                 (ngModelChange)="
                                     patchBlock(block.id, { align: $event })
@@ -137,26 +128,23 @@ export function newTextBlock(
                                         | translate
                                 "
                             >
-                                <mat-option value="left">{{
+                                <app-option value="left">{{
                                     'SIGNAGE_MANAGER.IMAGE_GEN_ALIGN_LEFT'
                                         | translate
-                                }}</mat-option>
-                                <mat-option value="centre">{{
+                                }}</app-option>
+                                <app-option value="centre">{{
                                     'SIGNAGE_MANAGER.IMAGE_GEN_ALIGN_CENTRE'
                                         | translate
-                                }}</mat-option>
-                                <mat-option value="right">{{
+                                }}</app-option>
+                                <app-option value="right">{{
                                     'SIGNAGE_MANAGER.IMAGE_GEN_ALIGN_RIGHT'
                                         | translate
-                                }}</mat-option>
-                            </mat-select>
-                        </mat-form-field>
+                                }}</app-option>
+                            </app-select>
+                        </app-form-field>
 
-                        <mat-form-field
-                            appearance="outline"
-                            class="no-subscript w-full"
-                        >
-                            <mat-select
+                        <app-form-field class="no-subscript w-full">
+                            <app-select
                                 [ngModel]="block.font"
                                 (ngModelChange)="
                                     patchBlock(block.id, { font: $event })
@@ -166,18 +154,18 @@ export function newTextBlock(
                                         | translate
                                 "
                             >
-                                <mat-option value="">{{
+                                <app-option value="">{{
                                     brand_font_label() | translate
-                                }}</mat-option>
+                                }}</app-option>
                                 @for (option of fonts; track option.family) {
                                     @if (option.family) {
-                                        <mat-option [value]="option.family">{{
+                                        <app-option [value]="option.family">{{
                                             option.label
-                                        }}</mat-option>
+                                        }}</app-option>
                                     }
                                 }
-                            </mat-select>
-                        </mat-form-field>
+                            </app-select>
+                        </app-form-field>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-3">
@@ -197,7 +185,7 @@ export function newTextBlock(
                             class="border-base-300 h-6 w-8 cursor-pointer rounded border bg-transparent p-0"
                             [value]="block.colour"
                             (input)="setBlockColour(block.id, $event)"
-                            [matTooltip]="
+                            [appTooltip]="
                                 'SIGNAGE_MANAGER.IMAGE_GEN_TEXT_ANY_COLOUR'
                                     | translate
                             "
@@ -206,24 +194,27 @@ export function newTextBlock(
                                     | translate
                             "
                         />
-                        <mat-slide-toggle
-                            [ngModel]="block.panel"
-                            (ngModelChange)="
-                                patchBlock(block.id, { panel: $event })
-                            "
-                        >
+                        <label class="flex items-center gap-2"
+                            ><input
+                                type="checkbox"
+                                role="switch"
+                                [ngModel]="block.panel"
+                                (ngModelChange)="
+                                    patchBlock(block.id, { panel: $event })
+                                "
+                            />
                             {{
                                 'SIGNAGE_MANAGER.IMAGE_GEN_TEXT_PANEL'
                                     | translate
                             }}
-                        </mat-slide-toggle>
+                        </label>
                     </div>
                 </div>
             }
 
             <button
                 btn
-                matRipple
+                ripple
                 type="button"
                 class="inverse self-start"
                 (click)="addBlock()"
@@ -241,7 +232,7 @@ export function newTextBlock(
                     @if (can_set_logo()) {
                         <button
                             btn
-                            matRipple
+                            ripple
                             type="button"
                             class="inverse"
                             [disabled]="uploading()"
@@ -256,18 +247,18 @@ export function newTextBlock(
                         </button>
                     }
                 } @else {
-                    <mat-slide-toggle
-                        [ngModel]="state().logo"
-                        (ngModelChange)="patch({ logo: $event })"
-                    >
+                    <label class="flex items-center gap-2"
+                        ><input
+                            type="checkbox"
+                            role="switch"
+                            [ngModel]="state().logo"
+                            (ngModelChange)="patch({ logo: $event })"
+                        />
                         {{ 'SIGNAGE_MANAGER.IMAGE_GEN_SHOW_LOGO' | translate }}
-                    </mat-slide-toggle>
+                    </label>
                     @if (state().logo) {
-                        <mat-form-field
-                            appearance="outline"
-                            class="no-subscript w-36"
-                        >
-                            <mat-select
+                        <app-form-field class="no-subscript w-36">
+                            <app-select
                                 [ngModel]="state().logo_position"
                                 (ngModelChange)="
                                     patch({ logo_position: $event })
@@ -277,32 +268,29 @@ export function newTextBlock(
                                         | translate
                                 "
                             >
-                                <mat-option value="bottom-right">{{
+                                <app-option value="bottom-right">{{
                                     'SIGNAGE_MANAGER.IMAGE_GEN_POS_BOTTOM_RIGHT'
                                         | translate
-                                }}</mat-option>
-                                <mat-option value="bottom-left">{{
+                                }}</app-option>
+                                <app-option value="bottom-left">{{
                                     'SIGNAGE_MANAGER.IMAGE_GEN_POS_BOTTOM_LEFT'
                                         | translate
-                                }}</mat-option>
-                                <mat-option value="top-right">{{
+                                }}</app-option>
+                                <app-option value="top-right">{{
                                     'SIGNAGE_MANAGER.IMAGE_GEN_POS_TOP_RIGHT'
                                         | translate
-                                }}</mat-option>
-                                <mat-option value="top-left">{{
+                                }}</app-option>
+                                <app-option value="top-left">{{
                                     'SIGNAGE_MANAGER.IMAGE_GEN_POS_TOP_LEFT'
                                         | translate
-                                }}</mat-option>
-                            </mat-select>
-                        </mat-form-field>
+                                }}</app-option>
+                            </app-select>
+                        </app-form-field>
 
                         <!-- both versions exist, so which one is a real choice -->
                         @if (has_both_logos()) {
-                            <mat-form-field
-                                appearance="outline"
-                                class="no-subscript w-44"
-                            >
-                                <mat-select
+                            <app-form-field class="no-subscript w-44">
+                                <app-select
                                     [ngModel]="state().logo_choice"
                                     (ngModelChange)="
                                         patch({ logo_choice: $event })
@@ -312,20 +300,20 @@ export function newTextBlock(
                                             | translate
                                     "
                                 >
-                                    <mat-option value="auto">{{
+                                    <app-option value="auto">{{
                                         'SIGNAGE_MANAGER.IMAGE_GEN_LOGO_AUTO'
                                             | translate
-                                    }}</mat-option>
-                                    <mat-option value="on_light">{{
+                                    }}</app-option>
+                                    <app-option value="on_light">{{
                                         'SIGNAGE_MANAGER.BRAND_LOGO_ON_LIGHT'
                                             | translate
-                                    }}</mat-option>
-                                    <mat-option value="on_dark">{{
+                                    }}</app-option>
+                                    <app-option value="on_dark">{{
                                         'SIGNAGE_MANAGER.BRAND_LOGO_ON_DARK'
                                             | translate
-                                    }}</mat-option>
-                                </mat-select>
-                            </mat-form-field>
+                                    }}</app-option>
+                                </app-select>
+                            </app-form-field>
                         }
                     }
                 }
@@ -347,12 +335,10 @@ export function newTextBlock(
     imports: [
         FormsModule,
         IconComponent,
-        MatRippleModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatSelectModule,
-        MatSlideToggleModule,
-        MatTooltipModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
+        TooltipDirective,
         TranslatePipe,
     ],
 })

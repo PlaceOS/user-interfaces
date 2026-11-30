@@ -1,5 +1,5 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { BookingFormService } from '@placeos/bookings';
@@ -22,7 +22,7 @@ describe('TeamQuickActionsComponent', () => {
     const createComponent = createComponentFactory({
         component: TeamQuickActionsComponent,
         providers: [
-            MockProvider(MatDialog, { open: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn() }),
             MockProvider(Router, { navigate } as any),
             MockProvider(BookingFormService, {
                 setOptions: set_options,

@@ -1,6 +1,7 @@
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { Component, inject } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { AuthenticatedImageDirective } from './authenticated-image.directive';
+import { DialogCloseDirective } from './controls/dialog';
 import { IconComponent } from './icon.component';
 import { TranslatePipe } from './translate.pipe';
 
@@ -17,8 +18,8 @@ import { TranslatePipe } from './translate.pipe';
             <button
                 class="bg-base-100 absolute top-1 right-1"
                 icon
-                matRipple
-                mat-dialog-close
+                ripple
+                appDialogClose
                 [attr.aria-label]="'COMMON.CLOSE' | translate"
             >
                 <icon>close</icon>
@@ -29,10 +30,10 @@ import { TranslatePipe } from './translate.pipe';
     imports: [
         IconComponent,
         AuthenticatedImageDirective,
-        MatDialogModule,
+        DialogCloseDirective,
         TranslatePipe,
     ],
 })
 export class ImageViewerComponent {
-    public readonly url = inject(MAT_DIALOG_DATA);
+    public readonly url = inject(DIALOG_DATA);
 }

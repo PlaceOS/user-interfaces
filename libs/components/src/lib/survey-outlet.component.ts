@@ -12,18 +12,10 @@ import {
 import {
     FormControl,
     FormGroup,
-    FormsModule,
     ReactiveFormsModule,
     UntypedFormGroup,
     Validators,
 } from '@angular/forms';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatRadioModule } from '@angular/material/radio';
-import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import {
     AsyncHandler,
@@ -41,6 +33,10 @@ import {
 } from '@placeos/ts-client';
 import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticated-image.directive';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
+import { FormFieldComponent } from './controls/form-field.component';
+import { OptionComponent } from './controls/option.component';
+import { SelectComponent } from './controls/select.component';
+import { SpinnerComponent } from './controls/spinner.component';
 
 @Component({
     selector: `survey-outlet`,
@@ -114,7 +110,7 @@ import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
                                                             track idx
                                                         ) {
                                                             <button
-                                                                matRipple
+                                                                ripple
                                                                 class="border-secondary h-12 w-12 border-y first:rounded-l first:border-l last:rounded-r last:border-r!"
                                                                 [class.bg-secondary]="
                                                                     form()
@@ -144,12 +140,10 @@ import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
                                                     </div>
                                                 }
                                                 @case ('text') {
-                                                    <mat-form-field
-                                                        appearance="outline"
+                                                    <app-form-field
                                                         class="no-subscript w-full"
                                                     >
                                                         <input
-                                                            matInput
                                                             [formControlName]="
                                                                 question.id
                                                             "
@@ -158,15 +152,13 @@ import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
                                                                 question.title
                                                             "
                                                         />
-                                                    </mat-form-field>
+                                                    </app-form-field>
                                                 }
                                                 @case ('comment') {
-                                                    <mat-form-field
-                                                        appearance="outline"
+                                                    <app-form-field
                                                         class="no-subscript w-full"
                                                     >
                                                         <textarea
-                                                            matInput
                                                             [formControlName]="
                                                                 question.id
                                                             "
@@ -175,14 +167,13 @@ import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
                                                                 question.title
                                                             "
                                                         ></textarea>
-                                                    </mat-form-field>
+                                                    </app-form-field>
                                                 }
                                                 @case ('dropdown') {
-                                                    <mat-form-field
-                                                        appearance="outline"
+                                                    <app-form-field
                                                         class="no-subscript w-full"
                                                     >
-                                                        <mat-select
+                                                        <app-select
                                                             [formControlName]="
                                                                 question.id
                                                             "
@@ -195,42 +186,53 @@ import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
                                                                 choice of question.choices;
                                                                 track choice
                                                             ) {
-                                                                <mat-option
+                                                                <app-option
                                                                     [value]="
                                                                         choice
                                                                     "
                                                                     >{{
                                                                         choice.text
-                                                                    }}</mat-option
+                                                                    }}</app-option
                                                                 >
                                                             }
-                                                        </mat-select>
-                                                    </mat-form-field>
+                                                        </app-select>
+                                                    </app-form-field>
                                                 }
                                                 @case ('radiogroup') {
-                                                    <mat-radio-group
-                                                        [formControlName]="
-                                                            question.id
+                                                    <div
+                                                        role="radiogroup"
+                                                        class="grid grid-cols-1 sm:grid-cols-2"
+                                                        [attr.aria-label]="
+                                                            question.title
                                                         "
                                                     >
-                                                        <div
-                                                            class="grid grid-cols-1 sm:grid-cols-2"
-                                                        >
-                                                            @for (
-                                                                choice of question.choices;
-                                                                track choice
-                                                            ) {
-                                                                <mat-radio-button
+                                                        @for (
+                                                            choice of question.choices;
+                                                            track choice
+                                                        ) {
+                                                            <label
+                                                                class="flex items-center gap-2 py-2"
+                                                            >
+                                                                <input
+                                                                    type="radio"
+                                                                    [attr.name]="
+                                                                        '' +
+                                                                        question.id
+                                                                    "
+                                                                    [formControlName]="
+                                                                        '' +
+                                                                        question.id
+                                                                    "
                                                                     [value]="
                                                                         choice
                                                                     "
-                                                                    >{{
-                                                                        choice.text
-                                                                    }}</mat-radio-button
-                                                                >
-                                                            }
-                                                        </div>
-                                                    </mat-radio-group>
+                                                                />
+                                                                {{
+                                                                    choice.text
+                                                                }}
+                                                            </label>
+                                                        }
+                                                    </div>
                                                 }
                                                 @case ('checkbox') {
                                                     <div
@@ -240,30 +242,33 @@ import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
                                                             choice of question.choices;
                                                             track choice
                                                         ) {
-                                                            <mat-checkbox
-                                                                [ngModel]="
-                                                                    form().value[
-                                                                        question
-                                                                            .id
-                                                                    ].includes(
-                                                                        choice.text
-                                                                    )
-                                                                "
-                                                                [ngModelOptions]="{
-                                                                    standalone: true,
-                                                                }"
-                                                                (ngModelChange)="
-                                                                    toggleOption(
-                                                                        '' +
-                                                                            question.id,
-                                                                        choice.text,
-                                                                        $event
-                                                                    )
-                                                                "
-                                                                >{{
-                                                                    choice.text
-                                                                }}</mat-checkbox
+                                                            <label
+                                                                class="flex items-center gap-2 py-2"
                                                             >
+                                                                <input
+                                                                    #box
+                                                                    type="checkbox"
+                                                                    [checked]="
+                                                                        form().value[
+                                                                            question
+                                                                                .id
+                                                                        ].includes(
+                                                                            choice.text
+                                                                        )
+                                                                    "
+                                                                    (change)="
+                                                                        toggleOption(
+                                                                            '' +
+                                                                                question.id,
+                                                                            choice.text,
+                                                                            box.checked
+                                                                        )
+                                                                    "
+                                                                />
+                                                                {{
+                                                                    choice.text
+                                                                }}
+                                                            </label>
                                                         }
                                                     </div>
                                                 }
@@ -279,7 +284,7 @@ import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
                                 @if (active_page() > 0) {
                                     <button
                                         btn
-                                        matRipple
+                                        ripple
                                         class="inverse bg-base-100 w-32"
                                         (click)="previousPage()"
                                     >
@@ -291,7 +296,7 @@ import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
                                 ) {
                                     <button
                                         btn
-                                        matRipple
+                                        ripple
                                         class="w-32"
                                         [disabled]="preview()"
                                         (click)="submitSurvey()"
@@ -301,7 +306,7 @@ import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
                                 } @else {
                                     <button
                                         btn
-                                        matRipple
+                                        ripple
                                         class="w-32"
                                         (click)="nextPage()"
                                     >
@@ -316,7 +321,7 @@ import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
                         loading
                         class="border-base-300 mx-auto flex min-h-64 w-[calc(100%-1rem)] w-full max-w-160 flex-col items-center justify-center space-y-2 space-y-4 rounded-sm border p-4"
                     >
-                        <mat-spinner diameter="32"></mat-spinner>
+                        <app-spinner diameter="32"></app-spinner>
                         <p>{{ loading() }}</p>
                     </main>
                 }
@@ -334,15 +339,11 @@ import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
     imports: [
         RouterModule,
         AuthenticatedImageDirective,
-        MatRippleModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatSelectModule,
-        MatRadioModule,
-        MatCheckboxModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         ReactiveFormsModule,
-        FormsModule,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
         TranslatePipe,
     ],
 })

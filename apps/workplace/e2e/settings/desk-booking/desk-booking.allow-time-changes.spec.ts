@@ -15,9 +15,9 @@ for (const allowed of [true, false]) {
                 'app.desks.allow_all_day': true,
                 'app.desks.allow_time_changes': allowed,
             });
-            await expect(
-                details.locator('mat-checkbox input[type="checkbox"]'),
-            ).toHaveCount(allowed ? 1 : 0);
+            await expect(details.locator('input[type="checkbox"]')).toHaveCount(
+                allowed ? 1 : 0,
+            );
             await expect(
                 details.locator('time-field[name="time"]'),
             ).toHaveCount(allowed ? 1 : 0);

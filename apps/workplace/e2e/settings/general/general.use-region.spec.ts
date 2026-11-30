@@ -139,35 +139,33 @@ for (const enabled of [false, true]) {
             const picker = staffPage.locator('desk-flow-select');
             await expect(picker).toBeVisible();
             await expect(picker.locator('desk-flow-select-map')).toHaveCount(0);
-            const region = picker.locator('mat-select[name="region"]').first();
+            const region = picker.locator('app-select[name="region"]').first();
             const building = picker
-                .locator('mat-select[name="building"]')
+                .locator('app-select[name="building"]')
                 .first();
             await expect(region).toHaveCount(enabled ? 1 : 0);
             await expect(building).toHaveCount(enabled ? 0 : 1);
             if (enabled) await expect(region).toBeVisible();
             else await expect(building).toBeVisible();
-            // DeskFlowSelect.levels() only lists levels holding a loaded bookable desk (resource.zone.id), and
-            // MatSelect._canOpen() refuses to open with zero options. Wait for the debounced desk load first.
+            // DeskFlowSelect.levels() only lists levels holding a loaded bookable desk (resource.zone.id).
+            // Wait for the debounced desk load first, so the level select has its options.
             await expect
                 .poll(() => audit.fixtures['synthetic desk metadata'] ?? 0)
                 .toBeGreaterThan(0);
             const list = staffPage.locator('desk-flow-select-list');
             await expect(list).toBeVisible();
-            await expect(list.locator('mat-spinner')).toHaveCount(0);
+            await expect(list.locator('app-spinner')).toHaveCount(0);
             await expect(
                 list
                     .locator('li[item]')
                     .filter({ hasText: DESK + ' ' + LEVEL_A }),
             ).toHaveCount(1);
             const level = picker
-                .locator('mat-select[name="location-multi"]')
+                .locator('app-select[name="location-multi"]')
                 .first();
             await expect(level).toBeVisible();
             await level.click();
-            const panel = staffPage.locator(
-                '.mat-mdc-select-panel[role="listbox"]',
-            );
+            const panel = staffPage.locator('.select-panel[role="listbox"]');
             await expect(panel).toHaveCount(1);
             await expect(panel.getByRole('option')).toHaveCount(
                 enabled ? 2 : 1,

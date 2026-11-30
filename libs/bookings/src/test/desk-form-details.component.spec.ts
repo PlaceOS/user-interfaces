@@ -92,8 +92,9 @@ describe('NewDeskFormDetailsComponent', () => {
         spectator.detectChanges();
 
         const checkbox = spectator.debugElement
-            .queryAll(By.css('mat-checkbox'))
-            .find((_) => _.nativeElement.textContent.includes('LOCKER'));
+            .queryAll(By.css('label'))
+            .find((_) => _.nativeElement.textContent.includes('LOCKER'))
+            .query(By.css('input[type=checkbox]'));
         checkbox.triggerEventHandler('ngModelChange', true);
 
         expect(set_user_values).toHaveBeenCalledWith({

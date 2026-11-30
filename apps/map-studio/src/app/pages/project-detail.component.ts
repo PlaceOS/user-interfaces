@@ -10,11 +10,9 @@ import {
     viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatFormField, MatLabel } from '@angular/material/form-field';
-import { MatInput } from '@angular/material/input';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { errorMessage } from '@placeos/common';
-import { IconComponent } from '@placeos/components';
+import { FormFieldComponent, IconComponent } from '@placeos/components';
 
 import { StoreService } from '../data/store.service';
 import { FloorplanSummary, Project } from '../data/types';
@@ -204,21 +202,17 @@ type RenameTarget = 'name' | 'building' | { floor: string };
                         (submit)="addFloor($event)"
                         (keydown.escape)="show_form.set(false)"
                     >
-                        <mat-form-field
-                            appearance="outline"
-                            class="no-subscript flex-1"
-                        >
-                            <mat-label>Floor name</mat-label>
+                        <app-form-field class="no-subscript flex-1">
                             <input
                                 #floor_input
-                                matInput
                                 name="floor"
+                                aria-label="Floor name"
                                 required
                                 placeholder="e.g. Level 3"
                                 [(ngModel)]="floor_name"
                                 [ngModelOptions]="{ standalone: true }"
                             />
-                        </mat-form-field>
+                        </app-form-field>
                         <button
                             btn
                             type="submit"
@@ -423,9 +417,7 @@ type RenameTarget = 'name' | 'building' | { floor: string };
     imports: [
         FormsModule,
         IconComponent,
-        MatFormField,
-        MatInput,
-        MatLabel,
+        FormFieldComponent,
         NgTemplateOutlet,
         RouterLink,
     ],

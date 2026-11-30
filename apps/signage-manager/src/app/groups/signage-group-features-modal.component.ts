@@ -1,14 +1,11 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { i18n, notifyError } from '@placeos/common';
 import {
     FullscreenModalShellComponent,
+    SpinnerComponent,
     TranslatePipe,
 } from '@placeos/components';
 import { PlaceGroup } from '@placeos/ts-client';
@@ -53,7 +50,7 @@ type ListKey = keyof SignageGroupFeatures;
                 </p>
                 @if (!inherited_loaded()) {
                     <div class="flex justify-center p-8" role="status">
-                        <mat-spinner diameter="32" aria-hidden="true" />
+                        <app-spinner diameter="32" aria-hidden="true" />
                         <span class="sr-only">{{
                             'COMMON.LOADING' | translate
                         }}</span>
@@ -80,7 +77,9 @@ type ListKey = keyof SignageGroupFeatures;
                                     <div class="min-w-0 flex-1 text-sm">
                                         {{ feature.label | translate }}
                                     </div>
-                                    <mat-slide-toggle
+                                    <input
+                                        type="checkbox"
+                                        role="switch"
                                         [ngModel]="
                                             isAllowed('features', feature.id)
                                         "
@@ -91,8 +90,10 @@ type ListKey = keyof SignageGroupFeatures;
                                                 $event
                                             )
                                         "
-                                        [aria-label]="feature.label | translate"
-                                    ></mat-slide-toggle>
+                                        [attr.aria-label]="
+                                            feature.label | translate
+                                        "
+                                    />
                                 </li>
                             } @empty {
                                 <li class="text-base-content/60 p-4 text-sm">
@@ -117,21 +118,25 @@ type ListKey = keyof SignageGroupFeatures;
                             "
                         />
                         @for (plugin of plugins(); track plugin.id) {
-                            <mat-checkbox
-                                class="px-2"
-                                [ngModel]="
-                                    isAllowed('available_plugins', plugin.id)
-                                "
-                                (ngModelChange)="
-                                    setAllowed(
-                                        'available_plugins',
-                                        plugin.id,
-                                        $event
-                                    )
-                                "
-                            >
+                            <label class="flex min-h-10 items-center gap-2 px-2"
+                                ><input
+                                    type="checkbox"
+                                    [ngModel]="
+                                        isAllowed(
+                                            'available_plugins',
+                                            plugin.id
+                                        )
+                                    "
+                                    (ngModelChange)="
+                                        setAllowed(
+                                            'available_plugins',
+                                            plugin.id,
+                                            $event
+                                        )
+                                    "
+                                />
                                 {{ plugin.name }}
-                            </mat-checkbox>
+                            </label>
                         } @empty {
                             <p class="text-base-content/60 p-4 text-sm">
                                 {{
@@ -165,7 +170,7 @@ type ListKey = keyof SignageGroupFeatures;
                 @if (isSet(key)) {
                     <button
                         btn
-                        matRipple
+                        ripple
                         type="button"
                         class="clear text-xs"
                         (click)="reset(key)"
@@ -179,18 +184,17 @@ type ListKey = keyof SignageGroupFeatures;
     imports: [
         FullscreenModalShellComponent,
         FormsModule,
-        MatCheckboxModule,
-        MatProgressSpinnerModule,
-        MatRippleModule,
-        MatSlideToggleModule,
+        SpinnerComponent,
         NgTemplateOutlet,
         TranslatePipe,
     ],
 })
 export class SignageGroupFeaturesModalComponent {
-    private readonly _data = inject<{ group: PlaceGroup }>(MAT_DIALOG_DATA);
+    private readonly _data = inject<{ group: PlaceGroup }>(DIALOG_DATA);
     private readonly _dialog_ref =
-        inject<MatDialogRef<SignageGroupFeaturesModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, SignageGroupFeaturesModalComponent>>(
+            DialogRef,
+        );
     private readonly _context = inject(SignageContextService);
     private readonly _group_admin = inject(SignageGroupAdminService);
     private readonly _plugin_service = inject(SignagePluginService);

@@ -1,9 +1,8 @@
 import { signal } from '@angular/core';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { CateringItem } from '@placeos/common';
-import { MockComponent, MockModule, MockProvider } from 'ng-mocks';
+import { MockComponent, MockProvider } from 'ng-mocks';
 
-import { MatTabsModule } from '@angular/material/tabs';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { SimpleTableComponent } from 'libs/components/src/lib/simple-table.component';
 import { CateringMenuComponent } from '../lib/catering-menu.component';
@@ -33,7 +32,6 @@ describe('CateringMenuComponent', () => {
                 order_filters,
             }),
         ],
-        imports: [MockModule(MatTabsModule)],
     });
 
     let spectator: Spectator<CateringMenuComponent>;

@@ -1,11 +1,7 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
 import { CalendarEvent, notifyError } from '@placeos/common';
+import { DialogCloseDirective } from 'libs/components/src/lib/controls/dialog';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { SafePipe } from 'libs/components/src/lib/safe.pipe';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
@@ -24,7 +20,7 @@ import {
         <div class="relative flex flex-col items-center space-y-4 p-4">
             <a
                 btn
-                matRipple
+                ripple
                 class="inverse flex w-64 items-center space-x-2 rounded-sm p-2 pr-4"
                 [href]="outlook_link"
                 target="_blank"
@@ -36,7 +32,7 @@ import {
             </a>
             <a
                 btn
-                matRipple
+                ripple
                 class="inverse flex w-64 items-center space-x-2 rounded-sm p-2 pr-4"
                 [href]="google_link"
                 target="_blank"
@@ -48,7 +44,7 @@ import {
             </a>
             <a
                 btn
-                matRipple
+                ripple
                 class="inverse flex w-64 items-center space-x-2 rounded-sm p-2 pr-4"
                 [href]="ical_link | safe: 'url'"
                 target="_blank"
@@ -58,15 +54,15 @@ import {
                 <icon class="text-xl">download</icon>
                 <span>{{ 'BOOKINGS.LINK_ICAL' | translate }}</span>
             </a>
-            <button class="w-64" btn matRipple (click)="close()">
+            <button class="w-64" btn ripple (click)="close()">
                 {{ 'COMMON.CLOSE' | translate }}
             </button>
         </div>
         <button
             [attr.aria-label]="'COMMON.CLOSE' | translate"
             icon
-            matRipple
-            [mat-dialog-close]="has_actioned()"
+            ripple
+            [appDialogClose]="has_actioned()"
             class="absolute top-2 right-0"
         >
             <icon>close</icon>
@@ -79,18 +75,12 @@ import {
             }
         `,
     ],
-    imports: [
-        IconComponent,
-        TranslatePipe,
-        MatRippleModule,
-        MatDialogModule,
-        SafePipe,
-    ],
+    imports: [IconComponent, TranslatePipe, DialogCloseDirective, SafePipe],
 })
 export class EventLinkModalComponent {
-    private _event = inject<CalendarEvent>(MAT_DIALOG_DATA);
+    private _event = inject<CalendarEvent>(DIALOG_DATA);
     private _dialog =
-        inject<MatDialogRef<EventLinkModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, EventLinkModalComponent>>(DialogRef);
 
     public readonly outlook_link = generateMicrosoftCalendarLink(
         this._event as any,

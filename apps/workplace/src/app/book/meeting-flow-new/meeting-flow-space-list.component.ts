@@ -7,9 +7,6 @@ import {
     output,
     signal,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     SETTING_KEYS,
     settingSignal,
@@ -17,7 +14,13 @@ import {
     Space,
     toggleListItem,
 } from '@placeos/common';
-import { IconComponent, LevelPipe, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    LevelPipe,
+    SpinnerComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import { EventFormService } from '@placeos/events';
 import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticated-image.directive';
 
@@ -34,7 +37,7 @@ import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticat
                     <p class="text-center">
                         {{ 'COMMON.LOAD_ERROR' | translate }}
                     </p>
-                    <button btn matRipple class="inverse" (click)="retry()">
+                    <button btn ripple class="inverse" (click)="retry()">
                         {{ 'COMMON.RETRY' | translate }}
                     </button>
                 </div>
@@ -57,9 +60,8 @@ import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticat
                             [class.!bg-error-light]="closed"
                         >
                             <div
-                                matRipple
                                 class="p-2"
-                                [matRippleDisabled]="closed"
+                                [attr.ripple]="closed ? 'false' : ''"
                             >
                                 <button
                                     name="select-space"
@@ -93,7 +95,7 @@ import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticat
                                         @if (room_alerts()[space.id]) {
                                             <div
                                                 class="pointer-events-auto absolute bottom-1 left-1 flex h-6 w-6 items-center justify-center rounded-full"
-                                                [matTooltip]="
+                                                [appTooltip]="
                                                     room_alerts()[space.id][1]
                                                 "
                                                 [class.bg-error]="
@@ -212,7 +214,7 @@ import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticat
                             </div>
                             <button
                                 icon
-                                matRipple
+                                ripple
                                 name="toggle-space-favourite"
                                 class="absolute top-1 right-1"
                                 [class.text-info]="
@@ -274,7 +276,7 @@ import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticat
                         </div>
                         <button
                             icon
-                            matRipple
+                            ripple
                             [disabled]="active_page() <= 0"
                             [attr.aria-label]="'COMMON.PREVIOUS' | translate"
                             (click)="page.set(active_page() - 1)"
@@ -284,7 +286,7 @@ import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticat
                         </button>
                         <button
                             icon
-                            matRipple
+                            ripple
                             [disabled]="active_page() + 1 >= max_pages()"
                             [attr.aria-label]="'COMMON.NEXT' | translate"
                             (click)="page.set(active_page() + 1)"
@@ -309,7 +311,7 @@ import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticat
                 loading
                 class="flex flex-col items-center justify-center space-y-2 p-16"
             >
-                <mat-spinner [diameter]="32"></mat-spinner>
+                <app-spinner [diameter]="32"></app-spinner>
                 <p class="opacity-30">
                     {{ 'CALENDAR_EVENT.SPACE_SELECT_LOADING' | translate }}
                     <!-- <br />
@@ -330,11 +332,10 @@ import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticat
     imports: [
         CommonModule,
         TranslatePipe,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
         LevelPipe,
         IconComponent,
-        MatRippleModule,
-        MatTooltipModule,
+        TooltipDirective,
         AuthenticatedImageDirective,
     ],
 })

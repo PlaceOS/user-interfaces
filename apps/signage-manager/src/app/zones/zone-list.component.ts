@@ -8,15 +8,13 @@ import {
     untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router, RouterLink } from '@angular/router';
 import { OrganisationService } from '@placeos/common';
 import {
+    FormFieldComponent,
     IconComponent,
     LoadErrorComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { PlaceZone } from '@placeos/ts-client';
@@ -45,17 +43,13 @@ interface FlatZoneTreeNode extends ZoneTreeNode {
             class="bg-base-100 border-base-300 h-full min-w-64 overflow-auto border-r sm:max-w-80"
         >
             <div class="border-base-300 border-b p-2">
-                <mat-form-field
-                    appearance="outline"
-                    class="no-subscript w-full"
-                >
+                <app-form-field class="no-subscript w-full">
                     <input
-                        matInput
                         [placeholder]="search_text"
                         [(ngModel)]="search"
                         [attr.aria-label]="search_text"
                     />
-                </mat-form-field>
+                </app-form-field>
             </div>
 
             @if (tree_nodes().length) {
@@ -133,7 +127,7 @@ interface FlatZoneTreeNode extends ZoneTreeNode {
                             <div class="min-w-8"></div>
                         }
                         <a
-                            matRipple
+                            ripple
                             tabindex="-1"
                             class="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-md py-3 text-left no-underline transition-colors"
                             [routerLink]="['/zones', node.zone.id]"
@@ -191,7 +185,7 @@ interface FlatZoneTreeNode extends ZoneTreeNode {
                             <button
                                 type="button"
                                 class="hover:bg-base-content/20 text-error flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors"
-                                [matTooltip]="
+                                [appTooltip]="
                                     'SIGNAGE_MANAGER.ZONE_CHILDREN_RETRY'
                                         | translate
                                             : {
@@ -254,10 +248,8 @@ interface FlatZoneTreeNode extends ZoneTreeNode {
     imports: [
         FormsModule,
         RouterLink,
-        MatRippleModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatTooltipModule,
+        FormFieldComponent,
+        TooltipDirective,
         CdkTreeModule,
         IconComponent,
         LoadErrorComponent,

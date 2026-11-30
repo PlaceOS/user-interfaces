@@ -1,9 +1,8 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { SettingsService } from '@placeos/common';
-import { MockModule, MockProvider } from 'ng-mocks';
+import { MockProvider } from 'ng-mocks';
 
 import { AccessibilityControlsComponent } from '../lib/accessibility-controls.component';
 
@@ -23,7 +22,7 @@ describe('AccessibilityControlsComponent', () => {
                 setTheme: vi.fn(),
             }),
         ],
-        imports: [MockModule(MatSlideToggleModule), FormsModule],
+        imports: [FormsModule],
     });
 
     beforeEach(() => {
@@ -37,14 +36,15 @@ describe('AccessibilityControlsComponent', () => {
 
     it('should hide the dark mode toggle when not allowed', () => {
         expect(spectator.component.can_change_dark_mode()).toBe(false);
-        expect('button').not.toExist();
+        expect('label').not.toExist();
     });
 
     it('should show the dark mode toggle when allowed', () => {
         setting_signals.allow_dark_mode.set(true);
         spectator.detectChanges();
         expect(spectator.component.can_change_dark_mode()).toBe(true);
-        expect('button').toContainText('Dark Mode');
+        expect('label').toContainText('Dark Mode');
+        expect('input[role="switch"]').toExist();
     });
 
     it('should reflect the active theme in the dark_mode state', () => {

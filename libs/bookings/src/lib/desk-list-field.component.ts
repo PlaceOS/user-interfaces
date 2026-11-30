@@ -1,8 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { ControlValueAccessor } from '@angular/forms';
-import { MatDialog } from '@angular/material/dialog';
 
-import { MatRippleModule } from '@angular/material/core';
+import { Dialog } from '@angular/cdk/dialog';
 import {
     provideValueAccessor,
     SETTING_KEYS,
@@ -57,7 +56,7 @@ const EMPTY_FAVS: string[] = [];
                         >
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 name="edit-desk"
                                 class="clear"
                                 (click)="changeResources()"
@@ -69,7 +68,7 @@ const EMPTY_FAVS: string[] = [];
                             </button>
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 name="remove-desk"
                                 class="clear"
                                 (click)="removeResource(item)"
@@ -89,7 +88,7 @@ const EMPTY_FAVS: string[] = [];
                             ) | translate
                         "
                         icon
-                        matRipple
+                        ripple
                         name="toggle-desk-favourite"
                         class="absolute top-1 right-1"
                         [class.text-info]="favorites().includes(item?.id)"
@@ -109,7 +108,7 @@ const EMPTY_FAVS: string[] = [];
         </div>
         <button
             btn
-            matRipple
+            ripple
             name="add-desk"
             class="inverse mt-2 w-full"
             (click)="changeResources()"
@@ -125,16 +124,11 @@ const EMPTY_FAVS: string[] = [];
     `,
     styles: [``],
     providers: [provideValueAccessor(() => DeskListFieldComponent)],
-    imports: [
-        IconComponent,
-        TranslatePipe,
-        MatRippleModule,
-        AuthenticatedImageDirective,
-    ],
+    imports: [IconComponent, TranslatePipe, AuthenticatedImageDirective],
 })
 export class DeskListFieldComponent implements ControlValueAccessor {
     private _settings = inject(SettingsService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
 
     public readonly room_size = signal(3);
     public readonly items = signal<BookingAsset[]>([]);
@@ -157,7 +151,7 @@ export class DeskListFieldComponent implements ControlValueAccessor {
                 options: { capacity: this.room_size() },
             },
         });
-        ref.afterClosed().subscribe((items?: BookingAsset[]) => {
+        ref.closed.subscribe((items?: BookingAsset[]) => {
             if (!items) items = ref.componentInstance.selected();
             this.setValue(items);
         });

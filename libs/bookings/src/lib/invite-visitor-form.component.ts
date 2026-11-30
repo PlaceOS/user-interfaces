@@ -14,14 +14,7 @@ import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
 
 import { CommonModule } from '@angular/common';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatRadioModule } from '@angular/material/radio';
-import { MatSelectModule } from '@angular/material/select';
+
 import {
     alignDateToBookableHours,
     Booking,
@@ -37,6 +30,14 @@ import {
 } from '@placeos/common';
 
 import { OrganisationService } from '@placeos/common';
+import {
+    AutocompleteComponent,
+    AutocompleteTriggerDirective,
+} from 'libs/components/src/lib/controls/autocomplete.component';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { SafePipe } from 'libs/components/src/lib/safe.pipe';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
@@ -97,8 +98,8 @@ import {
                                         {{ 'RESOURCE.BUILDING' | translate
                                         }}<span>*</span>
                                     </label>
-                                    <mat-form-field appearance="outline">
-                                        <mat-select
+                                    <app-form-field>
+                                        <app-select
                                             [ngModel]="selected_building_id()"
                                             (ngModelChange)="
                                                 setBuilding($event)
@@ -113,15 +114,15 @@ import {
                                                 bld of buildings();
                                                 track bld
                                             ) {
-                                                <mat-option [value]="bld.id">
+                                                <app-option [value]="bld.id">
                                                     {{
                                                         bld.display_name ||
                                                             bld.name
                                                     }}
-                                                </mat-option>
+                                                </app-option>
                                             }
-                                        </mat-select>
-                                    </mat-form-field>
+                                        </app-select>
+                                    </app-form-field>
                                 </div>
                             }
                             <div class="flex flex-col">
@@ -134,9 +135,13 @@ import {
                             </div>
                             @if (allow_all_day()) {
                                 <div class="-mt-2 mb-2 flex justify-end">
-                                    <mat-checkbox [formField]="form.all_day">
+                                    <label class="flex items-center gap-2">
+                                        <input
+                                            type="checkbox"
+                                            [formField]="form.all_day"
+                                        />
                                         {{ 'COMMON.ALL_DAY' | translate }}
-                                    </mat-checkbox>
+                                    </label>
                                 </div>
                             }
                             @if (!model().all_day) {
@@ -213,9 +218,8 @@ import {
                                         }}
                                         <span>*</span>
                                     </label>
-                                    <mat-form-field appearance="outline">
+                                    <app-form-field>
                                         <input
-                                            matInput
                                             id="visitor-name"
                                             [formField]="form.asset_name"
                                             [placeholder]="
@@ -227,17 +231,17 @@ import {
                                                     model().asset_name
                                                 )
                                             "
-                                            [matAutocomplete]="name_auto"
+                                            [appAutocomplete]="name_auto"
                                         />
-                                    </mat-form-field>
-                                    <mat-autocomplete
-                                        #name_auto="matAutocomplete"
+                                    </app-form-field>
+                                    <app-autocomplete
+                                        #name_auto="appAutocomplete"
                                     >
                                         @for (
                                             item of filtered_visitors();
                                             track item
                                         ) {
-                                            <mat-option
+                                            <app-option
                                                 [value]="item.name"
                                                 (click)="setVisitor(item)"
                                             >
@@ -257,9 +261,9 @@ import {
                                                         }}
                                                     </div>
                                                 </div>
-                                            </mat-option>
+                                            </app-option>
                                         }
-                                    </mat-autocomplete>
+                                    </app-autocomplete>
                                 </div>
                                 <div class="flex flex-col">
                                     <label for="visitor-email">
@@ -268,9 +272,8 @@ import {
                                         }}
                                         <span>*</span>
                                     </label>
-                                    <mat-form-field appearance="outline">
+                                    <app-form-field>
                                         <input
-                                            matInput
                                             type="email"
                                             id="visitor-email"
                                             [formField]="form.asset_id"
@@ -281,23 +284,23 @@ import {
                                             (focus)="
                                                 filterVisitors(model().asset_id)
                                             "
-                                            [matAutocomplete]="email_auto"
+                                            [appAutocomplete]="email_auto"
                                         />
-                                        <mat-error>
+                                        <div error>
                                             {{
                                                 'FORM.EMAIL_REQUIRED'
                                                     | translate
                                             }}
-                                        </mat-error>
-                                    </mat-form-field>
-                                    <mat-autocomplete
-                                        #email_auto="matAutocomplete"
+                                        </div>
+                                    </app-form-field>
+                                    <app-autocomplete
+                                        #email_auto="appAutocomplete"
                                     >
                                         @for (
                                             item of filtered_visitors();
                                             track item
                                         ) {
-                                            <mat-option
+                                            <app-option
                                                 [value]="item.email"
                                                 (click)="setVisitor(item)"
                                             >
@@ -317,24 +320,23 @@ import {
                                                         }}
                                                     </div>
                                                 </div>
-                                            </mat-option>
+                                            </app-option>
                                         }
-                                    </mat-autocomplete>
+                                    </app-autocomplete>
                                 </div>
                                 <div class="flex flex-col">
                                     <label for="visitor-name">{{
                                         'BOOKINGS.VISITOR_COMPANY' | translate
                                     }}</label>
-                                    <mat-form-field appearance="outline">
+                                    <app-form-field>
                                         <input
-                                            matInput
                                             [formField]="form.company"
                                             [placeholder]="
                                                 'BOOKINGS.VISITOR_COMPANY'
                                                     | translate
                                             "
                                         />
-                                    </mat-form-field>
+                                    </app-form-field>
                                 </div>
                             } @else {
                                 <div class="flex flex-col">
@@ -360,27 +362,31 @@ import {
                                                 item of model().assets;
                                                 track $index
                                             ) {
-                                                <mat-checkbox
-                                                    [ngModel]="
-                                                        visitor_international()[
-                                                            item.email ||
-                                                                item.id
-                                                        ] || false
-                                                    "
-                                                    (ngModelChange)="
-                                                        setVisitorInternational(
-                                                            item,
-                                                            $event
-                                                        )
-                                                    "
-                                                    [ngModelOptions]="{
-                                                        standalone: true,
-                                                    }"
+                                                <label
+                                                    class="flex items-center gap-2"
                                                 >
+                                                    <input
+                                                        type="checkbox"
+                                                        [ngModel]="
+                                                            visitor_international()[
+                                                                item.email ||
+                                                                    item.id
+                                                            ] || false
+                                                        "
+                                                        (ngModelChange)="
+                                                            setVisitorInternational(
+                                                                item,
+                                                                $event
+                                                            )
+                                                        "
+                                                        [ngModelOptions]="{
+                                                            standalone: true,
+                                                        }"
+                                                    />
                                                     {{
                                                         item.name || item.email
                                                     }}
-                                                </mat-checkbox>
+                                                </label>
                                             }
                                         </div>
                                     </div>
@@ -405,40 +411,57 @@ import {
                                                     <span>{{
                                                         item.name || item.email
                                                     }}</span>
-                                                    <mat-radio-group
-                                                        [ngModel]="
-                                                            visitor_internal_or_external()[
-                                                                item.email ||
-                                                                    item.id
-                                                            ] || 'internal'
+                                                    <div
+                                                        role="radiogroup"
+                                                        class="flex items-center gap-4"
+                                                        [attr.aria-label]="
+                                                            item.name ||
+                                                            item.email
                                                         "
-                                                        (ngModelChange)="
-                                                            setVisitorInternalOrExternal(
-                                                                item,
-                                                                $event
-                                                            )
-                                                        "
-                                                        [ngModelOptions]="{
-                                                            standalone: true,
-                                                        }"
                                                     >
-                                                        <mat-radio-button
-                                                            value="internal"
-                                                        >
-                                                            {{
-                                                                'COMMON.TYPE_INTERNAL'
-                                                                    | translate
-                                                            }}
-                                                        </mat-radio-button>
-                                                        <mat-radio-button
-                                                            value="external"
-                                                        >
-                                                            {{
-                                                                'COMMON.TYPE_EXTERNAL'
-                                                                    | translate
-                                                            }}
-                                                        </mat-radio-button>
-                                                    </mat-radio-group>
+                                                        @for (
+                                                            type of visitor_types;
+                                                            track type
+                                                        ) {
+                                                            <label
+                                                                class="flex items-center gap-2"
+                                                            >
+                                                                <input
+                                                                    type="radio"
+                                                                    [attr.name]="
+                                                                        'visitor-type-' +
+                                                                        (item.email ||
+                                                                            item.id)
+                                                                    "
+                                                                    [value]="
+                                                                        type
+                                                                    "
+                                                                    [checked]="
+                                                                        (visitor_internal_or_external()[
+                                                                            item.email ||
+                                                                                item.id
+                                                                        ] ||
+                                                                            'internal') ===
+                                                                        type
+                                                                    "
+                                                                    (change)="
+                                                                        setVisitorInternalOrExternal(
+                                                                            item,
+                                                                            type
+                                                                        )
+                                                                    "
+                                                                />
+                                                                {{
+                                                                    (type ===
+                                                                    'internal'
+                                                                        ? 'COMMON.TYPE_INTERNAL'
+                                                                        : 'COMMON.TYPE_EXTERNAL'
+                                                                    )
+                                                                        | translate
+                                                                }}
+                                                            </label>
+                                                        }
+                                                    </div>
                                                 </div>
                                             }
                                         </div>
@@ -452,9 +475,8 @@ import {
                                         <span>*</span>
                                     }
                                 </label>
-                                <mat-form-field appearance="outline">
+                                <app-form-field>
                                     <input
-                                        matInput
                                         id="reason"
                                         [formField]="form.title"
                                         [placeholder]="
@@ -462,35 +484,36 @@ import {
                                                 | translate
                                         "
                                     />
-                                    <mat-error>{{
-                                        'COMMON.REQUIRED' | translate
-                                    }}</mat-error>
-                                </mat-form-field>
+                                    <div error>
+                                        {{ 'COMMON.REQUIRED' | translate }}
+                                    </div>
+                                </app-form-field>
                             </div>
                             @if (allow_pass_number()) {
                                 <div class="flex flex-col">
                                     <label for="pass">{{
                                         'BOOKINGS.PASS_NUMBER' | translate
                                     }}</label>
-                                    <mat-form-field appearance="outline">
+                                    <app-form-field>
                                         <input
-                                            matInput
                                             [formField]="form.pass_number"
                                             [placeholder]="
                                                 'BOOKINGS.VISITOR_PASS_PLACEHOLDER'
                                                     | translate
                                             "
                                         />
-                                    </mat-form-field>
+                                    </app-form-field>
                                 </div>
                             }
                             @if (allow_international() && !multiple()) {
                                 <div class="-mt-2 mb-2 flex justify-end">
-                                    <mat-checkbox
-                                        [formField]="form.international"
-                                    >
+                                    <label class="flex items-center gap-2">
+                                        <input
+                                            type="checkbox"
+                                            [formField]="form.international"
+                                        />
                                         International Visitor
-                                    </mat-checkbox>
+                                    </label>
                                 </div>
                             }
                             @if (
@@ -502,34 +525,45 @@ import {
                                         'BOOKINGS.VISITOR_INTERNAL_OR_EXTERNAL'
                                             | translate
                                     }}</label>
-                                    <mat-radio-group
-                                        [ngModel]="
-                                            model()
-                                                .visitor_internal_or_external ||
-                                            'internal'
+                                    <div
+                                        role="radiogroup"
+                                        class="flex items-center gap-4"
+                                        [attr.aria-label]="
+                                            'BOOKINGS.VISITOR_INTERNAL_OR_EXTERNAL'
+                                                | translate
                                         "
-                                        (ngModelChange)="
-                                            setSingleVisitorInternalOrExternal(
-                                                $event
-                                            )
-                                        "
-                                        [ngModelOptions]="{
-                                            standalone: true,
-                                        }"
                                     >
-                                        <mat-radio-button value="internal">
-                                            {{
-                                                'COMMON.TYPE_INTERNAL'
-                                                    | translate
-                                            }}
-                                        </mat-radio-button>
-                                        <mat-radio-button value="external">
-                                            {{
-                                                'COMMON.TYPE_EXTERNAL'
-                                                    | translate
-                                            }}
-                                        </mat-radio-button>
-                                    </mat-radio-group>
+                                        @for (
+                                            type of visitor_types;
+                                            track type
+                                        ) {
+                                            <label
+                                                class="flex items-center gap-2"
+                                            >
+                                                <input
+                                                    type="radio"
+                                                    name="visitor-type"
+                                                    [value]="type"
+                                                    [checked]="
+                                                        (model()
+                                                            .visitor_internal_or_external ||
+                                                            'internal') === type
+                                                    "
+                                                    (change)="
+                                                        setSingleVisitorInternalOrExternal(
+                                                            type
+                                                        )
+                                                    "
+                                                />
+                                                {{
+                                                    (type === 'internal'
+                                                        ? 'COMMON.TYPE_INTERNAL'
+                                                        : 'COMMON.TYPE_EXTERNAL'
+                                                    ) | translate
+                                                }}
+                                            </label>
+                                        }
+                                    </div>
                                 </div>
                             }
                         </form>
@@ -539,7 +573,7 @@ import {
                     >
                         <button
                             btn
-                            matRipple
+                            ripple
                             send
                             class="w-full sm:w-auto"
                             (click)="sendInvite()"
@@ -558,7 +592,7 @@ import {
                     loading
                     class="relative flex h-full min-h-72 w-full flex-col items-center justify-center overflow-hidden rounded-sm"
                 >
-                    <mat-spinner [diameter]="32"></mat-spinner>
+                    <app-spinner [diameter]="32"></app-spinner>
                     <p>{{ 'BOOKINGS.VISITOR_SENDING' | translate }}</p>
                 </div>
             }
@@ -612,7 +646,7 @@ import {
                         >
                             <a
                                 btn
-                                matRipple
+                                ripple
                                 name="desk-outlook-link"
                                 class="inverse flex w-64 items-center space-x-2 rounded-sm p-2 pr-4"
                                 [href]="outlook_link()"
@@ -629,7 +663,7 @@ import {
                             </a>
                             <a
                                 btn
-                                matRipple
+                                ripple
                                 name="desk-google-link"
                                 class="inverse flex w-64 items-center space-x-2 rounded-sm p-2 pr-4"
                                 [href]="google_link()"
@@ -643,7 +677,7 @@ import {
                             </a>
                             <a
                                 btn
-                                matRipple
+                                ripple
                                 name="desk-ical-link"
                                 class="inverse flex w-64 items-center space-x-2 rounded-sm p-2 pr-4"
                                 [href]="ical_link() | safe: 'url'"
@@ -664,12 +698,12 @@ import {
                     <div
                         class="mx-auto flex w-full max-w-lg items-center space-x-2"
                     >
-                        <button btn matRipple class="flex-1" (click)="onDone()">
+                        <button btn ripple class="flex-1" (click)="onDone()">
                             {{ 'APP.WORKPLACE.BOOKING_FINISHED' | translate }}
                         </button>
                         <button
                             btn
-                            matRipple
+                            ripple
                             class="flex-1"
                             (click)="sent.set(false)"
                         >
@@ -690,21 +724,21 @@ import {
         CommonModule,
         TranslatePipe,
         IconComponent,
-        MatRippleModule,
-        MatCheckboxModule,
+
         UserListFieldComponent,
         FormField,
-        MatFormFieldModule,
-        MatInputModule,
-        MatAutocompleteModule,
+        FormFieldComponent,
+        AutocompleteComponent,
+        AutocompleteTriggerDirective,
+        OptionComponent,
         UserSearchFieldComponent,
         HostSelectFieldComponent,
         DurationFieldComponent,
         TimeFieldComponent,
         DateFieldComponent,
-        MatSelectModule,
-        MatProgressSpinnerModule,
-        MatRadioModule,
+        SelectComponent,
+        SpinnerComponent,
+
         FormsModule,
         SafePipe,
     ],
@@ -713,6 +747,12 @@ export class InviteVisitorFormComponent implements OnInit {
     private _service = inject(BookingFormService);
     private _settings = inject(SettingsService);
     private _org = inject(OrganisationService);
+    /** Options of the internal or external radio buttons */
+    public readonly visitor_types: readonly VisitorInternalOrExternal[] = [
+        'internal',
+        'external',
+    ];
+
     private _injector = inject(Injector);
     private _existing_siblings: Booking[] = [];
     /** Last visitor list this component wrote into `assets` from booking data.

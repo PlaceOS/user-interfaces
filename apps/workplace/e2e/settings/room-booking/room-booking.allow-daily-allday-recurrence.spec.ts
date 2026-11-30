@@ -241,7 +241,7 @@ for (const enabled of [false, true]) {
                 });
             await expect(flow.confirm).toBeEnabled();
             await flow.confirm.click();
-            const toast = staffPage.locator('mat-snack-bar-container');
+            const toast = staffPage.locator('app-toast-stack .toast');
             const standalone = staffPage.locator('confirm-modal');
             if (enabled) {
                 // Past the recurrence gate, a roomless meeting asks before postForm.
@@ -254,7 +254,7 @@ for (const enabled of [false, true]) {
                 ).toHaveCount(0);
                 // Never send: cancel instead of accept.
                 await standalone
-                    .locator('footer button[mat-dialog-close]')
+                    .locator('footer button[appDialogClose]')
                     .click();
                 await expect(standalone).toHaveCount(0);
             } else {
@@ -340,11 +340,11 @@ readOnlyTest(
         );
         await expect(
             staffPage
-                .locator('mat-snack-bar-container')
+                .locator('app-toast-stack .toast')
                 .filter({ hasText: DAILY_RECURR_ERROR }),
         ).toHaveCount(0);
         // Never send: cancel instead of accept.
-        await standalone.locator('footer button[mat-dialog-close]').click();
+        await standalone.locator('footer button[appDialogClose]').click();
         await expect(standalone).toHaveCount(0);
         await expect(staffPage.locator('event-link-modal')).toHaveCount(0);
         await expect(flow.success).toHaveCount(0);

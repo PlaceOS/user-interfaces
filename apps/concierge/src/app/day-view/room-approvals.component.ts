@@ -1,3 +1,5 @@
+import { Dialog } from '@angular/cdk/dialog';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { CommonModule, formatDate } from '@angular/common';
 import {
     Component,
@@ -8,11 +10,6 @@ import {
     signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     CalendarEvent,
     getTimezoneOffsetString,
@@ -29,6 +26,8 @@ import {
     LevelPipe,
     openConfirmModal,
     runBulkAction,
+    SpinnerComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { SpacePipe } from '@placeos/events';
@@ -49,12 +48,12 @@ import { EventsStateService } from './events-state.service';
                 <button
                     icon
                     default
-                    matRipple
+                    ripple
                     class="absolute top-3 left-2"
-                    [matTooltip]="
+                    [appTooltip]="
                         'APP.CONCIERGE.ROOMS_PENDING_HIDE' | translate
                     "
-                    matTooltipPosition="left"
+                    appTooltipPosition="left"
                     (click)="setShow(!show())"
                     [attr.aria-label]="
                         'APP.CONCIERGE.ROOMS_PENDING_HIDE' | translate
@@ -94,12 +93,7 @@ import { EventsStateService } from './events-state.service';
                 </icon>
             </div>
             @if (approvable().length > 1) {
-                <button
-                    btn
-                    matRipple
-                    class="inverse m-2"
-                    (click)="approveAll()"
-                >
+                <button btn ripple class="inverse m-2" (click)="approveAll()">
                     {{
                         'APP.CONCIERGE.ROOMS_APPROVE_ALL'
                             | translate: { count: approvable().length }
@@ -131,8 +125,8 @@ import { EventsStateService } from './events-state.service';
                         @if (event.recurring_event_id) {
                             <div
                                 class="absolute top-3 right-2 text-2xl"
-                                matTooltip="Recurring Series"
-                                matTooltipPosition="left"
+                                appTooltip="Recurring Series"
+                                appTooltipPosition="left"
                             >
                                 <icon label="Recurring Series"
                                     >event_repeat</icon
@@ -205,7 +199,7 @@ import { EventsStateService } from './events-state.service';
                         <div class="flex items-center space-x-2">
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 class="border-success bg-success-light flex min-w-0 flex-1 items-center space-x-1 text-black"
                                 [disabled]="
                                     !!busy || status()[event.id] === 'accept'
@@ -221,10 +215,10 @@ import { EventsStateService } from './events-state.service';
                                     }}
                                 </div>
                                 @if (busy === 'accept') {
-                                    <mat-spinner
+                                    <app-spinner
                                         class="mx-2 min-w-5"
                                         diameter="20"
-                                    ></mat-spinner>
+                                    ></app-spinner>
                                 } @else {
                                     <icon class="text-success text-2xl"
                                         >done</icon
@@ -233,7 +227,7 @@ import { EventsStateService } from './events-state.service';
                             </button>
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 class="border-error bg-error-light flex min-w-0 flex-1 items-center space-x-1 text-black"
                                 [disabled]="
                                     !!busy || status()[event.id] === 'decline'
@@ -249,10 +243,10 @@ import { EventsStateService } from './events-state.service';
                                     }}
                                 </div>
                                 @if (busy === 'decline') {
-                                    <mat-spinner
+                                    <app-spinner
                                         class="mx-2 min-w-5"
                                         diameter="20"
-                                    ></mat-spinner>
+                                    ></app-spinner>
                                 } @else {
                                     <icon class="text-error text-2xl"
                                         >close</icon
@@ -262,54 +256,58 @@ import { EventsStateService } from './events-state.service';
                             @if (event.recurring_event_id) {
                                 <button
                                     icon
-                                    matRipple
+                                    ripple
                                     class="border-base-300 bg-base-200 h-12 w-12 rounded-md border"
                                     [disabled]="!!busy"
-                                    [matMenuTriggerFor]="menu"
+                                    [cdkMenuTriggerFor]="menu"
                                     [attr.aria-label]="
                                         'COMMON.MORE_OPTIONS' | translate
                                     "
                                 >
                                     <icon>more_vert</icon>
                                 </button>
-                                <mat-menu #menu="matMenu">
-                                    <button
-                                        mat-menu-item
-                                        (click)="approveSeries(event)"
-                                    >
-                                        <div
-                                            class="flex items-center space-x-2 pr-4"
+                                <ng-template #menu
+                                    ><div cdkMenu>
+                                        <button
+                                            cdkMenuItem
+                                            (click)="approveSeries(event)"
                                         >
-                                            <icon class="text-success text-2xl"
-                                                >done</icon
+                                            <div
+                                                class="flex items-center space-x-2 pr-4"
                                             >
-                                            <div>
-                                                {{
-                                                    'APP.CONCIERGE.APPROVE_SERIES'
-                                                        | translate
-                                                }}
+                                                <icon
+                                                    class="text-success text-2xl"
+                                                    >done</icon
+                                                >
+                                                <div>
+                                                    {{
+                                                        'APP.CONCIERGE.APPROVE_SERIES'
+                                                            | translate
+                                                    }}
+                                                </div>
                                             </div>
-                                        </div>
-                                    </button>
-                                    <button
-                                        mat-menu-item
-                                        (click)="rejectSeries(event)"
-                                    >
-                                        <div
-                                            class="flex items-center space-x-2 pr-4"
+                                        </button>
+                                        <button
+                                            cdkMenuItem
+                                            (click)="rejectSeries(event)"
                                         >
-                                            <icon class="text-error text-2xl"
-                                                >close</icon
+                                            <div
+                                                class="flex items-center space-x-2 pr-4"
                                             >
-                                            <div>
-                                                {{
-                                                    'APP.CONCIERGE.REJECT_SERIES'
-                                                        | translate
-                                                }}
+                                                <icon
+                                                    class="text-error text-2xl"
+                                                    >close</icon
+                                                >
+                                                <div>
+                                                    {{
+                                                        'APP.CONCIERGE.REJECT_SERIES'
+                                                            | translate
+                                                    }}
+                                                </div>
                                             </div>
-                                        </div>
-                                    </button>
-                                </mat-menu>
+                                        </button>
+                                    </div></ng-template
+                                >
                             }
                         </div>
                     </div>
@@ -320,11 +318,11 @@ import { EventsStateService } from './events-state.service';
             <button
                 icon
                 default
-                matRipple
+                ripple
                 class="absolute top-3 -left-7"
                 (click)="setShow(!show())"
-                [matTooltip]="'APP.CONCIERGE.ROOMS_PENDING_SHOW' | translate"
-                matTooltipPosition="left"
+                [appTooltip]="'APP.CONCIERGE.ROOMS_PENDING_SHOW' | translate"
+                appTooltipPosition="left"
                 [attr.aria-label]="
                     'APP.CONCIERGE.ROOMS_PENDING_SHOW' | translate
                 "
@@ -348,21 +346,22 @@ import { EventsStateService } from './events-state.service';
         TranslatePipe,
         IconComponent,
         BuildingPipe,
-        MatRippleModule,
         LevelPipe,
         SpacePipe,
         FormsModule,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
         AuthenticatedImageDirective,
-        MatTooltipModule,
-        MatMenuModule,
+        TooltipDirective,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
     ],
 })
 export class RoomBookingsApprovalsComponent implements OnInit {
     private _state = inject(EventsStateService);
     private _org = inject(OrganisationService);
     private _settings = inject(SettingsService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _locale = inject(LOCALE_ID);
 
     public readonly show = signal(true);

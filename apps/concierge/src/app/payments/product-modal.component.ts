@@ -1,17 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
     errorMessage,
     i18n,
@@ -19,8 +9,13 @@ import {
     OrganisationService,
 } from '@placeos/common';
 import {
-    DIALOG_TITLE_STYLES,
+    DialogCloseDirective,
+    DialogTitleDirective,
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
+    SpinnerComponent,
     TranslatePipe,
 } from '@placeos/components';
 import {
@@ -53,7 +48,7 @@ const UNITS: PaymentUnit[] = ['booking', 'hour', 'day', 'item'];
         <header
             class="bg-base-200 sticky top-0 z-10 m-2 flex h-14 w-[calc(100%-1rem)] min-w-[20rem] items-center rounded-sm p-2"
         >
-            <h2 mat-dialog-title class="flex-1 px-2 text-xl font-medium">
+            <h2 appDialogTitle class="flex-1 px-2 text-xl font-medium">
                 {{
                     (product ? 'PAYMENTS.EDIT_PRODUCT' : 'PAYMENTS.NEW_PRODUCT')
                         | translate
@@ -61,8 +56,8 @@ const UNITS: PaymentUnit[] = ['booking', 'hour', 'day', 'item'];
             </h2>
             <button
                 icon
-                matRipple
-                mat-dialog-close
+                ripple
+                appDialogClose
                 [attr.aria-label]="'COMMON.CLOSE' | translate"
             >
                 <icon>close</icon>
@@ -72,103 +67,133 @@ const UNITS: PaymentUnit[] = ['booking', 'hour', 'day', 'item'];
             <main
                 class="flex h-48 w-lg max-w-[85vw] items-center justify-center"
             >
-                <mat-spinner diameter="32"></mat-spinner>
+                <app-spinner diameter="32"></app-spinner>
             </main>
         } @else {
             <main class="w-lg max-w-[85vw] space-y-1 p-4">
-                <mat-form-field appearance="outline" class="w-full">
-                    <mat-label>{{ 'FORM.NAME' | translate }}</mat-label>
-                    <input matInput required name="name" [(ngModel)]="name" />
-                </mat-form-field>
-                <mat-form-field appearance="outline" class="w-full">
-                    <mat-label>{{
-                        'COMMON.DESCRIPTION' | translate
-                    }}</mat-label>
+                <label for="product-modal-name">{{
+                    'FORM.NAME' | translate
+                }}</label>
+                <app-form-field class="w-full">
+                    <input
+                        id="product-modal-name"
+                        required
+                        name="name"
+                        [(ngModel)]="name"
+                    />
+                </app-form-field>
+                <label for="product-modal-description">{{
+                    'COMMON.DESCRIPTION' | translate
+                }}</label>
+                <app-form-field class="w-full">
                     <textarea
-                        matInput
+                        id="product-modal-description"
                         rows="2"
                         [(ngModel)]="description"
                     ></textarea>
-                </mat-form-field>
+                </app-form-field>
                 <div class="flex gap-2">
-                    <mat-form-field appearance="outline" class="flex-1">
-                        <mat-label>{{
+                    <div class="flex-1">
+                        <label id="product-modal-resource-type-label">{{
                             'PAYMENTS.RESOURCE_TYPE' | translate
-                        }}</mat-label>
-                        <mat-select
-                            name="resource-type"
-                            [(ngModel)]="resource_type"
-                        >
-                            @for (type of resource_types; track type) {
-                                <mat-option [value]="type">{{
-                                    type_key(type) | translate
-                                }}</mat-option>
-                            }
-                        </mat-select>
-                    </mat-form-field>
-                    <mat-form-field appearance="outline" class="w-32">
-                        <mat-label>{{
+                        }}</label>
+                        <app-form-field class="w-full">
+                            <app-select
+                                name="resource-type"
+                                aria-labelledby="product-modal-resource-type-label"
+                                [(ngModel)]="resource_type"
+                            >
+                                @for (type of resource_types; track type) {
+                                    <app-option [value]="type">{{
+                                        type_key(type) | translate
+                                    }}</app-option>
+                                }
+                            </app-select>
+                        </app-form-field>
+                    </div>
+                    <div class="w-32">
+                        <label for="product-modal-price">{{
                             'PAYMENTS.PRICE' | translate
-                        }}</mat-label>
-                        <span matTextPrefix>{{ currency }}&nbsp;</span>
-                        <input
-                            matInput
-                            required
-                            name="price"
-                            type="number"
-                            min="0"
-                            [(ngModel)]="price"
-                        />
-                    </mat-form-field>
-                    <mat-form-field appearance="outline" class="w-36">
-                        <mat-label>{{ 'PAYMENTS.UNIT' | translate }}</mat-label>
-                        <mat-select name="unit" [(ngModel)]="unit">
-                            @for (item of units; track item) {
-                                <mat-option [value]="item">{{
-                                    unit_key(item) | translate
-                                }}</mat-option>
-                            }
-                        </mat-select>
-                    </mat-form-field>
+                        }}</label>
+                        <app-form-field class="w-full">
+                            <span prefix>{{ currency }}&nbsp;</span>
+                            <input
+                                id="product-modal-price"
+                                required
+                                name="price"
+                                type="number"
+                                min="0"
+                                [(ngModel)]="price"
+                            />
+                        </app-form-field>
+                    </div>
+                    <div class="w-36">
+                        <label id="product-modal-unit-label">{{
+                            'PAYMENTS.UNIT' | translate
+                        }}</label>
+                        <app-form-field class="w-full">
+                            <app-select
+                                name="unit"
+                                aria-labelledby="product-modal-unit-label"
+                                [(ngModel)]="unit"
+                            >
+                                @for (item of units; track item) {
+                                    <app-option [value]="item">{{
+                                        unit_key(item) | translate
+                                    }}</app-option>
+                                }
+                            </app-select>
+                        </app-form-field>
+                    </div>
                 </div>
-                <mat-form-field appearance="outline" class="w-full">
-                    <mat-label>{{ 'PAYMENTS.ZONES' | translate }}</mat-label>
-                    <mat-select multiple [(ngModel)]="zone_ids">
+                <label id="product-modal-zones-label">{{
+                    'PAYMENTS.ZONES' | translate
+                }}</label>
+                <app-form-field class="w-full">
+                    <app-select
+                        multiple
+                        aria-labelledby="product-modal-zones-label"
+                        [(ngModel)]="zone_ids"
+                    >
                         @for (zone of zones(); track zone.id) {
-                            <mat-option [value]="zone.id">{{
+                            <app-option [value]="zone.id">{{
                                 zone.name
-                            }}</mat-option>
+                            }}</app-option>
                         }
-                    </mat-select>
-                    <mat-hint>{{ 'PAYMENTS.ZONES_HINT' | translate }}</mat-hint>
-                </mat-form-field>
-                <mat-form-field appearance="outline" class="w-full">
-                    <mat-label>{{
-                        'PAYMENTS.RESOURCE_IDS' | translate
-                    }}</mat-label>
-                    <input matInput [(ngModel)]="resource_ids" />
-                    <mat-hint>{{
-                        'PAYMENTS.RESOURCE_IDS_HINT' | translate
-                    }}</mat-hint>
-                </mat-form-field>
-                <mat-checkbox [(ngModel)]="active">
+                    </app-select>
+                    <div hint>{{ 'PAYMENTS.ZONES_HINT' | translate }}</div>
+                </app-form-field>
+                <label for="product-modal-resource-ids">{{
+                    'PAYMENTS.RESOURCE_IDS' | translate
+                }}</label>
+                <app-form-field class="w-full">
+                    <input
+                        id="product-modal-resource-ids"
+                        [(ngModel)]="resource_ids"
+                    />
+                    <div hint>
+                        {{ 'PAYMENTS.RESOURCE_IDS_HINT' | translate }}
+                    </div>
+                </app-form-field>
+                <label class="flex items-center gap-2">
+                    <input type="checkbox" [(ngModel)]="active" />
                     {{ 'PAYMENTS.ACTIVE' | translate }}
-                </mat-checkbox>
+                </label>
             </main>
             <footer
                 class="bg-base-200 sticky bottom-0 m-2 flex gap-2 rounded-sm p-2"
             >
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="inverse bg-base-100 flex-1"
-                    mat-dialog-close
+                    appDialogClose
                 >
                     {{ 'COMMON.CANCEL' | translate }}
                 </button>
                 <button
                     btn
-                    matRipple
+                    ripple
                     name="save-product"
                     class="flex-1"
                     [disabled]="!valid()"
@@ -179,26 +204,24 @@ const UNITS: PaymentUnit[] = ['booking', 'hour', 'day', 'item'];
             </footer>
         }
     `,
-    styles: [DIALOG_TITLE_STYLES],
     imports: [
         FormsModule,
         IconComponent,
-        MatCheckboxModule,
-        MatDialogModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatProgressSpinnerModule,
-        MatRippleModule,
-        MatSelectModule,
+        DialogCloseDirective,
+        DialogTitleDirective,
+        FormFieldComponent,
+        SpinnerComponent,
+        SelectComponent,
+        OptionComponent,
         TranslatePipe,
     ],
 })
 export class ProductModalComponent {
     private _payments = inject(PaymentsService);
     private _org = inject(OrganisationService);
-    private _ref = inject(MatDialogRef<ProductModalComponent, PaymentProduct>);
+    private _ref = inject(DialogRef<PaymentProduct, ProductModalComponent>);
 
-    public readonly product = inject<PaymentProduct | null>(MAT_DIALOG_DATA, {
+    public readonly product = inject<PaymentProduct | null>(DIALOG_DATA, {
         optional: true,
     });
     public readonly currency =

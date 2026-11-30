@@ -17,7 +17,7 @@ describe('CameraImageComponent', () => {
     const img = () => spectator.query<HTMLImageElement>('img');
     const load = () => spectator.dispatchFakeEvent(img(), 'load');
     const fail = () => spectator.dispatchFakeEvent(img(), 'error');
-    const spinner = () => spectator.query('mat-spinner');
+    const spinner = () => spectator.query('app-spinner');
     const broken = () =>
         spectator
             .queryAll('icon')

@@ -1,3 +1,4 @@
+import { Dialog } from '@angular/cdk/dialog';
 import {
     computed,
     debounced,
@@ -8,7 +9,6 @@ import {
     signal,
     untracked,
 } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import type { ParkingFleetVehicle, ParkingUser } from '@placeos/assets';
 import {
     deleteParkingFleetVehicle,
@@ -136,7 +136,7 @@ function stripParkingZones(space: Partial<ParkingSpace>) {
 })
 export class ParkingStateService extends AsyncHandler {
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _settings = inject(SettingsService);
 
     private readonly _options = signal<ParkingOptions>({
@@ -1088,10 +1088,13 @@ export class ParkingStateService extends AsyncHandler {
     ) {
         if (reservation?.asset_id?.startsWith('unallocated')) {
             return new Promise<string>((resolve) => {
-                const ref = this._dialog.open(ParkingRequestModalComponent, {
-                    data: { booking: reservation, date },
-                });
-                ref.afterClosed().subscribe((id) => {
+                const ref = this._dialog.open<string>(
+                    ParkingRequestModalComponent,
+                    {
+                        data: { booking: reservation, date },
+                    },
+                );
+                ref.closed.subscribe((id) => {
                     resolve(id);
                     if (id) this._reloadResources();
                     else this.refresh();
@@ -1104,20 +1107,23 @@ export class ParkingStateService extends AsyncHandler {
             space = spaces.find((_) => _.id === reservation.asset_id);
         }
         return new Promise<string>((resolve) => {
-            const ref = this._dialog.open(ParkingBookingModalComponent, {
-                data: {
-                    parent_id,
-                    booking: reservation,
-                    user,
-                    link_id,
-                    date,
-                    level: levels[0],
-                    space,
-                    allow_time_changes,
-                    external_user,
+            const ref = this._dialog.open<string>(
+                ParkingBookingModalComponent,
+                {
+                    data: {
+                        parent_id,
+                        booking: reservation,
+                        user,
+                        link_id,
+                        date,
+                        level: levels[0],
+                        space,
+                        allow_time_changes,
+                        external_user,
+                    },
                 },
-            });
-            ref.afterClosed().subscribe((id) => {
+            );
+            ref.closed.subscribe((id) => {
                 resolve(id);
                 this.refresh();
             });
@@ -1135,10 +1141,13 @@ export class ParkingStateService extends AsyncHandler {
 
     public requestParking(date?: number) {
         return new Promise<string>((resolve) => {
-            const ref = this._dialog.open(ParkingRequestModalComponent, {
-                data: { date },
-            });
-            ref.afterClosed().subscribe((id) => {
+            const ref = this._dialog.open<string>(
+                ParkingRequestModalComponent,
+                {
+                    data: { date },
+                },
+            );
+            ref.closed.subscribe((id) => {
                 resolve(id);
                 if (id) this._reloadResources();
             });
@@ -1230,7 +1239,7 @@ export class ParkingStateService extends AsyncHandler {
         const ref = this._dialog.open(ParkingAssignSpaceModalComponent, {
             data: { booking },
         });
-        const result = await ref.afterClosed().toPromise();
+        const result = await ref.closed.toPromise();
         if (result) this._reloadResources();
     }
 

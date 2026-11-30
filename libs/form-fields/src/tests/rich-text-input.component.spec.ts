@@ -1,9 +1,8 @@
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockComponent, MockProvider } from 'ng-mocks';
-import { of } from 'rxjs';
 
 import { UploadsService } from '@placeos/common';
-import { setNotifyOutlet } from 'libs/common/src/lib/notifications';
+import { clearToasts, toasts } from 'libs/common/src/lib/notifications';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { RichTextInputComponent } from '../lib/rich-text-input.component';
 
@@ -174,18 +173,8 @@ describe('RichTextInputComponent', () => {
 
     describe('embedded uploads', () => {
         const upload_url = `${location.origin}/api/engine/v2/uploads/up%201/url`;
-        // Fake notification outlet so notifyError() is observable
-        const notify_open = vi.fn(() => ({
-            onAction: () => of(),
-            dismiss: vi.fn(),
-        }));
 
-        beforeEach(() => {
-            notify_open.mockClear();
-            setNotifyOutlet({ open: notify_open } as any, true);
-        });
-
-        afterEach(() => setNotifyOutlet(null, true));
+        beforeEach(() => clearToasts());
 
         /** Open the file picker of the editor and pick `file` */
         const pickFile = async (file: File, images_only: boolean) => {
@@ -244,7 +233,7 @@ describe('RichTextInputComponent', () => {
             await pickFile(new File([], 'a.png', { type: 'image/png' }), true);
 
             expect(mockEditor.insertHTML).not.toHaveBeenCalled();
-            expect(notify_open).toHaveBeenCalledTimes(1);
+            expect(toasts()).toHaveLength(1);
         });
     });
 });

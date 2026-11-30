@@ -5,8 +5,6 @@ import {
     WritableSignal,
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { createServiceFactory, SpectatorService } from '@ngneat/spectator';
 import {
     Building,
@@ -29,8 +27,9 @@ import { SetDatetimeModalComponent } from '../lib/set-datetime-modal.component';
 
 vi.mock('@placeos/ts-client', { spy: true });
 
+import { Dialog, DialogRef } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
-import { setNotifyOutlet } from 'libs/common/src/lib/notifications';
+import { clearToasts, toasts } from 'libs/common/src/lib/notifications';
 import { MockProvider } from 'ng-mocks';
 
 describe('ExploreDesksService', () => {
@@ -59,7 +58,7 @@ describe('ExploreDesksService', () => {
             }),
             MockProvider(SettingsService, { get: vi.fn() }),
             MockProvider(BookingFormService, {}),
-            MockProvider(MatDialog, { open: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn() }),
         ],
     });
 
@@ -82,7 +81,7 @@ describe('ExploreDesksService', () => {
     });
 
     afterEach(() => {
-        setNotifyOutlet(null, true);
+        clearToasts();
         vi.useRealTimers();
         // Provider mocks are shared, so clear settings for later tests
         vi.mocked(spectator.inject(SettingsService).get).mockReset();
@@ -118,14 +117,10 @@ describe('ExploreDesksService', () => {
         );
     }
 
-    /** Capture the messages of notifications */
+    /** Capture the messages of the notifications from now on */
     function captureNotifications() {
-        const open = vi.fn((_message: string) => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open } as unknown as MatSnackBar, true);
-        return () => open.mock.calls.map(([message]) => message);
+        clearToasts();
+        return () => toasts().map(({ message }) => message);
     }
 
     const DESK_1 = () =>
@@ -205,32 +200,24 @@ describe('ExploreDesksService', () => {
     });
 
     it('should refuse to book a desk that is not free or not in the user groups', async () => {
-        const notify_open = vi.fn((_message: string) => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        const notified = captureNotifications();
         const booking_service = spectator.inject(BookingFormService) as any;
         booking_service.newForm = vi.fn();
         const service = spectator.service as any;
         service._statuses['desk-1'] = signal('busy');
         service._statuses['desk-2'] = signal('free');
 
-        try {
-            await service._bookDesk(new Desk({ id: 'desk-1' }), {});
-            await service._bookDesk(
-                new Desk({ id: 'desk-2', groups: ['vip'] }),
-                {},
-            );
+        await service._bookDesk(new Desk({ id: 'desk-1' }), {});
+        await service._bookDesk(
+            new Desk({ id: 'desk-2', groups: ['vip'] }),
+            {},
+        );
 
-            expect(notify_open.mock.calls.map(([msg]) => msg)).toEqual([
-                'EXPLORE.UNAVAILABLE_ERROR',
-                'EXPLORE.NOT_ALLOWED_ERROR',
-            ]);
-            expect(booking_service.newForm).not.toHaveBeenCalled();
-        } finally {
-            setNotifyOutlet(null, true);
-        }
+        expect(notified()).toEqual([
+            'EXPLORE.UNAVAILABLE_ERROR',
+            'EXPLORE.NOT_ALLOWED_ERROR',
+        ]);
+        expect(booking_service.newForm).not.toHaveBeenCalled();
     });
 
     it('should use the desk map id as the asset id when booking a map-only desk', async () => {
@@ -521,10 +508,10 @@ describe('ExploreDesksService', () => {
             });
             const date = new Date(2026, 6, 10, 9, 0).valueOf();
             const user = new StaffUser({ email: 'sam@place.tech' });
-            const dialog = spectator.inject(MatDialog);
+            const dialog = spectator.inject(Dialog);
             vi.mocked(dialog.open).mockReturnValue({
-                afterClosed: () => of({ date, duration: 120, user }),
-            } as MatDialogRef<SetDatetimeModalComponent>);
+                closed: of({ date, duration: 120, user }),
+            } as DialogRef<unknown, SetDatetimeModalComponent>);
             const bookings = useBookingForm();
             internals()._statuses['desk-1'] = signal('free');
 
@@ -551,9 +538,9 @@ describe('ExploreDesksService', () => {
 
         it('should not book when the time modal is closed', async () => {
             useSettings({ 'app.desks.allow_time_changes': true });
-            vi.mocked(spectator.inject(MatDialog).open).mockReturnValue({
-                afterClosed: () => of(undefined),
-            } as MatDialogRef<SetDatetimeModalComponent>);
+            vi.mocked(spectator.inject(Dialog).open).mockReturnValue({
+                closed: of(undefined),
+            } as DialogRef<unknown, SetDatetimeModalComponent>);
             const bookings = useBookingForm();
             internals()._statuses['desk-1'] = signal('free');
 

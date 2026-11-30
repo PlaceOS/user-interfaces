@@ -2,10 +2,10 @@ import { signal } from '@angular/core';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { OrganisationService, SettingsService } from '@placeos/common';
 import { createSettingsServiceMock } from '@placeos/common/tests';
-import { MockComponent, MockDirective, MockModule, MockPipe } from 'ng-mocks';
+import { MockComponent, MockDirective, MockPipe } from 'ng-mocks';
 
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticated-image.directive';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { LevelPipe } from 'libs/components/src/lib/level.pipe';
 import { BookingFormService } from '../lib/booking-form.service';
@@ -26,7 +26,7 @@ describe('LockerBankListComponent', () => {
             MockDirective(AuthenticatedImageDirective),
             MockPipe(LevelPipe, (value) => value as any),
         ],
-        imports: [MockModule(MatProgressSpinnerModule)],
+        imports: [MockComponent(SpinnerComponent)],
         providers: [
             {
                 provide: BookingFormService,
@@ -72,7 +72,7 @@ describe('LockerBankListComponent', () => {
         spectator.detectChanges();
         expect(spectator.query('[loading]')).toExist();
         expect(spectator.query('[empty]')).not.toExist();
-        expect(spectator.query('mat-spinner')).toExist();
+        expect(spectator.query('app-spinner')).toExist();
     });
 
     it('should report favourite banks from the favorites input', () => {

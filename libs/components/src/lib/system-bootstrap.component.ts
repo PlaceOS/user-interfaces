@@ -13,11 +13,6 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ActivatedRoute, Router } from '@angular/router';
 import { querySystems } from '@placeos/ts-client';
 
@@ -30,6 +25,13 @@ import {
 } from '@placeos/common';
 
 import { AnnounceDirective } from './announce.directive';
+import {
+    AutocompleteComponent,
+    AutocompleteTriggerDirective,
+} from './controls/autocomplete.component';
+import { FormFieldComponent } from './controls/form-field.component';
+import { OptionComponent } from './controls/option.component';
+import { SpinnerComponent } from './controls/spinner.component';
 import { RemoteSetupQrComponent } from './remote-setup-qr.component';
 import { TranslatePipe } from './translate.pipe';
 
@@ -80,27 +82,27 @@ import { TranslatePipe } from './translate.pipe';
                     <p class="description py-4">
                         {{ description() | translate }}
                     </p>
-                    <mat-form-field appearance="outline">
-                        <mat-label>{{
-                            'COMMON.BOOTSTRAP_LABEL' | translate
-                        }}</mat-label>
+                    <label for="system-bootstrap-id">{{
+                        'COMMON.BOOTSTRAP_LABEL' | translate
+                    }}</label>
+                    <app-form-field>
                         <input
-                            matInput
+                            id="system-bootstrap-id"
                             [(ngModel)]="system_id"
-                            [matAutocomplete]="auto"
+                            [appAutocomplete]="auto"
                             [placeholder]="'COMMON.BOOTSTRAP_LABEL' | translate"
                         />
                         @if (loading() === 'search') {
-                            <mat-spinner
+                            <app-spinner
                                 [diameter]="32"
-                                matSuffix
+                                suffix
                                 aria-hidden="true"
-                            ></mat-spinner>
+                            ></app-spinner>
                         }
-                    </mat-form-field>
-                    <mat-autocomplete #auto="matAutocomplete">
+                    </app-form-field>
+                    <app-autocomplete #auto="appAutocomplete">
                         @for (option of space_list(); track option.id) {
-                            <mat-option [value]="option.id">
+                            <app-option [value]="option.id">
                                 <div
                                     class="flex w-full items-center space-x-4 leading-tight"
                                 >
@@ -126,10 +128,10 @@ import { TranslatePipe } from './translate.pipe';
                                         {{ option.id }}
                                     </div>
                                 </div>
-                            </mat-option>
+                            </app-option>
                         }
                         @if (search_state(); as state) {
-                            <mat-option
+                            <app-option
                                 disabled
                                 class="pointer-events-none opacity-60"
                             >
@@ -139,10 +141,10 @@ import { TranslatePipe } from './translate.pipe';
                                         : 'COMMON.SEARCH_EMPTY'
                                     ) | translate
                                 }}
-                            </mat-option>
+                            </app-option>
                         }
                         @if (system_id().length < 2 && !space_list().length) {
-                            <mat-option
+                            <app-option
                                 disabled
                                 class="pointer-events-none opacity-60"
                             >
@@ -150,12 +152,12 @@ import { TranslatePipe } from './translate.pipe';
                                     'COMMON.BOOTSTRAP_INPUT_PLACEHOLDER'
                                         | translate
                                 }}
-                            </mat-option>
+                            </app-option>
                         }
-                    </mat-autocomplete>
+                    </app-autocomplete>
                     <button
                         btn
-                        matRipple
+                        ripple
                         [disabled]="!system_id()"
                         (click)="bootstrap()"
                     >
@@ -163,10 +165,10 @@ import { TranslatePipe } from './translate.pipe';
                     </button>
                 } @else {
                     <div load class="my-16 flex flex-col items-center">
-                        <mat-spinner
+                        <app-spinner
                             [diameter]="32"
                             aria-hidden="true"
-                        ></mat-spinner>
+                        ></app-spinner>
                         <div class="m-4" announce>
                             {{ 'COMMON.BOOTSTRAP_LOADING' | translate }}
                         </div>
@@ -190,7 +192,7 @@ import { TranslatePipe } from './translate.pipe';
     `,
     styles: [
         `
-            mat-form-field {
+            app-form-field {
                 width: calc(100% - 2rem);
             }
 
@@ -206,11 +208,11 @@ import { TranslatePipe } from './translate.pipe';
         TranslatePipe,
         AnnounceDirective,
         RemoteSetupQrComponent,
-        MatProgressSpinnerModule,
-        MatRippleModule,
-        MatAutocompleteModule,
-        MatFormFieldModule,
-        MatInputModule,
+        SpinnerComponent,
+        AutocompleteComponent,
+        AutocompleteTriggerDirective,
+        OptionComponent,
+        FormFieldComponent,
         FormsModule,
     ],
 })

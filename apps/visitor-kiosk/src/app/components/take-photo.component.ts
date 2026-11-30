@@ -8,12 +8,11 @@ import {
     signal,
     viewChild,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AsyncHandler, withTimeout } from '@placeos/common';
 import {
     AnnounceDirective,
     IconComponent,
+    SpinnerComponent,
     TranslatePipe,
 } from '@placeos/components';
 
@@ -68,7 +67,7 @@ function stopTracks(stream: MediaStream) {
                     animate.enter="motion-fade-in"
                     class="absolute inset-0 flex flex-col items-center justify-center space-y-4"
                 >
-                    <mat-spinner diameter="32" aria-hidden="true"></mat-spinner>
+                    <app-spinner diameter="32" aria-hidden="true"></app-spinner>
                     <div class="text" announce>
                         {{ 'APP.VISITOR_KIOSK.PLEASE_WAIT' | translate }}
                     </div>
@@ -81,7 +80,7 @@ function stopTracks(stream: MediaStream) {
                     animate.enter="motion-fade-in"
                     class="inverse flex-1"
                     btn
-                    matRipple
+                    ripple
                     (click)="back.emit()"
                 >
                     {{ back_text() || ('COMMON.BACK' | translate) }}
@@ -90,7 +89,7 @@ function stopTracks(stream: MediaStream) {
                     animate.enter="motion-fade-in"
                     class="take-photo flex-1"
                     btn
-                    matRipple
+                    ripple
                     [disabled]="loading() || camera_error()"
                     (click)="takePhoto()"
                 >
@@ -101,7 +100,7 @@ function stopTracks(stream: MediaStream) {
                     animate.enter="motion-fade-in"
                     class="inverse flex-1"
                     btn
-                    matRipple
+                    ripple
                     (click)="cancelPhoto()"
                 >
                     {{ 'APP.VISITOR_KIOSK.RETAKE' | translate }}
@@ -109,7 +108,7 @@ function stopTracks(stream: MediaStream) {
                 <button
                     animate.enter="motion-fade-in"
                     btn
-                    matRipple
+                    ripple
                     class="flex-1"
                     (click)="acceptPhoto()"
                 >
@@ -162,8 +161,7 @@ function stopTracks(stream: MediaStream) {
         AnnounceDirective,
         TranslatePipe,
         IconComponent,
-        MatRippleModule,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
     ],
 })
 export class TakePhotoComponent

@@ -160,7 +160,7 @@ for (const scenario of SCENARIOS) {
         expect(audit.fixtures['synthetic buildings'] ?? 0).toBeGreaterThan(0);
         await expect(
             staffPage.locator(
-                'visitor-flow-details mat-select[name="building"]',
+                'visitor-flow-details app-select[name="building"]',
             ),
         ).toHaveText(scenario.name);
         await expect(

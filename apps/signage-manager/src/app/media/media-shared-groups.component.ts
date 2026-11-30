@@ -10,8 +10,11 @@ import {
     signal,
     viewChild,
 } from '@angular/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import { IntersectDirective } from '../shared/intersect.directive';
 import { SignageContextService } from '../signage-context.service';
 import {
@@ -50,9 +53,9 @@ import {
                 <button
                     type="button"
                     class="bg-base-200 text-base-content/80 flex items-center gap-1 rounded-full px-2 py-1 text-[0.625rem] font-medium"
-                    [matTooltip]="group_names()"
-                    #tooltip="matTooltip"
-                    (click)="tooltip.toggle()"
+                    [appTooltip]="group_names()"
+                    #tooltip="appTooltip"
+                    (click)="tooltip.show()"
                     [attr.aria-label]="
                         ('SIGNAGE_MANAGER.SHARED_WITH' | translate) +
                         ': ' +
@@ -73,7 +76,7 @@ import {
         '(intersect)': 'in_view.set(true)',
     },
     hostDirectives: [{ directive: IntersectDirective, outputs: ['intersect'] }],
-    imports: [IconComponent, MatTooltipModule, TranslatePipe],
+    imports: [IconComponent, TooltipDirective, TranslatePipe],
 })
 export class MediaSharedGroupsComponent {
     private readonly _context = inject(SignageContextService);

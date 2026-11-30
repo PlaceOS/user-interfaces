@@ -1,5 +1,5 @@
+import { DialogRef } from '@angular/cdk/dialog';
 import { Component, inject, OnInit, output, signal } from '@angular/core';
-import { MatDialogRef } from '@angular/material/dialog';
 import {
     BookingFormService,
     NewDeskFormDetailsComponent,
@@ -40,7 +40,7 @@ import {
 export class DeskBookModalComponent implements OnInit {
     private _booking_form = inject(BookingFormService);
     private _dialog_ref =
-        inject<MatDialogRef<DeskBookModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, DeskBookModalComponent>>(DialogRef);
 
     public readonly event = output<DialogEvent>();
     public readonly loading = signal(false);

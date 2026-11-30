@@ -1,31 +1,30 @@
 import { signal } from '@angular/core';
-import { MatBottomSheetRef } from '@angular/material/bottom-sheet';
-import { MatDialog } from '@angular/material/dialog';
 import { createRoutingFactory, Spectator } from '@ngneat/spectator/vitest';
 import {
+    clearToasts,
     OrganisationService,
-    setNotifyOutlet,
     SettingsService,
+    toasts,
 } from '@placeos/common';
 import { EventFormService, SpacePipe } from '@placeos/events';
 import { MockProvider } from 'ng-mocks';
 import { NEVER, of } from 'rxjs';
 
+import { Dialog, DialogRef } from '@angular/cdk/dialog';
 import { MeetingFlowConfirmComponent } from '../../../app/book/meeting-flow/meeting-flow-confirm.component';
 
 // `openConfirmModal` is a workspace named export and cannot be module-mocked
 // under the native builder, so drive its real implementation by mocking the
-// injected `MatDialog`. The confirm result is controlled via `confirm_reason`.
+// injected `Dialog`. The confirm result is controlled via `confirm_reason`.
 let confirm_reason = 'done';
 const dialog_open = vi.fn(() => ({
     componentInstance: { event: NEVER, loading: vi.fn() },
-    afterClosed: () => of({ reason: confirm_reason }),
+    closed: of({ reason: confirm_reason }),
     close: vi.fn(),
 }));
 
 describe('MeetingFlowConfirmComponent', () => {
     let spectator: Spectator<MeetingFlowConfirmComponent>;
-    let notify_open: any;
 
     const now = Date.now();
     const base_event = () => ({
@@ -80,8 +79,8 @@ describe('MeetingFlowConfirmComponent', () => {
                     cancelPostForm: vi.fn(),
                 },
             },
-            { provide: MatBottomSheetRef, useValue: { dismiss } },
-            MockProvider(MatDialog, { open: dialog_open } as any),
+            { provide: DialogRef, useValue: { close: dismiss } },
+            MockProvider(Dialog, { open: dialog_open } as any),
             MockProvider(OrganisationService, {
                 levelWithID: vi.fn(() => ({
                     display_name: 'Level 1',
@@ -126,15 +125,11 @@ describe('MeetingFlowConfirmComponent', () => {
         dismiss.mockClear();
         confirm_reason = 'done';
         dialog_open.mockClear();
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         transform.mockClear();
     });
 
-    afterEach(() => setNotifyOutlet(null, true));
+    afterEach(() => clearToasts());
 
     it('should render the meeting title and attendee section', async () => {
         await init();
@@ -210,7 +205,7 @@ describe('MeetingFlowConfirmComponent', () => {
         await init();
         post_form.mockRejectedValueOnce(new Error('nope'));
         await expect(spectator.component.postForm()).resolves.toBeUndefined();
-        expect(notify_open).toHaveBeenCalled();
+        expect(toasts().length).toBeGreaterThan(0);
         expect(dismiss).not.toHaveBeenCalled();
     });
 

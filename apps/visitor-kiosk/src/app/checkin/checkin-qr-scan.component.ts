@@ -18,13 +18,11 @@ import {
 import { type QRCamera, QRCanvas, frameLoop, rearCamera } from 'qr/dom.js';
 
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import {
     AnnounceDirective,
+    FormFieldComponent,
     IconComponent,
+    SpinnerComponent,
     TranslatePipe,
     VirtualKeyboardComponent,
 } from '@placeos/components';
@@ -100,13 +98,9 @@ function shouldDecode(
                 {{ 'APP.VISITOR_KIOSK.QR_CODE_MSG' | translate }}
             </p>
             <div class="flex w-full items-center space-x-2">
-                <mat-form-field
-                    appearance="outline"
-                    class="no-subscript w-px flex-1"
-                >
+                <app-form-field class="no-subscript w-px flex-1">
                     <input
                         keyboard
-                        matInput
                         [ngModel]="email()"
                         (ngModelChange)="setEmail($event)"
                         [placeholder]="'FORM.EMAIL' | translate"
@@ -117,8 +111,8 @@ function shouldDecode(
                         autocomplete="off"
                         (keyup.enter)="checkEmail(email())"
                     />
-                </mat-form-field>
-                <button btn matRipple (click)="checkEmail(email())">
+                </app-form-field>
+                <button btn ripple (click)="checkEmail(email())">
                     {{ 'APP.VISITOR_KIOSK.FIND_DETAILS' | translate }}
                 </button>
             </div>
@@ -193,7 +187,7 @@ function shouldDecode(
             </div>
             <a
                 icon
-                matRipple
+                ripple
                 class="absolute top-0 right-0"
                 [routerLink]="['/welcome']"
                 [attr.aria-label]="'COMMON.CLOSE' | translate"
@@ -207,7 +201,7 @@ function shouldDecode(
                 animate.enter="motion-fade-in"
                 class="bg-base-100 relative flex flex-col items-center overflow-hidden rounded-sm p-16 shadow-sm"
             >
-                <mat-spinner diameter="32" aria-hidden="true"></mat-spinner>
+                <app-spinner diameter="32" aria-hidden="true"></app-spinner>
                 <p class="my-4" announce>
                     {{ 'APP.VISITOR_KIOSK.LOADING_DETAILS' | translate }}
                 </p>
@@ -252,11 +246,9 @@ function shouldDecode(
         AnnounceDirective,
         TranslatePipe,
         IconComponent,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
         RouterModule,
-        MatRippleModule,
-        MatFormFieldModule,
-        MatInputModule,
+        FormFieldComponent,
         FormsModule,
         VirtualKeyboardComponent,
     ],

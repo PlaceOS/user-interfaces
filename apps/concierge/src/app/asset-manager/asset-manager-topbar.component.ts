@@ -1,11 +1,6 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { Component, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterModule } from '@angular/router';
 import {
     AsyncHandler,
@@ -16,7 +11,11 @@ import {
 } from '@placeos/common';
 import {
     AvailableRoomsStateModalComponent,
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { errorText } from '../ui/modal-actions';
@@ -37,12 +36,11 @@ import { AssetManagerStateService } from './asset-manager-state.service';
                 }}
             </h2>
             <div class="w-px flex-1"></div>
-            <mat-form-field appearance="outline" class="no-subscript">
-                <icon matPrefix class="relative top-1 -left-1 text-2xl">
+            <app-form-field class="no-subscript">
+                <icon prefix class="relative top-1 -left-1 text-2xl">
                     search
                 </icon>
                 <input
-                    matInput
                     data-shortcut="search"
                     [ngModel]="options().search"
                     (ngModelChange)="setOptions({ search: $event })"
@@ -55,11 +53,11 @@ import { AssetManagerStateService } from './asset-manager-state.service';
                         ) | translate
                     "
                 />
-            </mat-form-field>
+            </app-form-field>
             @if (active() === 'items') {
                 <a
                     btn
-                    matRipple
+                    ripple
                     class="w-40"
                     data-shortcut="new"
                     [routerLink]="[base_route, 'manage', 'group']"
@@ -70,7 +68,7 @@ import { AssetManagerStateService } from './asset-manager-state.service';
             @if (active() === 'purchase-orders') {
                 <a
                     btn
-                    matRipple
+                    ripple
                     class="w-48"
                     data-shortcut="new"
                     [routerLink]="[base_route, 'manage', 'purchase-order']"
@@ -86,28 +84,28 @@ import { AssetManagerStateService } from './asset-manager-state.service';
                 >
                     <button
                         icon
-                        matRipple
+                        ripple
                         class="h-12 w-14 rounded-l rounded-r-none"
                         [class.bg-secondary]="options().view === 'grid'"
                         [class.text-secondary-content]="
                             options().view === 'grid'
                         "
                         (click)="setOptions({ view: 'grid' })"
-                        [matTooltip]="'COMMON.VIEW_AS_GRID' | translate"
+                        [appTooltip]="'COMMON.VIEW_AS_GRID' | translate"
                         [attr.aria-label]="'COMMON.VIEW_AS_GRID' | translate"
                     >
                         <icon class="text-2xl">view_module</icon>
                     </button>
                     <button
                         icon
-                        matRipple
+                        ripple
                         class="h-12 w-14 rounded-l-none rounded-r"
                         [class.bg-secondary]="options().view === 'list'"
                         [class.text-secondary-content]="
                             options().view === 'list'
                         "
                         (click)="setOptions({ view: 'list' })"
-                        [matTooltip]="'COMMON.VIEW_AS_LIST' | translate"
+                        [appTooltip]="'COMMON.VIEW_AS_LIST' | translate"
                         [attr.aria-label]="'COMMON.VIEW_AS_LIST' | translate"
                     >
                         <icon class="text-2xl">view_list</icon>
@@ -116,9 +114,9 @@ import { AssetManagerStateService } from './asset-manager-state.service';
                 <div class="flex-1"></div>
                 <button
                     icon
-                    matRipple
+                    ripple
                     class="bg-secondary text-secondary-content h-12 w-12 rounded-sm"
-                    [matTooltip]="
+                    [appTooltip]="
                         'APP.CONCIERGE.ASSETS_MANAGE_CONFIG' | translate
                     "
                     (click)="editConfig()"
@@ -130,9 +128,9 @@ import { AssetManagerStateService } from './asset-manager-state.service';
                 </button>
                 <button
                     icon
-                    matRipple
+                    ripple
                     class="bg-secondary text-secondary-content h-12 w-12 rounded-sm"
-                    [matTooltip]="
+                    [appTooltip]="
                         'APP.CONCIERGE.ASSETS_MANAGE_BOOKING_RULES' | translate
                     "
                     (click)="setRoomAvailability()"
@@ -145,9 +143,9 @@ import { AssetManagerStateService } from './asset-manager-state.service';
                 @if (active() === 'items') {
                     <button
                         icon
-                        matRipple
+                        ripple
                         class="bg-secondary text-secondary-content h-12 w-12 rounded-sm"
-                        [matTooltip]="
+                        [appTooltip]="
                             'APP.CONCIERGE.ASSETS_MANAGE_CATEGORIES' | translate
                         "
                         (click)="manageCategories()"
@@ -162,39 +160,38 @@ import { AssetManagerStateService } from './asset-manager-state.service';
         }
         @if (use_region() && buildings().length) {
             <div class="flex items-center space-x-2 px-4 pb-2">
-                <mat-form-field appearance="outline" class="no-subscript w-48">
-                    <mat-select
+                <app-form-field class="no-subscript w-48">
+                    <app-select
                         [ngModel]="building()?.id"
                         (ngModelChange)="setBuilding($event)"
                         [placeholder]="'COMMON.BUILDING_ALL' | translate"
                     >
                         @for (bld of buildings(); track bld) {
-                            <mat-option [value]="bld.id">
+                            <app-option [value]="bld.id">
                                 {{ bld.display_name || bld.name }}
-                            </mat-option>
+                            </app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
+                    </app-select>
+                </app-form-field>
             </div>
         }
     `,
     styles: [``],
     imports: [
-        MatFormFieldModule,
+        FormFieldComponent,
         TranslatePipe,
         FormsModule,
-        MatSelectModule,
+        SelectComponent,
+        OptionComponent,
         IconComponent,
-        MatRippleModule,
-        MatTooltipModule,
+        TooltipDirective,
         RouterModule,
-        MatInputModule,
     ],
 })
 export class AssetManagerTopbarComponent extends AsyncHandler {
     private _state = inject(AssetManagerStateService);
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
 
     public readonly active = input('');
 

@@ -22,7 +22,7 @@ test.describe('Directory', () => {
         // Mock staff includes "Sarah Chen"; matching is a case-insensitive
         // substring over name/email and requires the minimum search length.
         const search = page.locator(
-            '[a-directory-user-list] mat-form-field input',
+            '[a-directory-user-list] app-form-field input',
         );
         await search.fill('sar');
 
@@ -35,7 +35,7 @@ test.describe('Directory', () => {
         page,
     }) => {
         const search = page.locator(
-            '[a-directory-user-list] mat-form-field input',
+            '[a-directory-user-list] app-form-field input',
         );
         await search.fill('sa');
         await expect(
@@ -52,7 +52,7 @@ test.describe('Directory', () => {
         page,
     }) => {
         const search = page.locator(
-            '[a-directory-user-list] mat-form-field input',
+            '[a-directory-user-list] app-form-field input',
         );
         await search.fill('sar');
 

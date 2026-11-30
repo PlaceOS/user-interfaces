@@ -17,14 +17,6 @@ import { DateOptionsComponent } from '@placeos/form-fields';
             </div>
         </div>
     `,
-    styles: [
-        `
-            mat-form-field {
-                height: 3.25em;
-                width: 8em;
-            }
-        `,
-    ],
     imports: [DateOptionsComponent, TranslatePipe],
 })
 export class PointsTopbarComponent {}

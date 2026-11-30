@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import {
     OrganisationService,
     setCurrentUser,
@@ -16,6 +15,7 @@ import {
     queryZones,
 } from '@placeos/ts-client';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { SignageDisplayService } from '../app/displays/signage-display.service';
 import { CommandPaletteService } from '../app/shared/command-palette.service';
 
@@ -83,7 +83,7 @@ describe('SignageDisplayService display search', () => {
                         organisation: { id: 'org-1' },
                     },
                 },
-                { provide: MatDialog, useValue: { open: vi.fn() } },
+                { provide: Dialog, useValue: { open: vi.fn() } },
             ],
         });
     });

@@ -1,14 +1,14 @@
 import { signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
     createServiceFactory,
     SpectatorService,
 } from '@ngneat/spectator/vitest';
-import { OrganisationService, setNotifyOutlet } from '@placeos/common';
+import { clearToasts, OrganisationService, toasts } from '@placeos/common';
 import { NEVER, of } from 'rxjs';
 
 import { LevelManagementService } from '../../app/level-manager/level-management.service';
 
+import { Dialog } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 
 vi.mock('@placeos/ts-client', { spy: true });
@@ -17,12 +17,11 @@ describe('LevelManagementService', () => {
     let spectator: SpectatorService<LevelManagementService>;
     let org: any;
     let dialog_open: any;
-    let notify_open: ReturnType<typeof vi.fn>;
 
     const createService = createServiceFactory({
         service: LevelManagementService,
         providers: [
-            { provide: MatDialog, useValue: { open: vi.fn() } },
+            { provide: Dialog, useValue: { open: vi.fn() } },
             { provide: OrganisationService, useValue: {} },
         ],
     });
@@ -35,24 +34,20 @@ describe('LevelManagementService', () => {
             addZone: vi.fn(),
             removeZone: vi.fn(),
         };
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         (ts_client.removeZone as any).mockClear();
         (ts_client.removeZone as any).mockResolvedValue(undefined);
         spectator = createService({
             providers: [
                 { provide: OrganisationService, useValue: org },
-                { provide: MatDialog, useValue: { open: vi.fn() } },
+                { provide: Dialog, useValue: { open: vi.fn() } },
             ],
         });
-        dialog_open = spectator.inject(MatDialog).open;
+        dialog_open = spectator.inject(Dialog).open;
     });
 
     afterEach(() => {
-        setNotifyOutlet(null, true);
+        clearToasts();
         vi.restoreAllMocks();
     });
 
@@ -60,7 +55,7 @@ describe('LevelManagementService', () => {
         const close = vi.fn();
         dialog_open.mockReturnValue({
             componentInstance: { event: NEVER, loading: { set: vi.fn() } },
-            afterClosed: () => of({ reason }),
+            closed: of({ reason }),
             close,
         });
         return close;
@@ -77,14 +72,14 @@ describe('LevelManagementService', () => {
 
     it('should add the returned zone after editing a level', () => {
         dialog_open.mockReturnValue({
-            afterClosed: () => of({ id: 'new-level' }),
+            closed: of({ id: 'new-level' }),
         });
         spectator.service.editLevel();
         expect(org.addZone).toHaveBeenCalledWith({ id: 'new-level' });
     });
 
     it('should not add a zone when the level dialog is dismissed', () => {
-        dialog_open.mockReturnValue({ afterClosed: () => of(null) });
+        dialog_open.mockReturnValue({ closed: of(null) });
         spectator.service.editLevel();
         expect(org.addZone).not.toHaveBeenCalled();
     });
@@ -101,10 +96,8 @@ describe('LevelManagementService', () => {
         expect(org.removeZone).toHaveBeenCalledWith(
             expect.objectContaining({ id: 'level-1', tags: ['level'] }),
         );
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['success'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'success' }),
         );
         expect(close).toHaveBeenCalled();
     });

@@ -8,7 +8,6 @@ import {
     signal,
     untracked,
 } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
     ActivatedRoute,
     NavigationEnd,
@@ -30,17 +29,18 @@ import { UserPipe } from '@placeos/users';
 import { format } from 'date-fns';
 import { DeskView } from './desks-state.service';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     BuildingPipe,
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    ProgressBarComponent,
     SafePipe,
+    SelectComponent,
+    SpinnerComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { DateOptionsComponent } from '@placeos/form-fields';
@@ -83,7 +83,7 @@ import { DesksStateService } from './desks-state.service';
                     @if (path() !== 'manage') {
                         <button
                             btn
-                            matRipple
+                            ripple
                             class="w-44 space-x-2"
                             data-shortcut="new"
                             (click)="newDeskBooking()"
@@ -97,7 +97,7 @@ import { DesksStateService } from './desks-state.service';
                     @if (path() === 'manage') {
                         <button
                             btn
-                            matRipple
+                            ripple
                             class="w-44 space-x-2"
                             data-shortcut="new"
                             (click)="editDesk()"
@@ -110,18 +110,15 @@ import { DesksStateService } from './desks-state.service';
                     }
                 </div>
                 <div class="mb-4 flex w-full items-center gap-2 px-8">
-                    <mat-form-field
-                        appearance="outline"
-                        class="no-subscript w-60"
-                    >
-                        <mat-select
+                    <app-form-field class="no-subscript w-60">
+                        <app-select
                             [ngModel]="filters().zones"
                             (ngModelChange)="updateZones($event)"
                             [placeholder]="'COMMON.LEVEL_ALL' | translate"
                             multiple
                         >
                             @for (level of levels(); track level) {
-                                <mat-option [value]="level.id">
+                                <app-option [value]="level.id">
                                     <div class="flex flex-col-reverse">
                                         @if (use_region) {
                                             <div class="text-xs opacity-70">
@@ -140,10 +137,10 @@ import { DesksStateService } from './desks-state.service';
                                             }}
                                         </div>
                                     </div>
-                                </mat-option>
+                                </app-option>
                             }
-                        </mat-select>
-                    </mat-form-field>
+                        </app-select>
+                    </app-form-field>
                     <div class="w-px flex-1"></div>
                     @if (path() === 'events') {
                         <date-options
@@ -152,8 +149,8 @@ import { DesksStateService } from './desks-state.service';
                         <button
                             icon
                             default
-                            matRipple
-                            [matTooltip]="
+                            ripple
+                            [appTooltip]="
                                 'APP.CONCIERGE.REJECT_ALL' | translate
                             "
                             (click)="rejectAll()"
@@ -168,8 +165,8 @@ import { DesksStateService } from './desks-state.service';
                             <button
                                 icon
                                 default
-                                matRipple
-                                [matTooltip]="
+                                ripple
+                                [appTooltip]="
                                     'APP.CONCIERGE.DOWNLOAD_USER_LIST'
                                         | translate
                                 "
@@ -181,7 +178,7 @@ import { DesksStateService } from './desks-state.service';
                                 (click)="downloadCsv()"
                             >
                                 @if (downloading()) {
-                                    <mat-spinner diameter="24"></mat-spinner>
+                                    <app-spinner diameter="24"></app-spinner>
                                 } @else {
                                     <icon>download</icon>
                                 }
@@ -192,8 +189,8 @@ import { DesksStateService } from './desks-state.service';
                         <button
                             icon
                             default
-                            matRipple
-                            [matTooltip]="
+                            ripple
+                            [appTooltip]="
                                 'APP.CONCIERGE.DESKS_VIEW_QR_CODE_LIST'
                                     | translate
                             "
@@ -212,8 +209,8 @@ import { DesksStateService } from './desks-state.service';
                         <button
                             icon
                             default
-                            matRipple
-                            [matTooltip]="
+                            ripple
+                            [appTooltip]="
                                 'APP.CONCIERGE.DESKS_LIST_UPLOAD' | translate
                             "
                             [attr.aria-label]="
@@ -237,9 +234,9 @@ import { DesksStateService } from './desks-state.service';
                         <button
                             icon
                             default
-                            matRipple
+                            ripple
                             (click)="downloadTemplate()"
-                            [matTooltip]="
+                            [appTooltip]="
                                 'APP.CONCIERGE.DESKS_LIST_DOWNLOAD' | translate
                             "
                             [attr.aria-label]="
@@ -251,9 +248,9 @@ import { DesksStateService } from './desks-state.service';
                         <button
                             icon
                             default
-                            matRipple
+                            ripple
                             (click)="manageRestrictions()"
-                            [matTooltip]="
+                            [appTooltip]="
                                 'APP.CONCIERGE.DESKS_BOOKING_RULES' | translate
                             "
                             [attr.aria-label]="
@@ -271,11 +268,10 @@ import { DesksStateService } from './desks-state.service';
                     <!-- Keeps the space of the bar, so the content does not move -->
                     <div class="h-1 w-full">
                         @if (loading()) {
-                            <mat-progress-bar
+                            <app-progress-bar
                                 class="w-full"
-                                mode="indeterminate"
                                 animate.enter="motion-fade-in"
-                            ></mat-progress-bar>
+                            ></app-progress-bar>
                         }
                     </div>
                 }
@@ -316,16 +312,16 @@ import { DesksStateService } from './desks-state.service';
     ],
     providers: [UserPipe],
     imports: [
-        MatProgressBarModule,
-        MatProgressSpinnerModule,
+        ProgressBarComponent,
+        SpinnerComponent,
         RouterModule,
         FormsModule,
         IconComponent,
-        MatRippleModule,
-        MatTooltipModule,
+        TooltipDirective,
         DateOptionsComponent,
-        MatFormFieldModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         ApplicationSidebarComponent,
         SearchbarComponent,
         TranslatePipe,
@@ -339,7 +335,7 @@ export class DesksComponent extends AsyncHandler implements OnInit {
     /** Writes filters to the URL after the page transition */
     private readonly _setQueryParams = queryParamsWriter();
     private _route = inject(ActivatedRoute);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _org = inject(OrganisationService);
     private _settings = inject(SettingsService);
     private _user_pipe = inject(UserPipe);
@@ -486,7 +482,7 @@ export class DesksComponent extends AsyncHandler implements OnInit {
 
     public newDeskBooking() {
         const ref = this._dialog.open(DeskBookModalComponent, {});
-        ref.afterClosed().subscribe((_) => {
+        ref.closed.subscribe((_) => {
             this._state.refresh();
         });
     }

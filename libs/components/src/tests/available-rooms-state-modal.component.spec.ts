@@ -1,4 +1,3 @@
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Spectator, createComponentFactory } from '@ngneat/spectator/vitest';
 
 import { OrganisationService } from '@placeos/common';
@@ -7,6 +6,7 @@ import { OrganisationService } from '@placeos/common';
 // stubbed so the real Space mapping/state logic is exercised.
 vi.mock('@placeos/ts-client', { spy: true });
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 import { AvailableRoomsStateModalComponent } from '../lib/available-rooms-state-modal.component';
 
@@ -23,8 +23,8 @@ describe('AvailableRoomsStateModalComponent', () => {
     const createComponent = createComponentFactory({
         component: AvailableRoomsStateModalComponent,
         providers: [
-            { provide: MAT_DIALOG_DATA, useValue: dialog_data },
-            { provide: MatDialogRef, useValue: { close: vi.fn() } },
+            { provide: DIALOG_DATA, useValue: dialog_data },
+            { provide: DialogRef, useValue: { close: vi.fn() } },
             { provide: OrganisationService, useValue: org },
         ],
     });
@@ -80,7 +80,7 @@ describe('AvailableRoomsStateModalComponent', () => {
         expect(spy).toHaveBeenCalledWith([]);
         expect(spectator.component.disabled_rooms()).toEqual([]);
         spectator.detectChanges();
-        expect('mat-spinner').toExist();
+        expect('app-spinner').toExist();
     });
 
     it('should emit updated disabled list when disabling selected rooms', async () => {

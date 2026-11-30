@@ -1,3 +1,4 @@
+import { Dialog } from '@angular/cdk/dialog';
 import {
     Component,
     computed,
@@ -6,13 +7,11 @@ import {
     resource,
     signal,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { i18n, notifyError, notifySuccess, notifyWarn } from '@placeos/common';
 import {
     IconComponent,
     openConfirmModal,
+    SpinnerComponent,
     TranslatePipe,
 } from '@placeos/components';
 import { SignageContextService } from '../signage-context.service';
@@ -52,7 +51,7 @@ import {
                             <button
                                 icon
                                 type="button"
-                                matRipple
+                                ripple
                                 class="text-error hover:bg-error/10"
                                 [disabled]="!!unsharing_group_id()"
                                 (click)="unshare(group)"
@@ -62,7 +61,7 @@ import {
                                 "
                             >
                                 @if (unsharing_group_id() === group.id) {
-                                    <mat-spinner diameter="20" />
+                                    <app-spinner diameter="20" />
                                 } @else {
                                     <icon>delete</icon>
                                 }
@@ -73,15 +72,10 @@ import {
             </ul>
         }
     `,
-    imports: [
-        IconComponent,
-        TranslatePipe,
-        MatRippleModule,
-        MatProgressSpinnerModule,
-    ],
+    imports: [IconComponent, TranslatePipe, SpinnerComponent],
 })
 export class SignageSharedWithComponent {
-    private readonly _dialog = inject(MatDialog);
+    private readonly _dialog = inject(Dialog);
     private readonly _context = inject(SignageContextService);
 
     public readonly type = input.required<SignageShareableType>();

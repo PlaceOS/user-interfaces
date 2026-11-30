@@ -24,7 +24,7 @@ for (const period of [
                 { 'app.events.all_day_period': period },
                 0,
             );
-            const box = root.locator('mat-checkbox input[type="checkbox"]');
+            const box = root.locator('input[type="checkbox"]');
             await expect(box).not.toBeChecked();
             await box.check();
             await expect

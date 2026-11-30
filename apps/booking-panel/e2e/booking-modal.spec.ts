@@ -37,7 +37,7 @@ test.describe('Booking Modal - Opening', () => {
 
         // Check for any dialog container
         const dialog = page.locator(
-            'mat-dialog-container, booking-modal, .cdk-overlay-pane',
+            '.cdk-dialog-container, booking-modal, .cdk-overlay-pane',
         );
         await dialog.count();
         // Dialog may or may not appear based on room status
@@ -119,7 +119,7 @@ test.describe('Booking Modal - Actions', () => {
         await page.waitForTimeout(2000);
 
         const closeButton = page.locator(
-            '[mat-dialog-close], button:has(icon:has-text("close"))',
+            '[appDialogClose], button:has(icon:has-text("close"))',
         );
         if (await closeButton.isVisible({ timeout: 3000 }).catch(() => false)) {
             await expect(closeButton.first()).toBeVisible();
@@ -133,7 +133,7 @@ test.describe('Booking Modal - Actions', () => {
         await page.locator('panel-view > [panel-surface]').click();
         await page.waitForTimeout(2000);
 
-        const closeButton = page.locator('[mat-dialog-close]');
+        const closeButton = page.locator('[appDialogClose]');
         if (await closeButton.isVisible({ timeout: 3000 }).catch(() => false)) {
             await closeButton.click();
             await page.waitForTimeout(1000);
@@ -212,7 +212,7 @@ test.describe('Booking Modal - Confirmation Dialog', () => {
             await page.waitForTimeout(2000);
 
             // Should show confirmation dialog
-            const confirmDialog = page.locator('mat-dialog-container');
+            const confirmDialog = page.locator('.cdk-dialog-container');
             await expect(confirmDialog).toBeVisible({ timeout: 5000 });
         }
     });

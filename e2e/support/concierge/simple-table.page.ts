@@ -304,7 +304,7 @@ export async function rowCell(
  * Open the dropdown in `field`'s cell on the row holding `needle`, and choose
  * `option`.
  *
- * Every concierge listing puts its per-row actions behind a `mat-menu` in one
+ * Every concierge listing puts its per-row actions behind a CDK menu in one
  * of the columns, so this is shared rather than written per area:
  *
  *   desks     status     -> Approve Desk / Reject Desk
@@ -351,10 +351,10 @@ export async function chooseRowMenuItem(
         width,
         host,
     );
-    await cell.locator('button, [matripple]').first().click();
+    await cell.locator('button, [ripple]').first().click();
 
     const item = page
-        .locator('.mat-mdc-menu-panel, [role="menu"]')
+        .locator('[role="menu"]')
         .getByText(option, { exact: false })
         .first();
     await expect(
@@ -386,9 +386,7 @@ export async function confirmDialog(
     options: { accept?: string; required?: boolean } = {},
 ): Promise<void> {
     const accept = options.accept ?? 'Accept';
-    const dialog = page
-        .locator('mat-dialog-container, [role="dialog"]')
-        .first();
+    const dialog = page.locator('[role="dialog"]').first();
     if (options.required) {
         await expect(
             dialog,

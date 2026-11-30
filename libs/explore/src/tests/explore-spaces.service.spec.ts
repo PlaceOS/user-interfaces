@@ -1,13 +1,12 @@
 import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { UntypedFormGroup } from '@angular/forms';
-import { MatDialog } from '@angular/material/dialog';
 import { createServiceFactory, SpectatorService } from '@ngneat/spectator';
 import { MockProvider } from 'ng-mocks';
 import { of } from 'rxjs';
 
 import { OrganisationService, SettingsService, Space } from '@placeos/common';
-import { setNotifyOutlet } from 'libs/common/src/lib/notifications';
+import { clearToasts, toasts } from 'libs/common/src/lib/notifications';
 import { EventFormService } from 'libs/events/src/lib/event-form.service';
 
 import { ExploreBookQrComponent } from '../lib/explore-book-qr.component';
@@ -20,6 +19,7 @@ import { ExploreStateService } from '../lib/explore-state.service';
 
 vi.mock('@placeos/ts-client', { spy: true });
 
+import { Dialog } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 
 describe('ExploreSpacesService', () => {
@@ -40,7 +40,7 @@ describe('ExploreSpacesService', () => {
                 }),
             },
             MockProvider(SettingsService, { get: vi.fn() }),
-            MockProvider(MatDialog, { open: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn() }),
             MockProvider(OrganisationService, {
                 active_building: signal({ id: 'bld-1' }),
                 building: { id: 'bld-1' } as any,
@@ -118,11 +118,7 @@ describe('ExploreSpacesService', () => {
     });
 
     describe('bookSpace', () => {
-        const notify_open = vi.fn((_message: string) => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        const notified = () => notify_open.mock.calls.map(([msg]) => msg);
+        const notified = () => toasts().map(({ message }) => message);
         const space = new Space({
             id: 'space-1',
             map_id: 'map-1',
@@ -151,15 +147,12 @@ describe('ExploreSpacesService', () => {
             vi.mocked(spectator.inject(SettingsService).get).mockImplementation(
                 (key: string) => settings[key],
             );
-            notify_open.mockClear();
-            setNotifyOutlet({ open: notify_open } as any, true);
+            clearToasts();
         });
-
-        afterEach(() => setNotifyOutlet(null, true));
 
         it('should refuse a space that is not free unless forced', async () => {
             await load();
-            const dialog = spectator.inject(MatDialog);
+            const dialog = spectator.inject(Dialog);
 
             await spectator.service.bookSpace(space);
             setStatus('busy');
@@ -181,7 +174,7 @@ describe('ExploreSpacesService', () => {
             await spectator.service.bookSpace(closed, true);
 
             expect(notified()).toEqual(['EXPLORE.SPACES_UNAVAILABLE_ERROR']);
-            expect(spectator.inject(MatDialog).open).not.toHaveBeenCalled();
+            expect(spectator.inject(Dialog).open).not.toHaveBeenCalled();
         });
 
         it('should refuse a space hidden by the booking rules', async () => {
@@ -210,7 +203,7 @@ describe('ExploreSpacesService', () => {
             await spectator.service.bookSpace(space);
 
             expect(notified()).toEqual(['Closed for repairs']);
-            expect(spectator.inject(MatDialog).open).not.toHaveBeenCalled();
+            expect(spectator.inject(Dialog).open).not.toHaveBeenCalled();
         });
 
         it('should open the room booking URL with the space details', async () => {
@@ -231,14 +224,14 @@ describe('ExploreSpacesService', () => {
                 '_blank',
                 'noopener,noreferrer',
             );
-            expect(spectator.inject(MatDialog).open).not.toHaveBeenCalled();
+            expect(spectator.inject(Dialog).open).not.toHaveBeenCalled();
             open.mockRestore();
         });
 
         it('should open the booking modal, or the QR code when set', async () => {
             await load();
             setStatus('free');
-            const dialog = spectator.inject(MatDialog);
+            const dialog = spectator.inject(Dialog);
             const event_form = spectator.inject(EventFormService);
 
             await spectator.service.bookSpace(space);
@@ -264,7 +257,7 @@ describe('ExploreSpacesService', () => {
             await spectator.service.bookSpace(space);
 
             expect(event_form.openEventLinkModal).toHaveBeenCalled();
-            expect(spectator.inject(MatDialog).open).not.toHaveBeenCalled();
+            expect(spectator.inject(Dialog).open).not.toHaveBeenCalled();
         });
 
         it('should refuse to book outside the bookable hours', async () => {
@@ -281,7 +274,7 @@ describe('ExploreSpacesService', () => {
             vi.useRealTimers();
 
             expect(notified()).toEqual(['EXPLORE.OUTSIDE_BOOKABLE_HOURS']);
-            expect(spectator.inject(MatDialog).open).not.toHaveBeenCalled();
+            expect(spectator.inject(Dialog).open).not.toHaveBeenCalled();
         });
 
         it('should book on a short press but not after a long press', async () => {
@@ -299,7 +292,7 @@ describe('ExploreSpacesService', () => {
                 .mock.calls.at(-1);
             const down = actions.find((_) => _.action === 'mousedown');
             const up = actions.find((_) => _.action === 'mouseup');
-            const dialog = spectator.inject(MatDialog);
+            const dialog = spectator.inject(Dialog);
 
             down.callback(new Event('mousedown'));
             up.callback(new Event('mouseup'));

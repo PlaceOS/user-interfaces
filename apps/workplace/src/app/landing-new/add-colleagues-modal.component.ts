@@ -1,11 +1,7 @@
+import { DialogRef } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import {
     AsyncHandler,
     i18n,
@@ -14,7 +10,9 @@ import {
     User,
 } from '@placeos/common';
 import {
+    FormFieldComponent,
     IconComponent,
+    SpinnerComponent,
     TranslatePipe,
     UserAvatarComponent,
 } from '@placeos/components';
@@ -36,7 +34,7 @@ import { LandingStateService } from '../landing/landing-state.service';
                 </h2>
                 <button
                     icon
-                    matRipple
+                    ripple
                     class="h-10 w-10"
                     [attr.aria-label]="'COMMON.CLOSE' | translate"
                     (click)="dismiss()"
@@ -52,17 +50,13 @@ import { LandingStateService } from '../landing/landing-state.service';
                 </p>
 
                 <!-- Search Filter -->
-                <mat-form-field
-                    appearance="outline"
-                    class="no-subscript mb-4 w-full"
-                >
+                <app-form-field class="no-subscript mb-4 w-full">
                     <icon
-                        matPrefix
+                        prefix
                         class="block flex w-6 items-center justify-center text-2xl"
                         >search</icon
                     >
                     <input
-                        matInput
                         [(ngModel)]="search_term"
                         [placeholder]="
                             'APP.WORKPLACE.COLLEAGUE_SEARCH' | translate
@@ -72,16 +66,16 @@ import { LandingStateService } from '../landing/landing-state.service';
                         "
                     />
                     @if (loading_users()) {
-                        <mat-spinner matSuffix diameter="24"></mat-spinner>
+                        <app-spinner suffix diameter="24"></app-spinner>
                     }
-                </mat-form-field>
+                </app-form-field>
 
                 <!-- Available Users List -->
                 @if (search_term && search_term.length > 2) {
                     @let user_list = available_users();
                     @if (loading_users()) {
                         <div class="flex items-center justify-center py-8">
-                            <mat-spinner [diameter]="32"></mat-spinner>
+                            <app-spinner [diameter]="32"></app-spinner>
                         </div>
                     } @else if (search_failed()) {
                         <div
@@ -103,7 +97,7 @@ import { LandingStateService } from '../landing/landing-state.service';
                                 @for (user of user_list; track user.email) {
                                     <button
                                         class="border-base-300 bg-base-100 hover:bg-base-200 flex w-full items-center space-x-2 rounded border p-2 text-left"
-                                        matRipple
+                                        ripple
                                         [disabled]="
                                             loading() ||
                                             isUserSelected(user) ||
@@ -201,7 +195,7 @@ import { LandingStateService } from '../landing/landing-state.service';
                                 </div>
                                 <button
                                     icon
-                                    matRipple
+                                    ripple
                                     [attr.aria-label]="
                                         'COMMON.REMOVE_ITEM'
                                             | translate: { item: user.name }
@@ -220,7 +214,7 @@ import { LandingStateService } from '../landing/landing-state.service';
                     <div
                         class="mt-4 flex items-center justify-center space-x-2"
                     >
-                        <mat-spinner [diameter]="24"></mat-spinner>
+                        <app-spinner [diameter]="24"></app-spinner>
                         <span class="text-sm opacity-60">{{
                             'APP.WORKPLACE.COLLEAGUES_ADDING' | translate
                         }}</span>
@@ -232,17 +226,12 @@ import { LandingStateService } from '../landing/landing-state.service';
             <footer
                 class="border-base-200 flex items-center justify-between gap-2 border-t p-4"
             >
-                <button
-                    btn
-                    matRipple
-                    class="inverse flex-1"
-                    (click)="dismiss()"
-                >
+                <button btn ripple class="inverse flex-1" (click)="dismiss()">
                     {{ 'COMMON.CANCEL' | translate }}
                 </button>
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="flex-1"
                     [disabled]="loading() || selected_users().length === 0"
                     (click)="confirm()"
@@ -265,10 +254,8 @@ import { LandingStateService } from '../landing/landing-state.service';
         FormsModule,
         TranslatePipe,
         IconComponent,
-        MatRippleModule,
-        MatProgressSpinnerModule,
-        MatFormFieldModule,
-        MatInputModule,
+        SpinnerComponent,
+        FormFieldComponent,
         UserAvatarComponent,
     ],
 })
@@ -277,9 +264,12 @@ export class AddColleaguesModalComponent
     implements OnInit
 {
     private _state = inject(LandingStateService);
-    private _dialog_ref = inject(MatDialogRef<AddColleaguesModalComponent>, {
-        optional: true,
-    });
+    private _dialog_ref = inject(
+        DialogRef<unknown, AddColleaguesModalComponent>,
+        {
+            optional: true,
+        },
+    );
 
     public readonly loading = signal(false);
     public readonly selected_users = signal<User[]>([]);

@@ -1,22 +1,21 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject, signal } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
 import {
     i18n,
     notifyError,
     notifySuccess,
     OrganisationService,
 } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    DialogCloseDirective,
+    FormFieldComponent,
+    IconComponent,
+    OptionComponent,
+    SelectComponent,
+    SpinnerComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import { PlaceSystem, showMetadata, updateMetadata } from '@placeos/ts-client';
 
 @Component({
@@ -34,8 +33,8 @@ import { PlaceSystem, showMetadata, updateMetadata } from '@placeos/ts-client';
             @if (!loading()) {
                 <button
                     icon
-                    matRipple
-                    mat-dialog-close
+                    ripple
+                    appDialogClose
                     [aria-label]="'COMMON.CLOSE' | translate"
                 >
                     <icon>close</icon>
@@ -51,39 +50,38 @@ import { PlaceSystem, showMetadata, updateMetadata } from '@placeos/ts-client';
                     id="room-alert-modal-status-label"
                     >{{ 'COMMON.STATUS' | translate }}</label
                 >
-                <mat-form-field appearance="outline">
-                    <mat-select
+                <app-form-field>
+                    <app-select
                         aria-labelledby="room-alert-modal-status-label"
                         [formField]="form.status"
                     >
-                        <mat-option value="">{{
+                        <app-option value="">{{
                             'APP.CONCIERGE.ROOMS_ALERT_TYPE_NONE' | translate
-                        }}</mat-option>
-                        <mat-option value="info">{{
+                        }}</app-option>
+                        <app-option value="info">{{
                             'APP.CONCIERGE.ROOMS_ALERT_TYPE_INFO' | translate
-                        }}</mat-option>
-                        <mat-option value="warn">{{
+                        }}</app-option>
+                        <app-option value="warn">{{
                             'APP.CONCIERGE.ROOMS_ALERT_TYPE_WARNING' | translate
-                        }}</mat-option>
-                        <mat-option value="closed">{{
+                        }}</app-option>
+                        <app-option value="closed">{{
                             'APP.CONCIERGE.ROOMS_ALERT_TYPE_CLOSED' | translate
-                        }}</mat-option>
-                    </mat-select>
-                </mat-form-field>
+                        }}</app-option>
+                    </app-select>
+                </app-form-field>
                 <label for="room-alert-modal-message">{{
                     'APP.CONCIERGE.ROOMS_ALERT_MSG' | translate
                 }}</label>
-                <mat-form-field appearance="outline">
+                <app-form-field>
                     <textarea
                         id="room-alert-modal-message"
-                        matInput
                         [formField]="form.message"
                     ></textarea>
-                </mat-form-field>
+                </app-form-field>
             </main>
         } @else {
             <div class="flex h-64 w-64 flex-col items-center justify-center">
-                <mat-spinner diameter="32"></mat-spinner>
+                <app-spinner diameter="32"></app-spinner>
                 <p class="mt-4">
                     {{ 'APP.CONCIERGE.ROOMS_SAVING' | translate }}
                 </p>
@@ -91,7 +89,7 @@ import { PlaceSystem, showMetadata, updateMetadata } from '@placeos/ts-client';
         }
         @if (!loading()) {
             <footer class="border-base-200 flex justify-end border-t p-2">
-                <button btn matRipple class="w-32" (click)="save()">
+                <button btn ripple class="w-32" (click)="save()">
                     {{ 'COMMON.SAVE' | translate }}
                 </button>
             </footer>
@@ -99,12 +97,11 @@ import { PlaceSystem, showMetadata, updateMetadata } from '@placeos/ts-client';
     `,
     styles: [``],
     imports: [
-        MatDialogModule,
-        MatRippleModule,
-        MatProgressSpinnerModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatSelectModule,
+        DialogCloseDirective,
+        SpinnerComponent,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         FormField,
         TranslatePipe,
         IconComponent,
@@ -113,9 +110,9 @@ import { PlaceSystem, showMetadata, updateMetadata } from '@placeos/ts-client';
 export class RoomAlertModalComponent {
     private _data = inject<{
         room: PlaceSystem;
-    }>(MAT_DIALOG_DATA);
+    }>(DIALOG_DATA);
     private _dialog_ref =
-        inject<MatDialogRef<RoomAlertModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, RoomAlertModalComponent>>(DialogRef);
     private _org = inject(OrganisationService);
 
     public readonly loading = signal(false);

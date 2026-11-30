@@ -1,8 +1,8 @@
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { IconComponent, SafePipe } from '@placeos/components';
 import { MockComponent } from 'ng-mocks';
 
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { SidebarEmbedComponent } from '../../app/components/sidebar-embed.component';
 
 describe('SidebarEmbedComponent', () => {
@@ -13,13 +13,13 @@ describe('SidebarEmbedComponent', () => {
         imports: [SafePipe],
         declarations: [MockComponent(IconComponent)],
         providers: [
-            { provide: MAT_DIALOG_DATA, useValue: { url: '', side: 'left' } },
+            { provide: DIALOG_DATA, useValue: { url: '', side: 'left' } },
         ],
     });
 
     const create = (data: { url: string; side: 'left' | 'right' }) =>
         (spectator = createComponent({
-            providers: [{ provide: MAT_DIALOG_DATA, useValue: data }],
+            providers: [{ provide: DIALOG_DATA, useValue: data }],
         }));
 
     it('exposes the injected url as the embed url', () => {

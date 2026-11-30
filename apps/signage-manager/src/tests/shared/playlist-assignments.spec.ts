@@ -1,8 +1,8 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
-import { setNotifyOutlet } from '@placeos/common';
+import { clearToasts, toasts } from '@placeos/common';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { type SignagePlaylistService } from '../../app/playlists/signage-playlist.service';
 import { PlaylistAssignments } from '../../app/shared/playlist-assignments';
 import { type SignageContextService } from '../../app/signage-context.service';
@@ -13,17 +13,9 @@ interface Holder {
     playlists?: string[];
 }
 
-const notify_open = vi.fn(() => ({
-    onAction: () => ({ subscribe: () => ({ unsubscribe: () => {} }) }),
-    dismiss: vi.fn(),
-}));
-
 /** Whether the last notification was an error */
 function lastNotifyWasError() {
-    const options = notify_open.mock.lastCall?.at(2) as
-        | { panelClass?: string[] }
-        | undefined;
-    return !!options?.panelClass?.includes('error');
+    return toasts().at(-1)?.type === 'error';
 }
 
 describe('PlaylistAssignments', () => {
@@ -53,7 +45,7 @@ describe('PlaylistAssignments', () => {
                     context: context as unknown as SignageContextService,
                     playlist_service:
                         playlist_service as unknown as SignagePlaylistService,
-                    dialog: {} as MatDialog,
+                    dialog: {} as Dialog,
                     overrides,
                     selected,
                     target: 'display_id',
@@ -67,12 +59,7 @@ describe('PlaylistAssignments', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
-        setNotifyOutlet(
-            { open: notify_open } as unknown as Parameters<
-                typeof setNotifyOutlet
-            >[0],
-            true,
-        );
+        clearToasts();
         can_update.set(true);
         playlist_service.confirmTakeoverChange.mockResolvedValue(true);
     });

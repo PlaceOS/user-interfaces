@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import { NavigationEnd, Router } from '@angular/router';
 import {
     createServiceFactory,
@@ -32,6 +31,7 @@ import { BookingFormService } from '../lib/booking-form.service';
 // removeBooking -> del).
 vi.mock('@placeos/ts-client', { spy: true });
 
+import { Dialog } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 import { endOfYear } from 'date-fns';
 import { MockProvider } from 'ng-mocks';
@@ -106,7 +106,7 @@ describe('BookingFormService', () => {
                         : null,
                 ),
             } as any),
-            MockProvider(MatDialog, { open: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn() }),
             MockProvider(PaymentsService, {
                 checkout: vi.fn(async () => ({ status: 'cancelled' as const })),
                 enabled: true,
@@ -815,12 +815,12 @@ describe('BookingFormService', () => {
     describe('confirmPost', () => {
         const confirmDialog = (reason?: string) => {
             const close = vi.fn();
-            vi.mocked(spectator.inject(MatDialog).open).mockReturnValue({
+            vi.mocked(spectator.inject(Dialog).open).mockReturnValue({
                 componentInstance: {
                     event: reason ? of({ reason }) : new Subject(),
                     loading: { set: vi.fn() },
                 },
-                afterClosed: () => of(undefined),
+                closed: of(undefined),
                 close,
             } as any);
             return close;

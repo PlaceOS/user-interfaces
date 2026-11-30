@@ -8,13 +8,13 @@ import {
     signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute } from '@angular/router';
 import { AsyncHandler, Booking } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    ProgressBarComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import { FooterMenuComponent } from '../components/footer-menu.component';
 import { TopbarComponent } from '../components/topbar.component';
 import { VirtualConciergeButtonComponent } from '../components/virtual-concierge-button.component';
@@ -68,7 +68,7 @@ type ScheduleView = 'day' | 'week' | 'list';
                         </p>
                         <button
                             btn
-                            matRipple
+                            ripple
                             class="inverse min-h-10"
                             (click)="retry()"
                         >
@@ -104,10 +104,9 @@ type ScheduleView = 'day' | 'week' | 'list';
                 }
             </div>
             @if (loading()) {
-                <mat-progress-bar
+                <app-progress-bar
                     class="absolute inset-x-0 bottom-0"
-                    mode="indeterminate"
-                ></mat-progress-bar>
+                ></app-progress-bar>
             }
             <virtual-concierge-button />
         </div>
@@ -128,10 +127,7 @@ type ScheduleView = 'day' | 'week' | 'list';
     imports: [
         CommonModule,
         FormsModule,
-        MatRippleModule,
-        MatProgressBarModule,
-        MatFormFieldModule,
-        MatSelectModule,
+        ProgressBarComponent,
         IconComponent,
         TranslatePipe,
         FooterMenuComponent,

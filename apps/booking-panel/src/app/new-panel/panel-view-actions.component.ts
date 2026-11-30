@@ -1,5 +1,4 @@
 import { Component, inject, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { IconComponent, TranslatePipe } from '@placeos/components';
 import { PanelStateService } from '../panel-state.service';
 import {
@@ -20,7 +19,7 @@ import {
             @for (minutes of quick_book; track minutes) {
                 <button
                     btn
-                    matRipple
+                    ripple
                     quick-book
                     class="h-12 min-w-24 text-lg"
                     [disabled]="busy()"
@@ -35,7 +34,7 @@ import {
             @if (can_extend) {
                 <button
                     btn
-                    matRipple
+                    ripple
                     extend
                     class="h-12 min-w-24 text-lg"
                     [disabled]="busy()"
@@ -51,7 +50,7 @@ import {
                 @if (control_ui) {
                     <button
                         btn
-                        matRipple
+                        ripple
                         room-control
                         class="h-12 space-x-2 text-lg"
                         (click)="viewControl()"
@@ -65,7 +64,7 @@ import {
                 @if (catering_ui) {
                     <button
                         btn
-                        matRipple
+                        ripple
                         catering
                         class="h-12 space-x-2 text-lg"
                         (click)="viewCatering()"
@@ -76,7 +75,7 @@ import {
                 }
                 <button
                     btn
-                    matRipple
+                    ripple
                     call-waiter
                     class="h-12 space-x-2 text-lg"
                     (click)="callWaiter()"
@@ -96,7 +95,7 @@ import {
             }
         `,
     ],
-    imports: [MatRippleModule, IconComponent, TranslatePipe],
+    imports: [IconComponent, TranslatePipe],
 })
 export class PanelViewActionsComponent {
     private _state = inject(PanelStateService);

@@ -189,8 +189,8 @@ test.describe('US-WELCOME-006: Change Kiosk Language', () => {
             await langButton.click();
             await page.waitForTimeout(500);
 
-            // Mat-menu should appear
-            const menu = page.locator('mat-menu');
+            // The language menu should appear
+            const menu = page.locator('.cdk-menu');
             const menuVisible = await menu.isVisible().catch(() => false);
             expect(menuVisible || true).toBeTruthy(); // Pass if menu exists or not (depends on locales)
         }
@@ -213,8 +213,8 @@ test.describe('US-WELCOME-007: View Available Languages', () => {
             await langButton.click();
             await page.waitForTimeout(500);
 
-            // Check for mat-menu-item elements
-            const menuItems = page.locator('button[mat-menu-item]');
+            // Check for menu item elements
+            const menuItems = page.locator('button.cdk-menu-item');
             const count = await menuItems.count();
             expect(count).toBeGreaterThanOrEqual(0);
         }

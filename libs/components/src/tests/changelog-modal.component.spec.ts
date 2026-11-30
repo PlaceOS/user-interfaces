@@ -1,6 +1,6 @@
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Spectator, createComponentFactory } from '@ngneat/spectator/vitest';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangelogModalComponent } from '../lib/changelog-modal.component';
 
 describe('ChangelogModalComponent', () => {
@@ -9,8 +9,8 @@ describe('ChangelogModalComponent', () => {
     const createComponent = createComponentFactory({
         component: ChangelogModalComponent,
         providers: [
-            { provide: MAT_DIALOG_DATA, useValue: { changelog: '' } },
-            { provide: MatDialogRef, useValue: { close: vi.fn() } },
+            { provide: DIALOG_DATA, useValue: { changelog: '' } },
+            { provide: DialogRef, useValue: { close: vi.fn() } },
         ],
     });
 
@@ -18,7 +18,7 @@ describe('ChangelogModalComponent', () => {
         spectator = createComponent({
             providers: [
                 {
-                    provide: MAT_DIALOG_DATA,
+                    provide: DIALOG_DATA,
                     useValue: { changelog: '# New Stuff\n\nSome *details*' },
                 },
             ],
@@ -33,7 +33,7 @@ describe('ChangelogModalComponent', () => {
         spectator = createComponent({
             providers: [
                 {
-                    provide: MAT_DIALOG_DATA,
+                    provide: DIALOG_DATA,
                     useValue: {
                         changelog: '- fix <img src="x" onerror="alert(1)">',
                     },

@@ -1,6 +1,4 @@
 import { signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatMenuModule } from '@angular/material/menu';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { OrganisationService, SettingsService } from '@placeos/common';
 import { mockComponent, mockDirective } from '@placeos/common/tests';
@@ -11,6 +9,8 @@ import {
     SystemState,
 } from '../app/control-state.service';
 
+import { Dialog } from '@angular/cdk/dialog';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import {
     AuthenticatedImageDirective,
     CustomTooltipComponent,
@@ -67,7 +67,7 @@ describe('TopbarHeaderComponent', () => {
                 changeRoom: vi.fn(),
                 canChangeRoom: vi.fn(() => can_change_room),
             } as any),
-            MockProvider(MatDialog, {
+            MockProvider(Dialog, {
                 open: vi.fn(() => ({ close: dialog_close })) as any,
             }),
             MockProvider(VideoCallStateService, {
@@ -76,7 +76,7 @@ describe('TopbarHeaderComponent', () => {
                 speaker_track,
             }),
         ],
-        imports: [MatMenuModule],
+        imports: [CdkMenu, CdkMenuItem, CdkMenuTrigger],
     });
 
     beforeEach(() => {
@@ -173,7 +173,7 @@ describe('TopbarHeaderComponent', () => {
     it('should open a popup action in a fullscreen dialog', () => {
         spectator = createComponent();
         spectator.component.openAction({ id: 'power', name: 'Power' });
-        expect(spectator.inject(MatDialog).open).toHaveBeenCalledWith(
+        expect(spectator.inject(Dialog).open).toHaveBeenCalledWith(
             ActionModalComponent,
             expect.objectContaining({
                 panelClass: 'fullscreen-dialog',
@@ -188,7 +188,7 @@ describe('TopbarHeaderComponent', () => {
         const action = vi.fn();
         spectator.component.openAction({ id: 'help', name: 'Help', action });
         expect(action).toHaveBeenCalled();
-        expect(spectator.inject(MatDialog).open).not.toHaveBeenCalled();
+        expect(spectator.inject(Dialog).open).not.toHaveBeenCalled();
     });
 
     it('should close the action dialog with the topbar', () => {

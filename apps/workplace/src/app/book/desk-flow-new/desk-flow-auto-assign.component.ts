@@ -1,5 +1,5 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { Component, inject, input } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { BookingFormService } from '@placeos/bookings';
 import { notifyError } from '@placeos/common';
@@ -41,7 +41,7 @@ import { AutoAssignedDeskModalComponent } from '../desk-flow/auto-assigned-desk-
             <div class="pt-2">
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="white w-full space-x-2"
                     (click)="autoAssignDesk()"
                 >
@@ -66,7 +66,7 @@ import { AutoAssignedDeskModalComponent } from '../desk-flow/auto-assigned-desk-
 })
 export class DeskFlowAutoAssignComponent {
     private _booking_form = inject(BookingFormService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _router = inject(Router);
 
     public get model() {
@@ -97,7 +97,7 @@ export class DeskFlowAutoAssignComponent {
             dialog_ref.componentInstance.duration.set(duration);
         }
 
-        dialog_ref.afterClosed().subscribe((confirmed) => {
+        dialog_ref.closed.subscribe((confirmed) => {
             if (confirmed) {
                 this._booking_form.setView('success');
             }

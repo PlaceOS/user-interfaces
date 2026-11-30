@@ -21,7 +21,7 @@ test.describe('US-15: View Loading State', () => {
             .waitFor({ state: 'visible', timeout: LOAD_TIMEOUT });
 
         // Check for loading spinner or page content (loading can be quick)
-        const spinner = page.locator('mat-spinner');
+        const spinner = page.locator('app-spinner');
         const pageContent = page.locator('main[page]');
 
         // Wait for either spinner or page to be visible
@@ -80,7 +80,7 @@ test.describe('US-15: View Loading State', () => {
         await expect(pageContent).toBeVisible({ timeout: LOAD_TIMEOUT });
 
         // Loading should be hidden
-        const loadingSpinner = page.locator('main[loading] mat-spinner');
+        const loadingSpinner = page.locator('main[loading] app-spinner');
         await expect(loadingSpinner).not.toBeVisible();
     });
 

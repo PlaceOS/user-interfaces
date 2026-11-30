@@ -1,6 +1,5 @@
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatMenuModule } from '@angular/material/menu';
 import {
     AsyncHandler,
     LOCAL_TIMEZONE,
@@ -91,7 +90,7 @@ function dayOffset(zone: string, time: number): string {
                     @if (clock.removable) {
                         <button
                             icon
-                            matRipple
+                            ripple
                             name="remove-world-clock-city"
                             [attr.aria-label]="
                                 'APP.WORKPLACE.HOME_WIDGET_REMOVE'
@@ -109,25 +108,33 @@ function dayOffset(zone: string, time: number): string {
             @if (options().length) {
                 <button
                     btn
-                    matRipple
+                    ripple
                     name="add-world-clock-city"
                     class="inverse w-full space-x-2"
-                    [matMenuTriggerFor]="city_menu"
+                    [cdkMenuTriggerFor]="city_menu"
                 >
                     <icon class="text-xl">add</icon>
                     <div>{{ 'APP.WORKPLACE.WORLD_CLOCK_ADD' | translate }}</div>
                 </button>
-                <mat-menu #city_menu="matMenu">
-                    @for (city of options(); track city.zone) {
-                        <button mat-menu-item (click)="addCity(city.zone)">
-                            {{ city.name }}
-                        </button>
-                    }
-                </mat-menu>
+                <ng-template #city_menu
+                    ><div cdkMenu>
+                        @for (city of options(); track city.zone) {
+                            <button cdkMenuItem (click)="addCity(city.zone)">
+                                {{ city.name }}
+                            </button>
+                        }
+                    </div></ng-template
+                >
             }
         </div>
     `,
-    imports: [MatRippleModule, MatMenuModule, IconComponent, TranslatePipe],
+    imports: [
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
+        IconComponent,
+        TranslatePipe,
+    ],
 })
 export class LandingWorldClockComponent extends AsyncHandler implements OnInit {
     private _settings = inject(SettingsService);

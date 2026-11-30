@@ -1,5 +1,6 @@
-import { inject, Injectable } from '@angular/core';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { Dialog, DialogRef } from '@angular/cdk/dialog';
+import { createGlobalPositionStrategy } from '@angular/cdk/overlay';
+import { inject, Injectable, Injector } from '@angular/core';
 import { i18n } from '@placeos/common';
 import {
     PlaceSystem,
@@ -32,9 +33,10 @@ const EMPTY_SEARCH_RESULTS = {
  */
 @Injectable({ providedIn: 'root' })
 export class CommandPaletteService {
-    private readonly _dialog = inject(MatDialog);
+    private readonly _dialog = inject(Dialog);
     private readonly _context = inject(SignageContextService);
-    private _ref: MatDialogRef<unknown> | null = null;
+    private readonly _injector = inject(Injector);
+    private _ref: DialogRef<unknown, unknown> | null = null;
     private _opening = false;
 
     /** Open the palette, or close it when it is already open */
@@ -50,12 +52,14 @@ export class CommandPaletteService {
             const { CommandPaletteComponent } =
                 await import('./command-palette.component');
             this._ref = this._dialog.open(CommandPaletteComponent, {
-                position: { top: '12vh' },
+                positionStrategy: createGlobalPositionStrategy(this._injector)
+                    .top('12vh')
+                    .centerHorizontally(),
                 width: '36rem',
                 maxWidth: '95vw',
                 ariaLabel: i18n('SIGNAGE_MANAGER.PALETTE_OPEN'),
             });
-            this._ref.afterClosed().subscribe(() => (this._ref = null));
+            this._ref.closed.subscribe(() => (this._ref = null));
         } finally {
             this._opening = false;
         }

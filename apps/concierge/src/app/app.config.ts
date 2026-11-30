@@ -31,9 +31,11 @@ import {
     reloadOnChunkLoadError,
     SettingsTitleStrategy,
 } from '@placeos/common';
+import { provideControls } from '@placeos/components';
 
 export const appConfig: ApplicationConfig = {
     providers: [
+        provideControls(),
         provideZonelessChangeDetection(),
         provideAppInitializer(() =>
             registerActiveLocale(inject(LocaleService).locale),

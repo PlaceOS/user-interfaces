@@ -1,7 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { AsyncHandler } from '@placeos/common';
 import { IconComponent, SafePipe, TranslatePipe } from '@placeos/components';
 
@@ -35,7 +34,7 @@ export interface EmbeddedControlModalData {
             <div countdown class="mx-2 text-2xl">{{ countdown() }}</div>
             <button
                 icon
-                matRipple
+                ripple
                 class="close"
                 [attr.aria-label]="'COMMON.CLOSE' | translate"
                 (click)="close()"
@@ -75,15 +74,15 @@ export interface EmbeddedControlModalData {
             }
         `,
     ],
-    imports: [SafePipe, MatRippleModule, IconComponent, TranslatePipe],
+    imports: [SafePipe, IconComponent, TranslatePipe],
 })
 export class EmbeddedControlModalComponent
     extends AsyncHandler
     implements OnInit
 {
     private _dialog_ref =
-        inject<MatDialogRef<EmbeddedControlModalComponent>>(MatDialogRef);
-    private _data = inject<EmbeddedControlModalData>(MAT_DIALOG_DATA);
+        inject<DialogRef<unknown, EmbeddedControlModalComponent>>(DialogRef);
+    private _data = inject<EmbeddedControlModalData>(DIALOG_DATA);
 
     /** Control URL to embed into the modal */
     public readonly control_url: string = this._data.control_url;

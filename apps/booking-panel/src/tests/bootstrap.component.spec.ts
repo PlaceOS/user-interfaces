@@ -1,17 +1,20 @@
 import { FormsModule } from '@angular/forms';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router } from '@angular/router';
 import {
     createRoutingFactory,
     SpectatorRouting,
 } from '@ngneat/spectator/vitest';
-import { MockModule, MockProvider } from 'ng-mocks';
+import { MockComponent, MockDirective, MockProvider } from 'ng-mocks';
 
 import { SettingsService } from '@placeos/common';
-import { SystemBootstrapComponent } from '@placeos/components';
+import {
+    AutocompleteComponent,
+    AutocompleteTriggerDirective,
+    FormFieldComponent,
+    OptionComponent,
+    SpinnerComponent,
+    SystemBootstrapComponent,
+} from '@placeos/components';
 import { BootstrapComponent } from '../app/bootstrap.component';
 
 describe('BootstrapComponent', () => {
@@ -21,10 +24,11 @@ describe('BootstrapComponent', () => {
         providers: [MockProvider(SettingsService, { get: vi.fn() })],
         imports: [
             FormsModule,
-            MockModule(MatAutocompleteModule),
-            MockModule(MatFormFieldModule),
-            MockModule(MatInputModule),
-            MockModule(MatProgressSpinnerModule),
+            MockComponent(AutocompleteComponent),
+            MockDirective(AutocompleteTriggerDirective),
+            MockComponent(OptionComponent),
+            MockComponent(FormFieldComponent),
+            MockComponent(SpinnerComponent),
         ],
     });
 

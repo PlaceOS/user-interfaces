@@ -9,7 +9,6 @@ import {
     signal,
     type Signal,
 } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { Event, NavigationEnd, Router } from '@angular/router';
 import {
     AsyncHandler,
@@ -43,6 +42,7 @@ import {
 } from '@placeos/common';
 import { showMetadata } from '@placeos/ts-client';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { AssetRequest, OrganisationService } from '@placeos/common';
 import { AssetStateService } from 'libs/assets/src/lib/asset-state.service';
 import { validateAssetRequestsForResource } from 'libs/assets/src/lib/assets.fn';
@@ -131,7 +131,7 @@ export class EventFormService extends AsyncHandler {
     private _router = inject(Router);
     private _assets = inject(AssetStateService);
     private _calendar = inject(CalendarService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _injector = inject(Injector);
     private _user_pipe = new UserPipe();
 
@@ -867,9 +867,7 @@ export class EventFormService extends AsyncHandler {
             assets: [],
         });
         const ref = this._dialog.open(EventLinkModalComponent, { data: event });
-        ref.afterClosed().subscribe((d) =>
-            d ? this._router.navigate(['/']) : '',
-        );
+        ref.closed.subscribe((d) => (d ? this._router.navigate(['/']) : ''));
     }
 
     public cancelPostForm() {}

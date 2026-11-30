@@ -48,7 +48,7 @@ interface RangeDay {
             <div class="flex items-center space-x-2">
                 <button
                     icon
-                    matRipple
+                    ripple
                     type="button"
                     [disabled]="at_first_month()"
                     (click)="previousMonth()"
@@ -58,7 +58,7 @@ interface RangeDay {
                 </button>
                 <button
                     icon
-                    matRipple
+                    ripple
                     type="button"
                     [disabled]="at_last_month()"
                     (click)="nextMonth()"
@@ -125,7 +125,7 @@ interface RangeDay {
                         ></div>
                     }
                     <div
-                        matRipple
+                        ripple
                         class="absolute inset-0 z-20 flex items-center justify-center rounded-full"
                         [class.opacity-30]="!day.is_month"
                     >

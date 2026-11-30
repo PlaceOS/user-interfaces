@@ -1,5 +1,5 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { inject, Injectable, resource, Signal, signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
     AsyncHandler,
     Deal,
@@ -17,7 +17,7 @@ import { DealModalComponent } from './deal-modal.component';
 })
 export class DealsService extends AsyncHandler {
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _changed = signal(0);
 
     private readonly _deals = resource({
@@ -112,6 +112,6 @@ export class DealsService extends AsyncHandler {
                 this.removeDeal(deal).then((s) => (s ? ref.close() : ''));
             }),
         );
-        ref.afterClosed().subscribe(() => this.unsub('view_remove'));
+        ref.closed.subscribe(() => this.unsub('view_remove'));
     }
 }

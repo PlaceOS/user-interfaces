@@ -8,11 +8,6 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { BookingFormService } from '@placeos/bookings';
 import {
     currentUser,
@@ -21,7 +16,14 @@ import {
     SettingsService,
     User,
 } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    FormFieldComponent,
+    IconComponent,
+    OptionComponent,
+    SelectComponent,
+    SelectTriggerDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import {
     DateFieldComponent,
     DurationFieldComponent,
@@ -40,16 +42,13 @@ type VisitorFormType = 'single' | 'group';
             <!-- Mobile select dropdown -->
             @if (!is_edit()) {
                 <div class="mb-4 flex w-full sm:hidden">
-                    <mat-form-field
-                        appearance="outline"
-                        class="no-subscript w-full"
-                    >
-                        <mat-select
+                    <app-form-field class="no-subscript w-full">
+                        <app-select
                             [ngModel]="active_form()"
                             (ngModelChange)="setActiveForm($event)"
                             [ngModelOptions]="{ standalone: true }"
                         >
-                            <mat-select-trigger>
+                            <app-select-trigger>
                                 <div class="flex items-center space-x-2">
                                     <icon class="text-xl">{{
                                         form_type_config()[active_form()].icon
@@ -59,25 +58,25 @@ type VisitorFormType = 'single' | 'group';
                                             | translate
                                     }}</span>
                                 </div>
-                            </mat-select-trigger>
-                            <mat-option value="single">
+                            </app-select-trigger>
+                            <app-option value="single">
                                 <div class="flex items-center space-x-2">
                                     <icon class="text-xl">person</icon>
                                     <span>{{
                                         'BOOKINGS.VISITOR_SINGLE' | translate
                                     }}</span>
                                 </div>
-                            </mat-option>
-                            <mat-option value="group">
+                            </app-option>
+                            <app-option value="group">
                                 <div class="flex items-center space-x-2">
                                     <icon class="text-xl">group</icon>
                                     <span>{{
                                         'BOOKINGS.VISITOR_MULTIPLE' | translate
                                     }}</span>
                                 </div>
-                            </mat-option>
-                        </mat-select>
-                    </mat-form-field>
+                            </app-option>
+                        </app-select>
+                    </app-form-field>
                 </div>
                 <!-- Desktop button toggle -->
                 <div
@@ -85,7 +84,7 @@ type VisitorFormType = 'single' | 'group';
                 >
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="border-base-300 hover:bg-base-300 flex-1 space-x-2 border"
                         [class.clear]="active_form() !== 'single'"
                         (click)="setActiveForm('single')"
@@ -95,7 +94,7 @@ type VisitorFormType = 'single' | 'group';
                     </button>
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="border-base-300 hover:bg-base-300 flex-1 space-x-2 border"
                         [class.clear]="active_form() !== 'group'"
                         (click)="setActiveForm('group')"
@@ -111,8 +110,8 @@ type VisitorFormType = 'single' | 'group';
                         <label for="building">
                             {{ 'RESOURCE.BUILDING' | translate }}<span>*</span>
                         </label>
-                        <mat-form-field appearance="outline" class="w-full">
-                            <mat-select
+                        <app-form-field class="w-full">
+                            <app-select
                                 [ngModel]="selected_building_id()"
                                 (ngModelChange)="setBuilding($event)"
                                 [ngModelOptions]="{
@@ -124,12 +123,12 @@ type VisitorFormType = 'single' | 'group';
                                 "
                             >
                                 @for (bld of buildings(); track bld) {
-                                    <mat-option [value]="bld.id">
+                                    <app-option [value]="bld.id">
                                         {{ bld.display_name || bld.name }}
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                        </mat-form-field>
+                            </app-select>
+                        </app-form-field>
                     </div>
                 }
                 <div class="relative flex flex-col">
@@ -138,12 +137,12 @@ type VisitorFormType = 'single' | 'group';
                     </label>
                     <a-date-field [formField]="form.date"></a-date-field>
                     @if (allow_all_day()) {
-                        <mat-checkbox
-                            [formField]="form.all_day"
-                            class="absolute -top-2 right-2"
+                        <label
+                            class="absolute -top-2 right-2 flex items-center gap-2"
                         >
+                            <input type="checkbox" [formField]="form.all_day" />
                             {{ 'COMMON.ALL_DAY' | translate }}
-                        </mat-checkbox>
+                        </label>
                     }
                 </div>
                 @if (!is_all_day()) {
@@ -217,9 +216,8 @@ type VisitorFormType = 'single' | 'group';
                             <span>*</span>
                         }
                     </label>
-                    <mat-form-field appearance="outline" class="w-full">
+                    <app-form-field class="w-full">
                         <input
-                            matInput
                             id="reason"
                             [formField]="form.title"
                             [placeholder]="
@@ -227,20 +225,18 @@ type VisitorFormType = 'single' | 'group';
                                     | translate
                             "
                         />
-                        <mat-error>{{
-                            'COMMON.REQUIRED' | translate
-                        }}</mat-error>
-                    </mat-form-field>
+                        <div error>{{ 'COMMON.REQUIRED' | translate }}</div>
+                    </app-form-field>
                 </div>
             </div>
         </div>
     `,
     styles: [``],
     imports: [
-        MatRippleModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
+        SelectTriggerDirective,
         DateFieldComponent,
         DurationFieldComponent,
         TimeFieldComponent,
@@ -250,7 +246,6 @@ type VisitorFormType = 'single' | 'group';
         IconComponent,
         UserSearchFieldComponent,
         HostSelectFieldComponent,
-        MatCheckboxModule,
     ],
 })
 export class VisitorFlowDetailsComponent implements OnInit {

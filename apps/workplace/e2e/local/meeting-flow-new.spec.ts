@@ -162,7 +162,7 @@ test.describe('room booking — the new flow', () => {
         // An error is the signal of a refusal: inline on the title, a notice
         // for the room. "The flow is still on this step" is also true before
         // the click, so it proves nothing alone.
-        const refusal = staffPage.locator('mat-snack-bar-container.error');
+        const refusal = staffPage.locator('app-toast-stack .toast.error');
         const posts: string[] = [];
         staffPage.on('request', (request) => {
             if (isBookingPost(request.url(), request.method()))

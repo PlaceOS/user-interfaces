@@ -7,7 +7,7 @@ import { MockProvider } from 'ng-mocks';
 
 import { SettingsService } from 'libs/common/src/lib/settings.service';
 import { setInitReloadHandler } from '../lib/application';
-import { setNotifyOutlet } from '../lib/notifications';
+import { setNotifyFilter } from '../lib/notifications';
 import { OrganisationService } from '../lib/org/organisation.service';
 
 import * as ts_client from '@placeos/ts-client';
@@ -65,18 +65,14 @@ describe('OrganisationService offline boot', () => {
 
     afterEach(() => {
         setInitReloadHandler(null);
-        setNotifyOutlet(null, true);
+        setNotifyFilter(null);
         vi.useRealTimers();
     });
 
     it('should not report failed loads while offline', async () => {
-        const snackbar = {
-            open: vi.fn(() => ({
-                onAction: () => ({ subscribe: vi.fn() }),
-                dismiss: vi.fn(),
-            })),
-        };
-        setNotifyOutlet(snackbar as any, true);
+        // Record each notification. A toast closes before the test ends
+        const shown = vi.fn(() => true);
+        setNotifyFilter(shown);
         stayOffline();
         vi.mocked(ts_client.isOnline).mockReturnValue(false);
         vi.mocked(ts_client.queryZones).mockRejectedValue(
@@ -87,13 +83,13 @@ describe('OrganisationService offline boot', () => {
         await vi.advanceTimersByTimeAsync(40_000);
 
         expect(ts_client.queryZones).toHaveBeenCalled();
-        expect(snackbar.open).not.toHaveBeenCalled();
+        expect(shown).not.toHaveBeenCalled();
 
         // Back online and still failing: now it is worth telling someone
         vi.mocked(ts_client.isOnline).mockReturnValue(true);
         await vi.advanceTimersByTimeAsync(20_000);
 
-        expect(snackbar.open).toHaveBeenCalled();
+        expect(shown).toHaveBeenCalled();
     });
 
     it('should keep querying without an authority while offline', async () => {

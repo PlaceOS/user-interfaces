@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import {
-    AfterViewInit,
     Component,
     computed,
     ElementRef,
@@ -13,8 +12,6 @@ import {
     viewChild,
 } from '@angular/core';
 import { ControlValueAccessor } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
 import {
     AsyncHandler,
     endOfDayInTimezone,
@@ -34,6 +31,7 @@ import {
     startOfMinute,
 } from 'date-fns';
 
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 
@@ -78,7 +76,8 @@ function toHourOfDay(value: unknown): number | null {
                     class="flex h-full w-12 shrink-0 items-center justify-center"
                     [attr.aria-label]="'FORM.TIME_CHOOSE' | translate"
                     [disabled]="disabled() || no_options()"
-                    [matMenuTriggerFor]="menu"
+                    [cdkMenuTriggerFor]="menu"
+                    (cdkMenuOpened)="scrollToSelectedTime()"
                 >
                     <icon class="text-2xl">arrow_drop_down</icon>
                 </button>
@@ -92,11 +91,12 @@ function toHourOfDay(value: unknown): number | null {
             <button
                 type="button"
                 time-field
-                matRipple
+                ripple
                 class="border-neutral flex h-12 w-full items-center justify-between rounded-sm border px-2"
                 [disabled]="disabled() || no_options()"
                 [class.opacity-30]="disabled() || no_options()"
-                [matMenuTriggerFor]="menu"
+                [cdkMenuTriggerFor]="menu"
+                (cdkMenuOpened)="scrollToSelectedTime()"
             >
                 <div
                     class="flex w-1/2 flex-1 flex-col px-2 text-left leading-tight"
@@ -116,13 +116,13 @@ function toHourOfDay(value: unknown): number | null {
                 <icon class="text-2xl">arrow_drop_down</icon>
             </button>
         }
-        <mat-menu #menu="matMenu" class="max-h-60 min-w-[18rem]">
-            <!-- Lazy content: the options only render while the menu is open -->
-            <ng-template matMenuContent>
+        <!-- The options only render while the menu is open -->
+        <ng-template #menu
+            ><div #time_menu cdkMenu class="max-h-60 min-w-[18rem]">
                 @for (option of time_options(); track option.id) {
                     <button
                         type="button"
-                        mat-menu-item
+                        cdkMenuItem
                         [attr.data-time]="option.id"
                         [value]="option.id"
                         class="text-left"
@@ -156,35 +156,29 @@ function toHourOfDay(value: unknown): number | null {
                         </div>
                     </button>
                 } @empty {
-                    <div mat-menu-item disabled>
+                    <div cdkMenuItem disabled>
                         {{ 'FORM.TIME_EMPTY' | translate }}
                     </div>
                 }
-            </ng-template>
-        </mat-menu>
+            </div></ng-template
+        >
         @if (!no_error()) {
-            <mat-error><ng-content /></mat-error>
+            <div error class="text-error text-xs"><ng-content /></div>
         }
     `,
-    styles: [
-        `
-            mat-form-field {
-                width: 100%;
-            }
-        `,
-    ],
     providers: [provideValueAccessor(() => TimeFieldComponent)],
     imports: [
         CommonModule,
-        MatMenuModule,
-        MatFormFieldModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
         IconComponent,
         TranslatePipe,
     ],
 })
 export class TimeFieldComponent
     extends AsyncHandler
-    implements OnInit, OnChanges, AfterViewInit, ControlValueAccessor
+    implements OnInit, OnChanges, ControlValueAccessor
 {
     /** Time step between each allowed time option */
     public readonly step = input(15);
@@ -242,8 +236,9 @@ export class TimeFieldComponent
     /** Form control on touch handler */
     private _onTouch: (_: number) => void;
 
-    /** Menu trigger for the time selection dropdown */
-    private readonly _menu_trigger = viewChild(MatMenuTrigger);
+    /** Panel of the time selection menu, while it is open */
+    private readonly _menu_panel =
+        viewChild<ElementRef<HTMLElement>>('time_menu');
     /** Typed time input, shown with `allow_time_entry` */
     private readonly _time_input =
         viewChild<ElementRef<HTMLInputElement>>('time_input');
@@ -301,26 +296,11 @@ export class TimeFieldComponent
         }
     }
 
-    public ngAfterViewInit(): void {
-        const trigger = this._menu_trigger();
-        if (trigger) {
-            this.subscription(
-                'menu_opened',
-                trigger.menuOpened.subscribe(() => {
-                    this._scrollToSelectedTime();
-                }),
-            );
-        }
-    }
-
-    /** Scroll the menu to the selected or nearest time option */
-    private _scrollToSelectedTime(): void {
-        // Use requestAnimationFrame for immediate execution after render
+    /** Scroll the menu to the selected or nearest time option. Called when the menu opens */
+    public scrollToSelectedTime(): void {
+        // Wait for the menu to render
         requestAnimationFrame(() => {
-            const trigger = this._menu_trigger();
-            if (!trigger?.menu) return;
-
-            const panel = document.querySelector('.mat-mdc-menu-panel');
+            const panel = this._menu_panel()?.nativeElement;
             if (!panel) return;
 
             // Find the selected time, or fallback to the nearest time

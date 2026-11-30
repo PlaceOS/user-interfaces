@@ -21,11 +21,11 @@ describe('MediaControlsComponent', () => {
     it('should show a spinner over the play/pause control only while loading', () => {
         spectator.setInput('loading', true);
         spectator.detectChanges();
-        expect(spectator.query('mat-spinner')).not.toBeNull();
+        expect(spectator.query('app-spinner')).not.toBeNull();
 
         spectator.setInput('loading', false);
         spectator.detectChanges();
-        expect(spectator.query('mat-spinner')).toBeNull();
+        expect(spectator.query('app-spinner')).toBeNull();
     });
 
     // Controls in template order: previous, play/pause, next, mute, loop, shuffle

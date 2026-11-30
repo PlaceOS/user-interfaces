@@ -1,5 +1,4 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
     Building,
     OrganisationService,
@@ -15,13 +14,14 @@ export interface BuildingListOptions {
     search?: string;
 }
 
+import { Dialog } from '@angular/cdk/dialog';
 import { confirmAction, errorText } from '../ui/modal-actions';
 @Injectable({
     providedIn: 'root',
 })
 export class BuildingManagementService {
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
 
     private _options = signal<BuildingListOptions>({});
 
@@ -60,10 +60,10 @@ export class BuildingManagementService {
     }
 
     public editBuilding(building: PlaceZone = new PlaceZone()) {
-        const ref = this._dialog.open(BuildingModalComponent, {
+        const ref = this._dialog.open<PlaceZone>(BuildingModalComponent, {
             data: building,
         });
-        ref.afterClosed().subscribe((data) => {
+        ref.closed.subscribe((data) => {
             if (data) this._org.addZone(data);
         });
     }

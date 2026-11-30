@@ -9,10 +9,9 @@ import {
     OnInit,
     signal,
 } from '@angular/core';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import {
     AsyncHandler,
     isPublicMode,
@@ -23,6 +22,7 @@ import {
 import {
     AuthenticatedImageDirective,
     IconComponent,
+    TooltipDirective,
     TranslatePipe,
     VirtualKeyboardComponent,
 } from '@placeos/components';
@@ -57,7 +57,7 @@ import { minuteClock } from './minute-clock';
                 >
                     <a
                         btn
-                        matRipple
+                        ripple
                         [routerLink]="['/checkin']"
                         class="bg-base-100 border-base-100 text-base-content min-w-40 border whitespace-nowrap"
                     >
@@ -72,7 +72,7 @@ import { minuteClock } from './minute-clock';
                     </a>
                     <a
                         btn
-                        matRipple
+                        ripple
                         [routerLink]="['/checkout']"
                         class="bg-base-100 border-base-100 text-base-content min-w-40 border whitespace-nowrap"
                     >
@@ -88,7 +88,7 @@ import { minuteClock } from './minute-clock';
                     @if (can_register()) {
                         <a
                             btn
-                            matRipple
+                            ripple
                             [routerLink]="['/register']"
                             class="bg-base-100 border-base-100 text-base-content min-w-40 border whitespace-nowrap"
                         >
@@ -107,7 +107,7 @@ import { minuteClock } from './minute-clock';
                     @if (level() && !hide_explore()) {
                         <a
                             btn
-                            matRipple
+                            ripple
                             [routerLink]="['/explore', level()]"
                             class="bg-base-100 border-base-100 text-base-content min-w-40 border whitespace-nowrap"
                         >
@@ -131,7 +131,7 @@ import { minuteClock } from './minute-clock';
             @if (locales().length > 1) {
                 <button
                     class="absolute top-4 left-4"
-                    [matMenuTriggerFor]="menu"
+                    [cdkMenuTriggerFor]="menu"
                 >
                     <div class="flex items-center justify-between">
                         <icon class="text-2xl text-white" aria-hidden="true"
@@ -149,40 +149,44 @@ import { minuteClock } from './minute-clock';
                         </div>
                         <div
                             class="bg-base-200 ml-4 max-w-24 truncate rounded-sm px-2 py-1 text-sm"
-                            [matTooltip]="active_locale() | translate"
+                            [appTooltip]="active_locale() | translate"
                         >
                             {{ active_locale() | translate }}
                         </div>
                     </div>
                 </button>
             }
-            <mat-menu #menu="matMenu">
-                @for (lang of locales(); track lang) {
-                    <button mat-menu-item (click)="setLocale(lang.id)">
-                        <div
-                            class="flex h-14 min-w-[24rem] items-center justify-between space-x-8"
-                        >
+            <ng-template #menu
+                ><div cdkMenu>
+                    @for (lang of locales(); track lang) {
+                        <button cdkMenuItem (click)="setLocale(lang.id)">
                             <div
-                                class="leading-tight"
-                                [class.mt-2]="
-                                    (lang.name | translate) !== lang.local
-                                "
+                                class="flex h-14 min-w-[24rem] items-center justify-between space-x-8"
                             >
-                                <div>{{ lang.name | translate }}</div>
-                                @if ((lang.name | translate) !== lang.local) {
-                                    <div
-                                        class="text-xs opacity-70"
-                                        [attr.lang]="lang.id"
-                                    >
-                                        {{ lang.local }}
-                                    </div>
-                                }
+                                <div
+                                    class="leading-tight"
+                                    [class.mt-2]="
+                                        (lang.name | translate) !== lang.local
+                                    "
+                                >
+                                    <div>{{ lang.name | translate }}</div>
+                                    @if (
+                                        (lang.name | translate) !== lang.local
+                                    ) {
+                                        <div
+                                            class="text-xs opacity-70"
+                                            [attr.lang]="lang.id"
+                                        >
+                                            {{ lang.local }}
+                                        </div>
+                                    }
+                                </div>
+                                <!-- <div class="text-3xl">{{ lang.flag }}</div> -->
                             </div>
-                            <!-- <div class="text-3xl">{{ lang.flag }}</div> -->
-                        </div>
-                    </button>
-                }
-            </mat-menu>
+                        </button>
+                    }
+                </div></ng-template
+            >
             @if (!hide_building_image()) {
                 <img
                     src="assets/img/building.webp"
@@ -226,8 +230,10 @@ import { minuteClock } from './minute-clock';
         CommonModule,
         TranslatePipe,
         IconComponent,
-        MatMenuModule,
-        MatTooltipModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
+        TooltipDirective,
         RouterModule,
         AuthenticatedImageDirective,
     ],

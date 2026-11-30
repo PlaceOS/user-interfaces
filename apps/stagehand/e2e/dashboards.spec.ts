@@ -322,7 +322,7 @@ test.describe('Dashboard Navigation', () => {
         await navigateWithMock(page, DASHBOARDS_LIST_URL);
 
         // Progress bar may or may not be visible depending on loading state
-        const progress_bar = page.locator('mat-progress-bar');
+        const progress_bar = page.locator('app-progress-bar');
         await expect(progress_bar).toBeVisible({ timeout: LOAD_TIMEOUT });
     });
 });

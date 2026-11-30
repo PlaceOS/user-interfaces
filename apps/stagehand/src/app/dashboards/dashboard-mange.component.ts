@@ -1,9 +1,6 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { form, FormField, required } from '@angular/forms/signals';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import {
     AsyncHandler,
@@ -12,6 +9,7 @@ import {
     notifyError,
 } from '@placeos/common';
 import {
+    FormFieldComponent,
     IconComponent,
     SettingsToggleComponent,
     TranslatePipe,
@@ -53,7 +51,7 @@ import { DashboardsService } from './dashboards.service';
                     </h2>
                     <a
                         icon
-                        matRipple
+                        ripple
                         aria-label="Close dashboard editor"
                         [routerLink]="
                             dashboard()
@@ -70,27 +68,25 @@ import { DashboardsService } from './dashboards.service';
                             >{{ 'FORM.NAME' | translate
                             }}<span required aria-hidden="true">*</span></label
                         >
-                        <mat-form-field appearance="outline">
+                        <app-form-field>
                             <input
                                 id="name"
-                                matInput
                                 cdkFocusInitial
                                 placeholder="Dashboard Name"
                                 [formField]="form.name"
                             />
-                            <mat-error>Name is required</mat-error>
-                        </mat-form-field>
+                            <div error>Name is required</div>
+                        </app-form-field>
                         <label for="description">{{
                             'COMMON.DESCRIPTION' | translate
                         }}</label>
-                        <mat-form-field appearance="outline">
+                        <app-form-field>
                             <textarea
                                 id="description"
-                                matInput
                                 placeholder="Description of the dashboard"
                                 [formField]="form.description"
                             ></textarea>
-                        </mat-form-field>
+                        </app-form-field>
                         <settings-toggle [formField]="form.enabled">{{
                             'COMMON.ENABLED' | translate
                         }}</settings-toggle>
@@ -102,7 +98,7 @@ import { DashboardsService } from './dashboards.service';
                     <button
                         btn
                         type="button"
-                        matRipple
+                        ripple
                         class="min-w-32"
                         [disabled]="!!loading()"
                         (click)="save()"
@@ -118,10 +114,8 @@ import { DashboardsService } from './dashboards.service';
         CdkTrapFocus,
         IconComponent,
         TranslatePipe,
-        MatRippleModule,
         RouterModule,
-        MatFormFieldModule,
-        MatInputModule,
+        FormFieldComponent,
         SettingsToggleComponent,
         FormField,
     ],

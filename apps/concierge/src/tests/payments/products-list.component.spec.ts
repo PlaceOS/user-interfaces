@@ -1,4 +1,3 @@
-import { MatDialog } from '@angular/material/dialog';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import {
@@ -9,6 +8,7 @@ import {
 } from '@placeos/payments';
 import { MockProvider } from 'ng-mocks';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { ProductsListComponent } from '../../app/payments/products-list.component';
 
 function product(id: string, active: boolean): PaymentProduct {
@@ -46,7 +46,7 @@ describe('ProductsListComponent', () => {
             MockProvider(PaymentsService, {
                 call: call as unknown as PaymentsService['call'],
             }),
-            MockProvider(MatDialog),
+            MockProvider(Dialog),
         ],
         detectChanges: false,
     });
@@ -77,7 +77,7 @@ describe('ProductsListComponent', () => {
         });
         expect(rows().length).toBe(1);
 
-        spectator.click('mat-checkbox input');
+        spectator.click('input[type=checkbox]');
         await settle();
 
         expect(call).toHaveBeenLastCalledWith('list_products', {

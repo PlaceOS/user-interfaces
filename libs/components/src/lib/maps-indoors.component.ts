@@ -12,8 +12,6 @@ import {
     signal,
     viewChild,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import {
     AsyncHandler,
     BuildingLevel,
@@ -29,6 +27,7 @@ import {
     randomString,
 } from '@placeos/common';
 import { runBulk } from './bulk-actions';
+import { SpinnerComponent } from './controls/spinner.component';
 import { IconComponent } from './icon.component';
 import { TranslatePipe } from './translate.pipe';
 
@@ -67,7 +66,7 @@ const RESOURCE_MAP: Record<string, any> = {};
         @if (focus() && !show_directions() && options()?.controls) {
             <button
                 btn
-                matRipple
+                ripple
                 class="border-base-200 bg-base-100 text-base-content absolute bottom-2 left-2 z-10 space-x-2 shadow-sm"
                 (click)="toggleDirections()"
             >
@@ -76,18 +75,13 @@ const RESOURCE_MAP: Record<string, any> = {};
                     {{ viewing_directions() ? 'Hide' : 'Show' }} Directions
                 </div>
                 @if (loading_directions()) {
-                    <mat-spinner diameter="24"></mat-spinner>
+                    <app-spinner diameter="24"></app-spinner>
                 }
             </button>
         }
     `,
     styles: [``],
-    imports: [
-        MatRippleModule,
-        MatProgressSpinnerModule,
-        IconComponent,
-        TranslatePipe,
-    ],
+    imports: [SpinnerComponent, IconComponent, TranslatePipe],
 })
 export class MapsIndoorsComponent
     extends AsyncHandler

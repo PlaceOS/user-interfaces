@@ -1,9 +1,7 @@
 import { Clipboard } from '@angular/cdk/clipboard';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterModule } from '@angular/router';
 import {
     CalendarEvent,
@@ -19,6 +17,7 @@ import {
     CustomTooltipComponent,
     IconComponent,
     LevelPipe,
+    ProgressBarComponent,
     SimpleTableComponent,
     TranslatePipe,
 } from '@placeos/components';
@@ -29,11 +28,7 @@ import { EventStateService } from './event-state.service';
 @Component({
     selector: 'event-listing',
     template: `
-        <mat-progress-bar
-            class="w-full"
-            [class.opacity-0]="!loading()"
-            mode="indeterminate"
-        />
+        <app-progress-bar class="w-full" [class.opacity-0]="!loading()" />
         <simple-table
             class="block w-full min-w-6xl text-sm"
             [data]="event_list()"
@@ -159,7 +154,7 @@ import { EventStateService } from './event-state.service';
             <button
                 icon
                 default
-                matRipple
+                ripple
                 customTooltip
                 [content]="view_attendees"
                 class="mx-auto"
@@ -193,7 +188,7 @@ import { EventStateService } from './event-state.service';
             <button
                 icon
                 default
-                matRipple
+                ripple
                 customTooltip
                 [content]="view_attendees"
                 class="mx-auto"
@@ -266,71 +261,80 @@ import { EventStateService } from './event-state.service';
             <button
                 icon
                 default
-                matRipple
+                ripple
                 class="mx-auto"
-                [matMenuTriggerFor]="menu"
+                [cdkMenuTriggerFor]="menu"
                 [attr.aria-label]="'COMMON.MORE_OPTIONS' | translate"
             >
                 <icon>more_vert</icon>
             </button>
-            <mat-menu #menu="matMenu">
-                <button mat-menu-item [disabled]="true">
-                    <div class="flex items-center space-x-2">
-                        <icon class="text-2xl"> confirmation_number </icon>
-                        <div class="mr-2">
-                            {{ 'APP.CONCIERGE.EVENTS_PROMOTE' | translate }}
-                        </div>
-                    </div>
-                </button>
-                <button mat-menu-item (click)="viewEvent(row)">
-                    <div class="flex items-center space-x-2">
-                        <icon class="text-2xl">visibility</icon>
-                        <div class="mr-2">
-                            {{ 'APP.CONCIERGE.EVENTS_VIEW' | translate }}
-                        </div>
-                    </div>
-                </button>
-                @if (row.state !== 'done') {
-                    <a
-                        mat-menu-item
-                        [routerLink]="[
-                            '/entertainment',
-                            'events',
-                            'manage',
-                            row?.id,
-                        ]"
-                    >
+            <ng-template #menu
+                ><div cdkMenu>
+                    <button cdkMenuItem [disabled]="true">
                         <div class="flex items-center space-x-2">
-                            <icon class="text-2xl">edit</icon>
+                            <icon class="text-2xl"> confirmation_number </icon>
                             <div class="mr-2">
-                                {{ 'APP.CONCIERGE.EVENTS_EDIT' | translate }}
-                            </div>
-                        </div>
-                    </a>
-                }
-                <button
-                    mat-menu-item
-                    [disabled]="row.view_access !== 'PUBLIC'"
-                    (click)="copyPublicLink(row)"
-                >
-                    <div class="flex items-center space-x-2">
-                        <icon class="text-2xl">content_copy</icon>
-                        <div class="mr-2">
-                            {{ 'APP.CONCIERGE.EVENTS_COPY_URL' | translate }}
-                        </div>
-                    </div>
-                </button>
-                @if (row.state !== 'done') {
-                    <button mat-menu-item (click)="removeEvent(row)">
-                        <div class="flex items-center space-x-2">
-                            <icon class="text-error text-2xl">delete</icon>
-                            <div class="mr-2">
-                                {{ 'APP.CONCIERGE.EVENTS_REMOVE' | translate }}
+                                {{ 'APP.CONCIERGE.EVENTS_PROMOTE' | translate }}
                             </div>
                         </div>
                     </button>
-                }
-            </mat-menu>
+                    <button cdkMenuItem (click)="viewEvent(row)">
+                        <div class="flex items-center space-x-2">
+                            <icon class="text-2xl">visibility</icon>
+                            <div class="mr-2">
+                                {{ 'APP.CONCIERGE.EVENTS_VIEW' | translate }}
+                            </div>
+                        </div>
+                    </button>
+                    @if (row.state !== 'done') {
+                        <a
+                            cdkMenuItem
+                            [routerLink]="[
+                                '/entertainment',
+                                'events',
+                                'manage',
+                                row?.id,
+                            ]"
+                        >
+                            <div class="flex items-center space-x-2">
+                                <icon class="text-2xl">edit</icon>
+                                <div class="mr-2">
+                                    {{
+                                        'APP.CONCIERGE.EVENTS_EDIT' | translate
+                                    }}
+                                </div>
+                            </div>
+                        </a>
+                    }
+                    <button
+                        cdkMenuItem
+                        [disabled]="row.view_access !== 'PUBLIC'"
+                        (click)="copyPublicLink(row)"
+                    >
+                        <div class="flex items-center space-x-2">
+                            <icon class="text-2xl">content_copy</icon>
+                            <div class="mr-2">
+                                {{
+                                    'APP.CONCIERGE.EVENTS_COPY_URL' | translate
+                                }}
+                            </div>
+                        </div>
+                    </button>
+                    @if (row.state !== 'done') {
+                        <button cdkMenuItem (click)="removeEvent(row)">
+                            <div class="flex items-center space-x-2">
+                                <icon class="text-error text-2xl">delete</icon>
+                                <div class="mr-2">
+                                    {{
+                                        'APP.CONCIERGE.EVENTS_REMOVE'
+                                            | translate
+                                    }}
+                                </div>
+                            </div>
+                        </button>
+                    }
+                </div></ng-template
+            >
         </ng-template>
     `,
     styles: [``],
@@ -339,12 +343,13 @@ import { EventStateService } from './event-state.service';
         SimpleTableComponent,
         SpacePipe,
         IconComponent,
-        MatMenuModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
         RouterModule,
-        MatRippleModule,
         TranslatePipe,
         AttendeeListComponent,
-        MatProgressBarModule,
+        ProgressBarComponent,
         AuthenticatedImageDirective,
         LevelPipe,
         BuildingPipe,

@@ -1,13 +1,9 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { NgComponentOutlet } from '@angular/common';
 import { Component, inject, Injector, Type } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
 import {
     CustomTooltipData,
+    DialogCloseDirective,
     IconComponent,
     TranslatePipe,
 } from '@placeos/components';
@@ -43,8 +39,8 @@ export interface ActionModalData {
                 </h2>
                 <button
                     icon
-                    matRipple
-                    mat-dialog-close
+                    ripple
+                    appDialogClose
                     [attr.aria-label]="'COMMON.CLOSE' | translate"
                 >
                     <icon aria-hidden="true">close</icon>
@@ -62,16 +58,15 @@ export interface ActionModalData {
     `,
     imports: [
         NgComponentOutlet,
-        MatDialogModule,
-        MatRippleModule,
+        DialogCloseDirective,
         IconComponent,
         TranslatePipe,
     ],
 })
 export class ActionModalComponent {
-    private _data = inject<ActionModalData>(MAT_DIALOG_DATA);
+    private _data = inject<ActionModalData>(DIALOG_DATA);
     private _dialog_ref =
-        inject<MatDialogRef<ActionModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, ActionModalComponent>>(DialogRef);
 
     public readonly title_id = ACTION_MODAL_TITLE_ID;
     public readonly title = this._data.title;

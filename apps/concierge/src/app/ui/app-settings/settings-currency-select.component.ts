@@ -1,10 +1,12 @@
 import { Component, computed, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FieldTree, FormField } from '@angular/forms/signals';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { buildCurrencyOptions } from '@placeos/common';
+import {
+    FormFieldComponent,
+    OptionComponent,
+    SelectComponent,
+} from '@placeos/components';
 
 /**
  * Currency select with a search box, used by the Concierge and Workplace
@@ -18,36 +20,35 @@ import { buildCurrencyOptions } from '@placeos/common';
         <label [attr.for]="field_id()" [id]="field_id() + '-label'"
             >Currency</label
         >
-        <mat-form-field appearance="outline" class="w-full">
-            <mat-select
+        <app-form-field class="w-full">
+            <app-select
                 [aria-labelledby]="field_id() + '-label'"
                 [formField]="field()"
                 placeholder="Select currency code"
                 (openedChange)="onOpenedChange($event)"
             >
-                <mat-option disabled class="!h-auto !py-2">
+                <app-option disabled class="!h-auto !py-2">
                     <input
-                        matInput
                         placeholder="Search currency code or name"
                         [(ngModel)]="filter"
                         [ngModelOptions]="{ standalone: true }"
                         (click)="$event.stopPropagation()"
                         (keydown)="$event.stopPropagation()"
                     />
-                </mat-option>
+                </app-option>
                 @for (option of filtered_options(); track option.code) {
-                    <mat-option [value]="option.code">
+                    <app-option [value]="option.code">
                         {{ option.display_name }}
-                    </mat-option>
+                    </app-option>
                 }
                 @if (!filtered_options().length) {
-                    <mat-option disabled>
+                    <app-option disabled>
                         No currencies match your search
-                    </mat-option>
+                    </app-option>
                 }
-            </mat-select>
-            <mat-hint>ISO 4217 currency code for pricing</mat-hint>
-        </mat-form-field>
+            </app-select>
+            <div hint>ISO 4217 currency code for pricing</div>
+        </app-form-field>
     `,
     styles: [
         `
@@ -59,9 +60,9 @@ import { buildCurrencyOptions } from '@placeos/common';
     imports: [
         FormField,
         FormsModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
     ],
 })
 export class SettingsCurrencySelectComponent {

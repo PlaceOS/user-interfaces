@@ -1,3 +1,4 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, computed, inject, signal } from '@angular/core';
 import {
     applyWhen,
@@ -6,14 +7,14 @@ import {
     required,
     submit,
 } from '@angular/forms/signals';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import { i18n, notifyError, notifySuccess } from '@placeos/common';
 import {
     AuthenticatedImageDirective,
+    FormFieldComponent,
     FullscreenModalShellComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
     SettingsToggleComponent,
     TranslatePipe,
 } from '@placeos/components';
@@ -107,8 +108,8 @@ interface TemplateMappingFormModel {
                             }}
                             <span required>*</span>
                         </label>
-                        <mat-form-field appearance="outline" class="w-full">
-                            <mat-select
+                        <app-form-field class="w-full">
+                            <app-select
                                 [placeholder]="
                                     'SIGNAGE_MANAGER.TEMPLATE_REQUIRED'
                                         | translate
@@ -123,15 +124,18 @@ interface TemplateMappingFormModel {
                                     template of templates;
                                     track template.id
                                 ) {
-                                    <mat-option [value]="template.id">
+                                    <app-option [value]="template.id">
                                         {{ template.name }}
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                            <mat-error>{{
-                                'SIGNAGE_MANAGER.TEMPLATE_REQUIRED' | translate
-                            }}</mat-error>
-                        </mat-form-field>
+                            </app-select>
+                            <div error>
+                                {{
+                                    'SIGNAGE_MANAGER.TEMPLATE_REQUIRED'
+                                        | translate
+                                }}
+                            </div>
+                        </app-form-field>
                         @if (!templates.length) {
                             <p class="text-base-content/70 -mt-3 text-sm">
                                 {{
@@ -187,8 +191,9 @@ interface TemplateMappingFormModel {
     `,
     imports: [
         FormField,
-        MatFormFieldModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         AuthenticatedImageDirective,
         FullscreenModalShellComponent,
         IconComponent,
@@ -198,9 +203,9 @@ interface TemplateMappingFormModel {
     ],
 })
 export class TemplateMappingModalComponent {
-    private readonly _data = inject<TemplateMappingModalData>(MAT_DIALOG_DATA);
+    private readonly _data = inject<TemplateMappingModalData>(DIALOG_DATA);
     private readonly _dialog_ref =
-        inject<MatDialogRef<TemplateMappingModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, TemplateMappingModalComponent>>(DialogRef);
 
     public readonly mapping = this._data.mapping;
     public readonly templates = this._data.templates;

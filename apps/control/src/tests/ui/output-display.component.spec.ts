@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatSliderModule } from '@angular/material/slider';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { mockComponent } from '@placeos/common/tests';
 import { IconComponent, TranslatePipe } from '@placeos/components';
@@ -29,7 +28,7 @@ describe('OutputDisplayComponent', () => {
             MockPipe(TranslatePipe, (v) => v),
         ],
         providers: [{ provide: ControlStateService, useValue: state }],
-        imports: [MatSliderModule, FormsModule],
+        imports: [FormsModule],
     });
 
     const show = (item: Partial<RoomOutput>) => {

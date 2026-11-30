@@ -289,7 +289,7 @@ async function stubLandingRooms(page: Page) {
             await expect(available.locator('button[name^="tab-"]')).toHaveCount(
                 hidden ? 1 : 2,
             );
-            await expect(available.locator('mat-spinner')).toHaveCount(0);
+            await expect(available.locator('app-spinner')).toHaveCount(0);
             await expect(available.locator('[empty]')).toBeVisible();
             await expect(
                 page.locator('landing-new landing-favourites-new'),

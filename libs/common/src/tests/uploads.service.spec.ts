@@ -1,4 +1,3 @@
-import { MatDialog } from '@angular/material/dialog';
 import {
     createServiceFactory,
     SpectatorService,
@@ -8,6 +7,7 @@ import { BehaviorSubject } from 'rxjs';
 import * as cloud_uploads from '@placeos/cloud-uploads';
 import * as ts_client from '@placeos/ts-client';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { UploadsService } from '../lib/uploads.service';
 
 // Only the external cloud-uploads and ts-client API layers are stubbed; the
@@ -19,7 +19,7 @@ describe('UploadsService', () => {
     let spectator: SpectatorService<UploadsService>;
     const createService = createServiceFactory({
         service: UploadsService,
-        mocks: [MatDialog],
+        mocks: [Dialog],
     });
 
     let state: BehaviorSubject<unknown>;

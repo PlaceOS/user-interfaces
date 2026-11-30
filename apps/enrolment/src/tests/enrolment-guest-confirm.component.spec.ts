@@ -20,7 +20,7 @@ describe('EnrolmentGuestConfirmComponent', () => {
                 // The real setting store, so the field follows its own key
                 signal: settingSignal,
             } as Partial<SettingsService>),
-            // Zoneless shallow rendering of mat-form-field/signal-forms
+            // Zoneless shallow rendering of app-form-field/signal-forms
             // otherwise trips endless change detection (NG0103)
             { provide: ComponentFixtureAutoDetect, useValue: false },
         ],

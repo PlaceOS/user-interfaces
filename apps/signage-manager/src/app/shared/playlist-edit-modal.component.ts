@@ -1,3 +1,4 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject, signal } from '@angular/core';
 import {
     applyEach,
@@ -8,15 +9,13 @@ import {
     required,
     submit,
 } from '@angular/forms/signals';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatSliderModule } from '@angular/material/slider';
 import { i18n, notifyError, notifySuccess } from '@placeos/common';
 import {
+    FormFieldComponent,
     FullscreenModalShellComponent,
     MediaDurationPipe,
+    OptionComponent,
+    SelectComponent,
     SettingsToggleComponent,
     TranslatePipe,
 } from '@placeos/components';
@@ -34,6 +33,7 @@ import {
     playlistScheduleSchema,
     ScheduleList,
 } from './playlist-schedule-form.component';
+import { rangeLimits } from './range-limits.util';
 import { saveHotkey } from './save-hotkey';
 import { SignageSharedWithComponent } from './signage-shared-with.component';
 
@@ -86,19 +86,16 @@ export interface PlaylistEditFormModel {
                 <label for="name"
                     >{{ 'FORM.NAME' | translate }}<span required>*</span></label
                 >
-                <mat-form-field appearance="outline" class="w-full">
+                <app-form-field class="w-full">
                     <input
-                        matInput
                         [placeholder]="'FORM.NAME' | translate"
                         [formField]="form.name"
                         [attr.aria-label]="
                             'SIGNAGE_MANAGER.PLAYLIST_NAME_ARIA' | translate
                         "
                     />
-                    <mat-error>{{
-                        'FORM.NAME_REQUIRED' | translate
-                    }}</mat-error>
-                </mat-form-field>
+                    <div error>{{ 'FORM.NAME_REQUIRED' | translate }}</div>
+                </app-form-field>
                 <div class="mb-4 flex items-center space-x-4">
                     <settings-toggle
                         class="flex-1"
@@ -139,18 +136,13 @@ export interface PlaylistEditFormModel {
                             </div>
                         </label>
                         <div class="flex items-center px-2 pt-2">
-                            <mat-slider
+                            <input
+                                type="range"
                                 class="flex-1"
-                                min="5000"
-                                max="300000"
                                 step="1000"
-                            >
-                                <input
-                                    matSliderThumb
-                                    id="default-duration"
-                                    [formField]="form.default_duration"
-                                />
-                            </mat-slider>
+                                id="default-duration"
+                                [formField]="form.default_duration"
+                            />
                             <div class="w-16 px-2 text-right font-mono text-xs">
                                 {{
                                     model().default_duration / 1000
@@ -165,8 +157,8 @@ export interface PlaylistEditFormModel {
                         <label for="orientation">{{
                             'SIGNAGE_MANAGER.ORIENTATION' | translate
                         }}</label>
-                        <mat-form-field appearance="outline" class="w-full">
-                            <mat-select
+                        <app-form-field class="w-full">
+                            <app-select
                                 [formField]="form.orientation"
                                 [placeholder]="
                                     'COMMON.LOCATION_UNSPECIFIED' | translate
@@ -176,33 +168,33 @@ export interface PlaylistEditFormModel {
                                         | translate
                                 "
                             >
-                                <mat-option value="unspecified">
+                                <app-option value="unspecified">
                                     {{
                                         'COMMON.LOCATION_UNSPECIFIED'
                                             | translate
                                     }}
-                                </mat-option>
-                                <mat-option value="landscape">{{
+                                </app-option>
+                                <app-option value="landscape">{{
                                     'SIGNAGE_MANAGER.ORIENTATION_LANDSCAPE'
                                         | translate
-                                }}</mat-option>
-                                <mat-option value="portrait">{{
+                                }}</app-option>
+                                <app-option value="portrait">{{
                                     'SIGNAGE_MANAGER.ORIENTATION_PORTRAIT'
                                         | translate
-                                }}</mat-option>
-                                <mat-option value="square">{{
+                                }}</app-option>
+                                <app-option value="square">{{
                                     'SIGNAGE_MANAGER.ORIENTATION_SQUARE'
                                         | translate
-                                }}</mat-option>
-                            </mat-select>
-                        </mat-form-field>
+                                }}</app-option>
+                            </app-select>
+                        </app-form-field>
                     </div>
                     <div class="flex-1">
                         <label for="animation">{{
                             'SIGNAGE_MANAGER.ANIMATION' | translate
                         }}</label>
-                        <mat-form-field appearance="outline" class="w-full">
-                            <mat-select
+                        <app-form-field class="w-full">
+                            <app-select
                                 [formField]="form.default_animation"
                                 [placeholder]="'COMMON.DEFAULT' | translate"
                                 [aria-label]="
@@ -214,20 +206,19 @@ export interface PlaylistEditFormModel {
                                     option of animation_options;
                                     track option.value
                                 ) {
-                                    <mat-option [value]="option.value">{{
+                                    <app-option [value]="option.value">{{
                                         option.label | translate
-                                    }}</mat-option>
+                                    }}</app-option>
                                 }
-                            </mat-select>
-                        </mat-form-field>
+                            </app-select>
+                        </app-form-field>
                     </div>
                 </div>
                 <label for="description">{{
                     'COMMON.DESCRIPTION' | translate
                 }}</label>
-                <mat-form-field appearance="outline" class="w-full">
+                <app-form-field class="w-full">
                     <textarea
-                        matInput
                         [placeholder]="'COMMON.DESCRIPTION' | translate"
                         [formField]="form.description"
                         class="min-h-32"
@@ -236,7 +227,7 @@ export interface PlaylistEditFormModel {
                                 | translate
                         "
                     ></textarea>
-                </mat-form-field>
+                </app-form-field>
                 @if (!model().distribution) {
                     <div class="flex space-x-4">
                         <div class="flex-1">
@@ -309,19 +300,20 @@ export interface PlaylistEditFormModel {
         FormField,
         DateFieldComponent,
         TranslatePipe,
-        MatFormFieldModule,
-        MatInputModule,
-        MatSelectModule,
-        MatSliderModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         MediaDurationPipe,
         PlaylistScheduleFormComponent,
         SignageSharedWithComponent,
     ],
 })
 export class PlaylistEditModalComponent {
-    private _data = inject<PlaylistEditModalData>(MAT_DIALOG_DATA);
+    private _data = inject<PlaylistEditModalData>(DIALOG_DATA);
     private _dialog_ref =
-        inject<MatDialogRef<PlaylistEditModalComponent>>(MatDialogRef);
+        inject<DialogRef<SignagePlaylist, PlaylistEditModalComponent>>(
+            DialogRef,
+        );
 
     public readonly loading = signal(false);
     public readonly animation_options = ANIMATION_OPTIONS;
@@ -352,6 +344,11 @@ export class PlaylistEditModalComponent {
     public readonly form = form(this.model, (path) => {
         required(path.name);
         minLength(path.schedules, 1);
+        rangeLimits(
+            path.default_duration,
+            () => 5000,
+            () => 300000,
+        );
         applyWhen(
             path.schedules,
             ({ valueOf }) => !valueOf(path.distribution),

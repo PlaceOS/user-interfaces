@@ -1,9 +1,5 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { inject, Injector, signal, type WritableSignal } from '@angular/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
 import { createRoutingFactory, Spectator } from '@ngneat/spectator/vitest';
 import {
     OrganisationService,
@@ -11,7 +7,7 @@ import {
     SettingsService,
     Space,
 } from '@placeos/common';
-import { MockComponent, MockModule, MockProvider } from 'ng-mocks';
+import { MockComponent, MockProvider } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
 import { generateEventForm } from '../../lib/event-form';
 import { EventFormService } from '../../lib/event-form.service';
@@ -40,8 +36,8 @@ describe('SpaceSelectModalComponent', () => {
                 setBuilding: vi.fn(),
                 locationWithID: vi.fn(() => ({ label: '' })),
             }),
-            MockProvider(MAT_DIALOG_DATA, []),
-            MockProvider(MatDialogRef, { close: vi.fn() }),
+            MockProvider(DIALOG_DATA, []),
+            MockProvider(DialogRef, { close: vi.fn() }),
             {
                 provide: EventFormService,
                 useFactory: () => {
@@ -71,7 +67,6 @@ describe('SpaceSelectModalComponent', () => {
             },
         ],
         imports: [
-            MockModule(MatDialogModule),
             MockComponent(SpaceDetailsComponent),
             MockComponent(SpaceFiltersComponent),
             MockComponent(SpaceFiltersDisplayComponent),
@@ -123,9 +118,7 @@ describe('SpaceSelectModalComponent', () => {
         spectator.component.setSelected(space, true);
 
         expect(spectator.component.selected_ids()).toEqual(['space-1']);
-        expect(spectator.inject(MatDialogRef).close).toHaveBeenCalledWith([
-            space,
-        ]);
+        expect(spectator.inject(DialogRef).close).toHaveBeenCalledWith([space]);
     });
 
     it('should add and remove spaces without closing when several are allowed', () => {
@@ -147,7 +140,7 @@ describe('SpaceSelectModalComponent', () => {
         ]);
         spectator.component.setSelected(new Space({ id: 'space-0' }), false);
         expect(spectator.component.selected_ids()).toEqual(['space-1']);
-        expect(spectator.inject(MatDialogRef).close).not.toHaveBeenCalled();
+        expect(spectator.inject(DialogRef).close).not.toHaveBeenCalled();
     });
 
     it('should describe and return to a selected room location', async () => {

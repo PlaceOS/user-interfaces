@@ -2,9 +2,14 @@ import { Component, linkedSignal, signal } from '@angular/core';
 import { AsyncHandler, settingSignal } from '@placeos/common';
 
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
-import { IconComponent, SafePipe, TranslatePipe } from '@placeos/components';
+import {
+    FormFieldComponent,
+    IconComponent,
+    OptionComponent,
+    SafePipe,
+    SelectComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import { StagehandPageComponent } from './ui/stagehand-page.component';
 
 interface AnalyticsPage {
@@ -17,19 +22,19 @@ interface AnalyticsPage {
     template: `
         <stagehand-page heading="AV Systems Analytics">
             <div page-header>
-                <mat-form-field appearance="outline" class="no-subscript">
-                    <mat-select
+                <app-form-field class="no-subscript">
+                    <app-select
                         id="analytics-dashboard"
                         [(ngModel)]="page"
                         aria-label="Analytics dashboard"
                     >
                         @for (page of analytics_pages(); track page.name) {
-                            <mat-option [value]="page">{{
+                            <app-option [value]="page">{{
                                 page.name
-                            }}</mat-option>
+                            }}</app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
+                    </app-select>
+                </app-form-field>
             </div>
             @if (page()?.url; as url) {
                 <!-- No allow-top-navigation: a cross-origin dashboard can't send this tab to another page -->
@@ -64,8 +69,9 @@ interface AnalyticsPage {
         TranslatePipe,
         SafePipe,
         IconComponent,
-        MatFormFieldModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         FormsModule,
         StagehandPageComponent,
     ],

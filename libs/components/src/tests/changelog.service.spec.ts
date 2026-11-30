@@ -1,8 +1,8 @@
 import { DOCUMENT } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import { MockProvider } from 'ng-mocks';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { ChangelogModalComponent } from '../lib/changelog-modal.component';
 import { ChangelogService } from '../lib/changelog.service';
 
@@ -13,7 +13,7 @@ describe('ChangelogService', () => {
         TestBed.configureTestingModule({
             providers: [
                 ChangelogService,
-                MockProvider(MatDialog, dialog),
+                MockProvider(Dialog, dialog),
                 {
                     provide: DOCUMENT,
                     useValue: {

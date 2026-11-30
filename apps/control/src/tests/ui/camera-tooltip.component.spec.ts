@@ -1,11 +1,7 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatSelectModule } from '@angular/material/select';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { MockComponent, MockDirective, MockModule } from 'ng-mocks';
+import { MockComponent, MockDirective } from 'ng-mocks';
 
 import {
     ControlStateService,
@@ -21,10 +17,14 @@ import {
 
 vi.mock('@placeos/ts-client', { spy: true });
 
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import {
     BindingDirective,
     CustomTooltipData,
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
 } from '@placeos/components';
 import * as client from '@placeos/ts-client';
 
@@ -54,11 +54,13 @@ describe('CameraTooltipComponent', () => {
             },
         ],
         imports: [
-            MockModule(MatSelectModule),
-            MockModule(MatFormFieldModule),
-            MockModule(MatInputModule),
+            MockComponent(SelectComponent),
+            MockComponent(OptionComponent),
+            MockComponent(FormFieldComponent),
             FormsModule,
-            MatMenuModule,
+            CdkMenu,
+            CdkMenuItem,
+            CdkMenuTrigger,
         ],
     });
 

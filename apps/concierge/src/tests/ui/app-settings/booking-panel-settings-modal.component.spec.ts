@@ -1,12 +1,10 @@
 import { ReactiveFormsModule } from '@angular/forms';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { setNotifyOutlet, UploadsService } from '@placeos/common';
+import { clearToasts, toasts, UploadsService } from '@placeos/common';
 import { mockComponent } from '@placeos/common/tests';
 import {
+    FormFieldComponent,
     FullscreenModalShellComponent,
     IconComponent,
     SettingsToggleComponent,
@@ -17,13 +15,13 @@ import { Subject } from 'rxjs';
 
 import { BookingPanelSettingsModalComponent } from '../../../app/ui/app-settings/booking-panel-settings-modal.component';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 
 vi.mock('@placeos/ts-client', { spy: true });
 
 describe('BookingPanelSettingsModalComponent', () => {
     let spectator: Spectator<BookingPanelSettingsModalComponent>;
-    let notify_open: ReturnType<typeof vi.fn>;
 
     const mock_zone = {
         id: 'zone-1',
@@ -43,8 +41,8 @@ describe('BookingPanelSettingsModalComponent', () => {
             mockComponent(DurationFieldComponent),
         ],
         providers: [
-            MockProvider(MAT_DIALOG_DATA, { zone: mock_zone }),
-            MockProvider(MatDialogRef, {
+            MockProvider(DIALOG_DATA, { zone: mock_zone }),
+            MockProvider(DialogRef, {
                 close: vi.fn(),
                 disableClose: false,
             }),
@@ -55,17 +53,12 @@ describe('BookingPanelSettingsModalComponent', () => {
         imports: [
             NoopAnimationsModule,
             ReactiveFormsModule,
-            MatFormFieldModule,
-            MatInputModule,
+            FormFieldComponent,
         ],
     });
 
     beforeEach(() => {
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         vi.mocked(ts_client.querySettings).mockResolvedValue({
             data: [],
         } as never);
@@ -75,7 +68,7 @@ describe('BookingPanelSettingsModalComponent', () => {
     });
 
     afterEach(() => {
-        setNotifyOutlet(null, true);
+        clearToasts();
         vi.restoreAllMocks();
     });
 
@@ -116,10 +109,12 @@ describe('BookingPanelSettingsModalComponent', () => {
         (spectator.component as any)._data = { zone: {} };
         (spectator.component as any).zone = {};
         await spectator.component.ngOnInit();
-        expect(notify_open).toHaveBeenCalledWith(
-            'Opened booking panel settings modal with invalid zone',
-            'OK',
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message:
+                    'Opened booking panel settings modal with invalid zone',
+            }),
         );
     });
 
@@ -160,7 +155,7 @@ describe('BookingPanelSettingsModalComponent', () => {
         });
         await spectator.component.ngOnInit();
         await spectator.component.save();
-        const dialog_ref = spectator.inject(MatDialogRef);
+        const dialog_ref = spectator.inject(DialogRef);
         expect(dialog_ref.close).toHaveBeenCalled();
     });
 
@@ -179,10 +174,8 @@ describe('BookingPanelSettingsModalComponent', () => {
         );
         await spectator.component.ngOnInit();
         await spectator.component.save().catch(() => {});
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            'OK',
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'error' }),
         );
     });
 
@@ -212,10 +205,11 @@ describe('BookingPanelSettingsModalComponent', () => {
         } as Event;
 
         spectator.component.uploadImage(event, 'room_image');
-        expect(notify_open).toHaveBeenCalledWith(
-            'File is not an image',
-            'OK',
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: 'File is not an image',
+            }),
         );
     });
 

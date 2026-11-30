@@ -1,14 +1,9 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { form, FormField, required } from '@angular/forms/signals';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import {
     AsyncHandler,
@@ -18,7 +13,15 @@ import {
     notifySuccess,
     OrganisationService,
 } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    FormFieldComponent,
+    IconComponent,
+    OptionComponent,
+    SelectComponent,
+    SpinnerComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import { RichTextInputComponent } from '@placeos/form-fields';
 import { HasUnsavedChanges } from '../ui/unsaved-changes.guard';
 import {
@@ -55,7 +58,7 @@ import {
                     @if (!loading()) {
                         <a
                             icon
-                            matRipple
+                            ripple
                             [routerLink]="['/email-templates']"
                             [attr.aria-label]="'COMMON.CLOSE' | translate"
                         >
@@ -74,11 +77,8 @@ import {
                             >
                                 {{ 'RESOURCE.BUILDING' | translate }}
                             </label>
-                            <mat-form-field
-                                appearance="outline"
-                                class="no-subscript w-full"
-                            >
-                                <mat-select
+                            <app-form-field class="no-subscript w-full">
+                                <app-select
                                     aria-labelledby="email-template-manage-zone-label"
                                     [placeholder]="
                                         'COMMON.BUILDING_SELECT' | translate
@@ -86,15 +86,15 @@ import {
                                     [formField]="form.zone_id"
                                 >
                                     @for (bld of buildings(); track bld.id) {
-                                        <mat-option [value]="bld.id">
+                                        <app-option [value]="bld.id">
                                             {{ bld.display_name || bld.name }}
-                                        </mat-option>
+                                        </app-option>
                                     }
-                                </mat-select>
-                                <mat-error>{{
-                                    'COMMON.BUILDING_REQUIRED' | translate
-                                }}</mat-error>
-                            </mat-form-field>
+                                </app-select>
+                                <div error>
+                                    {{ 'COMMON.BUILDING_REQUIRED' | translate }}
+                                </div>
+                            </app-form-field>
                         </div>
                         <div class="w-1/4 flex-1 gap-2">
                             <label
@@ -110,8 +110,8 @@ import {
                                 type="button"
                                 class="inverse border-base-300 flex h-12 w-full items-center justify-between rounded-sm border px-2"
                                 btn
-                                matRipple
-                                [matMenuTriggerFor]="trigger_menu"
+                                ripple
+                                [cdkMenuTriggerFor]="trigger_menu"
                                 (click)="form.trigger().markAsTouched()"
                             >
                                 <div
@@ -134,171 +134,185 @@ import {
                                 </div>
                                 <icon class="text-2xl"> arrow_drop_down </icon>
                             </button>
-                            <mat-menu #trigger_menu="matMenu" class="max-h-96">
-                                <button
-                                    mat-menu-item
-                                    (click)="
-                                        model.update((m) => ({
-                                            ...m,
-                                            trigger: '',
-                                        }))
-                                    "
-                                >
-                                    {{ 'COMMON.NONE' | translate }}
-                                </button>
-                                @for (
-                                    group of definitions();
-                                    track group.name
-                                ) {
-                                    <label class="p-4">{{ group.name }}</label>
-                                    @for (tmpl of group.items; track tmpl.id) {
-                                        <button
-                                            mat-menu-item
-                                            (click)="
-                                                model.update((m) => ({
-                                                    ...m,
-                                                    trigger: tmpl.id,
-                                                }))
-                                            "
-                                        >
-                                            <div
-                                                class="flex items-center space-x-2 pl-2"
+                            <ng-template #trigger_menu
+                                ><div cdkMenu class="max-h-96">
+                                    <button
+                                        cdkMenuItem
+                                        (click)="
+                                            model.update((m) => ({
+                                                ...m,
+                                                trigger: '',
+                                            }))
+                                        "
+                                    >
+                                        {{ 'COMMON.NONE' | translate }}
+                                    </button>
+                                    @for (
+                                        group of definitions();
+                                        track group.name
+                                    ) {
+                                        <label class="p-4">{{
+                                            group.name
+                                        }}</label>
+                                        @for (
+                                            tmpl of group.items;
+                                            track tmpl.id
+                                        ) {
+                                            <button
+                                                cdkMenuItem
+                                                (click)="
+                                                    model.update((m) => ({
+                                                        ...m,
+                                                        trigger: tmpl.id,
+                                                    }))
+                                                "
                                             >
                                                 <div
-                                                    class="my-2 flex flex-1 flex-col-reverse leading-tight"
+                                                    class="flex items-center space-x-2 pl-2"
                                                 >
                                                     <div
-                                                        class="text-xs opacity-70"
+                                                        class="my-2 flex flex-1 flex-col-reverse leading-tight"
                                                     >
-                                                        {{ tmpl.description }}
-                                                    </div>
-                                                    <div class="text-sm">
-                                                        {{
-                                                            tmpl.name ||
-                                                                tmpl.module_name
-                                                        }}
-                                                        <span class="opacity-0"
-                                                            >:</span
+                                                        <div
+                                                            class="text-xs opacity-70"
                                                         >
+                                                            {{
+                                                                tmpl.description
+                                                            }}
+                                                        </div>
+                                                        <div class="text-sm">
+                                                            {{
+                                                                tmpl.name ||
+                                                                    tmpl.module_name
+                                                            }}
+                                                            <span
+                                                                class="opacity-0"
+                                                                >:</span
+                                                            >
+                                                        </div>
                                                     </div>
+                                                    @if (
+                                                        model().trigger ===
+                                                        tmpl.id
+                                                    ) {
+                                                        <icon class="text-2xl"
+                                                            >done</icon
+                                                        >
+                                                    }
                                                 </div>
-                                                @if (
-                                                    model().trigger === tmpl.id
-                                                ) {
-                                                    <icon class="text-2xl"
-                                                        >done</icon
-                                                    >
-                                                }
-                                            </div>
-                                        </button>
+                                            </button>
+                                        }
                                     }
-                                }
-                            </mat-menu>
+                                </div></ng-template
+                            >
                         </div>
                         <button
                             btn
                             type="button"
-                            matRipple
+                            ripple
                             class="mt-5.5 flex-1"
-                            matTooltip="Values that get replaced in the email template when sent"
+                            appTooltip="Values that get replaced in the email template when sent"
                             [disabled]="!model().trigger"
-                            [matMenuTriggerFor]="tracking_menu"
+                            [cdkMenuTriggerFor]="tracking_menu"
                         >
                             {{
                                 'APP.CONCIERGE.EMAIL_TEMPLATES_PLACEHOLDERS'
                                     | translate
                             }}
                         </button>
-                        <mat-menu #tracking_menu="matMenu" class="max-h-96">
-                            @for (
-                                field of active_trigger()?.fields || [];
-                                track field
-                            ) {
-                                <button
-                                    mat-menu-item
-                                    (click)="copyField(field.name)"
-                                >
-                                    <div class="flex flex-col leading-tight">
-                                        <div class="font-mono text-sm">
-                                            {{ field.name }}
+                        <ng-template #tracking_menu
+                            ><div cdkMenu class="max-h-96">
+                                @for (
+                                    field of active_trigger()?.fields || [];
+                                    track field
+                                ) {
+                                    <button
+                                        cdkMenuItem
+                                        (click)="copyField(field.name)"
+                                    >
+                                        <div
+                                            class="flex flex-col leading-tight"
+                                        >
+                                            <div class="font-mono text-sm">
+                                                {{ field.name }}
+                                            </div>
+                                            <div class="text-xs opacity-70">
+                                                {{ field.description }}
+                                            </div>
                                         </div>
-                                        <div class="text-xs opacity-70">
-                                            {{ field.description }}
-                                        </div>
-                                    </div>
-                                </button>
-                            }
-                            @if (!(active_trigger()?.fields || []).length) {
-                                <button mat-menu-item [disabled]="true">
-                                    {{
-                                        'APP.CONCIERGE.EMAIL_TEMPLATES_PLACEHOLDERS_EMPTY'
-                                            | translate
-                                    }}
-                                </button>
-                            }
-                        </mat-menu>
+                                    </button>
+                                }
+                                @if (!(active_trigger()?.fields || []).length) {
+                                    <button cdkMenuItem [disabled]="true">
+                                        {{
+                                            'APP.CONCIERGE.EMAIL_TEMPLATES_PLACEHOLDERS_EMPTY'
+                                                | translate
+                                        }}
+                                    </button>
+                                }
+                            </div></ng-template
+                        >
                     </div>
                     <div class="flex items-center space-x-2">
-                        <mat-form-field appearance="outline" class="flex-1">
+                        <app-form-field class="flex-1">
                             <input
-                                matInput
                                 [placeholder]="
                                     'APP.CONCIERGE.EMAIL_TEMPLATES_REPLY_TO'
                                         | translate
                                 "
                                 [formField]="form.reply_to"
                             />
-                            <mat-error>{{
-                                'APP.CONCIERGE.EMAIL_TEMPLATES_REPLY_TO_REQUIRED'
-                                    | translate
-                            }}</mat-error>
-                        </mat-form-field>
-                        <mat-form-field appearance="outline" class="flex-1">
+                            <div error>
+                                {{
+                                    'APP.CONCIERGE.EMAIL_TEMPLATES_REPLY_TO_REQUIRED'
+                                        | translate
+                                }}
+                            </div>
+                        </app-form-field>
+                        <app-form-field class="flex-1">
                             <input
-                                matInput
                                 [placeholder]="
                                     'APP.CONCIERGE.EMAIL_TEMPLATES_FROM'
                                         | translate
                                 "
                                 [formField]="form.from"
                             />
-                            <mat-error>{{
-                                'APP.CONCIERGE.EMAIL_TEMPLATES_FROM_REQUIRED'
-                                    | translate
-                            }}</mat-error>
-                        </mat-form-field>
+                            <div error>
+                                {{
+                                    'APP.CONCIERGE.EMAIL_TEMPLATES_FROM_REQUIRED'
+                                        | translate
+                                }}
+                            </div>
+                        </app-form-field>
                     </div>
                     <div class="flex items-center space-x-2">
-                        <mat-form-field appearance="outline" class="flex-1">
+                        <app-form-field class="flex-1">
                             <input
-                                matInput
                                 [placeholder]="
                                     'APP.CONCIERGE.EMAIL_TEMPLATES_TO'
                                         | translate
                                 "
                                 [formField]="form.to"
                             />
-                        </mat-form-field>
-                        <mat-form-field appearance="outline" class="flex-1">
+                        </app-form-field>
+                        <app-form-field class="flex-1">
                             <input
-                                matInput
                                 [placeholder]="
                                     'APP.CONCIERGE.EMAIL_TEMPLATES_CC'
                                         | translate
                                 "
                                 [formField]="form.cc"
                             />
-                        </mat-form-field>
-                        <mat-form-field appearance="outline" class="flex-1">
+                        </app-form-field>
+                        <app-form-field class="flex-1">
                             <input
-                                matInput
                                 [placeholder]="
                                     'APP.CONCIERGE.EMAIL_TEMPLATES_BCC'
                                         | translate
                                 "
                                 [formField]="form.bcc"
                             />
-                        </mat-form-field>
+                        </app-form-field>
                     </div>
                     <p class="-mt-2 mb-2 text-xs opacity-70">
                         {{
@@ -306,20 +320,21 @@ import {
                                 | translate
                         }}
                     </p>
-                    <mat-form-field appearance="outline" class="w-full">
-                        <icon matPrefix class="relative -left-1 text-2xl">
+                    <app-form-field class="w-full">
+                        <icon prefix class="relative -left-1 text-2xl">
                             description
                         </icon>
                         <input
-                            matInput
                             placeholder="Template Subject"
                             [formField]="form.subject"
                         />
-                        <mat-error>{{
-                            'APP.CONCIERGE.EMAIL_TEMPLATES_SUBJECT_REQUIRED'
-                                | translate
-                        }}</mat-error>
-                    </mat-form-field>
+                        <div error>
+                            {{
+                                'APP.CONCIERGE.EMAIL_TEMPLATES_SUBJECT_REQUIRED'
+                                    | translate
+                            }}
+                        </div>
+                    </app-form-field>
                     <rich-text-input
                         [formField]="form.html"
                         [placeholder]="
@@ -336,7 +351,7 @@ import {
                         <button
                             btn
                             type="button"
-                            matRipple
+                            ripple
                             class="w-40"
                             (click)="save()"
                         >
@@ -357,7 +372,7 @@ import {
                 <div
                     class="flex h-full w-full flex-col items-center justify-center space-y-2"
                 >
-                    <mat-spinner [diameter]="32"></mat-spinner>
+                    <app-spinner [diameter]="32"></app-spinner>
                     <p>{{ loading() }}</p>
                 </div>
             </div>
@@ -366,15 +381,17 @@ import {
     styles: [``],
     imports: [
         RouterModule,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
         TranslatePipe,
         FormField,
         RichTextInputComponent,
-        MatFormFieldModule,
-        MatInputModule,
-        MatSelectModule,
-        MatMenuModule,
-        MatTooltipModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
+        TooltipDirective,
         IconComponent,
     ],
 })

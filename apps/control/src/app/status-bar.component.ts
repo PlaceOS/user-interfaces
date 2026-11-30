@@ -1,7 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatSliderModule } from '@angular/material/slider';
 import {
     BindingDirective,
     IconComponent,
@@ -62,7 +60,7 @@ import { PulseOnChangeDirective } from './ui/pulse-on-change.directive';
                         [attr.aria-label]="
                             'APP.CONTROL.RECORDING_STOP' | translate
                         "
-                        matRipple
+                        ripple
                         class="rounded-none"
                         [disabled]="!rec_status || rec_status === 'stopped'"
                         binding
@@ -86,7 +84,7 @@ import { PulseOnChangeDirective } from './ui/pulse-on-change.directive';
                                 : 'APP.CONTROL.RECORDING_START'
                             ) | translate
                         "
-                        matRipple
+                        ripple
                         class="rounded-none"
                         binding
                         [sys]="id"
@@ -138,7 +136,7 @@ import { PulseOnChangeDirective } from './ui/pulse-on-change.directive';
             >
                 <button
                     icon
-                    matRipple
+                    ripple
                     mute
                     [attr.aria-label]="'APP.CONTROL.MUTE' | translate"
                     [attr.aria-pressed]="!!system()?.mute"
@@ -146,16 +144,17 @@ import { PulseOnChangeDirective } from './ui/pulse-on-change.directive';
                 >
                     <icon aria-hidden="true">{{ volume_icon() }}</icon>
                 </button>
-                <mat-slider
+                <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="1"
                     class="flex-1 transition-opacity duration-(--motion-fast)"
                     [class.opacity-50]="system()?.mute"
-                >
-                    <input
-                        matSliderThumb
-                        [attr.aria-label]="'APP.CONTROL.VOLUME' | translate"
-                        [ngModel]="system()?.volume || 0"
-                        (ngModelChange)="setVolume($event)"
-                /></mat-slider>
+                    [attr.aria-label]="'APP.CONTROL.VOLUME' | translate"
+                    [ngModel]="system()?.volume || 0"
+                    (ngModelChange)="setVolume($event)"
+                />
             </div>
         }
     `,
@@ -181,9 +180,7 @@ import { PulseOnChangeDirective } from './ui/pulse-on-change.directive';
     imports: [
         BindingDirective,
         PulseOnChangeDirective,
-        MatSliderModule,
         FormsModule,
-        MatRippleModule,
         IconComponent,
         MediaDurationPipe,
         TranslatePipe,

@@ -1,3 +1,4 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
     Component,
     effect,
@@ -7,15 +8,6 @@ import {
     signal,
 } from '@angular/core';
 import { form, FormField, validate } from '@angular/forms/signals';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import {
     AsyncHandler,
     getInvalidSignalFields,
@@ -25,6 +17,7 @@ import {
     UploadsService,
 } from '@placeos/common';
 import {
+    FormFieldComponent,
     FullscreenModalShellComponent,
     IconComponent,
     SettingsToggleComponent,
@@ -177,67 +170,57 @@ don't detect presence in room after a period of time"
                     <label for="booking-panel-settings-modal-custom-qr-url"
                         >Custom QR Code URL</label
                     >
-                    <mat-form-field appearance="outline" class="w-full">
+                    <app-form-field class="w-full">
                         <input
                             id="booking-panel-settings-modal-custom-qr-url"
-                            matInput
                             placeholder="/workplace/#/book/room/?room_id=sys-123456"
                             [formField]="form.custom_qr_url"
                         />
-                        <mat-error>
-                            Custom QR Code URL must be a valid URL
-                        </mat-error>
-                        <mat-hint>
+                        <div error>Custom QR Code URL must be a valid URL</div>
+                        <div hint>
                             Custom QR Code URL will replace the default Booking
                             QR Code
-                        </mat-hint>
-                    </mat-form-field>
+                        </div>
+                    </app-form-field>
                 </div>
                 <div class="mb-2">
                     <label for="booking-panel-settings-modal-custom-qr-color"
                         >Custom QR Color</label
                     >
-                    <mat-form-field appearance="outline" class="w-full">
+                    <app-form-field class="w-full">
                         <input
                             id="booking-panel-settings-modal-custom-qr-color"
-                            matInput
                             placeholder="#4A2C89"
                             [formField]="form.custom_qr_color"
                         />
-                    </mat-form-field>
+                    </app-form-field>
                 </div>
                 <div class="flex space-x-4">
                     <div class="flex-1">
                         <label for="booking-panel-settings-modal-control-ui"
                             >Control UI URL</label
                         >
-                        <mat-form-field appearance="outline" class="w-full">
+                        <app-form-field class="w-full">
                             <input
                                 id="booking-panel-settings-modal-control-ui"
-                                matInput
                                 [formField]="form.control_ui"
                                 placeholder="https://control.example.com/..."
                             />
-                            <mat-error
-                                >Control UI must be a valid URL</mat-error
-                            >
-                        </mat-form-field>
+                            <div error>Control UI must be a valid URL</div>
+                        </app-form-field>
                     </div>
                     <div class="flex-1">
                         <label for="booking-panel-settings-modal-catering-ui"
                             >Catering UI URL</label
                         >
-                        <mat-form-field appearance="outline" class="w-full">
+                        <app-form-field class="w-full">
                             <input
                                 id="booking-panel-settings-modal-catering-ui"
-                                matInput
                                 [formField]="form.catering_ui"
                                 placeholder="https://catering.example.com/..."
                             />
-                            <mat-error>
-                                Catering UI must be a valid URL
-                            </mat-error>
-                        </mat-form-field>
+                            <div error>Catering UI must be a valid URL</div>
+                        </app-form-field>
                     </div>
                 </div>
                 <div class="flex space-x-4">
@@ -246,20 +229,14 @@ don't detect presence in room after a period of time"
                             >Room Image URL</label
                         >
                         <div class="flex space-x-2">
-                            <mat-form-field
-                                appearance="outline"
-                                class="w-1/2 flex-1"
-                            >
+                            <app-form-field class="w-1/2 flex-1">
                                 <input
                                     id="booking-panel-settings-modal-room-image"
-                                    matInput
                                     placeholder="/assets/images/room_test1.png"
                                     [formField]="form.room_image"
                                 />
-                                <mat-error>
-                                    Room Image must be a valid URL
-                                </mat-error>
-                            </mat-form-field>
+                                <div error>Room Image must be a valid URL</div>
+                            </app-form-field>
                             <!--
                                 The button is the control. The file input on top takes mouse clicks
                                 and dropped files, and the button opens it for keyboard users
@@ -267,7 +244,7 @@ don't detect presence in room after a period of time"
                             <button
                                 type="button"
                                 icon
-                                matRipple
+                                ripple
                                 [disabled]="uploading()"
                                 class="bg-secondary text-secondary-content h-12 w-12 rounded-sm"
                                 aria-label="Upload room image"
@@ -293,24 +270,20 @@ don't detect presence in room after a period of time"
                             >Offline Image URL</label
                         >
                         <div class="flex space-x-2">
-                            <mat-form-field
-                                appearance="outline"
-                                class="w-1/2 flex-1"
-                            >
+                            <app-form-field class="w-1/2 flex-1">
                                 <input
                                     id="booking-panel-settings-modal-offline-image"
-                                    matInput
                                     placeholder="/assets/images/offline1.png"
                                     [formField]="form.offline_image"
                                 />
-                                <mat-error>
+                                <div error>
                                     Offline Image must be a valid URL
-                                </mat-error>
-                            </mat-form-field>
+                                </div>
+                            </app-form-field>
                             <button
                                 type="button"
                                 icon
-                                matRipple
+                                ripple
                                 [disabled]="uploading()"
                                 class="bg-secondary text-secondary-content relative h-12 w-12 rounded-sm"
                                 aria-label="Upload offline image"
@@ -347,14 +320,10 @@ don't detect presence in room after a period of time"
     ],
     imports: [
         FullscreenModalShellComponent,
-        MatRippleModule,
         IconComponent,
-        MatProgressSpinnerModule,
-        MatFormFieldModule,
-        MatInputModule,
+        FormFieldComponent,
         SettingsToggleComponent,
         DurationFieldComponent,
-        MatDialogModule,
         FormField,
     ],
 })
@@ -366,9 +335,11 @@ export class BookingPanelSettingsModalComponent
     private _uploads = inject(UploadsService);
     private _data = inject<{
         zone: PlaceZone;
-    }>(MAT_DIALOG_DATA);
+    }>(DIALOG_DATA);
     private _dialog_ref =
-        inject<MatDialogRef<BookingPanelSettingsModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, BookingPanelSettingsModalComponent>>(
+            DialogRef,
+        );
 
     public loading = signal('');
     public uploading = signal(0);

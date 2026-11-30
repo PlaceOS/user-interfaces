@@ -4,15 +4,15 @@ import { MockProvider } from 'ng-mocks';
 
 import { BookingFormService } from '@placeos/bookings';
 import {
-    setNotifyOutlet,
+    clearToasts,
     settingSignal,
     SettingsService,
+    toasts,
 } from '@placeos/common';
 import { LandingQuickBookComponent } from '../../app/landing/landing-quick-book.component';
 
 describe('LandingQuickBookComponent', () => {
     let spectator: Spectator<LandingQuickBookComponent>;
-    let notify_open: any;
     const createComponent = createComponentFactory({
         component: LandingQuickBookComponent,
         detectChanges: false,
@@ -38,17 +38,13 @@ describe('LandingQuickBookComponent', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         settingSignal<string[]>('features', []).set(['desks', 'parking']);
         spectator = createComponent();
     });
 
     afterEach(() => {
-        setNotifyOutlet(null, true);
+        clearToasts();
     });
 
     it('exposes enabled features from settings', () => {
@@ -75,8 +71,8 @@ describe('LandingQuickBookComponent', () => {
         await spectator.component.book('desk');
         expect(form.newForm).toHaveBeenCalledWith('desk');
         expect(form.setOptions).toHaveBeenCalledWith({ type: 'desk' });
-        expect(notify_open).toHaveBeenCalled();
-        expect(notify_open.mock.calls[0][0]).toBe(
+        expect(toasts().length).toBeGreaterThan(0);
+        expect(toasts()[0].message).toBe(
             'No desk available for the current building',
         );
         expect(form.confirmPost).not.toHaveBeenCalled();
@@ -104,7 +100,7 @@ describe('LandingQuickBookComponent', () => {
             'success',
         ]);
         expect(form.resetForm).toHaveBeenCalled();
-        expect(notify_open).not.toHaveBeenCalled();
+        expect(toasts()).toHaveLength(0);
     });
 
     it('reports availability failures and allows another attempt', async () => {
@@ -115,7 +111,7 @@ describe('LandingQuickBookComponent', () => {
 
         await spectator.component.book('desk');
 
-        expect(notify_open.mock.calls[0][0]).toContain(
+        expect(toasts()[0].message).toContain(
             'Please try again or use Bookings',
         );
         expect(spectator.component.loading()).toBe('');
@@ -143,7 +139,7 @@ describe('LandingQuickBookComponent', () => {
             await vi.advanceTimersByTimeAsync(15_000);
             await request;
             expect(spectator.component.loading()).toBe('');
-            expect(notify_open).toHaveBeenCalled();
+            expect(toasts().length).toBeGreaterThan(0);
 
             resolve_resources([]);
             await Promise.resolve();
@@ -172,7 +168,7 @@ describe('LandingQuickBookComponent', () => {
         cancel('User cancelled');
         await request;
         expect(spectator.component.loading()).toBe('');
-        expect(notify_open).not.toHaveBeenCalled();
+        expect(toasts()).toHaveLength(0);
     });
 
     it('resets the form without navigating when confirmation fails', async () => {

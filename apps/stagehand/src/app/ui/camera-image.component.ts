@@ -1,8 +1,8 @@
 import { Component, computed, input, signal } from '@angular/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import {
     AuthenticatedImageDirective,
     IconComponent,
+    SpinnerComponent,
 } from '@placeos/components';
 
 /**
@@ -32,7 +32,7 @@ import {
                 role="status"
                 [attr.aria-label]="'Loading ' + alt()"
             >
-                <mat-spinner [diameter]="spinner_diameter()"></mat-spinner>
+                <app-spinner [diameter]="spinner_diameter()"></app-spinner>
             </div>
         } @else if (state() === 'error') {
             <div
@@ -54,11 +54,7 @@ import {
             }
         `,
     ],
-    imports: [
-        AuthenticatedImageDirective,
-        IconComponent,
-        MatProgressSpinnerModule,
-    ],
+    imports: [AuthenticatedImageDirective, IconComponent, SpinnerComponent],
 })
 export class CameraImageComponent {
     /** The camera's snapshot URL, without the refresh timestamp */

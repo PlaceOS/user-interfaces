@@ -7,9 +7,6 @@ import {
     ResourceRef,
     Signal,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
 import { BookingAsset, BookingFormService } from '@placeos/bookings';
 import {
@@ -22,6 +19,8 @@ import {
     AuthenticatedImageDirective,
     IconComponent,
     LevelPipe,
+    SpinnerComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { EventFormService } from '@placeos/events';
@@ -130,10 +129,10 @@ export interface FavoriteEntry {
                                 </div>
                                 <button
                                     icon
-                                    matRipple
+                                    ripple
                                     name="remove-favourite"
                                     class="absolute top-1 right-1"
-                                    [matTooltip]="
+                                    [appTooltip]="
                                         'APP.WORKPLACE.FAVOURITES_REMOVE'
                                             | translate
                                     "
@@ -148,7 +147,7 @@ export interface FavoriteEntry {
                             </div>
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 name="book-favourite"
                                 class="inverse w-full"
                                 (click)="bookResource(item)"
@@ -163,7 +162,7 @@ export interface FavoriteEntry {
                     favourites-loading
                     class="bg-base-200 flex min-h-64 w-full flex-1 items-center justify-center rounded-xl p-8"
                 >
-                    <mat-spinner [diameter]="32"></mat-spinner>
+                    <app-spinner [diameter]="32"></app-spinner>
                 </div>
             } @else {
                 <div
@@ -187,9 +186,8 @@ export interface FavoriteEntry {
         IconComponent,
         TranslatePipe,
         LevelPipe,
-        MatRippleModule,
-        MatTooltipModule,
-        MatProgressSpinnerModule,
+        TooltipDirective,
+        SpinnerComponent,
         AuthenticatedImageDirective,
     ],
 })

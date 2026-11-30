@@ -1,3 +1,4 @@
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { CommonModule } from '@angular/common';
 import {
     Component,
@@ -8,10 +9,6 @@ import {
     viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
 import {
     AsyncHandler,
@@ -22,6 +19,9 @@ import {
 } from '@placeos/common';
 import {
     IconComponent,
+    MENU_POSITIONS_END,
+    SpinnerComponent,
+    TooltipDirective,
     TranslatePipe,
     UserAvatarComponent,
 } from '@placeos/components';
@@ -57,17 +57,17 @@ import { LandingStateService } from './landing-state.service';
                                     [class.bg-success]="user.location === 'wfo'"
                                     [class.bg-warning]="user.location === 'wfh'"
                                     [class.bg-neutral]="!user.location"
-                                    [matTooltip]="user.location_name"
+                                    [appTooltip]="user.location_name"
                                 ></div>
                             }
                         </div>
                         <div class="w-1/2 flex-1 leading-tight">
-                            <div class="truncate" [matTooltip]="user.name">
+                            <div class="truncate" [appTooltip]="user.name">
                                 {{ user.name }}
                             </div>
                             <div
                                 class="truncate text-sm"
-                                [matTooltip]="user.organisation"
+                                [appTooltip]="user.organisation"
                             >
                                 {{ user.organisation }}
                             </div>
@@ -79,45 +79,48 @@ import { LandingStateService } from './landing-state.service';
                             icon
                             default
                             name="colleague-more"
-                            [matMenuTriggerFor]="menu"
+                            [cdkMenuTriggerFor]="menu"
+                            [cdkMenuPosition]="menu_positions"
                             [attr.aria-label]="
                                 'COMMON.MORE_OPTIONS' | translate
                             "
                         >
                             <icon>more_horiz</icon>
                         </button>
-                        <mat-menu #menu="matMenu" xPosition="before">
-                            <button
-                                mat-menu-item
-                                name="meeting-with-colleague"
-                                (click)="newMeeting(user)"
-                            >
-                                <div class="flex items-center space-x-2">
-                                    <icon class="text-2xl">today</icon>
-                                    <div>
-                                        {{
-                                            'APP.WORKPLACE.COLLEAGUE_NEW_MEETING'
-                                                | translate
-                                        }}
+                        <ng-template #menu
+                            ><div cdkMenu>
+                                <button
+                                    cdkMenuItem
+                                    name="meeting-with-colleague"
+                                    (click)="newMeeting(user)"
+                                >
+                                    <div class="flex items-center space-x-2">
+                                        <icon class="text-2xl">today</icon>
+                                        <div>
+                                            {{
+                                                'APP.WORKPLACE.COLLEAGUE_NEW_MEETING'
+                                                    | translate
+                                            }}
+                                        </div>
                                     </div>
-                                </div>
-                            </button>
-                            <button
-                                name="remove-colleague"
-                                mat-menu-item
-                                (click)="removeUser(user)"
-                            >
-                                <div class="flex items-center space-x-2">
-                                    <icon class="text-2xl">cancel</icon>
-                                    <div>
-                                        {{
-                                            'APP.WORKPLACE.COLLEAGUE_REMOVE'
-                                                | translate
-                                        }}
+                                </button>
+                                <button
+                                    name="remove-colleague"
+                                    cdkMenuItem
+                                    (click)="removeUser(user)"
+                                >
+                                    <div class="flex items-center space-x-2">
+                                        <icon class="text-2xl">cancel</icon>
+                                        <div>
+                                            {{
+                                                'APP.WORKPLACE.COLLEAGUE_REMOVE'
+                                                    | translate
+                                            }}
+                                        </div>
                                     </div>
-                                </div>
-                            </button>
-                        </mat-menu>
+                                </button>
+                            </div></ng-template
+                        >
                     </div>
                 }
             } @else {
@@ -134,7 +137,7 @@ import { LandingStateService } from './landing-state.service';
         <button
             btn
             name="open-colleague-search"
-            matRipple
+            ripple
             class="inverse m-2 w-[calc(100%-1rem)]"
             (click)="openSearch()"
         >
@@ -166,7 +169,7 @@ import { LandingStateService } from './landing-state.service';
                     @if (search_results().length) {
                         @for (user of search_results(); track user) {
                             <button
-                                matRipple
+                                ripple
                                 name="add-colleague"
                                 class="flex min-h-12 w-full items-center space-x-2 p-1 text-left"
                                 (click)="addUser(user)"
@@ -212,7 +215,7 @@ import { LandingStateService } from './landing-state.service';
                 <div
                     class="flex h-full w-full flex-col items-center justify-center space-y-2 p-8"
                 >
-                    <mat-spinner diameter="32"></mat-spinner>
+                    <app-spinner diameter="32"></app-spinner>
                     <p class="text-center text-sm opacity-60">
                         {{
                             'APP.WORKPLACE.COLLEAGUE_SEARCH_LOADING' | translate
@@ -240,15 +243,17 @@ import { LandingStateService } from './landing-state.service';
         CommonModule,
         TranslatePipe,
         IconComponent,
-        MatRippleModule,
-        MatProgressSpinnerModule,
-        MatTooltipModule,
+        SpinnerComponent,
+        TooltipDirective,
         UserAvatarComponent,
         FormsModule,
-        MatMenuModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
     ],
 })
 export class LandingColleaguesComponent extends AsyncHandler {
+    public readonly menu_positions = MENU_POSITIONS_END;
     private _state = inject(LandingStateService);
     private _settings = inject(SettingsService);
     private _event_form = inject(EventFormService);

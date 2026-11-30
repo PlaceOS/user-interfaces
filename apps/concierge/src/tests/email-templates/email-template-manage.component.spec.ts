@@ -2,7 +2,7 @@ import { Clipboard } from '@angular/cdk/clipboard';
 import { signal } from '@angular/core';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { OrganisationService, setNotifyOutlet } from '@placeos/common';
+import { clearToasts, OrganisationService, toasts } from '@placeos/common';
 import { MockComponent, MockProvider } from 'ng-mocks';
 import { of } from 'rxjs';
 
@@ -18,7 +18,6 @@ describe('EmailTemplateManageComponent', () => {
     const clipboard_copy = vi.fn();
     const template_groups = signal<unknown[]>([]);
     let param_map: any;
-    let notify_open: ReturnType<typeof vi.fn>;
 
     const createComponent = createComponentFactory({
         component: EmailTemplateManageComponent,
@@ -46,27 +45,21 @@ describe('EmailTemplateManageComponent', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         template_groups.set([]);
         param_map = of(convertToParamMap({}));
         spectator = createComponent();
     });
 
     afterEach(() => {
-        setNotifyOutlet(null, true);
+        clearToasts();
     });
 
     it('should copy a placeholder token and notify', () => {
         spectator.component.copyField('booking_ref');
         expect(clipboard_copy).toHaveBeenCalledWith('%{booking_ref}');
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['success'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'success' }),
         );
     });
 
@@ -97,7 +90,7 @@ describe('EmailTemplateManageComponent', () => {
 
         const saving = spectator.component.save();
         spectator.detectChanges();
-        expect(spectator.query('mat-spinner')).toBeTruthy();
+        expect(spectator.query('app-spinner')).toBeTruthy();
         // The page behind the overlay
         const page = spectator.element.firstElementChild as HTMLElement;
         expect(page.inert).toBe(true);
@@ -105,7 +98,7 @@ describe('EmailTemplateManageComponent', () => {
         finish();
         await saving;
         spectator.detectChanges();
-        expect(spectator.query('mat-spinner')).toBeFalsy();
+        expect(spectator.query('app-spinner')).toBeFalsy();
     });
 
     it('should save the template with extracted text and navigate away', async () => {

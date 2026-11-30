@@ -13,17 +13,16 @@ import {
     CalendarEvent,
     CateringItem,
     CateringOrder,
+    clearToasts,
     EMPTY_USER,
     OrganisationService,
     setCurrentUser,
     SettingsService,
     Space,
     StaffUser,
+    toasts,
 } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
-import { EMPTY, Observable, of } from 'rxjs';
-
-import { setNotifyOutlet } from 'libs/common/src/lib/notifications';
 
 // Workspace fns are bundled and cannot be mocked, so stub the API layer below them.
 vi.mock('@placeos/ts-client', { spy: true });
@@ -247,17 +246,7 @@ describe('CateringOrdersService', () => {
     });
 
     describe('changeStatus', () => {
-        const notify_open = vi.fn(() => ({
-            onAction: (): Observable<void> => EMPTY,
-            dismiss: vi.fn(),
-        }));
-
-        beforeEach(() => {
-            notify_open.mockClear();
-            setNotifyOutlet({ open: notify_open } as any, true);
-        });
-
-        afterEach(() => setNotifyOutlet(null, true));
+        beforeEach(() => clearToasts());
 
         it('should offer undo that puts back the previous status', async () => {
             const update = vi
@@ -266,27 +255,22 @@ describe('CateringOrdersService', () => {
                     order.status = status;
                     return undefined;
                 });
-            // Click the undo action as soon as the message shows
-            notify_open.mockImplementationOnce(() => ({
-                onAction: () => of(undefined),
-                dismiss: vi.fn(),
-            }));
             const order = new CateringOrder({ status: 'accepted' });
             await spectator.service.changeStatus(order, 'ready');
+            expect(toasts()).toEqual([
+                expect.objectContaining({ action: 'COMMON.UNDO' }),
+            ]);
+            // Click the undo action of the message
+            toasts()[0].on_action();
             await flush();
 
-            expect(notify_open).toHaveBeenCalledWith(
-                expect.anything(),
-                'COMMON.UNDO',
-                expect.anything(),
-            );
             expect(update.mock.calls).toEqual([
                 [order, 'ready'],
                 [order, 'accepted'],
             ]);
             expect(order.status).toBe('accepted');
             // The undo does not offer undo again
-            expect(notify_open).toHaveBeenCalledTimes(1);
+            expect(toasts()).toHaveLength(1);
         });
 
         it('should do nothing when the status does not change', async () => {
@@ -295,7 +279,7 @@ describe('CateringOrdersService', () => {
             await spectator.service.changeStatus(order, 'ready');
 
             expect(update).not.toHaveBeenCalled();
-            expect(notify_open).not.toHaveBeenCalled();
+            expect(toasts()).toEqual([]);
         });
 
         it('should notify without undo when a status change fails', async () => {
@@ -305,12 +289,10 @@ describe('CateringOrdersService', () => {
             const order = new CateringOrder({ status: 'accepted' });
             await spectator.service.changeStatus(order, 'ready');
 
-            expect(notify_open).toHaveBeenCalledTimes(1);
-            expect(notify_open).not.toHaveBeenCalledWith(
-                expect.anything(),
-                'COMMON.UNDO',
-                expect.anything(),
-            );
+            expect(toasts()).toEqual([
+                expect.objectContaining({ type: 'error' }),
+            ]);
+            expect(toasts()[0].action).not.toBe('COMMON.UNDO');
         });
     });
 

@@ -1,10 +1,11 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import {
+    clearToasts,
     OrganisationService,
-    setNotifyOutlet,
     SettingsService,
+    toasts,
 } from '@placeos/common';
 import { ConfirmModalComponent } from '@placeos/components';
 import {
@@ -37,11 +38,6 @@ type SignageTemplateServiceTestAccess = SignageTemplateService &
 
 vi.mock('@placeos/ts-client', { spy: true });
 
-const notify_open = vi.fn(() => ({
-    onAction: () => ({ subscribe: () => ({ unsubscribe: () => {} }) }),
-    dismiss: vi.fn(),
-}));
-
 describe('SignageTemplateService', () => {
     const settings = {
         get: vi.fn(),
@@ -60,21 +56,21 @@ describe('SignageTemplateService', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         dialog.openDialogs = [];
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         settings.get.mockReturnValue(false);
         dialog.open.mockReturnValue({
-            afterClosed: () => ({
+            closed: {
                 subscribe: (handler: (value?: unknown) => void) => {
                     Promise.resolve().then(() => handler(undefined));
                     return { unsubscribe: vi.fn() };
                 },
-            }),
+            },
         });
         TestBed.configureTestingModule({
             providers: [
                 { provide: SettingsService, useValue: settings },
                 { provide: OrganisationService, useValue: org },
-                { provide: MatDialog, useValue: dialog },
+                { provide: Dialog, useValue: dialog },
             ],
         });
     });
@@ -94,19 +90,19 @@ describe('SignageTemplateService', () => {
                 event: of({ reason: 'done' }),
                 loading: { set: vi.fn() },
             },
-            afterClosed: () => NEVER,
+            closed: NEVER,
             close: vi.fn(),
         });
     }
 
     function closeNextDialogWith(value: unknown) {
         dialog.open.mockReturnValue({
-            afterClosed: () => ({
+            closed: {
                 subscribe: (handler: (result: unknown) => void) => {
                     Promise.resolve().then(() => handler(value));
                     return { unsubscribe: vi.fn() };
                 },
-            }),
+            },
         });
     }
 
@@ -177,11 +173,12 @@ describe('SignageTemplateService', () => {
         await service.removeTemplate(template);
 
         expect(dialog.open.mock.results[0].value.close).toHaveBeenCalled();
-        expect(notify_open).toHaveBeenCalledExactlyOnceWith(
-            'Error removing template',
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
-        );
+        expect(toasts()).toEqual([
+            expect.objectContaining({
+                type: 'error',
+                message: 'Error removing template',
+            }),
+        ]);
         expect(service.selected_template()).toBe(template);
     });
 
@@ -202,12 +199,12 @@ describe('SignageTemplateService', () => {
             ],
         });
         dialog.open.mockReturnValue({
-            afterClosed: () => ({
+            closed: {
                 subscribe: (handler: (value: string) => void) => {
                     Promise.resolve().then(() => handler('group-2'));
                     return { unsubscribe: vi.fn() };
                 },
-            }),
+            },
         });
 
         await service.shareTemplate(
@@ -259,14 +256,14 @@ describe('SignageTemplateService', () => {
         ]);
         (requestApprovalSignageTemplate as any).mockResolvedValue({});
         dialog.open.mockReturnValue({
-            afterClosed: () => ({
+            closed: {
                 subscribe: (handler: (value?: unknown) => void) => {
                     Promise.resolve().then(() =>
                         handler({ approver_id: 'user-1', message: 'Review' }),
                     );
                     return { unsubscribe: vi.fn() };
                 },
-            }),
+            },
         });
 
         await service.requestTemplateApproval(template);
@@ -311,11 +308,12 @@ describe('SignageTemplateService', () => {
 
         await service.requestTemplateApproval(template);
 
-        expect(notify_open).toHaveBeenCalledExactlyOnceWith(
-            'Error requesting template approval',
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
-        );
+        expect(toasts()).toEqual([
+            expect.objectContaining({
+                type: 'error',
+                message: 'Error requesting template approval',
+            }),
+        ]);
         expect(service.templates()[0].approval_requested).toBe(false);
     });
 
@@ -331,11 +329,11 @@ describe('SignageTemplateService', () => {
         await service.requestTemplateApproval(template);
 
         expect(dialog.open).not.toHaveBeenCalled();
-        expect(notify_open).toHaveBeenCalledTimes(2);
-        expect(notify_open).toHaveBeenLastCalledWith(
-            'Save or discard the layout changes first.',
-            expect.anything(),
-            expect.anything(),
+        expect(toasts()).toHaveLength(2);
+        expect(toasts().at(-1)).toEqual(
+            expect.objectContaining({
+                message: 'Save or discard the layout changes first.',
+            }),
         );
     });
 
@@ -394,7 +392,7 @@ describe('SignageTemplateService', () => {
                 Object.create(ConfirmModalComponent.prototype),
                 { event: of({ reason: 'done' }), loading: { set: vi.fn() } },
             ),
-            afterClosed: () => NEVER,
+            closed: NEVER,
             close: vi.fn(),
             disableClose: false,
         };
@@ -420,7 +418,7 @@ describe('SignageTemplateService', () => {
         service.selected_template.set(draft);
         dialog.open.mockReturnValue({
             componentInstance: { event: NEVER, loading: { set: vi.fn() } },
-            afterClosed: () => of(undefined),
+            closed: of(undefined),
             close: vi.fn(),
         });
 
@@ -681,10 +679,11 @@ describe('SignageTemplateService', () => {
         expect(changed).toBe(false);
         expect(dialog.open).not.toHaveBeenCalled();
         expect(service.template_mapping_opening()).toBe(false);
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.any(String),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: expect.any(String),
+            }),
         );
     });
 

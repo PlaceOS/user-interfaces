@@ -1,4 +1,4 @@
-import { MatDialogRef } from '@angular/material/dialog';
+import { DialogRef } from '@angular/cdk/dialog';
 import { Desk, DialogEvent, nextValueFrom } from '@placeos/common';
 import { DeskModalComponent } from './desk-modal.component';
 
@@ -10,10 +10,10 @@ export type DeskModalValue = Partial<Desk> & { zone_id?: string };
  * or with the close value if the modal closes first.
  */
 export function deskModalResult(
-    ref: MatDialogRef<DeskModalComponent>,
+    ref: DialogRef<DialogEvent<DeskModalValue>, DeskModalComponent>,
 ): Promise<DialogEvent<DeskModalValue> | undefined> {
     return Promise.race([
-        nextValueFrom(ref.afterClosed()),
+        nextValueFrom(ref.closed),
         new Promise<DialogEvent<DeskModalValue>>((resolve) => {
             const sub = ref.componentInstance.event.subscribe((event) => {
                 if (event?.reason !== 'done') return;

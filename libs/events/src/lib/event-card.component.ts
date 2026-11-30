@@ -8,9 +8,6 @@ import {
     OnInit,
     signal,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import {
     AsyncHandler,
@@ -24,7 +21,9 @@ import {
 } from '@placeos/common';
 import { format, isSameDay } from 'date-fns';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { OrganisationService } from '@placeos/common';
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { StatusPillComponent } from 'libs/components/src/lib/status-pill.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
@@ -65,8 +64,8 @@ import { GroupEventDetailsModalComponent } from './group-event-details-modal.com
                     >
                         <icon
                             [label]="typeLabel | translate"
-                            [matTooltip]="typeLabel | translate"
-                            matTooltipPosition="left"
+                            [appTooltip]="typeLabel | translate"
+                            appTooltipPosition="left"
                         >
                             {{ typeIcon }}
                         </icon>
@@ -90,7 +89,7 @@ import { GroupEventDetailsModalComponent } from './group-event-details-modal.com
                             <icon
                                 class="text-2xl"
                                 [label]="recurr_tooltip()"
-                                [matTooltip]="recurr_tooltip()"
+                                [appTooltip]="recurr_tooltip()"
                                 >event_repeat</icon
                             >
                         }
@@ -100,8 +99,8 @@ import { GroupEventDetailsModalComponent } from './group-event-details-modal.com
                     >
                         <div class="flex items-center px-4">
                             <icon
-                                [matTooltip]="'RESOURCE.ROOM' | translate"
-                                matTooltipPosition="right"
+                                [appTooltip]="'RESOURCE.ROOM' | translate"
+                                appTooltipPosition="right"
                                 >meeting_room</icon
                             >
                             <div class="mx-2 truncate">
@@ -194,16 +193,15 @@ import { GroupEventDetailsModalComponent } from './group-event-details-modal.com
     imports: [
         CommonModule,
         TranslatePipe,
-        MatRippleModule,
         RouterModule,
-        MatTooltipModule,
+        TooltipDirective,
         StatusPillComponent,
         IconComponent,
         UserAvatarComponent,
     ],
 })
 export class EventCardComponent extends AsyncHandler implements OnInit {
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _route = inject(ActivatedRoute);
     private _org = inject(OrganisationService);
     private _space_pipe = inject(SpacePipe);

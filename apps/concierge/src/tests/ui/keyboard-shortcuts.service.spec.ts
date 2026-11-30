@@ -165,7 +165,7 @@ describe('KeyboardShortcutsService', () => {
         button.addEventListener('click', click);
 
         const dialog = addElement(
-            '<div id="dialog" class="mat-mdc-dialog-container"></div>',
+            '<div id="dialog" class="cdk-dialog-container"></div>',
             'dialog',
         );
         press('n');

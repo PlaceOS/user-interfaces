@@ -1,11 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterModule } from '@angular/router';
 import {
     AuthenticatedImageDirective,
     LoadErrorComponent,
+    ProgressBarComponent,
     TranslatePipe,
 } from '@placeos/components';
 import { AssetManagerStateService } from './asset-manager-state.service';
@@ -39,7 +38,7 @@ import { AssetManagerStateService } from './asset-manager-state.service';
                                 animate.enter="motion-fade-in"
                             >
                                 <a
-                                    matRipple
+                                    ripple
                                     class="border-base-200 flex items-center space-x-4 rounded-sm border p-4 text-left hover:border-indigo-400"
                                     *ngFor="let asset of products()[group.id]"
                                     [routerLink]="[
@@ -99,7 +98,7 @@ import { AssetManagerStateService } from './asset-manager-state.service';
                                 animate.enter="motion-fade-in"
                             >
                                 <a
-                                    matRipple
+                                    ripple
                                     class="border-base-200 bg-base-100 m-2 flex h-44 w-40 flex-col rounded-sm border text-left shadow-sm hover:border-indigo-400"
                                     *ngFor="let asset of products()[group.id]"
                                     [routerLink]="[
@@ -157,7 +156,7 @@ import { AssetManagerStateService } from './asset-manager-state.service';
                 </div>
             </ng-container>
         </div>
-        <mat-progress-bar *ngIf="loading()" mode="indeterminate" />
+        <app-progress-bar *ngIf="loading()" />
         <ng-template #empty_state>
             <load-error
                 *ngIf="load_error(); else no_assets"
@@ -177,7 +176,7 @@ import { AssetManagerStateService } from './asset-manager-state.service';
                 </p>
                 <a
                     btn
-                    matRipple
+                    ripple
                     *ngIf="!options().search"
                     [routerLink]="[base_route, 'manage', 'group']"
                 >
@@ -197,8 +196,7 @@ import { AssetManagerStateService } from './asset-manager-state.service';
     ],
     imports: [
         CommonModule,
-        MatProgressBarModule,
-        MatRippleModule,
+        ProgressBarComponent,
         RouterModule,
         TranslatePipe,
         AuthenticatedImageDirective,

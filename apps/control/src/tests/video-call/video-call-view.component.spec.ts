@@ -1,12 +1,15 @@
 import { signal } from '@angular/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import {
     createRoutingFactory,
     SpectatorRouting,
 } from '@ngneat/spectator/vitest';
 import { MockComponent, MockPipe, MockProvider } from 'ng-mocks';
 
-import { ChangelogService, TranslatePipe } from '@placeos/components';
+import {
+    ChangelogService,
+    SpinnerComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import { ControlStateService } from '../../app/control-state.service';
 import { ControlStatusBarComponent } from '../../app/status-bar.component';
 import { TopbarHeaderComponent } from '../../app/topbar-header.component';
@@ -34,7 +37,7 @@ describe('ControlVideoCallViewComponent', () => {
             MockComponent(ControlConnectingComponent),
             MockPipe(TranslatePipe, (v) => v),
         ],
-        imports: [MatProgressSpinnerModule],
+        imports: [SpinnerComponent],
         providers: [
             { provide: ControlStateService, useValue: state_mock },
             MockProvider(ChangelogService, {

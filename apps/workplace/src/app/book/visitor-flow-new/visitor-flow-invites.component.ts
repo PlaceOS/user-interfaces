@@ -7,13 +7,6 @@ import {
     signal,
 } from '@angular/core';
 import { FormField } from '@angular/forms/signals';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatRadioModule } from '@angular/material/radio';
-import { MatSelectModule } from '@angular/material/select';
 import {
     BookingFormService,
     normaliseVisitorEmail,
@@ -30,7 +23,13 @@ import {
     SettingsService,
     User,
 } from '@placeos/common';
-import { TranslatePipe } from '@placeos/components';
+import {
+    AutocompleteComponent,
+    AutocompleteTriggerDirective,
+    FormFieldComponent,
+    OptionComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import { UserListFieldComponent } from '@placeos/form-fields';
 
 @Component({
@@ -47,9 +46,8 @@ import { UserListFieldComponent } from '@placeos/form-fields';
                                 {{ 'BOOKINGS.VISITOR_NAME' | translate }}
                                 <span>*</span>
                             </label>
-                            <mat-form-field appearance="outline" class="w-full">
+                            <app-form-field class="w-full">
                                 <input
-                                    matInput
                                     id="visitor-name"
                                     [formField]="form.asset_name"
                                     [placeholder]="
@@ -61,18 +59,16 @@ import { UserListFieldComponent } from '@placeos/form-fields';
                                             model().asset_name || ''
                                         )
                                     "
-                                    [matAutocomplete]="name_auto"
+                                    [appAutocomplete]="name_auto"
                                 />
-                            </mat-form-field>
-                            <mat-autocomplete #name_auto="matAutocomplete">
+                            </app-form-field>
+                            <app-autocomplete
+                                #name_auto="appAutocomplete"
+                                [displayWith]="visitor_name"
+                                (optionSelected)="setVisitor($event.value)"
+                            >
                                 @for (item of filtered_visitors(); track item) {
-                                    <mat-option
-                                        [value]="item.name"
-                                        (onSelectionChange)="
-                                            $event.isUserInput &&
-                                                setVisitor(item)
-                                        "
-                                    >
+                                    <app-option [value]="item">
                                         <div
                                             class="flex flex-col leading-tight"
                                         >
@@ -86,18 +82,17 @@ import { UserListFieldComponent } from '@placeos/form-fields';
                                                 }}
                                             </div>
                                         </div>
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-autocomplete>
+                            </app-autocomplete>
                         </div>
                         <div class="flex flex-1 flex-col">
                             <label for="visitor-email">
                                 {{ 'BOOKINGS.VISITOR_EMAIL' | translate }}
                                 <span>*</span>
                             </label>
-                            <mat-form-field appearance="outline" class="w-full">
+                            <app-form-field class="w-full">
                                 <input
-                                    matInput
                                     id="visitor-email"
                                     type="email"
                                     [formField]="form.asset_id"
@@ -108,21 +103,19 @@ import { UserListFieldComponent } from '@placeos/form-fields';
                                     (focus)="
                                         search_term.set(model().asset_id || '')
                                     "
-                                    [matAutocomplete]="email_auto"
+                                    [appAutocomplete]="email_auto"
                                 />
-                                <mat-error>
+                                <div error>
                                     {{ 'FORM.EMAIL_REQUIRED' | translate }}
-                                </mat-error>
-                            </mat-form-field>
-                            <mat-autocomplete #email_auto="matAutocomplete">
+                                </div>
+                            </app-form-field>
+                            <app-autocomplete
+                                #email_auto="appAutocomplete"
+                                [displayWith]="visitor_email"
+                                (optionSelected)="setVisitor($event.value)"
+                            >
                                 @for (item of filtered_visitors(); track item) {
-                                    <mat-option
-                                        [value]="item.email"
-                                        (onSelectionChange)="
-                                            $event.isUserInput &&
-                                                setVisitor(item)
-                                        "
-                                    >
+                                    <app-option [value]="item">
                                         <div
                                             class="flex flex-col leading-tight"
                                         >
@@ -136,9 +129,9 @@ import { UserListFieldComponent } from '@placeos/form-fields';
                                                 }}
                                             </div>
                                         </div>
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-autocomplete>
+                            </app-autocomplete>
                         </div>
                     </div>
                     <div
@@ -148,24 +141,22 @@ import { UserListFieldComponent } from '@placeos/form-fields';
                             <label for="company">{{
                                 'COMMON.ORGANISATION' | translate
                             }}</label>
-                            <mat-form-field appearance="outline" class="w-full">
+                            <app-form-field class="w-full">
                                 <input
-                                    matInput
                                     id="company"
                                     [formField]="form.company"
                                     [placeholder]="
                                         'COMMON.ORGANISATION' | translate
                                     "
                                 />
-                            </mat-form-field>
+                            </app-form-field>
                         </div>
                         <div class="flex flex-1 flex-col">
                             <label for="phone">{{
                                 'FORM.PHONE' | translate
                             }}</label>
-                            <mat-form-field appearance="outline" class="w-full">
+                            <app-form-field class="w-full">
                                 <input
-                                    matInput
                                     id="phone"
                                     type="tel"
                                     [formField]="form.phone"
@@ -174,7 +165,7 @@ import { UserListFieldComponent } from '@placeos/form-fields';
                                             | translate
                                     "
                                 />
-                            </mat-form-field>
+                            </app-form-field>
                         </div>
                     </div>
                 } @else {
@@ -194,9 +185,8 @@ import { UserListFieldComponent } from '@placeos/form-fields';
                         <label for="pass">{{
                             'BOOKINGS.PASS_NUMBER' | translate
                         }}</label>
-                        <mat-form-field appearance="outline" class="w-full">
+                        <app-form-field class="w-full">
                             <input
-                                matInput
                                 id="pass"
                                 [formField]="form.pass_number"
                                 [placeholder]="
@@ -204,7 +194,7 @@ import { UserListFieldComponent } from '@placeos/form-fields';
                                         | translate
                                 "
                             />
-                        </mat-form-field>
+                        </app-form-field>
                     </div>
                 }
                 @if (allow_international() && invited_visitors().length) {
@@ -222,21 +212,24 @@ import { UserListFieldComponent } from '@placeos/form-fields';
                                         visitor.name
                                     }}</span>
                                     @if (is_single()) {
-                                        <mat-checkbox
+                                        <input
+                                            type="checkbox"
                                             [formField]="form.international"
                                             [attr.aria-label]="visitor.name"
-                                        ></mat-checkbox>
+                                        />
                                     } @else {
-                                        <mat-checkbox
+                                        <input
+                                            #international_box
+                                            type="checkbox"
                                             [checked]="visitor.international"
                                             (change)="
                                                 setInternational(
                                                     visitor.key,
-                                                    $event.checked
+                                                    international_box.checked
                                                 )
                                             "
                                             [attr.aria-label]="visitor.name"
-                                        ></mat-checkbox>
+                                        />
                                     }
                                 </div>
                             }
@@ -262,31 +255,40 @@ import { UserListFieldComponent } from '@placeos/form-fields';
                                     <span class="visitor-name">{{
                                         visitor.name
                                     }}</span>
-                                    <mat-radio-group
-                                        [value]="
-                                            visitor.visitor_internal_or_external
-                                        "
-                                        (change)="
-                                            setVisitorInternalOrExternal(
-                                                visitor.key,
-                                                $event.value
-                                            )
-                                        "
+                                    <div
+                                        role="radiogroup"
+                                        class="flex items-center gap-4"
                                         [attr.aria-label]="visitor.name"
                                     >
-                                        <mat-radio-button value="internal">
-                                            {{
-                                                'COMMON.TYPE_INTERNAL'
-                                                    | translate
-                                            }}
-                                        </mat-radio-button>
-                                        <mat-radio-button value="external">
-                                            {{
-                                                'COMMON.TYPE_EXTERNAL'
-                                                    | translate
-                                            }}
-                                        </mat-radio-button>
-                                    </mat-radio-group>
+                                        @for (
+                                            type of visitor_types;
+                                            track type
+                                        ) {
+                                            <label
+                                                class="flex items-center gap-2"
+                                            >
+                                                <input
+                                                    type="radio"
+                                                    [name]="
+                                                        'visitor-type-' +
+                                                        visitor.key
+                                                    "
+                                                    [value]="type.value"
+                                                    [checked]="
+                                                        visitor.visitor_internal_or_external ===
+                                                        type.value
+                                                    "
+                                                    (change)="
+                                                        setVisitorInternalOrExternal(
+                                                            visitor.key,
+                                                            type.value
+                                                        )
+                                                    "
+                                                />
+                                                {{ type.name | translate }}
+                                            </label>
+                                        }
+                                    </div>
                                 </div>
                             }
                         </div>
@@ -297,13 +299,10 @@ import { UserListFieldComponent } from '@placeos/form-fields';
     `,
     styles: [``],
     imports: [
-        MatFormFieldModule,
-        MatInputModule,
-        MatSelectModule,
-        MatAutocompleteModule,
-        MatCheckboxModule,
-        MatRadioModule,
-        MatRippleModule,
+        FormFieldComponent,
+        OptionComponent,
+        AutocompleteComponent,
+        AutocompleteTriggerDirective,
         UserListFieldComponent,
         TranslatePipe,
         FormField,
@@ -347,6 +346,19 @@ export class VisitorFlowInvitesComponent
         'visitors.allow_international',
         false,
     );
+
+    /** Text that a picked visitor writes into the name and email inputs */
+    public readonly visitor_name = (item: RecentVisitor) => item.name;
+    public readonly visitor_email = (item: RecentVisitor) => item.email;
+
+    /** Options of the internal or external radio group of a visitor */
+    public readonly visitor_types: {
+        value: VisitorInternalOrExternal;
+        name: string;
+    }[] = [
+        { value: 'internal', name: 'COMMON.TYPE_INTERNAL' },
+        { value: 'external', name: 'COMMON.TYPE_EXTERNAL' },
+    ];
 
     public readonly allow_visitor_internal_or_external = settingSignal(
         'visitors.allow_visitor_internal_or_external',

@@ -397,11 +397,9 @@ for (const scenario of [
                 const status = card.locator('div.flex-shrink-0.rounded-full');
                 await expect(status).toHaveCount(1);
                 await status.hover();
-                const tooltip = staffPage
-                    .locator('.mat-mdc-tooltip-surface')
-                    .filter({
-                        hasText: new RegExp('^' + scenario.status + '$'),
-                    });
+                const tooltip = staffPage.locator('.tooltip-panel').filter({
+                    hasText: new RegExp('^' + scenario.status + '$'),
+                });
                 await expect(tooltip).toBeVisible();
                 await expect(
                     staffPage.locator('booking-details-modal'),

@@ -22,7 +22,7 @@ type StepEvent =
                 <button
                     decrease
                     icon
-                    matRipple
+                    ripple
                     type="button"
                     class="border-secondary text-secondary z-10 h-12 w-12 rounded-l rounded-r-none border"
                     [disabled]="disabled() || at_min()"
@@ -66,7 +66,7 @@ type StepEvent =
                     <button
                         increase
                         icon
-                        matRipple
+                        ripple
                         type="button"
                         class="border-secondary text-secondary z-10 h-5.5 w-5.5 min-w-0 rounded-sm border text-sm"
                         [disabled]="disabled() || at_max()"
@@ -78,7 +78,7 @@ type StepEvent =
                     <button
                         decrease
                         icon
-                        matRipple
+                        ripple
                         type="button"
                         class="border-secondary text-secondary z-10 h-5.5 w-5.5 min-w-0 rounded-sm border text-sm"
                         [disabled]="disabled() || at_min()"
@@ -92,7 +92,7 @@ type StepEvent =
                 <button
                     increase
                     icon
-                    matRipple
+                    ripple
                     type="button"
                     class="border-secondary text-secondary z-10 h-12 w-12 rounded-l-none rounded-r border"
                     [disabled]="disabled() || at_max()"

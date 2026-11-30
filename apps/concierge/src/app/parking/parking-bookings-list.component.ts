@@ -1,3 +1,4 @@
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { CommonModule } from '@angular/common';
 import {
     Component,
@@ -7,11 +8,6 @@ import {
     signal,
     TemplateRef,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { ParkingSpacePipe } from '@placeos/assets';
 import {
     AsyncHandler,
@@ -22,8 +18,11 @@ import {
 import {
     CustomTooltipComponent,
     IconComponent,
+    ProgressBarComponent,
     SimpleTableComponent,
+    SpinnerComponent,
     TableColumn,
+    TooltipDirective,
     TranslatePipe,
     ViewportVisibilityComponent,
 } from '@placeos/components';
@@ -109,10 +108,10 @@ interface ParkingBookingColumnTemplates {
                 <button
                     icon
                     default
-                    matRipple
+                    ripple
                     class="absolute top-1/2 -right-2 -translate-y-1/2"
                     [disabled]="loading().includes('[BOOKINGS]')"
-                    [matTooltip]="'COMMON.REFRESH' | translate"
+                    [appTooltip]="'COMMON.REFRESH' | translate"
                     data-shortcut="refresh"
                     (click)="refresh()"
                     [attr.aria-label]="'COMMON.REFRESH' | translate"
@@ -123,9 +122,8 @@ interface ParkingBookingColumnTemplates {
             @if (period() === 'week') {
                 <parking-bookings-week-view animate.enter="motion-fade-in" />
             } @else {
-                <mat-progress-bar
+                <app-progress-bar
                     [class.opacity-0]="!loading().includes('[BOOKINGS]')"
-                    mode="indeterminate"
                     class="sticky left-0 w-full transition-opacity duration-(--motion-fast)"
                 />
                 <simple-table
@@ -235,8 +233,8 @@ interface ParkingBookingColumnTemplates {
                     @if (row.deleted) {
                         <div
                             class="bg-error text-error-content mx-auto flex h-8 w-8 items-center justify-center rounded-sm text-2xl"
-                            [matTooltip]="'COMMON.TYPE_CANCELLED' | translate"
-                            matTooltipPosition="right"
+                            [appTooltip]="'COMMON.TYPE_CANCELLED' | translate"
+                            appTooltipPosition="right"
                         >
                             <icon [label]="'COMMON.TYPE_CANCELLED' | translate"
                                 >close</icon
@@ -246,7 +244,7 @@ interface ParkingBookingColumnTemplates {
                         @if (!row?.checked_in && row.checked_out_at) {
                             <div
                                 class="bg-base-300 text-base-100 mx-auto flex h-8 w-8 items-center justify-center rounded-sm text-2xl"
-                                [matTooltip]="
+                                [appTooltip]="
                                     'APP.CONCIERGE.PARKING_CHECKED_OUT_AT'
                                         | translate
                                             : {
@@ -257,7 +255,7 @@ interface ParkingBookingColumnTemplates {
                                                           : timezone),
                                               }
                                 "
-                                matTooltipPosition="right"
+                                appTooltipPosition="right"
                             >
                                 <icon [label]="'COMMON.CHECKED_OUT' | translate"
                                     >done</icon
@@ -267,11 +265,11 @@ interface ParkingBookingColumnTemplates {
                         @if (!row?.checked_in && !row.checked_out_at) {
                             <div
                                 class="bg-warning text-warning-content mx-auto flex h-8 w-8 items-center justify-center rounded-sm text-2xl"
-                                [matTooltip]="
+                                [appTooltip]="
                                     'APP.CONCIERGE.PARKING_NOT_CHECKED_IN'
                                         | translate
                                 "
-                                matTooltipPosition="right"
+                                appTooltipPosition="right"
                             >
                                 <icon
                                     [label]="
@@ -285,11 +283,11 @@ interface ParkingBookingColumnTemplates {
                         @if (row?.checked_in) {
                             <div
                                 class="bg-success text-success-content mx-auto flex h-8 w-8 items-center justify-center rounded-sm text-2xl"
-                                [matTooltip]="
+                                [appTooltip]="
                                     'APP.CONCIERGE.PARKING_CHECKED_IN'
                                         | translate
                                 "
-                                matTooltipPosition="right"
+                                appTooltipPosition="right"
                             >
                                 <icon
                                     [label]="
@@ -380,8 +378,8 @@ interface ParkingBookingColumnTemplates {
                     <div class="mx-auto flex justify-center px-4 py-2">
                         <div
                             class="bg-base-300 text-base-content inline-flex h-8 w-8 items-center justify-center rounded"
-                            [matTooltip]="vehicleTypeLabel(row) | translate"
-                            matTooltipPosition="right"
+                            [appTooltip]="vehicleTypeLabel(row) | translate"
+                            appTooltipPosition="right"
                         >
                             <icon
                                 class="text-2xl"
@@ -394,7 +392,7 @@ interface ParkingBookingColumnTemplates {
                 <ng-template #status_template let-row="row">
                     <div class="px-4">
                         <button
-                            matRipple
+                            ripple
                             class="h-10 w-30 rounded-3xl border-none"
                             [pulseOnChange]="statusLabel(row)"
                             [class.text-success-content]="
@@ -456,7 +454,7 @@ interface ParkingBookingColumnTemplates {
                                 statusTone(row) === 'info'
                             "
                             [class.bg-info]="statusTone(row) === 'info'"
-                            [matMenuTriggerFor]="menu"
+                            [cdkMenuTriggerFor]="menu"
                             [disabled]="isStatusActionDisabled(row)"
                         >
                             <div class="flex items-center space-x-2 pr-2 pl-4">
@@ -471,107 +469,109 @@ interface ParkingBookingColumnTemplates {
                             </div>
                         </button>
                     </div>
-                    <mat-menu #menu="matMenu">
-                        @if (isRecurringInstance(row)) {
-                            <button
-                                mat-menu-item
-                                [disabled]="!canApproveBooking(row)"
-                                (click)="approve(row)"
-                            >
-                                <div class="flex items-center space-x-2">
-                                    <icon class="text-2xl"
-                                        >event_available</icon
-                                    >
-                                    <div class="pr-2">
-                                        {{
-                                            'APP.CONCIERGE.PARKING_APPROVE_INSTANCE'
-                                                | translate
-                                        }}
+                    <ng-template #menu
+                        ><div cdkMenu>
+                            @if (isRecurringInstance(row)) {
+                                <button
+                                    cdkMenuItem
+                                    [disabled]="!canApproveBooking(row)"
+                                    (click)="approve(row)"
+                                >
+                                    <div class="flex items-center space-x-2">
+                                        <icon class="text-2xl"
+                                            >event_available</icon
+                                        >
+                                        <div class="pr-2">
+                                            {{
+                                                'APP.CONCIERGE.PARKING_APPROVE_INSTANCE'
+                                                    | translate
+                                            }}
+                                        </div>
                                     </div>
-                                </div>
-                            </button>
-                            <button
-                                mat-menu-item
-                                [disabled]="!canApproveBooking(row)"
-                                (click)="approve(row, true)"
-                            >
-                                <div class="flex items-center space-x-2">
-                                    <icon class="text-2xl"
-                                        >event_available</icon
-                                    >
-                                    <div class="pr-2">
-                                        {{
-                                            'APP.CONCIERGE.APPROVE_SERIES'
-                                                | translate
-                                        }}
+                                </button>
+                                <button
+                                    cdkMenuItem
+                                    [disabled]="!canApproveBooking(row)"
+                                    (click)="approve(row, true)"
+                                >
+                                    <div class="flex items-center space-x-2">
+                                        <icon class="text-2xl"
+                                            >event_available</icon
+                                        >
+                                        <div class="pr-2">
+                                            {{
+                                                'APP.CONCIERGE.APPROVE_SERIES'
+                                                    | translate
+                                            }}
+                                        </div>
                                     </div>
-                                </div>
-                            </button>
-                            <button
-                                mat-menu-item
-                                [disabled]="!canApproveBooking(row)"
-                                (click)="reject(row)"
-                            >
-                                <div class="flex items-center space-x-2">
-                                    <icon class="text-2xl">event_busy</icon>
-                                    <div class="pr-2">
-                                        {{
-                                            'APP.CONCIERGE.PARKING_DECLINE_INSTANCE'
-                                                | translate
-                                        }}
+                                </button>
+                                <button
+                                    cdkMenuItem
+                                    [disabled]="!canApproveBooking(row)"
+                                    (click)="reject(row)"
+                                >
+                                    <div class="flex items-center space-x-2">
+                                        <icon class="text-2xl">event_busy</icon>
+                                        <div class="pr-2">
+                                            {{
+                                                'APP.CONCIERGE.PARKING_DECLINE_INSTANCE'
+                                                    | translate
+                                            }}
+                                        </div>
                                     </div>
-                                </div>
-                            </button>
-                            <button
-                                mat-menu-item
-                                [disabled]="!canApproveBooking(row)"
-                                (click)="reject(row, true)"
-                            >
-                                <div class="flex items-center space-x-2">
-                                    <icon class="text-2xl">event_busy</icon>
-                                    <div class="pr-2">
-                                        {{
-                                            'APP.CONCIERGE.REJECT_SERIES'
-                                                | translate
-                                        }}
+                                </button>
+                                <button
+                                    cdkMenuItem
+                                    [disabled]="!canApproveBooking(row)"
+                                    (click)="reject(row, true)"
+                                >
+                                    <div class="flex items-center space-x-2">
+                                        <icon class="text-2xl">event_busy</icon>
+                                        <div class="pr-2">
+                                            {{
+                                                'APP.CONCIERGE.REJECT_SERIES'
+                                                    | translate
+                                            }}
+                                        </div>
                                     </div>
-                                </div>
-                            </button>
-                        } @else {
-                            <button
-                                mat-menu-item
-                                [disabled]="!canApproveBooking(row)"
-                                (click)="approve(row)"
-                            >
-                                <div class="flex items-center space-x-2">
-                                    <icon class="text-2xl"
-                                        >event_available</icon
-                                    >
-                                    <div class="pr-2">
-                                        {{
-                                            'APP.CONCIERGE.PARKING_APPROVE'
-                                                | translate
-                                        }}
+                                </button>
+                            } @else {
+                                <button
+                                    cdkMenuItem
+                                    [disabled]="!canApproveBooking(row)"
+                                    (click)="approve(row)"
+                                >
+                                    <div class="flex items-center space-x-2">
+                                        <icon class="text-2xl"
+                                            >event_available</icon
+                                        >
+                                        <div class="pr-2">
+                                            {{
+                                                'APP.CONCIERGE.PARKING_APPROVE'
+                                                    | translate
+                                            }}
+                                        </div>
                                     </div>
-                                </div>
-                            </button>
-                            <button
-                                mat-menu-item
-                                [disabled]="!canApproveBooking(row)"
-                                (click)="reject(row)"
-                            >
-                                <div class="flex items-center space-x-2">
-                                    <icon class="text-2xl">event_busy</icon>
-                                    <div class="pr-2">
-                                        {{
-                                            'APP.CONCIERGE.PARKING_DECLINE'
-                                                | translate
-                                        }}
+                                </button>
+                                <button
+                                    cdkMenuItem
+                                    [disabled]="!canApproveBooking(row)"
+                                    (click)="reject(row)"
+                                >
+                                    <div class="flex items-center space-x-2">
+                                        <icon class="text-2xl">event_busy</icon>
+                                        <div class="pr-2">
+                                            {{
+                                                'APP.CONCIERGE.PARKING_DECLINE'
+                                                    | translate
+                                            }}
+                                        </div>
                                     </div>
-                                </div>
-                            </button>
-                        }
-                    </mat-menu>
+                                </button>
+                            }
+                        </div></ng-template
+                    >
                 </ng-template>
                 <ng-template #requested_at_template let-row="row">
                     <div class="px-4 py-2">
@@ -602,12 +602,12 @@ interface ParkingBookingColumnTemplates {
                         <button
                             icon
                             default
-                            matRipple
+                            ripple
                             data-testid="parking-booking-history"
                             [attr.aria-label]="
                                 'APP.CONCIERGE.BOOKING_VIEW_HISTORY' | translate
                             "
-                            [matTooltip]="
+                            [appTooltip]="
                                 'APP.CONCIERGE.BOOKING_VIEW_HISTORY' | translate
                             "
                             (click)="viewBookingHistory(row)"
@@ -618,14 +618,14 @@ interface ParkingBookingColumnTemplates {
                             <button
                                 icon
                                 default
-                                matRipple
+                                ripple
                                 [disabled]="
                                     row.checked_in ||
                                     row.state === 'in_progress' ||
                                     row.status === 'ended' ||
                                     isCancelledBooking(row)
                                 "
-                                [matTooltip]="
+                                [appTooltip]="
                                     'APP.CONCIERGE.PARKING_ASSIGN_SPACE'
                                         | translate
                                 "
@@ -642,7 +642,7 @@ interface ParkingBookingColumnTemplates {
                             <button
                                 icon
                                 default
-                                matRipple
+                                ripple
                                 [disabled]="
                                     row.checked_in ||
                                     row.state === 'in_progress' ||
@@ -650,7 +650,7 @@ interface ParkingBookingColumnTemplates {
                                     isCancelledBooking(row) ||
                                     row.instance
                                 "
-                                [matTooltip]="
+                                [appTooltip]="
                                     'APP.CONCIERGE.PARKING_EDIT' | translate
                                 "
                                 (click)="editReservation(row)"
@@ -666,14 +666,14 @@ interface ParkingBookingColumnTemplates {
                                 icon
                                 default
                                 error
-                                matRipple
+                                ripple
                                 [disabled]="
                                     row.checked_in ||
                                     row.state === 'in_progress' ||
                                     row.status === 'ended' ||
                                     isCancelledBooking(row)
                                 "
-                                [matTooltip]="
+                                [appTooltip]="
                                     'BOOKINGS.ACTION_DELETE' | translate
                                 "
                                 (click)="removeBooking(row)"
@@ -692,7 +692,7 @@ interface ParkingBookingColumnTemplates {
                  loading until it fills the view. -->
             @if (loading_more()) {
                 <div class="flex w-full justify-center p-4">
-                    <mat-spinner diameter="32" />
+                    <app-spinner diameter="32" />
                 </div>
             } @else if (!loading().includes('[BOOKINGS]') && has_more_pages()) {
                 <div
@@ -718,16 +718,17 @@ interface ParkingBookingColumnTemplates {
     imports: [
         PulseOnChangeDirective,
         CommonModule,
-        MatProgressBarModule,
-        MatProgressSpinnerModule,
+        ProgressBarComponent,
+        SpinnerComponent,
         SimpleTableComponent,
         BookingApprovalBarComponent,
         TranslatePipe,
-        MatRippleModule,
         IconComponent,
         CustomTooltipComponent,
-        MatMenuModule,
-        MatTooltipModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
+        TooltipDirective,
         ParkingBookingsWeekViewComponent,
         ParkingSpacePipe,
         ViewportVisibilityComponent,

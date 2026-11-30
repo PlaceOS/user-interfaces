@@ -1,3 +1,4 @@
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { CommonModule } from '@angular/common';
 import {
     Component,
@@ -20,8 +21,6 @@ import {
     ValidationErrors,
     Validator,
 } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatMenuModule } from '@angular/material/menu';
 import {
     formatDuration,
     getTimeInTimezone,
@@ -30,6 +29,7 @@ import {
     provideValueAccessor,
 } from '@placeos/common';
 import { addMinutes, differenceInMinutes, format, set } from 'date-fns';
+import { MENU_POSITIONS_END } from 'libs/components/src/lib/controls/overlay';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 
@@ -64,7 +64,8 @@ export interface DurationOption {
                     [attr.aria-label]="'FORM.DURATION_CHOOSE' | translate"
                     class="flex h-full w-12 shrink-0 items-center justify-center"
                     [disabled]="disabled() || no_options()"
-                    [matMenuTriggerFor]="menu"
+                    [cdkMenuTriggerFor]="menu"
+                    [cdkMenuPosition]="menu_positions"
                 >
                     <icon class="text-2xl">arrow_drop_down</icon>
                 </button>
@@ -89,8 +90,9 @@ export interface DurationOption {
                 class="border-neutral flex h-12 w-full items-center justify-between rounded-sm border px-2"
                 [disabled]="disabled() || no_options()"
                 [class.opacity-30]="disabled() || no_options()"
-                matRipple
-                [matMenuTriggerFor]="menu"
+                ripple
+                [cdkMenuTriggerFor]="menu"
+                [cdkMenuPosition]="menu_positions"
             >
                 <div
                     class="flex w-1/2 flex-1 flex-col px-2 text-left leading-tight"
@@ -121,17 +123,13 @@ export interface DurationOption {
                 <icon class="text-2xl">arrow_drop_down</icon>
             </button>
         }
-        <mat-menu
-            #menu="matMenu"
-            xPosition="before"
-            class="max-h-60 min-w-[18rem]"
-        >
-            <!-- Lazy content: the options only render while the menu is open -->
-            <ng-template matMenuContent>
+        <!-- The options only render while the menu is open -->
+        <ng-template #menu
+            ><div cdkMenu class="max-h-60 min-w-[18rem]">
                 @for (option of duration_options(); track option.id) {
                     <button
                         type="button"
-                        mat-menu-item
+                        cdkMenuItem
                         class="text-left"
                         [attr.data-duration]="option.id"
                         (click)="setValue(option.id); touch()"
@@ -173,13 +171,13 @@ export interface DurationOption {
                         </div>
                     </button>
                 } @empty {
-                    <div mat-menu-item disabled>
+                    <div cdkMenuItem disabled>
                         {{ 'FORM.DURATION_EMPTY' | translate }}
                     </div>
                 }
-            </ng-template>
-        </mat-menu>
-        <mat-error><ng-content /></mat-error>
+            </div></ng-template
+        >
+        <div error class="text-error text-xs"><ng-content /></div>
     `,
     styles: [
         `
@@ -187,14 +185,8 @@ export interface DurationOption {
                 width: 100%;
             }
 
-            :host.no-subscript {
-                mat-error {
-                    display: none;
-                }
-            }
-
-            mat-form-field {
-                width: 100%;
+            :host.no-subscript [error] {
+                display: none;
             }
         `,
     ],
@@ -207,8 +199,9 @@ export interface DurationOption {
         },
     ],
     imports: [
-        MatMenuModule,
-        MatFormFieldModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
         CommonModule,
         IconComponent,
         TranslatePipe,
@@ -217,6 +210,7 @@ export interface DurationOption {
 export class DurationFieldComponent
     implements OnInit, OnChanges, ControlValueAccessor, Validator
 {
+    public readonly menu_positions = MENU_POSITIONS_END;
     /** Maximum duration option available */
     public readonly max = input(240);
     /** Minimum duration option available */

@@ -13,7 +13,7 @@ test('CON-SURV-01: a survey created through the builder persists and is listed',
     let id: string | undefined;
     await adminPage.goto('/#/surveys/builder');
     const builder = adminPage.locator('survey-builder');
-    await builder.locator('mat-select').first().click();
+    await builder.locator('app-select').first().click();
     await adminPage
         .getByRole('option', {
             name: building.display_name || building.name,

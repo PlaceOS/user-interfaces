@@ -1,3 +1,4 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
     Component,
     computed,
@@ -6,10 +7,8 @@ import {
     signal,
 } from '@angular/core';
 import { form, FormField, required, submit } from '@angular/forms/signals';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import {
+    FormFieldComponent,
     FullscreenModalShellComponent,
     TranslatePipe,
 } from '@placeos/components';
@@ -62,44 +61,39 @@ export interface ZoneEditFormModel {
                         >{{ 'FORM.NAME' | translate
                         }}<span required>*</span></label
                     >
-                    <mat-form-field appearance="outline" class="w-full">
+                    <app-form-field class="w-full">
                         <input
-                            matInput
                             id="signage-zone-name"
                             [placeholder]="'FORM.NAME' | translate"
                             [formField]="form.name"
                         />
-                        <mat-error>{{
-                            'FORM.NAME_REQUIRED' | translate
-                        }}</mat-error>
-                    </mat-form-field>
+                        <div error>{{ 'FORM.NAME_REQUIRED' | translate }}</div>
+                    </app-form-field>
                 </div>
                 <div>
                     <label for="signage-zone-display-name">{{
                         'FORM.DISPLAY_NAME' | translate
                     }}</label>
-                    <mat-form-field appearance="outline" class="w-full">
+                    <app-form-field class="w-full">
                         <input
-                            matInput
                             id="signage-zone-display-name"
                             [placeholder]="'FORM.DISPLAY_NAME' | translate"
                             [formField]="form.display_name"
                         />
-                    </mat-form-field>
+                    </app-form-field>
                 </div>
                 <div>
                     <label for="signage-zone-description">{{
                         'COMMON.DESCRIPTION' | translate
                     }}</label>
-                    <mat-form-field appearance="outline" class="w-full">
+                    <app-form-field class="w-full">
                         <textarea
-                            matInput
                             id="signage-zone-description"
                             class="min-h-24"
                             [placeholder]="'COMMON.DESCRIPTION' | translate"
                             [formField]="form.description"
                         ></textarea>
-                    </mat-form-field>
+                    </app-form-field>
                 </div>
                 <section>
                     <h3 class="mb-1 font-medium">
@@ -148,16 +142,17 @@ export interface ZoneEditFormModel {
     `,
     imports: [
         FormField,
-        MatFormFieldModule,
-        MatInputModule,
+        FormFieldComponent,
         FullscreenModalShellComponent,
         TranslatePipe,
         ZoneSelectTreeComponent,
     ],
 })
 export class ZoneEditModalComponent {
-    private readonly _data = inject<ZoneEditModalData>(MAT_DIALOG_DATA);
-    private readonly _dialog_ref = inject(MatDialogRef<ZoneEditModalComponent>);
+    private readonly _data = inject<ZoneEditModalData>(DIALOG_DATA);
+    private readonly _dialog_ref = inject(
+        DialogRef<unknown, ZoneEditModalComponent>,
+    );
 
     public readonly zone = this._data.zone;
     public readonly loading = signal(false);

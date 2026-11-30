@@ -1,8 +1,6 @@
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { MockModule } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
 
 import { EMPTY_USER, StaffUser, User } from '@placeos/common';
 import { setCurrentUser } from 'libs/common/src/lib/user-state';
@@ -13,6 +11,9 @@ import { HostSelectFieldComponent } from '../lib/host-select-field.component';
 vi.mock('@placeos/ts-client', { spy: true });
 
 import * as ts_client from '@placeos/ts-client';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
 
 describe('HostSelectFieldComponent', () => {
     let spectator: Spectator<HostSelectFieldComponent>;
@@ -20,8 +21,9 @@ describe('HostSelectFieldComponent', () => {
     const createComponent = createComponentFactory({
         component: HostSelectFieldComponent,
         imports: [
-            MockModule(MatFormFieldModule),
-            MockModule(MatSelectModule),
+            MockComponent(FormFieldComponent),
+            MockComponent(SelectComponent),
+            MockComponent(OptionComponent),
             FormsModule,
         ],
     });

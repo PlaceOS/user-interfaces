@@ -8,8 +8,6 @@ import {
 } from '@placeos/components';
 
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatSliderModule } from '@angular/material/slider';
 import { getModule } from '@placeos/ts-client';
 import { ControlStateService } from '../control-state.service';
 
@@ -72,7 +70,7 @@ import { ControlStateService } from '../control-state.service';
                             <button
                                 mute
                                 icon
-                                matRipple
+                                ripple
                                 [attr.aria-label]="
                                     'APP.CONTROL.MUTE_NAME'
                                         | translate: { name: mic.name }
@@ -88,21 +86,21 @@ import { ControlStateService } from '../control-state.service';
                                           : 'volume_mute'
                                 }}</icon>
                             </button>
-                            <mat-slider class="flex-1">
-                                <input
-                                    matSliderThumb
-                                    [attr.aria-label]="
-                                        'APP.CONTROL.VOLUME_NAME'
-                                            | translate: { name: mic.name }
-                                    "
-                                    [ngModel]="
-                                        !mute[mic.id] ? volume[mic.id] : 0
-                                    "
-                                    (ngModelChange)="
-                                        setVolume(mic.id, $event); onChange()
-                                    "
-                                />
-                            </mat-slider>
+                            <input
+                                type="range"
+                                min="0"
+                                max="100"
+                                step="1"
+                                class="flex-1"
+                                [attr.aria-label]="
+                                    'APP.CONTROL.VOLUME_NAME'
+                                        | translate: { name: mic.name }
+                                "
+                                [ngModel]="!mute[mic.id] ? volume[mic.id] : 0"
+                                (ngModelChange)="
+                                    setVolume(mic.id, $event); onChange()
+                                "
+                            />
                         </div>
                         @if (mic?.mod) {
                             <div hidden>
@@ -174,7 +172,7 @@ import { ControlStateService } from '../control-state.service';
                             <button
                                 mute
                                 icon
-                                matRipple
+                                ripple
                                 [disabled]="!mic.mute_id?.length"
                                 [attr.aria-label]="
                                     'APP.CONTROL.MUTE_NAME'
@@ -191,23 +189,22 @@ import { ControlStateService } from '../control-state.service';
                                           : 'volume_mute'
                                 }}</icon>
                             </button>
-                            <mat-slider
-                                [disabled]="!mic.level_id?.length"
+                            <input
+                                type="range"
+                                step="1"
                                 [min]="mic.min_level || 0"
                                 [max]="mic.max_level || 100"
+                                [disabled]="!mic.level_id?.length"
                                 class="flex-1"
-                            >
-                                <input
-                                    matSliderThumb
-                                    [attr.aria-label]="
-                                        'APP.CONTROL.VOLUME_NAME'
-                                            | translate: { name: mic.name }
-                                    "
-                                    [ngModel]="!mute[i] ? volume[i] : 0"
-                                    (ngModelChange)="
-                                        setVolume(i, $event); onChange()
-                                    "
-                            /></mat-slider>
+                                [attr.aria-label]="
+                                    'APP.CONTROL.VOLUME_NAME'
+                                        | translate: { name: mic.name }
+                                "
+                                [ngModel]="!mute[i] ? volume[i] : 0"
+                                (ngModelChange)="
+                                    setVolume(i, $event); onChange()
+                                "
+                            />
                         </div>
                         @if (mic.module_id) {
                             <div hidden>
@@ -245,9 +242,7 @@ import { ControlStateService } from '../control-state.service';
     imports: [
         TranslatePipe,
         BindingDirective,
-        MatSliderModule,
         FormsModule,
-        MatRippleModule,
         SettingsToggleComponent,
         IconComponent,
     ],

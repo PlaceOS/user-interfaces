@@ -5,9 +5,10 @@ import {
 } from '@ngneat/spectator/vitest';
 import {
     Booking,
+    clearToasts,
     OrganisationService,
-    setNotifyOutlet,
     SettingsService,
+    toasts,
 } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 
@@ -21,7 +22,6 @@ describe('VisitorsReportService', () => {
     let spectator: SpectatorService<VisitorsReportService>;
     let allow_international: boolean;
     let allow_international_events: boolean;
-    let notify_open: ReturnType<typeof vi.fn>;
     let downloads: ReturnType<typeof captureDownloads>;
 
     const day_1 = new Date('2026-04-06T09:00:00').valueOf();
@@ -57,11 +57,7 @@ describe('VisitorsReportService', () => {
         vi.clearAllMocks();
         allow_international = false;
         allow_international_events = false;
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         downloads = captureDownloads();
         // queryAllBookings -> query (ts-client)
         vi.mocked(ts_client.query).mockResolvedValue({
@@ -89,7 +85,7 @@ describe('VisitorsReportService', () => {
 
     afterEach(() => {
         downloads.restore();
-        setNotifyOutlet(null, true);
+        clearToasts();
     });
 
     it('should not load bookings until a report is requested', async () => {
@@ -126,10 +122,8 @@ describe('VisitorsReportService', () => {
         vi.mocked(ts_client.query).mockResolvedValue({ data: [] } as any);
         spectator.service.generateReport();
         await settle();
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'error' }),
         );
     });
 

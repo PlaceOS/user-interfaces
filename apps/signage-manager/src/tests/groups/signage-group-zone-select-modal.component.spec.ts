@@ -1,5 +1,5 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { TestBed } from '@angular/core/testing';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { SignageGroupAdminService } from '../../app/groups/signage-group-admin.service';
 import { SignageGroupZoneSelectModalComponent } from '../../app/groups/signage-group-zone-select-modal.component';
 
@@ -14,8 +14,8 @@ describe('SignageGroupZoneSelectModalComponent', () => {
         TestBed.configureTestingModule({
             providers: [
                 { provide: SignageGroupAdminService, useValue: service_stub },
-                { provide: MAT_DIALOG_DATA, useValue: modal_data },
-                { provide: MatDialogRef, useValue: dialog_ref },
+                { provide: DIALOG_DATA, useValue: modal_data },
+                { provide: DialogRef, useValue: dialog_ref },
             ],
         }).overrideComponent(SignageGroupZoneSelectModalComponent, {
             set: { template: '', imports: [] },

@@ -1,5 +1,5 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { Component, inject } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { BookingFormService } from '@placeos/bookings';
 import { currentUser, settingSignal, User } from '@placeos/common';
@@ -46,7 +46,7 @@ import { TeamScheduleService } from './team-schedule.service';
                 >
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="white w-full flex-1 space-x-2"
                         [disabled]="select_mode() && selected_count() === 0"
                         (click)="bookForGroup()"
@@ -70,7 +70,7 @@ import { TeamScheduleService } from './team-schedule.service';
                     </button>
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="inverse white w-full flex-1 space-x-2"
                         (click)="toggleSelectMode()"
                     >
@@ -105,7 +105,7 @@ import { TeamScheduleService } from './team-schedule.service';
     imports: [IconComponent, TranslatePipe],
 })
 export class TeamQuickActionsComponent {
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _router = inject(Router);
     private _booking_form = inject(BookingFormService);
     private _service = inject(TeamScheduleService);

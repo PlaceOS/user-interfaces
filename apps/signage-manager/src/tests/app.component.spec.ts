@@ -148,7 +148,8 @@ describe('AppComponent', () => {
     it('moves focus to the top-most dialog when a render removes the focused element', async () => {
         placeos.init.mockReturnValue(new Promise(() => {}));
         TestBed.createComponent(AppComponent);
-        const dialog = document.createElement('mat-dialog-container');
+        const dialog = document.createElement('div');
+        dialog.className = 'cdk-dialog-container';
         dialog.tabIndex = -1;
         const button = document.createElement('button');
         document.body.append(dialog, button);

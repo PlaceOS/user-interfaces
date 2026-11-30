@@ -1,5 +1,4 @@
 import { signal } from '@angular/core';
-import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { Router } from '@angular/router';
 import {
     createRoutingFactory,
@@ -9,14 +8,14 @@ import {
     BookingFormService,
     NewDeskFormDetailsComponent,
 } from '@placeos/bookings';
-import { OrganisationService, setNotifyOutlet } from '@placeos/common';
+import { clearToasts, OrganisationService, toasts } from '@placeos/common';
+import { BottomSheet } from '@placeos/components';
 import { MockComponent, MockProvider } from 'ng-mocks';
 import { of } from 'rxjs';
 import { NewDeskFlowFormComponent } from '../../../app/book/desk-flow/desk-flow-form.component';
 
 describe('NewDeskFlowFormComponent', () => {
     let spectator: SpectatorRouting<NewDeskFlowFormComponent>;
-    let notify_open: any;
     let model: ReturnType<typeof signal<Record<string, unknown>>>;
     let form_valid: boolean;
     let has_assigned_desk: ReturnType<typeof signal<boolean>>;
@@ -44,11 +43,7 @@ describe('NewDeskFlowFormComponent', () => {
     });
 
     beforeEach(() => {
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         model = signal<Record<string, unknown>>({
             id: '',
             title: 'Desk',
@@ -66,8 +61,8 @@ describe('NewDeskFlowFormComponent', () => {
         after_dismissed_value = true;
         show_close = signal(false);
         sheet_open = vi.fn(() => ({
-            instance: { show_close },
-            afterDismissed: () => of(after_dismissed_value),
+            componentInstance: { show_close },
+            closed: of(after_dismissed_value),
         }));
         spectator = createComponent({
             providers: [
@@ -86,12 +81,12 @@ describe('NewDeskFlowFormComponent', () => {
                         setOptions: vi.fn(),
                     },
                 },
-                MockProvider(MatBottomSheet, { open: sheet_open }),
+                MockProvider(BottomSheet, { open: sheet_open }),
             ],
         });
     });
 
-    afterEach(() => setNotifyOutlet(null, true));
+    afterEach(() => clearToasts());
 
     it('should show the reserved-desk overlay when the user has a reserved desk that blocks booking', () => {
         has_assigned_desk.set(true);
@@ -115,7 +110,7 @@ describe('NewDeskFlowFormComponent', () => {
         await spectator.component.viewConfirm();
         expect(sheet_open).toHaveBeenCalled();
         expect(show_close()).toBe(true);
-        expect(notify_open).not.toHaveBeenCalled();
+        expect(toasts()).toHaveLength(0);
     });
 
     it('should default the asset_id from the first available resource', async () => {
@@ -127,7 +122,7 @@ describe('NewDeskFlowFormComponent', () => {
     it('should block confirmation and notify when the form is invalid', async () => {
         form_valid = false;
         await spectator.component.viewConfirm();
-        expect(notify_open).toHaveBeenCalled();
+        expect(toasts().length).toBeGreaterThan(0);
         expect(sheet_open).not.toHaveBeenCalled();
     });
 
@@ -159,10 +154,8 @@ describe('NewDeskFlowFormComponent', () => {
         auto_allocation = true;
         auto_allocate.mockRejectedValueOnce('No desks available');
         await spectator.component.viewConfirm();
-        expect(notify_open).toHaveBeenCalledWith(
-            'No desks available',
-            expect.anything(),
-            expect.anything(),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ message: 'No desks available' }),
         );
         expect(sheet_open).not.toHaveBeenCalled();
     });

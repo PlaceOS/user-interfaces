@@ -1,5 +1,5 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { effect, untracked, type WritableSignal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { i18n, notifyError, notifySuccess } from '@placeos/common';
 import { type SignagePlaylist } from '@placeos/ts-client';
 import { type SignagePlaylistService } from '../playlists/signage-playlist.service';
@@ -18,7 +18,7 @@ interface PlaylistHolder {
 export interface PlaylistAssignmentsOptions<T extends PlaylistHolder> {
     context: SignageContextService;
     playlist_service: SignagePlaylistService;
-    dialog: MatDialog;
+    dialog: Dialog;
     /** Saved copies of items, kept until the lists reload */
     overrides: WritableSignal<Record<string, T>>;
     /** Selected item of the page that shows the items */

@@ -57,7 +57,7 @@ test.describe('parking request form: parking.require_space_restriction', () => {
                     'app.parking.request_space_restrictions': RESTRICTIONS,
                 });
                 const group = root.locator(
-                    'mat-radio-group[aria-labelledby="parking-space-restrictions-label"]',
+                    '[role="radiogroup"][aria-labelledby="parking-space-restrictions-label"]',
                 );
                 await expect(
                     root.locator(

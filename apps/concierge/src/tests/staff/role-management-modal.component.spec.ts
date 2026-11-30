@@ -1,8 +1,8 @@
 import { signal } from '@angular/core';
-import { MatDialogRef } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockProvider } from 'ng-mocks';
 
+import { DialogRef } from '@angular/cdk/dialog';
 import { EmergencyContactsService } from '../../app/staff/emergency-contacts.service';
 import { RoleManagementModalComponent } from '../../app/staff/role-management-modal.component';
 
@@ -23,7 +23,7 @@ describe('RoleManagementModalComponent', () => {
         providers: [
             MockProvider(EmergencyContactsService, service),
             {
-                provide: MatDialogRef,
+                provide: DialogRef,
                 useValue: (dialog_ref = { disableClose: false }),
             },
         ],
@@ -36,7 +36,7 @@ describe('RoleManagementModalComponent', () => {
         service.roles.set(['Fire Warden']);
         dialog_ref = { disableClose: false };
         spectator = createComponent({
-            providers: [{ provide: MatDialogRef, useValue: dialog_ref }],
+            providers: [{ provide: DialogRef, useValue: dialog_ref }],
         });
         // Stub the tooltip view child used to dismiss the inline form.
         (spectator.component as any)._tooltip = () => ({ close: vi.fn() });

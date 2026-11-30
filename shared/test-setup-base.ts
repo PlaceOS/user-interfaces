@@ -3,7 +3,7 @@
 // imports): the root package marks modules as free of side effects, so the
 // bundler drops side-effect-only imports.
 import { defineGlobalsInjections, Spectator } from '@ngneat/spectator';
-import { setNotifyOutlet } from '@placeos/common';
+import { setNotifyLogging } from '@placeos/common';
 import { TextDecoder, TextEncoder } from 'util';
 import { installTestStorage } from '../libs/common/src/test-storage';
 
@@ -35,4 +35,5 @@ _dom_spectator_proto.detectChanges = function () {
     return _original_detect_changes.apply(this, arguments);
 };
 
-setNotifyOutlet(null, true);
+// Keep notifications out of the test log
+setNotifyLogging(false);

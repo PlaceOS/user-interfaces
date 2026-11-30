@@ -20,7 +20,6 @@ import {
     viewChildren,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import {
     MAP_FEATURE_DATA,
     MapElementBounds,
@@ -35,6 +34,7 @@ import {
 import { HotkeysService } from 'libs/common/src/lib/hotkeys.service';
 import type { Map3DViewer } from 'libs/map-3d/src/lib/viewer';
 
+import { SpinnerComponent } from './controls/spinner.component';
 import {
     getMapDetails,
     MapAction,
@@ -74,7 +74,7 @@ interface DebugDetailEntry {
         ></div>
         @if (src()) {
             @if (loading()) {
-                <mat-spinner class="absolute z-30" [diameter]="48" />
+                <app-spinner class="absolute z-30" [diameter]="48" />
             }
             @if (error()) {
                 <div class="absolute inset-0 flex items-center justify-center">
@@ -240,7 +240,7 @@ interface DebugDetailEntry {
                 height: 100%;
             }
 
-            mat-spinner {
+            app-spinner {
                 top: 50%;
                 left: 50%;
                 transform: translate(-50%, -50%);
@@ -251,7 +251,7 @@ interface DebugDetailEntry {
         CommonModule,
         FormsModule,
         TranslatePipe,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
         MapZoomControlsComponent,
     ],
 })

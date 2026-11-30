@@ -18,15 +18,15 @@ import {
     SettingsService,
 } from '@placeos/common';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     BuildingPipe,
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { DateOptionsComponent } from '@placeos/form-fields';
@@ -60,7 +60,7 @@ import { LockerStateService } from './locker-state.service';
                 (modelChange)="setSearch($event)"
             ></searchbar>
             <div
-                [matTooltip]="
+                [appTooltip]="
                     (levels().length
                         ? ''
                         : 'APP.CONCIERGE.LOCKERS_LEVEL_SELECT'
@@ -70,7 +70,7 @@ import { LockerStateService } from './locker-state.service';
                 @if (path() === 'manage') {
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="w-40 space-x-2"
                         data-shortcut="new"
                         (click)="newLockerBank()"
@@ -86,7 +86,7 @@ import { LockerStateService } from './locker-state.service';
             @if (path() === 'events') {
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="w-48 space-x-2"
                     data-shortcut="new"
                     (click)="newBooking()"
@@ -99,15 +99,15 @@ import { LockerStateService } from './locker-state.service';
             }
         </div>
         <div class="bg-base-100 mb-2 flex h-14 items-center gap-2 px-8">
-            <mat-form-field appearance="outline" class="no-subscript w-56">
-                <mat-select
+            <app-form-field class="no-subscript w-56">
+                <app-select
                     [ngModel]="zones()"
                     (ngModelChange)="updateZones($event)"
                     [placeholder]="'COMMON.LEVEL_ALL' | translate"
                     multiple
                 >
                     @for (level of levels(); track level) {
-                        <mat-option [value]="level.id">
+                        <app-option [value]="level.id">
                             <div class="flex flex-col-reverse">
                                 @if (use_region) {
                                     <div class="text-xs opacity-70">
@@ -122,19 +122,19 @@ import { LockerStateService } from './locker-state.service';
                                     {{ level.display_name || level.name }}
                                 </div>
                             </div>
-                        </mat-option>
+                        </app-option>
                     }
-                </mat-select>
-            </mat-form-field>
+                </app-select>
+            </app-form-field>
             <div class="w-0 flex-1"></div>
             @if (path() !== 'events' && path() !== 'map') {
                 <button
                     icon
                     default
                     error
-                    matRipple
+                    ripple
                     (click)="releaseAllLockers()"
-                    [matTooltip]="
+                    [appTooltip]="
                         'APP.CONCIERGE.LOCKERS_RELEASE_ALL' | translate
                     "
                     [attr.aria-label]="
@@ -148,9 +148,9 @@ import { LockerStateService } from './locker-state.service';
                 <button
                     icon
                     default
-                    matRipple
+                    ripple
                     (click)="manageRestrictions()"
-                    [matTooltip]="
+                    [appTooltip]="
                         'APP.CONCIERGE.LOCKERS_BOOKING_RULES' | translate
                     "
                     [attr.aria-label]="
@@ -165,9 +165,9 @@ import { LockerStateService } from './locker-state.service';
                     icon
                     default
                     error
-                    matRipple
+                    ripple
                     (click)="rejectAllBookings()"
-                    [matTooltip]="
+                    [appTooltip]="
                         'APP.CONCIERGE.LOCKERS_REJECT_ALL' | translate
                     "
                     [attr.aria-label]="
@@ -192,7 +192,7 @@ import { LockerStateService } from './locker-state.service';
                 padding: 0 0.85rem;
             }
 
-            mat-form-field {
+            app-form-field {
                 height: 3.25em;
                 width: 8em;
             }
@@ -201,10 +201,10 @@ import { LockerStateService } from './locker-state.service';
     imports: [
         DateOptionsComponent,
         IconComponent,
-        MatRippleModule,
-        MatTooltipModule,
-        MatFormFieldModule,
-        MatSelectModule,
+        TooltipDirective,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         FormsModule,
         SearchbarComponent,
         TranslatePipe,
@@ -220,7 +220,7 @@ export class LockersTopbarComponent extends AsyncHandler implements OnInit {
     /** Writes filters to the URL after the page transition */
     private readonly _setQueryParams = queryParamsWriter();
     private _settings = inject(SettingsService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _previous_path = '';
 
     private readonly _ready = signal(false);

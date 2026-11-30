@@ -1,10 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import {
     BookableHoursRange,
     currentUser,
     i18n,
@@ -17,13 +12,12 @@ import {
 
 import { DatePipe } from '@angular/common';
 import { FormField } from '@angular/forms/signals';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router } from '@angular/router';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+import { DialogCloseDirective } from 'libs/components/src/lib/controls/dialog';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { EventFormService } from 'libs/events/src/lib/event-form.service';
@@ -48,8 +42,8 @@ export interface ExploreBookingModalData {
                 <button
                     [attr.aria-label]="'COMMON.CLOSE' | translate"
                     icon
-                    matRipple
-                    mat-dialog-close
+                    ripple
+                    appDialogClose
                 >
                     <icon>close</icon>
                 </button>
@@ -60,17 +54,18 @@ export interface ExploreBookingModalData {
                 <main class="w-[32rem] max-w-[85vw] px-4">
                     <div class="flex flex-col">
                         <label for="title">Title<span>*</span>:</label>
-                        <mat-form-field appearance="outline">
+                        <app-form-field>
                             <input
                                 id="title"
-                                matInput
                                 [formField]="form.title"
                                 placeholder="Booking Title"
                             />
-                            <mat-error>{{
-                                'EXPLORE.BOOKING_TITLE_REQUIRED' | translate
-                            }}</mat-error>
-                        </mat-form-field>
+                            <div error>
+                                {{
+                                    'EXPLORE.BOOKING_TITLE_REQUIRED' | translate
+                                }}
+                            </div>
+                        </app-form-field>
                     </div>
                     @if (can_book_for_others()) {
                         <div class="flex flex-col">
@@ -152,21 +147,25 @@ export interface ExploreBookingModalData {
                     </div>
                     @if (allow_all_day()) {
                         <div class="mb-2 flex justify-end">
-                            <mat-checkbox [formField]="form.all_day">
+                            <label class="flex items-center gap-2">
+                                <input
+                                    type="checkbox"
+                                    [formField]="form.all_day"
+                                />
                                 {{ 'COMMON.ALL_DAY' | translate }}
-                            </mat-checkbox>
+                            </label>
                         </div>
                     }
                 </main>
             }
             <footer class="border-base-300 flex justify-end border-t p-2">
-                <button btn matRipple class="mx-2 w-32" (click)="save()">
+                <button btn ripple class="mx-2 w-32" (click)="save()">
                     {{ 'COMMON.SAVE' | translate }}
                 </button>
             </footer>
         } @else {
             <div load class="flex h-64 flex-col items-center justify-center">
-                <mat-spinner class="m-4" [diameter]="48"></mat-spinner>
+                <app-spinner class="m-4" [diameter]="48"></app-spinner>
                 <p>{{ 'CALENDAR_EVENT.CHECKING_AVAILABILITY' | translate }}</p>
             </div>
         }
@@ -186,24 +185,21 @@ export interface ExploreBookingModalData {
     imports: [
         DatePipe,
         TranslatePipe,
-        MatRippleModule,
-        MatProgressSpinnerModule,
-        MatCheckboxModule,
+        SpinnerComponent,
         DurationFieldComponent,
         UserSearchFieldComponent,
-        MatFormFieldModule,
-        MatInputModule,
+        FormFieldComponent,
         FormField,
         IconComponent,
-        MatDialogModule,
+        DialogCloseDirective,
     ],
 })
 export class ExploreBookingModalComponent implements OnInit {
-    private _data = inject<ExploreBookingModalData>(MAT_DIALOG_DATA);
+    private _data = inject<ExploreBookingModalData>(DIALOG_DATA);
     private _settings = inject(SettingsService);
     private _event_form = inject(EventFormService);
     private _dialog_ref =
-        inject<MatDialogRef<ExploreBookingModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, ExploreBookingModalComponent>>(DialogRef);
     private _router = inject(Router);
 
     private _min_loading = signal(true);

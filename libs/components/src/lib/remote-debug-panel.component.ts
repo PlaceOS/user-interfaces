@@ -10,11 +10,6 @@ import {
     untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 
 import {
     AsyncHandler,
@@ -43,8 +38,12 @@ import {
     RemoteLogsView,
 } from '@placeos/common';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { AuthenticatedImageDirective } from './authenticated-image.directive';
 import { openConfirmModal } from './confirm-modal.component';
+import { FormFieldComponent } from './controls/form-field.component';
+import { OptionComponent } from './controls/option.component';
+import { SelectComponent } from './controls/select.component';
 import { IconComponent } from './icon.component';
 import {
     formatBytes,
@@ -103,7 +102,7 @@ const ROW_CLASSES: Record<RemoteLogLevel, string> = {
                     </h2>
                     <button
                         icon
-                        matRipple
+                        ripple
                         type="button"
                         class="text-base"
                         title="Copy device ID"
@@ -184,27 +183,23 @@ const ROW_CLASSES: Record<RemoteLogLevel, string> = {
                 >
                     <div class="flex flex-wrap items-center gap-2 px-4 pt-3">
                         <h3 class="mr-auto font-medium">Logs</h3>
-                        <mat-form-field
-                            appearance="outline"
-                            class="w-32"
-                            subscriptSizing="dynamic"
-                        >
-                            <mat-select
+                        <app-form-field class="no-subscript w-32">
+                            <app-select
                                 aria-label="Log level that the device sends"
                                 [ngModel]="level()"
                                 (ngModelChange)="setLevel($event)"
                             >
                                 @for (option of levels; track option) {
-                                    <mat-option [value]="option">
+                                    <app-option [value]="option">
                                         {{ option }}
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                        </mat-form-field>
+                            </app-select>
+                        </app-form-field>
                         @if (request()) {
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 stop-logs
                                 type="button"
                                 class="inverse"
@@ -215,7 +210,7 @@ const ROW_CLASSES: Record<RemoteLogLevel, string> = {
                         } @else {
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 start-logs
                                 type="button"
                                 (click)="startLogs()"
@@ -225,22 +220,17 @@ const ROW_CLASSES: Record<RemoteLogLevel, string> = {
                         }
                     </div>
                     <div class="flex flex-wrap items-center gap-2 px-4 py-2">
-                        <mat-form-field
-                            appearance="outline"
-                            class="min-w-48 flex-1"
-                            subscriptSizing="dynamic"
-                        >
+                        <app-form-field class="no-subscript min-w-48 flex-1">
                             <input
-                                matInput
                                 placeholder="Filter logs"
                                 aria-label="Filter logs"
                                 [ngModel]="filter()"
                                 (ngModelChange)="filter.set($event)"
                             />
-                        </mat-form-field>
+                        </app-form-field>
                         <button
                             btn
-                            matRipple
+                            ripple
                             type="button"
                             class="inverse"
                             [disabled]="!can_load_older()"
@@ -251,7 +241,7 @@ const ROW_CLASSES: Record<RemoteLogLevel, string> = {
                         @if (older_than() !== null) {
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 newest
                                 type="button"
                                 class="inverse"
@@ -262,7 +252,7 @@ const ROW_CLASSES: Record<RemoteLogLevel, string> = {
                         }
                         <button
                             icon
-                            matRipple
+                            ripple
                             type="button"
                             title="Download logs"
                             aria-label="Download logs"
@@ -279,7 +269,7 @@ const ROW_CLASSES: Record<RemoteLogLevel, string> = {
                         class="flex flex-wrap items-center gap-1 px-4 pb-2 text-xs"
                     >
                         <button
-                            matRipple
+                            ripple
                             type="button"
                             class="border-base-300 rounded-full border px-2 py-0.5"
                             [class.bg-secondary]="!shown_level()"
@@ -291,7 +281,7 @@ const ROW_CLASSES: Record<RemoteLogLevel, string> = {
                         </button>
                         @for (option of shown_levels; track option) {
                             <button
-                                matRipple
+                                ripple
                                 type="button"
                                 class="border-base-300 rounded-full border px-2 py-0.5 uppercase"
                                 [class]="
@@ -382,7 +372,7 @@ const ROW_CLASSES: Record<RemoteLogLevel, string> = {
                             <div class="flex flex-wrap gap-2">
                                 <button
                                     btn
-                                    matRipple
+                                    ripple
                                     type="button"
                                     class="inverse"
                                     (click)="send('status')"
@@ -392,7 +382,7 @@ const ROW_CLASSES: Record<RemoteLogLevel, string> = {
                                 </button>
                                 <button
                                     btn
-                                    matRipple
+                                    ripple
                                     type="button"
                                     class="inverse"
                                     (click)="send('snapshot')"
@@ -402,7 +392,7 @@ const ROW_CLASSES: Record<RemoteLogLevel, string> = {
                                 </button>
                                 <button
                                     btn
-                                    matRipple
+                                    ripple
                                     type="button"
                                     class="inverse"
                                     title="Short animation of the screen, as WebP"
@@ -415,7 +405,7 @@ const ROW_CLASSES: Record<RemoteLogLevel, string> = {
                                 </button>
                                 <button
                                     btn
-                                    matRipple
+                                    ripple
                                     type="button"
                                     class="inverse"
                                     title="Short animation of the screen, as GIF"
@@ -428,7 +418,7 @@ const ROW_CLASSES: Record<RemoteLogLevel, string> = {
                                 </button>
                                 <button
                                     btn
-                                    matRipple
+                                    ripple
                                     type="button"
                                     class="inverse"
                                     (click)="send('storage')"
@@ -441,22 +431,19 @@ const ROW_CLASSES: Record<RemoteLogLevel, string> = {
                                 class="flex flex-wrap items-center gap-2"
                                 (ngSubmit)="sendSettings()"
                             >
-                                <mat-form-field
-                                    appearance="outline"
-                                    class="min-w-48 flex-1"
-                                    subscriptSizing="dynamic"
+                                <app-form-field
+                                    class="no-subscript min-w-48 flex-1"
                                 >
                                     <input
-                                        matInput
                                         name="keys"
                                         placeholder="Settings keys, such as app.title, app.features"
                                         aria-label="Settings keys"
                                         [(ngModel)]="settings_keys"
                                     />
-                                </mat-form-field>
+                                </app-form-field>
                                 <button
                                     btn
-                                    matRipple
+                                    ripple
                                     type="submit"
                                     class="inverse"
                                     [disabled]="!settings_keys.trim()"
@@ -475,22 +462,19 @@ const ROW_CLASSES: Record<RemoteLogLevel, string> = {
                                 class="flex flex-wrap items-center gap-2"
                                 (ngSubmit)="sendNavigate()"
                             >
-                                <mat-form-field
-                                    appearance="outline"
-                                    class="min-w-48 flex-1"
-                                    subscriptSizing="dynamic"
+                                <app-form-field
+                                    class="no-subscript min-w-48 flex-1"
                                 >
                                     <input
-                                        matInput
                                         name="path"
                                         placeholder="App route, such as /bootstrap"
                                         aria-label="App route"
                                         [(ngModel)]="navigate_path"
                                     />
-                                </mat-form-field>
+                                </app-form-field>
                                 <button
                                     btn
-                                    matRipple
+                                    ripple
                                     type="submit"
                                     class="inverse"
                                     [disabled]="!navigate_path.startsWith('/')"
@@ -501,7 +485,7 @@ const ROW_CLASSES: Record<RemoteLogLevel, string> = {
                             <div class="flex flex-wrap gap-2">
                                 <button
                                     btn
-                                    matRipple
+                                    ripple
                                     type="button"
                                     class="inverse error"
                                     (click)="reload('reload')"
@@ -511,7 +495,7 @@ const ROW_CLASSES: Record<RemoteLogLevel, string> = {
                                 </button>
                                 <button
                                     btn
-                                    matRipple
+                                    ripple
                                     type="button"
                                     class="inverse error"
                                     (click)="reload('clear_cache')"
@@ -608,7 +592,7 @@ const ROW_CLASSES: Record<RemoteLogLevel, string> = {
                                                 </p>
                                                 <button
                                                     icon
-                                                    matRipple
+                                                    ripple
                                                     type="button"
                                                     title="Save file"
                                                     aria-label="Save file"
@@ -750,17 +734,16 @@ const ROW_CLASSES: Record<RemoteLogLevel, string> = {
         DecimalPipe,
         JsonPipe,
         FormsModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatRippleModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         AuthenticatedImageDirective,
         IconComponent,
     ],
 })
 export class RemoteDebugPanelComponent extends AsyncHandler {
     private readonly _view = inject(RemoteDebugViewService);
-    private readonly _dialog = inject(MatDialog);
+    private readonly _dialog = inject(Dialog);
     private readonly _clipboard = inject(Clipboard);
     private readonly _state = signal<RemoteDebugDeviceState>({});
     private readonly _logs = signal<RemoteLogsView | null>(null);

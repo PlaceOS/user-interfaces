@@ -1,13 +1,14 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { OrganisationService, SettingsService } from '@placeos/common';
 import { createSettingsServiceMock } from '@placeos/common/tests';
-import { MockComponent, MockModule, MockProvider } from 'ng-mocks';
+import { MockComponent, MockProvider } from 'ng-mocks';
 import type { Mock } from 'vitest';
 
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
 import { InteractiveMapComponent } from 'libs/components/src/lib/interactive-map.component';
 import { DEFAULT_COLOURS } from 'libs/explore/src/lib/explore-spaces.service';
 import { BookingFormService } from '../lib/booking-form.service';
@@ -71,8 +72,9 @@ describe('ParkingMapComponent', () => {
         declarations: [MockComponent(InteractiveMapComponent)],
         imports: [
             FormsModule,
-            MockModule(MatFormFieldModule),
-            MockModule(MatSelectModule),
+            MockComponent(FormFieldComponent),
+            MockComponent(SelectComponent),
+            MockComponent(OptionComponent),
         ],
     });
 

@@ -19,7 +19,7 @@ import {
 } from '@placeos/common';
 import { authority, onlineState } from '@placeos/ts-client';
 
-import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { ProgressBarComponent } from './controls/progress-bar.component';
 import { NativeDomainOverlayComponent } from './native-domain-overlay.component';
 import { ServiceWorkerUpdateCardComponent } from './service-worker-update-card.component';
 import { TranslatePipe } from './translate.pipe';
@@ -52,7 +52,7 @@ export function loadingGradient(colours: unknown): string {
 
 /**
  * Shows the native domain form when the app needs a domain. Only native apps
- * without a domain need it, so its Material form fields load on demand. The
+ * without a domain need it, so its form fields load on demand. The
  * defer block lives here so `GlobalLoadingComponent` stays easy to mock.
  */
 @Component({
@@ -126,11 +126,10 @@ export class NativeDomainOverlayLoaderComponent {
                     <div
                         class="border-base-300 w-[24rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-full border shadow-sm"
                     >
-                        <mat-progress-bar
-                            mode="indeterminate"
+                        <app-progress-bar
                             class="scale-150 rounded-sm"
                             [attr.aria-label]="'COMMON.LOADING' | translate"
-                        ></mat-progress-bar>
+                        ></app-progress-bar>
                     </div>
                 }
             </div>
@@ -153,7 +152,7 @@ export class NativeDomainOverlayLoaderComponent {
         `,
     ],
     imports: [
-        MatProgressBarModule,
+        ProgressBarComponent,
         NativeDomainOverlayLoaderComponent,
         ServiceWorkerUpdateCardComponent,
         TranslatePipe,

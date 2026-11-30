@@ -1,5 +1,4 @@
 import { signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
     createRoutingFactory,
     SpectatorRouting,
@@ -9,6 +8,7 @@ import { setHours, startOfDay, subDays } from 'date-fns';
 import { MockProvider } from 'ng-mocks';
 import { Subject, Subscription } from 'rxjs';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { EventsStateService } from '../../app/day-view/events-state.service';
 import { RoomBookingsTimelineComponent } from '../../app/day-view/room-timeline.component';
 
@@ -64,10 +64,10 @@ describe('RoomBookingsTimelineComponent', () => {
                 hide_edit: signal(false),
                 action: new Subject(),
             },
-            afterClosed: () => new Subject(),
+            closed: new Subject(),
         }));
         spectator = createComponent({
-            providers: [MockProvider(MatDialog, { open: dialog_open })],
+            providers: [MockProvider(Dialog, { open: dialog_open })],
         });
         spectator.detectChanges();
     });

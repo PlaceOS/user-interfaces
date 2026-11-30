@@ -7,7 +7,6 @@ import {
     OnInit,
     signal,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
     deskFromAsset,
@@ -93,7 +92,7 @@ import { NewDeskFlowSuccessComponent } from './desk-flow-success.component';
                         <div></div>
                         <button
                             btn
-                            matRipple
+                            ripple
                             (click)="confirmBooking()"
                             [disabled]="loading()"
                         >
@@ -147,7 +146,6 @@ import { NewDeskFlowSuccessComponent } from './desk-flow-success.component';
         CdkScrollable,
         IconComponent,
         TranslatePipe,
-        MatRippleModule,
         DeskFlowAutoAssignComponent,
         DeskFlowDetailsComponent,
         DeskFlowSelectComponent,

@@ -1,4 +1,4 @@
-import { MatDialog } from '@angular/material/dialog';
+import { Dialog } from '@angular/cdk/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { BookingDetailsModalComponent } from '@placeos/bookings';
 import {
@@ -16,7 +16,7 @@ describe('ScheduleWeekViewComponent', () => {
     const createComponent = createComponentFactory({
         component: ScheduleWeekViewComponent,
         providers: [
-            MockProvider(MatDialog, { open: vi.fn(), closeAll: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn(), closeAll: vi.fn() }),
             MockProvider(OrganisationService, { levelWithID: vi.fn() }),
             {
                 provide: ScheduleStateService,
@@ -121,7 +121,7 @@ describe('ScheduleWeekViewComponent', () => {
     });
 
     it('should refresh bookings after a modal checkout', () => {
-        const dialog = spectator.inject(MatDialog);
+        const dialog = spectator.inject(Dialog);
         const state = spectator.inject(ScheduleStateService);
         spectator.component.viewBooking(
             new Booking({ id: 'booking-1', booking_type: 'desk' }),

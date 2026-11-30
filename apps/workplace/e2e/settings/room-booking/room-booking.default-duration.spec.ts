@@ -170,9 +170,7 @@ async function openMeetingDetails(page: Page, configured: number | undefined) {
     await page.goto('/#/book/meeting/form?view=0');
     const details = page.locator('meeting-flow-details');
     await expect(details).toBeVisible();
-    await expect(
-        details.locator('mat-checkbox input[type="checkbox"]'),
-    ).toBeVisible();
+    await expect(details.locator('input[type="checkbox"]')).toBeVisible();
     return { details, audit };
 }
 
@@ -230,7 +228,7 @@ for (const scenario of SCENARIOS) {
                 effective: scenario.effective,
                 controls: CONTROLS,
             });
-        const allDay = details.locator('mat-checkbox input[type="checkbox"]');
+        const allDay = details.locator('input[type="checkbox"]');
         await expect(allDay).not.toBeChecked();
         await allDay.check();
         await expect(allDay).toBeChecked();

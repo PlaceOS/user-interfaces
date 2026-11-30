@@ -1,3 +1,4 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { ComponentType } from '@angular/cdk/portal';
 import { CommonModule } from '@angular/common';
 import {
@@ -9,9 +10,6 @@ import {
     input,
     viewChild,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     BookingDetailsModalComponent,
     bookingLocationString,
@@ -25,7 +23,11 @@ import {
     OrganisationService,
     settingSignal,
 } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import {
     EventDetailsModalComponent,
     GroupEventDetailsModalComponent,
@@ -72,7 +74,7 @@ interface Weekday {
                             [attr.data-is-today]="day.is_today"
                         >
                             <div
-                                [matTooltip]="
+                                [appTooltip]="
                                     day.is_today
                                         ? ('COMMON.TODAY' | translate)
                                         : (day.date | date: 'fullDate')
@@ -85,7 +87,7 @@ interface Weekday {
                                 [class.bg-base-300]="!day.is_today"
                                 [class.bg-info]="day.is_today"
                                 [class.text-info-content]="day.is_today"
-                                [matTooltip]="
+                                [appTooltip]="
                                     'APP.WORKPLACE.SCHEDULE_BOOKING_COUNT'
                                         | translate
                                             : {
@@ -111,14 +113,14 @@ interface Weekday {
                                 track bkn.id
                             ) {
                                 <button
-                                    matRipple
+                                    ripple
                                     class="bg-base-100 w-full rounded-lg border p-2 text-left text-black"
                                     [style.border-color]="colors[type(bkn)][1]"
                                     [style.background-color]="
                                         backgroundColor(bkn)
                                     "
                                     (click)="viewBooking(bkn)"
-                                    [matTooltip]="
+                                    [appTooltip]="
                                         bkn.title +
                                         (location(bkn)
                                             ? '
@@ -164,7 +166,7 @@ interface Weekday {
                                                 [style.background-color]="
                                                     statusColor(status)
                                                 "
-                                                [matTooltip]="
+                                                [appTooltip]="
                                                     statusLabel(status)
                                                         | translate
                                                 "
@@ -250,14 +252,13 @@ interface Weekday {
     imports: [
         CommonModule,
         IconComponent,
-        MatRippleModule,
-        MatTooltipModule,
+        TooltipDirective,
         TranslatePipe,
         UserPipe,
     ],
 })
 export class ScheduleWeekViewComponent {
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _state = inject(ScheduleStateService);
     private _org = inject(OrganisationService);
 

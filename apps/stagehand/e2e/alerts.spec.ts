@@ -92,7 +92,7 @@ test.describe('US-SM-002: Filter Alerts by Severity', () => {
         await waitForAlertsPage(page);
 
         const select = page
-            .locator('mat-select')
+            .locator('app-select')
             .filter({ hasText: /All Severities|Critical|Warning|Info/ })
             .first();
         await expect(select).toBeVisible({ timeout: ACTION_TIMEOUT });
@@ -157,7 +157,7 @@ test.describe('US-SM-003: Filter Alerts by Device Type', () => {
         await waitForAlertsPage(page);
 
         const select = page
-            .locator('mat-select')
+            .locator('app-select')
             .filter({
                 hasText: /All Devices|Display|Audio|Video|Network|Control/,
             })
@@ -242,12 +242,12 @@ test.describe('US-SM-005: Filter Alerts by Region and Building', () => {
         await navigateWithMock(page, ALERTS_URL);
         await waitForAlertsPage(page);
 
-        // The region dropdown is in the sidebar, check for mat-select
+        // The region dropdown is in the sidebar, check for app-select
         const sidebar = page.locator('[sidebar]');
         await expect(sidebar).toBeVisible({ timeout: LOAD_TIMEOUT });
 
         // Region dropdown may or may not be visible depending on mock data
-        const region_select = sidebar.locator('mat-select').first();
+        const region_select = sidebar.locator('app-select').first();
         const is_visible = await region_select.isVisible().catch(() => false);
         expect(is_visible === true || is_visible === false).toBeTruthy();
     });
@@ -259,7 +259,7 @@ test.describe('US-SM-006: View Alerts from Specific Dashboard', () => {
         await waitForAlertsPage(page);
 
         const select = page
-            .locator('mat-select')
+            .locator('app-select')
             .filter({ hasText: /Select dashboard|Disconnected Devices/ })
             .first();
         await expect(select).toBeVisible({ timeout: ACTION_TIMEOUT });
@@ -270,14 +270,14 @@ test.describe('US-SM-006: View Alerts from Specific Dashboard', () => {
         await waitForAlertsPage(page);
 
         const select = page
-            .locator('mat-select')
+            .locator('app-select')
             .filter({ hasText: /Select dashboard|Disconnected Devices/ })
             .first();
         await select.click();
         await page.waitForTimeout(200);
 
         const option = page.locator(
-            'mat-option:has-text("Disconnected Devices")',
+            'app-option:has-text("Disconnected Devices")',
         );
         await expect(option).toBeVisible({ timeout: ACTION_TIMEOUT });
     });
@@ -291,7 +291,7 @@ test.describe('US-SM-006: View Alerts from Specific Dashboard', () => {
         // The settings icon appears when a dashboard is selected
         // By default, no dashboard is selected so the icon should not be visible
         const settings_icon = page.locator(
-            'header a[matTooltip="Manage Dashboard"]',
+            'header a[appTooltip="Manage Dashboard"]',
         );
         const is_visible = await settings_icon.isVisible().catch(() => false);
         expect(is_visible === true || is_visible === false).toBeTruthy();
@@ -324,7 +324,7 @@ test.describe('Alerts Page - URL Parameter Persistence', () => {
 
         // The severity filter should be visible
         const select = page
-            .locator('stagehand-alerts mat-select')
+            .locator('stagehand-alerts app-select')
             .filter({ hasText: /All Severities|Critical|Warning|Info/ })
             .first();
         await expect(select).toBeVisible({ timeout: ACTION_TIMEOUT });
@@ -336,7 +336,7 @@ test.describe('Alerts Page - URL Parameter Persistence', () => {
 
         // The device type filter should be visible
         const select = page
-            .locator('stagehand-alerts mat-select')
+            .locator('stagehand-alerts app-select')
             .filter({
                 hasText: /All Devices|Display|Audio|Video|Network|Control/,
             })

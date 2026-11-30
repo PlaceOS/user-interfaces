@@ -1,3 +1,4 @@
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
 import {
     Component,
@@ -8,10 +9,6 @@ import {
     signal,
 } from '@angular/core';
 import { disabled, form, FormField } from '@angular/forms/signals';
-import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatRadioModule } from '@angular/material/radio';
-import { MatSelectModule } from '@angular/material/select';
 import {
     AsyncHandler,
     DayIndex,
@@ -24,6 +21,10 @@ import {
     RecurrType,
 } from '@placeos/common';
 import { addDays, endOfDay, startOfWeek } from 'date-fns';
+import { DialogCloseDirective } from 'libs/components/src/lib/controls/dialog';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { CounterComponent } from './counter.component';
 import { DateFieldComponent } from './date-field.component';
@@ -63,35 +64,32 @@ export function weekOfMonthLabel(week: number) {
                     [max]="model().type === 'daily' ? 7 : 12"
                     [step]="1"
                 ></a-counter>
-                <mat-form-field
-                    appearance="outline"
-                    class="no-subscript flex-1"
-                >
-                    <mat-select [formField]="form.type">
-                        <mat-option value="daily">{{
+                <app-form-field class="no-subscript flex-1">
+                    <app-select [formField]="form.type">
+                        <app-option value="daily">{{
                             (model().interval === 1
                                 ? 'FORM.RECURRENCE_DAY'
                                 : 'FORM.RECURRENCE_DAYS'
                             ) | translate
-                        }}</mat-option>
+                        }}</app-option>
                         @if (available_days >= 14) {
-                            <mat-option value="weekly">{{
+                            <app-option value="weekly">{{
                                 (model().interval === 1
                                     ? 'FORM.RECURRENCE_WEEK'
                                     : 'FORM.RECURRENCE_WEEKS'
                                 ) | translate
-                            }}</mat-option>
+                            }}</app-option>
                         }
                         @if (available_days >= 28) {
-                            <mat-option value="monthly">{{
+                            <app-option value="monthly">{{
                                 (model().interval === 1
                                     ? 'FORM.RECURRENCE_MONTH'
                                     : 'FORM.RECURRENCE_MONTHS'
                                 ) | translate
-                            }}</mat-option>
+                            }}</app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
+                    </app-select>
+                </app-form-field>
             </div>
             @if (model().type === 'weekly') {
                 <label class="w-auto">{{
@@ -102,7 +100,7 @@ export function weekOfMonthLabel(week: number) {
                         @let has_date = hasDate(day[1]);
                         <button
                             icon
-                            matRipple
+                            ripple
                             type="button"
                             class="border-secondary h-12 w-12 rounded-sm border"
                             [attr.aria-label]="day[0] | date: 'EEEE'"
@@ -118,33 +116,46 @@ export function weekOfMonthLabel(week: number) {
                 </div>
             }
             @if (model().type === 'monthly') {
-                <mat-form-field appearance="outline">
-                    <mat-select [formField]="form.monthly_type">
-                        <mat-option value="day_of_week">{{
+                <app-form-field>
+                    <app-select [formField]="form.monthly_type">
+                        <app-option value="day_of_week">{{
                             'FORM.RECURRENCE_MONTH_INSTANCE'
                                 | translate
                                     : {
                                           index: month_instance(),
                                           day: date | date: 'EEEE',
                                       }
-                        }}</mat-option>
-                    </mat-select>
-                </mat-form-field>
+                        }}</app-option>
+                    </app-select>
+                </app-form-field>
             }
             <label class="w-auto">{{
                 'FORM.RECURRENCE_ENDS' | translate
             }}</label>
             <div class="pb-4">
-                <mat-radio-group [formField]="form.end_type">
+                <div
+                    role="radiogroup"
+                    [attr.aria-label]="'FORM.RECURRENCE_ENDS' | translate"
+                >
                     <div class="flex items-center">
-                        <mat-radio-button value="never">{{
-                            'FORM.RECURRENCE_ENDS_NEVER' | translate
-                        }}</mat-radio-button>
+                        <label class="flex w-32 items-center gap-2">
+                            <input
+                                type="radio"
+                                value="never"
+                                [formField]="form.end_type"
+                            />
+                            {{ 'FORM.RECURRENCE_ENDS_NEVER' | translate }}
+                        </label>
                     </div>
                     <div class="mt-2 flex items-center">
-                        <mat-radio-button value="date">{{
-                            'FORM.RECURRENCE_ENDS_ON' | translate
-                        }}</mat-radio-button>
+                        <label class="flex w-32 items-center gap-2">
+                            <input
+                                type="radio"
+                                value="date"
+                                [formField]="form.end_type"
+                            />
+                            {{ 'FORM.RECURRENCE_ENDS_ON' | translate }}
+                        </label>
                         <a-date-field
                             [formField]="form.end_date"
                             [from]="date"
@@ -152,9 +163,14 @@ export function weekOfMonthLabel(week: number) {
                         ></a-date-field>
                     </div>
                     <div class="mt-2 flex items-center">
-                        <mat-radio-button value="instances">{{
-                            'FORM.RECURRENCE_ENDS_AFTER' | translate
-                        }}</mat-radio-button>
+                        <label class="flex w-32 items-center gap-2">
+                            <input
+                                type="radio"
+                                value="instances"
+                                [formField]="form.end_type"
+                            />
+                            {{ 'FORM.RECURRENCE_ENDS_AFTER' | translate }}
+                        </label>
                         <a-counter
                             [compact]="true"
                             class="flex-1"
@@ -164,21 +180,21 @@ export function weekOfMonthLabel(week: number) {
                             [max]="maxInstances()"
                         ></a-counter>
                     </div>
-                </mat-radio-group>
+                </div>
             </div>
         </main>
         <footer
             class="border-base-200 flex items-center justify-end space-x-2 border-t px-4 py-2"
         >
-            <button btn matRipple class="inverse w-32" mat-dialog-close>
+            <button btn ripple class="inverse w-32" appDialogClose>
                 {{ 'COMMON.CANCEL' | translate }}
             </button>
             <button
                 btn
-                matRipple
+                ripple
                 class="w-32"
                 [disabled]="no_weekdays()"
-                [mat-dialog-close]="confirm_value()"
+                [appDialogClose]="confirm_value()"
             >
                 {{ 'COMMON.SAVE' | translate }}
             </button>
@@ -186,23 +202,18 @@ export function weekOfMonthLabel(week: number) {
     `,
     styles: [
         `
-            mat-form-field,
             a-date-field {
                 height: 3.25rem;
-            }
-
-            mat-radio-button {
-                width: 8rem;
             }
         `,
     ],
     imports: [
         CommonModule,
         FormField,
-        MatFormFieldModule,
-        MatRadioModule,
-        MatSelectModule,
-        MatDialogModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
+        DialogCloseDirective,
         CounterComponent,
         DateFieldComponent,
         TranslatePipe,
@@ -214,7 +225,7 @@ export class RecurrenceModalComponent extends AsyncHandler implements OnInit {
         iom: number;
         date: number;
         available_days: number;
-    }>(MAT_DIALOG_DATA);
+    }>(DIALOG_DATA);
 
     public readonly instance_fn = (v) =>
         i18n('FORM.RECURRENCE_INSTANCES', { count: v ?? 13 });

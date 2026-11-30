@@ -8,10 +8,9 @@ import {
     output,
     signal,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AssetGroup } from '@placeos/common';
 import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticated-image.directive';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { AssetStateService } from '../asset-state.service';
@@ -34,7 +33,7 @@ import { AssetStateService } from '../asset-state.service';
                     @for (asset of assets(); track asset) {
                         <li
                             asset
-                            matRipple
+                            ripple
                             class="border-base-200 bg-base-100 relative w-full rounded-lg border p-2 shadow-sm"
                         >
                             <button
@@ -103,7 +102,7 @@ import { AssetStateService } from '../asset-state.service';
                                     ) | translate
                                 "
                                 icon
-                                matRipple
+                                ripple
                                 fav
                                 class="absolute top-1 right-1"
                                 [class.text-info]="isFavourite(asset.id)"
@@ -136,7 +135,7 @@ import { AssetStateService } from '../asset-state.service';
                 loading
                 class="flex flex-col items-center justify-center space-y-2 p-16"
             >
-                <mat-spinner [diameter]="32"></mat-spinner>
+                <app-spinner [diameter]="32"></app-spinner>
                 <p class="opacity-30">
                     {{ 'BOOKINGS.ASSETS_LOADING' | translate }}
                 </p>
@@ -146,8 +145,7 @@ import { AssetStateService } from '../asset-state.service';
     styles: [``],
     imports: [
         CommonModule,
-        MatProgressSpinnerModule,
-        MatRippleModule,
+        SpinnerComponent,
         TranslatePipe,
         IconComponent,
         AuthenticatedImageDirective,

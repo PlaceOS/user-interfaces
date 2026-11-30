@@ -10,11 +10,13 @@ import {
 } from '@placeos/bookings';
 import {
     Booking,
+    clearToasts,
     EMPTY_USER,
     OrganisationService,
     setCurrentUser,
     SettingsService,
     StaffUser,
+    toasts,
     User,
 } from '@placeos/common';
 import {
@@ -26,7 +28,6 @@ import {
     querySystemsWithEmails,
     showSystem,
 } from '@placeos/ts-client';
-import { setNotifyOutlet } from 'libs/common/src/lib/notifications';
 import { MockProvider } from 'ng-mocks';
 import { of } from 'rxjs';
 import { DeskFlowNewComponent } from '../../app/book/desk-flow-new/desk-flow.component';
@@ -465,8 +466,7 @@ describe('DeskFlowNewComponent', () => {
     });
 
     it('should tell the user when the nearby space has no level map', async () => {
-        const notify_open = vi.fn(() => ({ onAction: () => of() }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         query_params = {};
         spectator = createComponent();
         (spectator.component as any)._space_pipe = {
@@ -480,16 +480,15 @@ describe('DeskFlowNewComponent', () => {
             Date.now(),
         );
 
-        expect(notify_open).toHaveBeenCalled();
+        expect(toasts().length).toBeGreaterThan(0);
         expect(
             spectator.inject(BookingFormService).listAvailableResources,
         ).not.toHaveBeenCalled();
-        setNotifyOutlet(null, true);
+        clearToasts();
     });
 
     describe('confirmBooking', () => {
         let service: BookingFormService;
-        const notify_open = vi.fn(() => ({ onAction: () => of() }));
         /** Fill the form with a valid desk selection */
         const selectDesk = () =>
             model.update((m) => ({
@@ -505,12 +504,12 @@ describe('DeskFlowNewComponent', () => {
                 new StaffUser({ id: 'me', email: 'me@example.com' }),
             );
             query_params = {};
-            setNotifyOutlet({ open: notify_open } as any, true);
+            clearToasts();
             spectator = createComponent();
             service = spectator.inject(BookingFormService);
         });
 
-        afterEach(() => setNotifyOutlet(null, true));
+        afterEach(() => clearToasts());
 
         it('should show the error message of a failed save', async () => {
             selectDesk();
@@ -521,10 +520,10 @@ describe('DeskFlowNewComponent', () => {
 
             await spectator.component.confirmBooking();
 
-            expect(notify_open).toHaveBeenCalledWith(
-                'Desk is booked by another person',
-                expect.anything(),
-                expect.anything(),
+            expect(toasts()).toContainEqual(
+                expect.objectContaining({
+                    message: 'Desk is booked by another person',
+                }),
             );
         });
 

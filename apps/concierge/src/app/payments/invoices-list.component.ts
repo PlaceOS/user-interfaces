@@ -1,13 +1,8 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
 
+import { Dialog } from '@angular/cdk/dialog';
 import {
     AsyncHandler,
     errorMessage,
@@ -15,7 +10,14 @@ import {
     notifyError,
     notifySuccess,
 } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    FormFieldComponent,
+    IconComponent,
+    OptionComponent,
+    SelectComponent,
+    SpinnerComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import {
     Invoice,
     InvoiceStatus,
@@ -43,38 +45,37 @@ const STATUSES: InvoiceStatus[] = [
     selector: 'invoices-list',
     template: `
         <div class="flex flex-wrap items-center gap-2 pb-4">
-            <mat-form-field appearance="outline" class="no-subscript w-72">
-                <icon matPrefix class="text-xl">search</icon>
+            <app-form-field class="no-subscript w-72">
+                <icon prefix class="text-xl">search</icon>
                 <input
-                    matInput
                     type="email"
                     [attr.aria-label]="'PAYMENTS.FILTER_USER' | translate"
                     [placeholder]="'PAYMENTS.FILTER_USER' | translate"
                     [ngModel]="user_email()"
                     (ngModelChange)="user_email.set($event); reload(true)"
                 />
-            </mat-form-field>
-            <mat-form-field appearance="outline" class="no-subscript w-48">
-                <mat-select
+            </app-form-field>
+            <app-form-field class="no-subscript w-48">
+                <app-select
                     [ngModel]="status()"
                     (ngModelChange)="status.set($event); reload()"
                     [aria-label]="'PAYMENTS.STATUS' | translate"
                     [placeholder]="'PAYMENTS.ALL_STATUSES' | translate"
                 >
-                    <mat-option value="">{{
+                    <app-option value="">{{
                         'PAYMENTS.ALL_STATUSES' | translate
-                    }}</mat-option>
+                    }}</app-option>
                     @for (item of statuses; track item) {
-                        <mat-option [value]="item">{{
+                        <app-option [value]="item">{{
                             status_key(item) | translate
-                        }}</mat-option>
+                        }}</app-option>
                     }
-                </mat-select>
-            </mat-form-field>
+                </app-select>
+            </app-form-field>
             <div class="flex-1"></div>
             <button
                 btn
-                matRipple
+                ripple
                 name="new-invoice"
                 data-shortcut="new"
                 (click)="create()"
@@ -146,7 +147,7 @@ const STATUSES: InvoiceStatus[] = [
                             ) {
                                 <button
                                     btn
-                                    matRipple
+                                    ripple
                                     class="inverse"
                                     [name]="'send-' + item.id"
                                     [disabled]="sending().includes(item.id)"
@@ -158,7 +159,7 @@ const STATUSES: InvoiceStatus[] = [
                             @if (item.pdf_url || item.url) {
                                 <a
                                     icon
-                                    matRipple
+                                    ripple
                                     target="_blank"
                                     rel="noopener"
                                     [href]="item.pdf_url || item.url"
@@ -181,12 +182,12 @@ const STATUSES: InvoiceStatus[] = [
             </div>
             @if (loading()) {
                 <div class="flex justify-center p-4">
-                    <mat-spinner diameter="32"></mat-spinner>
+                    <app-spinner diameter="32"></app-spinner>
                 </div>
             } @else if (cursor()) {
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="inverse my-4 w-full"
                     (click)="load(true)"
                 >
@@ -199,11 +200,10 @@ const STATUSES: InvoiceStatus[] = [
         DatePipe,
         FormsModule,
         IconComponent,
-        MatFormFieldModule,
-        MatInputModule,
-        MatProgressSpinnerModule,
-        MatRippleModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SpinnerComponent,
+        SelectComponent,
+        OptionComponent,
         PaymentAmountPipe,
         PaymentStatusComponent,
         TranslatePipe,
@@ -211,7 +211,7 @@ const STATUSES: InvoiceStatus[] = [
 })
 export class InvoicesListComponent extends AsyncHandler implements OnInit {
     private _payments = inject(PaymentsService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _load_id = 0;
     /**
      * Invoices that this page sent. A list request that started before the
@@ -294,8 +294,7 @@ export class InvoicesListComponent extends AsyncHandler implements OnInit {
     public create() {
         this._dialog
             .open(InvoiceCreateModalComponent)
-            .afterClosed()
-            .subscribe((done) => (done ? this.load() : null));
+            .closed.subscribe((done) => (done ? this.load() : null));
     }
 }
 

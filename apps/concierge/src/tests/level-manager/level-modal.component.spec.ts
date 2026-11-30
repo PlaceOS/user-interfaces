@@ -1,26 +1,25 @@
 import { signal } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { OrganisationService, setNotifyOutlet } from '@placeos/common';
+import { clearToasts, OrganisationService, toasts } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 
 import { LevelModalComponent } from '../../app/level-manager/level-modal.component';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 
 vi.mock('@placeos/ts-client', { spy: true });
 
 describe('LevelModalComponent', () => {
     let spectator: Spectator<LevelModalComponent>;
-    let notify_open: ReturnType<typeof vi.fn>;
 
     const createComponent = createComponentFactory({
         component: LevelModalComponent,
         shallow: true,
         detectChanges: false,
         providers: [
-            MockProvider(MAT_DIALOG_DATA, null),
-            MockProvider(MatDialogRef, { close: vi.fn() }),
+            MockProvider(DIALOG_DATA, null),
+            MockProvider(DialogRef, { close: vi.fn() }),
             MockProvider(OrganisationService, {
                 building_list: signal([
                     { id: 'bld-1', name: 'Alpha', display_name: 'Alpha' },
@@ -31,15 +30,11 @@ describe('LevelModalComponent', () => {
 
     const buildLevel = (data: unknown) => () =>
         createComponent({
-            providers: [MockProvider(MAT_DIALOG_DATA, data)],
+            providers: [MockProvider(DIALOG_DATA, data)],
         });
 
     beforeEach(() => {
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         (ts_client.authority as any).mockReturnValue({ description: 'ACME' });
         (ts_client.addZone as any).mockReset();
         (ts_client.updateZone as any).mockReset();
@@ -48,7 +43,7 @@ describe('LevelModalComponent', () => {
     });
 
     afterEach(() => {
-        setNotifyOutlet(null, true);
+        clearToasts();
         vi.restoreAllMocks();
     });
 
@@ -72,10 +67,8 @@ describe('LevelModalComponent', () => {
 
         await spectator.component.save();
 
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'error' }),
         );
         expect(ts_client.addZone).not.toHaveBeenCalled();
     });
@@ -98,7 +91,7 @@ describe('LevelModalComponent', () => {
                 name: 'LEVEL ACME Ground Floor',
             }),
         );
-        expect(spectator.inject(MatDialogRef).close).toHaveBeenCalledWith({
+        expect(spectator.inject(DialogRef).close).toHaveBeenCalledWith({
             id: 'lvl-new',
         });
         expect(spectator.component.loading()).toBe(false);

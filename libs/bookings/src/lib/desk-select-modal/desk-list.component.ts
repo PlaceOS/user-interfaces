@@ -1,7 +1,6 @@
 import { Component, computed, inject, input, output } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticated-image.directive';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { BookingFormService } from '../booking-form.service';
@@ -31,7 +30,7 @@ import { BookingAsset } from '../booking-form.types';
                         >
                             <button
                                 name="select-desk"
-                                matRipple
+                                ripple
                                 class="flex h-full w-full p-2"
                                 (click)="selectDesk(desk)"
                             >
@@ -86,7 +85,7 @@ import { BookingAsset } from '../booking-form.types';
                                     ) | translate
                                 "
                                 icon
-                                matRipple
+                                ripple
                                 name="toggle-desk-favourite"
                                 class="absolute top-1 right-1"
                                 [class.text-info]="isFavourite(desk.id)"
@@ -124,7 +123,7 @@ import { BookingAsset } from '../booking-form.types';
                 loading
                 class="flex flex-col items-center justify-center space-y-2 p-16"
             >
-                <mat-spinner [diameter]="32"></mat-spinner>
+                <app-spinner [diameter]="32"></app-spinner>
                 <p class="opacity-30">
                     {{ 'BOOKINGS.DESK_LIST_LOADING' | translate }}
                 </p>
@@ -133,8 +132,7 @@ import { BookingAsset } from '../booking-form.types';
     `,
     imports: [
         TranslatePipe,
-        MatRippleModule,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
         IconComponent,
         AuthenticatedImageDirective,
     ],

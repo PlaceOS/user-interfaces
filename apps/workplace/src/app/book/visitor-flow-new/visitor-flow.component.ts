@@ -1,7 +1,6 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { CdkScrollable } from '@angular/cdk/scrolling';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
     BookingFlowView,
@@ -75,7 +74,7 @@ import { VisitorFlowSuccessComponent } from './visitor-flow-success.component';
                         <div></div>
                         <button
                             btn
-                            matRipple
+                            ripple
                             (click)="confirmBooking()"
                             [disabled]="loading()"
                         >
@@ -137,7 +136,6 @@ import { VisitorFlowSuccessComponent } from './visitor-flow-success.component';
         CdkScrollable,
         IconComponent,
         TranslatePipe,
-        MatRippleModule,
         VisitorFlowDetailsComponent,
         VisitorFlowInvitesComponent,
         VisitorFlowRecentComponent,
@@ -149,7 +147,7 @@ export class VisitorFlowNewComponent extends AsyncHandler implements OnInit {
     private _settings = inject(SettingsService);
     private _router = inject(Router);
     private _route = inject(ActivatedRoute);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _existing_siblings: Booking[] = [];
 
     public readonly view = this._booking_form.view;

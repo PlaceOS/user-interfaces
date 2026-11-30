@@ -2,10 +2,6 @@ import { Component, effect, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { CateringOrdersService, CateringStateService } from '@placeos/catering';
 import {
     AsyncHandler,
@@ -14,7 +10,11 @@ import {
 } from '@placeos/common';
 import {
     BuildingPipe,
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { DateOptionsComponent } from '@placeos/form-fields';
@@ -46,15 +46,15 @@ import {
             ></searchbar>
         </div>
         <div class="bg-base-100 flex h-20 items-center space-x-2 px-8">
-            <mat-form-field appearance="outline" class="no-subscript w-60">
-                <mat-select
+            <app-form-field class="no-subscript w-60">
+                <app-select
                     [ngModel]="zones()"
                     (ngModelChange)="updateZones($event)"
                     [placeholder]="'COMMON.LEVEL_ALL' | translate"
                     multiple
                 >
                     @for (level of levels(); track level) {
-                        <mat-option [value]="level.id">
+                        <app-option [value]="level.id">
                             <div class="flex flex-col-reverse">
                                 @if (use_region) {
                                     <div class="text-xs opacity-70">
@@ -69,22 +69,22 @@ import {
                                     {{ level.display_name || level.name }}
                                 </div>
                             </div>
-                        </mat-option>
+                        </app-option>
                     }
-                </mat-select>
-            </mat-form-field>
+                </app-select>
+            </app-form-field>
             @if (caterers().length > 1) {
-                <mat-form-field appearance="outline" class="no-subscript w-60">
-                    <mat-select
+                <app-form-field class="no-subscript w-60">
+                    <app-select
                         [ngModel]="filters()?.caterer"
                         (ngModelChange)="setCaterer($event)"
                         [placeholder]="'CATERING.CATERERS_ALL' | translate"
                     >
-                        <mat-option value="">{{
+                        <app-option value="">{{
                             'CATERING.CATERERS_ALL' | translate
-                        }}</mat-option>
+                        }}</app-option>
                         @for (caterer of caterers(); track caterer) {
-                            <mat-option [value]="caterer || '<empty>'">
+                            <app-option [value]="caterer || '<empty>'">
                                 {{
                                     caterer ||
                                         '[' +
@@ -92,10 +92,10 @@ import {
                                                 | translate) +
                                             ']'
                                 }}
-                            </mat-option>
+                            </app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
+                    </app-select>
+                </app-form-field>
             }
             @if (page() === 'menu') {
                 <div class="w-2 flex-1"></div>
@@ -107,8 +107,8 @@ import {
                 <button
                     icon
                     default
-                    matRipple
-                    [matTooltip]="'CATERING.MENU_ADD' | translate"
+                    ripple
+                    [appTooltip]="'CATERING.MENU_ADD' | translate"
                     data-shortcut="new"
                     (click)="addItem()"
                     [attr.aria-label]="'CATERING.MENU_ADD' | translate"
@@ -120,8 +120,8 @@ import {
                 <button
                     icon
                     default
-                    matRipple
-                    [matTooltip]="'CATERING.BOOKING_RULES' | translate"
+                    ripple
+                    [appTooltip]="'CATERING.BOOKING_RULES' | translate"
                     (click)="editConfig()"
                     [attr.aria-label]="'CATERING.BOOKING_RULES' | translate"
                 >
@@ -132,8 +132,8 @@ import {
                 <button
                     icon
                     default
-                    matRipple
-                    [matTooltip]="'CATERING.MENU_IMPORT' | translate"
+                    ripple
+                    [appTooltip]="'CATERING.MENU_IMPORT' | translate"
                     (click)="importMenu()"
                     [attr.aria-label]="'CATERING.MENU_IMPORT' | translate"
                 >
@@ -144,8 +144,8 @@ import {
                 <button
                     icon
                     default
-                    matRipple
-                    [matTooltip]="'CATERING.ROOM_AVAILABILITY' | translate"
+                    ripple
+                    [appTooltip]="'CATERING.ROOM_AVAILABILITY' | translate"
                     (click)="setRoomAvailability()"
                     [attr.aria-label]="'CATERING.ROOM_AVAILABILITY' | translate"
                 >
@@ -156,8 +156,8 @@ import {
                 <button
                     icon
                     default
-                    matRipple
-                    [matTooltip]="'CATERING.CHARGE_CODES' | translate"
+                    ripple
+                    [appTooltip]="'CATERING.CHARGE_CODES' | translate"
                     (click)="setChargeCodes()"
                     [attr.aria-label]="'CATERING.CHARGE_CODES' | translate"
                 >
@@ -175,7 +175,7 @@ import {
     `,
     styles: [
         `
-            mat-form-field {
+            app-form-field {
                 height: 3.25em;
                 width: 8em;
             }
@@ -183,11 +183,11 @@ import {
     ],
     imports: [
         DateOptionsComponent,
-        MatRippleModule,
         IconComponent,
-        MatTooltipModule,
-        MatFormFieldModule,
-        MatSelectModule,
+        TooltipDirective,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         FormsModule,
         SearchbarComponent,
         TranslatePipe,

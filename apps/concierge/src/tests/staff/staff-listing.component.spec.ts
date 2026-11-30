@@ -87,7 +87,7 @@ describe('StaffListingComponent', () => {
     it('should show progress rather than the empty state while the directory loads', () => {
         state.users_loading.set(true);
         spectator.detectChanges();
-        expect('mat-progress-bar').toExist();
+        expect('app-progress-bar').toExist();
         expect('.inset-0 > p').not.toExist();
         expect('load-error').not.toExist();
     });
@@ -95,6 +95,6 @@ describe('StaffListingComponent', () => {
     it('should show the empty state once the directory has loaded nothing', () => {
         spectator.detectChanges();
         expect('.inset-0 > p').toExist();
-        expect('mat-progress-bar').not.toExist();
+        expect('app-progress-bar').not.toExist();
     });
 });

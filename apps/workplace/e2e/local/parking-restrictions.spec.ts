@@ -41,7 +41,7 @@ test('a parking request requires and stores the selected restriction', async ({
             .locator('button[btn]')
             .filter({ has: staffPage.locator('icon', { hasText: 'send' }) });
         const restrictions = form.locator(
-            'mat-radio-group[aria-labelledby="parking-space-restrictions-label"]',
+            '[role="radiogroup"][aria-labelledby="parking-space-restrictions-label"]',
         );
         await expect(restrictions).toBeVisible();
         await expect(restrictions).toHaveAttribute('aria-required', 'true');

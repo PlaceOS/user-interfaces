@@ -1,3 +1,4 @@
+import { Dialog } from '@angular/cdk/dialog';
 import {
     computed,
     debounced,
@@ -8,7 +9,6 @@ import {
     signal,
     untracked,
 } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { i18n, notifyError, notifySuccess, notifyWarn } from '@placeos/common';
 import { type ConfirmModalData, openConfirmModal } from '@placeos/components';
 import {
@@ -79,7 +79,7 @@ function managedGroupList<T>(
     providedIn: 'root',
 })
 export class SignageGroupAdminService {
-    private readonly _dialog = inject(MatDialog);
+    private readonly _dialog = inject(Dialog);
     private readonly _context = inject(SignageContextService);
 
     public readonly managed_group_id = signal('');

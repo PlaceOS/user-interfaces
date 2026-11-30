@@ -1,10 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatFormField } from '@angular/material/form-field';
-import { MatInput } from '@angular/material/input';
 
 import { AsyncHandler } from '@placeos/common';
 
+import { FormFieldComponent } from '@placeos/components';
 import {
     PlaceOSService,
     PlaceOSSettings,
@@ -78,26 +77,18 @@ type ConnectionStatus = 'idle' | 'loading' | 'connected' | 'error';
                         (submit)="$event.preventDefault(); save()"
                     >
                         <label for="placeos-domain">PlaceOS Domain</label>
-                        <mat-form-field
-                            appearance="outline"
-                            class="no-subscript w-full"
-                        >
+                        <app-form-field class="no-subscript w-full">
                             <input
-                                matInput
                                 id="placeos-domain"
                                 name="domain"
                                 placeholder="https://placeos-dev.aca.im"
                                 [(ngModel)]="domain"
                                 [ngModelOptions]="{ standalone: true }"
                             />
-                        </mat-form-field>
+                        </app-form-field>
                         <label for="placeos-key">API Key</label>
-                        <mat-form-field
-                            appearance="outline"
-                            class="no-subscript w-full"
-                        >
+                        <app-form-field class="no-subscript w-full">
                             <input
-                                matInput
                                 id="placeos-key"
                                 type="password"
                                 name="api_key"
@@ -105,7 +96,7 @@ type ConnectionStatus = 'idle' | 'loading' | 'connected' | 'error';
                                 [(ngModel)]="api_key"
                                 [ngModelOptions]="{ standalone: true }"
                             />
-                        </mat-form-field>
+                        </app-form-field>
                         <div class="mt-1 flex flex-wrap gap-2">
                             <button
                                 btn
@@ -156,7 +147,7 @@ type ConnectionStatus = 'idle' | 'loading' | 'connected' | 'error';
             </div>
         </div>
     `,
-    imports: [FormsModule, MatFormField, MatInput],
+    imports: [FormsModule, FormFieldComponent],
 })
 export class SettingsComponent extends AsyncHandler {
     private readonly _placeos = inject(PlaceOSService);

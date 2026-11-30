@@ -8,10 +8,6 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import {
     Building,
     flatten,
@@ -24,6 +20,9 @@ import {
 } from '@placeos/common';
 import { addDays, endOfDay, startOfDay } from 'date-fns';
 import { BuildingPipe } from 'libs/components/src/lib/building.pipe';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
 import { SettingsToggleComponent } from 'libs/components/src/lib/settings-toggle.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { EventFormService } from 'libs/events/src/lib/event-form.service';
@@ -61,8 +60,8 @@ import { multipleSpacesSignal } from '../utilities';
                         </label>
                     }
                     @if (use_region() && regions()?.length) {
-                        <mat-form-field appearance="outline" class="w-full">
-                            <mat-select
+                        <app-form-field class="w-full">
+                            <app-select
                                 name="region"
                                 aria-label="Region"
                                 [ngModel]="region()"
@@ -71,16 +70,16 @@ import { multipleSpacesSignal } from '../utilities';
                                 [placeholder]="'COMMON.REGION_ANY' | translate"
                             >
                                 @for (reg of regions(); track reg) {
-                                    <mat-option [value]="reg">
+                                    <app-option [value]="reg">
                                         {{ reg.display_name || reg.name }}
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                        </mat-form-field>
+                            </app-select>
+                        </app-form-field>
                     }
                     @if (!use_region() && buildings()?.length > 1) {
-                        <mat-form-field appearance="outline" class="w-full">
-                            <mat-select
+                        <app-form-field class="w-full">
+                            <app-select
                                 name="building"
                                 aria-label="Building"
                                 [ngModel]="building()"
@@ -91,16 +90,16 @@ import { multipleSpacesSignal } from '../utilities';
                                 "
                             >
                                 @for (bld of buildings(); track bld) {
-                                    <mat-option [value]="bld">
+                                    <app-option [value]="bld">
                                         {{ bld.display_name || bld.name }}
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                        </mat-form-field>
+                            </app-select>
+                        </app-form-field>
                     }
                     @if (show_level_select()) {
-                        <mat-form-field appearance="outline" class="w-full">
-                            <mat-select
+                        <app-form-field class="w-full">
+                            <app-select
                                 name="location"
                                 aria-label="Level"
                                 [ngModel]="options()?.zones"
@@ -110,7 +109,7 @@ import { multipleSpacesSignal } from '../utilities';
                                 [multiple]="true"
                             >
                                 @for (lvl of levels(); track lvl) {
-                                    <mat-option [value]="lvl.id">
+                                    <app-option [value]="lvl.id">
                                         <div class="flex flex-col-reverse">
                                             @if (use_region()) {
                                                 <div class="text-xs opacity-30">
@@ -131,10 +130,10 @@ import { multipleSpacesSignal } from '../utilities';
                                                 }}
                                             </div>
                                         </div>
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                        </mat-form-field>
+                            </app-select>
+                        </app-form-field>
                     }
                 </div>
                 <div class="flex flex-wrap items-center sm:space-x-2">
@@ -186,15 +185,20 @@ import { multipleSpacesSignal } from '../utilities';
                 <!-- All Day -->
                 @if (allow_all_day()) {
                     <div class="-mt-2 mb-2 flex justify-end">
-                        <mat-checkbox
-                            [ngModel]="model().all_day"
-                            (ngModelChange)="
-                                model.update((m) => ({ ...m, all_day: $event }))
-                            "
-                            [ngModelOptions]="{ standalone: true }"
-                        >
+                        <label class="flex items-center gap-2">
+                            <input
+                                type="checkbox"
+                                [ngModel]="model().all_day"
+                                (ngModelChange)="
+                                    model.update((m) => ({
+                                        ...m,
+                                        all_day: $event,
+                                    }))
+                                "
+                                [ngModelOptions]="{ standalone: true }"
+                            />
                             {{ 'COMMON.ALL_DAY' | translate }}
-                        </mat-checkbox>
+                        </label>
                     </div>
                 }
                 @if (!model().all_day) {
@@ -313,7 +317,7 @@ import { multipleSpacesSignal } from '../utilities';
             <div class="border-base-200 w-full border-t px-2 pt-2">
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="w-full"
                     name="apply-space-filters"
                     (click)="close()"
@@ -334,15 +338,14 @@ import { multipleSpacesSignal } from '../utilities';
         `,
     ],
     imports: [
-        MatRippleModule,
         TranslatePipe,
         SettingsToggleComponent,
         DurationFieldComponent,
         TimeFieldComponent,
-        MatCheckboxModule,
         DateFieldComponent,
-        MatFormFieldModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         FormsModule,
         FormField,
         BuildingPipe,

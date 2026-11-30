@@ -21,7 +21,7 @@ import { DateRangeCalendarComponent } from './date-range-calendar.component';
     selector: 'date-range-field',
     template: `
         <button
-            matRipple
+            ripple
             class="border-neutral outline-base-content hover:border-base-content flex min-w-max items-center space-x-2 rounded-sm border px-4 py-2 focus:outline-2"
             type="button"
             customTooltip

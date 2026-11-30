@@ -1,4 +1,4 @@
-import { MatDialog } from '@angular/material/dialog';
+import { Dialog } from '@angular/cdk/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { BookingDetailsModalComponent } from '@placeos/bookings';
 import {
@@ -20,7 +20,7 @@ import { ScheduleStateService } from '../../app/schedule/schedule-state.service'
 
 describe('ScheduleDayViewComponent', () => {
     let spectator: Spectator<ScheduleDayViewComponent>;
-    let dialog: MatDialog;
+    let dialog: Dialog;
 
     // Fixed reference day (avoids "ended" status surprises for positioning tests)
     const the_day = startOfDay(new Date('2026-05-14T00:00:00')).valueOf();
@@ -54,7 +54,7 @@ describe('ScheduleDayViewComponent', () => {
         ],
         providers: [
             MockProvider(SettingsService, { get: vi.fn() }),
-            MockProvider(MatDialog, { open: vi.fn(), closeAll: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn(), closeAll: vi.fn() }),
             MockProvider(OrganisationService, { levelWithID: vi.fn() }),
             {
                 provide: ScheduleStateService,
@@ -72,7 +72,7 @@ describe('ScheduleDayViewComponent', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         spectator = createComponent({ props: { date: the_day } });
-        dialog = spectator.inject(MatDialog);
+        dialog = spectator.inject(Dialog);
     });
 
     it('should build 24 hourly time slots for the whole day', () => {

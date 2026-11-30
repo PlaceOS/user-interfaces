@@ -1,12 +1,11 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, computed, inject, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
 import { i18n, notifyError } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    DialogCloseDirective,
+    IconComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import { ControlStateService, RoomOutput } from '../control-state.service';
 import { errorText } from '../error-text';
 
@@ -43,8 +42,8 @@ export interface DisplaySelectModalData {
                 </h2>
                 <button
                     icon
-                    matRipple
-                    mat-dialog-close
+                    ripple
+                    appDialogClose
                     [attr.aria-label]="'COMMON.CLOSE' | translate"
                 >
                     <icon aria-hidden="true">close</icon>
@@ -54,7 +53,7 @@ export interface DisplaySelectModalData {
                 @if (show_present_all()) {
                     <button
                         present-all
-                        matRipple
+                        ripple
                         class="border-base-200 flex w-full items-center gap-4 border-b px-4 py-3 text-left"
                         [disabled]="loading()"
                         (click)="presentToAll()"
@@ -71,7 +70,7 @@ export interface DisplaySelectModalData {
                     @let showing = isShowing(output);
                     <button
                         display
-                        matRipple
+                        ripple
                         class="border-base-200 flex w-full items-center gap-4 border-b px-4 py-3 text-left"
                         [attr.aria-pressed]="showing"
                         [disabled]="loading()"
@@ -111,13 +110,13 @@ export interface DisplaySelectModalData {
             </div>
         </div>
     `,
-    imports: [MatDialogModule, MatRippleModule, IconComponent, TranslatePipe],
+    imports: [DialogCloseDirective, IconComponent, TranslatePipe],
 })
 export class DisplaySelectModalComponent {
     private _state = inject(ControlStateService);
-    private _data = inject<DisplaySelectModalData>(MAT_DIALOG_DATA);
+    private _data = inject<DisplaySelectModalData>(DIALOG_DATA);
     private _dialog_ref =
-        inject<MatDialogRef<DisplaySelectModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, DisplaySelectModalComponent>>(DialogRef);
 
     private readonly _inputs = this._state.available_inputs;
     private readonly _outputs = this._state.output_list;

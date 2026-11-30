@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { SettingsService } from '@placeos/common';
 import { DateCalendarComponent } from '@placeos/form-fields';
@@ -29,7 +28,7 @@ describe('GroupEventsSidebarComponent', () => {
             } as any),
             MockProvider(SettingsService, { get: vi.fn(() => 0) } as any),
         ],
-        imports: [MatCheckboxModule, FormsModule],
+        imports: [FormsModule],
         detectChanges: false,
     });
 

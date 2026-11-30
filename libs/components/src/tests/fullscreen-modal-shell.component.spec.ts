@@ -1,5 +1,4 @@
 import { CdkScrollable } from '@angular/cdk/scrolling';
-import { MatDialogRef } from '@angular/material/dialog';
 import { By } from '@angular/platform-browser';
 import {
     SpectatorRouting,
@@ -7,6 +6,7 @@ import {
 } from '@ngneat/spectator/vitest';
 import { MockProvider } from 'ng-mocks';
 
+import { DialogRef } from '@angular/cdk/dialog';
 import { LocaleService } from 'libs/common/src/lib/locale.service';
 import { FullscreenModalShellComponent } from '../lib/fullscreen-modal-shell.component';
 
@@ -16,7 +16,7 @@ describe('FullscreenModalShellComponent', () => {
         component: FullscreenModalShellComponent,
         providers: [
             MockProvider(LocaleService),
-            { provide: MatDialogRef, useValue: { close: vi.fn() } },
+            { provide: DialogRef, useValue: { close: vi.fn() } },
         ],
     });
 
@@ -35,12 +35,12 @@ describe('FullscreenModalShellComponent', () => {
     });
 
     it('should show a loading state instead of content and actions', () => {
-        expect('mat-spinner').not.toExist();
+        expect('app-spinner').not.toExist();
         expect('footer button').toExist();
         expect('header button').toExist();
         spectator.setInput({ loading: 'Saving changes...' });
         spectator.detectChanges();
-        expect('mat-spinner').toExist();
+        expect('app-spinner').toExist();
         expect('main p').toContainText('Saving changes...');
         expect('footer button').not.toExist();
         expect('header button').not.toExist();

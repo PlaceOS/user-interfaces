@@ -1,7 +1,5 @@
 import { signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { createServiceFactory, SpectatorService } from '@ngneat/spectator';
 import { MockProvider } from 'ng-mocks';
 import { NEVER, of, Subject } from 'rxjs';
@@ -9,12 +7,13 @@ import { NEVER, of, Subject } from 'rxjs';
 import {
     Building,
     CateringItem,
+    clearToasts,
     EMPTY_USER,
     OrganisationService,
     setCurrentUser,
     StaffUser,
+    toasts,
 } from '@placeos/common';
-import { setNotifyOutlet } from 'libs/common/src/lib/notifications';
 import { SettingsService } from 'libs/common/src/lib/settings.service';
 import { AvailableRoomsStateModalComponent } from 'libs/components/src/lib/available-rooms-state-modal.component';
 
@@ -25,6 +24,7 @@ import { CateringOption } from '../lib/catering.interfaces';
 // layer beneath them (asset/type/category queries + mutations) is stubbed.
 vi.mock('@placeos/ts-client', { spy: true });
 
+import { Dialog } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 
 const dialog_close = vi.fn();
@@ -37,15 +37,15 @@ const doneDialog = (metadata?: unknown) =>
             loading: dialog_loading,
         },
         close: dialog_close,
-        afterClosed: () => NEVER,
-    })) as unknown as MatDialog['open'];
+        closed: NEVER,
+    })) as unknown as Dialog['open'];
 /** Modal that the user closes without saving */
 const closedDialog = () =>
     (() => ({
         componentInstance: { event: NEVER, loading: dialog_loading },
         close: dialog_close,
-        afterClosed: () => of(undefined),
-    })) as unknown as MatDialog['open'];
+        closed: of(undefined),
+    })) as unknown as Dialog['open'];
 
 // Drain the async chain inside the real saveCateringItem/deleteCateringItem
 // helpers, which resolve the catering type then mutate the asset.
@@ -62,11 +62,12 @@ describe('CateringStateService', () => {
                 initialised: signal(true),
             }),
             MockProvider(SettingsService, { get: vi.fn(), post: vi.fn() }),
-            MockProvider(MatDialog, { open: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn() }),
         ],
     });
 
     beforeEach(() => {
+        clearToasts();
         vi.clearAllMocks();
         dialog_loading.set(false);
         vi.mocked(ts_client.showMetadata).mockResolvedValue({} as any);
@@ -110,8 +111,8 @@ describe('CateringStateService', () => {
         vi.mocked(spectator.inject(SettingsService).get).mockReset();
     });
 
-    const openDialog = (open: MatDialog['open']) =>
-        vi.mocked(spectator.inject(MatDialog).open).mockImplementation(open);
+    const openDialog = (open: Dialog['open']) =>
+        vi.mocked(spectator.inject(Dialog).open).mockImplementation(open);
 
     /** Put items in the menu without a load from the server */
     const setMenu = (items: CateringItem[]) => {
@@ -259,11 +260,6 @@ describe('CateringStateService', () => {
     });
 
     it('should show an error when the option removal fails', async () => {
-        const notify_open = vi.fn(() => ({
-            onAction: () => of(),
-            dismiss: vi.fn(),
-        }));
-        setNotifyOutlet({ open: notify_open } as unknown as MatSnackBar, true);
         openDialog(doneDialog());
         vi.mocked(ts_client.addAsset).mockRejectedValueOnce('save failed');
 
@@ -272,12 +268,12 @@ describe('CateringStateService', () => {
             { id: 'opt-1' } as CateringOption,
         );
         await flush();
-        setNotifyOutlet(null, true);
 
-        expect(notify_open).toHaveBeenCalledWith(
-            'CATERING.ITEM_OPTION_REMOVE_ERROR',
-            'OK',
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: 'CATERING.ITEM_OPTION_REMOVE_ERROR',
+            }),
         );
     });
 
@@ -310,24 +306,17 @@ describe('CateringStateService', () => {
         // The change handler awaits the save before it clears the loading flag
         const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
         const disabled_rooms = signal<string[]>([]);
-        const notify_open = vi.fn(() => ({
-            onAction: () => of(),
-            dismiss: vi.fn(),
-        }));
 
         beforeEach(() => {
             loading.set(true);
-            setNotifyOutlet({ open: notify_open } as any, true);
-            (spectator.inject(MatDialog).open as any).mockReturnValue({
+            (spectator.inject(Dialog).open as any).mockReturnValue({
                 componentInstance: { change, loading, disabled_rooms },
             });
         });
 
-        afterEach(() => setNotifyOutlet(null, true));
-
         it('should open the modal and save the selected rooms', async () => {
             spectator.service.setRoomAvailability();
-            expect(spectator.inject(MatDialog).open).toHaveBeenCalledWith(
+            expect(spectator.inject(Dialog).open).toHaveBeenCalledWith(
                 AvailableRoomsStateModalComponent,
                 { data: { type: 'Catering', disabled_rooms: [] } },
             );
@@ -344,10 +333,11 @@ describe('CateringStateService', () => {
                     }),
                 }),
             );
-            expect(notify_open).toHaveBeenCalledWith(
-                'Room availability settings saved',
-                'OK',
-                expect.objectContaining({ panelClass: ['success'] }),
+            expect(toasts()).toContainEqual(
+                expect.objectContaining({
+                    type: 'success',
+                    message: 'Room availability settings saved',
+                }),
             );
             expect(loading()).toBe(false);
         });
@@ -363,10 +353,11 @@ describe('CateringStateService', () => {
             await settle();
 
             expect(disabled_rooms()).toEqual([]);
-            expect(notify_open).toHaveBeenCalledWith(
-                'Failed to save room availability. save failed',
-                'OK',
-                expect.objectContaining({ panelClass: ['error'] }),
+            expect(toasts()).toContainEqual(
+                expect.objectContaining({
+                    type: 'error',
+                    message: 'Failed to save room availability. save failed',
+                }),
             );
             expect(loading()).toBe(false);
         });
@@ -401,14 +392,14 @@ describe('CateringStateService', () => {
         const close = vi.fn();
         /** Make the import modal emit the items */
         const importItems = (items: CateringItem[]) =>
-            vi.mocked(spectator.inject(MatDialog).open).mockReturnValue({
+            vi.mocked(spectator.inject(Dialog).open).mockReturnValue({
                 componentInstance: {
                     event: of({ reason: 'done', metadata: items }),
                     loading: signal(''),
                 },
-                afterClosed: () => NEVER,
+                closed: NEVER,
                 close,
-            } as unknown as ReturnType<MatDialog['open']>);
+            } as unknown as ReturnType<Dialog['open']>);
 
         beforeEach(() => close.mockClear());
 
@@ -482,11 +473,6 @@ describe('CateringStateService', () => {
     });
 
     it('should save the other items and show an error when one save fails', async () => {
-        const notify_open = vi.fn(() => ({
-            onAction: () => of(),
-            dismiss: vi.fn(),
-        }));
-        setNotifyOutlet({ open: notify_open } as unknown as MatSnackBar, true);
         const items = [
             new CateringItem({ id: 'a', name: 'A' }),
             new CateringItem({ id: 'b', name: 'B' }),
@@ -496,7 +482,6 @@ describe('CateringStateService', () => {
         openDialog(doneDialog());
 
         await spectator.service.setItemsEnabled(items, 'z1', false);
-        setNotifyOutlet(null, true);
 
         expect(
             spectator.service.menu().map((i) => [i.id, i.hide_for_zones]),
@@ -504,10 +489,11 @@ describe('CateringStateService', () => {
             ['a', []],
             ['b', ['z1']],
         ]);
-        expect(notify_open).toHaveBeenCalledWith(
-            'CATERING.ITEM_SAVE_ERROR',
-            'OK',
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: 'CATERING.ITEM_SAVE_ERROR',
+            }),
         );
     });
 

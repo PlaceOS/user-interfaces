@@ -51,7 +51,7 @@ test.describe('parking request form: parking.request_space_restrictions', () => 
             'app.parking.request_space_restrictions': RESTRICTIONS,
         });
         const group = root.locator(
-            'mat-radio-group[aria-labelledby="parking-space-restrictions-label"]',
+            '[role="radiogroup"][aria-labelledby="parking-space-restrictions-label"]',
         );
         await expect(group.getByRole('radio')).toHaveCount(2);
         await group.getByRole('radio', { name: 'E2E Accessible Bay' }).check();
@@ -73,7 +73,7 @@ test.describe('parking request form: parking.request_space_restrictions', () => 
         });
         await expect(
             root.locator(
-                'mat-radio-group[aria-labelledby="parking-space-restrictions-label"]',
+                '[role="radiogroup"][aria-labelledby="parking-space-restrictions-label"]',
             ),
         ).toHaveCount(0);
         await expect(

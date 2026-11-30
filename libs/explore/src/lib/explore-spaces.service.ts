@@ -9,7 +9,6 @@ import {
     untracked,
     WritableSignal,
 } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { ViewAction, ViewerFeature } from '@placeos/common';
 import { getModule, showMetadata } from '@placeos/ts-client';
 
@@ -29,6 +28,7 @@ import {
 import { notifyError } from 'libs/common/src/lib/notifications';
 import { EventFormService } from 'libs/events/src/lib/event-form.service';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { ExploreBookQrComponent } from './explore-book-qr.component';
 import { ExploreBookingModalComponent } from './explore-booking-modal.component';
 import { loadBookingRules } from './explore-booking-rules';
@@ -61,7 +61,7 @@ export class ExploreSpacesService extends AsyncHandler implements OnDestroy {
     private _state = inject(ExploreStateService);
     private _settings = inject(SettingsService);
     private _event_form = inject(EventFormService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _org = inject(OrganisationService);
 
     private _building = this._org.active_building;

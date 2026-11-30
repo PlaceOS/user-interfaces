@@ -9,10 +9,6 @@ import {
     signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { AsyncHandler, i18n, SettingsService } from '@placeos/common';
 import {
     addDays,
@@ -21,6 +17,10 @@ import {
     endOfDay,
     startOfDay,
 } from 'date-fns';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { SettingsToggleComponent } from 'libs/components/src/lib/settings-toggle.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
@@ -88,31 +88,30 @@ const ICONS = {
             </h3>
         </div>
         <div class="mt-2 mb-2 px-2">
-            <mat-form-field appearance="outline" class="h-14 w-full">
-                <icon matPrefix class="text-xl">search</icon>
+            <app-form-field class="h-14 w-full">
+                <icon prefix class="text-xl">search</icon>
                 <input
-                    matInput
                     [ngModel]="filters().search"
                     (ngModelChange)="setFilters({ search: $event })"
                     [placeholder]="'CATERING.MENU_SEARCH' | translate"
                 />
-            </mat-form-field>
+            </app-form-field>
         </div>
         @if (!search() && caterers().length > 1) {
             <div class="hidden px-2 py-2 sm:block">
                 <label>{{ 'CATERING.CATERER' | translate }}</label>
-                <mat-form-field appearance="outline" class="h-14 w-full">
-                    <mat-select
+                <app-form-field class="h-14 w-full">
+                    <app-select
                         [ngModel]="filters().caterer || caterers()[0]"
                         (ngModelChange)="setFilters({ caterer: $event })"
                     >
                         @for (caterer of caterers(); track caterer) {
-                            <mat-option [value]="caterer || '<empty>'">
+                            <app-option [value]="caterer || '<empty>'">
                                 {{ caterer || '[No caterer]' }}
-                            </mat-option>
+                            </app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
+                    </app-select>
+                </app-form-field>
             </div>
         }
         @if (!search()) {
@@ -126,27 +125,24 @@ const ICONS = {
                     [label]="'CATERING.ORDERS_DELIVER_EXACT' | translate"
                     [ngModel]="at_time()"
                     (ngModelChange)="at_time.set($event)"
-                    [matTooltip]="exact_tooltip()"
+                    [appTooltip]="exact_tooltip()"
                 ></settings-toggle>
                 @if (day_options().length > 1) {
                     <label>{{
                         'CATERING.ORDERS_DELIVER_DATE' | translate
                     }}</label>
-                    <mat-form-field
-                        appearance="outline"
-                        class="no-subscript mb-4 w-full"
-                    >
-                        <mat-select
+                    <app-form-field class="no-subscript mb-4 w-full">
+                        <app-select
                             [ngModel]="offset_day()"
                             (ngModelChange)="offset_day.set($event)"
                         >
                             @for (day of day_options(); track day) {
-                                <mat-option [value]="day.id">
+                                <app-option [value]="day.id">
                                     {{ day.value | date: 'mediumDate' }}
-                                </mat-option>
+                                </app-option>
                             }
-                        </mat-select>
-                    </mat-form-field>
+                        </app-select>
+                    </app-form-field>
                 }
                 <label>{{ 'CATERING.ORDERS_DELIVER_AFTER' | translate }}</label>
                 <a-duration-field
@@ -185,13 +181,13 @@ const ICONS = {
         CommonModule,
         TranslatePipe,
         IconComponent,
-        MatFormFieldModule,
+        FormFieldComponent,
         DurationFieldComponent,
-        MatSelectModule,
-        MatInputModule,
+        SelectComponent,
+        OptionComponent,
         FormsModule,
         SettingsToggleComponent,
-        MatTooltipModule,
+        TooltipDirective,
     ],
 })
 export class CateringItemFiltersComponent

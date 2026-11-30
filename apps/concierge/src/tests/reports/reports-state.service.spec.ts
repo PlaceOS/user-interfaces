@@ -9,9 +9,10 @@ import { getUnixTime } from 'date-fns';
 import { MockProvider } from 'ng-mocks';
 
 import {
+    clearToasts,
     OrganisationService,
-    setNotifyOutlet,
     SettingsService,
+    toasts,
 } from '@placeos/common';
 import * as ts_client_mod from '@placeos/ts-client';
 import { ReportsStateService } from 'apps/concierge/src/app/reports/reports-state.service';
@@ -25,7 +26,6 @@ describe('ReportsStateService', () => {
     let settings_map: Record<string, any>;
     let booking_data: any[];
     let event_data: any[];
-    let notify_open: ReturnType<typeof vi.fn>;
     let downloads: ReturnType<typeof captureDownloads>;
 
     const createService = createServiceFactory({
@@ -42,11 +42,7 @@ describe('ReportsStateService', () => {
         settings_map = { 'app.use_region': false };
         booking_data = [];
         event_data = [];
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         downloads = captureDownloads();
 
         // queryAllBookings (query_params.type) / queryAllEvents (no type),
@@ -109,7 +105,7 @@ describe('ReportsStateService', () => {
 
     afterEach(() => {
         downloads.restore();
-        setNotifyOutlet(null, true);
+        clearToasts();
     });
 
     it('should expand an "All" zone selection to every building level', () => {
@@ -379,10 +375,11 @@ describe('ReportsStateService', () => {
 
         await (spectator.service as any)._loadBookings();
 
-        expect(notify_open).toHaveBeenCalledWith(
-            'No bookings for the selected levels and period',
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: 'No bookings for the selected levels and period',
+            }),
         );
     });
 
@@ -397,10 +394,11 @@ describe('ReportsStateService', () => {
 
         await (spectator.service as any)._loadBookings();
 
-        expect(notify_open).toHaveBeenCalledWith(
-            'COMMON.LOAD_ERROR',
-            'COMMON.RETRY',
-            expect.anything(),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                message: 'COMMON.LOAD_ERROR',
+                action: 'COMMON.RETRY',
+            }),
         );
     });
 

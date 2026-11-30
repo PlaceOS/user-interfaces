@@ -1,10 +1,9 @@
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { DialogEvent, User } from '@placeos/common';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
 import { MockComponent } from 'ng-mocks';
 import { NewUserModalComponent } from '../lib/new-user-modal.component';
 import { UserFormComponent } from '../lib/user-form.component';
@@ -19,11 +18,11 @@ describe('NewUserModalComponent', () => {
         ],
         providers: [
             {
-                provide: MAT_DIALOG_DATA,
+                provide: DIALOG_DATA,
                 useValue: {},
             },
         ],
-        imports: [MatProgressSpinnerModule],
+        imports: [SpinnerComponent],
     });
 
     const emitted = () => {
@@ -35,7 +34,7 @@ describe('NewUserModalComponent', () => {
     it('should not emit and should mark fields touched when the form is invalid', () => {
         spectator = createComponent();
         const events = emitted();
-        spectator.click('footer button:not([mat-dialog-close])');
+        spectator.click('footer button:not([appDialogClose])');
         expect(events).toEqual([]);
         expect(spectator.component.form().email().touched()).toBe(true);
     });
@@ -47,7 +46,7 @@ describe('NewUserModalComponent', () => {
         form.name().value.set('support');
         form.organisation().value.set('placeOS');
         form.email().value.set('support@aca.im');
-        spectator.click('footer button:not([mat-dialog-close])');
+        spectator.click('footer button:not([appDialogClose])');
         expect(events).toHaveLength(1);
         const user = events[0].metadata as User;
         expect(events[0].reason).toBe('done');
@@ -62,7 +61,7 @@ describe('NewUserModalComponent', () => {
         spectator = createComponent({
             providers: [
                 {
-                    provide: MAT_DIALOG_DATA,
+                    provide: DIALOG_DATA,
                     useValue: {
                         user: new User({
                             id: 'u1',
@@ -83,7 +82,7 @@ describe('NewUserModalComponent', () => {
             phone: '0412 345 678',
         });
         spectator.component.form().name().value.set('James');
-        spectator.click('footer button:not([mat-dialog-close])');
+        spectator.click('footer button:not([appDialogClose])');
         const user = events[0].metadata as User;
         expect(user.name).toBe('James');
         expect(user.email).toBe('jim@place.tech');

@@ -1,4 +1,3 @@
-import { MatRadioModule } from '@angular/material/radio';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { MockComponent } from 'ng-mocks';
@@ -10,7 +9,6 @@ describe('DeskQuestionsModalComponent', () => {
     const createComponent = createComponentFactory({
         component: DeskQuestionsModalComponent,
         declarations: [MockComponent(IconComponent)],
-        imports: [MatRadioModule],
     });
 
     beforeEach(() => (spectator = createComponent()));

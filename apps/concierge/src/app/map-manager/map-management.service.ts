@@ -1,5 +1,5 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
     answerTokenRequests,
     BuildingLevel,
@@ -42,7 +42,7 @@ export interface SavedLevelMap {
 })
 export class MapManagementService {
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _settings = inject(SettingsService);
     private _uploads = inject(UploadsService);
 
@@ -127,8 +127,12 @@ export class MapManagementService {
     }
 
     public editLevel(level: BuildingLevel) {
-        const ref = this._dialog.open(LevelModalComponent, { data: level });
-        ref.afterClosed().subscribe((data) => {
+        const ref = this._dialog.open<
+            PlaceZone,
+            BuildingLevel,
+            LevelModalComponent
+        >(LevelModalComponent, { data: level });
+        ref.closed.subscribe((data) => {
             if (data) this._org.addZone(data);
         });
     }

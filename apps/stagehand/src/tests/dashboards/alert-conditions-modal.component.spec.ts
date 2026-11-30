@@ -1,9 +1,9 @@
 import { ComponentFixtureAutoDetect } from '@angular/core/testing';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { TriggerConditionOperator } from '@placeos/ts-client';
 import { MockProvider } from 'ng-mocks';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
     AlertConditionModalComponent,
     generateTriggerConditionForm,
@@ -73,10 +73,10 @@ describe('AlertConditionModalComponent', () => {
         detectChanges: false,
         // Disable the zoneless auto-tick: these tests assert on component
         // signals/methods, not the DOM. Auto change-detection would render the
-        // experimental signal-forms + mat-select template and emit benign async
+        // experimental signal-forms + app-select template and emit benign async
         // rxjs/material errors that vitest reports as unhandled.
         providers: [
-            MockProvider(MatDialogRef, { close: dialog_close }),
+            MockProvider(DialogRef, { close: dialog_close }),
             { provide: ComponentFixtureAutoDetect, useValue: false },
         ],
     });
@@ -89,7 +89,7 @@ describe('AlertConditionModalComponent', () => {
 
     const build = (data: unknown) =>
         create_component({
-            providers: [{ provide: MAT_DIALOG_DATA, useValue: data }],
+            providers: [{ provide: DIALOG_DATA, useValue: data }],
         });
 
     beforeEach(() => dialog_close.mockClear());

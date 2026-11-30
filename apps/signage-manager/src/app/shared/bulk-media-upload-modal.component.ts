@@ -1,17 +1,13 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, computed, inject, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { humanReadableByteCount } from '@placeos/cloud-uploads';
 import { i18n, notifyError, notifySuccess } from '@placeos/common';
 import {
     AnnounceDirective,
-    DIALOG_TITLE_STYLES,
+    DialogCloseDirective,
+    DialogTitleDirective,
     IconComponent,
+    SpinnerComponent,
     TranslatePipe,
 } from '@placeos/components';
 import { SignageMedia } from '@placeos/ts-client';
@@ -72,15 +68,15 @@ function uploadErrorMessage(error: unknown) {
         <header
             class="bg-base-200 sticky top-0 z-10 m-2 w-[calc(100%-1rem)] rounded-sm border-none p-2"
         >
-            <h2 mat-dialog-title class="px-2 text-xl font-medium">
+            <h2 appDialogTitle class="px-2 text-xl font-medium">
                 {{ 'SIGNAGE_MANAGER.BULK_UPLOAD_TITLE' | translate }}
             </h2>
             @if (!uploading()) {
                 <button
                     icon
                     type="button"
-                    matRipple
-                    mat-dialog-close
+                    ripple
+                    appDialogClose
                     [aria-label]="
                         'SIGNAGE_MANAGER.BULK_UPLOAD_CLOSE_ARIA' | translate
                     "
@@ -131,7 +127,7 @@ function uploadErrorMessage(error: unknown) {
                                 <div class="font-mono text-xs">
                                     {{ row.progress }}%
                                 </div>
-                                <mat-spinner diameter="24" />
+                                <app-spinner diameter="24" />
                             </div>
                         }
                         @case ('done') {
@@ -151,7 +147,7 @@ function uploadErrorMessage(error: unknown) {
                             <button
                                 icon
                                 type="button"
-                                matRipple
+                                ripple
                                 class="shrink-0"
                                 [disabled]="uploading()"
                                 (click)="removeRow(row)"
@@ -188,7 +184,7 @@ function uploadErrorMessage(error: unknown) {
                 </div>
                 <button
                     btn
-                    matRipple
+                    ripple
                     type="button"
                     class="inverse w-32"
                     [disabled]="stopping()"
@@ -199,10 +195,10 @@ function uploadErrorMessage(error: unknown) {
             } @else {
                 <button
                     btn
-                    matRipple
+                    ripple
                     type="button"
                     class="inverse w-32"
-                    mat-dialog-close
+                    appDialogClose
                 >
                     {{
                         (done_count() || error_count()
@@ -214,7 +210,7 @@ function uploadErrorMessage(error: unknown) {
             }
             <button
                 btn
-                matRipple
+                ripple
                 type="button"
                 class="min-w-32"
                 [disabled]="uploading() || !remaining_count()"
@@ -229,20 +225,19 @@ function uploadErrorMessage(error: unknown) {
             </button>
         </footer>
     `,
-    styles: [DIALOG_TITLE_STYLES],
     imports: [
         AnnounceDirective,
-        MatDialogModule,
-        MatProgressSpinnerModule,
-        MatRippleModule,
+        DialogCloseDirective,
+        DialogTitleDirective,
+        SpinnerComponent,
         IconComponent,
         TranslatePipe,
     ],
 })
 export class BulkMediaUploadModalComponent {
-    private readonly _data = inject<BulkMediaUploadModalData>(MAT_DIALOG_DATA);
+    private readonly _data = inject<BulkMediaUploadModalData>(DIALOG_DATA);
     private readonly _dialog_ref =
-        inject<MatDialogRef<BulkMediaUploadModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, BulkMediaUploadModalComponent>>(DialogRef);
 
     public readonly rows = signal<BulkUploadRow[]>(
         this._data.items.map((item, index) => ({

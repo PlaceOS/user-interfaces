@@ -1,9 +1,7 @@
+import { Dialog } from '@angular/cdk/dialog';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { CommonModule } from '@angular/common';
 import { Component, computed, DestroyRef, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import {
     CalendarEvent,
     i18n,
@@ -14,6 +12,7 @@ import {
 import {
     IconComponent,
     SimpleTableComponent,
+    SpinnerComponent,
     TranslatePipe,
 } from '@placeos/components';
 import {
@@ -114,7 +113,7 @@ import { EventsStateService } from './events-state.service';
                     <div
                         class="bg-base-100 absolute inset-0 z-0 opacity-80"
                     ></div>
-                    <mat-spinner diameter="32"></mat-spinner>
+                    <app-spinner diameter="32"></app-spinner>
                     <p class="relative z-10">
                         {{ 'COMMON.LOADING' | translate }}...
                     </p>
@@ -224,88 +223,100 @@ import { EventsStateService } from './events-state.service';
                         <button
                             icon
                             default
-                            matRipple
-                            [matMenuTriggerFor]="action_menu"
+                            ripple
+                            [cdkMenuTriggerFor]="action_menu"
                             [attr.aria-label]="
                                 'COMMON.MORE_OPTIONS' | translate
                             "
                         >
                             <icon>more_vert</icon>
                         </button>
-                        <mat-menu #action_menu="matMenu">
-                            @if (!hide_edit()) {
-                                <button mat-menu-item (click)="edit(row)">
-                                    <div class="flex items-center space-x-2">
-                                        <icon class="text-2xl">edit</icon>
-                                        <div>
-                                            {{
-                                                'CALENDAR_EVENT.ACTION_EDIT'
-                                                    | translate
-                                            }}
-                                        </div>
-                                    </div>
-                                </button>
-                            }
-                            @if (can_delete()) {
-                                <button mat-menu-item (click)="cancel(row)">
-                                    <div class="flex items-center space-x-2">
-                                        <icon class="text-error text-2xl"
-                                            >delete</icon
+                        <ng-template #action_menu
+                            ><div cdkMenu>
+                                @if (!hide_edit()) {
+                                    <button cdkMenuItem (click)="edit(row)">
+                                        <div
+                                            class="flex items-center space-x-2"
                                         >
-                                        <div>
-                                            {{
-                                                'CALENDAR_EVENT.ACTION_DELETE'
-                                                    | translate
-                                            }}
+                                            <icon class="text-2xl">edit</icon>
+                                            <div>
+                                                {{
+                                                    'CALENDAR_EVENT.ACTION_EDIT'
+                                                        | translate
+                                                }}
+                                            </div>
                                         </div>
-                                    </div>
-                                </button>
-                            }
-                            @if (is_concierge) {
-                                <button mat-menu-item (click)="print(row)">
-                                    <div class="flex items-center space-x-2">
-                                        <icon class="text-2xl">print</icon>
-                                        <div>
-                                            {{
-                                                'CALENDAR_EVENT.ACTION_PRINT'
-                                                    | translate
-                                            }}
-                                        </div>
-                                    </div>
-                                </button>
-                            }
-                            @if (can_delete() && row.recurring_event_id) {
-                                <button
-                                    mat-menu-item
-                                    (click)="cancel(row, true)"
-                                >
-                                    <div class="flex items-center space-x-2">
-                                        <icon class="text-error text-2xl"
-                                            >delete</icon
+                                    </button>
+                                }
+                                @if (can_delete()) {
+                                    <button cdkMenuItem (click)="cancel(row)">
+                                        <div
+                                            class="flex items-center space-x-2"
                                         >
-                                        <div>
-                                            {{
-                                                'CALENDAR_EVENT.ACTION_DELETE_SERIES'
-                                                    | translate
-                                            }}
+                                            <icon class="text-error text-2xl"
+                                                >delete</icon
+                                            >
+                                            <div>
+                                                {{
+                                                    'CALENDAR_EVENT.ACTION_DELETE'
+                                                        | translate
+                                                }}
+                                            </div>
                                         </div>
-                                    </div>
-                                </button>
-                            }
-                            @for (act of custom_actions(); track act) {
-                                <button
-                                    mat-menu-item
-                                    (click)="performAction(row, act.id)"
-                                >
-                                    <div class="flex items-center space-x-2">
-                                        <icon class="text-2xl">{{
-                                            act.icon
-                                        }}</icon>
-                                        <div>{{ act.name }}</div>
-                                    </div>
-                                </button>
-                            }
-                        </mat-menu>
+                                    </button>
+                                }
+                                @if (is_concierge) {
+                                    <button cdkMenuItem (click)="print(row)">
+                                        <div
+                                            class="flex items-center space-x-2"
+                                        >
+                                            <icon class="text-2xl">print</icon>
+                                            <div>
+                                                {{
+                                                    'CALENDAR_EVENT.ACTION_PRINT'
+                                                        | translate
+                                                }}
+                                            </div>
+                                        </div>
+                                    </button>
+                                }
+                                @if (can_delete() && row.recurring_event_id) {
+                                    <button
+                                        cdkMenuItem
+                                        (click)="cancel(row, true)"
+                                    >
+                                        <div
+                                            class="flex items-center space-x-2"
+                                        >
+                                            <icon class="text-error text-2xl"
+                                                >delete</icon
+                                            >
+                                            <div>
+                                                {{
+                                                    'CALENDAR_EVENT.ACTION_DELETE_SERIES'
+                                                        | translate
+                                                }}
+                                            </div>
+                                        </div>
+                                    </button>
+                                }
+                                @for (act of custom_actions(); track act) {
+                                    <button
+                                        cdkMenuItem
+                                        (click)="performAction(row, act.id)"
+                                    >
+                                        <div
+                                            class="flex items-center space-x-2"
+                                        >
+                                            <icon class="text-2xl">{{
+                                                act.icon
+                                            }}</icon>
+                                            <div>{{ act.name }}</div>
+                                        </div>
+                                    </button>
+                                }
+                            </div></ng-template
+                        >
                     </div>
                 }
             </ng-template>
@@ -326,9 +337,10 @@ import { EventsStateService } from './events-state.service';
     imports: [
         CommonModule,
         TranslatePipe,
-        MatRippleModule,
-        MatMenuModule,
-        MatProgressSpinnerModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
+        SpinnerComponent,
         IconComponent,
         SimpleTableComponent,
         DateOptionsComponent,
@@ -341,7 +353,7 @@ export class RoomBookingsListComponent {
     public readonly load_error = this._state.load_error;
     public readonly retryLoad = () => this._state.reload();
     private _settings = inject(SettingsService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     /** Shows the payment column when the building has a payment driver */
     public readonly payments_enabled = inject(PaymentsService).is_enabled;
 
@@ -412,10 +424,13 @@ export class RoomBookingsListComponent {
     public async performAction(event, action: string) {
         event = event?.source_event || event;
         if (!action.includes('breakdown')) return;
-        const ref = this._dialog.open(SetupBreakdownModalComponent, {
-            data: event,
-        });
-        const data = await nextValueFrom(ref.afterClosed());
+        const ref = this._dialog.open<CalendarEvent>(
+            SetupBreakdownModalComponent,
+            {
+                data: event,
+            },
+        );
+        const data = await nextValueFrom(ref.closed);
         if (data) this._state.replace(data);
     }
 

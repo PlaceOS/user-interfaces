@@ -3,7 +3,7 @@ import { Router, RouterModule } from '@angular/router';
 import { AsyncHandler } from '@placeos/common';
 import { LockerStateService } from './locker-state.service';
 
-import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { ProgressBarComponent } from '@placeos/components';
 import { ApplicationSidebarComponent } from '../ui/app-sidebar.component';
 import { LockersTopbarComponent } from './locker-topbar.component';
 
@@ -21,11 +21,10 @@ import { LockersTopbarComponent } from './locker-topbar.component';
                     <!-- Keeps the space of the bar, so the content does not move -->
                     <div class="h-1 w-full">
                         @if (loading()) {
-                            <mat-progress-bar
+                            <app-progress-bar
                                 class="w-full"
-                                mode="indeterminate"
                                 animate.enter="motion-fade-in"
-                            ></mat-progress-bar>
+                            ></app-progress-bar>
                         }
                     </div>
                 }
@@ -47,7 +46,7 @@ import { LockersTopbarComponent } from './locker-topbar.component';
         ApplicationSidebarComponent,
         LockersTopbarComponent,
         RouterModule,
-        MatProgressBarModule,
+        ProgressBarComponent,
     ],
 })
 export class LockersComponent extends AsyncHandler implements OnInit {

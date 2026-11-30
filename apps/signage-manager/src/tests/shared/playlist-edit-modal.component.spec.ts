@@ -1,12 +1,8 @@
+import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { form } from '@angular/forms/signals';
-import {
-    MAT_DIALOG_DATA,
-    MatDialog,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { HotkeysService, setNotifyOutlet } from '@placeos/common';
+import { clearToasts, HotkeysService, toasts } from '@placeos/common';
 import { MediaAnimation, SignagePlaylist } from '@placeos/ts-client';
 import { PlaylistEditModalComponent } from '../../app/shared/playlist-edit-modal.component';
 import {
@@ -14,11 +10,6 @@ import {
     PlaylistScheduleFormComponent,
 } from '../../app/shared/playlist-schedule-form.component';
 import { SignageSharedWithComponent } from '../../app/shared/signage-shared-with.component';
-
-const notify_open = vi.fn(() => ({
-    onAction: () => ({ subscribe: () => ({ unsubscribe: () => {} }) }),
-    dismiss: vi.fn(),
-}));
 
 describe('PlaylistEditModalComponent', () => {
     const dialog_ref = {
@@ -34,7 +25,7 @@ describe('PlaylistEditModalComponent', () => {
     beforeEach(async () => {
         vi.clearAllMocks();
         dialog.openDialogs = [dialog_ref];
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         dialog_ref.disableClose = false;
         onEdit.mockResolvedValue({ id: 'playlist-1' });
         before_save.mockResolvedValue(true);
@@ -51,7 +42,7 @@ describe('PlaylistEditModalComponent', () => {
             ],
             providers: [
                 {
-                    provide: MAT_DIALOG_DATA,
+                    provide: DIALOG_DATA,
                     useValue: {
                         playlist: {
                             id: 'playlist-1',
@@ -68,8 +59,8 @@ describe('PlaylistEditModalComponent', () => {
                         beforeSave: before_save,
                     },
                 },
-                { provide: MatDialogRef, useValue: dialog_ref },
-                { provide: MatDialog, useValue: dialog },
+                { provide: DialogRef, useValue: dialog_ref },
+                { provide: Dialog, useValue: dialog },
                 {
                     provide: HotkeysService,
                     useValue: { listen: hotkey_listen },
@@ -124,10 +115,11 @@ describe('PlaylistEditModalComponent', () => {
 
         expect(dialog_ref.close).not.toHaveBeenCalled();
         expect(component.loading()).toBe(false);
-        expect(notify_open).toHaveBeenCalledWith(
-            'Error saving playlist',
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: 'Error saving playlist',
+            }),
         );
     });
 
@@ -143,7 +135,7 @@ describe('PlaylistEditModalComponent', () => {
             imports: [PlaylistEditModalComponent],
             providers: [
                 {
-                    provide: MAT_DIALOG_DATA,
+                    provide: DIALOG_DATA,
                     useValue: {
                         playlist: {
                             id: 'playlist-1',
@@ -154,8 +146,8 @@ describe('PlaylistEditModalComponent', () => {
                         onEdit,
                     },
                 },
-                { provide: MatDialogRef, useValue: dialog_ref },
-                { provide: MatDialog, useValue: dialog },
+                { provide: DialogRef, useValue: dialog_ref },
+                { provide: Dialog, useValue: dialog },
                 {
                     provide: HotkeysService,
                     useValue: { listen: hotkey_listen },
@@ -173,7 +165,7 @@ describe('PlaylistEditModalComponent', () => {
         fixture.detectChanges();
         const element: HTMLElement = fixture.nativeElement;
         const values = Array.from(
-            element.querySelectorAll('.mat-mdc-select-value'),
+            element.querySelectorAll('.select-value'),
             (value) => value.textContent?.trim(),
         );
         return { fixture, values };
@@ -227,14 +219,12 @@ describe('PlaylistEditModalComponent', () => {
 
         expect(values).toContain('Cross Fade');
 
-        const triggers = element.querySelectorAll<HTMLElement>(
-            '.mat-mdc-select-trigger',
-        );
+        const triggers = element.querySelectorAll<HTMLElement>('app-select');
         triggers[triggers.length - 1].click();
         fixture.detectChanges();
         await fixture.whenStable();
         const cut = Array.from(
-            document.querySelectorAll<HTMLElement>('mat-option'),
+            document.querySelectorAll<HTMLElement>('app-option'),
         ).find((option) => option.textContent?.trim() === 'Cut');
         cut?.click();
         fixture.detectChanges();
@@ -340,10 +330,11 @@ describe('PlaylistEditModalComponent', () => {
             }),
         );
         expect(dialog_ref.close).toHaveBeenCalledWith({ id: 'playlist-1' });
-        expect(notify_open).toHaveBeenCalledWith(
-            'Playlist saved',
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['success'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'success',
+                message: 'Playlist saved',
+            }),
         );
     });
 

@@ -1,8 +1,10 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { Component, computed, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import { PlaceGroup } from '@placeos/ts-client';
 import { SignageGroupAccessModalComponent } from './signage-group-access-modal.component';
 import { SignageGroupAdminService } from './signage-group-admin.service';
@@ -18,7 +20,7 @@ import { SignageGroupFeaturesModalComponent } from './signage-group-features-mod
             >
                 <button
                     icon
-                    matRipple
+                    ripple
                     type="button"
                     class="desktop-hidden"
                     [attr.aria-label]="
@@ -41,8 +43,8 @@ import { SignageGroupFeaturesModalComponent } from './signage-group-features-mod
                         icon
                         default
                         type="button"
-                        matRipple
-                        [matTooltip]="
+                        ripple
+                        [appTooltip]="
                             'SIGNAGE_MANAGER.GROUP_FEATURES_TOOLTIP' | translate
                         "
                         [attr.aria-label]="
@@ -57,8 +59,8 @@ import { SignageGroupFeaturesModalComponent } from './signage-group-features-mod
                     icon
                     default
                     type="button"
-                    matRipple
-                    [matTooltip]="
+                    ripple
+                    [appTooltip]="
                         'SIGNAGE_MANAGER.GROUP_ACCESS_TOOLTIP' | translate
                     "
                     [attr.aria-label]="
@@ -72,8 +74,8 @@ import { SignageGroupFeaturesModalComponent } from './signage-group-features-mod
                     icon
                     default
                     type="button"
-                    matRipple
-                    [matTooltip]="
+                    ripple
+                    [appTooltip]="
                         'SIGNAGE_MANAGER.EDIT_GROUP_TOOLTIP' | translate
                     "
                     [attr.aria-label]="
@@ -88,8 +90,8 @@ import { SignageGroupFeaturesModalComponent } from './signage-group-features-mod
                     default
                     error
                     type="button"
-                    matRipple
-                    [matTooltip]="
+                    ripple
+                    [appTooltip]="
                         'SIGNAGE_MANAGER.REMOVE_GROUP_TOOLTIP' | translate
                     "
                     [attr.aria-label]="
@@ -102,11 +104,11 @@ import { SignageGroupFeaturesModalComponent } from './signage-group-features-mod
             </div>
         }
     `,
-    imports: [IconComponent, MatRippleModule, MatTooltipModule, TranslatePipe],
+    imports: [IconComponent, TooltipDirective, TranslatePipe],
 })
 export class SignageGroupDetailHeaderComponent {
     private readonly _group_admin = inject(SignageGroupAdminService);
-    private readonly _dialog = inject(MatDialog);
+    private readonly _dialog = inject(Dialog);
 
     public readonly selected_group = this._group_admin.managed_group;
     public readonly can_edit_features = computed(() =>

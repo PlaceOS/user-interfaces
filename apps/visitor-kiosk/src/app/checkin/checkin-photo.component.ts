@@ -1,8 +1,11 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router } from '@angular/router';
 import { notifyError } from '@placeos/common';
-import { AnnounceDirective, TranslatePipe } from '@placeos/components';
+import {
+    AnnounceDirective,
+    SpinnerComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import { PageHeadingDirective } from '../components/page-heading.directive';
 import { TakePhotoComponent } from '../components/take-photo.component';
 import { CheckinStateService } from './checkin-state.service';
@@ -30,7 +33,7 @@ import { CheckinStateService } from './checkin-state.service';
                 animate.enter="motion-fade-in"
                 class="m-auto flex flex-col items-center"
             >
-                <mat-spinner [diameter]="48" aria-hidden="true"></mat-spinner>
+                <app-spinner [diameter]="48" aria-hidden="true"></app-spinner>
                 <div class="my-4 text-lg text-white" announce>
                     {{ 'APP.VISITOR_KIOSK.PRINT_LOADING' | translate }}
                 </div>
@@ -42,7 +45,7 @@ import { CheckinStateService } from './checkin-state.service';
         PageHeadingDirective,
         AnnounceDirective,
         TranslatePipe,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
         TakePhotoComponent,
     ],
 })

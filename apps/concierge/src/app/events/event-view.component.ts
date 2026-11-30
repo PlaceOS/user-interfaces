@@ -1,5 +1,4 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ActivatedRoute } from '@angular/router';
 import {
     AsyncHandler,
@@ -8,7 +7,11 @@ import {
     OrganisationService,
     SettingsService,
 } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    SpinnerComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import {
     GroupEventDetailsModalComponent,
     showEvent,
@@ -44,7 +47,7 @@ import {
                     role="status"
                     class="flex h-full w-full flex-col items-center justify-center space-y-4"
                 >
-                    <mat-spinner diameter="32" aria-hidden="true" />
+                    <app-spinner diameter="32" aria-hidden="true" />
                     <p>{{ 'COMMON.LOADING' | translate }}</p>
                 </div>
             }
@@ -52,7 +55,7 @@ import {
     `,
     styles: [],
     imports: [
-        MatProgressSpinnerModule,
+        SpinnerComponent,
         IconComponent,
         TranslatePipe,
         GroupEventDetailsModalComponent,

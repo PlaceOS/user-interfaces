@@ -1,9 +1,9 @@
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Spectator, createComponentFactory } from '@ngneat/spectator/vitest';
 import { SettingsService } from '@placeos/common';
 import { generateQRCode } from '@placeos/common/qr-code';
 import { MockProvider, ngMocks } from 'ng-mocks';
 
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { ExploreBookQrComponent } from '../lib/explore-book-qr.component';
 
 describe('ExploreBookQrComponent', () => {
@@ -12,7 +12,7 @@ describe('ExploreBookQrComponent', () => {
         component: ExploreBookQrComponent,
         ...ngMocks.guts(null),
         providers: [
-            MockProvider(MAT_DIALOG_DATA, {
+            MockProvider(DIALOG_DATA, {
                 space: { id: 'space-1', name: 'Test Space', email: 'space-1' },
             }),
             MockProvider(SettingsService, { get: vi.fn(() => '') } as any),
@@ -33,7 +33,7 @@ describe('ExploreBookQrComponent', () => {
     it('should link the QR code to the configured booking path', () => {
         spectator = createComponent({
             providers: [
-                MockProvider(MAT_DIALOG_DATA, {
+                MockProvider(DIALOG_DATA, {
                     space: {
                         id: 'abc',
                         name: 'Custom',

@@ -1,10 +1,6 @@
+import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { TestBed } from '@angular/core/testing';
-import {
-    MAT_DIALOG_DATA,
-    MatDialog,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { HotkeysService, setNotifyOutlet } from '@placeos/common';
+import { clearToasts, HotkeysService, toasts } from '@placeos/common';
 import {
     MediaAnimation,
     SignageMedia,
@@ -14,11 +10,6 @@ import {
     MediaEditModalComponent,
     MediaEditModalData,
 } from '../../app/shared/media-edit-modal.component';
-
-const notify_open = vi.fn(() => ({
-    onAction: () => ({ subscribe: () => ({ unsubscribe: () => {} }) }),
-    dismiss: vi.fn(),
-}));
 
 describe('MediaEditModalComponent', () => {
     const dialog_ref = {
@@ -34,7 +25,7 @@ describe('MediaEditModalComponent', () => {
 
     beforeEach(async () => {
         vi.clearAllMocks();
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         dialog_ref.disableClose = false;
         dialog.openDialogs = [dialog_ref];
         onAdd.mockResolvedValue(new SignageMedia({ id: 'media-1' }));
@@ -61,9 +52,9 @@ describe('MediaEditModalComponent', () => {
         await TestBed.configureTestingModule({
             imports: [MediaEditModalComponent],
             providers: [
-                { provide: MAT_DIALOG_DATA, useValue: modal_data },
-                { provide: MatDialogRef, useValue: dialog_ref },
-                { provide: MatDialog, useValue: dialog },
+                { provide: DIALOG_DATA, useValue: modal_data },
+                { provide: DialogRef, useValue: dialog_ref },
+                { provide: Dialog, useValue: dialog },
                 {
                     provide: HotkeysService,
                     useValue: { listen: hotkey_listen },
@@ -86,15 +77,14 @@ describe('MediaEditModalComponent', () => {
         expect(component.loading()).toBe(false);
         expect(dialog_ref.disableClose).toBe(false);
         expect(dialog_ref.close).not.toHaveBeenCalled();
-        expect(notify_open).not.toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['success'] }),
+        expect(toasts()).not.toContainEqual(
+            expect.objectContaining({ type: 'success' }),
         );
-        expect(notify_open).toHaveBeenCalledWith(
-            'Failed to save media item. Error: Upload failed',
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: 'Failed to save media item. Error: Upload failed',
+            }),
         );
     });
 
@@ -186,10 +176,12 @@ describe('MediaEditModalComponent', () => {
         await component.saveMedia();
 
         expect(dialog_ref.close).not.toHaveBeenCalled();
-        expect(notify_open).toHaveBeenCalledWith(
-            'Failed to save media item. Error: Media upload was cancelled.',
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message:
+                    'Failed to save media item. Error: Media upload was cancelled.',
+            }),
         );
     });
 
@@ -441,11 +433,11 @@ describe('MediaEditModalComponent', () => {
             imports: [MediaEditModalComponent],
             providers: [
                 {
-                    provide: MAT_DIALOG_DATA,
+                    provide: DIALOG_DATA,
                     useValue: { ...modal_data, file: undefined, ...data },
                 },
-                { provide: MatDialogRef, useValue: dialog_ref },
-                { provide: MatDialog, useValue: dialog },
+                { provide: DialogRef, useValue: dialog_ref },
+                { provide: Dialog, useValue: dialog },
                 {
                     provide: HotkeysService,
                     useValue: { listen: hotkey_listen },

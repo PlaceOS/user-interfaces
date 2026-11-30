@@ -1,16 +1,7 @@
 import { Component, inject, OnInit, output, signal } from '@angular/core';
 import { form, FormField, submit, validate } from '@angular/forms/signals';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialog,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
+import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
     AsyncHandler,
     DialogEvent,
@@ -23,7 +14,9 @@ import {
 } from '@placeos/common';
 import {
     AnnounceDirective,
+    FormFieldComponent,
     IconComponent,
+    SpinnerComponent,
     TranslatePipe,
 } from '@placeos/components';
 import {
@@ -42,10 +35,7 @@ export interface BookingModalData extends HashMap {
     max_duration?: number;
 }
 
-export async function openBookingModal(
-    data: BookingModalData,
-    dialog: MatDialog,
-) {
+export async function openBookingModal(data: BookingModalData, dialog: Dialog) {
     const ref = dialog.open(BookingModalComponent, {
         data,
         disableClose: true,
@@ -91,7 +81,7 @@ export async function openBookingModal(
                 @if (!loading()) {
                     <button
                         icon
-                        matRipple
+                        ripple
                         [attr.aria-label]="'COMMON.CLOSE' | translate"
                         (click)="cancel()"
                     >
@@ -156,24 +146,23 @@ export async function openBookingModal(
                         <label for="booking-title">{{
                             'FORM.TITLE' | translate
                         }}</label>
-                        <mat-form-field appearance="outline" class="w-full">
+                        <app-form-field class="w-full">
                             <input
-                                matInput
                                 id="booking-title"
                                 [placeholder]="'FORM.TITLE' | translate"
                                 [formField]="form.title"
                             />
-                        </mat-form-field>
+                        </app-form-field>
                     </div>
                 </div>
             } @else {
                 <div
                     class="flex h-64 flex-col items-center justify-center space-y-4 p-8"
                 >
-                    <mat-spinner
+                    <app-spinner
                         [diameter]="32"
                         aria-hidden="true"
-                    ></mat-spinner>
+                    ></app-spinner>
                     <p announce>
                         {{ 'APP.BOOKING_PANEL.BOOKING_LOADING' | translate }}
                     </p>
@@ -185,7 +174,7 @@ export async function openBookingModal(
                 >
                     <button
                         btn
-                        matRipple
+                        ripple
                         name="save"
                         type="button"
                         class="w-32"
@@ -199,23 +188,20 @@ export async function openBookingModal(
     `,
     styles: [``],
     imports: [
-        MatRippleModule,
         TranslatePipe,
         IconComponent,
-        MatProgressSpinnerModule,
-        MatFormFieldModule,
-        MatInputModule,
+        SpinnerComponent,
+        FormFieldComponent,
         DurationFieldComponent,
         TimeFieldComponent,
         UserSearchFieldComponent,
         FormField,
-        MatDialogModule,
         AnnounceDirective,
     ],
 })
 export class BookingModalComponent extends AsyncHandler implements OnInit {
-    private _data: BookingModalData = inject(MAT_DIALOG_DATA);
-    private _dialog_ref = inject(MatDialogRef<BookingModalComponent>, {
+    private _data: BookingModalData = inject(DIALOG_DATA);
+    private _dialog_ref = inject(DialogRef<unknown, BookingModalComponent>, {
         optional: true,
     });
     /** Emitter for user action on the modal */

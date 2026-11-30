@@ -1,13 +1,12 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatDialog } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { createSettingsServiceMock } from '@placeos/common/tests';
-import { MockComponent, MockDirective, MockModule, MockPipe } from 'ng-mocks';
+import { MockComponent, MockDirective, MockPipe } from 'ng-mocks';
 import { of } from 'rxjs';
 import type { Mock } from 'vitest';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { SettingsService } from 'libs/common/src/lib/settings.service';
 import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticated-image.directive';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
@@ -21,10 +20,10 @@ describe('LockerListFieldComponent', () => {
         component: LockerListFieldComponent,
         providers: [
             {
-                provide: MatDialog,
+                provide: Dialog,
                 useValue: {
                     open: vi.fn(() => ({
-                        afterClosed: () => of([{ id: `1` }]),
+                        closed: of([{ id: `1` }]),
                         componentInstance: { selected: signal([]) },
                     })),
                 },
@@ -40,7 +39,7 @@ describe('LockerListFieldComponent', () => {
             MockPipe(TranslatePipe, (v) => v),
             MockPipe(LevelPipe, (v) => ({ display_name: v, name: v }) as any),
         ],
-        imports: [MockModule(MatCheckboxModule), FormsModule],
+        imports: [FormsModule],
     });
 
     beforeEach(() => (spectator = createComponent()));
@@ -48,13 +47,13 @@ describe('LockerListFieldComponent', () => {
     it('should allow adding lockers', () => {
         expect(spectator.query('button[name="add-locker"]')).toExist();
         spectator.click('button[name="add-locker"]');
-        expect(spectator.inject(MatDialog).open).toHaveBeenCalledTimes(1);
+        expect(spectator.inject(Dialog).open).toHaveBeenCalledTimes(1);
     });
 
     it('should hand the selected lockers to the modal as a list', () => {
         spectator.component.setValue([{ id: 'a' }, { id: 'b' }] as any);
         spectator.click('button[name="add-locker"]');
-        const [, config] = (spectator.inject(MatDialog).open as Mock).mock
+        const [, config] = (spectator.inject(Dialog).open as Mock).mock
             .lastCall;
         expect(config.data.items).toEqual([{ id: 'a' }, { id: 'b' }]);
     });
@@ -79,8 +78,8 @@ describe('LockerListFieldComponent', () => {
     });
 
     it('should apply the dialog result on change', () => {
-        (spectator.inject(MatDialog).open as any).mockImplementation(() => ({
-            afterClosed: () => of([{ id: 'x' }, { id: 'y' }]),
+        (spectator.inject(Dialog).open as any).mockImplementation(() => ({
+            closed: of([{ id: 'x' }, { id: 'y' }]),
             componentInstance: { selected: signal([]) },
         }));
         spectator.click('button[name="add-locker"]');
@@ -93,8 +92,8 @@ describe('LockerListFieldComponent', () => {
     });
 
     it('should fall back to component selection when dialog returns nothing', () => {
-        (spectator.inject(MatDialog).open as any).mockImplementation(() => ({
-            afterClosed: () => of(undefined),
+        (spectator.inject(Dialog).open as any).mockImplementation(() => ({
+            closed: of(undefined),
             componentInstance: { selected: signal([{ id: 'fallback' }]) },
         }));
         spectator.click('button[name="add-locker"]');

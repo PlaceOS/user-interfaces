@@ -1,5 +1,5 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
     OrganisationService,
     Region,
@@ -19,7 +19,7 @@ import { confirmAction, errorText } from '../ui/modal-actions';
 })
 export class RegionManagementService {
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
 
     private _options = signal<RegionListOptions>({});
 
@@ -51,10 +51,14 @@ export class RegionManagementService {
     }
 
     public editRegion(region: PlaceZone = new PlaceZone()) {
-        const ref = this._dialog.open(RegionModalComponent, {
+        const ref = this._dialog.open<
+            PlaceZone,
+            PlaceZone,
+            RegionModalComponent
+        >(RegionModalComponent, {
             data: region,
         });
-        ref.afterClosed().subscribe((data) => {
+        ref.closed.subscribe((data) => {
             if (data) this._org.addZone(data);
         });
     }

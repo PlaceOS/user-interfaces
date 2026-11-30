@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import { NEVER, of } from 'rxjs';
 
+import { Dialog } from '@angular/cdk/dialog';
 import {
     HasUnsavedChanges,
     unsavedChangesGuard,
@@ -16,7 +16,7 @@ describe('unsavedChangesGuard', () => {
             event: reason === 'done' ? of({ reason }) : NEVER,
             loading: { set: vi.fn() },
         },
-        afterClosed: () => of({ reason }),
+        closed: of({ reason }),
         close: vi.fn(),
     });
 
@@ -30,9 +30,7 @@ describe('unsavedChangesGuard', () => {
     beforeEach(() => {
         dialog_open = vi.fn(() => dialogRef('done'));
         TestBed.configureTestingModule({
-            providers: [
-                { provide: MatDialog, useValue: { open: dialog_open } },
-            ],
+            providers: [{ provide: Dialog, useValue: { open: dialog_open } }],
         });
     });
 

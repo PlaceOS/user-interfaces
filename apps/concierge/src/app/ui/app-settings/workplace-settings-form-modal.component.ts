@@ -1,11 +1,6 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { form, FormField, validate } from '@angular/forms/signals';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
 import { PlaceZone } from '@placeos/ts-client';
 
 import {
@@ -19,14 +14,15 @@ import { isValidUrl } from '@placeos/events';
 import { DEFAULT_SETTINGS } from 'apps/workplace/src/environments/settings';
 import { format } from 'date-fns';
 
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
+    FormFieldComponent,
     FullscreenModalShellComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
     SettingsToggleComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { errorText } from '../modal-actions';
@@ -74,16 +70,12 @@ import { UploadButtonComponent } from './upload-button.component';
                             >Light Mode Logo</label
                         >
                         <div class="mb-4 flex items-center space-x-2">
-                            <mat-form-field
-                                appearance="outline"
-                                class="no-subscript w-full"
-                            >
+                            <app-form-field class="no-subscript w-full">
                                 <input
                                     id="workplace-settings-form-modal-logo_light"
-                                    matInput
                                     [formField]="form.logo_light"
                                 />
-                            </mat-form-field>
+                            </app-form-field>
                             <upload-button
                                 ngModel
                                 (ngModelChange)="
@@ -101,16 +93,12 @@ import { UploadButtonComponent } from './upload-button.component';
                             >Dark Mode Logo</label
                         >
                         <div class="mb-4 flex items-center space-x-2">
-                            <mat-form-field
-                                appearance="outline"
-                                class="no-subscript w-full"
-                            >
+                            <app-form-field class="no-subscript w-full">
                                 <input
                                     id="workplace-settings-form-modal-logo_dark"
-                                    matInput
                                     [formField]="form.logo_dark"
                                 />
-                            </mat-form-field>
+                            </app-form-field>
                             <upload-button
                                 ngModel
                                 (ngModelChange)="
@@ -129,38 +117,38 @@ import { UploadButtonComponent } from './upload-button.component';
                             id="workplace-settings-form-modal-features-label"
                             >Features</label
                         >
-                        <mat-form-field appearance="outline" class="w-full">
-                            <mat-select
+                        <app-form-field class="w-full">
+                            <app-select
                                 aria-labelledby="workplace-settings-form-modal-features-label"
                                 [formField]="form.features"
                                 multiple
                             >
-                                <mat-option value="spaces"> Rooms </mat-option>
-                                <mat-option value="desks">Desks</mat-option>
-                                <mat-option value="explore">Explore</mat-option>
-                                <mat-option value="parking">Parking</mat-option>
-                                <mat-option value="visitor-invite">
+                                <app-option value="spaces"> Rooms </app-option>
+                                <app-option value="desks">Desks</app-option>
+                                <app-option value="explore">Explore</app-option>
+                                <app-option value="parking">Parking</app-option>
+                                <app-option value="visitor-invite">
                                     Visitors
-                                </mat-option>
-                                <mat-option value="lockers">Lockers</mat-option>
-                                <mat-option value="help">Help Desk</mat-option>
-                                <mat-option value="schedule">
+                                </app-option>
+                                <app-option value="lockers">Lockers</app-option>
+                                <app-option value="help">Help Desk</app-option>
+                                <app-option value="schedule">
                                     Your Bookings
-                                </mat-option>
-                                <mat-option value="wfh"
-                                    >Work Schedule</mat-option
+                                </app-option>
+                                <app-option value="wfh"
+                                    >Work Schedule</app-option
                                 >
-                                <mat-option value="support-ticket">
+                                <app-option value="support-ticket">
                                     Support Tickets
-                                </mat-option>
-                                <mat-option value="group-events"
-                                    >Group Events</mat-option
+                                </app-option>
+                                <app-option value="group-events"
+                                    >Group Events</app-option
                                 >
-                                <mat-option value="deals-n-offers">
+                                <app-option value="deals-n-offers">
                                     Deals & Offers
-                                </mat-option>
-                            </mat-select>
-                        </mat-form-field>
+                                </app-option>
+                            </app-select>
+                        </app-form-field>
                     </div>
                     <div>
                         <label
@@ -168,40 +156,40 @@ import { UploadButtonComponent } from './upload-button.component';
                             id="workplace-settings-form-modal-hide-landing-widgets-label"
                             >Hidden Landing Widgets</label
                         >
-                        <mat-form-field appearance="outline" class="w-full">
-                            <mat-select
+                        <app-form-field class="w-full">
+                            <app-select
                                 aria-labelledby="workplace-settings-form-modal-hide-landing-widgets-label"
                                 [formField]="form.hide_landing_widgets"
                                 placeholder="None"
                                 multiple
                             >
-                                <mat-option value="available_now">
+                                <app-option value="available_now">
                                     Available Now
-                                </mat-option>
-                                <mat-option value="quick_actions">
+                                </app-option>
+                                <app-option value="quick_actions">
                                     Quick Actions
-                                </mat-option>
-                                <mat-option value="desk_week">
+                                </app-option>
+                                <app-option value="desk_week">
                                     My Desk Bookings
-                                </mat-option>
-                                <mat-option value="favourites">
+                                </app-option>
+                                <app-option value="favourites">
                                     Favourites
-                                </mat-option>
-                                <mat-option value="colleagues">
+                                </app-option>
+                                <app-option value="colleagues">
                                     Colleagues
-                                </mat-option>
-                                <mat-option value="focus_timer">
+                                </app-option>
+                                <app-option value="focus_timer">
                                     Focus Timer
-                                </mat-option>
-                                <mat-option value="world_clock">
+                                </app-option>
+                                <app-option value="world_clock">
                                     World Clock
-                                </mat-option>
-                            </mat-select>
-                            <mat-hint>
+                                </app-option>
+                            </app-select>
+                            <div hint>
                                 Widgets that users cannot have on the landing
                                 page
-                            </mat-hint>
-                        </mat-form-field>
+                            </div>
+                        </app-form-field>
                     </div>
                     <div>
                         <label
@@ -209,31 +197,31 @@ import { UploadButtonComponent } from './upload-button.component';
                             id="workplace-settings-form-modal-features-2-label"
                             >Hide Global Search Item Types</label
                         >
-                        <mat-form-field appearance="outline" class="w-full">
-                            <mat-select
+                        <app-form-field class="w-full">
+                            <app-select
                                 aria-labelledby="workplace-settings-form-modal-features-2-label"
                                 [formField]="form.hide_global_search_items"
                                 multiple
                             >
-                                <mat-option value="mapspeople">
+                                <app-option value="mapspeople">
                                     MapsPeople
-                                </mat-option>
-                                <mat-option value="spaces"> Rooms </mat-option>
-                                <mat-option value="emergency_contacts">
+                                </app-option>
+                                <app-option value="spaces"> Rooms </app-option>
+                                <app-option value="emergency_contacts">
                                     Emergency Contacts
-                                </mat-option>
-                                <mat-option value="features">
+                                </app-option>
+                                <app-option value="features">
                                     Map Features
-                                </mat-option>
-                                <mat-option value="points_of_interest">
+                                </app-option>
+                                <app-option value="points_of_interest">
                                     Points of Interest
-                                </mat-option>
-                                <mat-option value="contacts">
+                                </app-option>
+                                <app-option value="contacts">
                                     Contacts
-                                </mat-option>
-                                <mat-option value="users"> Users </mat-option>
-                            </mat-select>
-                        </mat-form-field>
+                                </app-option>
+                                <app-option value="users"> Users </app-option>
+                            </app-select>
+                        </app-form-field>
                     </div>
                     <div
                         class="border-base-300 relative rounded-sm border px-4 pt-4 pb-2"
@@ -250,11 +238,8 @@ import { UploadButtonComponent } from './upload-button.component';
                                     id="workplace-settings-form-modal-banner-type-label"
                                     >Type</label
                                 >
-                                <mat-form-field
-                                    appearance="outline"
-                                    class="w-full"
-                                >
-                                    <mat-select
+                                <app-form-field class="w-full">
+                                    <app-select
                                         aria-labelledby="workplace-settings-form-modal-banner-type-label"
                                         name="banner-type"
                                         [ngModel]="model().banner?.type || ''"
@@ -277,25 +262,21 @@ import { UploadButtonComponent } from './upload-button.component';
                                             opt of BANNER_TYPE;
                                             track opt.value
                                         ) {
-                                            <mat-option [value]="opt.value">{{
+                                            <app-option [value]="opt.value">{{
                                                 opt.label
-                                            }}</mat-option>
+                                            }}</app-option>
                                         }
-                                    </mat-select>
-                                </mat-form-field>
+                                    </app-select>
+                                </app-form-field>
                             </div>
                             <div class="flex-1">
                                 <label
                                     for="workplace-settings-form-modal-banner-type-2"
                                     >Message</label
                                 >
-                                <mat-form-field
-                                    appearance="outline"
-                                    class="w-full"
-                                >
+                                <app-form-field class="w-full">
                                     <input
                                         id="workplace-settings-form-modal-banner-type-2"
-                                        matInput
                                         name="banner-message"
                                         placeholder="Banner Message"
                                         [ngModel]="
@@ -315,7 +296,7 @@ import { UploadButtonComponent } from './upload-button.component';
                                             standalone: true,
                                         }"
                                     />
-                                </mat-form-field>
+                                </app-form-field>
                             </div>
                         </div>
                     </div>
@@ -325,67 +306,63 @@ import { UploadButtonComponent } from './upload-button.component';
                         >
                             External Support URL
                         </label>
-                        <mat-form-field appearance="outline" class="w-full">
+                        <app-form-field class="w-full">
                             <input
                                 id="workplace-settings-form-modal-external-support-url"
-                                matInput
                                 [formField]="form.external_support_url"
                                 placeholder="https://support.com/ticket"
                             />
-                            <mat-hint>
+                            <div hint>
                                 External URL to link users to for support
                                 tickets
-                            </mat-hint>
-                            <mat-error>Invalid URL</mat-error>
-                        </mat-form-field>
+                            </div>
+                            <div error>Invalid URL</div>
+                        </app-form-field>
                     </div>
                     <div>
                         <label for="workplace-settings-form-modal-support-email"
                             >Support Email</label
                         >
-                        <mat-form-field appearance="outline" class="w-full">
+                        <app-form-field class="w-full">
                             <input
                                 id="workplace-settings-form-modal-support-email"
-                                matInput
                                 [formField]="form.support_email"
                                 placeholder="support@acme.tech"
                             />
-                            <mat-hint>
+                            <div hint>
                                 Email to send tickets when created in the app
-                            </mat-hint>
-                        </mat-form-field>
+                            </div>
+                        </app-form-field>
                     </div>
                     <div>
                         <label for="workplace-settings-form-modal-default-route"
                             >Default Route</label
                         >
-                        <mat-form-field appearance="outline" class="w-full">
+                        <app-form-field class="w-full">
                             <input
                                 id="workplace-settings-form-modal-default-route"
-                                matInput
                                 [formField]="form.default_route"
                                 placeholder="/landing"
                             />
-                            <mat-hint> Main page of the application </mat-hint>
-                        </mat-form-field>
+                            <div hint>Main page of the application</div>
+                        </app-form-field>
                     </div>
                     <div>
                         <label
                             for="workplace-settings-form-modal-catering-provider"
                             >Catering Provider</label
                         >
-                        <mat-form-field appearance="outline" class="w-full">
+                        <app-form-field class="w-full">
                             <input
                                 id="workplace-settings-form-modal-catering-provider"
-                                matInput
                                 [formField]="form.catering_provider"
                                 placeholder="Catering Provider"
                             />
-                            <mat-hint>
+                            <div hint>
                                 Name of the catering provider to force orders to
                                 use
-                            </mat-hint>
-                        </mat-form-field>
+                            </div>
+                        </app-form-field>
                     </div>
                     <settings-select
                         field_id="workplace-settings-form-modal-week-start"
@@ -405,14 +382,14 @@ import { UploadButtonComponent } from './upload-button.component';
                             id="workplace-settings-form-modal-locales-label"
                             >Locales</label
                         >
-                        <mat-form-field appearance="outline" class="w-full">
-                            <mat-select
+                        <app-form-field class="w-full">
+                            <app-select
                                 aria-labelledby="workplace-settings-form-modal-locales-label"
                                 [formField]="form.locales"
                                 multiple
                                 placeholder="Select locales"
                             >
-                                <mat-option
+                                <app-option
                                     [value]="{
                                         id: 'en-GB',
                                         name: 'English',
@@ -420,8 +397,8 @@ import { UploadButtonComponent } from './upload-button.component';
                                     }"
                                 >
                                     English (British)
-                                </mat-option>
-                                <mat-option
+                                </app-option>
+                                <app-option
                                     [value]="{
                                         id: 'en-US',
                                         name: 'English',
@@ -429,8 +406,8 @@ import { UploadButtonComponent } from './upload-button.component';
                                     }"
                                 >
                                     English (US)
-                                </mat-option>
-                                <mat-option
+                                </app-option>
+                                <app-option
                                     [value]="{
                                         id: 'fr',
                                         name: 'French',
@@ -438,8 +415,8 @@ import { UploadButtonComponent } from './upload-button.component';
                                     }"
                                 >
                                     French
-                                </mat-option>
-                                <mat-option
+                                </app-option>
+                                <app-option
                                     [value]="{
                                         id: 'es',
                                         name: 'Spanish',
@@ -447,8 +424,8 @@ import { UploadButtonComponent } from './upload-button.component';
                                     }"
                                 >
                                     Spanish
-                                </mat-option>
-                                <mat-option
+                                </app-option>
+                                <app-option
                                     [value]="{
                                         id: 'pt',
                                         name: 'Portuguese',
@@ -456,8 +433,8 @@ import { UploadButtonComponent } from './upload-button.component';
                                     }"
                                 >
                                     Portuguese
-                                </mat-option>
-                                <mat-option
+                                </app-option>
+                                <app-option
                                     [value]="{
                                         id: 'ar',
                                         name: 'Arabic',
@@ -465,9 +442,9 @@ import { UploadButtonComponent } from './upload-button.component';
                                     }"
                                 >
                                     Arabic
-                                </mat-option>
-                            </mat-select>
-                        </mat-form-field>
+                                </app-option>
+                            </app-select>
+                        </app-form-field>
                     </div>
                     <div class="-mx-2 flex flex-wrap items-center">
                         <settings-toggle
@@ -550,7 +527,7 @@ import { UploadButtonComponent } from './upload-button.component';
                         </h3>
                         <button
                             icon
-                            matRipple
+                            ripple
                             class="bg-base-100 absolute top-0 right-4 -translate-y-1/2"
                             aria-label="Room Bookings"
                             [attr.aria-expanded]="shown_group() === 'spaces'"
@@ -579,24 +556,18 @@ import { UploadButtonComponent } from './upload-button.component';
                                         for="workplace-settings-form-modal-force-host"
                                         >Force Host</label
                                     >
-                                    <mat-form-field
-                                        appearance="outline"
-                                        class="w-full"
-                                    >
+                                    <app-form-field class="w-full">
                                         <input
                                             id="workplace-settings-form-modal-force-host"
-                                            matInput
                                             [formField]="form.events.force_host"
                                             placeholder="global.host@acme.tech"
                                         />
-                                        <mat-hint>
+                                        <div hint>
                                             Force host of room bookings to be
                                             this user
-                                        </mat-hint>
-                                        <mat-error
-                                            >Invalid email address</mat-error
-                                        >
-                                    </mat-form-field>
+                                        </div>
+                                        <div error>Invalid email address</div>
+                                    </app-form-field>
                                 </div>
                                 <settings-select
                                     field_id="workplace-settings-form-modal-max-duration"
@@ -788,7 +759,7 @@ import { UploadButtonComponent } from './upload-button.component';
                         </h3>
                         <button
                             icon
-                            matRipple
+                            ripple
                             class="bg-base-100 absolute top-0 right-4 -translate-y-1/2"
                             aria-label="Desk Bookings"
                             [attr.aria-expanded]="shown_group() === 'desks'"
@@ -934,7 +905,7 @@ import { UploadButtonComponent } from './upload-button.component';
                         </h3>
                         <button
                             icon
-                            matRipple
+                            ripple
                             class="bg-base-100 absolute top-0 right-4 -translate-y-1/2"
                             aria-label="PlaceOS Bookings"
                             [attr.aria-expanded]="shown_group() === 'bookings'"
@@ -1077,7 +1048,7 @@ import { UploadButtonComponent } from './upload-button.component';
                         </h3>
                         <button
                             icon
-                            matRipple
+                            ripple
                             class="bg-base-100 absolute top-0 right-4 -translate-y-1/2"
                             aria-label="PlaceOS Maps"
                             [attr.aria-expanded]="shown_group() === 'explore'"
@@ -1161,12 +1132,10 @@ import { UploadButtonComponent } from './upload-button.component';
                                                 class="mb-4 flex items-center space-x-4"
                                             >
                                                 <div class="w-3/4 flex-1">
-                                                    <mat-form-field
-                                                        appearance="outline"
+                                                    <app-form-field
                                                         class="no-subscript w-full"
                                                     >
                                                         <input
-                                                            matInput
                                                             placeholder="Legend Key"
                                                             [(ngModel)]="
                                                                 item[0]
@@ -1175,11 +1144,11 @@ import { UploadButtonComponent } from './upload-button.component';
                                                                 standalone: true,
                                                             }"
                                                         />
-                                                    </mat-form-field>
+                                                    </app-form-field>
                                                 </div>
                                                 <div
                                                     class="flex w-12 items-center justify-center"
-                                                    matTooltip="Legend Color"
+                                                    appTooltip="Legend Color"
                                                 >
                                                     <input
                                                         type="color"
@@ -1192,7 +1161,7 @@ import { UploadButtonComponent } from './upload-button.component';
                                                 </div>
                                                 <button
                                                     icon
-                                                    matRipple
+                                                    ripple
                                                     class="border-error text-error h-12 w-12 rounded-sm border"
                                                     (click)="removeLegend(i)"
                                                     [attr.aria-label]="
@@ -1206,7 +1175,7 @@ import { UploadButtonComponent } from './upload-button.component';
                                         }
                                         <button
                                             btn
-                                            matRipple
+                                            ripple
                                             class="w-full"
                                             (click)="addLegend()"
                                         >
@@ -1221,11 +1190,8 @@ import { UploadButtonComponent } from './upload-button.component';
                                     >
                                         Hidden Device Fields
                                     </label>
-                                    <mat-form-field
-                                        appearance="outline"
-                                        class="w-full"
-                                    >
-                                        <mat-select
+                                    <app-form-field class="w-full">
+                                        <app-select
                                             aria-labelledby="workplace-settings-form-modal-hide-device-fields-label"
                                             [formField]="
                                                 form.explore.hide_device_fields
@@ -1233,30 +1199,30 @@ import { UploadButtonComponent } from './upload-button.component';
                                             placeholder="None"
                                             multiple
                                         >
-                                            <mat-option value="mac">
+                                            <app-option value="mac">
                                                 MAC Address
-                                            </mat-option>
-                                            <mat-option value="manufacturer">
+                                            </app-option>
+                                            <app-option value="manufacturer">
                                                 Manufacturer
-                                            </mat-option>
-                                            <mat-option value="os"
-                                                >OS</mat-option
+                                            </app-option>
+                                            <app-option value="os"
+                                                >OS</app-option
                                             >
-                                            <mat-option value="ssid"
-                                                >SSID</mat-option
+                                            <app-option value="ssid"
+                                                >SSID</app-option
                                             >
-                                            <mat-option value="username">
+                                            <app-option value="username">
                                                 Username
-                                            </mat-option>
-                                            <mat-option value="user"
-                                                >User</mat-option
+                                            </app-option>
+                                            <app-option value="user"
+                                                >User</app-option
                                             >
-                                        </mat-select>
-                                        <mat-hint>
+                                        </app-select>
+                                        <div hint>
                                             Fields hidden from device info
                                             tooltips
-                                        </mat-hint>
-                                    </mat-form-field>
+                                        </div>
+                                    </app-form-field>
                                 </div>
                                 <div class="-mx-2 flex flex-wrap items-center">
                                     <settings-toggle
@@ -1317,7 +1283,7 @@ import { UploadButtonComponent } from './upload-button.component';
                         </h3>
                         <button
                             icon
-                            matRipple
+                            ripple
                             class="bg-base-100 absolute top-0 right-4 -translate-y-1/2"
                             aria-label="Parking Bookings"
                             [attr.aria-expanded]="shown_group() === 'parking'"
@@ -1436,7 +1402,7 @@ import { UploadButtonComponent } from './upload-button.component';
                         </h3>
                         <button
                             icon
-                            matRipple
+                            ripple
                             class="bg-base-100 absolute top-0 right-4 -translate-y-1/2"
                             aria-label="Locker Bookings"
                             [attr.aria-expanded]="shown_group() === 'lockers'"
@@ -1541,28 +1507,29 @@ import { UploadButtonComponent } from './upload-button.component';
         `,
     ],
     imports: [
-        MatDialogModule,
         FullscreenModalShellComponent,
         SettingsToggleComponent,
         FormField,
-        MatRippleModule,
         IconComponent,
-        MatSelectModule,
-        MatFormFieldModule,
-        MatInputModule,
+        SelectComponent,
+        OptionComponent,
+        FormFieldComponent,
         FormsModule,
         UploadButtonComponent,
         TranslatePipe,
         SettingsSelectComponent,
         SettingsCurrencySelectComponent,
+        TooltipDirective,
     ],
 })
 export class WorkplaceSettingsFormModalComponent implements OnInit {
     private _data = inject<{
         zone: PlaceZone;
-    }>(MAT_DIALOG_DATA);
+    }>(DIALOG_DATA);
     private _dialog_ref =
-        inject<MatDialogRef<WorkplaceSettingsFormModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, WorkplaceSettingsFormModalComponent>>(
+            DialogRef,
+        );
     private _settings = inject(SettingsService);
     private _org = inject(OrganisationService);
 

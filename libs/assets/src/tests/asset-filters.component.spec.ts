@@ -63,7 +63,7 @@ describe('AssetFiltersComponent', () => {
     });
 
     it('should generate day options for multi-day durations', () => {
-        // Hide the delivery options so the day picker (mat-select) is not
+        // Hide the delivery options so the day picker (app-select) is not
         // rendered, which the test harness cannot lay out
         spectator.setInput('search', true);
         state_options.duration = 3 * 24 * 60;

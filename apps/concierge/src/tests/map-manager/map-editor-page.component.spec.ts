@@ -1,4 +1,3 @@
-import { MatDialog } from '@angular/material/dialog';
 import {
     ActivatedRoute,
     convertToParamMap,
@@ -14,6 +13,7 @@ import {
 } from '../../app/map-manager/map-editor-page.component';
 import { MapManagementService } from '../../app/map-manager/map-management.service';
 
+import { Dialog } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 
 vi.mock('@placeos/ts-client', { spy: true });
@@ -66,7 +66,7 @@ describe('MapEditorPageComponent', () => {
                     },
                 },
             },
-            { provide: MatDialog, useValue: { open: vi.fn() } },
+            { provide: Dialog, useValue: { open: vi.fn() } },
             {
                 provide: OrganisationService,
                 useValue: {

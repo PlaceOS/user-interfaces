@@ -95,7 +95,7 @@ describe('TemplateMappingsComponent', () => {
         const add: HTMLButtonElement =
             fixture.nativeElement.querySelector('button');
         expect(add.disabled).toBe(true);
-        expect(add.querySelector('mat-spinner')).toBeTruthy();
+        expect(add.querySelector('app-spinner')).toBeTruthy();
     });
 
     it('loads mappings for a display and builds preview layout items', async () => {

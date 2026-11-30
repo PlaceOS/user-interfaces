@@ -1,5 +1,4 @@
 import { Component, computed, inject, linkedSignal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { TranslatePipe } from '@placeos/components';
 import { ControlStateService } from './control-state.service';
 import { OutputDisplayComponent } from './ui/output-display.component';
@@ -38,7 +37,7 @@ const PAGE_SIZE = 6;
                 @for (idx of page_count(); track i; let i = $index) {
                     <button
                         icon
-                        matRipple
+                        ripple
                         class="transition-colors duration-(--motion-fast)"
                         [class.bg-primary]="page() === i"
                         [class.text-black]="page() !== i"
@@ -62,7 +61,7 @@ const PAGE_SIZE = 6;
             }
         `,
     ],
-    imports: [TranslatePipe, OutputDisplayComponent, MatRippleModule],
+    imports: [TranslatePipe, OutputDisplayComponent],
 })
 export class ControlAdvancedViewComponent {
     private _state = inject(ControlStateService);

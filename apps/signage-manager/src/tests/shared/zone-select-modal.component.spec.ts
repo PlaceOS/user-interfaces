@@ -1,6 +1,6 @@
+import { DialogRef } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialogRef } from '@angular/material/dialog';
 import { ZoneSelectModalComponent } from '../../app/shared/zone-select-modal.component';
 import { SignageZoneService } from '../../app/zones/signage-zone.service';
 
@@ -30,7 +30,7 @@ describe('ZoneSelectModalComponent', () => {
             imports: [ZoneSelectModalComponent],
             providers: [
                 { provide: SignageZoneService, useValue: service },
-                { provide: MatDialogRef, useValue: dialog_ref },
+                { provide: DialogRef, useValue: dialog_ref },
             ],
         })
             .overrideComponent(ZoneSelectModalComponent, {

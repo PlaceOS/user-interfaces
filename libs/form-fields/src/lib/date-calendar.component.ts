@@ -10,7 +10,6 @@ import {
     SimpleChanges,
 } from '@angular/core';
 import { ControlValueAccessor } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
 import {
     AsyncHandler,
     provideValueAccessor,
@@ -53,7 +52,7 @@ interface DateItem {
                 <div class="flex items-center">
                     <button
                         icon
-                        matRipple
+                        ripple
                         type="button"
                         name="schedule-previous-month"
                         [disabled]="
@@ -66,7 +65,7 @@ interface DateItem {
                     </button>
                     <button
                         icon
-                        matRipple
+                        ripple
                         type="button"
                         name="schedule-next-month"
                         [disabled]="
@@ -115,12 +114,12 @@ interface DateItem {
                         @if (today === day.id) {
                             <div
                                 class="border-secondary absolute -inset-0.5 z-20 overflow-hidden rounded-full border"
-                                matRipple
+                                ripple
                             ></div>
                         }
                         <div
                             class="absolute inset-0 overflow-hidden rounded-full"
-                            matRipple
+                            ripple
                         ></div>
                     </button>
                 }
@@ -129,7 +128,7 @@ interface DateItem {
     `,
     styles: [``],
     providers: [provideValueAccessor(() => DateCalendarComponent)],
-    imports: [CommonModule, IconComponent, MatRippleModule, TranslatePipe],
+    imports: [CommonModule, IconComponent, TranslatePipe],
 })
 export class DateCalendarComponent
     extends AsyncHandler

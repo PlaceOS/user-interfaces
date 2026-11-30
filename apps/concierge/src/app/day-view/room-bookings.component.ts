@@ -1,4 +1,9 @@
 import {
+    CdkMenu,
+    CdkMenuItemCheckbox,
+    CdkMenuTrigger,
+} from '@angular/cdk/menu';
+import {
     Component,
     computed,
     effect,
@@ -9,13 +14,6 @@ import {
     untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute } from '@angular/router';
 import {
     AsyncHandler,
@@ -28,9 +26,14 @@ import {
 } from '@placeos/common';
 import {
     BuildingPipe,
+    FormFieldComponent,
     IconComponent,
     LoadErrorComponent,
+    OptionComponent,
+    SelectComponent,
     SettingsToggleComponent,
+    SpinnerComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { requestSpacesForZone } from '@placeos/events';
@@ -59,24 +62,24 @@ const EMPTY = [];
                     {{ 'APP.CONCIERGE.ROOM_BOOKINGS' | translate }}
                 </h2>
                 <div class="w-px flex-1"></div>
-                <mat-form-field appearance="outline" class="no-subscript w-32">
-                    <mat-select
+                <app-form-field class="no-subscript w-32">
+                    <app-select
                         [ngModel]="period()"
                         (ngModelChange)="setPeriod($event)"
                     >
-                        <mat-option value="day">
+                        <app-option value="day">
                             {{ 'COMMON.DAY' | translate }}
-                        </mat-option>
-                        <mat-option value="week">
+                        </app-option>
+                        <app-option value="week">
                             {{ 'COMMON.WEEK' | translate }}
-                        </mat-option>
-                    </mat-select>
-                </mat-form-field>
+                        </app-option>
+                    </app-select>
+                </app-form-field>
                 <button
                     icon
-                    matRipple
+                    ripple
                     class="border-secondary h-12 w-12 rounded border"
-                    [matTooltip]="
+                    [appTooltip]="
                         'APP.CONCIERGE.DOWNLOAD_USER_LIST' | translate
                     "
                     [attr.aria-label]="
@@ -86,14 +89,14 @@ const EMPTY = [];
                     (click)="downloadAttendeeList()"
                 >
                     @if (downloading()) {
-                        <mat-spinner diameter="24"></mat-spinner>
+                        <app-spinner diameter="24"></app-spinner>
                     } @else {
                         <icon class="text-2xl">download</icon>
                     }
                 </button>
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="space-x-2"
                     data-shortcut="new"
                     (click)="newBooking()"
@@ -108,12 +111,12 @@ const EMPTY = [];
                 >
                     <button
                         icon
-                        matRipple
+                        ripple
                         class="hover:bg-base-200 h-12 w-12 rounded-none"
                         [class.bg-secondary!]="view() === 'timeline'"
                         [class.text-secondary-content]="view() === 'timeline'"
                         [class.opacity-70]="view() !== 'timeline'"
-                        [matTooltip]="'APP.CONCIERGE.VIEW_TIMELINE' | translate"
+                        [appTooltip]="'APP.CONCIERGE.VIEW_TIMELINE' | translate"
                         (click)="setView('timeline')"
                         [attr.aria-label]="
                             'APP.CONCIERGE.VIEW_TIMELINE' | translate
@@ -123,12 +126,12 @@ const EMPTY = [];
                     </button>
                     <button
                         icon
-                        matRipple
+                        ripple
                         class="hover:bg-base-200 h-12 w-12 rounded-none"
                         [class.bg-secondary!]="view() === 'list'"
                         [class.text-secondary-content]="view() === 'list'"
                         [class.opacity-70]="view() !== 'list'"
-                        [matTooltip]="'COMMON.LIST' | translate"
+                        [appTooltip]="'COMMON.LIST' | translate"
                         (click)="setView('list')"
                         [attr.aria-label]="'COMMON.LIST' | translate"
                     >
@@ -137,15 +140,15 @@ const EMPTY = [];
                 </div>
             </div>
             <div class="flex w-full items-center gap-2 px-8">
-                <mat-form-field appearance="outline" class="no-subscript w-52">
-                    <mat-select
+                <app-form-field class="no-subscript w-52">
+                    <app-select
                         [ngModel]="zones()"
                         (ngModelChange)="updateZones($event)"
                         [placeholder]="'COMMON.LEVEL_ALL' | translate"
                         multiple
                     >
                         @for (level of levels(); track level) {
-                            <mat-option [value]="level.id">
+                            <app-option [value]="level.id">
                                 <div class="flex flex-col-reverse">
                                     @if (use_region) {
                                         <div class="text-xs opacity-70">
@@ -160,10 +163,10 @@ const EMPTY = [];
                                         {{ level.display_name || level.name }}
                                     </div>
                                 </div>
-                            </mat-option>
+                            </app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
+                    </app-select>
+                </app-form-field>
                 @if (allow_setup_breakdown) {
                     <settings-toggle
                         [ngModel]="ui_options().show_overflow"
@@ -198,7 +201,7 @@ const EMPTY = [];
                                         </div>
                                         <button
                                             icon
-                                            matRipple
+                                            ripple
                                             class="text-base-300 hover:text-base-content"
                                             (click)="setFilter(type.id, true)"
                                             [attr.aria-label]="
@@ -213,9 +216,9 @@ const EMPTY = [];
                         </div>
                         <button
                             btn
-                            matRipple
+                            ripple
                             class="inverse bg-base-100"
-                            [matMenuTriggerFor]="menu"
+                            [cdkMenuTriggerFor]="menu"
                         >
                             <icon>filter_list</icon>
                             <div class="mx-2">
@@ -223,22 +226,31 @@ const EMPTY = [];
                             </div>
                         </button>
                     </div>
-                    <mat-menu #menu="matMenu" class="">
-                        <div
-                            class="flex w-48 flex-col space-y-2 overflow-hidden"
-                        >
+                    <ng-template #menu>
+                        <div cdkMenu class="w-48">
                             @for (type of types(); track type) {
-                                <mat-checkbox
-                                    [ngModel]="!type_list.includes(type.id)"
-                                    (ngModelChange)="
-                                        setFilter(type.id, !$event)
+                                <button
+                                    type="button"
+                                    cdkMenuItemCheckbox
+                                    [cdkMenuItemChecked]="
+                                        !type_list.includes(type.id)
+                                    "
+                                    (cdkMenuItemTriggered)="
+                                        setFilter(
+                                            type.id,
+                                            !type_list.includes(type.id)
+                                        )
                                     "
                                 >
+                                    <span
+                                        class="option-check"
+                                        aria-hidden="true"
+                                    ></span>
                                     {{ type.name | translate }}
-                                </mat-checkbox>
+                                </button>
                             }
                         </div>
-                    </mat-menu>
+                    </ng-template>
                 </div>
             </div>
             @if (load_error() && view() === 'timeline') {
@@ -262,7 +274,7 @@ const EMPTY = [];
                     </p>
                     <button
                         btn
-                        matRipple
+                        ripple
                         type="button"
                         class="inverse"
                         (click)="retryLoad()"
@@ -307,14 +319,15 @@ const EMPTY = [];
     providers: [UserPipe],
     imports: [
         TranslatePipe,
-        MatFormFieldModule,
-        MatSelectModule,
-        MatMenuModule,
-        MatProgressSpinnerModule,
-        MatTooltipModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
+        CdkMenu,
+        CdkMenuItemCheckbox,
+        CdkMenuTrigger,
+        SpinnerComponent,
+        TooltipDirective,
         IconComponent,
-        MatRippleModule,
-        MatCheckboxModule,
         FormsModule,
         RoomBookingsInvertedTimelineComponent,
         RoomBookingsTimelineComponent,

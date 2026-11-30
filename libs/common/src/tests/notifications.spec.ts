@@ -1,146 +1,144 @@
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { Subject } from 'rxjs';
-import type { Mock } from 'vitest';
-
 import {
+    clearToasts,
+    dismissToast,
+    MAX_TOASTS,
     notify,
     notifyError,
     notifyInfo,
     notifySuccess,
     notifyWarn,
     setNotifyFilter,
-    setNotifyOutlet,
+    setNotifyLogging,
+    TOAST_DURATION_MS,
+    toasts,
 } from '../lib/notifications';
 
 describe('notifications', () => {
-    let snackbar: MatSnackBar;
-    let on_action: Subject<void>;
-    let snackbar_ref: { onAction: Mock; dismiss: Mock };
-
     beforeEach(() => {
-        on_action = new Subject();
-        snackbar_ref = {
-            onAction: vi.fn(() => on_action.asObservable()),
-            dismiss: vi.fn(),
-        };
-        snackbar = { open: vi.fn(() => snackbar_ref) } as any;
-        setNotifyOutlet(snackbar, true);
+        vi.useFakeTimers();
+        clearToasts();
     });
 
     afterEach(() => {
-        setNotifyOutlet(null, true);
+        clearToasts();
         setNotifyFilter(null);
+        setNotifyLogging(false);
+        vi.useRealTimers();
     });
 
-    it('should suppress notifications the filter rejects', () => {
-        setNotifyFilter((type) => type !== 'error');
-
-        notifyError('Hidden');
-        expect(snackbar.open).not.toHaveBeenCalled();
-
-        notifySuccess('Shown');
-        expect(snackbar.open).toHaveBeenCalledWith(
-            'Shown',
-            'OK',
-            expect.anything(),
-        );
-    });
-
-    it('should show everything again once the filter is removed', () => {
-        setNotifyFilter(() => false);
-        notifyError('Hidden');
-        setNotifyFilter(null);
-
-        notifyError('Shown');
-
-        expect(snackbar.open).toHaveBeenCalledTimes(1);
-    });
-
-    it('should open a snackbar with the given type and message', () => {
+    it('should add a toast with the given type, message and action', () => {
         notify('success', 'Job done');
-        expect(snackbar.open).toHaveBeenCalledWith(
-            'Job done',
-            'OK',
+        expect(toasts()).toEqual([
             expect.objectContaining({
-                panelClass: ['success'],
-                duration: 5000,
+                type: 'success',
+                message: 'Job done',
+                action: 'OK',
             }),
-        );
+        ]);
     });
 
-    it('should allow overriding snackbar config', () => {
+    it('should remove a toast after the default duration', () => {
+        notify('info', 'Message');
+        vi.advanceTimersByTime(TOAST_DURATION_MS - 1);
+        expect(toasts()).toHaveLength(1);
+        vi.advanceTimersByTime(1);
+        expect(toasts()).toHaveLength(0);
+    });
+
+    it('should use the given duration', () => {
         notify('info', 'Message', 'OK', undefined, { duration: 100 });
-        expect(snackbar.open).toHaveBeenCalledWith(
-            'Message',
-            'OK',
-            expect.objectContaining({ duration: 100 }),
+        vi.advanceTimersByTime(100);
+        expect(toasts()).toHaveLength(0);
+    });
+
+    it('should keep a toast with a duration of 0 until it is dismissed', () => {
+        notify('info', 'Message', 'OK', undefined, { duration: 0 });
+        vi.advanceTimersByTime(TOAST_DURATION_MS * 10);
+        expect(toasts()).toHaveLength(1);
+        dismissToast(toasts()[0].id);
+        expect(toasts()).toHaveLength(0);
+    });
+
+    it(`should keep only the newest ${MAX_TOASTS} toasts`, () => {
+        for (let i = 0; i <= MAX_TOASTS; i++) notifyInfo(`Message ${i}`);
+        expect(toasts().map((_) => _.message)).toEqual(
+            Array.from({ length: MAX_TOASTS }, (_, i) => `Message ${i + 1}`),
         );
     });
 
     it('should call the action callback when the action is triggered', () => {
         const callback = vi.fn();
         notify('info', 'Message', 'Undo', callback);
-        on_action.next();
+        toasts()[0].on_action();
         expect(callback).toHaveBeenCalled();
     });
 
-    it('should dismiss the snackbar when no action callback given', () => {
+    it('should dismiss the toast when no action callback is given', () => {
         notify('info', 'Message');
-        on_action.next();
-        expect(snackbar_ref.dismiss).toHaveBeenCalled();
+        toasts()[0].on_action();
+        expect(toasts()).toHaveLength(0);
     });
 
-    it('should do nothing when no outlet is set', () => {
-        setNotifyOutlet(null, true);
-        expect(() => notify('info', 'Message')).not.toThrow();
+    it('should show no action button for an empty action', () => {
+        notify('info', 'Message', '');
+        expect(toasts()[0].action).toBe('');
+    });
+
+    it('should remove all toasts on clear', () => {
+        notifyInfo('First');
+        notifyInfo('Second');
+        clearToasts();
+        expect(toasts()).toHaveLength(0);
+    });
+
+    it('should suppress notifications the filter rejects', () => {
+        setNotifyFilter((type) => type !== 'error');
+        notifyError('Hidden');
+        expect(toasts()).toHaveLength(0);
+        notifySuccess('Shown');
+        expect(toasts()).toEqual([
+            expect.objectContaining({ type: 'success', message: 'Shown' }),
+        ]);
+    });
+
+    it('should show everything again once the filter is removed', () => {
+        setNotifyFilter(() => false);
+        notifyError('Hidden');
+        setNotifyFilter(null);
+        notifyError('Shown');
+        expect(toasts().map((_) => _.message)).toEqual(['Shown']);
     });
 
     it('should map helper functions to notification types', () => {
         notifySuccess('Success');
         notifyError('Error');
         notifyWarn('Warn');
+        expect(toasts().map((_) => _.type)).toEqual([
+            'success',
+            'error',
+            'warn',
+        ]);
+        clearToasts();
         notifyInfo('Info');
-        const types = vi
-            .mocked(snackbar.open)
-            .mock.calls.map(([, , config]) => config.panelClass[0]);
-        expect(types).toEqual(['success', 'error', 'warn', 'info']);
+        expect(toasts()[0].type).toBe('info');
     });
 
     it('should extract error messages from non-string errors', () => {
-        notifyError({ message: 'Broken' } as any);
-        expect(snackbar.open).toHaveBeenCalledWith(
+        notifyError({ message: 'Broken' } as unknown as string);
+        notifyError({} as unknown as string);
+        expect(toasts().map((_) => _.message)).toEqual([
             'Broken',
-            'OK',
-            expect.anything(),
-        );
-        notifyError({} as any);
-        expect(snackbar.open).toHaveBeenLastCalledWith(
             'An error occurred',
-            'OK',
-            expect.anything(),
-        );
+        ]);
     });
 
-    it('should load a lazy outlet once and show queued notifications', async () => {
-        const loader = vi.fn(async () => snackbar);
-        setNotifyOutlet(loader, true);
-
-        notifyInfo('First');
-        notifyInfo('Second');
-        expect(snackbar.open).not.toHaveBeenCalled();
-        await loader.mock.results[0].value;
-        await Promise.resolve();
-
-        expect(loader).toHaveBeenCalledTimes(1);
-        expect(snackbar.open).toHaveBeenCalledWith(
-            'First',
-            'OK',
-            expect.anything(),
-        );
-        expect(snackbar.open).toHaveBeenCalledWith(
-            'Second',
-            'OK',
-            expect.anything(),
-        );
+    it('should log notifications only while logging is on', () => {
+        const log = vi.spyOn(console, 'debug').mockImplementation(() => null);
+        notifyInfo('Quiet');
+        expect(log).not.toHaveBeenCalled();
+        setNotifyLogging(true);
+        notifyInfo('Loud');
+        expect(log).toHaveBeenCalledWith('Loud');
+        log.mockRestore();
     });
 });

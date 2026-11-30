@@ -11,10 +11,6 @@ import {
     untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
 import { Router } from '@angular/router';
 import {
     AsyncHandler,
@@ -22,7 +18,14 @@ import {
     i18n,
     notifyError,
 } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    FormFieldComponent,
+    IconComponent,
+    OptionComponent,
+    SelectComponent,
+    SpinnerComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import { ControlStateService } from '../control-state.service';
 import { errorText } from '../error-text';
 import { selectCamera } from '../ui/camera-commands';
@@ -43,29 +46,23 @@ import {
                         class="flex flex-1 flex-col items-center justify-center space-y-2 p-2"
                     >
                         @if (camera_list()?.length > 1) {
-                            <mat-form-field
-                                appearance="outline"
-                                class="h-12 w-full"
-                            >
-                                <mat-select
+                            <app-form-field class="h-12 w-full">
+                                <app-select
                                     [ngModel]="selected_camera()"
                                     (ngModelChange)="selectCamera($event)"
                                     placeholder="Select Camera"
                                 >
                                     @for (cam of camera_list(); track cam) {
-                                        <mat-option [value]="cam.id">
+                                        <app-option [value]="cam.id">
                                             {{ cam.name }}
-                                        </mat-option>
+                                        </app-option>
                                     }
-                                </mat-select>
-                            </mat-form-field>
+                                </app-select>
+                            </app-form-field>
                         }
                         @if (present_output() && presentables()) {
-                            <mat-form-field
-                                appearance="outline"
-                                class="h-14 w-full"
-                            >
-                                <mat-select
+                            <app-form-field class="h-14 w-full">
+                                <app-select
                                     ngModel
                                     (ngModelChange)="
                                         setPresentationSource($event)
@@ -73,47 +70,41 @@ import {
                                     placeholder="Select presentation source"
                                 >
                                     @for (opt of presentables(); track opt) {
-                                        <mat-option [value]="opt">{{
+                                        <app-option [value]="opt">{{
                                             opt.name
-                                        }}</mat-option>
+                                        }}</app-option>
                                     }
-                                </mat-select>
-                            </mat-form-field>
+                                </app-select>
+                            </app-form-field>
                         }
                         <p class="pb-2">
                             {{ 'APP.CONTROL.VC_CONTENT_DEST' | translate }}
                         </p>
-                        <mat-form-field
-                            appearance="outline"
-                            class="h-14 w-full"
-                        >
-                            <mat-select
+                        <app-form-field class="h-14 w-full">
+                            <app-select
                                 [ngModel]="presentation_mode()"
                                 (ngModelChange)="setPresentationMode($event)"
                                 placeholder="Select HDMI content destination"
                             >
-                                <mat-option value="None">{{
+                                <app-option value="None">{{
                                     'APP.CONTROL.VC_CONTENT_DEST_HIDE'
                                         | translate
-                                }}</mat-option>
-                                <mat-option value="Local">{{
+                                }}</app-option>
+                                <app-option value="Local">{{
                                     'APP.CONTROL.VC_CONTENT_DEST_LOCAL'
                                         | translate
-                                }}</mat-option>
-                                <mat-option value="Remote">{{
+                                }}</app-option>
+                                <app-option value="Remote">{{
                                     'APP.CONTROL.VC_CONTENT_DEST_ALL'
                                         | translate
-                                }}</mat-option>
-                            </mat-select>
-                        </mat-form-field>
+                                }}</app-option>
+                            </app-select>
+                        </app-form-field>
                         <p class="pb-2">
                             {{ 'APP.CONTROL.VC_LAYOUT' | translate }}
                         </p>
-                        <mat-form-field
-                            appearance="outline"
-                            class="h-14 w-full"
-                        >
-                            <mat-select
+                        <app-form-field class="h-14 w-full">
+                            <app-select
                                 [ngModel]="video_layout()"
                                 (ngModelChange)="setVideoLayout($event)"
                                 [placeholder]="
@@ -121,12 +112,12 @@ import {
                                 "
                             >
                                 @for (layout of video_layouts; track layout) {
-                                    <mat-option [value]="layout">
+                                    <app-option [value]="layout">
                                         {{ layout }}
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                        </mat-form-field>
+                            </app-select>
+                        </app-form-field>
                     </div>
                     <div class="flex flex-1 items-center justify-center p-2">
                         <dialpad
@@ -141,7 +132,7 @@ import {
                     >
                         <button
                             btn
-                            matRipple
+                            ripple
                             class="error w-full"
                             (click)="endCall()"
                         >
@@ -154,7 +145,7 @@ import {
                         </button>
                         <button
                             btn
-                            matRipple
+                            ripple
                             class="w-full"
                             (click)="toggleMute()"
                             [class.inverse]="!mic_mute()"
@@ -173,7 +164,7 @@ import {
                         </button>
                         <button
                             btn
-                            matRipple
+                            ripple
                             class="w-full"
                             [class.inverse]="call()?.Status !== 'OnHold'"
                             (click)="toggleOnHold()"
@@ -194,7 +185,7 @@ import {
                         </button>
                         <button
                             btn
-                            matRipple
+                            ripple
                             class="w-full"
                             (click)="toggleCamera()"
                             [class.inverse]="show_camera_pip()"
@@ -221,7 +212,7 @@ import {
                 animate.enter="motion-fade-in"
                 class="flex h-full w-full flex-col items-center justify-center space-y-2 p-24 text-black"
             >
-                <mat-spinner [diameter]="32"></mat-spinner>
+                <app-spinner [diameter]="32"></app-spinner>
                 <p>{{ loading() }}</p>
             </div>
         }
@@ -235,12 +226,12 @@ import {
     ],
     imports: [
         FormsModule,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
         TranslatePipe,
-        MatRippleModule,
         IconComponent,
-        MatFormFieldModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         DialpadComponent,
     ],
 })

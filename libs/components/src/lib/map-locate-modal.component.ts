@@ -6,16 +6,15 @@ import {
     output,
     signal,
 } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { ViewerFeature, ViewerStyles } from '@placeos/common';
 
-import { MatRippleModule } from '@angular/material/core';
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import {
     AsyncHandler,
     BuildingLevel,
     OrganisationService,
 } from '@placeos/common';
-import { DIALOG_TITLE_STYLES } from './confirm-modal.component';
+import { DialogCloseDirective, DialogTitleDirective } from './controls/dialog';
 import { IconComponent } from './icon.component';
 import { InteractiveMapComponent } from './interactive-map.component';
 import { MapPinComponent } from './map-pin.component';
@@ -38,14 +37,14 @@ export interface Locatable {
                 class="bg-base-200 sticky top-0 z-10 m-2 flex h-14 w-[calc(100%-1rem)] min-w-[20rem] items-center space-x-2 rounded border-none p-2"
             >
                 <icon class="text-2xl">place</icon>
-                <h2 mat-dialog-title class="text-xl font-medium">
+                <h2 appDialogTitle class="text-xl font-medium">
                     {{ item().display_name || item().name }}
                 </h2>
                 <div class="flex-1"></div>
                 <button
                     icon
-                    matRipple
-                    mat-dialog-close
+                    ripple
+                    appDialogClose
                     [attr.aria-label]="'COMMON.CLOSE' | translate"
                 >
                     <icon>close</icon>
@@ -79,7 +78,6 @@ export interface Locatable {
         </div>
     `,
     styles: [
-        DIALOG_TITLE_STYLES,
         `
             [body] {
                 min-width: 80vw !important;
@@ -92,8 +90,8 @@ export interface Locatable {
         `,
     ],
     imports: [
-        MatRippleModule,
-        MatDialogModule,
+        DialogCloseDirective,
+        DialogTitleDirective,
         IconComponent,
         InteractiveMapComponent,
         TranslatePipe,
@@ -102,7 +100,7 @@ export interface Locatable {
 export class MapLocateModalComponent extends AsyncHandler implements OnInit {
     private _data = inject<{
         item: Locatable;
-    }>(MAT_DIALOG_DATA);
+    }>(DIALOG_DATA);
     private _org = inject(OrganisationService);
 
     /** Emitter for user action on the modal */

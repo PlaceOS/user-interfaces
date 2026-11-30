@@ -1,4 +1,4 @@
-import { MatDialog } from '@angular/material/dialog';
+import { Dialog } from '@angular/cdk/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import {
     CalendarEvent,
@@ -37,7 +37,7 @@ describe('GroupEventCardComponent', () => {
                 levelWithID: vi.fn(),
                 buildings: [],
             }),
-            MockProvider(MatDialog, { open: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn() }),
         ],
         declarations: [
             mockComponent(IconComponent),
@@ -81,7 +81,7 @@ describe('GroupEventCardComponent', () => {
 
     it('should open the details modal on view details', () => {
         spectator.component.viewDetails();
-        expect(spectator.inject(MatDialog).open).toHaveBeenCalledWith(
+        expect(spectator.inject(Dialog).open).toHaveBeenCalledWith(
             GroupEventDetailsModalComponent,
             { data: { event: spectator.component.event(), concierge: false } },
         );

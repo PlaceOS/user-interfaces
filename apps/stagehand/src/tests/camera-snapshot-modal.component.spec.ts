@@ -1,8 +1,8 @@
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockProvider } from 'ng-mocks';
 import type { Mock } from 'vitest';
 
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import {
     CameraSnapshotData,
     CameraSnapshotModalComponent,
@@ -22,14 +22,14 @@ describe('CameraSnapshotModalComponent', () => {
         component: CameraSnapshotModalComponent,
         shallow: true,
         detectChanges: false,
-        providers: [MockProvider(MAT_DIALOG_DATA, { room_name: 'Room 1' })],
+        providers: [MockProvider(DIALOG_DATA, { room_name: 'Room 1' })],
     });
 
     const withData = (data: Partial<CameraSnapshotData>) =>
         createComponent({
             providers: [
                 {
-                    provide: MAT_DIALOG_DATA,
+                    provide: DIALOG_DATA,
                     useValue: { room_name: 'Room 1', ...data },
                 },
             ],

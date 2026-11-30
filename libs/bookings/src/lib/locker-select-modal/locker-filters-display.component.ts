@@ -2,7 +2,6 @@ import { Component, computed, inject } from '@angular/core';
 import { SettingsService } from '@placeos/common';
 
 import { CommonModule } from '@angular/common';
-import { MatRippleModule } from '@angular/material/core';
 import { endOfDay } from 'date-fns';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
@@ -40,7 +39,7 @@ import { BookingFormService } from '../booking-form.service';
             @if ((options()?.features || []).length > 1) {
                 <button
                     btn
-                    matRipple
+                    ripple
                     name="clear-locker-filters"
                     class="mr-2 mb-2 min-h-8"
                     (click)="clearFeatures()"
@@ -62,7 +61,7 @@ import { BookingFormService } from '../booking-form.service';
                                 | translate: { name: feat }
                         "
                         icon
-                        matRipple
+                        ripple
                         name="remove-locker-filter"
                         class="-mr-4"
                         (click)="setFeature(feat, false)"
@@ -85,7 +84,7 @@ import { BookingFormService } from '../booking-form.service';
                                       }
                         "
                         icon
-                        matRipple
+                        ripple
                         name="remove-locker-favs-filter"
                         class="-mr-4"
                         (click)="setOptions({ show_fav: false })"
@@ -108,7 +107,7 @@ import { BookingFormService } from '../booking-form.service';
                                       }
                         "
                         icon
-                        matRipple
+                        ripple
                         name="remove-locker-accessible-filter"
                         class="-mr-4"
                         (click)="setOptions({ show_accessible: false })"
@@ -119,7 +118,7 @@ import { BookingFormService } from '../booking-form.service';
             }
         </section>
     `,
-    imports: [CommonModule, TranslatePipe, IconComponent, MatRippleModule],
+    imports: [CommonModule, TranslatePipe, IconComponent],
 })
 export class LockerFiltersDisplayComponent {
     private _state = inject(BookingFormService);

@@ -8,7 +8,6 @@ import {
     signal,
     viewChild,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { IconComponent } from './icon.component';
 import { TranslatePipe } from './translate.pipe';
 import { UserControlsComponent } from './user-controls.component';
@@ -18,7 +17,7 @@ import { UserControlsComponent } from './user-controls.component';
     template: `
         <button
             icon
-            matRipple
+            ripple
             avatar
             type="button"
             name="user-controls"
@@ -68,7 +67,7 @@ import { UserControlsComponent } from './user-controls.component';
                         <button
                             icon
                             default
-                            matRipple
+                            ripple
                             type="button"
                             class="absolute top-[calc(env(safe-area-inset-top)+0.5rem)] right-[calc(env(safe-area-inset-right)+0.5rem)]"
                             [attr.aria-label]="'COMMON.CLOSE' | translate"
@@ -83,7 +82,6 @@ import { UserControlsComponent } from './user-controls.component';
     `,
     imports: [
         CdkTrapFocus,
-        MatRippleModule,
         IconComponent,
         TranslatePipe,
         UserControlsComponent,

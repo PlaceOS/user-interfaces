@@ -3,7 +3,7 @@ import { signal } from '@angular/core';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockProvider } from 'ng-mocks';
 
-import { setNotifyOutlet } from '@placeos/common';
+import { clearToasts, toasts } from '@placeos/common';
 
 import { RegionListComponent } from '../../app/region-manager/region-list.component';
 import { RegionManagementService } from '../../app/region-manager/region-management.service';
@@ -12,7 +12,6 @@ describe('RegionListComponent', () => {
     let spectator: Spectator<RegionListComponent>;
     let manager: any;
     let copy: any;
-    let notify_open: ReturnType<typeof vi.fn>;
 
     const createComponent = createComponentFactory({
         component: RegionListComponent,
@@ -25,11 +24,7 @@ describe('RegionListComponent', () => {
     });
 
     beforeEach(() => {
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         manager = {
             filtered_regions: signal([{ id: 'r1' }]),
             editRegion: vi.fn(),
@@ -44,7 +39,7 @@ describe('RegionListComponent', () => {
         });
     });
 
-    afterEach(() => setNotifyOutlet(null, true));
+    afterEach(() => clearToasts());
 
     it('should expose the filtered regions from the manager', () => {
         expect(spectator.component.regions()).toEqual([{ id: 'r1' }]);
@@ -60,15 +55,13 @@ describe('RegionListComponent', () => {
 
     it('should notify only when the id copy succeeds', () => {
         spectator.component.copyToClipboard('r1');
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['success'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'success' }),
         );
 
-        notify_open.mockClear();
+        clearToasts();
         copy.mockReturnValue(false);
         spectator.component.copyToClipboard('r1');
-        expect(notify_open).not.toHaveBeenCalled();
+        expect(toasts()).toEqual([]);
     });
 });

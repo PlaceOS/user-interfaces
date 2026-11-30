@@ -1,6 +1,6 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject, signal } from '@angular/core';
 import { form } from '@angular/forms/signals';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { AsyncHandler } from '@placeos/common';
 import {
     FullscreenModalShellComponent,
@@ -108,8 +108,8 @@ export function generateTriggerConditionForm(
 })
 export class AlertConditionModalComponent extends AsyncHandler {
     private _dialog =
-        inject<MatDialogRef<AlertConditionModalComponent>>(MatDialogRef);
-    private _data = inject<AlertConditionData>(MAT_DIALOG_DATA);
+        inject<DialogRef<unknown, AlertConditionModalComponent>>(DialogRef);
+    private _data = inject<AlertConditionData>(DIALOG_DATA);
 
     /** Whether actions are loading */
     public readonly loading = signal(false);

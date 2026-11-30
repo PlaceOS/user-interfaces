@@ -11,11 +11,6 @@ import {
 import { ActivatedRoute } from '@angular/router';
 
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     queryDeskAssetsInZone,
     queryLockerAssetsInZone,
@@ -31,7 +26,12 @@ import {
 } from '@placeos/common';
 import {
     BuildingPipe,
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
+    SpinnerComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { requestSpacesForZone } from '@placeos/events';
@@ -53,15 +53,15 @@ const resource_level_cache = new Map<string, Promise<Set<string>>>();
             class="border-base-200 bg-base-100 z-20 flex h-20 w-full items-center space-x-2 border-b p-4 print:hidden"
         >
             @if (!hide_level_selector()) {
-                <mat-form-field appearance="outline" class="no-subscript w-60">
-                    <mat-select
+                <app-form-field class="no-subscript w-60">
+                    <app-select
                         [ngModel]="zones()"
                         (ngModelChange)="setZones($event)"
                         [placeholder]="'COMMON.LEVEL_ALL' | translate"
                         multiple
                     >
                         @for (level of levels(); track level.id) {
-                            <mat-option [value]="level.id">
+                            <app-option [value]="level.id">
                                 <div class="flex flex-col-reverse">
                                     @if (use_region) {
                                         <div class="text-xs opacity-70">
@@ -76,10 +76,10 @@ const resource_level_cache = new Map<string, Promise<Set<string>>>();
                                         {{ level.display_name || level.name }}
                                     </div>
                                 </div>
-                            </mat-option>
+                            </app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
+                    </app-select>
+                </app-form-field>
             }
             <date-range-field [week_start]="week_start" [from]="0">
                 <input
@@ -95,12 +95,12 @@ const resource_level_cache = new Map<string, Promise<Set<string>>>();
             </date-range-field>
             <button
                 btn
-                matRipple
+                ripple
                 [disabled]="!!loading()"
                 (click)="generate.emit()"
             >
                 @if (loading()) {
-                    <mat-spinner [diameter]="32"></mat-spinner>
+                    <app-spinner [diameter]="32"></app-spinner>
                 }
                 @if (!loading()) {
                     <p>
@@ -112,7 +112,7 @@ const resource_level_cache = new Map<string, Promise<Set<string>>>();
             @if (allow_filtered_download()) {
                 <button
                     btn
-                    matRipple
+                    ripple
                     [disabled]="loading() || !(can_download() ?? has_data())"
                     (click)="downloadWithoutCancelled.emit()"
                 >
@@ -124,10 +124,10 @@ const resource_level_cache = new Map<string, Promise<Set<string>>>();
             }
             <button
                 icon
-                matRipple
+                ripple
                 class="bg-secondary text-secondary-content h-12 w-12 rounded-sm"
                 [disabled]="!(can_download() ?? has_data())"
-                [matTooltip]="'APP.CONCIERGE.REPORTS_DOWNLOAD' | translate"
+                [appTooltip]="'APP.CONCIERGE.REPORTS_DOWNLOAD' | translate"
                 (click)="download.emit()"
                 [attr.aria-label]="'APP.CONCIERGE.REPORTS_DOWNLOAD' | translate"
             >
@@ -135,10 +135,10 @@ const resource_level_cache = new Map<string, Promise<Set<string>>>();
             </button>
             <button
                 icon
-                matRipple
+                ripple
                 class="bg-secondary text-secondary-content h-12 w-12 rounded-sm"
                 [disabled]="!has_data()"
-                [matTooltip]="'APP.CONCIERGE.REPORTS_PRINT' | translate"
+                [appTooltip]="'APP.CONCIERGE.REPORTS_PRINT' | translate"
                 (click)="print()"
                 [attr.aria-label]="'APP.CONCIERGE.REPORTS_PRINT' | translate"
             >
@@ -156,21 +156,15 @@ const resource_level_cache = new Map<string, Promise<Set<string>>>();
             button[icon][disabled] {
                 background-color: var(--neutral) !important;
             }
-
-            mat-slide-toggle div {
-                width: 5.5em;
-                white-space: initial;
-                line-height: 1.2em;
-            }
         `,
     ],
     imports: [
-        MatFormFieldModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         DateRangeFieldComponent,
-        MatProgressSpinnerModule,
-        MatRippleModule,
-        MatTooltipModule,
+        SpinnerComponent,
+        TooltipDirective,
         FormsModule,
         IconComponent,
         TranslatePipe,

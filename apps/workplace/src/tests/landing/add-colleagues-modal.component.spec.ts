@@ -1,7 +1,7 @@
+import { DialogRef } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
-import { MatDialogRef } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { setNotifyOutlet } from '@placeos/common';
+import { clearToasts, toasts } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 import { AddColleaguesModalComponent } from '../../app/landing-new/add-colleagues-modal.component';
 import { LandingStateService } from '../../app/landing/landing-state.service';
@@ -22,18 +22,12 @@ describe('AddColleaguesModalComponent', () => {
         addContacts: vi.fn(() => Promise.resolve()),
     };
     const dialog_ref = { close: vi.fn() };
-    const snackbar = {
-        open: vi.fn(() => ({
-            dismiss: vi.fn(),
-            onAction: () => ({ subscribe: vi.fn() }),
-        })),
-    };
     const createComponent = createComponentFactory({
         component: AddColleaguesModalComponent,
         detectChanges: false,
         providers: [
             MockProvider(LandingStateService, state as any),
-            { provide: MatDialogRef, useValue: dialog_ref },
+            { provide: DialogRef, useValue: dialog_ref },
         ],
     });
 
@@ -42,8 +36,7 @@ describe('AddColleaguesModalComponent', () => {
         search_results.set([]);
         loading.set('');
         contacts.set([]);
-        snackbar.open.mockClear();
-        setNotifyOutlet(snackbar as any, true);
+        clearToasts();
         state.addContacts.mockResolvedValue(undefined);
         spectator = createComponent();
     });
@@ -90,10 +83,11 @@ describe('AddColleaguesModalComponent', () => {
         spectator.component.selected_users.set([user_a] as any);
         await spectator.component.confirm();
         expect(state.addContacts).toHaveBeenCalledWith([user_a]);
-        expect(snackbar.open).toHaveBeenCalledWith(
-            'APP.WORKPLACE.COLLEAGUES_ADD_SUCCESS',
-            'OK',
-            expect.objectContaining({ panelClass: ['success'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'success',
+                message: 'APP.WORKPLACE.COLLEAGUES_ADD_SUCCESS',
+            }),
         );
         expect(dialog_ref.close).toHaveBeenCalledWith(true);
         expect(spectator.component.loading()).toBe(false);
@@ -104,10 +98,11 @@ describe('AddColleaguesModalComponent', () => {
         vi.spyOn(console, 'error').mockImplementation(() => undefined);
         spectator.component.selected_users.set([user_a] as any);
         await spectator.component.confirm();
-        expect(snackbar.open).toHaveBeenCalledWith(
-            'APP.WORKPLACE.COLLEAGUES_ADD_ERROR',
-            'OK',
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: 'APP.WORKPLACE.COLLEAGUES_ADD_ERROR',
+            }),
         );
         expect(dialog_ref.close).not.toHaveBeenCalledWith(true);
         expect(spectator.component.loading()).toBe(false);

@@ -2,8 +2,6 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Point } from '@placeos/common';
 
-import { MatRippleModule } from '@angular/material/core';
-
 import {
     AsyncHandler,
     i18n,
@@ -61,7 +59,7 @@ const EMPTY = [];
                 @if (toggle_count() >= 2) {
                     <button
                         toggle-controls
-                        matRipple
+                        ripple
                         type="button"
                         class="bg-base-200 flex w-full items-center justify-between space-x-4 rounded p-2 font-medium"
                         [attr.aria-expanded]="!toggles_collapsed()"
@@ -146,7 +144,7 @@ const EMPTY = [];
         @if (locate()) {
             <button
                 class="border-base-300 bg-base-100 absolute right-2 bottom-2 h-12 min-w-32 rounded-lg border px-4 shadow-sm"
-                matRipple
+                ripple
                 (click)="clearLocate()"
             >
                 Clear Pin
@@ -177,7 +175,6 @@ const EMPTY = [];
     imports: [
         TranslatePipe,
         InteractiveMapComponent,
-        MatRippleModule,
         ExploreMapControlComponent,
         FormsModule,
         SettingsToggleComponent,

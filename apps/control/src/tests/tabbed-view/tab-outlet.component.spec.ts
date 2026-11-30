@@ -3,7 +3,7 @@ import {
     createRoutingFactory,
     SpectatorRouting,
 } from '@ngneat/spectator/vitest';
-import { setNotifyOutlet } from '@placeos/common';
+import { clearToasts, toasts } from '@placeos/common';
 import { mockComponent, mockDirective } from '@placeos/common/tests';
 import { MockPipe, MockProvider, ngMocks } from 'ng-mocks';
 
@@ -92,8 +92,8 @@ describe('TabOutletComponent', () => {
             { id: 'tab2', name: 'Tab 2', icon: 'tv' },
         ]);
         spectator.detectChanges();
-        expect(spectator.queryAll('a[matRipple]')).toHaveLength(2);
-        expect(spectator.query('a[matRipple]')).toContainText('Tab 1');
+        expect(spectator.queryAll('a[ripple]')).toHaveLength(2);
+        expect(spectator.query('a[ripple]')).toContainText('Tab 1');
     });
 
     it('should list the inputs available for the active tab', () => {
@@ -152,7 +152,7 @@ describe('TabOutletComponent', () => {
         vi.advanceTimersByTime(300);
         // The driver changed the inputs, not the user, so keep its selection
         expect(state.setSelectedInput).not.toHaveBeenCalled();
-        spectator.click('a[matRipple]');
+        spectator.click('a[ripple]');
         spectator.detectChanges();
         vi.advanceTimersByTime(300);
         expect(state.setSelectedInput).toHaveBeenCalledWith('i1');
@@ -208,14 +208,7 @@ describe('TabOutletComponent', () => {
     });
 
     it('should show an error on present-to-all when the tab has no active input', () => {
-        // Workspace modules cannot be mocked here, so spy on the snackbar that `notifyError` uses
-        const snackbar = {
-            open: vi.fn(() => ({
-                onAction: () => ({ subscribe: () => undefined }),
-                dismiss: () => undefined,
-            })),
-        };
-        setNotifyOutlet(snackbar as never, true);
+        clearToasts();
         const service: any = spectator.inject(ControlStateService);
         service.tabs.set([{ id: 'tab1', name: 'Tab 1', icon: 'tv' }]);
         service.available_inputs.set([
@@ -227,8 +220,9 @@ describe('TabOutletComponent', () => {
         spectator.detectChanges();
         spectator.component.presentToAll();
         expect(service.routeToAll).not.toHaveBeenCalled();
-        expect(snackbar.open).toHaveBeenCalled();
-        setNotifyOutlet(null, true);
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'error' }),
+        );
     });
 
     it('should clear all outputs, enabled only when something is routed', () => {

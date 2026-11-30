@@ -6,9 +6,6 @@ import {
     FormsModule,
     ReactiveFormsModule,
 } from '@angular/forms';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import {
     alignDateToBookableHours,
     BookableHoursRange,
@@ -17,7 +14,9 @@ import {
     User,
 } from '@placeos/common';
 
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { BookingAsset } from 'libs/bookings/src/lib/booking-form.types';
+import { DialogCloseDirective } from 'libs/components/src/lib/controls/dialog';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { DateFieldComponent } from 'libs/form-fields/src/lib/date-field.component';
@@ -37,8 +36,8 @@ import { UserSearchFieldComponent } from 'libs/form-fields/src/lib/user-search-f
             <button
                 [attr.aria-label]="'COMMON.CLOSE' | translate"
                 icon
-                matRipple
-                mat-dialog-close
+                ripple
+                appDialogClose
             >
                 <icon>close</icon>
             </button>
@@ -105,29 +104,23 @@ import { UserSearchFieldComponent } from 'libs/form-fields/src/lib/user-search-f
                 }
                 @if (allow_all_day()) {
                     <div class="mb-2 flex justify-end">
-                        <mat-checkbox formControlName="all_day">
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" formControlName="all_day" />
                             {{ 'COMMON.ALL_DAY' | translate }}
-                        </mat-checkbox>
+                        </label>
                     </div>
                 }
             </main>
         }
         <footer class="border-base-300 flex justify-end border-t p-2">
-            <button
-                btn
-                matRipple
-                [mat-dialog-close]="form.value"
-                class="mx-2 w-32"
-            >
+            <button btn ripple [appDialogClose]="form.value" class="mx-2 w-32">
                 {{ 'COMMON.SAVE' | translate }}
             </button>
         </footer>
     `,
     styles: [``],
     imports: [
-        MatRippleModule,
-        MatDialogModule,
-        MatCheckboxModule,
+        DialogCloseDirective,
         IconComponent,
         DurationFieldComponent,
         TimeFieldComponent,
@@ -150,7 +143,7 @@ export class SetDatetimeModalComponent implements OnInit {
         all_day?: boolean;
         allow_all_day?: boolean;
         bookable_hours?: BookableHoursRange | null;
-    }>(MAT_DIALOG_DATA);
+    }>(DIALOG_DATA);
     private _settings = inject(SettingsService);
 
     public readonly host = signal(this._data.host);

@@ -1,17 +1,17 @@
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterModule } from '@angular/router';
 import { Deal, unique } from '@placeos/common';
 import {
     AuthenticatedImageDirective,
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
     SimpleTableComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { addMonths, endOfMonth, startOfDay } from 'date-fns';
@@ -27,7 +27,7 @@ import { DealsService } from './deals.service';
                 </h2>
                 <a
                     btn
-                    matRipple
+                    ripple
                     data-shortcut="new"
                     [routerLink]="['/deals-n-offers', 'manage']"
                 >
@@ -41,52 +41,52 @@ import { DealsService } from './deals.service';
                 <div class="flex items-center">
                     <button
                         btn
-                        matRipple
+                        ripple
                         name="deals-list"
                         class="rounded-l rounded-r-none px-2"
                         [class.inverse]="display() !== 'list'"
                         (click)="display.set('list')"
-                        [matTooltip]="'COMMON.LIST' | translate"
+                        [appTooltip]="'COMMON.LIST' | translate"
                         [attr.aria-label]="'COMMON.LIST' | translate"
                     >
                         <icon class="text-2xl">list</icon>
                     </button>
                     <button
                         btn
-                        matRipple
+                        ripple
                         name="deals-grid"
                         class="rounded-l-none rounded-r px-2"
                         [class.inverse]="display() !== 'grid'"
                         (click)="display.set('grid')"
-                        [matTooltip]="'COMMON.GRID' | translate"
+                        [appTooltip]="'COMMON.GRID' | translate"
                         [attr.aria-label]="'COMMON.GRID' | translate"
                     >
                         <icon class="text-2xl">browse</icon>
                     </button>
                 </div>
-                <mat-form-field appearance="outline" class="no-subscript">
-                    <mat-select [(ngModel)]="expires" placeholder="All Deals">
-                        <mat-option [value]="0">All Deals</mat-option>
-                        <mat-option [value]="-1">Expired Deals</mat-option>
-                        <mat-option [value]="1">Expires next month</mat-option>
-                        <mat-option [value]="2">Expires in 2 months</mat-option>
-                        <mat-option [value]="3">Expires in 3 months</mat-option>
-                        <mat-option [value]="6">Expires in 6 months</mat-option>
-                        <mat-option [value]="12"
-                            >Expires in 12 months</mat-option
+                <app-form-field class="no-subscript">
+                    <app-select [(ngModel)]="expires" placeholder="All Deals">
+                        <app-option [value]="0">All Deals</app-option>
+                        <app-option [value]="-1">Expired Deals</app-option>
+                        <app-option [value]="1">Expires next month</app-option>
+                        <app-option [value]="2">Expires in 2 months</app-option>
+                        <app-option [value]="3">Expires in 3 months</app-option>
+                        <app-option [value]="6">Expires in 6 months</app-option>
+                        <app-option [value]="12"
+                            >Expires in 12 months</app-option
                         >
-                    </mat-select>
-                </mat-form-field>
-                <mat-form-field appearance="outline" class="no-subscript">
-                    <mat-select [(ngModel)]="type" placeholder="All Types">
-                        <mat-option value="">All Types</mat-option>
+                    </app-select>
+                </app-form-field>
+                <app-form-field class="no-subscript">
+                    <app-select [(ngModel)]="type" placeholder="All Types">
+                        <app-option value="">All Types</app-option>
                         @for (t of types(); track t) {
-                            <mat-option [value]="t" class="capitalize">{{
+                            <app-option [value]="t" class="capitalize">{{
                                 t
-                            }}</mat-option>
+                            }}</app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
+                    </app-select>
+                </app-form-field>
             </div>
             <div class="relative h-1/2 w-full flex-1 overflow-auto px-8">
                 @if (display() === 'grid') {
@@ -164,7 +164,7 @@ import { DealsService } from './deals.service';
                                     </p>
                                     <button
                                         btn
-                                        matRipple
+                                        ripple
                                         [routerLink]="[
                                             '/deals-n-offers',
                                             'manage',
@@ -261,8 +261,8 @@ import { DealsService } from './deals.service';
                             <button
                                 icon
                                 default
-                                matRipple
-                                [matMenuTriggerFor]="menu"
+                                ripple
+                                [cdkMenuTriggerFor]="menu"
                                 [attr.aria-label]="
                                     'COMMON.MORE_OPTIONS' | translate
                                 "
@@ -270,54 +270,56 @@ import { DealsService } from './deals.service';
                                 <icon>more_vert</icon>
                             </button>
                         </div>
-                        <mat-menu #menu="matMenu">
-                            <button
-                                mat-menu-item
-                                class="min-w-48"
-                                (click)="view(deal)"
-                            >
-                                <div class="flex items-center space-x-2">
-                                    <icon class="text-2xl">visibility</icon>
-                                    <div>
-                                        {{
-                                            'APP.CONCIERGE.DEALS_VIEW'
-                                                | translate
-                                        }}
+                        <ng-template #menu
+                            ><div cdkMenu>
+                                <button
+                                    cdkMenuItem
+                                    class="min-w-48"
+                                    (click)="view(deal)"
+                                >
+                                    <div class="flex items-center space-x-2">
+                                        <icon class="text-2xl">visibility</icon>
+                                        <div>
+                                            {{
+                                                'APP.CONCIERGE.DEALS_VIEW'
+                                                    | translate
+                                            }}
+                                        </div>
                                     </div>
-                                </div>
-                            </button>
-                            <a
-                                mat-menu-item
-                                [routerLink]="[
-                                    '/deals-n-offers',
-                                    'manage',
-                                    deal.id,
-                                ]"
-                            >
-                                <div class="flex items-center space-x-2">
-                                    <icon class="text-2xl">edit</icon>
-                                    <div>
-                                        {{
-                                            'APP.CONCIERGE.DEALS_EDIT'
-                                                | translate
-                                        }}
+                                </button>
+                                <a
+                                    cdkMenuItem
+                                    [routerLink]="[
+                                        '/deals-n-offers',
+                                        'manage',
+                                        deal.id,
+                                    ]"
+                                >
+                                    <div class="flex items-center space-x-2">
+                                        <icon class="text-2xl">edit</icon>
+                                        <div>
+                                            {{
+                                                'APP.CONCIERGE.DEALS_EDIT'
+                                                    | translate
+                                            }}
+                                        </div>
                                     </div>
-                                </div>
-                            </a>
-                            <button mat-menu-item (click)="remove(deal)">
-                                <div class="flex items-center space-x-2">
-                                    <icon class="text-error text-2xl"
-                                        >delete</icon
-                                    >
-                                    <div>
-                                        {{
-                                            'APP.CONCIERGE.DEALS_REMOVE'
-                                                | translate
-                                        }}
+                                </a>
+                                <button cdkMenuItem (click)="remove(deal)">
+                                    <div class="flex items-center space-x-2">
+                                        <icon class="text-error text-2xl"
+                                            >delete</icon
+                                        >
+                                        <div>
+                                            {{
+                                                'APP.CONCIERGE.DEALS_REMOVE'
+                                                    | translate
+                                            }}
+                                        </div>
                                     </div>
-                                </div>
-                            </button>
-                        </mat-menu>
+                                </button>
+                            </div></ng-template
+                        >
                     </ng-template>
                 }
             </div>
@@ -329,14 +331,16 @@ import { DealsService } from './deals.service';
         TranslatePipe,
         RouterModule,
         IconComponent,
-        MatRippleModule,
-        MatTooltipModule,
-        MatFormFieldModule,
-        MatSelectModule,
+        TooltipDirective,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         FormsModule,
         ReactiveFormsModule,
         SimpleTableComponent,
-        MatMenuModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
         AuthenticatedImageDirective,
     ],
 })

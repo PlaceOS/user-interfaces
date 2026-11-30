@@ -8,13 +8,12 @@ import {
     output,
     viewChild,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
 
 import {
     IconComponent,
     MediaDurationPipe,
+    SpinnerComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { time } from './media-helpers';
@@ -130,8 +129,8 @@ export class MediaProgressBarComponent
         <div class="flex flex-col items-center justify-center p-2">
             <div
                 class="border-base-300 bg-base-100 relative top-2 z-20 w-56 overflow-hidden rounded-full border px-2 py-1"
-                [matTooltip]="duration() | mediaDuration"
-                matTooltipPosition="above"
+                [appTooltip]="duration() | mediaDuration"
+                appTooltipPosition="above"
             >
                 <media-progress-bar
                     [progress]="progress()"
@@ -151,22 +150,22 @@ export class MediaProgressBarComponent
             >
                 <button
                     icon
-                    matRipple
+                    ripple
                     class="hover:bg-base-200"
                     (click)="event.emit('PREVIOUS')"
-                    [matTooltip]="'APP.SIGNAGE.PREVIOUS' | translate"
+                    [appTooltip]="'APP.SIGNAGE.PREVIOUS' | translate"
                     [attr.aria-label]="'APP.SIGNAGE.PREVIOUS' | translate"
                 >
                     <icon>skip_previous</icon>
                 </button>
                 <button
                     icon
-                    matRipple
+                    ripple
                     class="hover:bg-base-200 relative"
                     (click)="
                         event.emit(state() === 'PLAYING' ? 'PAUSE' : 'PLAY')
                     "
-                    [matTooltip]="
+                    [appTooltip]="
                         (state() === 'PLAYING'
                             ? 'APP.SIGNAGE.PAUSE'
                             : 'APP.SIGNAGE.PLAY'
@@ -183,28 +182,28 @@ export class MediaProgressBarComponent
                         state() === 'PLAYING' ? 'pause' : 'play_arrow'
                     }}</icon>
                     @if (loading()) {
-                        <mat-spinner
+                        <app-spinner
                             class="absolute inset-0 m-auto"
                             [diameter]="24"
-                        ></mat-spinner>
+                        ></app-spinner>
                     }
                 </button>
                 <button
                     icon
-                    matRipple
+                    ripple
                     class="hover:bg-base-200"
                     (click)="event.emit('NEXT')"
-                    [matTooltip]="'APP.SIGNAGE.NEXT' | translate"
+                    [appTooltip]="'APP.SIGNAGE.NEXT' | translate"
                     [attr.aria-label]="'APP.SIGNAGE.NEXT' | translate"
                 >
                     <icon>skip_next</icon>
                 </button>
                 <button
                     icon
-                    matRipple
+                    ripple
                     class="hover:bg-base-200"
                     (click)="event.emit('MUTE')"
-                    [matTooltip]="
+                    [appTooltip]="
                         'APP.SIGNAGE.VOLUME'
                             | translate
                                 : {
@@ -227,10 +226,10 @@ export class MediaProgressBarComponent
                 </button>
                 <button
                     icon
-                    matRipple
+                    ripple
                     class="hover:bg-base-200"
                     (click)="event.emit('LOOP')"
-                    [matTooltip]="
+                    [appTooltip]="
                         (loop() === 'ALL'
                             ? 'APP.SIGNAGE.LOOP_ALL'
                             : loop() === 'ONE'
@@ -259,10 +258,10 @@ export class MediaProgressBarComponent
                 </button>
                 <button
                     icon
-                    matRipple
+                    ripple
                     class="hover:bg-base-200"
                     (click)="event.emit('SHUFFLE')"
-                    [matTooltip]="
+                    [appTooltip]="
                         'APP.SIGNAGE.SHUFFLE'
                             | translate
                                 : {
@@ -294,9 +293,8 @@ export class MediaProgressBarComponent
     imports: [
         IconComponent,
         TranslatePipe,
-        MatRippleModule,
-        MatTooltipModule,
-        MatProgressSpinnerModule,
+        TooltipDirective,
+        SpinnerComponent,
         MediaDurationPipe,
         MediaProgressBarComponent,
     ],

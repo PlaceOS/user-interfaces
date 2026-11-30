@@ -8,7 +8,7 @@ export class LockerForm {
         return this.page.locator('locker-flow-form');
     }
     get buildingSelect(): Locator {
-        return this.page.locator('new-locker-form-details mat-select').first();
+        return this.page.locator('new-locker-form-details app-select').first();
     }
     get dateButton(): Locator {
         return this.page
@@ -20,7 +20,7 @@ export class LockerForm {
     }
     get allDay(): Locator {
         return this.page.locator(
-            'new-locker-form-details mat-checkbox input[type="checkbox"]',
+            'new-locker-form-details input[type="checkbox"]',
         );
     }
     get startTimeTrigger(): Locator {

@@ -1,5 +1,3 @@
-import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
-import { MatMenuModule } from '@angular/material/menu';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import {
     CalendarEvent,
@@ -8,11 +6,10 @@ import {
     Space,
     User,
 } from '@placeos/common';
-import { MockDirective, MockModule, MockPipe, MockProvider } from 'ng-mocks';
+import { MockDirective, MockPipe, MockProvider } from 'ng-mocks';
 import { AttendeeListComponent } from '../lib/attendee-list.component';
 
 import { DatePipe } from '@angular/common';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { mockComponent } from 'libs/common/src/tests/test-helpers';
 import { BindingDirective } from 'libs/components/src/lib/binding.directive';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
@@ -26,7 +23,10 @@ import { EventDetailsModalComponent } from '../lib/event-details-modal.component
 
 vi.mock('@placeos/ts-client', { spy: true });
 
+import { DIALOG_DATA } from '@angular/cdk/dialog';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import * as ts_client from '@placeos/ts-client';
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 
 describe('EventDetailsModalComponent', () => {
     let spectator: Spectator<EventDetailsModalComponent>;
@@ -42,7 +42,7 @@ describe('EventDetailsModalComponent', () => {
     const createComponent = createComponentFactory({
         component: EventDetailsModalComponent,
         providers: [
-            MockProvider(MAT_DIALOG_DATA, {
+            MockProvider(DIALOG_DATA, {
                 event: new CalendarEvent({
                     host: 'katherine.savage@royhill.com.au',
                 }),
@@ -77,9 +77,10 @@ describe('EventDetailsModalComponent', () => {
             mockComponent(StatusPillComponent),
         ],
         imports: [
-            MockModule(MatMenuModule),
-            MockModule(MatDialogModule),
-            MockModule(MatTooltipModule),
+            CdkMenu,
+            CdkMenuItem,
+            CdkMenuTrigger,
+            MockDirective(TooltipDirective),
             MockPipe(DatePipe),
         ],
     });
@@ -131,10 +132,14 @@ describe('EventDetailsModalComponent', () => {
             await spectator.fixture.whenStable();
 
             expect(spectator.component.can_cancel).toBe(can_cancel);
+            // The menu items render in an overlay when the menu opens
+            const trigger = spectator.query(CdkMenuTrigger);
+            trigger.open();
             const cancel_button = spectator
-                .queryAll('button[mat-menu-item]')
+                .queryAll('button[cdkMenuItem]', { root: true })
                 .find((button) => button.textContent.includes('delete'));
             expect(!!cancel_button).toBe(can_cancel);
+            trigger.close();
 
             spectator.component.remove(event, false);
             expect(remove_fn).toHaveBeenCalledTimes(can_cancel ? 1 : 0);

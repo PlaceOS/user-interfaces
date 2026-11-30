@@ -1,8 +1,4 @@
 import { FormsModule } from '@angular/forms';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockComponent, MockProvider } from 'ng-mocks';
 
@@ -15,6 +11,13 @@ import { generateMockUser } from 'libs/users/src/lib/user.utilities';
 vi.mock('@placeos/ts-client', { spy: true });
 
 import { SettingsService } from '@placeos/common';
+import {
+    AutocompleteComponent,
+    AutocompleteTriggerDirective,
+} from 'libs/components/src/lib/controls/autocomplete.component';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
 import { UserSearchFieldComponent } from '../lib/user-search-field.component';
 
 describe('UserSearchFieldComponent', () => {
@@ -24,10 +27,11 @@ describe('UserSearchFieldComponent', () => {
         declarations: [MockComponent(IconComponent)],
         providers: [MockProvider(SettingsService, { get: vi.fn() })],
         imports: [
-            MatFormFieldModule,
-            MatInputModule,
-            MatAutocompleteModule,
-            MatProgressSpinnerModule,
+            FormFieldComponent,
+            AutocompleteComponent,
+            AutocompleteTriggerDirective,
+            OptionComponent,
+            SpinnerComponent,
             FormsModule,
         ],
     });
@@ -126,7 +130,7 @@ describe('UserSearchFieldComponent', () => {
         spectator.detectChanges();
 
         expect(spectator.component.selected_user()).toBeNull();
-        expect(spectator.query('mat-hint')).toBeNull();
+        expect(spectator.query('[hint]')).toBeNull();
 
         spectator.component.resetTerm();
         spectator.detectChanges();

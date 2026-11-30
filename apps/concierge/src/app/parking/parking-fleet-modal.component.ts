@@ -1,3 +1,4 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
     Component,
     computed,
@@ -7,17 +8,14 @@ import {
     signal,
 } from '@angular/core';
 import { form, FormField, required } from '@angular/forms/signals';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AsyncHandler, DialogEvent } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    DialogCloseDirective,
+    FormFieldComponent,
+    IconComponent,
+    SpinnerComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import { ParkingFleetVehicle } from './parking-state.service';
 
 @Component({
@@ -38,8 +36,8 @@ import { ParkingFleetVehicle } from './parking-state.service';
                 @if (!loading()) {
                     <button
                         icon
-                        matRipple
-                        mat-dialog-close
+                        ripple
+                        appDialogClose
                         [aria-label]="'COMMON.CLOSE' | translate"
                     >
                         <icon>close</icon>
@@ -51,87 +49,82 @@ import { ParkingFleetVehicle } from './parking-state.service';
                     <label for="parking-fleet-modal-name">{{
                         'APP.CONCIERGE.PARKING_FLEET' | translate
                     }}</label>
-                    <mat-form-field appearance="outline">
+                    <app-form-field>
                         <input
                             id="parking-fleet-modal-name"
-                            matInput
                             [formField]="form.name"
                             [placeholder]="
                                 'APP.CONCIERGE.PARKING_FLEET' | translate
                             "
                         />
-                        <mat-error>{{
-                            'FORM.NAME_REQUIRED' | translate
-                        }}</mat-error>
-                    </mat-form-field>
+                        <div error>{{ 'FORM.NAME_REQUIRED' | translate }}</div>
+                    </app-form-field>
                     <div class="flex items-center space-x-2">
                         <div class="w-1/3 flex-1">
                             <label for="parking-fleet-modal-plate-number">{{
                                 'BOOKINGS.PARKING_PLATE_NUMBER' | translate
                             }}</label>
-                            <mat-form-field appearance="outline" class="w-full">
+                            <app-form-field class="w-full">
                                 <input
                                     id="parking-fleet-modal-plate-number"
-                                    matInput
                                     [formField]="form.plate_number"
                                     [placeholder]="
                                         'BOOKINGS.PARKING_PLATE_NUMBER'
                                             | translate
                                     "
                                 />
-                                <mat-error>{{
-                                    'APP.CONCIERGE.PARKING_PLATE_REQUIRED'
-                                        | translate
-                                }}</mat-error>
-                            </mat-form-field>
+                                <div error>
+                                    {{
+                                        'APP.CONCIERGE.PARKING_PLATE_REQUIRED'
+                                            | translate
+                                    }}
+                                </div>
+                            </app-form-field>
                         </div>
                         <div class="w-1/3 flex-1">
                             <label for="parking-fleet-modal-car-model">{{
                                 'APP.CONCIERGE.PARKING_FLEET_MODEL' | translate
                             }}</label>
-                            <mat-form-field appearance="outline" class="w-full">
+                            <app-form-field class="w-full">
                                 <input
                                     id="parking-fleet-modal-car-model"
-                                    matInput
                                     [formField]="form.car_model"
                                     [placeholder]="
                                         'APP.CONCIERGE.PARKING_FLEET_MODEL'
                                             | translate
                                     "
                                 />
-                            </mat-form-field>
+                            </app-form-field>
                         </div>
                     </div>
                     <label for="parking-fleet-modal-car-colour">{{
                         'APP.CONCIERGE.PARKING_CAR_COLOUR' | translate
                     }}</label>
-                    <mat-form-field appearance="outline" class="w-full">
+                    <app-form-field class="w-full">
                         <input
                             id="parking-fleet-modal-car-colour"
-                            matInput
                             [formField]="form.car_colour"
                             [placeholder]="
                                 'APP.CONCIERGE.PARKING_CAR_COLOUR' | translate
                             "
                         />
-                    </mat-form-field>
+                    </app-form-field>
                     <label for="parking-fleet-modal-notes">{{
                         'FORM.NOTES' | translate
                     }}</label>
-                    <mat-form-field appearance="outline">
+                    <app-form-field>
                         <textarea
                             id="parking-fleet-modal-notes"
-                            matInput
                             [formField]="form.notes"
                             [placeholder]="'FORM.NOTES' | translate"
                         ></textarea>
-                    </mat-form-field>
+                    </app-form-field>
                 </main>
             } @else {
                 <main
                     class="user-y-2 flex flex-col items-center justify-center p-8"
                 >
-                    <mat-spinner diameter="32"></mat-spinner>
+                    <app-spinner diameter="32"></app-spinner>
                     <p>{{ 'APP.CONCIERGE.PARKING_FLEET_SAVE' | translate }}</p>
                 </main>
             }
@@ -139,7 +132,7 @@ import { ParkingFleetVehicle } from './parking-state.service';
                 <footer
                     class="border-base-300 flex items-center justify-end space-x-2 border-t px-4 py-2"
                 >
-                    <button btn matRipple class="w-32" (click)="postForm()">
+                    <button btn ripple class="w-32" (click)="postForm()">
                         {{ 'COMMON.SAVE' | translate }}
                     </button>
                 </footer>
@@ -150,18 +143,16 @@ import { ParkingFleetVehicle } from './parking-state.service';
     imports: [
         IconComponent,
         TranslatePipe,
-        MatProgressSpinnerModule,
-        MatRippleModule,
-        MatFormFieldModule,
-        MatInputModule,
+        SpinnerComponent,
+        FormFieldComponent,
         FormField,
-        MatDialogModule,
+        DialogCloseDirective,
     ],
 })
 export class ParkingFleetModalComponent extends AsyncHandler {
-    private _data = inject<ParkingFleetVehicle>(MAT_DIALOG_DATA);
+    private _data = inject<ParkingFleetVehicle>(DIALOG_DATA);
     private _dialog_ref =
-        inject<MatDialogRef<ParkingFleetModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, ParkingFleetModalComponent>>(DialogRef);
 
     @Output() public readonly event = new EventEmitter<DialogEvent>();
     public readonly loading = signal(false);

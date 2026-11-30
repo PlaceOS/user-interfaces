@@ -5,7 +5,6 @@ import {
     TranslatePipe,
 } from '@placeos/components';
 
-import { MatRippleModule } from '@angular/material/core';
 import {
     ControlStateService,
     EnvironmentSource,
@@ -36,7 +35,7 @@ import {
                     <button
                         state
                         btn
-                        matRipple
+                        ripple
                         class="w-64 max-sm:w-full"
                         [class.inverse]="state !== light.state"
                         binding
@@ -57,7 +56,7 @@ import {
         </div>
     `,
     styles: [``],
-    imports: [BindingDirective, TranslatePipe, MatRippleModule],
+    imports: [BindingDirective, TranslatePipe],
 })
 export class LightingTooltipComponent {
     private _state = inject(ControlStateService);

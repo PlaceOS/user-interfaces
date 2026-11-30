@@ -12,8 +12,6 @@ import {
     signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { AsyncHandler, HotkeysService } from '@placeos/common';
 import { showSystem } from '@placeos/ts-client';
 import {
@@ -24,6 +22,7 @@ import {
     installBindingDebugHooks,
     records_by_key,
 } from './binding-debug-hooks';
+import { TooltipDirective } from './controls/tooltip.directive';
 import { DebugPanelResize } from './debug-panel-resize';
 import { IconComponent } from './icon.component';
 
@@ -132,7 +131,7 @@ interface SystemGroup {
                     <button
                         icon
                         default
-                        matRipple
+                        ripple
                         class="text-sm"
                         aria-label="Close driver debug panel"
                         (click)="show.set(false)"
@@ -144,7 +143,7 @@ interface SystemGroup {
                     </div>
                     @if (tab() === 'bindings' && has_overrides()) {
                         <button
-                            matRipple
+                            ripple
                             class="text-error px-2 py-1 text-xs underline"
                             (click)="clearAllOverrides()"
                         >
@@ -152,7 +151,7 @@ interface SystemGroup {
                         </button>
                     } @else if (tab() === 'executes' && execute_count()) {
                         <button
-                            matRipple
+                            ripple
                             class="px-2 py-1 text-xs underline"
                             (click)="clearMessages()"
                         >
@@ -165,7 +164,7 @@ interface SystemGroup {
                     class="border-base-300 bg-base-100 grid grid-cols-2 gap-1 border-b p-1"
                 >
                     <button
-                        matRipple
+                        ripple
                         class="flex items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm"
                         [class.bg-secondary]="tab() === 'bindings'"
                         [class.text-secondary-content]="tab() === 'bindings'"
@@ -180,7 +179,7 @@ interface SystemGroup {
                         </div>
                     </button>
                     <button
-                        matRipple
+                        ripple
                         class="flex items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm"
                         [class.bg-secondary]="tab() === 'executes'"
                         [class.text-secondary-content]="tab() === 'executes'"
@@ -220,7 +219,7 @@ interface SystemGroup {
                     >
                     @if (filter()) {
                         <button
-                            matRipple
+                            ripple
                             class="underline"
                             (click)="filter.set('')"
                         >
@@ -240,7 +239,7 @@ interface SystemGroup {
                     @for (system of systems(); track system.id) {
                         <section>
                             <button
-                                matRipple
+                                ripple
                                 class="border-base-300 bg-base-100 sticky top-0 z-20 flex min-h-9 w-full items-center gap-1 border-b px-2 py-1 text-left text-xs"
                                 [attr.aria-expanded]="
                                     isExpanded('system|' + system.id)
@@ -286,7 +285,7 @@ interface SystemGroup {
                                     track module.key
                                 ) {
                                     <button
-                                        matRipple
+                                        ripple
                                         class="border-base-300 bg-base-200 flex min-h-8 w-full items-center gap-1 border-b py-1 pr-2 pl-5 text-left text-xs"
                                         [attr.aria-expanded]="
                                             isExpanded('module|' + module.key)
@@ -424,7 +423,7 @@ interface SystemGroup {
                                                                 class="flex gap-2"
                                                             >
                                                                 <button
-                                                                    matRipple
+                                                                    ripple
                                                                     class="bg-primary text-primary-content rounded-md px-3 py-2"
                                                                     (click)="
                                                                         saveOverride(
@@ -436,7 +435,7 @@ interface SystemGroup {
                                                                     override
                                                                 </button>
                                                                 <button
-                                                                    matRipple
+                                                                    ripple
                                                                     class="rounded-md px-3 py-2"
                                                                     (click)="
                                                                         editing_key.set(
@@ -498,7 +497,7 @@ interface SystemGroup {
                                                             }
                                                         </details>
                                                         <button
-                                                            matRipple
+                                                            ripple
                                                             class="border-base-300 mt-2 rounded-md border px-3 py-1.5"
                                                             (click)="
                                                                 startOverride(
@@ -509,7 +508,7 @@ interface SystemGroup {
                                                             Override value
                                                         </button>
                                                         <button
-                                                            matRipple
+                                                            ripple
                                                             type="button"
                                                             class="border-base-300 mt-2 ml-2 rounded-md border px-3 py-1.5"
                                                             [attr.aria-label]="
@@ -549,7 +548,7 @@ interface SystemGroup {
                                                             row.is_overridden
                                                         ) {
                                                             <button
-                                                                matRipple
+                                                                ripple
                                                                 class="underline"
                                                                 (click)="
                                                                     clearOverride(
@@ -695,11 +694,11 @@ interface SystemGroup {
                                                                     <button
                                                                         icon
                                                                         default
-                                                                        matRipple
+                                                                        ripple
                                                                         type="button"
                                                                         class="text-xs"
-                                                                        matTooltip="Copy value"
-                                                                        matTooltipPosition="left"
+                                                                        appTooltip="Copy value"
+                                                                        appTooltipPosition="left"
                                                                         [attr.aria-label]="
                                                                             'Copy ' +
                                                                             message.method +
@@ -862,7 +861,7 @@ interface SystemGroup {
             }
         `,
     ],
-    imports: [FormsModule, MatRippleModule, IconComponent, MatTooltipModule],
+    imports: [FormsModule, IconComponent, TooltipDirective],
 })
 export class BindingDebugPanelComponent extends AsyncHandler implements OnInit {
     private _hotkey = inject(HotkeysService);

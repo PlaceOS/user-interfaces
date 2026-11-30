@@ -142,7 +142,7 @@ for (const allowed of [true, false]) {
                 staffPage.locator('.cdk-overlay-container [role="menu"]'),
             ).toHaveCount(0);
             await modal
-                .locator('button[mat-dialog-close]')
+                .locator('button[appDialogClose]')
                 .filter({
                     has: staffPage.locator('icon', {
                         hasText: /^\s*close\s*$/,

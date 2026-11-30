@@ -1,6 +1,6 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import { OrganisationService, SettingsService } from '@placeos/common';
 import { SignageContextService } from '../app/signage-context.service';
 import { SignageGroupFeatures } from '../app/signage-features';
@@ -28,7 +28,7 @@ describe('SignageContextService', () => {
             providers: [
                 { provide: SettingsService, useValue: settings },
                 { provide: OrganisationService, useValue: org },
-                { provide: MatDialog, useValue: dialog },
+                { provide: Dialog, useValue: dialog },
             ],
         });
     });

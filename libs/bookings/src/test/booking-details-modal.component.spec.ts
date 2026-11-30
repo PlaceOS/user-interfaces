@@ -1,9 +1,3 @@
-import {
-    MAT_DIALOG_DATA,
-    MatDialog,
-    MatDialogModule,
-} from '@angular/material/dialog';
-import { MatMenuModule } from '@angular/material/menu';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import {
     currentUser,
@@ -13,7 +7,7 @@ import {
     SettingsService,
 } from '@placeos/common';
 import { createSettingsServiceMock } from '@placeos/common/tests';
-import { MockComponent, MockModule, MockProvider } from 'ng-mocks';
+import { MockComponent, MockDirective, MockProvider } from 'ng-mocks';
 import type { Mock } from 'vitest';
 
 import { Booking } from '@placeos/common';
@@ -28,6 +22,8 @@ import { BookingDetailsModalComponent } from '../lib/booking-details-modal.compo
 // stubbed so the check-in request resolves.
 vi.mock('@placeos/ts-client', { spy: true });
 
+import { Dialog, DIALOG_DATA } from '@angular/cdk/dialog';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import * as ts_client from '@placeos/ts-client';
 
 describe('BookingDetailsModalComponent', () => {
@@ -39,7 +35,7 @@ describe('BookingDetailsModalComponent', () => {
     const createComponent = createComponentFactory({
         component: BookingDetailsModalComponent,
         providers: [
-            MockProvider(MAT_DIALOG_DATA, {
+            MockProvider(DIALOG_DATA, {
                 booking: new Booking({
                     id: 'booking-1',
                     booking_type: 'desk',
@@ -70,7 +66,11 @@ describe('BookingDetailsModalComponent', () => {
             MockComponent(IconComponent),
             MockComponent(StatusPillComponent),
         ],
-        imports: [MockModule(MatMenuModule), MockModule(MatDialogModule)],
+        imports: [
+            MockDirective(CdkMenu),
+            MockDirective(CdkMenuItem),
+            MockDirective(CdkMenuTrigger),
+        ],
     });
 
     beforeEach(() => {
@@ -452,10 +452,10 @@ describe('BookingDetailsModalComponent', () => {
     });
 
     it('should confirm before checking out', async () => {
-        const dialog: MatDialog = (spectator.component as any)._dialog;
+        const dialog: Dialog = (spectator.component as any)._dialog;
         vi.spyOn(dialog, 'open').mockReturnValue({
             componentInstance: { event: NEVER },
-            afterClosed: () => of(null),
+            closed: of(null),
             close: vi.fn(),
         } as any);
         spectator.component.booking.set(
@@ -481,14 +481,14 @@ describe('BookingDetailsModalComponent', () => {
     });
 
     it('should check out parking and refresh the parent state', async () => {
-        const dialog: MatDialog = (spectator.component as any)._dialog;
+        const dialog: Dialog = (spectator.component as any)._dialog;
         const close = vi.fn();
         vi.spyOn(dialog, 'open').mockReturnValue({
             componentInstance: {
                 event: of({ reason: 'done' }),
                 loading: { set: vi.fn() },
             },
-            afterClosed: () => NEVER,
+            closed: NEVER,
             close,
         } as any);
         spectator.component.booking.set(

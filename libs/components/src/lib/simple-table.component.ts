@@ -16,8 +16,6 @@ import {
     viewChildren,
 } from '@angular/core';
 import { outputFromObservable } from '@angular/core/rxjs-interop';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
 import { Observable, Subject, Subscription } from 'rxjs';
 import { IconComponent } from './icon.component';
 import { LoadErrorComponent } from './load-error.component';
@@ -97,15 +95,19 @@ export function rowSearchText(
                             class="border-base-200 bg-base-300 sticky top-0 z-20 flex min-h-full items-center justify-between border-r border-b px-2"
                             [style.gridColumn]="'1 / 2'"
                         >
-                            <mat-checkbox
+                            <input
+                                #select_all
+                                type="checkbox"
                                 [checked]="all_selected()"
                                 [indeterminate]="
                                     selected().length > 0 && !all_selected()
                                 "
                                 [disabled]="!selectable_keys().length"
-                                [aria-label]="'COMMON.SELECT_ALL' | translate"
-                                (change)="selectAll($event.checked)"
-                            ></mat-checkbox>
+                                [attr.aria-label]="
+                                    'COMMON.SELECT_ALL' | translate
+                                "
+                                (change)="selectAll(select_all.checked)"
+                            />
                         </div>
                     }
                     @for (
@@ -141,7 +143,7 @@ export function rowSearchText(
                             @if (sortable() && column.sortable !== false) {
                                 <button
                                     type="button"
-                                    matRipple
+                                    ripple
                                     class="flex flex-1 items-center justify-between p-4"
                                     (click)="setSort(column.key)"
                                 >
@@ -213,16 +215,18 @@ export function rowSearchText(
                             "
                             (click)="$event.stopPropagation()"
                         >
-                            <mat-checkbox
+                            <input
+                                #select_row
+                                type="checkbox"
                                 [checked]="selected().includes(key)"
                                 [disabled]="!can_select()(row)"
-                                [aria-label]="
+                                [attr.aria-label]="
                                     ('COMMON.SELECT_ROW' | translate) +
                                     ' ' +
                                     rowLabel(row, row_offset() + i)
                                 "
-                                (change)="select(key, $event.checked)"
-                            ></mat-checkbox>
+                                (change)="select(key, select_row.checked)"
+                            />
                         </div>
                     }
                     @for (
@@ -382,7 +386,7 @@ export function rowSearchText(
                 </div>
                 <button
                     icon
-                    matRipple
+                    ripple
                     [attr.aria-label]="'COMMON.FIRST_PAGE' | translate"
                     [disabled]="page() === 0"
                     (click)="setPage(0)"
@@ -391,7 +395,7 @@ export function rowSearchText(
                 </button>
                 <button
                     icon
-                    matRipple
+                    ripple
                     [attr.aria-label]="'COMMON.PREVIOUS' | translate"
                     [disabled]="page() === 0"
                     (click)="setPage(page() - 1)"
@@ -400,7 +404,7 @@ export function rowSearchText(
                 </button>
                 <button
                     icon
-                    matRipple
+                    ripple
                     [attr.aria-label]="'COMMON.NEXT' | translate"
                     [disabled]="page() >= total_pages() - 1"
                     (click)="setPage(page() + 1)"
@@ -409,7 +413,7 @@ export function rowSearchText(
                 </button>
                 <button
                     icon
-                    matRipple
+                    ripple
                     [attr.aria-label]="'COMMON.LAST_PAGE' | translate"
                     [disabled]="page() >= total_pages() - 1"
                     (click)="setPage(total_pages() - 1)"
@@ -486,14 +490,7 @@ export function rowSearchText(
             }
         `,
     ],
-    imports: [
-        CommonModule,
-        MatRippleModule,
-        TranslatePipe,
-        IconComponent,
-        MatCheckboxModule,
-        LoadErrorComponent,
-    ],
+    imports: [CommonModule, TranslatePipe, IconComponent, LoadErrorComponent],
 })
 export class SimpleTableComponent<T extends object = any> {
     // Inputs

@@ -1,7 +1,10 @@
 import { signal } from '@angular/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { IconComponent, SimpleTableComponent } from '@placeos/components';
+import {
+    IconComponent,
+    SimpleTableComponent,
+    TooltipDirective,
+} from '@placeos/components';
 import { MockComponent } from 'ng-mocks';
 
 import { ReportMetricGuideComponent } from 'apps/concierge/src/app/reports/report-metric-guide.component';
@@ -24,7 +27,7 @@ describe('ReportUsageListComponent', () => {
             MockComponent(IconComponent),
             MockComponent(ReportMetricGuideComponent),
         ],
-        imports: [MatTooltipModule],
+        imports: [TooltipDirective],
         detectChanges: false,
     });
 

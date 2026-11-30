@@ -8,7 +8,7 @@ import { MockComponent, MockProvider } from 'ng-mocks';
 
 import { addAlertDashboard, updateAlertDashboard } from '@placeos/ts-client';
 
-import { setNotifyOutlet } from '@placeos/common';
+import { clearToasts, toasts } from '@placeos/common';
 import { IconComponent, SettingsToggleComponent } from '@placeos/components';
 import { DashboardManageComponent } from '../../app/dashboards/dashboard-mange.component';
 import { DashboardsService } from '../../app/dashboards/dashboards.service';
@@ -18,7 +18,6 @@ vi.mock('@placeos/ts-client', { spy: true });
 describe('DashboardManageComponent', () => {
     let spectator: SpectatorRouting<DashboardManageComponent>;
     let service: any;
-    let notify_open: ReturnType<typeof vi.fn>;
 
     const create_component = createRoutingFactory({
         component: DashboardManageComponent,
@@ -41,19 +40,13 @@ describe('DashboardManageComponent', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         service = {
             dashboard: signal<unknown>(undefined),
             setDashboard: vi.fn(async () => true),
             loadDashboards: vi.fn(),
         };
     });
-
-    afterEach(() => setNotifyOutlet(null, true));
 
     it('should reject saving when the name is missing', async () => {
         build();
@@ -66,7 +59,7 @@ describe('DashboardManageComponent', () => {
 
         await spectator.component.save();
 
-        expect(notify_open).toHaveBeenCalled();
+        expect(toasts().length).toBeGreaterThan(0);
         expect(addAlertDashboard).not.toHaveBeenCalled();
         expect(updateAlertDashboard).not.toHaveBeenCalled();
     });
@@ -129,7 +122,7 @@ describe('DashboardManageComponent', () => {
 
         await spectator.component.save();
 
-        expect(notify_open).toHaveBeenCalled();
+        expect(toasts().length).toBeGreaterThan(0);
         expect(spectator.inject(Router).navigate).not.toHaveBeenCalled();
         expect(spectator.component.loading()).toBe('');
     });

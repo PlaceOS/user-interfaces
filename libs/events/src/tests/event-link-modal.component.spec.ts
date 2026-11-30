@@ -1,4 +1,4 @@
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { CalendarEvent } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
@@ -10,14 +10,14 @@ describe('EventLinkModalComponent', () => {
         component: EventLinkModalComponent,
         providers: [
             MockProvider(
-                MAT_DIALOG_DATA,
+                DIALOG_DATA,
                 new CalendarEvent({
                     title: 'Linked Event',
                     date: Date.now(),
                     duration: 60,
                 }),
             ),
-            MockProvider(MatDialogRef, { close: vi.fn() }),
+            MockProvider(DialogRef, { close: vi.fn() }),
         ],
     });
 
@@ -35,13 +35,13 @@ describe('EventLinkModalComponent', () => {
 
     it('should prevent closing until a calendar option is selected', () => {
         spectator.component.close();
-        expect(spectator.inject(MatDialogRef).close).not.toHaveBeenCalled();
+        expect(spectator.inject(DialogRef).close).not.toHaveBeenCalled();
     });
 
     it('should close once a calendar option has been actioned', () => {
         spectator.component.has_actioned.set(true);
         spectator.component.close();
-        expect(spectator.inject(MatDialogRef).close).toHaveBeenCalledWith(true);
+        expect(spectator.inject(DialogRef).close).toHaveBeenCalledWith(true);
     });
 
     it('should mark as actioned when a link is clicked', () => {

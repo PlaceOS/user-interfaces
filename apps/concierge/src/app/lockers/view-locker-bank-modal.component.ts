@@ -1,8 +1,11 @@
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { Component, inject, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { LockerGridComponent } from '@placeos/bookings';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    DialogCloseDirective,
+    IconComponent,
+    TranslatePipe,
+} from '@placeos/components';
 
 @Component({
     selector: 'view-locker-bank-modal',
@@ -15,8 +18,8 @@ import { IconComponent, TranslatePipe } from '@placeos/components';
             </h2>
             <button
                 icon
-                matRipple
-                mat-dialog-close
+                ripple
+                appDialogClose
                 [aria-label]="'COMMON.CLOSE' | translate"
             >
                 <icon>close</icon>
@@ -31,15 +34,14 @@ import { IconComponent, TranslatePipe } from '@placeos/components';
     `,
     styles: [``],
     imports: [
-        MatDialogModule,
-        MatRippleModule,
+        DialogCloseDirective,
         IconComponent,
         LockerGridComponent,
         TranslatePipe,
     ],
 })
 export class ViewLockerBankModalComponent {
-    private _data = inject(MAT_DIALOG_DATA);
+    private _data = inject(DIALOG_DATA);
 
     public readonly bank = signal(this._data.bank);
 }

@@ -8,11 +8,6 @@ import {
     OnInit,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     AsyncHandler,
     Booking,
@@ -22,8 +17,12 @@ import {
     SettingsService,
 } from '@placeos/common';
 import {
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
     SettingsToggleComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import {
@@ -54,17 +53,14 @@ import {
             }
             @if (period === 'week') {
                 <div class="w-full p-2">
-                    <mat-form-field
-                        appearance="outline"
-                        class="no-subscript w-full"
-                    >
-                        <mat-select
+                    <app-form-field class="no-subscript w-full">
+                        <app-select
                             [ngModel]="week_date()"
                             (ngModelChange)="setDate($event)"
                             [placeholder]="'COMMON.WEEK_SELECT' | translate"
                         >
                             @for (option of week_options(); track option) {
-                                <mat-option
+                                <app-option
                                     [value]="option.id"
                                     class="leading-tight"
                                 >
@@ -72,16 +68,16 @@ import {
                                     @if (option.this_week) {
                                         <span
                                             class="text-info px-1 text-xs"
-                                            [matTooltip]="
+                                            [appTooltip]="
                                                 'COMMON.WEEK_THIS' | translate
                                             "
                                             >(C)</span
                                         >
                                     }
-                                </mat-option>
+                                </app-option>
                             }
-                        </mat-select>
-                    </mat-form-field>
+                        </app-select>
+                    </app-form-field>
                 </div>
             }
             @if (period === 'list') {
@@ -157,24 +153,15 @@ import {
             </div>
         </div>
     `,
-    styles: [
-        `
-            mat-checkbox {
-                pointer-events: none;
-            }
-        `,
-    ],
     imports: [
         CommonModule,
-        MatCheckboxModule,
-        MatTooltipModule,
+        TooltipDirective,
         TranslatePipe,
         IconComponent,
-        MatRippleModule,
         FormsModule,
-        MatFormFieldModule,
-        MatSelectModule,
-        MatTooltipModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         DateCalendarComponent,
         DateRangeCalendarComponent,
         SettingsToggleComponent,

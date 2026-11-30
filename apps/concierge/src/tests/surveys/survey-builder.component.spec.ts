@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { OrganisationService, setNotifyOutlet } from '@placeos/common';
+import { clearToasts, OrganisationService, toasts } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 import { of } from 'rxjs';
 
@@ -14,7 +14,6 @@ vi.mock('@placeos/ts-client', { spy: true });
 
 describe('SurveyBuilderComponent', () => {
     let spectator: Spectator<SurveyBuilderComponent>;
-    let notify_open: ReturnType<typeof vi.fn>;
     const setQuestionFilters = vi.fn();
     const editQuestion = vi.fn();
     const removeQuestion = vi.fn();
@@ -51,11 +50,7 @@ describe('SurveyBuilderComponent', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         vi.mocked(ts_client.addSurvey).mockResolvedValue({} as never);
         vi.mocked(ts_client.updateSurvey).mockResolvedValue({} as never);
         service_survey.set(null);
@@ -66,7 +61,7 @@ describe('SurveyBuilderComponent', () => {
     });
 
     afterEach(() => {
-        setNotifyOutlet(null, true);
+        clearToasts();
     });
 
     it('should add a page and expose the active page value', () => {
@@ -197,10 +192,8 @@ describe('SurveyBuilderComponent', () => {
 
         expect(ts_client.addSurvey).toHaveBeenCalled();
         expect(ts_client.updateSurvey).not.toHaveBeenCalled();
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            'OK',
-            expect.objectContaining({ panelClass: ['success'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'success', action: 'OK' }),
         );
     });
 

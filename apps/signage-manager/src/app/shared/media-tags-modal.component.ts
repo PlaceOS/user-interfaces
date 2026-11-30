@@ -1,14 +1,10 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
 import { i18n } from '@placeos/common';
 import {
-    DIALOG_TITLE_STYLES,
+    DialogCloseDirective,
+    DialogTitleDirective,
     IconComponent,
     TranslatePipe,
 } from '@placeos/components';
@@ -27,7 +23,7 @@ export interface MediaTagsModalData {
             class="bg-base-200 m-2 flex w-[calc(100%-1rem)] min-w-0 items-center justify-between overflow-hidden rounded-sm p-2"
         >
             <h2
-                mat-dialog-title
+                appDialogTitle
                 class="min-w-0 flex-1 truncate px-2 text-xl font-medium"
             >
                 {{ heading }}
@@ -35,8 +31,8 @@ export interface MediaTagsModalData {
             <button
                 icon
                 type="button"
-                matRipple
-                mat-dialog-close
+                ripple
+                appDialogClose
                 class="shrink-0"
                 [aria-label]="'COMMON.CANCEL' | translate"
             >
@@ -56,7 +52,7 @@ export interface MediaTagsModalData {
             <button
                 btn
                 type="button"
-                matRipple
+                ripple
                 class="min-w-32"
                 [disabled]="!tags().length"
                 (click)="addTags()"
@@ -65,11 +61,10 @@ export interface MediaTagsModalData {
             </button>
         </footer>
     `,
-    styles: [DIALOG_TITLE_STYLES],
     imports: [
         FormsModule,
-        MatDialogModule,
-        MatRippleModule,
+        DialogCloseDirective,
+        DialogTitleDirective,
         IconComponent,
         ItemListFieldComponent,
         TranslatePipe,
@@ -77,8 +72,8 @@ export interface MediaTagsModalData {
 })
 export class MediaTagsModalComponent {
     private readonly _dialog_ref =
-        inject<MatDialogRef<MediaTagsModalComponent>>(MatDialogRef);
-    private readonly _data = inject<MediaTagsModalData>(MAT_DIALOG_DATA, {
+        inject<DialogRef<unknown, MediaTagsModalComponent>>(DialogRef);
+    private readonly _data = inject<MediaTagsModalData>(DIALOG_DATA, {
         optional: true,
     });
 

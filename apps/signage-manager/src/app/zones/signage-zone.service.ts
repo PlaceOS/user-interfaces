@@ -1,3 +1,4 @@
+import { Dialog } from '@angular/cdk/dialog';
 import {
     computed,
     debounced,
@@ -8,7 +9,6 @@ import {
     resource,
     signal,
 } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
     i18n,
     notifyError,
@@ -51,7 +51,7 @@ function loadedZones(list: Resource<ZoneList | undefined>) {
 })
 export class SignageZoneService {
     private readonly _org = inject(OrganisationService);
-    private readonly _dialog = inject(MatDialog);
+    private readonly _dialog = inject(Dialog);
     private readonly _context = inject(SignageContextService);
     private readonly _playlist_service = inject(SignagePlaylistService);
 

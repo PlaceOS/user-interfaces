@@ -1,5 +1,4 @@
 import { signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import {
@@ -16,6 +15,7 @@ import {
 } from '@placeos/payments';
 import { MockComponent, MockProvider } from 'ng-mocks';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { FooterMenuComponent } from '../../app/components/footer-menu.component';
 import { TopbarComponent } from '../../app/components/topbar.component';
 import { PaymentsComponent } from '../../app/payments/payments.component';
@@ -79,7 +79,7 @@ describe('PaymentsComponent', () => {
                 active_building: building,
             }),
             MockProvider(Router),
-            MockProvider(MatDialog),
+            MockProvider(Dialog),
         ],
         detectChanges: false,
     });

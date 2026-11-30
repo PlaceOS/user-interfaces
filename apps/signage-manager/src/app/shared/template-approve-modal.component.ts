@@ -1,16 +1,12 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject, resource, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { i18n, notifyError, notifySuccess } from '@placeos/common';
 import {
     AnnounceDirective,
-    DIALOG_TITLE_STYLES,
+    DialogCloseDirective,
+    DialogTitleDirective,
     IconComponent,
+    SpinnerComponent,
     TranslatePipe,
 } from '@placeos/components';
 import { approveSignageTemplate, SignageTemplate } from '@placeos/ts-client';
@@ -28,15 +24,15 @@ interface TemplateApproveModalData {
     template: `
         <div class="p-2">
             <header class="bg-base-200 rounded-sm p-2">
-                <h2 mat-dialog-title class="px-2 text-xl font-medium">
+                <h2 appDialogTitle class="px-2 text-xl font-medium">
                     {{ 'SIGNAGE_MANAGER.APPROVE_TEMPLATE' | translate }}
                 </h2>
                 @if (!loading()) {
                     <button
                         icon
                         type="button"
-                        matRipple
-                        mat-dialog-close
+                        ripple
+                        appDialogClose
                         [attr.aria-label]="
                             'SIGNAGE_MANAGER.CLOSE_APPROVE_TEMPLATE' | translate
                         "
@@ -69,7 +65,7 @@ interface TemplateApproveModalData {
                         <button
                             btn
                             type="button"
-                            matRipple
+                            ripple
                             class="inverse bg-base-100 w-40"
                             [disabled]="!has_previous_version()"
                             (click)="undoChanges()"
@@ -80,7 +76,7 @@ interface TemplateApproveModalData {
                     <button
                         btn
                         type="button"
-                        matRipple
+                        ripple
                         class="w-40"
                         [disabled]="!!versions_error()"
                         (click)="approve()"
@@ -93,28 +89,27 @@ interface TemplateApproveModalData {
                     <div
                         class="flex flex-col items-center justify-center space-y-4 px-32 py-16"
                     >
-                        <mat-spinner diameter="32" aria-hidden="true" />
+                        <app-spinner diameter="32" aria-hidden="true" />
                         <p announce>{{ loading() }}</p>
                     </div>
                 </div>
             }
         </div>
     `,
-    styles: [DIALOG_TITLE_STYLES],
     imports: [
         AnnounceDirective,
         IconComponent,
-        MatRippleModule,
-        MatDialogModule,
-        MatProgressSpinnerModule,
+        DialogCloseDirective,
+        DialogTitleDirective,
+        SpinnerComponent,
         TemplateApprovalPreviewComponent,
         TranslatePipe,
     ],
 })
 export class TemplateApproveModalComponent {
-    private readonly _data = inject<TemplateApproveModalData>(MAT_DIALOG_DATA);
+    private readonly _data = inject<TemplateApproveModalData>(DIALOG_DATA);
     private readonly _dialog_ref = inject(
-        MatDialogRef<TemplateApproveModalComponent>,
+        DialogRef<unknown, TemplateApproveModalComponent>,
     );
     private readonly _context = inject(SignageContextService);
     private readonly _template_service = inject(SignageTemplateService);

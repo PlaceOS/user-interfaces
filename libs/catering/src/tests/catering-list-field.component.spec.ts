@@ -37,7 +37,7 @@ describe('CateringListFieldComponent', () => {
         offset_day: number;
     };
     const open_dialog = vi.fn((_component?: unknown, _config?: unknown) => ({
-        afterClosed: () => of(dialog_result),
+        closed: of(dialog_result),
         componentInstance: dialog_modal,
     }));
 

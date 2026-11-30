@@ -85,9 +85,7 @@ test.describe('home page — meeting with a colleague', () => {
             await flow.selectRoom(room.name);
             await flow.continue.click();
 
-            const chips = flow.options.locator(
-                'a-user-list-field mat-chip-row[user]',
-            );
+            const chips = flow.options.locator('a-user-list-field .chip[user]');
             await expect(
                 chips,
                 `the meeting form should open with ${colleague} already invited — an ` +

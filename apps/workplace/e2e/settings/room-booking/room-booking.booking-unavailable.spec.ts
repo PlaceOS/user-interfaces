@@ -251,7 +251,7 @@ readOnlyTest(
         ).toHaveCount(0);
         await expect(
             staffPage
-                .locator('mat-snack-bar-container')
+                .locator('app-toast-stack .toast')
                 .filter({ hasText: ROOM_REQUIRED }),
         ).toHaveCount(0);
         await expect(flow.success).toHaveCount(0);
@@ -291,12 +291,12 @@ readOnlyTest(
         ).toBeVisible();
         await expect(
             staffPage
-                .locator('mat-snack-bar-container')
+                .locator('app-toast-stack .toast')
                 .filter({ hasText: ROOM_REQUIRED }),
         ).toHaveCount(0);
         await expect(staffPage.locator('event-link-modal')).toHaveCount(0);
         // Never send: cancel instead of accept, so postForm is never reached.
-        await confirm.locator('footer button[mat-dialog-close]').click();
+        await confirm.locator('footer button[appDialogClose]').click();
         await expect(confirm).toHaveCount(0);
         await expectCleanForm(staffPage, flow, settings, migrationAudit);
     },

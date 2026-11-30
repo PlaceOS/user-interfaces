@@ -1,12 +1,12 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { OrganisationService, SettingsService } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 import { of } from 'rxjs';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { SpacePipe } from 'libs/events/src/lib/space.pipe';
 import { SpacesService } from 'libs/events/src/lib/spaces.service';
 import { ExploreDesksService } from '../lib/explore-desks.service';
@@ -58,7 +58,7 @@ describe('ExploreComponent', () => {
                 levelsForBuilding: vi.fn(() => []),
             } as never),
             MockProvider(SpacesService, { initialised: signal(true) }),
-            MockProvider(MatDialog, { closeAll: vi.fn() }),
+            MockProvider(Dialog, { closeAll: vi.fn() }),
             MockProvider(Router, { navigate: vi.fn() }),
             {
                 provide: ActivatedRoute,
@@ -92,7 +92,7 @@ describe('ExploreComponent', () => {
         expect(spectator.inject(Router).navigate).toHaveBeenCalledWith(['/']);
         expect(state.setLevel).toHaveBeenCalledWith('lvl-kiosk');
         expect(state.setPositions).toHaveBeenCalledWith(1, { x: 0.5, y: 0.5 });
-        expect(spectator.inject(MatDialog).closeAll).toHaveBeenCalled();
+        expect(spectator.inject(Dialog).closeAll).toHaveBeenCalled();
     });
 
     it('should not reset when the inactivity timeout setting is 0', async () => {

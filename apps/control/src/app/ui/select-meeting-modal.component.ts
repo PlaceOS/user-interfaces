@@ -1,11 +1,7 @@
+import { Dialog, DialogRef } from '@angular/cdk/dialog';
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, resource } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
 import {
     CalendarEvent,
     i18n,
@@ -13,9 +9,13 @@ import {
     notifySuccess,
 } from '@placeos/common';
 import {
+    FormFieldComponent,
     IconComponent,
-    openConfirmModal,
+    OptionComponent,
+    SelectComponent,
+    SpinnerComponent,
     TranslatePipe,
+    openConfirmModal,
 } from '@placeos/components';
 import { queryEvents } from '@placeos/events';
 import { endOfDay, format, getUnixTime } from 'date-fns';
@@ -28,8 +28,8 @@ import { errorText } from '../error-text';
         <div class="bg-base-100 fixed inset-0">
             <button
                 icon
-                matRipple
-                mat-dialog-close
+                ripple
+                appDialogClose
                 [attr.aria-label]="'COMMON.CLOSE' | translate"
                 class="absolute top-2 right-2"
             >
@@ -41,21 +41,21 @@ import { errorText } from '../error-text';
                 </h2>
                 <div class="w-full">
                     <label for="calendar">User calendar:</label>
-                    <mat-form-field appearance="outline" class="w-full">
-                        <mat-select
+                    <app-form-field class="w-full">
+                        <app-select
                             [ngModel]="calendar()"
                             (ngModelChange)="setCalendar($event)"
                         >
                             @for (cal of calendars(); track cal) {
-                                <mat-option [value]="cal">
+                                <app-option [value]="cal">
                                     {{ cal.name || cal.summary }}
-                                </mat-option>
+                                </app-option>
                             }
-                        </mat-select>
-                        <mat-hint>
+                        </app-select>
+                        <div hint>
                             {{ 'APP.CONTROL.MEETING_JOIN_INFO' | translate }}
-                        </mat-hint>
-                    </mat-form-field>
+                        </div>
+                    </app-form-field>
                 </div>
                 <h3 class="my-4 w-full font-medium">
                     {{
@@ -69,7 +69,7 @@ import { errorText } from '../error-text';
                             @for (event of events(); track event) {
                                 <button
                                     btn
-                                    matRipple
+                                    ripple
                                     class="border-base-200 flex w-full items-center rounded-sm border p-4"
                                     (click)="select(event)"
                                 >
@@ -95,7 +95,7 @@ import { errorText } from '../error-text';
                     <div
                         class="flex h-32 w-full items-center justify-center opacity-40"
                     >
-                        <mat-spinner [diameter]="32"></mat-spinner>
+                        <app-spinner [diameter]="32"></app-spinner>
                         <p>{{ 'APP.CONTROL.MEETINGS_LOADING' | translate }}</p>
                     </div>
                 }
@@ -105,10 +105,10 @@ import { errorText } from '../error-text';
     styles: [``],
     imports: [
         TranslatePipe,
-        MatProgressSpinnerModule,
-        MatRippleModule,
-        MatFormFieldModule,
-        MatSelectModule,
+        SpinnerComponent,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         FormsModule,
         IconComponent,
         DatePipe,
@@ -116,9 +116,9 @@ import { errorText } from '../error-text';
 })
 export class SelectMeetingModalComponent {
     private _service = inject(ControlStateService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _dialog_ref =
-        inject<MatDialogRef<SelectMeetingModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, SelectMeetingModalComponent>>(DialogRef);
 
     public readonly calendars = this._service.calendars;
     public readonly calendar = this._service.calendar;

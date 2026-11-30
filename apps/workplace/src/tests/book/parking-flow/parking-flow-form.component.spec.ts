@@ -1,23 +1,23 @@
 import { signal } from '@angular/core';
 import { ComponentFixtureAutoDetect } from '@angular/core/testing';
-import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { Router } from '@angular/router';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { BookingFormService, ParkingService } from '@placeos/bookings';
 import {
+    clearToasts,
     setCurrentUser,
-    setNotifyOutlet,
     SettingsService,
     StaffUser,
+    toasts,
 } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 import { of } from 'rxjs';
 
+import { BottomSheet } from '@placeos/components';
 import { ParkingFlowFormComponent } from '../../../app/book/parking-flow/parking-flow-form.component';
 
 describe('ParkingFlowFormComponent', () => {
     let spectator: Spectator<ParkingFlowFormComponent>;
-    let notify_open: any;
     let model: ReturnType<typeof signal<Record<string, any>>>;
     let valid_flag: boolean;
     let form: unknown;
@@ -39,17 +39,13 @@ describe('ParkingFlowFormComponent', () => {
             MockProvider(BookingFormService, {}),
             MockProvider(SettingsService, {}),
             MockProvider(ParkingService, {}),
-            MockProvider(MatBottomSheet, {}),
+            MockProvider(BottomSheet, {}),
             MockProvider(Router, {}),
         ],
     });
 
     beforeEach(() => {
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         setCurrentUser(
             new StaffUser({
                 id: 'me',
@@ -71,8 +67,10 @@ describe('ParkingFlowFormComponent', () => {
         user_details = signal<unknown>(null);
         dismiss_value = true;
         open_result = {
-            instance: { show_close: { set: vi.fn() } },
-            afterDismissed: () => of(dismiss_value),
+            componentInstance: { show_close: { set: vi.fn() } },
+            get closed() {
+                return of(dismiss_value);
+            },
         };
         spectator = createComponent({
             providers: [
@@ -89,7 +87,7 @@ describe('ParkingFlowFormComponent', () => {
                 MockProvider(ParkingService, {
                     user_details,
                 }),
-                MockProvider(MatBottomSheet, {
+                MockProvider(BottomSheet, {
                     open: vi.fn(() => open_result),
                 }),
                 MockProvider(Router, { navigate: vi.fn() }),
@@ -97,20 +95,16 @@ describe('ParkingFlowFormComponent', () => {
         });
     });
 
-    afterEach(() => setNotifyOutlet(null, true));
+    afterEach(() => clearToasts());
 
     it('should notify the user and not open the confirm sheet when the form is invalid', () => {
         valid_flag = false;
-        const sheet = spectator.inject(MatBottomSheet);
+        const sheet = spectator.inject(BottomSheet);
 
         spectator.component.viewConfirm();
 
         expect(
-            notify_open.mock.calls.some(
-                (c) =>
-                    typeof c[0] === 'string' &&
-                    c[0].includes('FORM.INVALID_FIELDS'),
-            ),
+            toasts().some((t) => t.message.includes('FORM.INVALID_FIELDS')),
         ).toBe(true);
         expect(sheet.open).not.toHaveBeenCalled();
     });
@@ -136,12 +130,14 @@ describe('ParkingFlowFormComponent', () => {
     });
 
     it('should open the confirm sheet and enable its close button when the form is valid', () => {
-        const sheet = spectator.inject(MatBottomSheet);
+        const sheet = spectator.inject(BottomSheet);
 
         spectator.component.viewConfirm();
 
         expect(sheet.open).toHaveBeenCalled();
-        expect(open_result.instance.show_close.set).toHaveBeenCalledWith(true);
+        expect(
+            open_result.componentInstance.show_close.set,
+        ).toHaveBeenCalledWith(true);
     });
 
     it('should navigate to the success step when the confirm sheet is dismissed with a value', () => {

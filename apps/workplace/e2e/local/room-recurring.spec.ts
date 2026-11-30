@@ -167,7 +167,7 @@ test.describe('recurring room bookings', () => {
                 'set? See ROOM_RECURRENCE_MODE',
         ).toBeVisible({ timeout: 20_000 });
         // The options are matched on their `value`, which is not translated.
-        const weekly = staffPage.locator('mat-option[value="weekly"]');
+        const weekly = staffPage.locator('app-option[value="weekly"]');
         await form.recurrence.click();
         await expect(
             weekly,

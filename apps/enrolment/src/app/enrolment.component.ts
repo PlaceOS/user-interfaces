@@ -1,11 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, OnInit } from '@angular/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ActivatedRoute } from '@angular/router';
 import { AsyncHandler, settingSignal, SettingsService } from '@placeos/common';
 import {
     AuthenticatedImageDirective,
     IconComponent,
+    SpinnerComponent,
 } from '@placeos/components';
 import { EnrolmentErrorComponent } from './enrolment-error.component';
 import { EnrolmentEventDetailsComponent } from './enrolment-event-details.component';
@@ -37,14 +37,14 @@ import { EnrolmentStateService } from './enrolment-state.service';
                             <enrolment-event-details></enrolment-event-details>
                         }
                         @case ('guest') {
-                            <!-- Form, Material inputs and upload fields load on demand -->
+                            <!-- Form, inputs and upload fields load on demand -->
                             @defer (on immediate) {
                                 <enrolment-guest-confirm></enrolment-guest-confirm>
                             } @placeholder {
-                                <mat-spinner
+                                <app-spinner
                                     class="m-16"
                                     [diameter]="32"
-                                ></mat-spinner>
+                                ></app-spinner>
                             }
                         }
                         @case ('complete') {
@@ -72,7 +72,7 @@ import { EnrolmentStateService } from './enrolment-state.service';
                     <div
                         class="flex h-full w-full flex-col items-center justify-center space-y-2 p-16"
                     >
-                        <mat-spinner [diameter]="32"></mat-spinner>
+                        <app-spinner [diameter]="32"></app-spinner>
                         <p>{{ loading() }}</p>
                     </div>
                 }
@@ -82,7 +82,7 @@ import { EnrolmentStateService } from './enrolment-state.service';
     styles: [``],
     imports: [
         CommonModule,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
         EnrolmentErrorComponent,
         EnrolmentGuestConfirmComponent,
         EnrolmentEventDetailsComponent,

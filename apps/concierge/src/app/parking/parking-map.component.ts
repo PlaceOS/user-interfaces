@@ -7,14 +7,18 @@ import {
     OnInit,
     signal,
 } from '@angular/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import {
     AsyncHandler,
     OrganisationService,
     SettingsService,
 } from '@placeos/common';
-import { InteractiveMapComponent, TranslatePipe } from '@placeos/components';
+import {
+    FormFieldComponent,
+    InteractiveMapComponent,
+    OptionComponent,
+    SelectComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import { ExploreParkingService, ExploreStateService } from '@placeos/explore';
 import { ParkingStateService } from './parking-state.service';
 
@@ -27,25 +31,25 @@ import { ParkingStateService } from './parking-state.service';
             <div
                 class="bg-base-100 border-base-300 absolute top-4 right-4 z-20 rounded-lg border p-2 shadow-lg"
             >
-                <mat-form-field appearance="outline" class="no-subscript w-48">
-                    <mat-label>
-                        {{ 'COMMON.AVAILABILITY' | translate }}
-                    </mat-label>
-                    <mat-select
+                <label id="parking-map-availability-label">
+                    {{ 'COMMON.AVAILABILITY' | translate }}
+                </label>
+                <app-form-field class="no-subscript w-48">
+                    <app-select
                         [value]="selected_hour()"
                         (selectionChange)="setAvailabilityHour($event.value)"
-                        aria-label="Parking availability time"
+                        aria-labelledby="parking-map-availability-label"
                     >
-                        <mat-option value="all_day">
+                        <app-option value="all_day">
                             {{ 'COMMON.ALL_DAY' | translate }}
-                        </mat-option>
+                        </app-option>
                         @for (option of hour_options(); track option.hour) {
-                            <mat-option [value]="option.hour">
+                            <app-option [value]="option.hour">
                                 {{ option.date | date: 'h a' }}
-                            </mat-option>
+                            </app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
+                    </app-select>
+                </app-form-field>
             </div>
             <interactive-map
                 [src]="url()"
@@ -63,8 +67,9 @@ import { ParkingStateService } from './parking-state.service';
     imports: [
         CommonModule,
         InteractiveMapComponent,
-        MatFormFieldModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         TranslatePipe,
     ],
 })
@@ -117,9 +122,10 @@ export class ParkingMapComponent extends AsyncHandler implements OnInit {
 
     public locate = '';
 
-    public readonly setAvailabilityHour = (hour: number | 'all_day') => {
+    /** Show availability for an hour of the day, or for `'all_day'` */
+    public readonly setAvailabilityHour = (hour: number | string) => {
         const date = new Date(this.options().date);
-        if (hour !== 'all_day') date.setHours(hour, 0, 0, 0);
+        if (typeof hour === 'number') date.setHours(hour, 0, 0, 0);
         this._parking.setOptions({
             date: date.valueOf(),
             all_day: hour === 'all_day',

@@ -1,4 +1,3 @@
-import type { MatDialog } from '@angular/material/dialog';
 import {
     currentUser,
     DEFAULT_SETTINGS,
@@ -20,6 +19,7 @@ import {
 } from '@placeos/common';
 import { showMetadata } from '@placeos/ts-client';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { queryResourceAvailability } from 'libs/bookings/src/lib/bookings.fn';
 import { openRecurringClashModal } from 'libs/components/src/lib/recurring-clash-modal.component';
 import type { EventFormValue } from './event-form';
@@ -200,7 +200,7 @@ export async function checkBuildingBookableHours(
 export async function checkRecurringClashes(
     event: CalendarEvent,
     settings: SettingsService,
-    dialog: MatDialog,
+    dialog: Dialog,
 ): Promise<boolean> {
     if (!event.recurring) {
         return true;

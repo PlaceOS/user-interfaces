@@ -1,14 +1,13 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { CommonModule } from '@angular/common';
-import { MatRippleModule } from '@angular/material/core';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { Booking, settingSignal, SettingsService } from '@placeos/common';
 import {
     IconComponent,
     SimpleTableComponent,
+    SpinnerComponent,
+    TooltipDirective,
     TranslatePipe,
     ViewportVisibilityComponent,
 } from '@placeos/components';
@@ -185,7 +184,7 @@ import {
             <ng-template #status_template let-row="row">
                 <div class="px-2">
                     <button
-                        matRipple
+                        ripple
                         class="bg-warning text-warning-content h-10 w-30 rounded-3xl border-none"
                         [pulseOnChange]="row?.status"
                         [class.text-success-content!]="
@@ -211,7 +210,7 @@ import {
                         [class.opacity-30]="
                             row?.status === 'ended' || row?.has_ended
                         "
-                        [matMenuTriggerFor]="menu"
+                        [cdkMenuTriggerFor]="menu"
                         [disabled]="!canChangeBooking(row) || !!loading()"
                     >
                         <div class="flex items-center space-x-2 pr-2 pl-4">
@@ -236,53 +235,55 @@ import {
                         </div>
                     </button>
                 </div>
-                <mat-menu #menu="matMenu">
-                    <button
-                        mat-menu-item
-                        [disabled]="!canChangeBooking(row) || !!loading()"
-                        (click)="approve(row)"
-                    >
-                        <div class="flex items-center space-x-2">
-                            <icon class="text-2xl">event_available</icon>
-                            <div class="pr-2">
-                                {{
-                                    'APP.CONCIERGE.DESKS_ACTION_APPROVE'
-                                        | translate
-                                }}
+                <ng-template #menu
+                    ><div cdkMenu>
+                        <button
+                            cdkMenuItem
+                            [disabled]="!canChangeBooking(row) || !!loading()"
+                            (click)="approve(row)"
+                        >
+                            <div class="flex items-center space-x-2">
+                                <icon class="text-2xl">event_available</icon>
+                                <div class="pr-2">
+                                    {{
+                                        'APP.CONCIERGE.DESKS_ACTION_APPROVE'
+                                            | translate
+                                    }}
+                                </div>
                             </div>
-                        </div>
-                    </button>
-                    <button
-                        mat-menu-item
-                        [disabled]="!canChangeBooking(row) || !!loading()"
-                        (click)="reject(row)"
-                    >
-                        <div class="flex items-center space-x-2">
-                            <icon class="text-2xl">event_busy</icon>
-                            <div class="pr-2">
-                                {{
-                                    'APP.CONCIERGE.DESKS_ACTION_DECLINE'
-                                        | translate
-                                }}
+                        </button>
+                        <button
+                            cdkMenuItem
+                            [disabled]="!canChangeBooking(row) || !!loading()"
+                            (click)="reject(row)"
+                        >
+                            <div class="flex items-center space-x-2">
+                                <icon class="text-2xl">event_busy</icon>
+                                <div class="pr-2">
+                                    {{
+                                        'APP.CONCIERGE.DESKS_ACTION_DECLINE'
+                                            | translate
+                                    }}
+                                </div>
                             </div>
-                        </div>
-                    </button>
-                </mat-menu>
+                        </button>
+                    </div></ng-template
+                >
             </ng-template>
             <ng-template #option_template let-data="data" let-row="row">
                 <div class="px-2">
                     <button
-                        matRipple
+                        ripple
                         class="bg-warning text-warning-content h-10 w-18 rounded-3xl border-none"
                         [pulseOnChange]="data"
-                        [matMenuTriggerFor]="checkinMenu"
+                        [cdkMenuTriggerFor]="checkinMenu"
                         [class.bg-neutral!]="!data"
                         [class.text-neutral-content!]="!data"
                         [class.bg-success!]="data"
                         [class.text-success-content!]="data"
                         [class.opacity-30]="!canChangeBooking(row)"
                         [disabled]="!canChangeBooking(row) || !!loading()"
-                        [matTooltip]="
+                        [appTooltip]="
                             row.status === 'ended'
                                 ? 'Desk booking has ended'
                                 : 'Check-in or check-out desk'
@@ -299,48 +300,50 @@ import {
                         </div>
                     </button>
                 </div>
-                <mat-menu #checkinMenu="matMenu">
-                    <button
-                        mat-menu-item
-                        [disabled]="
-                            !canChangeBooking(row) ||
-                            row.checked_in ||
-                            !!loading()
-                        "
-                        (click)="checkin(row, true)"
-                    >
-                        <div class="flex items-center space-x-2">
-                            <icon class="text-2xl">check</icon>
-                            <div>{{ 'COMMON.CHECK_IN' | translate }}</div>
-                        </div>
-                    </button>
-                    <button
-                        mat-menu-item
-                        [disabled]="
-                            !canChangeBooking(row) ||
-                            !row.checked_in ||
-                            !!loading()
-                        "
-                        (click)="checkin(row, false)"
-                    >
-                        <div class="flex items-center space-x-2">
-                            <icon class="text-2xl">cancel</icon>
-                            <div>{{ 'COMMON.CHECK_OUT' | translate }}</div>
-                        </div>
-                    </button>
-                </mat-menu>
+                <ng-template #checkinMenu
+                    ><div cdkMenu>
+                        <button
+                            cdkMenuItem
+                            [disabled]="
+                                !canChangeBooking(row) ||
+                                row.checked_in ||
+                                !!loading()
+                            "
+                            (click)="checkin(row, true)"
+                        >
+                            <div class="flex items-center space-x-2">
+                                <icon class="text-2xl">check</icon>
+                                <div>{{ 'COMMON.CHECK_IN' | translate }}</div>
+                            </div>
+                        </button>
+                        <button
+                            cdkMenuItem
+                            [disabled]="
+                                !canChangeBooking(row) ||
+                                !row.checked_in ||
+                                !!loading()
+                            "
+                            (click)="checkin(row, false)"
+                        >
+                            <div class="flex items-center space-x-2">
+                                <icon class="text-2xl">cancel</icon>
+                                <div>{{ 'COMMON.CHECK_OUT' | translate }}</div>
+                            </div>
+                        </button>
+                    </div></ng-template
+                >
             </ng-template>
             <ng-template #action_template let-row="row">
                 <div class="mx-auto flex items-center justify-end space-x-2">
                     <button
                         icon
                         default
-                        matRipple
+                        ripple
                         data-testid="desk-booking-history"
                         [attr.aria-label]="
                             'APP.CONCIERGE.BOOKING_VIEW_HISTORY' | translate
                         "
-                        [matTooltip]="
+                        [appTooltip]="
                             'APP.CONCIERGE.BOOKING_VIEW_HISTORY' | translate
                         "
                         (click)="viewBookingHistory(row)"
@@ -351,44 +354,49 @@ import {
                         <button
                             icon
                             default
-                            matRipple
-                            [matMenuTriggerFor]="actionMenu"
+                            ripple
+                            [cdkMenuTriggerFor]="actionMenu"
                             [attr.aria-label]="
                                 'COMMON.MORE_OPTIONS' | translate
                             "
                         >
                             <icon class="text-2xl">more_vert</icon>
                         </button>
-                        <mat-menu #actionMenu="matMenu">
-                            <button mat-menu-item (click)="cancel(row)">
-                                <div class="flex items-center space-x-2">
-                                    <icon class="text-2xl">event_busy</icon>
-                                    <div>
-                                        {{
-                                            'COMMON.CANCEL_BOOKING' | translate
-                                        }}
-                                    </div>
-                                </div>
-                            </button>
-                            @if (row.instance) {
-                                <button
-                                    mat-menu-item
-                                    (click)="cancelSeries(row)"
-                                >
+                        <ng-template #actionMenu
+                            ><div cdkMenu>
+                                <button cdkMenuItem (click)="cancel(row)">
                                     <div class="flex items-center space-x-2">
-                                        <icon class="text-error text-2xl"
-                                            >delete</icon
-                                        >
+                                        <icon class="text-2xl">event_busy</icon>
                                         <div>
                                             {{
-                                                'BOOKINGS.ACTION_DELETE_SERIES'
+                                                'COMMON.CANCEL_BOOKING'
                                                     | translate
                                             }}
                                         </div>
                                     </div>
                                 </button>
-                            }
-                        </mat-menu>
+                                @if (row.instance) {
+                                    <button
+                                        cdkMenuItem
+                                        (click)="cancelSeries(row)"
+                                    >
+                                        <div
+                                            class="flex items-center space-x-2"
+                                        >
+                                            <icon class="text-error text-2xl"
+                                                >delete</icon
+                                            >
+                                            <div>
+                                                {{
+                                                    'BOOKINGS.ACTION_DELETE_SERIES'
+                                                        | translate
+                                                }}
+                                            </div>
+                                        </div>
+                                    </button>
+                                }
+                            </div></ng-template
+                        >
                     }
                 </div>
             </ng-template>
@@ -397,7 +405,7 @@ import {
                  loading until it fills the view. -->
             @if (loading_more()) {
                 <div class="flex w-full justify-center p-4">
-                    <mat-spinner diameter="32" />
+                    <app-spinner diameter="32" />
                 </div>
             } @else if (!state_loading() && has_more_pages()) {
                 <div
@@ -422,10 +430,10 @@ import {
             <button
                 icon
                 default
-                matRipple
+                ripple
                 class="absolute top-1/2 -right-2 -translate-y-1/2"
                 [disabled]="state_loading()"
-                [matTooltip]="'COMMON.REFRESH' | translate"
+                [appTooltip]="'COMMON.REFRESH' | translate"
                 data-shortcut="refresh"
                 (click)="refresh()"
                 [attr.aria-label]="'COMMON.REFRESH' | translate"
@@ -455,14 +463,15 @@ import {
         PulseOnChangeDirective,
         CommonModule,
         TranslatePipe,
-        MatRippleModule,
-        MatMenuModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
         IconComponent,
-        MatTooltipModule,
+        TooltipDirective,
         SimpleTableComponent,
         UserPipe,
         BookingApprovalBarComponent,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
         ViewportVisibilityComponent,
         BookingPaymentComponent,
     ],

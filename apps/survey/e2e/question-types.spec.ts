@@ -86,7 +86,7 @@ test.describe('US-6: Answer Text Questions', () => {
         await navigateToSurvey(page, SURVEY_ID_COMPREHENSIVE);
         await waitForSurveyLoaded(page);
 
-        const textInput = page.locator('mat-form-field input[matinput]');
+        const textInput = page.locator('app-form-field input');
         await expect(textInput).toBeVisible({ timeout: LOAD_TIMEOUT });
     });
 
@@ -94,7 +94,7 @@ test.describe('US-6: Answer Text Questions', () => {
         await navigateToSurvey(page, SURVEY_ID_COMPREHENSIVE);
         await waitForSurveyLoaded(page);
 
-        const textInput = page.locator('mat-form-field input[matinput]');
+        const textInput = page.locator('app-form-field input');
         const placeholder = await textInput.getAttribute('placeholder');
         expect(placeholder).toBeTruthy();
     });
@@ -105,7 +105,7 @@ test.describe('US-6: Answer Text Questions', () => {
 
         await enterText(page, 'name', 'John Doe');
 
-        const textInput = page.locator('mat-form-field input[matinput]');
+        const textInput = page.locator('app-form-field input');
         await expect(textInput).toHaveValue('John Doe');
     });
 });
@@ -115,7 +115,7 @@ test.describe('US-7: Answer Comment Questions', () => {
         await navigateToSurvey(page, SURVEY_ID_COMPREHENSIVE);
         await waitForSurveyLoaded(page);
 
-        const textarea = page.locator('mat-form-field textarea[matinput]');
+        const textarea = page.locator('app-form-field textarea');
         await expect(textarea).toBeVisible({ timeout: LOAD_TIMEOUT });
     });
 
@@ -126,18 +126,18 @@ test.describe('US-7: Answer Comment Questions', () => {
         const multiLineText = 'Line 1\nLine 2\nLine 3';
         await enterComment(page, 'feedback', multiLineText);
 
-        const textarea = page.locator('mat-form-field textarea[matinput]');
+        const textarea = page.locator('app-form-field textarea');
         await expect(textarea).toHaveValue(multiLineText);
     });
 });
 
 test.describe('US-8: Answer Dropdown Questions', () => {
-    test('should display dropdown (mat-select)', async ({ page }) => {
+    test('should display dropdown (app-select)', async ({ page }) => {
         await navigateToSurvey(page, SURVEY_ID_COMPREHENSIVE);
         await waitForSurveyLoaded(page);
         await clickNext(page);
 
-        const dropdown = page.locator('mat-select');
+        const dropdown = page.locator('app-select');
         await expect(dropdown).toBeVisible({ timeout: LOAD_TIMEOUT });
     });
 
@@ -147,12 +147,12 @@ test.describe('US-8: Answer Dropdown Questions', () => {
         await clickNext(page);
 
         // Click to open dropdown
-        const dropdown = page.locator('mat-select').first();
+        const dropdown = page.locator('app-select').first();
         await dropdown.click();
         await page.waitForTimeout(200);
 
         // Check options are visible
-        const options = page.locator('mat-option');
+        const options = page.locator('app-option');
         const count = await options.count();
         expect(count).toBeGreaterThan(0);
     });
@@ -165,7 +165,7 @@ test.describe('US-8: Answer Dropdown Questions', () => {
         await selectDropdownOption(page, 'Email');
 
         // Verify selection is displayed
-        const selectedText = page.locator('mat-select .mat-mdc-select-value');
+        const selectedText = page.locator('app-select .select-value');
         await expect(selectedText).toContainText('Email');
     });
 });
@@ -176,7 +176,7 @@ test.describe('US-9: Answer Radio Button Questions', () => {
         await waitForSurveyLoaded(page);
         await clickNext(page);
 
-        const radioGroup = page.locator('mat-radio-group');
+        const radioGroup = page.locator('[role="radiogroup"]');
         await expect(radioGroup).toBeVisible({ timeout: LOAD_TIMEOUT });
     });
 
@@ -185,7 +185,7 @@ test.describe('US-9: Answer Radio Button Questions', () => {
         await waitForSurveyLoaded(page);
         await clickNext(page);
 
-        const radioButtons = page.locator('mat-radio-button');
+        const radioButtons = page.locator('input[type="radio"]');
         const count = await radioButtons.count();
         expect(count).toBeGreaterThan(0);
     });
@@ -197,10 +197,8 @@ test.describe('US-9: Answer Radio Button Questions', () => {
 
         await selectRadioOption(page, 'Morning');
 
-        const selectedRadio = page.locator(
-            'mat-radio-button:has-text("Morning")',
-        );
-        await expect(selectedRadio).toHaveClass(/mat-mdc-radio-checked/);
+        const selectedRadio = page.getByRole('radio', { name: 'Morning' });
+        await expect(selectedRadio).toBeChecked();
     });
 
     test('should only allow one radio selection', async ({ page }) => {
@@ -212,15 +210,11 @@ test.describe('US-9: Answer Radio Button Questions', () => {
         await selectRadioOption(page, 'Afternoon');
 
         // Only Afternoon should be selected
-        const afternoonRadio = page.locator(
-            'mat-radio-button:has-text("Afternoon")',
-        );
-        await expect(afternoonRadio).toHaveClass(/mat-mdc-radio-checked/);
+        const afternoonRadio = page.getByRole('radio', { name: 'Afternoon' });
+        await expect(afternoonRadio).toBeChecked();
 
-        const morningRadio = page.locator(
-            'mat-radio-button:has-text("Morning")',
-        );
-        await expect(morningRadio).not.toHaveClass(/mat-mdc-radio-checked/);
+        const morningRadio = page.getByRole('radio', { name: 'Morning' });
+        await expect(morningRadio).not.toBeChecked();
     });
 });
 
@@ -230,7 +224,7 @@ test.describe('US-10: Answer Checkbox Questions', () => {
         await waitForSurveyLoaded(page);
         await clickNext(page);
 
-        const checkboxes = page.locator('mat-checkbox');
+        const checkboxes = page.locator('input[type="checkbox"]');
         const count = await checkboxes.count();
         expect(count).toBeGreaterThan(0);
     });
@@ -242,10 +236,10 @@ test.describe('US-10: Answer Checkbox Questions', () => {
 
         await toggleCheckbox(page, 'Workplace improvements');
 
-        const checkbox = page.locator(
-            'mat-checkbox:has-text("Workplace improvements")',
-        );
-        await expect(checkbox).toHaveClass(/mat-mdc-checkbox-checked/);
+        const checkbox = page.getByRole('checkbox', {
+            name: 'Workplace improvements',
+        });
+        await expect(checkbox).toBeChecked();
     });
 
     test('should allow multiple checkbox selections', async ({ page }) => {
@@ -256,13 +250,13 @@ test.describe('US-10: Answer Checkbox Questions', () => {
         await toggleCheckbox(page, 'Workplace improvements');
         await toggleCheckbox(page, 'Team events');
 
-        const checkbox1 = page.locator(
-            'mat-checkbox:has-text("Workplace improvements")',
-        );
-        const checkbox2 = page.locator('mat-checkbox:has-text("Team events")');
+        const checkbox1 = page.getByRole('checkbox', {
+            name: 'Workplace improvements',
+        });
+        const checkbox2 = page.getByRole('checkbox', { name: 'Team events' });
 
-        await expect(checkbox1).toHaveClass(/mat-mdc-checkbox-checked/);
-        await expect(checkbox2).toHaveClass(/mat-mdc-checkbox-checked/);
+        await expect(checkbox1).toBeChecked();
+        await expect(checkbox2).toBeChecked();
     });
 
     test('should deselect checkbox when clicked again', async ({ page }) => {
@@ -273,9 +267,9 @@ test.describe('US-10: Answer Checkbox Questions', () => {
         await toggleCheckbox(page, 'Workplace improvements');
         await toggleCheckbox(page, 'Workplace improvements');
 
-        const checkbox = page.locator(
-            'mat-checkbox:has-text("Workplace improvements")',
-        );
-        await expect(checkbox).not.toHaveClass(/mat-mdc-checkbox-checked/);
+        const checkbox = page.getByRole('checkbox', {
+            name: 'Workplace improvements',
+        });
+        await expect(checkbox).not.toBeChecked();
     });
 });

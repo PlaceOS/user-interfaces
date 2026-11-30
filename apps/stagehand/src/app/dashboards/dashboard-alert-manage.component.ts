@@ -1,14 +1,9 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
+import { Dialog } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { form, FormField, required } from '@angular/forms/signals';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import {
     AsyncHandler,
@@ -17,9 +12,13 @@ import {
     notifyError,
 } from '@placeos/common';
 import {
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
     SettingsToggleComponent,
     SimpleTableComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import {
@@ -69,7 +68,7 @@ export type AlertType = 'threshold' | 'status' | 'custom';
                     </h2>
                     <a
                         icon
-                        matRipple
+                        ripple
                         aria-label="Close alert editor"
                         [routerLink]="
                             dashboard()
@@ -86,27 +85,25 @@ export type AlertType = 'threshold' | 'status' | 'custom';
                             >{{ 'FORM.NAME' | translate
                             }}<span required aria-hidden="true">*</span></label
                         >
-                        <mat-form-field appearance="outline">
+                        <app-form-field>
                             <input
                                 id="name"
-                                matInput
                                 cdkFocusInitial
                                 placeholder="Alert Name"
                                 [formField]="form.name"
                             />
-                            <mat-error>Name is required</mat-error>
-                        </mat-form-field>
+                            <div error>Name is required</div>
+                        </app-form-field>
                         <label for="description">{{
                             'COMMON.DESCRIPTION' | translate
                         }}</label>
-                        <mat-form-field appearance="outline">
+                        <app-form-field>
                             <textarea
                                 id="description"
-                                matInput
                                 placeholder="Description of the alert"
                                 [formField]="form.description"
                             ></textarea>
-                        </mat-form-field>
+                        </app-form-field>
                         <div class="mb-4 flex flex-col gap-2 sm:flex-row">
                             <settings-toggle
                                 class="flex-1"
@@ -129,8 +126,8 @@ export type AlertType = 'threshold' | 'status' | 'custom';
                                     'APP.STAGEHAND.ALERT_FIELD_SEVERITY'
                                         | translate
                                 }}</label>
-                                <mat-form-field appearance="outline">
-                                    <mat-select
+                                <app-form-field>
+                                    <app-select
                                         aria-labelledby="alert-severity-label"
                                         [formField]="form.severity"
                                         [placeholder]="
@@ -142,22 +139,22 @@ export type AlertType = 'threshold' | 'status' | 'custom';
                                             option of severity_options;
                                             track option
                                         ) {
-                                            <mat-option [value]="option">{{
+                                            <app-option [value]="option">{{
                                                 'APP.STAGEHAND.ALERT_SEVERITY_' +
                                                     option
                                                     | uppercase
                                                     | translate
-                                            }}</mat-option>
+                                            }}</app-option>
                                         }
-                                    </mat-select>
-                                </mat-form-field>
+                                    </app-select>
+                                </app-form-field>
                             </div>
                             <div class="flex flex-1 flex-col">
                                 <label id="alert-type-label">{{
                                     'APP.STAGEHAND.ALERT_FIELD_TYPE' | translate
                                 }}</label>
-                                <mat-form-field appearance="outline">
-                                    <mat-select
+                                <app-form-field>
+                                    <app-select
                                         aria-labelledby="alert-type-label"
                                         [formField]="form.alert_type"
                                         [placeholder]="
@@ -169,15 +166,15 @@ export type AlertType = 'threshold' | 'status' | 'custom';
                                             option of type_options;
                                             track option
                                         ) {
-                                            <mat-option [value]="option">{{
+                                            <app-option [value]="option">{{
                                                 'APP.STAGEHAND.ALERT_TYPE_' +
                                                     option
                                                     | uppercase
                                                     | translate
-                                            }}</mat-option>
+                                            }}</app-option>
                                         }
-                                    </mat-select>
-                                </mat-form-field>
+                                    </app-select>
+                                </app-form-field>
                             </div>
                         </div>
                         <label id="alert-conditions-label">{{
@@ -196,7 +193,7 @@ export type AlertType = 'threshold' | 'status' | 'custom';
                             ></system-search-field>
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 type="button"
                                 [disabled]="!template_system()"
                                 (click)="editCondition()"
@@ -250,12 +247,12 @@ export type AlertType = 'threshold' | 'status' | 'custom';
                                     <button
                                         icon
                                         type="button"
-                                        matRipple
+                                        ripple
                                         [disabled]="!template_system()"
                                         [attr.aria-label]="
                                             'Edit condition ' + row.operator
                                         "
-                                        matTooltip="Edit Condition"
+                                        appTooltip="Edit Condition"
                                         (click)="editCondition(row)"
                                     >
                                         <icon>edit</icon>
@@ -263,11 +260,11 @@ export type AlertType = 'threshold' | 'status' | 'custom';
                                     <button
                                         icon
                                         type="button"
-                                        matRipple
+                                        ripple
                                         [attr.aria-label]="
                                             'Remove condition ' + row.operator
                                         "
-                                        matTooltip="Remove Condition"
+                                        appTooltip="Remove Condition"
                                         (click)="removeCondition(row)"
                                     >
                                         <icon class="text-error">delete</icon>
@@ -284,7 +281,7 @@ export type AlertType = 'threshold' | 'status' | 'custom';
                     <button
                         btn
                         type="button"
-                        matRipple
+                        ripple
                         class="min-w-32"
                         [disabled]="!!loading()"
                         (click)="save()"
@@ -301,16 +298,15 @@ export type AlertType = 'threshold' | 'status' | 'custom';
         CommonModule,
         TranslatePipe,
         IconComponent,
-        MatRippleModule,
         RouterModule,
         FormsModule,
-        MatFormFieldModule,
-        MatInputModule,
+        FormFieldComponent,
         SettingsToggleComponent,
-        MatSelectModule,
+        SelectComponent,
+        OptionComponent,
         SimpleTableComponent,
         SystemSearchFieldComponent,
-        MatTooltipModule,
+        TooltipDirective,
         FormField,
     ],
 })
@@ -320,7 +316,7 @@ export class DashboardAlertManageComponent
 {
     private _service = inject(DashboardsService);
     private readonly _destroy_ref = inject(DestroyRef);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _route = inject(ActivatedRoute);
     private _router = inject(Router);
 
@@ -391,18 +387,21 @@ export class DashboardAlertManageComponent
     public async editCondition(condition: TriggerComparison = null) {
         const system = this.template_system();
         if (!system) return;
-        const ref = this._dialog.open(AlertConditionModalComponent, {
-            data: {
-                alert: this.model(),
-                condition: condition
-                    ? JSON.parse(JSON.stringify(condition))
-                    : undefined,
-                system: system,
+        const ref = this._dialog.open<TriggerConditions>(
+            AlertConditionModalComponent,
+            {
+                data: {
+                    alert: this.model(),
+                    condition: condition
+                        ? JSON.parse(JSON.stringify(condition))
+                        : undefined,
+                    system: system,
+                },
             },
-        });
+        );
         const result: TriggerConditions | null = await new Promise(
             (resolve) => {
-                const sub = ref.afterClosed().subscribe((value) => {
+                const sub = ref.closed.subscribe((value) => {
                     sub.unsubscribe();
                     resolve(value);
                 });

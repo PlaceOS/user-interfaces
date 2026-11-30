@@ -6,7 +6,6 @@ import {
     output,
     signal,
 } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import {
     CalendarEvent,
     DialogEvent,
@@ -20,19 +19,17 @@ import { EventFormService } from '@placeos/events';
 
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { AssetListFieldComponent } from '@placeos/assets';
 import {
     CateringListFieldComponent,
     CateringOrderStateService,
 } from '@placeos/catering';
 import {
+    FormFieldComponent,
     FullscreenModalShellComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
     TranslatePipe,
 } from '@placeos/components';
 import {
@@ -41,6 +38,7 @@ import {
     UserListFieldComponent,
 } from '@placeos/form-fields';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { MeetingFormDetailsComponent } from 'libs/events/src/lib/meeting-form-details.component';
 
 @Component({
@@ -72,7 +70,7 @@ import { MeetingFormDetailsComponent } from 'libs/events/src/lib/meeting-form-de
                             type="button"
                             icon
                             name="toggle-details-meeting"
-                            matRipple
+                            ripple
                             [attr.aria-label]="'COMMON.DETAILS' | translate"
                             [attr.aria-expanded]="!hide_block().details"
                             (click)="
@@ -115,7 +113,7 @@ import { MeetingFormDetailsComponent } from 'libs/events/src/lib/meeting-form-de
                                 type="button"
                                 icon
                                 name="toggle-attendees-meeting"
-                                matRipple
+                                ripple
                                 [attr.aria-label]="
                                     'CALENDAR_EVENT.ATTENDEES' | translate
                                 "
@@ -145,16 +143,18 @@ import { MeetingFormDetailsComponent } from 'libs/events/src/lib/meeting-form-de
                                 [flags]="true"
                             ></a-user-list-field>
                             @if (can_notify_new_attendees_only()) {
-                                <mat-checkbox
-                                    name="notify-new-attendees-only"
-                                    [(ngModel)]="notify_new_attendees_only"
-                                    [ngModelOptions]="{ standalone: true }"
-                                >
+                                <label class="flex items-center gap-2">
+                                    <input
+                                        type="checkbox"
+                                        name="notify-new-attendees-only"
+                                        [(ngModel)]="notify_new_attendees_only"
+                                        [ngModelOptions]="{ standalone: true }"
+                                    />
                                     {{
                                         'CALENDAR_EVENT.NOTIFY_NEW_ATTENDEES_ONLY'
                                             | translate
                                     }}
-                                </mat-checkbox>
+                                </label>
                             }
                         </div>
                     </section>
@@ -174,7 +174,7 @@ import { MeetingFormDetailsComponent } from 'libs/events/src/lib/meeting-form-de
                             type="button"
                             icon
                             name="toggle-spaces-meeting"
-                            matRipple
+                            ripple
                             [attr.aria-label]="'RESOURCE.ROOM' | translate"
                             [attr.aria-expanded]="!hide_block().resources"
                             (click)="
@@ -232,7 +232,7 @@ import { MeetingFormDetailsComponent } from 'libs/events/src/lib/meeting-form-de
                                 type="button"
                                 icon
                                 name="toggle-catering-meeting"
-                                matRipple
+                                ripple
                                 [attr.aria-label]="
                                     'RESOURCE.CATERING' | translate
                                 "
@@ -268,11 +268,8 @@ import { MeetingFormDetailsComponent } from 'libs/events/src/lib/meeting-form-de
                                 }"
                             ></catering-list-field>
                             @if (model().catering?.length && has_codes()) {
-                                <mat-form-field
-                                    appearance="outline"
-                                    class="mt-2 w-full"
-                                >
-                                    <mat-select
+                                <app-form-field class="mt-2 w-full">
+                                    <app-select
                                         [formField]="form.catering_charge_code"
                                         [placeholder]="
                                             'CATERING.CHARGE_CODE' | translate
@@ -290,27 +287,26 @@ import { MeetingFormDetailsComponent } from 'libs/events/src/lib/meeting-form-de
                                                     | translate
                                             "
                                         />
-                                        <mat-option class="hidden"></mat-option>
+                                        <app-option class="hidden"></app-option>
                                         @for (
                                             code of filtered_codes();
                                             track code
                                         ) {
-                                            <mat-option [value]="code">
+                                            <app-option [value]="code">
                                                 {{ code }}
-                                            </mat-option>
+                                            </app-option>
                                         }
-                                    </mat-select>
-                                    <mat-error>
+                                    </app-select>
+                                    <div error>
                                         {{
                                             'CALENDAR_EVENT.CATERING_CHARGE_CODE_REQUIRED'
                                                 | translate
                                         }}
-                                    </mat-error>
-                                </mat-form-field>
+                                    </div>
+                                </app-form-field>
                             }
                             @if (model().catering?.length) {
-                                <mat-form-field
-                                    appearance="outline"
+                                <app-form-field
                                     class="w-full"
                                     [class.mt-2]="
                                         !(
@@ -320,20 +316,19 @@ import { MeetingFormDetailsComponent } from 'libs/events/src/lib/meeting-form-de
                                     "
                                 >
                                     <textarea
-                                        matInput
                                         [formField]="form.catering_notes"
                                         [placeholder]="
                                             'CALENDAR_EVENT.CATERING_NOTES'
                                                 | translate
                                         "
                                     ></textarea>
-                                    <mat-error>
+                                    <div error>
                                         {{
                                             'CALENDAR_EVENT.CATERING_NOTES_REQUIRED'
                                                 | translate
                                         }}
-                                    </mat-error>
-                                </mat-form-field>
+                                    </div>
+                                </app-form-field>
                             }
                         </div>
                     </section>
@@ -354,7 +349,7 @@ import { MeetingFormDetailsComponent } from 'libs/events/src/lib/meeting-form-de
                                 type="button"
                                 icon
                                 name="toggle-assets-meeting"
-                                matRipple
+                                ripple
                                 [attr.aria-label]="
                                     'RESOURCE.ASSETS' | translate
                                 "
@@ -438,28 +433,26 @@ import { MeetingFormDetailsComponent } from 'libs/events/src/lib/meeting-form-de
         SpaceListFieldComponent,
         AssetListFieldComponent,
         CateringListFieldComponent,
-        MatFormFieldModule,
-        MatInputModule,
+        FormFieldComponent,
         TranslatePipe,
         IconComponent,
         FormField,
         MeetingFormDetailsComponent,
         UserListFieldComponent,
-        MatAutocompleteModule,
-        MatCheckboxModule,
+        OptionComponent,
         FormsModule,
-        MatSelectModule,
+        SelectComponent,
     ],
 })
 export class EventBookModalComponent implements OnInit {
     private _data = inject<{
         event: CalendarEvent;
-    }>(MAT_DIALOG_DATA);
+    }>(DIALOG_DATA);
     private _event_form = inject(EventFormService);
     private _settings = inject(SettingsService);
     private _catering = inject(CateringOrderStateService);
     private _dialog_ref =
-        inject<MatDialogRef<EventBookModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, EventBookModalComponent>>(DialogRef);
 
     public readonly event = output<DialogEvent>();
     public readonly loading = signal(false);

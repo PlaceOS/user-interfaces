@@ -1,14 +1,10 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
 import { RouterModule } from '@angular/router';
 import {
     AuthenticatedImageDirective,
+    DialogCloseDirective,
     IconComponent,
     TranslatePipe,
 } from '@placeos/components';
@@ -56,8 +52,8 @@ import {
             </div>
             <button
                 icon
-                matRipple
-                mat-dialog-close
+                ripple
+                appDialogClose
                 class="bg-base-100 absolute top-2 right-2"
                 [attr.aria-label]="'COMMON.CLOSE' | translate"
             >
@@ -68,17 +64,16 @@ import {
     styles: [``],
     imports: [
         CommonModule,
-        MatDialogModule,
+        DialogCloseDirective,
         AuthenticatedImageDirective,
         TranslatePipe,
         IconComponent,
         RouterModule,
-        MatRippleModule,
     ],
 })
 export class DealDetailsModalComponent {
-    public readonly deal = inject(MAT_DIALOG_DATA);
-    private _dialog_ref = inject(MatDialogRef<DealDetailsModalComponent>);
+    public readonly deal = inject(DIALOG_DATA);
+    private _dialog_ref = inject(DialogRef<unknown, DealDetailsModalComponent>);
 
     public close() {
         this._dialog_ref.close();

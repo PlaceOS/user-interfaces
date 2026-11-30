@@ -1,3 +1,4 @@
+import { Dialog } from '@angular/cdk/dialog';
 import {
     Component,
     computed,
@@ -8,12 +9,6 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { AssetListFieldComponent } from '@placeos/assets';
 import {
     BookingFlowOptions,
@@ -28,7 +23,14 @@ import {
     settingSignal,
     SettingsService,
 } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    FormFieldComponent,
+    IconComponent,
+    OptionComponent,
+    SelectComponent,
+    SelectTriggerDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import {
     DateFieldComponent,
     DurationFieldComponent,
@@ -50,16 +52,13 @@ export type DeskFormType = 'single' | 'group' | 'other';
             @if (has_form_types()) {
                 <!-- Mobile select dropdown -->
                 <div class="mb-4 flex w-full sm:hidden">
-                    <mat-form-field
-                        appearance="outline"
-                        class="no-subscript w-full"
-                    >
-                        <mat-select
+                    <app-form-field class="no-subscript w-full">
+                        <app-select
                             [ngModel]="active_form()"
                             (ngModelChange)="setActiveForm($event)"
                             [ngModelOptions]="{ standalone: true }"
                         >
-                            <mat-select-trigger>
+                            <app-select-trigger>
                                 <div class="flex items-center space-x-2">
                                     <icon class="text-xl">{{
                                         form_type_config()[active_form()].icon
@@ -69,27 +68,27 @@ export type DeskFormType = 'single' | 'group' | 'other';
                                             | translate
                                     }}</span>
                                 </div>
-                            </mat-select-trigger>
-                            <mat-option value="single">
+                            </app-select-trigger>
+                            <app-option value="single">
                                 <div class="flex items-center space-x-2">
                                     <icon class="text-xl">person</icon>
                                     <span>{{
                                         'BOOKINGS.DESK_LONE' | translate
                                     }}</span>
                                 </div>
-                            </mat-option>
+                            </app-option>
                             @if (allow_groups()) {
-                                <mat-option value="group">
+                                <app-option value="group">
                                     <div class="flex items-center space-x-2">
                                         <icon class="text-xl">group_add</icon>
                                         <span>{{
                                             'BOOKINGS.DESK_GROUP' | translate
                                         }}</span>
                                     </div>
-                                </mat-option>
+                                </app-option>
                             }
                             @if (can_book_for_others()) {
-                                <mat-option value="other">
+                                <app-option value="other">
                                     <div class="flex items-center space-x-2">
                                         <icon class="text-xl">person_add</icon>
                                         <span>{{
@@ -97,10 +96,10 @@ export type DeskFormType = 'single' | 'group' | 'other';
                                                 | translate
                                         }}</span>
                                     </div>
-                                </mat-option>
+                                </app-option>
                             }
-                        </mat-select>
-                    </mat-form-field>
+                        </app-select>
+                    </app-form-field>
                 </div>
                 <!-- Desktop button toggle -->
                 <div
@@ -108,7 +107,7 @@ export type DeskFormType = 'single' | 'group' | 'other';
                 >
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="border-base-300 hover:bg-base-300 flex-1 space-x-2 border"
                         [class.clear]="active_form() !== 'single'"
                         (click)="setActiveForm('single')"
@@ -119,7 +118,7 @@ export type DeskFormType = 'single' | 'group' | 'other';
                     @if (allow_groups()) {
                         <button
                             btn
-                            matRipple
+                            ripple
                             class="border-base-300 hover:bg-base-300 flex-1 space-x-2 border"
                             [class.clear]="active_form() !== 'group'"
                             (click)="setActiveForm('group')"
@@ -131,7 +130,7 @@ export type DeskFormType = 'single' | 'group' | 'other';
                     @if (can_book_for_others()) {
                         <button
                             btn
-                            matRipple
+                            ripple
                             class="border-base-300 hover:bg-base-300 flex-1 space-x-2 border"
                             [class.clear]="active_form() !== 'other'"
                             (click)="setActiveForm('other')"
@@ -161,19 +160,18 @@ export type DeskFormType = 'single' | 'group' | 'other';
                         <label for="title"
                             >{{ 'FORM.TITLE' | translate }}<span>*</span></label
                         >
-                        <mat-form-field appearance="outline" class="w-full">
+                        <app-form-field class="w-full">
                             <input
-                                matInput
                                 [formField]="form.title"
                                 [placeholder]="
                                     'BOOKINGS.DESK_TITLE_PLACEHOLDER'
                                         | translate
                                 "
                             />
-                            <mat-error>{{
-                                'FORM.TITLE_REQUIRED' | translate
-                            }}</mat-error>
-                        </mat-form-field>
+                            <div error>
+                                {{ 'FORM.TITLE_REQUIRED' | translate }}
+                            </div>
+                        </app-form-field>
                     </div>
                 }
                 <!-- On larger screens the desk select filters hold these fields -->
@@ -185,12 +183,15 @@ export type DeskFormType = 'single' | 'group' | 'other';
                         <label for="date">{{ 'FORM.DATE' | translate }}</label>
                         <date-field [formField]="form.date" [to]="end_date()" />
                         @if (allow_all_day()) {
-                            <mat-checkbox
-                                [formField]="form.all_day"
-                                class="absolute -top-2 right-2"
+                            <label
+                                class="absolute -top-2 right-2 flex items-center gap-2"
                             >
+                                <input
+                                    type="checkbox"
+                                    [formField]="form.all_day"
+                                />
                                 {{ 'COMMON.ALL_DAY' | translate }}
-                            </mat-checkbox>
+                            </label>
                         }
                     </div>
                     @if (!form_value().all_day && allow_time_changes()) {
@@ -244,25 +245,33 @@ export type DeskFormType = 'single' | 'group' | 'other';
                             [available_days]="available_days()"
                         ></recurrence-field>
                         @if (model().id) {
-                            <mat-checkbox [formField]="form.update_master">
+                            <label class="flex items-center gap-2">
+                                <input
+                                    type="checkbox"
+                                    [formField]="form.update_master"
+                                />
                                 {{ 'FORM.UPDATE_FUTURE' | translate }}
-                            </mat-checkbox>
+                            </label>
                         }
                     </div>
                 }
                 @if (can_book_lockers()) {
                     <div class="flex items-center space-x-2">
-                        <mat-checkbox
-                            [ngModel]="requires_locker()"
-                            (ngModelChange)="
-                                setUserValues({
-                                    secondary_resource: $event ? 'locker' : '',
-                                })
-                            "
-                            [ngModelOptions]="{ standalone: true }"
-                        >
+                        <label class="flex items-center gap-2">
+                            <input
+                                type="checkbox"
+                                [ngModel]="requires_locker()"
+                                (ngModelChange)="
+                                    setUserValues({
+                                        secondary_resource: $event
+                                            ? 'locker'
+                                            : '',
+                                    })
+                                "
+                                [ngModelOptions]="{ standalone: true }"
+                            />
                             {{ 'BOOKINGS.DESK_REQUIRE_LOCKER' | translate }}
-                        </mat-checkbox>
+                        </label>
                     </div>
                 }
                 @if (active_form() === 'group') {
@@ -280,7 +289,7 @@ export type DeskFormType = 'single' | 'group' | 'other';
                             @if (allow_time_changes()) {
                                 <button
                                     btn
-                                    matRipple
+                                    ripple
                                     type="button"
                                     name="find-availability"
                                     class="inverse min-w-1/4 flex-1 sm:flex-none"
@@ -328,11 +337,10 @@ export type DeskFormType = 'single' | 'group' | 'other';
     `,
     styles: [``],
     imports: [
-        MatRippleModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatCheckboxModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
+        SelectTriggerDirective,
         DateFieldComponent,
         DurationFieldComponent,
         TimeFieldComponent,
@@ -350,7 +358,7 @@ export class DeskFlowDetailsComponent {
     private _booking_form = inject(BookingFormService);
     private _org = inject(OrganisationService);
     private _settings = inject(SettingsService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
 
     /** Selected booking type. The parent flow reads it when it confirms */
     public readonly active_form = model<DeskFormType>('single');
@@ -537,7 +545,7 @@ export class DeskFlowDetailsComponent {
                 duration,
             },
         });
-        ref.afterClosed().subscribe((result) => {
+        ref.closed.subscribe((result) => {
             if (!result) return;
             this.model.update((m) => ({
                 ...m,

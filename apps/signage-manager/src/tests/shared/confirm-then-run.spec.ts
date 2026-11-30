@@ -1,17 +1,17 @@
-import type { MatDialog } from '@angular/material/dialog';
 import { NEVER, of } from 'rxjs';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { confirmThenRun } from '../../app/shared/confirm-then-run';
 
 /** Dialog whose confirm modal closes with `reason` */
 function confirmDialog(reason: string) {
     const ref = {
         componentInstance: { event: NEVER, loading: { set: vi.fn() } },
-        afterClosed: () => of({ reason }),
+        closed: of({ reason }),
         close: vi.fn(),
         disableClose: false,
     };
-    const dialog = { open: vi.fn(() => ref) } as unknown as MatDialog;
+    const dialog = { open: vi.fn(() => ref) } as unknown as Dialog;
     return { dialog, ref };
 }
 

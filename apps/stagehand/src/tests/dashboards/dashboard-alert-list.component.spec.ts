@@ -65,14 +65,14 @@ describe('DashboardAlertListComponent', () => {
 
     it('should show the progress bar only while loading', () => {
         build({ params: { id: 'dash-1' } });
-        expect(spectator.query('mat-progress-bar')?.classList).toContain(
+        expect(spectator.query('app-progress-bar')?.classList).toContain(
             'opacity-0',
         );
 
         service.loading.set(['ALERT_LIST']);
         spectator.detectChanges();
 
-        expect(spectator.query('mat-progress-bar')?.classList).not.toContain(
+        expect(spectator.query('app-progress-bar')?.classList).not.toContain(
             'opacity-0',
         );
     });

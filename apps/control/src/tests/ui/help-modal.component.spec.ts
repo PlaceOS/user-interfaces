@@ -1,4 +1,3 @@
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import {
     AuthenticatedImageDirective,
@@ -6,6 +5,7 @@ import {
 } from '@placeos/components';
 import { MockComponent, MockDirective } from 'ng-mocks';
 
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { HelpModalComponent } from '../../app/ui/help-modal.component';
 
 const ITEMS = [
@@ -23,7 +23,7 @@ describe('HelpModalComponent', () => {
         ],
         providers: [
             {
-                provide: MAT_DIALOG_DATA,
+                provide: DIALOG_DATA,
                 useValue: { items: ITEMS, active_id: 'b' },
             },
         ],
@@ -31,7 +31,7 @@ describe('HelpModalComponent', () => {
 
     const setup = (data: unknown = { items: ITEMS, active_id: 'b' }) =>
         (spectator = createComponent({
-            providers: [{ provide: MAT_DIALOG_DATA, useValue: data }],
+            providers: [{ provide: DIALOG_DATA, useValue: data }],
         }));
 
     it('should initialise active item from the active_id', () => {

@@ -1,21 +1,17 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
 import { i18n, notifyError } from '@placeos/common';
 import {
     AnnounceDirective,
-    DIALOG_TITLE_STYLES,
+    DialogCloseDirective,
+    DialogTitleDirective,
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
+    SpinnerComponent,
     TranslatePipe,
 } from '@placeos/components';
 import {
@@ -48,15 +44,15 @@ export interface PlaylistRequestApprovalModalResult {
         <header
             class="bg-base-200 sticky top-0 z-10 m-2 w-[calc(100%-1rem)] rounded-sm border-none p-2"
         >
-            <h2 mat-dialog-title class="px-2 text-xl font-medium">
+            <h2 appDialogTitle class="px-2 text-xl font-medium">
                 {{ 'SIGNAGE_MANAGER.REQUEST_APPROVAL' | translate }}
             </h2>
             @if (!loading()) {
                 <button
                     icon
                     type="button"
-                    matRipple
-                    mat-dialog-close
+                    ripple
+                    appDialogClose
                     [attr.aria-label]="
                         'SIGNAGE_MANAGER.CLOSE_REQUEST_APPROVAL' | translate
                     "
@@ -83,37 +79,30 @@ export interface PlaylistRequestApprovalModalResult {
                             for="approval-approver"
                             >{{ 'SIGNAGE_MANAGER.APPROVER' | translate }}</label
                         >
-                        <mat-form-field
-                            appearance="outline"
-                            class="no-subscript w-full"
-                        >
-                            <mat-select
+                        <app-form-field class="no-subscript w-full">
+                            <app-select
                                 id="approval-approver"
                                 aria-labelledby="approval-approver-label"
                                 name="approval-approver"
                                 [(ngModel)]="selected_approver_id"
                             >
-                                <mat-option value="">{{
+                                <app-option value="">{{
                                     'SIGNAGE_MANAGER.ANYONE' | translate
-                                }}</mat-option>
+                                }}</app-option>
                                 @for (item of data.approvers; track item.id) {
-                                    <mat-option [value]="item.id">
+                                    <app-option [value]="item.id">
                                         {{ item.name || item.id }}
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                        </mat-form-field>
+                            </app-select>
+                        </app-form-field>
                     </div>
                     <div>
                         <label for="message">{{
                             'SIGNAGE_MANAGER.MESSAGE' | translate
                         }}</label>
-                        <mat-form-field
-                            appearance="outline"
-                            class="no-subscript w-full"
-                        >
+                        <app-form-field class="no-subscript w-full">
                             <textarea
-                                matInput
                                 id="message"
                                 name="message"
                                 class="min-h-28 resize-y"
@@ -123,12 +112,12 @@ export interface PlaylistRequestApprovalModalResult {
                                 "
                                 [(ngModel)]="message"
                             ></textarea>
-                        </mat-form-field>
+                        </app-form-field>
                     </div>
                 }
                 <button
                     type="button"
-                    matRipple
+                    ripple
                     class="border-base-300 bg-base-100 flex w-full items-center justify-between rounded-sm border p-2 text-left"
                     [class.bg-base-200]="show_preview()"
                     [attr.aria-pressed]="show_preview()"
@@ -179,9 +168,9 @@ export interface PlaylistRequestApprovalModalResult {
                     <button
                         btn
                         type="button"
-                        matRipple
+                        ripple
                         class="inverse w-36"
-                        mat-dialog-close
+                        appDialogClose
                     >
                         {{ 'COMMON.CANCEL' | translate }}
                     </button>
@@ -190,7 +179,7 @@ export interface PlaylistRequestApprovalModalResult {
                     <button
                         btn
                         type="button"
-                        matRipple
+                        ripple
                         class="inverse w-40"
                         [disabled]="!has_previous_version()"
                         (click)="undoChanges()"
@@ -202,7 +191,7 @@ export interface PlaylistRequestApprovalModalResult {
                     <button
                         btn
                         type="button"
-                        matRipple
+                        ripple
                         class="w-44"
                         (click)="submit()"
                     >
@@ -215,23 +204,22 @@ export interface PlaylistRequestApprovalModalResult {
                 <div
                     class="flex flex-col items-center justify-center space-y-4 px-32 py-16"
                 >
-                    <mat-spinner diameter="32" aria-hidden="true" />
+                    <app-spinner diameter="32" aria-hidden="true" />
                     <p announce>{{ loading() }}</p>
                 </div>
             </div>
         }
     `,
-    styles: [DIALOG_TITLE_STYLES],
     imports: [
         AnnounceDirective,
         CommonModule,
         FormsModule,
-        MatRippleModule,
-        MatDialogModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatProgressSpinnerModule,
-        MatSelectModule,
+        DialogCloseDirective,
+        DialogTitleDirective,
+        FormFieldComponent,
+        SpinnerComponent,
+        SelectComponent,
+        OptionComponent,
         IconComponent,
         PlaylistApprovalPreviewComponent,
         TranslatePipe,
@@ -242,14 +230,14 @@ export class PlaylistRequestApprovalModalComponent {
     private readonly _media_preview = inject(MediaPreviewService);
     private readonly _playlist_service = inject(SignagePlaylistService);
     public readonly data =
-        inject<PlaylistRequestApprovalModalData>(MAT_DIALOG_DATA);
+        inject<PlaylistRequestApprovalModalData>(DIALOG_DATA);
     private readonly _dialog_ref =
         inject<
-            MatDialogRef<
-                PlaylistRequestApprovalModalComponent,
-                PlaylistRequestApprovalModalResult
+            DialogRef<
+                PlaylistRequestApprovalModalResult,
+                PlaylistRequestApprovalModalComponent
             >
-        >(MatDialogRef);
+        >(DialogRef);
 
     public readonly selected_approver_id = signal(
         this.data.selected_approver_id || '',

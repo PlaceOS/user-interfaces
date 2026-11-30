@@ -1,6 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { MatRippleModule } from '@angular/material/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { settingSignal } from '@placeos/common';
 import { SafePipe, TranslatePipe } from '@placeos/components';
@@ -42,7 +41,7 @@ import { TopbarComponent } from './topbar.component';
                                         | translate
                                 }}
                             </p>
-                            <a btn matRipple class="mt-6" [routerLink]="['/']">
+                            <a btn ripple class="mt-6" [routerLink]="['/']">
                                 {{
                                     'APP.WORKPLACE.BOOKING_FINISHED' | translate
                                 }}
@@ -68,7 +67,6 @@ import { TopbarComponent } from './topbar.component';
         RouterModule,
         SafePipe,
         TranslatePipe,
-        MatRippleModule,
         TopbarComponent,
         FooterMenuComponent,
     ],

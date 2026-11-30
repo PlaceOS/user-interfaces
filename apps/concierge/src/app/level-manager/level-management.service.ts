@@ -7,7 +7,6 @@ import {
     resource,
     signal,
 } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
     BuildingLevel,
     OrganisationService,
@@ -24,13 +23,14 @@ export interface LevelListOptions {
     search?: string;
 }
 
+import { Dialog } from '@angular/cdk/dialog';
 import { confirmAction, errorText } from '../ui/modal-actions';
 @Injectable({
     providedIn: 'root',
 })
 export class LevelManagementService {
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
 
     private _options = signal<LevelListOptions>({});
 
@@ -90,10 +90,10 @@ export class LevelManagementService {
     }
 
     public editLevel(level: PlaceZone = new PlaceZone()) {
-        const ref = this._dialog.open(LevelModalComponent, {
+        const ref = this._dialog.open<PlaceZone>(LevelModalComponent, {
             data: level,
         });
-        ref.afterClosed().subscribe((data) => {
+        ref.closed.subscribe((data) => {
             if (data) this._org.addZone(data);
         });
     }

@@ -1,7 +1,5 @@
 import { Component, OnInit, inject, resource, signal } from '@angular/core';
 import { FormField } from '@angular/forms/signals';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
     generateAssetPurchaseOrderForm,
@@ -19,6 +17,7 @@ import {
     patchSignalModel,
 } from '@placeos/common';
 import {
+    FormFieldComponent,
     FullscreenModalShellComponent,
     SimpleTableComponent,
     TranslatePipe,
@@ -53,41 +52,43 @@ import { AssetManagerStateService } from './asset-manager-state.service';
                         {{ 'APP.CONCIERGE.ASSETS_PURCHASE_NUMBER' | translate
                         }}<span>*</span>
                     </label>
-                    <mat-form-field appearance="outline">
+                    <app-form-field>
                         <input
                             id="asset-purchase-order-form-order-number"
-                            matInput
                             [placeholder]="
                                 'APP.CONCIERGE.ASSETS_PURCHASE_NUMBER'
                                     | translate
                             "
                             [formField]="form.purchase_order_number"
                         />
-                        <mat-error>{{
-                            'APP.CONCIERGE.ASSETS_PURCHASE_NUMBER_REQUIRED'
-                                | translate
-                        }}</mat-error>
-                    </mat-form-field>
+                        <div error>
+                            {{
+                                'APP.CONCIERGE.ASSETS_PURCHASE_NUMBER_REQUIRED'
+                                    | translate
+                            }}
+                        </div>
+                    </app-form-field>
                 </div>
                 <div class="flex flex-col space-y-2">
                     <label for="asset-purchase-order-form-invoice-number">{{
                         'APP.CONCIERGE.ASSETS_PURCHASE_INVOICE' | translate
                     }}</label>
-                    <mat-form-field appearance="outline">
+                    <app-form-field>
                         <input
                             id="asset-purchase-order-form-invoice-number"
-                            matInput
                             [placeholder]="
                                 'APP.CONCIERGE.ASSETS_PURCHASE_INVOICE'
                                     | translate
                             "
                             [formField]="form.invoice_number"
                         />
-                        <mat-error>{{
-                            'APP.CONCIERGE.ASSETS_PURCHASE_INVOICE_REQUIRED'
-                                | translate
-                        }}</mat-error>
-                    </mat-form-field>
+                        <div error>
+                            {{
+                                'APP.CONCIERGE.ASSETS_PURCHASE_INVOICE_REQUIRED'
+                                    | translate
+                            }}
+                        </div>
+                    </app-form-field>
                 </div>
                 <div class="flex space-x-2">
                     <div class="flex flex-1 flex-col space-y-2">
@@ -109,14 +110,13 @@ import { AssetManagerStateService } from './asset-manager-state.service';
                         <label for="asset-purchase-order-form-unit-price">{{
                             'APP.CONCIERGE.ASSETS_PURCHASE_PRICE' | translate
                         }}</label>
-                        <mat-form-field appearance="outline" class="w-full">
-                            <div matPrefix>$</div>
+                        <app-form-field class="w-full">
+                            <div prefix>$</div>
                             <input
                                 id="asset-purchase-order-form-unit-price"
-                                matInput
                                 [formField]="form.unit_price"
                             />
-                        </mat-form-field>
+                        </app-form-field>
                     </div>
                 </div>
                 <div class="flex space-x-2">
@@ -196,8 +196,7 @@ import { AssetManagerStateService } from './asset-manager-state.service';
         SimpleTableComponent,
         TranslatePipe,
         DateFieldComponent,
-        MatFormFieldModule,
-        MatInputModule,
+        FormFieldComponent,
         FormField,
     ],
 })

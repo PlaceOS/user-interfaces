@@ -303,7 +303,7 @@ test.describe('US-SM-026 & US-SM-027: Push Notification Settings', () => {
         await openNotificationSettings(page);
 
         // Check for dialog content - severity toggles
-        const dialog = page.locator('mat-dialog-container');
+        const dialog = page.locator('.cdk-dialog-container');
         await expect(dialog).toBeVisible({ timeout: ACTION_TIMEOUT });
     });
 
@@ -331,8 +331,8 @@ test.describe('Sidebar - Region and Building Filters', () => {
 
         // Region/building filters may or may not be visible depending on org data
         const sidebar = page.locator('[sidebar]');
-        const mat_select = sidebar.locator('mat-select');
-        const count = await mat_select.count();
+        const select = sidebar.locator('app-select');
+        const count = await select.count();
 
         // There may be region/building selects or not, depending on mock data
         expect(count >= 0).toBeTruthy();

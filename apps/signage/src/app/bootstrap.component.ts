@@ -25,13 +25,13 @@ import {
 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
 import {
+    FormFieldComponent,
     LoadErrorComponent,
+    OptionComponent,
     RemoteSetupQrComponent,
+    SelectComponent,
+    SpinnerComponent,
     TranslatePipe,
     VirtualKeyboardComponent,
 } from '@placeos/components';
@@ -59,7 +59,7 @@ const STORE_TEMPLATE_KEY = `${STORE_PREFIX}.template`;
                 </header>
                 @if (loading()) {
                     <div class="m-auto flex flex-col items-center p-8">
-                        <mat-spinner [diameter]="32"></mat-spinner>
+                        <app-spinner [diameter]="32"></app-spinner>
                         <p>{{ loading() }}</p>
                     </div>
                 } @else if (displays_failed()) {
@@ -69,8 +69,8 @@ const STORE_TEMPLATE_KEY = `${STORE_PREFIX}.template`;
                         <label for="display">
                             {{ 'APP.SIGNAGE.BOOTSTRAP_DISPLAY' | translate }}
                         </label>
-                        <mat-form-field appearance="outline">
-                            <mat-select
+                        <app-form-field>
+                            <app-select
                                 #select
                                 name="display"
                                 [(ngModel)]="active_display"
@@ -81,7 +81,7 @@ const STORE_TEMPLATE_KEY = `${STORE_PREFIX}.template`;
                                 [disabled]="!displays().length"
                             >
                                 @for (option of displays(); track option.id) {
-                                    <mat-option [value]="option.id">
+                                    <app-option [value]="option.id">
                                         <div
                                             class="flex flex-col leading-tight"
                                         >
@@ -103,41 +103,41 @@ const STORE_TEMPLATE_KEY = `${STORE_PREFIX}.template`;
                                                 }}
                                             </div>
                                         </div>
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                        </mat-form-field>
+                            </app-select>
+                        </app-form-field>
                         @if (templates_enabled()) {
                             <label for="template">
                                 {{
                                     'APP.SIGNAGE.BOOTSTRAP_TEMPLATE' | translate
                                 }}
                             </label>
-                            <mat-form-field appearance="outline">
-                                <mat-select
+                            <app-form-field>
+                                <app-select
                                     name="template"
                                     [(ngModel)]="active_template"
                                 >
-                                    <mat-option value="">
+                                    <app-option value="">
                                         {{
                                             'APP.SIGNAGE.BOOTSTRAP_TEMPLATE_NONE'
                                                 | translate
                                         }}
-                                    </mat-option>
+                                    </app-option>
                                     @for (
                                         option of templates();
                                         track option.id
                                     ) {
-                                        <mat-option [value]="option.id">
+                                        <app-option [value]="option.id">
                                             {{ option.name }}
-                                        </mat-option>
+                                        </app-option>
                                     }
-                                </mat-select>
-                            </mat-form-field>
+                                </app-select>
+                            </app-form-field>
                         }
                         <button
                             btn
-                            matRipple
+                            ripple
                             class="mb-2 w-full"
                             [disabled]="!active_display()"
                             (click)="bootstrapPanel()"
@@ -164,7 +164,7 @@ const STORE_TEMPLATE_KEY = `${STORE_PREFIX}.template`;
     `,
     styles: [
         `
-            mat-form-field {
+            app-form-field {
                 width: 100%;
             }
 
@@ -176,10 +176,10 @@ const STORE_TEMPLATE_KEY = `${STORE_PREFIX}.template`;
     imports: [
         CommonModule,
         TranslatePipe,
-        MatRippleModule,
-        MatProgressSpinnerModule,
-        MatFormFieldModule,
-        MatSelectModule,
+        SpinnerComponent,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         FormsModule,
         LoadErrorComponent,
         RemoteSetupQrComponent,

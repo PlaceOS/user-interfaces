@@ -98,8 +98,8 @@ export class ParkingForm {
     async setChecked(box: Locator, want: boolean): Promise<void> {
         if (!(await box.count())) return;
         if ((await box.isChecked()) === want) return;
-        // `force`, because Material hides the real input behind its own markup.
-        await box.click({ force: true, timeout: 10_000 });
+        // The native input takes the click.
+        await box.click({ timeout: 10_000 });
     }
 
     /**
@@ -207,7 +207,7 @@ export class ParkingForm {
     async chooseSpace(name: string): Promise<void> {
         await this.addSpaceButton.click({ timeout: 10_000 });
         const modal = this.page.locator(
-            'parking-select-modal, mat-dialog-container',
+            'parking-select-modal, .cdk-dialog-container',
         );
         await expect(
             modal.first(),

@@ -11,7 +11,6 @@ import {
 import { generateQRCode } from '@placeos/common/qr-code';
 
 import { CommonModule } from '@angular/common';
-import { MatRippleModule } from '@angular/material/core';
 import {
     AuthenticatedImageDirective,
     TranslatePipe,
@@ -120,7 +119,7 @@ import { PanelStateService } from './panel-state.service';
                 >
                     <button
                         book-tag
-                        matRipple
+                        ripple
                         aria-controls="event-qr-code"
                         [attr.aria-expanded]="show_qr()"
                         (click)="toggleQRShow()"
@@ -163,12 +162,7 @@ import { PanelStateService } from './panel-state.service';
             }
         `,
     ],
-    imports: [
-        CommonModule,
-        MatRippleModule,
-        AuthenticatedImageDirective,
-        TranslatePipe,
-    ],
+    imports: [CommonModule, AuthenticatedImageDirective, TranslatePipe],
 })
 export class EventPanelComponent extends AsyncHandler implements OnInit {
     private _settings = inject(SettingsService);

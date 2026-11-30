@@ -1,7 +1,6 @@
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatMenuModule } from '@angular/material/menu';
 import {
     AsyncHandler,
     Booking,
@@ -163,7 +162,7 @@ import { SplitJoinPipe } from './split-join.pipe';
         <ng-template #approval_template let-row="row">
             <div class="px-4 py-2">
                 <button
-                    matRipple
+                    ripple
                     class="!bg-opacity-20 flex w-full items-center space-x-2 rounded-3xl px-2 py-1 text-left"
                     [class.bg-success]="row.status === 'approved'"
                     [class.bg-error]="row.status === 'declined'"
@@ -171,7 +170,7 @@ import { SplitJoinPipe } from './split-join.pipe';
                     [class.text-success-content]="row.status === 'approved'"
                     [class.text-error-content]="row.status === 'declined'"
                     [class.text-warning-content]="row.status === 'tentative'"
-                    [matMenuTriggerFor]="menu"
+                    [cdkMenuTriggerFor]="menu"
                     (click)="$event.stopPropagation()"
                     [disabled]="loading()[row.id]"
                 >
@@ -188,37 +187,39 @@ import { SplitJoinPipe } from './split-join.pipe';
                     <icon class="text-2xl">expand_more</icon>
                 </button>
             </div>
-            <mat-menu #menu="matMenu">
-                <button mat-menu-item (click)="setStatus(row, 'approved')">
-                    <div class="flex items-center space-x-2">
-                        <icon class="text-2xl">event_available</icon>
-                        <div class="pr-2">
-                            {{
-                                'APP.CONCIERGE.ASSETS_REQUESTS_ACTION_APPROVE'
-                                    | translate
-                            }}
+            <ng-template #menu
+                ><div cdkMenu>
+                    <button cdkMenuItem (click)="setStatus(row, 'approved')">
+                        <div class="flex items-center space-x-2">
+                            <icon class="text-2xl">event_available</icon>
+                            <div class="pr-2">
+                                {{
+                                    'APP.CONCIERGE.ASSETS_REQUESTS_ACTION_APPROVE'
+                                        | translate
+                                }}
+                            </div>
                         </div>
-                    </div>
-                </button>
-                <button mat-menu-item (click)="setStatus(row, 'declined')">
-                    <div class="flex items-center space-x-2">
-                        <icon class="text-2xl">event_busy</icon>
-                        <div class="pr-2">
-                            {{
-                                'APP.CONCIERGE.ASSETS_REQUESTS_ACTION_DECLINE'
-                                    | translate
-                            }}
+                    </button>
+                    <button cdkMenuItem (click)="setStatus(row, 'declined')">
+                        <div class="flex items-center space-x-2">
+                            <icon class="text-2xl">event_busy</icon>
+                            <div class="pr-2">
+                                {{
+                                    'APP.CONCIERGE.ASSETS_REQUESTS_ACTION_DECLINE'
+                                        | translate
+                                }}
+                            </div>
                         </div>
-                    </div>
-                </button>
-            </mat-menu>
+                    </button>
+                </div></ng-template
+            >
         </ng-template>
         <ng-template #tracking_template let-row="row">
             <div class="px-4 py-2">
                 <button
-                    matRipple
+                    ripple
                     class="flex w-full items-center rounded-sm bg-none px-2 py-1 text-left"
-                    [matMenuTriggerFor]="tracking_menu"
+                    [cdkMenuTriggerFor]="tracking_menu"
                     (click)="$event.stopPropagation()"
                     [disabled]="loading()[row.id]"
                 >
@@ -231,41 +232,52 @@ import { SplitJoinPipe } from './split-join.pipe';
                     <icon class="text-2xl">expand_more</icon>
                 </button>
             </div>
-            <mat-menu #tracking_menu="matMenu">
-                <button mat-menu-item (click)="setTracking(row, 'in_storage')">
-                    <div class="flex items-center space-x-2">
-                        <icon class="text-2xl">inventory</icon>
-                        <div class="pr-2">
-                            {{
-                                'APP.CONCIERGE.ASSETS_REQUESTS_TRACKING_STORAGE'
-                                    | translate
-                            }}
+            <ng-template #tracking_menu
+                ><div cdkMenu>
+                    <button
+                        cdkMenuItem
+                        (click)="setTracking(row, 'in_storage')"
+                    >
+                        <div class="flex items-center space-x-2">
+                            <icon class="text-2xl">inventory</icon>
+                            <div class="pr-2">
+                                {{
+                                    'APP.CONCIERGE.ASSETS_REQUESTS_TRACKING_STORAGE'
+                                        | translate
+                                }}
+                            </div>
                         </div>
-                    </div>
-                </button>
-                <button mat-menu-item (click)="setTracking(row, 'in_transit')">
-                    <div class="flex items-center space-x-2">
-                        <icon class="text-2xl">trolley</icon>
-                        <div class="pr-2">
-                            {{
-                                'APP.CONCIERGE.ASSETS_REQUESTS_TRACKING_TRANSIT'
-                                    | translate
-                            }}
+                    </button>
+                    <button
+                        cdkMenuItem
+                        (click)="setTracking(row, 'in_transit')"
+                    >
+                        <div class="flex items-center space-x-2">
+                            <icon class="text-2xl">trolley</icon>
+                            <div class="pr-2">
+                                {{
+                                    'APP.CONCIERGE.ASSETS_REQUESTS_TRACKING_TRANSIT'
+                                        | translate
+                                }}
+                            </div>
                         </div>
-                    </div>
-                </button>
-                <button mat-menu-item (click)="setTracking(row, 'at_location')">
-                    <div class="flex items-center space-x-2">
-                        <icon class="text-2xl">place</icon>
-                        <div class="pr-2">
-                            {{
-                                'APP.CONCIERGE.ASSETS_REQUESTS_TRACKING_LOCATION'
-                                    | translate
-                            }}
+                    </button>
+                    <button
+                        cdkMenuItem
+                        (click)="setTracking(row, 'at_location')"
+                    >
+                        <div class="flex items-center space-x-2">
+                            <icon class="text-2xl">place</icon>
+                            <div class="pr-2">
+                                {{
+                                    'APP.CONCIERGE.ASSETS_REQUESTS_TRACKING_LOCATION'
+                                        | translate
+                                }}
+                            </div>
                         </div>
-                    </div>
-                </button>
-            </mat-menu>
+                    </button>
+                </div></ng-template
+            >
         </ng-template>
         <asset-request-details
             [request]="request()"
@@ -289,11 +301,12 @@ import { SplitJoinPipe } from './split-join.pipe';
     ],
     imports: [
         CommonModule,
-        MatRippleModule,
         DateOptionsComponent,
         SimpleTableComponent,
         AssetRequestDetailsComponent,
-        MatMenuModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
         IconComponent,
         SplitJoinPipe,
         TranslatePipe,

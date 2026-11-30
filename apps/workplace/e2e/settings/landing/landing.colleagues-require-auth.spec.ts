@@ -101,7 +101,7 @@ for (const required of [true, false]) {
             await open.click();
             const modal = staffPage.locator('add-colleagues-modal');
             await expect(modal).toBeVisible();
-            const input = modal.locator('input[matInput]');
+            const input = modal.locator('app-form-field input');
             await expect(input).toBeEnabled();
             // The modal renders before its first change detection, which runs
             // ngOnInit and clears the search. ng-pristine is set in that pass.

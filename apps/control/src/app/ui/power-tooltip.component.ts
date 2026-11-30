@@ -1,7 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { CustomTooltipData, TranslatePipe } from '@placeos/components';
 
-import { MatRippleModule } from '@angular/material/core';
 import { ControlStateService } from '../control-state.service';
 
 @Component({
@@ -16,7 +15,7 @@ import { ControlStateService } from '../control-state.service';
             ></h3>
             <button
                 btn
-                matRipple
+                ripple
                 class="w-64 max-sm:w-full"
                 (click)="shutdown(true)"
             >
@@ -24,7 +23,7 @@ import { ControlStateService } from '../control-state.service';
             </button>
             <button
                 btn
-                matRipple
+                ripple
                 class="inverse w-64 max-sm:w-full"
                 (click)="close()"
             >
@@ -33,7 +32,7 @@ import { ControlStateService } from '../control-state.service';
         </div>
     `,
     styles: [``],
-    imports: [TranslatePipe, MatRippleModule],
+    imports: [TranslatePipe],
 })
 export class PowerTooltipComponent {
     private _state = inject(ControlStateService);

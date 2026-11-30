@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import {
     createServiceFactory,
     SpectatorService,
@@ -11,8 +10,8 @@ import { NEVER, of } from 'rxjs';
 
 import {
     Booking,
+    clearToasts,
     OrganisationService,
-    setNotifyOutlet,
     SettingsService,
 } from '@placeos/common';
 
@@ -20,6 +19,7 @@ import { VisitorsStateService } from '../../app/visitors/visitors-state.service'
 
 vi.mock('@placeos/ts-client', { spy: true });
 
+import { Dialog, DialogRef } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -29,9 +29,9 @@ describe('VisitorStateService', () => {
     const createService = createServiceFactory({
         service: VisitorsStateService,
         providers: [
-            MockProvider(MatDialog, {
+            MockProvider(Dialog, {
                 open: vi.fn(() => ({
-                    afterClosed: vi.fn(() => of(true)),
+                    closed: of(true),
                 })),
             } as any),
             MockProvider(OrganisationService, {
@@ -62,12 +62,12 @@ describe('VisitorStateService', () => {
         vi.mocked(ts_client.post).mockResolvedValue({} as any);
         vi.mocked(ts_client.patch).mockResolvedValue({} as any);
         vi.mocked(ts_client.put).mockResolvedValue({} as any);
-        setNotifyOutlet(null, true);
+        clearToasts();
         spectator = createService();
         spectator.service.activate();
     });
 
-    afterEach(() => setNotifyOutlet(null, true));
+    afterEach(() => clearToasts());
 
     it('should list visitor events', async () => {
         vi.mocked(ts_client.query).mockResolvedValue({
@@ -316,11 +316,11 @@ describe('VisitorStateService', () => {
                 event: of({ reason: 'done' }),
                 loading: { set: vi.fn() },
             },
-            afterClosed: () => NEVER,
+            closed: NEVER,
             close: vi.fn(),
         };
-        vi.mocked(spectator.inject(MatDialog).open).mockReturnValue(
-            confirm_ref as unknown as MatDialogRef<unknown>,
+        vi.mocked(spectator.inject(Dialog).open).mockReturnValue(
+            confirm_ref as unknown as DialogRef<unknown, unknown>,
         );
 
         await spectator.service.setCheckinStateForEvent('1', false);
@@ -341,11 +341,11 @@ describe('VisitorStateService', () => {
         });
         TestBed.flushEffects();
         await wait(10);
-        vi.mocked(spectator.inject(MatDialog).open).mockReturnValue({
+        vi.mocked(spectator.inject(Dialog).open).mockReturnValue({
             componentInstance: { event: NEVER, loading: { set: vi.fn() } },
-            afterClosed: () => of({ reason: 'cancel' }),
+            closed: of({ reason: 'cancel' }),
             close: vi.fn(),
-        } as unknown as MatDialogRef<unknown>);
+        } as unknown as DialogRef<unknown, unknown>);
 
         await spectator.service.setCheckinStateForEvent('1', false);
 

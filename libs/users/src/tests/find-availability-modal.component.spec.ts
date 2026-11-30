@@ -1,13 +1,13 @@
 vi.mock('@placeos/ts-client');
 
 import { FormsModule } from '@angular/forms';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { User } from '@placeos/common';
 import * as ts_client from '@placeos/ts-client';
 import { getUnixTime } from 'date-fns';
 import { MockComponent, MockProvider } from 'ng-mocks';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { UserAvatarComponent } from 'libs/components/src/lib/user-avatar.component';
 import { DateFieldComponent } from 'libs/form-fields/src/lib/date-field.component';
@@ -37,8 +37,8 @@ const modalFactory = (data: Partial<FindAvailabilityData>) =>
             MockComponent(UserAvailabilityComponent),
         ],
         providers: [
-            MockProvider(MatDialogRef),
-            { provide: MAT_DIALOG_DATA, useValue: data },
+            MockProvider(DialogRef),
+            { provide: DIALOG_DATA, useValue: data },
         ],
         imports: [FormsModule],
     });

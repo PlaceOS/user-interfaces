@@ -1,7 +1,8 @@
+import { CdkTrapFocus } from '@angular/cdk/a11y';
+import { CdkMenu, CdkMenuTrigger } from '@angular/cdk/menu';
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, model } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatMenuModule } from '@angular/material/menu';
 import { RouterModule } from '@angular/router';
 import { SettingsService } from '@placeos/common';
 import { IconComponent, TranslatePipe } from '@placeos/components';
@@ -20,7 +21,7 @@ import { addDays, isSameDay, subDays } from 'date-fns';
             <div date class="flex w-full items-center space-x-2 sm:w-auto">
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="inverse min-h-11"
                     (click)="resetDate()"
                 >
@@ -29,7 +30,7 @@ import { addDays, isSameDay, subDays } from 'date-fns';
                 @if (view() !== 'list') {
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="inverse min-h-11 min-w-11 p-0"
                         [attr.aria-label]="
                             (view() === 'week'
@@ -43,7 +44,7 @@ import { addDays, isSameDay, subDays } from 'date-fns';
                     </button>
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="inverse min-h-11 min-w-11 p-0"
                         [attr.aria-label]="
                             (view() === 'week'
@@ -59,45 +60,51 @@ import { addDays, isSameDay, subDays } from 'date-fns';
                 <!-- The sidebar with the calendar is hidden on small screens -->
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="inverse min-h-11 min-w-11 p-0 sm:hidden"
                     [attr.aria-label]="'COMMON.SELECT_DATE' | translate"
-                    [matMenuTriggerFor]="date_range_menu"
+                    [cdkMenuTriggerFor]="date_range_menu"
                 >
                     <icon class="text-2xl">calendar_month</icon>
                 </button>
-                <mat-menu #date_range_menu="matMenu" class="schedule-date-menu">
-                    <div
-                        (click)="$event.stopPropagation()"
-                        class="w-72 space-y-2 p-2"
+                <ng-template #date_range_menu
+                    ><div
+                        cdkMenu
+                        cdkTrapFocus
+                        [cdkTrapFocusAutoCapture]="true"
+                        class="overflow-hidden p-0"
                     >
-                        @if (view() === 'list') {
-                            <date-range-calendar
-                                [from]="null"
-                                [start]="date()?.valueOf()"
-                                [end]="end_date()?.valueOf()"
-                                [offset_weekday]="offset_weekday"
-                                [max_range_days]="31"
-                                (startChange)="setStartDate($event)"
-                                (endChange)="end_date.set($event)"
-                            ></date-range-calendar>
-                            <div
-                                class="bg-info text-info-content rounded p-2 text-center text-xs"
-                            >
-                                {{
-                                    'APP.WORKPLACE.SCHEDULE_RANGE_HINT'
-                                        | translate
-                                }}
-                            </div>
-                        } @else {
-                            <date-calendar
-                                [ngModel]="date()"
-                                (ngModelChange)="date.set($event)"
-                                [offset_weekday]="offset_weekday"
-                            ></date-calendar>
-                        }
-                    </div>
-                </mat-menu>
+                        <div
+                            (click)="$event.stopPropagation()"
+                            class="w-72 space-y-2 p-2"
+                        >
+                            @if (view() === 'list') {
+                                <date-range-calendar
+                                    [from]="null"
+                                    [start]="date()?.valueOf()"
+                                    [end]="end_date()?.valueOf()"
+                                    [offset_weekday]="offset_weekday"
+                                    [max_range_days]="31"
+                                    (startChange)="setStartDate($event)"
+                                    (endChange)="end_date.set($event)"
+                                ></date-range-calendar>
+                                <div
+                                    class="bg-info text-info-content rounded p-2 text-center text-xs"
+                                >
+                                    {{
+                                        'APP.WORKPLACE.SCHEDULE_RANGE_HINT'
+                                            | translate
+                                    }}
+                                </div>
+                            } @else {
+                                <date-calendar
+                                    [ngModel]="date()"
+                                    (ngModelChange)="date.set($event)"
+                                    [offset_weekday]="offset_weekday"
+                                ></date-calendar>
+                            }
+                        </div></div
+                ></ng-template>
                 @if (has_date_range()) {
                     <div>
                         {{ date() | date: 'dd MMM' }} -
@@ -118,7 +125,7 @@ import { addDays, isSameDay, subDays } from 'date-fns';
             >
                 <a
                     btn
-                    matRipple
+                    ripple
                     class="hover:bg-base-300 min-h-10 flex-1"
                     [class.clear]="view() !== 'day'"
                     [routerLink]="[]"
@@ -129,7 +136,7 @@ import { addDays, isSameDay, subDays } from 'date-fns';
                 </a>
                 <a
                     btn
-                    matRipple
+                    ripple
                     class="hover:bg-base-300 min-h-10 flex-1"
                     [class.clear]="view() !== 'week'"
                     [routerLink]="[]"
@@ -140,7 +147,7 @@ import { addDays, isSameDay, subDays } from 'date-fns';
                 </a>
                 <a
                     btn
-                    matRipple
+                    ripple
                     class="hover:bg-base-300 min-h-10 flex-1"
                     [class.clear]="view() !== 'list'"
                     [routerLink]="[]"
@@ -152,23 +159,14 @@ import { addDays, isSameDay, subDays } from 'date-fns';
             </div>
         </div>
     `,
-    styles: [
-        `
-            ::ng-deep .schedule-date-menu.mat-mdc-menu-panel {
-                max-width: none;
-            }
-            ::ng-deep .schedule-date-menu .mat-mdc-menu-content {
-                padding: 0;
-                overflow: hidden;
-            }
-        `,
-    ],
     imports: [
+        CdkTrapFocus,
         CommonModule,
         TranslatePipe,
         IconComponent,
         RouterModule,
-        MatMenuModule,
+        CdkMenu,
+        CdkMenuTrigger,
         FormsModule,
         DateCalendarComponent,
         DateRangeCalendarComponent,

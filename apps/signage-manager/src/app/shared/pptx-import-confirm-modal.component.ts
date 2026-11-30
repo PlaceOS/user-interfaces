@@ -1,8 +1,8 @@
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { Component, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import {
-    DIALOG_TITLE_STYLES,
+    DialogCloseDirective,
+    DialogTitleDirective,
     IconComponent,
     TranslatePipe,
 } from '@placeos/components';
@@ -27,7 +27,7 @@ export type PptxImportConfirmModalResult = true | undefined;
             class="bg-base-200 sticky top-0 z-10 m-2 flex h-14 w-[calc(100%-1rem)] items-center rounded-sm border-none p-2"
         >
             <icon class="text-2xl">warning</icon>
-            <h2 mat-dialog-title class="px-2 text-xl font-medium">
+            <h2 appDialogTitle class="px-2 text-xl font-medium">
                 {{ 'SIGNAGE_MANAGER.PPTX_IMPORT_CONFIRM_TITLE' | translate }}
             </h2>
         </header>
@@ -106,28 +106,32 @@ export type PptxImportConfirmModalResult = true | undefined;
         >
             <button
                 btn
-                matRipple
+                ripple
                 type="button"
                 class="inverse bg-base-100 flex-1"
-                [mat-dialog-close]="undefined"
+                [appDialogClose]="undefined"
             >
                 {{ 'COMMON.CANCEL' | translate }}
             </button>
             <button
                 btn
-                matRipple
+                ripple
                 type="button"
                 class="flex-1"
-                [mat-dialog-close]="true"
+                [appDialogClose]="true"
             >
                 {{ 'COMMON.CONTINUE' | translate }}
             </button>
         </footer>
     `,
-    styles: [DIALOG_TITLE_STYLES],
-    imports: [MatDialogModule, MatRippleModule, IconComponent, TranslatePipe],
+    imports: [
+        DialogCloseDirective,
+        DialogTitleDirective,
+        IconComponent,
+        TranslatePipe,
+    ],
 })
 export class PptxImportConfirmModalComponent {
     public readonly file_name =
-        inject<PptxImportConfirmModalData>(MAT_DIALOG_DATA).file_name;
+        inject<PptxImportConfirmModalData>(DIALOG_DATA).file_name;
 }

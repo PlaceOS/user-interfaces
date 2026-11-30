@@ -1,10 +1,10 @@
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { setNotifyOutlet, StaffUser } from '@placeos/common';
+import { clearToasts, StaffUser, toasts } from '@placeos/common';
 import { mockComponent } from '@placeos/common/tests';
 import {
     ActionIconComponent,
     IconComponent,
+    TooltipDirective,
     UserAvatarComponent,
 } from '@placeos/components';
 import { StaffDetailsComponent } from '../../app/staff/staff-details.component';
@@ -28,7 +28,7 @@ describe('StaffDetailsComponent', () => {
             mockComponent(IconComponent),
             mockComponent(UserAvatarComponent),
         ],
-        imports: [MatTooltipModule],
+        imports: [TooltipDirective],
     });
 
     beforeEach(() => (spectator = createComponent()));
@@ -62,10 +62,7 @@ describe('StaffDetailsComponent', () => {
     });
 
     it('should notify and stop loading when a check-in fails', async () => {
-        const snackbar = {
-            open: vi.fn(() => ({ onAction: () => ({ subscribe: vi.fn() }) })),
-        };
-        setNotifyOutlet(snackbar as any, true);
+        clearToasts();
         vi.mocked(
             spectator.inject(StaffStateService).checkin,
         ).mockRejectedValue('Offline');
@@ -75,12 +72,13 @@ describe('StaffDetailsComponent', () => {
 
         await spectator.component.checkin();
 
-        expect(snackbar.open).toHaveBeenCalledWith(
-            'APP.CONCIERGE.DIRECTORY_CHECKIN_ERROR',
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: 'APP.CONCIERGE.DIRECTORY_CHECKIN_ERROR',
+            }),
         );
         expect(spectator.component.loading()).toBe(false);
-        setNotifyOutlet(null, true);
+        clearToasts();
     });
 });

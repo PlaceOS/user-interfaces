@@ -1,8 +1,8 @@
 import { signal } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Spectator, createComponentFactory } from '@ngneat/spectator/vitest';
 import { DialogEvent, SettingsService } from '@placeos/common';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { RecurringClashModalComponent } from '../lib/recurring-clash-modal.component';
 
 const toUnix = (date: Date) => Math.floor(date.getTime() / 1000);
@@ -26,8 +26,8 @@ describe('RecurringClashModalComponent', () => {
     const createComponent = createComponentFactory({
         component: RecurringClashModalComponent,
         providers: [
-            { provide: MAT_DIALOG_DATA, useValue: { clashes: CLASHES } },
-            { provide: MatDialogRef, useValue: dialog_ref },
+            { provide: DIALOG_DATA, useValue: { clashes: CLASHES } },
+            { provide: DialogRef, useValue: dialog_ref },
             { provide: SettingsService, useValue: { time_format_signal } },
         ],
     });
@@ -58,7 +58,7 @@ describe('RecurringClashModalComponent', () => {
 
     it('should handle no clashes being passed', () => {
         spectator = createComponent({
-            providers: [{ provide: MAT_DIALOG_DATA, useValue: {} }],
+            providers: [{ provide: DIALOG_DATA, useValue: {} }],
         });
         expect(spectator.component.clashes).toEqual([]);
         expect(spectator.queryAll('tbody tr').length).toBe(0);

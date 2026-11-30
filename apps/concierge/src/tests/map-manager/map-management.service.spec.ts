@@ -1,5 +1,4 @@
 import { signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
     createServiceFactory,
     SpectatorService,
@@ -16,6 +15,7 @@ import {
     MapManagementService,
 } from '../../app/map-manager/map-management.service';
 
+import { Dialog } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 
 vi.mock('@placeos/ts-client', { spy: true });
@@ -37,7 +37,7 @@ describe('MapManagementService', () => {
     const createService = createServiceFactory({
         service: MapManagementService,
         providers: [
-            { provide: MatDialog, useValue: { open: vi.fn() } },
+            { provide: Dialog, useValue: { open: vi.fn() } },
             { provide: OrganisationService, useValue: {} },
             { provide: SettingsService, useValue: {} },
             { provide: UploadsService, useValue: {} },

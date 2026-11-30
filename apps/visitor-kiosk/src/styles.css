@@ -182,7 +182,7 @@ html[data-page-motion='back']::view-transition-new(step-card) {
         animation: none !important;
     }
 
-    .mat-mdc-snackbar-surface {
+    .toast-stack {
         display: none !important;
     }
 

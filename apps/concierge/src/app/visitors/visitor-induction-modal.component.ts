@@ -1,9 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialogModule } from '@angular/material/dialog';
 import { SettingsService } from '@placeos/common';
+import { DialogCloseDirective } from '@placeos/components';
 
 @Component({
     selector: 'visitor-induction-modal',
@@ -19,24 +17,25 @@ import { SettingsService } from '@placeos/common';
             >
                 {{ induction_details }}
             </div>
-            <mat-checkbox [(ngModel)]="agree" class="my-4">
+            <label class="my-4 flex items-center gap-2">
+                <input type="checkbox" [(ngModel)]="agree" />
                 I agree
-            </mat-checkbox>
+            </label>
             <div class="flex items-center justify-center space-x-2">
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="clear w-32 underline"
-                    [mat-dialog-close]="false"
+                    [appDialogClose]="false"
                 >
                     Decline
                 </button>
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="w-32"
                     [disabled]="!agree()"
-                    [mat-dialog-close]="true"
+                    [appDialogClose]="true"
                 >
                     Accept
                 </button>
@@ -44,7 +43,7 @@ import { SettingsService } from '@placeos/common';
         </div>
     `,
     styles: [``],
-    imports: [MatDialogModule, MatRippleModule, MatCheckboxModule, FormsModule],
+    imports: [DialogCloseDirective, FormsModule],
 })
 export class VisitorInductionModalComponent {
     private _settings = inject(SettingsService);

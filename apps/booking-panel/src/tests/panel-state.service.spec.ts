@@ -1,15 +1,16 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import {
     CalendarEvent,
+    clearToasts,
     DialogEvent,
     OrganisationService,
     setCurrentUser,
     SettingsService,
     Space,
     StaffUser,
+    toasts,
     User,
 } from '@placeos/common';
 import { EventFormService, SpacePipe, SpacesService } from '@placeos/events';
@@ -17,8 +18,7 @@ import * as ts_client from '@placeos/ts-client';
 import { addMinutes, getUnixTime } from 'date-fns';
 import { Subject } from 'rxjs';
 
-import { setNotifyOutlet } from 'libs/common/src/lib/notifications';
-
+import { Dialog } from '@angular/cdk/dialog';
 import { EmbeddedControlModalComponent } from '../app/overlays/embedded-control-modal.component';
 import { PanelSettings, PanelStateService } from '../app/panel-state.service';
 
@@ -41,10 +41,8 @@ describe('PanelStateService', () => {
     const execute = vi.spyOn(module, 'execute');
     const close = vi.fn();
     const open = vi.fn();
-    const notify_open = vi.fn((_msg: string) => ({
-        onAction: () => new Subject<void>(),
-    }));
-    const messages = () => notify_open.mock.calls.map(([msg]) => msg);
+    /** Messages of the toasts on screen */
+    const messages = () => toasts().map((toast) => toast.message);
     const org_initialised = signal(false);
     const navigate = vi.fn();
     let ws_status: Subject<boolean>;
@@ -67,12 +65,7 @@ describe('PanelStateService', () => {
         vi.setSystemTime(NOW);
         vi.clearAllMocks();
         for (const key of Object.keys(app_settings)) delete app_settings[key];
-        setNotifyOutlet(
-            { open: notify_open } as unknown as Parameters<
-                typeof setNotifyOutlet
-            >[0],
-            true,
-        );
+        clearToasts();
         event_form.model.set({});
         event_form.postForm.mockResolvedValue(undefined);
         execute.mockResolvedValue(undefined);
@@ -80,7 +73,7 @@ describe('PanelStateService', () => {
         after_closed = new Subject<void>();
         open.mockReturnValue({
             componentInstance: { event: dialog_events },
-            afterClosed: () => after_closed,
+            closed: after_closed,
             close,
         });
         org_initialised.set(false);
@@ -94,7 +87,7 @@ describe('PanelStateService', () => {
         TestBed.configureTestingModule({
             providers: [
                 PanelStateService,
-                { provide: MatDialog, useValue: { closeAll: vi.fn(), open } },
+                { provide: Dialog, useValue: { closeAll: vi.fn(), open } },
                 { provide: SpacesService, useValue: { loadSpace: vi.fn() } },
                 { provide: EventFormService, useValue: event_form },
                 {
@@ -123,7 +116,7 @@ describe('PanelStateService', () => {
 
     afterEach(() => {
         service.ngOnDestroy();
-        setNotifyOutlet(null, true);
+        clearToasts();
         vi.useRealTimers();
     });
 
@@ -464,6 +457,8 @@ describe('PanelStateService', () => {
 
         it('does not end the meeting when the user cancels', async () => {
             const pending = service.confirmEnd();
+            // A CDK dialog emits `undefined` on close, then completes
+            after_closed.next();
             after_closed.complete();
             await pending;
             expect(execute).not.toHaveBeenCalled();
@@ -540,6 +535,8 @@ describe('PanelStateService', () => {
 
         it('does not call a waiter when the user cancels', async () => {
             const pending = service.confirmWaiter();
+            // A CDK dialog emits `undefined` on close, then completes
+            after_closed.next();
             after_closed.complete();
             await pending;
             expect(execute).not.toHaveBeenCalled();

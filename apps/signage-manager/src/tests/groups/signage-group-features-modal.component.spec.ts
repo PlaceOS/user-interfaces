@@ -1,6 +1,6 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { SignageGroupAdminService } from '../../app/groups/signage-group-admin.service';
 import { SignageGroupFeaturesModalComponent } from '../../app/groups/signage-group-features-modal.component';
 import { SignageContextService } from '../../app/signage-context.service';
@@ -24,8 +24,8 @@ describe('SignageGroupFeaturesModalComponent', () => {
     function create() {
         TestBed.configureTestingModule({
             providers: [
-                { provide: MAT_DIALOG_DATA, useValue: { group } },
-                { provide: MatDialogRef, useValue: dialog_ref },
+                { provide: DIALOG_DATA, useValue: { group } },
+                { provide: DialogRef, useValue: dialog_ref },
                 {
                     provide: SignageGroupAdminService,
                     useValue: group_admin_stub,

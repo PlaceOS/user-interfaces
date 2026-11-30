@@ -1,6 +1,5 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { AsyncHandler, CalendarEvent, HashMap } from '@placeos/common';
 import { TranslatePipe } from '@placeos/components';
 import { differenceInMinutes, endOfDay } from 'date-fns';
@@ -54,7 +53,7 @@ const COUNTDOWN_MINUTES = 60;
                 @if (can_join()) {
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="mt-4"
                         (touchend)="$event.stopPropagation()"
                         (click)="startAndJoin($event, event)"
@@ -65,7 +64,7 @@ const COUNTDOWN_MINUTES = 60;
             </div>
         }
     `,
-    imports: [DatePipe, MatRippleModule, PulseOnChangeDirective, TranslatePipe],
+    imports: [DatePipe, PulseOnChangeDirective, TranslatePipe],
 })
 export class NextMeetingComponent extends AsyncHandler {
     private _state = inject(ControlStateService);

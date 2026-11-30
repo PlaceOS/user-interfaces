@@ -1,10 +1,10 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 import { signal } from '@angular/core';
-import { MatMenuModule } from '@angular/material/menu';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { IconComponent, SimpleTableComponent } from '@placeos/components';
 import { MockComponent, MockProvider } from 'ng-mocks';
 
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { LockerListComponent } from '../../app/lockers/locker-list.component';
 import { LockerStateService } from '../../app/lockers/locker-state.service';
 
@@ -19,7 +19,7 @@ describe('LockerListComponent', () => {
             MockComponent(IconComponent),
             MockComponent(SimpleTableComponent),
         ],
-        imports: [MatMenuModule],
+        imports: [CdkMenu, CdkMenuItem, CdkMenuTrigger],
     });
 
     beforeEach(() => {

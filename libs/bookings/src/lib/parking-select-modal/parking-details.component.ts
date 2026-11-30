@@ -1,5 +1,4 @@
 import { Component, computed, inject, input, output } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { OrganisationService, ViewerFeature } from '@placeos/common';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { ImageCarouselComponent } from 'libs/components/src/lib/image-carousel.component';
@@ -30,7 +29,7 @@ import { BookingAsset } from '../booking-form.types';
                 <button
                     [attr.aria-label]="'COMMON.BACK' | translate"
                     icon
-                    matRipple
+                    ripple
                     close
                     (click)="close.emit()"
                     class="bg-base-200 absolute top-2 left-2 sm:hidden"
@@ -45,7 +44,7 @@ import { BookingAsset } from '../booking-form.types';
                         ) | translate
                     "
                     icon
-                    matRipple
+                    ripple
                     fav
                     [class.text-info-content]="fav()"
                     [class.bg-info!]="fav()"
@@ -116,7 +115,6 @@ import { BookingAsset } from '../booking-form.types';
     styles: [``],
     imports: [
         TranslatePipe,
-        MatRippleModule,
         InteractiveMapComponent,
         IconComponent,
         ImageCarouselComponent,

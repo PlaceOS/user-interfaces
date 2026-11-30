@@ -1,3 +1,4 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
     Component,
     computed,
@@ -7,14 +8,13 @@ import {
     signal,
 } from '@angular/core';
 import { form, FormField, required, submit } from '@angular/forms/signals';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { i18n, notifyError } from '@placeos/common';
 import {
+    FormFieldComponent,
     FullscreenModalShellComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
     TranslatePipe,
 } from '@placeos/components';
 import { PlaceSystem, PlaceZone, QueryResponse } from '@placeos/ts-client';
@@ -69,74 +69,69 @@ interface DisplayEditFormModel {
                         >{{ 'FORM.NAME' | translate
                         }}<span required>*</span></label
                     >
-                    <mat-form-field appearance="outline" class="w-full">
+                    <app-form-field class="w-full">
                         <input
-                            matInput
                             id="signage-display-name"
                             [placeholder]="'FORM.NAME' | translate"
                             [formField]="form.name"
                         />
-                        <mat-error>{{
-                            'FORM.NAME_REQUIRED' | translate
-                        }}</mat-error>
-                    </mat-form-field>
+                        <div error>{{ 'FORM.NAME_REQUIRED' | translate }}</div>
+                    </app-form-field>
                 </div>
                 <div>
                     <label for="signage-display-display-name">{{
                         'FORM.DISPLAY_NAME' | translate
                     }}</label>
-                    <mat-form-field appearance="outline" class="w-full">
+                    <app-form-field class="w-full">
                         <input
-                            matInput
                             id="signage-display-display-name"
                             [placeholder]="'FORM.DISPLAY_NAME' | translate"
                             [formField]="form.display_name"
                         />
-                    </mat-form-field>
+                    </app-form-field>
                 </div>
                 <div>
                     <label for="signage-display-description">{{
                         'COMMON.DESCRIPTION' | translate
                     }}</label>
-                    <mat-form-field appearance="outline" class="w-full">
+                    <app-form-field class="w-full">
                         <textarea
-                            matInput
                             id="signage-display-description"
                             class="min-h-24"
                             [placeholder]="'COMMON.DESCRIPTION' | translate"
                             [formField]="form.description"
                         ></textarea>
-                    </mat-form-field>
+                    </app-form-field>
                 </div>
                 <div>
                     <label for="orientation">{{
                         'SIGNAGE_MANAGER.ORIENTATION' | translate
                     }}</label>
-                    <mat-form-field appearance="outline" class="w-full">
-                        <mat-select
+                    <app-form-field class="w-full">
+                        <app-select
                             [formField]="form.orientation"
                             [aria-label]="
                                 'SIGNAGE_MANAGER.DISPLAY_ORIENTATION_ARIA'
                                     | translate
                             "
                         >
-                            <mat-option value="unspecified">{{
+                            <app-option value="unspecified">{{
                                 'SIGNAGE_MANAGER.ORIENTATION_UNSPECIFIED'
                                     | translate
-                            }}</mat-option>
-                            <mat-option value="landscape">{{
+                            }}</app-option>
+                            <app-option value="landscape">{{
                                 'SIGNAGE_MANAGER.ORIENTATION_LANDSCAPE'
                                     | translate
-                            }}</mat-option>
-                            <mat-option value="portrait">{{
+                            }}</app-option>
+                            <app-option value="portrait">{{
                                 'SIGNAGE_MANAGER.ORIENTATION_PORTRAIT'
                                     | translate
-                            }}</mat-option>
-                            <mat-option value="square">{{
+                            }}</app-option>
+                            <app-option value="square">{{
                                 'SIGNAGE_MANAGER.ORIENTATION_SQUARE' | translate
-                            }}</mat-option>
-                        </mat-select>
-                    </mat-form-field>
+                            }}</app-option>
+                        </app-select>
+                    </app-form-field>
                 </div>
                 <section>
                     <h3 class="mb-1 font-medium">
@@ -197,9 +192,9 @@ interface DisplayEditFormModel {
     `,
     imports: [
         FormField,
-        MatFormFieldModule,
-        MatInputModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         FullscreenModalShellComponent,
         IconComponent,
         TranslatePipe,
@@ -207,9 +202,9 @@ interface DisplayEditFormModel {
     ],
 })
 export class DisplayEditModalComponent {
-    private readonly _data = inject<DisplayEditModalData>(MAT_DIALOG_DATA);
+    private readonly _data = inject<DisplayEditModalData>(DIALOG_DATA);
     private readonly _dialog_ref = inject(
-        MatDialogRef<DisplayEditModalComponent>,
+        DialogRef<unknown, DisplayEditModalComponent>,
     );
     // Zones picked or loaded in the modal, which the zone lists can lack
     private readonly _selected_zone_items = signal<PlaceZone[]>([]);

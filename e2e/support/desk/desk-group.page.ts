@@ -13,12 +13,10 @@ export class DeskGroupPage {
 
     /**
      * The error notice of the app. The type of a notice is a class on its
-     * container (`notifications.ts`), so a success notice does not match.
+     * toast (`toast-outlet.ts`), so a success notice does not match.
      */
     get errorNotice() {
-        return this.page.locator(
-            'mat-snack-bar-container.error:not([mat-exit])',
-        );
+        return this.page.locator('.toast.error');
     }
 
     async prepare(

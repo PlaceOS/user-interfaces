@@ -1,5 +1,4 @@
 import { signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import {
     CalendarEvent,
@@ -9,6 +8,7 @@ import {
 import { MockProvider } from 'ng-mocks';
 import { NEVER, of } from 'rxjs';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { EventsStateService } from '../../app/day-view/events-state.service';
 import { RoomBookingsApprovalsComponent } from '../../app/day-view/room-approvals.component';
 
@@ -24,8 +24,7 @@ describe('RoomBookingsApprovalsComponent', () => {
             event: confirm_reason === 'done' ? of({ reason: 'done' }) : NEVER,
             loading: { set: vi.fn() },
         },
-        afterClosed: () =>
-            confirm_reason === 'done' ? NEVER : of({ reason: 'cancel' }),
+        closed: confirm_reason === 'done' ? NEVER : of({ reason: 'cancel' }),
         close: vi.fn(),
     }));
     const createComponent = createComponentFactory({
@@ -42,7 +41,7 @@ describe('RoomBookingsApprovalsComponent', () => {
                 get: vi.fn(() => false),
                 time_format: 'h:mm a',
             } as any),
-            MockProvider(MatDialog, { open: dialog_open } as any),
+            MockProvider(Dialog, { open: dialog_open } as any),
         ],
     });
 
@@ -181,7 +180,7 @@ describe('RoomBookingsApprovalsComponent', () => {
                     event: of({ reason: 'done' }),
                     loading: { set: vi.fn() },
                 },
-                afterClosed: () => NEVER,
+                closed: NEVER,
                 close: vi.fn(),
             };
         });

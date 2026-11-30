@@ -1,7 +1,7 @@
-import { MatDialog } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockProvider } from 'ng-mocks';
 
+import { Dialog } from '@angular/cdk/dialog';
 import {
     AppSettingsMenuComponent,
     openAppSettings,
@@ -20,7 +20,7 @@ describe('openAppSettings', () => {
     ] as const)(
         'should open the %s modal for the zone',
         async (kind, modal) => {
-            const dialog = { open: vi.fn() } as unknown as MatDialog;
+            const dialog = { open: vi.fn() } as unknown as Dialog;
             const zone = { id: 'zone-1', name: 'Zone' };
 
             await openAppSettings(dialog, kind, zone);
@@ -36,7 +36,7 @@ describe('AppSettingsMenuComponent', () => {
 
     const createComponent = createComponentFactory({
         component: AppSettingsMenuComponent,
-        providers: [MockProvider(MatDialog, { open: vi.fn() })],
+        providers: [MockProvider(Dialog, { open: vi.fn() })],
         detectChanges: false,
     });
 
@@ -51,7 +51,7 @@ describe('AppSettingsMenuComponent', () => {
 
         await spectator.component.open('concierge');
 
-        expect(spectator.inject(MatDialog).open).toHaveBeenCalledWith(
+        expect(spectator.inject(Dialog).open).toHaveBeenCalledWith(
             ConciergeSettingsFormModalComponent,
             { data: { zone } },
         );

@@ -1,35 +1,26 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router } from '@angular/router';
 import {
     createRoutingFactory,
     SpectatorRouting,
 } from '@ngneat/spectator/vitest';
 import { mockComponent } from '@placeos/common/tests';
-import { IconComponent } from '@placeos/components';
+import {
+    FormFieldComponent,
+    IconComponent,
+    SpinnerComponent,
+} from '@placeos/components';
 import { MockProvider } from 'ng-mocks';
 
 import {
-    setNotifyOutlet,
+    clearToasts,
     settingSignal,
     SettingsService,
+    toasts,
 } from '@placeos/common';
 import { CheckinDetailsComponent } from '../../app/checkin/checkin-details.component';
 import { CheckinStateService } from '../../app/checkin/checkin-state.service';
-
-// Workspace modules cannot be intercepted by the native unit-test builder, so
-// instead of mocking `notifyError` we spy on the snackbar outlet it routes to.
-function createSnackbarSpy() {
-    return {
-        open: vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        })),
-    };
-}
 
 function guestForm() {
     return {
@@ -44,7 +35,6 @@ function guestForm() {
 
 describe('CheckinDetailsComponent', () => {
     let spectator: SpectatorRouting<CheckinDetailsComponent>;
-    let snackbar: ReturnType<typeof createSnackbarSpy>;
     /** Shared by every test, so reset before each component is created */
     const form = signal(guestForm());
     const state = {
@@ -61,12 +51,7 @@ describe('CheckinDetailsComponent', () => {
             MockProvider(CheckinStateService, state as any),
             MockProvider(SettingsService, { get: vi.fn() }),
         ],
-        imports: [
-            MatFormFieldModule,
-            MatInputModule,
-            MatProgressSpinnerModule,
-            FormsModule,
-        ],
+        imports: [FormFieldComponent, SpinnerComponent, FormsModule],
     });
 
     beforeEach(() => {
@@ -76,14 +61,11 @@ describe('CheckinDetailsComponent', () => {
         settingSignal('induction_after_details', false).set(false);
         settingSignal('allow_user_photo', false).set(false);
         settingSignal('allow_printing_label').set(undefined);
-        snackbar = createSnackbarSpy();
-        setNotifyOutlet(snackbar as any, true);
+        clearToasts();
         form.set(guestForm());
         state.metadata = '';
         spectator = createComponent();
     });
-
-    afterEach(() => setNotifyOutlet(null, true));
 
     it('should disable browser autocomplete on every input', () => {
         const inputs = spectator.queryAll('input');
@@ -145,10 +127,8 @@ describe('CheckinDetailsComponent', () => {
 
         await spectator.component.updateGuest();
 
-        expect(snackbar.open).toHaveBeenCalledWith(
-            'Save failed',
-            'OK',
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'error', message: 'Save failed' }),
         );
         expect(service.checkinGuest).not.toHaveBeenCalled();
         expect(spectator.component.loading()).toBe(false);

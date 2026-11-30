@@ -1,5 +1,4 @@
 import { signal } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import {
     OrganisationService,
@@ -8,6 +7,7 @@ import {
 } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { EmergencyContactModalComponent } from '../../app/staff/emergency-contact-modal.component';
 import { EmergencyContactsService } from '../../app/staff/emergency-contacts.service';
 
@@ -35,13 +35,13 @@ describe('EmergencyContactModalComponent', () => {
         shallow: true,
         detectChanges: false,
         providers: [
-            MockProvider(MAT_DIALOG_DATA, existing_contact),
+            MockProvider(DIALOG_DATA, existing_contact),
             MockProvider(EmergencyContactsService, service),
             MockProvider(OrganisationService, {
                 active_levels: signal([{ id: 'level-1', name: 'Level 1' }]),
             } as any),
             {
-                provide: MatDialogRef,
+                provide: DialogRef,
                 useValue: (dialog_ref = {
                     close: vi.fn(),
                     disableClose: false,
@@ -58,7 +58,7 @@ describe('EmergencyContactModalComponent', () => {
         service.roles.set(['Fire Warden']);
         dialog_ref = { close: vi.fn(), disableClose: false };
         spectator = createComponent({
-            providers: [{ provide: MatDialogRef, useValue: dialog_ref }],
+            providers: [{ provide: DialogRef, useValue: dialog_ref }],
         });
         (spectator.component as any)._tooltip = () => ({ close: vi.fn() });
     });

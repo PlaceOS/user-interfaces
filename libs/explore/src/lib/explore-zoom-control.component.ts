@@ -1,6 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { ExploreStateService } from './explore-state.service';
@@ -15,10 +14,10 @@ import { ExploreStateService } from './explore-state.service';
                 [attr.aria-label]="'EXPLORE.ZOOM_IN' | translate"
                 z-in
                 icon
-                matRipple
+                ripple
                 class="hover:bg-base-200"
                 (click)="zoomIn()"
-                [matTooltip]="'EXPLORE.ZOOM_IN' | translate"
+                [appTooltip]="'EXPLORE.ZOOM_IN' | translate"
             >
                 <icon>add</icon>
             </button>
@@ -26,10 +25,10 @@ import { ExploreStateService } from './explore-state.service';
                 [attr.aria-label]="'EXPLORE.ZOOM_OUT' | translate"
                 z-out
                 icon
-                matRipple
+                ripple
                 class="hover:bg-base-200"
                 (click)="zoomOut()"
-                [matTooltip]="'EXPLORE.ZOOM_OUT' | translate"
+                [appTooltip]="'EXPLORE.ZOOM_OUT' | translate"
             >
                 <icon>remove</icon>
             </button>
@@ -37,17 +36,17 @@ import { ExploreStateService } from './explore-state.service';
                 [attr.aria-label]="'EXPLORE.ZOOM_RESET' | translate"
                 reset
                 icon
-                matRipple
+                ripple
                 class="hover:bg-base-200"
                 (click)="reset()"
-                [matTooltip]="'EXPLORE.ZOOM_RESET' | translate"
+                [appTooltip]="'EXPLORE.ZOOM_RESET' | translate"
             >
                 <icon>autorenew</icon>
             </button>
         </div>
     `,
     styles: [``],
-    imports: [MatRippleModule, TranslatePipe, IconComponent, MatTooltipModule],
+    imports: [TranslatePipe, IconComponent, TooltipDirective],
 })
 export class ExploreZoomControlComponent {
     private _state = inject(ExploreStateService);

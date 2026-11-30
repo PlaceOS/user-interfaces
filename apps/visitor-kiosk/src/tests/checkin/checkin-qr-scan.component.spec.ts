@@ -1,17 +1,18 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { Router } from '@angular/router';
 import {
     createRoutingFactory,
     SpectatorRouting,
 } from '@ngneat/spectator/vitest';
-import { IconComponent } from '@placeos/components';
+import {
+    FormFieldComponent,
+    IconComponent,
+    SpinnerComponent,
+} from '@placeos/components';
 import { MockComponent, MockProvider } from 'ng-mocks';
 import { frameLoop } from 'qr/dom.js';
 
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { SettingsService } from '@placeos/common';
 import { CheckinQRScanComponent } from '../../app/checkin/checkin-qr-scan.component';
 import { CheckinStateService } from '../../app/checkin/checkin-state.service';
@@ -69,12 +70,7 @@ function scanPage(flow: 'checkin' | 'checkout') {
             MockProvider(CheckinStateService, state as any),
             MockProvider(SettingsService, { get: vi.fn() }),
         ],
-        imports: [
-            MatFormFieldModule,
-            MatInputModule,
-            FormsModule,
-            MatProgressSpinnerModule,
-        ],
+        imports: [FormFieldComponent, FormsModule, SpinnerComponent],
     };
 }
 

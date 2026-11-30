@@ -1,12 +1,12 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { form, FormField, required, submit } from '@angular/forms/signals';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { HotkeysService, i18n } from '@placeos/common';
 import {
+    FormFieldComponent,
     FullscreenModalShellComponent,
+    OptionComponent,
+    SelectComponent,
     TranslatePipe,
 } from '@placeos/components';
 import { PlaceGroup } from '@placeos/ts-client';
@@ -33,37 +33,35 @@ import { SignageGroupAdminService } from './signage-group-admin.service';
                 <label for="signage-group-name"
                     >{{ 'FORM.NAME' | translate }}<span required>*</span></label
                 >
-                <mat-form-field appearance="outline" class="w-full">
+                <app-form-field class="w-full">
                     <input
-                        matInput
                         id="signage-group-name"
                         [placeholder]="'FORM.NAME' | translate"
                         [formField]="form.name"
                     />
-                    <mat-error>{{
-                        'SIGNAGE_MANAGER.NAME_REQUIRED' | translate
-                    }}</mat-error>
-                </mat-form-field>
+                    <div error>
+                        {{ 'SIGNAGE_MANAGER.NAME_REQUIRED' | translate }}
+                    </div>
+                </app-form-field>
                 <label for="signage-group-description">{{
                     'COMMON.DESCRIPTION' | translate
                 }}</label>
-                <mat-form-field appearance="outline" class="w-full">
+                <app-form-field class="w-full">
                     <textarea
-                        matInput
                         id="signage-group-description"
                         [placeholder]="'COMMON.DESCRIPTION' | translate"
                         [formField]="form.description"
                         class="min-h-32"
                     ></textarea>
-                </mat-form-field>
+                </app-form-field>
                 <label for="signage-group-parent"
                     >{{ 'SIGNAGE_MANAGER.PARENT_GROUP' | translate }}
                     @if (!group.id) {
                         <span required>*</span>
                     }
                 </label>
-                <mat-form-field appearance="outline" class="w-full">
-                    <mat-select
+                <app-form-field class="w-full">
+                    <app-select
                         id="signage-group-parent"
                         [placeholder]="
                             'SIGNAGE_MANAGER.SELECT_PARENT' | translate
@@ -71,20 +69,20 @@ import { SignageGroupAdminService } from './signage-group-admin.service';
                         [formField]="form.parent_id"
                     >
                         @if (group.id && can_remove_parent()) {
-                            <mat-option value="">{{
+                            <app-option value="">{{
                                 'SIGNAGE_MANAGER.NO_PARENT' | translate
-                            }}</mat-option>
+                            }}</app-option>
                         }
                         @for (parent of parent_groups(); track parent.id) {
-                            <mat-option [value]="parent.id">
+                            <app-option [value]="parent.id">
                                 {{ parent.name || parent.id }}
-                            </mat-option>
+                            </app-option>
                         }
-                    </mat-select>
-                    <mat-error>{{
-                        'SIGNAGE_MANAGER.PARENT_REQUIRED' | translate
-                    }}</mat-error>
-                </mat-form-field>
+                    </app-select>
+                    <div error>
+                        {{ 'SIGNAGE_MANAGER.PARENT_REQUIRED' | translate }}
+                    </div>
+                </app-form-field>
             </form>
         </fullscreen-modal-shell>
     `,
@@ -92,18 +90,18 @@ import { SignageGroupAdminService } from './signage-group-admin.service';
     imports: [
         FullscreenModalShellComponent,
         FormField,
-        MatFormFieldModule,
-        MatInputModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         TranslatePipe,
     ],
 })
 export class SignageGroupEditModalComponent {
     private readonly _data = inject<{ group: Partial<PlaceGroup> }>(
-        MAT_DIALOG_DATA,
+        DIALOG_DATA,
     );
     private readonly _dialog_ref =
-        inject<MatDialogRef<SignageGroupEditModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, SignageGroupEditModalComponent>>(DialogRef);
     private readonly _group_admin = inject(SignageGroupAdminService);
     private readonly _context = inject(SignageContextService);
 

@@ -1,14 +1,14 @@
 import { signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
     createServiceFactory,
     SpectatorService,
 } from '@ngneat/spectator/vitest';
-import { OrganisationService, setNotifyOutlet } from '@placeos/common';
+import { clearToasts, OrganisationService, toasts } from '@placeos/common';
 import { NEVER, of } from 'rxjs';
 
 import { RegionManagementService } from '../../app/region-manager/region-management.service';
 
+import { Dialog } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 
 vi.mock('@placeos/ts-client', { spy: true });
@@ -19,12 +19,11 @@ describe('RegionManagementService', () => {
     let region_list: ReturnType<typeof signal<unknown[]>>;
     let org: any;
     let dialog_open: any;
-    let notify_open: ReturnType<typeof vi.fn>;
 
     const createService = createServiceFactory({
         service: RegionManagementService,
         providers: [
-            { provide: MatDialog, useValue: { open: vi.fn() } },
+            { provide: Dialog, useValue: { open: vi.fn() } },
             { provide: OrganisationService, useValue: {} },
         ],
     });
@@ -45,24 +44,20 @@ describe('RegionManagementService', () => {
             addZone: vi.fn(),
             removeZone: vi.fn(),
         };
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         (ts_client.removeZone as any).mockClear();
         (ts_client.removeZone as any).mockResolvedValue(undefined);
         spectator = createService({
             providers: [
                 { provide: OrganisationService, useValue: org },
-                { provide: MatDialog, useValue: { open: vi.fn() } },
+                { provide: Dialog, useValue: { open: vi.fn() } },
             ],
         });
-        dialog_open = spectator.inject(MatDialog).open;
+        dialog_open = spectator.inject(Dialog).open;
     });
 
     afterEach(() => {
-        setNotifyOutlet(null, true);
+        clearToasts();
         vi.restoreAllMocks();
     });
 
@@ -70,7 +65,7 @@ describe('RegionManagementService', () => {
         const close = vi.fn();
         dialog_open.mockReturnValue({
             componentInstance: { event: NEVER, loading: { set: vi.fn() } },
-            afterClosed: () => of({ reason }),
+            closed: of({ reason }),
             close,
         });
         return close;
@@ -90,7 +85,7 @@ describe('RegionManagementService', () => {
 
     it('should add the returned zone after editing a region', () => {
         dialog_open.mockReturnValue({
-            afterClosed: () => of({ id: 'new-region' }),
+            closed: of({ id: 'new-region' }),
         });
         spectator.service.editRegion();
         expect(org.addZone).toHaveBeenCalledWith({ id: 'new-region' });
@@ -108,10 +103,8 @@ describe('RegionManagementService', () => {
         expect(org.removeZone).toHaveBeenCalledWith(
             expect.objectContaining({ id: 'r1', tags: ['region'] }),
         );
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['success'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'success' }),
         );
         expect(close).toHaveBeenCalled();
     });

@@ -11,10 +11,6 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { form, FormField, required } from '@angular/forms/signals';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 
 import {
@@ -32,10 +28,6 @@ import {
     DragDropModule,
     moveItemInArray,
 } from '@angular/cdk/drag-drop';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTabChangeEvent, MatTabsModule } from '@angular/material/tabs';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     addSurvey,
     SurveyPage,
@@ -43,9 +35,16 @@ import {
     updateSurvey,
 } from '@placeos/ts-client';
 
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import {
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
+    SpinnerComponent,
     SurveyOutletComponent,
+    TabsComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { restoreFocusAfterRender } from '../ui/restore-focus';
@@ -65,7 +64,7 @@ import { QuestionTypeMap, QuestionTypeOptions, TriggerOptions } from './types';
             <div header class="flex items-center py-4">
                 <a
                     icon
-                    matRipple
+                    ripple
                     [routerLink]="['/surveys', 'list', model().building_id]"
                     [attr.aria-label]="'COMMON.BACK' | translate"
                 >
@@ -81,88 +80,71 @@ import { QuestionTypeMap, QuestionTypeOptions, TriggerOptions } from './types';
                         }}
                     </h2>
                 </div>
-                <button btn matRipple class="w-32" (click)="saveSurvey()">
+                <button btn ripple class="w-32" (click)="saveSurvey()">
                     {{ 'COMMON.SAVE' | translate }}
                 </button>
             </div>
             <div settings class="mb-2 flex space-x-2">
-                <mat-form-field
-                    appearance="outline"
-                    class="no-subscript flex-1"
-                >
-                    <mat-select
+                <app-form-field class="no-subscript flex-1">
+                    <app-select
                         [placeholder]="'COMMON.BUILDING_SELECT' | translate"
                         [formField]="form.building_id"
                     >
                         @for (b of buildings(); track b) {
-                            <mat-option [value]="b.id">{{
+                            <app-option [value]="b.id">{{
                                 b.display_name || b.name
-                            }}</mat-option>
+                            }}</app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
-                <mat-form-field
-                    appearance="outline"
-                    class="no-subscript flex-1"
-                >
-                    <mat-select
+                    </app-select>
+                </app-form-field>
+                <app-form-field class="no-subscript flex-1">
+                    <app-select
                         [placeholder]="'COMMON.LEVEL_ALL' | translate"
                         [formField]="form.zone_id"
                     >
-                        <mat-option [value]="model().building_id">
+                        <app-option [value]="model().building_id">
                             {{ 'COMMON.LEVEL_ALL' | translate }}
-                        </mat-option>
+                        </app-option>
                         @for (b of levels(); track b) {
-                            <mat-option [value]="b.id">{{
+                            <app-option [value]="b.id">{{
                                 b.display_name || b.name
-                            }}</mat-option>
+                            }}</app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
-                <mat-form-field
-                    appearance="outline"
-                    class="no-subscript flex-1"
-                >
-                    <mat-select
+                    </app-select>
+                </app-form-field>
+                <app-form-field class="no-subscript flex-1">
+                    <app-select
                         [placeholder]="'COMMON.NONE' | translate"
                         [formField]="form.trigger"
                     >
                         @for (op of trigger_types; track op) {
-                            <mat-option [value]="op.id">
+                            <app-option [value]="op.id">
                                 {{ op.name }}
-                            </mat-option>
+                            </app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
+                    </app-select>
+                </app-form-field>
             </div>
             <div details class="mb-2 flex space-x-2">
-                <mat-form-field
-                    appearance="outline"
-                    class="no-subscript flex-1"
-                >
+                <app-form-field class="no-subscript flex-1">
                     <input
-                        matInput
                         [placeholder]="'FORM.TITLE' | translate"
                         [formField]="form.title"
                     />
-                </mat-form-field>
-                <mat-form-field
-                    appearance="outline"
-                    class="no-subscript flex-1"
-                >
+                </app-form-field>
+                <app-form-field class="no-subscript flex-1">
                     <input
-                        matInput
                         [placeholder]="'COMMON.DESCRIPTION' | translate"
                         [formField]="form.description"
                     />
-                </mat-form-field>
+                </app-form-field>
             </div>
             <div
                 view-select
                 class="bg-base-200 flex w-full items-center space-x-2 rounded-sm p-2"
             >
                 <button
-                    matRipple
+                    ripple
                     class="hover:bg-base-300 flex h-10 flex-1 items-center justify-center rounded-sm"
                     [class.bg-secondary]="view() === 'builder'"
                     [class.text-secondary-content]="view() === 'builder'"
@@ -171,7 +153,7 @@ import { QuestionTypeMap, QuestionTypeOptions, TriggerOptions } from './types';
                     {{ 'APP.CONCIERGE.SURVEY_BUILDER' | translate }}
                 </button>
                 <button
-                    matRipple
+                    ripple
                     class="hover:bg-base-300 flex h-10 flex-1 items-center justify-center rounded-sm"
                     [class.bg-secondary]="view() === 'preview'"
                     [class.text-secondary-content]="view() === 'preview'"
@@ -194,29 +176,17 @@ import { QuestionTypeMap, QuestionTypeOptions, TriggerOptions } from './types';
                         <div
                             class="border-base-300 bg-base-100 relative h-[calc(3rem+2px)] flex-1 overflow-hidden rounded-sm border"
                         >
-                            <mat-tab-group
-                                [selectedIndex]="active_page()"
-                                (selectedTabChange)="onPageChange($event)"
-                            >
-                                @for (
-                                    page of model().pages;
-                                    track idx;
-                                    let idx = $index
-                                ) {
-                                    <mat-tab
-                                        [label]="
-                                            page.title || 'Page ' + (idx + 1)
-                                        "
-                                    ></mat-tab>
-                                }
-                            </mat-tab-group>
+                            <app-tabs
+                                [labels]="page_labels()"
+                                [(selectedIndex)]="active_page"
+                            />
                         </div>
 
                         <button
                             icon
-                            matRipple
+                            ripple
                             class="border-base-300 bg-base-100 h-12 w-12 rounded-sm border"
-                            matTooltip="Add Page"
+                            appTooltip="Add Page"
                             (click)="addPage()"
                             aria-label="Add Page"
                         >
@@ -224,12 +194,10 @@ import { QuestionTypeMap, QuestionTypeOptions, TriggerOptions } from './types';
                         </button>
                     </div>
                     <div class="flex items-center space-x-2">
-                        <mat-form-field
-                            appearance="outline"
+                        <app-form-field
                             class="no-subscript bg-base-100 w-1/2 flex-1 rounded-sm"
                         >
                             <input
-                                matInput
                                 [ngModel]="active_page_value().title"
                                 (ngModelChange)="
                                     updateActivePage({ title: $event })
@@ -237,13 +205,13 @@ import { QuestionTypeMap, QuestionTypeOptions, TriggerOptions } from './types';
                                 [ngModelOptions]="{ standalone: true }"
                                 placeholder="Page Title"
                             />
-                        </mat-form-field>
+                        </app-form-field>
                         @if (model().pages.length > 1) {
                             <button
                                 icon
-                                matRipple
+                                ripple
                                 class="border-base-300 bg-base-100 text-error h-12 w-12 rounded-sm border"
-                                matTooltip="Remove Page"
+                                appTooltip="Remove Page"
                                 (click)="removePage()"
                                 aria-label="Remove Page"
                             >
@@ -282,10 +250,10 @@ import { QuestionTypeMap, QuestionTypeOptions, TriggerOptions } from './types';
                                             </div>
                                             <button
                                                 icon
-                                                matRipple
+                                                ripple
                                                 cdkDragHandle
                                                 class="border-base-400 bg-base-100 cursor-grab rounded-l rounded-r-none border-y border-l"
-                                                matTooltip="Reorder Question"
+                                                appTooltip="Reorder Question"
                                                 aria-label="Reorder Question"
                                                 [attr.aria-description]="
                                                     'COMMON.REORDER_HINT'
@@ -306,9 +274,9 @@ import { QuestionTypeMap, QuestionTypeOptions, TriggerOptions } from './types';
                                             </button>
                                             <button
                                                 icon
-                                                matRipple
+                                                ripple
                                                 class="border-base-400 bg-base-100 text-error rounded-l rounded-r-none border-y border-l"
-                                                matTooltip="Remove Question"
+                                                appTooltip="Remove Question"
                                                 (click)="
                                                     removePageQuestion(idx)
                                                 "
@@ -358,8 +326,8 @@ import { QuestionTypeMap, QuestionTypeOptions, TriggerOptions } from './types';
                             </h3>
                             <button
                                 icon
-                                matRipple
-                                matTooltip="Add Question"
+                                ripple
+                                appTooltip="Add Question"
                                 (click)="editQuestion()"
                                 aria-label="Add Question"
                             >
@@ -369,27 +337,18 @@ import { QuestionTypeMap, QuestionTypeOptions, TriggerOptions } from './types';
                         <div
                             class="border-base-200 flex items-center justify-between space-x-2 border-b p-2"
                         >
-                            <mat-form-field
-                                class="no-subscript flex-1"
-                                appearance="outline"
-                            >
-                                <icon
-                                    class="relative -left-1 text-2xl"
-                                    matPrefix
+                            <app-form-field class="no-subscript flex-1">
+                                <icon class="relative -left-1 text-2xl" prefix
                                     >search</icon
                                 >
                                 <input
-                                    matInput
                                     [ngModel]="search_text()"
                                     (ngModelChange)="onSearchChange($event)"
                                     placeholder="Search..."
                                 />
-                            </mat-form-field>
-                            <mat-form-field
-                                class="no-subscript flex-1"
-                                appearance="outline"
-                            >
-                                <mat-select
+                            </app-form-field>
+                            <app-form-field class="no-subscript flex-1">
+                                <app-select
                                     [placeholder]="
                                         'APP.CONCIERGE.SURVEY_QUESTION_TYPES_ALL'
                                             | translate
@@ -397,22 +356,22 @@ import { QuestionTypeMap, QuestionTypeOptions, TriggerOptions } from './types';
                                     [ngModel]="selected_type()"
                                     (ngModelChange)="onTypeChange($event)"
                                 >
-                                    <mat-option value="">
+                                    <app-option value="">
                                         {{
                                             'APP.CONCIERGE.SURVEY_QUESTION_TYPES_ALL'
                                                 | translate
                                         }}
-                                    </mat-option>
+                                    </app-option>
                                     @for (
                                         item of question_options;
                                         track item
                                     ) {
-                                        <mat-option [value]="item.id">
+                                        <app-option [value]="item.id">
                                             {{ item.name }}
-                                        </mat-option>
+                                        </app-option>
                                     }
-                                </mat-select>
-                            </mat-form-field>
+                                </app-select>
+                            </app-form-field>
                         </div>
                     </div>
                     <div
@@ -433,8 +392,8 @@ import { QuestionTypeMap, QuestionTypeOptions, TriggerOptions } from './types';
                                 <button
                                     cdkDragHandle
                                     class="bg-base-200 flex h-20 h-full flex-col justify-center rounded-sm p-1 hover:cursor-move"
-                                    matRipple
-                                    matTooltip="Drag Question onto page"
+                                    ripple
+                                    appTooltip="Drag Question onto page"
                                     aria-label="Drag Question onto page"
                                 >
                                     <icon>drag_indicator</icon>
@@ -447,83 +406,93 @@ import { QuestionTypeMap, QuestionTypeOptions, TriggerOptions } from './types';
                                 </div>
                                 <button
                                     icon
-                                    matRipple
+                                    ripple
                                     class="absolute top-1 right-1"
-                                    [matMenuTriggerFor]="actionsMenu"
+                                    [cdkMenuTriggerFor]="actionsMenu"
                                     [attr.aria-label]="
                                         'COMMON.MORE_OPTIONS' | translate
                                     "
                                 >
                                     <icon>more_vert</icon>
                                 </button>
-                                <mat-menu #actionsMenu="matMenu">
-                                    <!-- Keyboard alternative to dragging the question onto the page -->
-                                    <button
-                                        mat-menu-item
-                                        [disabled]="
-                                            !active_page_value() ||
-                                            active_page_value().question_order.includes(
-                                                question.id
-                                            )
-                                        "
-                                        (click)="addToPage(question)"
-                                    >
-                                        <div
-                                            class="flex items-center space-x-2"
+                                <ng-template #actionsMenu
+                                    ><div cdkMenu>
+                                        <!-- Keyboard alternative to dragging the question onto the page -->
+                                        <button
+                                            cdkMenuItem
+                                            [disabled]="
+                                                !active_page_value() ||
+                                                active_page_value().question_order.includes(
+                                                    question.id
+                                                )
+                                            "
+                                            (click)="addToPage(question)"
                                         >
-                                            <icon class="text-xl">add</icon>
-                                            <div>Add to Page</div>
-                                        </div>
-                                    </button>
-                                    <button
-                                        mat-menu-item
-                                        (click)="duplicateQuestion(question)"
-                                    >
-                                        <div
-                                            class="flex items-center space-x-2"
-                                        >
-                                            <icon class="text-xl"
-                                                >content_copy</icon
+                                            <div
+                                                class="flex items-center space-x-2"
                                             >
-                                            <div>
-                                                {{
-                                                    'COMMON.DUPLICATE'
-                                                        | translate
-                                                }}
+                                                <icon class="text-xl">add</icon>
+                                                <div>Add to Page</div>
                                             </div>
-                                        </div>
-                                    </button>
-                                    <button
-                                        mat-menu-item
-                                        (click)="editQuestion(question)"
-                                    >
-                                        <div
-                                            class="flex items-center space-x-2"
+                                        </button>
+                                        <button
+                                            cdkMenuItem
+                                            (click)="
+                                                duplicateQuestion(question)
+                                            "
                                         >
-                                            <icon class="text-xl">edit</icon>
-                                            <div>
-                                                {{ 'COMMON.EDIT' | translate }}
-                                            </div>
-                                        </div>
-                                    </button>
-                                    <button
-                                        mat-menu-item
-                                        (click)="removeQuestion(question)"
-                                    >
-                                        <div
-                                            class="flex items-center space-x-2"
-                                        >
-                                            <icon class="text-error text-xl"
-                                                >delete</icon
+                                            <div
+                                                class="flex items-center space-x-2"
                                             >
-                                            <div>
-                                                {{
-                                                    'COMMON.DELETE' | translate
-                                                }}
+                                                <icon class="text-xl"
+                                                    >content_copy</icon
+                                                >
+                                                <div>
+                                                    {{
+                                                        'COMMON.DUPLICATE'
+                                                            | translate
+                                                    }}
+                                                </div>
                                             </div>
-                                        </div>
-                                    </button>
-                                </mat-menu>
+                                        </button>
+                                        <button
+                                            cdkMenuItem
+                                            (click)="editQuestion(question)"
+                                        >
+                                            <div
+                                                class="flex items-center space-x-2"
+                                            >
+                                                <icon class="text-xl"
+                                                    >edit</icon
+                                                >
+                                                <div>
+                                                    {{
+                                                        'COMMON.EDIT'
+                                                            | translate
+                                                    }}
+                                                </div>
+                                            </div>
+                                        </button>
+                                        <button
+                                            cdkMenuItem
+                                            (click)="removeQuestion(question)"
+                                        >
+                                            <div
+                                                class="flex items-center space-x-2"
+                                            >
+                                                <icon class="text-error text-xl"
+                                                    >delete</icon
+                                                >
+                                                <div>
+                                                    {{
+                                                        'COMMON.DELETE'
+                                                            | translate
+                                                    }}
+                                                </div>
+                                            </div>
+                                        </button>
+                                    </div></ng-template
+                                >
                             </div>
                         }
                     </div>
@@ -541,7 +510,7 @@ import { QuestionTypeMap, QuestionTypeOptions, TriggerOptions } from './types';
             <div
                 class="absolute inset-0 flex flex-col items-center justify-center space-y-2"
             >
-                <mat-spinner diameter="48"></mat-spinner>
+                <app-spinner diameter="48"></app-spinner>
                 <p>Saving survey details...</p>
             </div>
         }
@@ -563,18 +532,19 @@ import { QuestionTypeMap, QuestionTypeOptions, TriggerOptions } from './types';
         RouterModule,
         FormsModule,
         FormField,
-        MatRippleModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatSelectModule,
-        MatTooltipModule,
-        MatProgressSpinnerModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
+        TooltipDirective,
+        SpinnerComponent,
         IconComponent,
         TranslatePipe,
         SurveyOutletComponent,
         DragDropModule,
-        MatMenuModule,
-        MatTabsModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
+        TabsComponent,
         QuestionComponent,
     ],
 })
@@ -624,6 +594,11 @@ export class SurveyBuilderComponent
     });
     /** Model as it was when last loaded or saved */
     private _saved_model = JSON.stringify(this.model());
+
+    /** Tab label of each page */
+    public readonly page_labels = computed(() =>
+        this.model().pages.map((page, idx) => page.title || `Page ${idx + 1}`),
+    );
 
     /** The page currently being edited. */
     public readonly active_page_value = computed(
@@ -684,11 +659,6 @@ export class SurveyBuilderComponent
                 i === idx ? { ...page, ...patch } : page,
             ),
         }));
-    }
-
-    public onPageChange(event: MatTabChangeEvent) {
-        const index = event.index;
-        this.active_page.set(index);
     }
 
     public addPage() {

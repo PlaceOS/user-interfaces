@@ -140,7 +140,7 @@ export class DeskFlow {
      */
     get requireLocker(): Locator {
         return this.details.locator(
-            'mat-checkbox input[type="checkbox"]:not([name])',
+            'label > input[type="checkbox"]:not([name])',
         );
     }
 
@@ -171,12 +171,12 @@ export class DeskFlow {
     }
 
     get groupMembers(): Locator {
-        return this.groupField.locator('mat-chip-row[user]');
+        return this.groupField.locator('.chip');
     }
 
     /** The desk filter for levels. Rendered only in the list view. */
     get levelSelect(): Locator {
-        return this.root.locator('mat-select[name="location-multi"]');
+        return this.root.locator('app-select[name="location-multi"]');
     }
 
     private get list(): Locator {
@@ -265,8 +265,8 @@ export class DeskFlow {
         if (!want && !(await box.count())) return;
         if ((await box.isChecked()) !== want) {
             // A `settings-toggle` takes the click on its button: its checkbox
-            // ignores pointer events. A plain `mat-checkbox` takes it on the
-            // native input, which lies over the box. Never `force` the click.
+            // ignores pointer events. A plain checkbox takes it on the
+            // native input. Never `force` the click.
             // A forced click goes to the element on top, and while the app
             // starts that is its loading screen.
             const toggle = box.locator(
@@ -430,7 +430,7 @@ export class DeskFlow {
     /**
      * Limit the desk list to one level, by the name the level shows.
      *
-     * The filter is a multiple `mat-select`: its panel stays open after a
+     * The filter is a multiple `app-select`: its panel stays open after a
      * choice, and a click on a chosen option removes it. So this reads
      * `aria-selected` before each click.
      *
@@ -439,10 +439,10 @@ export class DeskFlow {
      * Each step reads the state first, so a second pass is safe.
      *
      * The options are matched in the page and not in `.cdk-overlay-container`:
-     * the select renders its panel as a popover inside its own element.
+     * the select renders its panel as a popover next to its field.
      */
     async chooseLevel(name: string): Promise<void> {
-        const options = this.page.locator('mat-option');
+        const options = this.page.locator('app-option');
         // `.first()`: a run that died before teardown can leave a second
         // level with this name.
         const wanted = options
@@ -521,7 +521,7 @@ export class DeskFlow {
         email: string,
     ): Promise<void> {
         const option = this.page
-            .locator('mat-option')
+            .locator('app-option')
             .filter({ has: this.page.locator('a-user-avatar') })
             .filter({ hasText: email })
             .first();
@@ -547,7 +547,7 @@ export class DeskFlow {
             return;
         }
 
-        const offered = await this.page.locator('mat-option').allInnerTexts();
+        const offered = await this.page.locator('app-option').allInnerTexts();
         throw new Error(
             `no autocomplete option for ${email} after 3 tries. The panel offered ` +
                 `${offered.length}: ${JSON.stringify(

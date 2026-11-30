@@ -6,7 +6,6 @@ import {
     signal,
     untracked,
 } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
     AsyncHandler,
     i18n,
@@ -29,6 +28,7 @@ import {
     TriggerConditionOperator,
 } from '@placeos/ts-client';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { openConfirmModal } from '@placeos/components';
 import mqtt from 'mqtt';
 import { AlertNotificationService } from '../push-notification.service';
@@ -99,7 +99,7 @@ interface OfflineDevice {
 })
 export class DashboardsService extends AsyncHandler {
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _push = inject(AlertNotificationService);
     private _groups = inject(SupportGroupsService);
 

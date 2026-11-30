@@ -1,7 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatSliderModule } from '@angular/material/slider';
 import {
     AsyncHandler,
     current_user,
@@ -22,7 +20,7 @@ import { TranslatePipe } from './translate.pipe';
             <button
                 back
                 type="button"
-                matRipple
+                ripple
                 class="border-base-300 flex w-full items-center space-x-2 border-b px-2 py-3 text-left"
                 (click)="close()"
             >
@@ -73,20 +71,16 @@ import { TranslatePipe } from './translate.pipe';
                 </div>
                 <div class="flex items-center space-x-4 px-4">
                     <span class="text-sm">A</span>
-                    <mat-slider
-                        class="w-1/2 flex-1 text-[16px]"
-                        [min]="10"
-                        [max]="24"
-                        [step]="2"
-                    >
-                        <input
-                            matSliderThumb
-                            class="text-[16px]"
-                            [attr.aria-label]="'COMMON.TEXT_SIZE' | translate"
-                            [ngModel]="font_size()"
-                            (ngModelChange)="applySetting('font_size', $event)"
-                        />
-                    </mat-slider>
+                    <input
+                        type="range"
+                        class="w-1/2 flex-1"
+                        min="10"
+                        max="24"
+                        step="2"
+                        [attr.aria-label]="'COMMON.TEXT_SIZE' | translate"
+                        [ngModel]="font_size()"
+                        (ngModelChange)="applySetting('font_size', $event)"
+                    />
                     <span class="text-2xl">A</span>
                     <span
                         class="bg-base-300 text-base-content my-2 rounded-sm px-2 py-1 text-base"
@@ -99,8 +93,6 @@ import { TranslatePipe } from './translate.pipe';
     `,
     styles: [``],
     imports: [
-        MatRippleModule,
-        MatSliderModule,
         SettingsToggleComponent,
         IconComponent,
         TranslatePipe,

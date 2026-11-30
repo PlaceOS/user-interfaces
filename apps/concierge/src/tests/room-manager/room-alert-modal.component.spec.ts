@@ -1,8 +1,8 @@
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { OrganisationService } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import * as ts_client_mod from '@placeos/ts-client';
 import { RoomAlertModalComponent } from '../../app/room-manager/room-alert-modal.component';
 
@@ -16,8 +16,8 @@ describe('RoomAlertModalComponent', () => {
     const createComponent = createComponentFactory({
         component: RoomAlertModalComponent,
         providers: [
-            { provide: MAT_DIALOG_DATA, useFactory: () => dialog_data },
-            { provide: MatDialogRef, useFactory: () => dialog_ref },
+            { provide: DIALOG_DATA, useFactory: () => dialog_data },
+            { provide: DialogRef, useFactory: () => dialog_ref },
             MockProvider(OrganisationService, {
                 organisation: { id: 'org-1' },
             } as any),

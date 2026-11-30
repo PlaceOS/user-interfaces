@@ -1,14 +1,13 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { Component, inject, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { AsyncHandler, i18n, notifySuccess } from '@placeos/common';
 import {
     IconComponent,
+    ProgressBarComponent,
     SimpleTableComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { LockerStateService } from './locker-state.service';
@@ -16,7 +15,7 @@ import { LockerStateService } from './locker-state.service';
 @Component({
     selector: 'locker-list',
     template: `
-        <mat-progress-bar
+        <app-progress-bar
             [class.opacity-0]="!loading().includes('lockers')"
             class="w-full"
         />
@@ -90,48 +89,52 @@ import { LockerStateService } from './locker-state.service';
                 <button
                     icon
                     default
-                    matRipple
-                    [matMenuTriggerFor]="menu"
+                    ripple
+                    [cdkMenuTriggerFor]="menu"
                     [attr.aria-label]="'COMMON.MORE_OPTIONS' | translate"
                 >
                     <icon>more_vert</icon>
                 </button>
-                <mat-menu #menu="matMenu">
-                    <button mat-menu-item (click)="editLocker(row)">
-                        <div class="flex items-center space-x-2">
-                            <icon class="text-xl">add</icon>
-                            <span>{{
-                                'APP.CONCIERGE.LOCKERS_ADD' | translate
-                            }}</span>
-                        </div>
-                    </button>
-                    <button mat-menu-item (click)="viewBank(row)">
-                        <div class="flex items-center space-x-2">
-                            <icon class="text-xl">visibility</icon>
-                            <span>View Locker Bank Layout</span>
-                        </div>
-                    </button>
-                    <button mat-menu-item (click)="editLockerBank(row)">
-                        <div class="flex items-center space-x-2">
-                            <icon class="text-xl">edit</icon>
-                            <span>{{
-                                'APP.CONCIERGE.LOCKERS_BANK_EDIT' | translate
-                            }}</span>
-                        </div>
-                    </button>
-                    <button mat-menu-item (click)="removeLockerBank(row)">
-                        <div class="flex items-center space-x-2">
-                            <icon class="text-error text-xl">delete</icon>
-                            <span>{{
-                                'APP.CONCIERGE.LOCKERS_BANK_REMOVE' | translate
-                            }}</span>
-                        </div>
-                    </button>
-                </mat-menu>
+                <ng-template #menu
+                    ><div cdkMenu>
+                        <button cdkMenuItem (click)="editLocker(row)">
+                            <div class="flex items-center space-x-2">
+                                <icon class="text-xl">add</icon>
+                                <span>{{
+                                    'APP.CONCIERGE.LOCKERS_ADD' | translate
+                                }}</span>
+                            </div>
+                        </button>
+                        <button cdkMenuItem (click)="viewBank(row)">
+                            <div class="flex items-center space-x-2">
+                                <icon class="text-xl">visibility</icon>
+                                <span>View Locker Bank Layout</span>
+                            </div>
+                        </button>
+                        <button cdkMenuItem (click)="editLockerBank(row)">
+                            <div class="flex items-center space-x-2">
+                                <icon class="text-xl">edit</icon>
+                                <span>{{
+                                    'APP.CONCIERGE.LOCKERS_BANK_EDIT'
+                                        | translate
+                                }}</span>
+                            </div>
+                        </button>
+                        <button cdkMenuItem (click)="removeLockerBank(row)">
+                            <div class="flex items-center space-x-2">
+                                <icon class="text-error text-xl">delete</icon>
+                                <span>{{
+                                    'APP.CONCIERGE.LOCKERS_BANK_REMOVE'
+                                        | translate
+                                }}</span>
+                            </div>
+                        </button>
+                    </div></ng-template
+                >
                 <button
                     icon
                     default
-                    matRipple
+                    ripple
                     [disabled]="!row.lockers?.length"
                     [attr.aria-label]="'APP.CONCIERGE.LOCKERS_SHOW' | translate"
                     [attr.aria-expanded]="!!show_children()[row.id]"
@@ -266,7 +269,7 @@ import { LockerStateService } from './locker-state.service';
                     @if (data) {
                         <div
                             class="bg-info text-info-content flex h-8 w-8 items-center justify-center rounded-sm"
-                            [matTooltip]="
+                            [appTooltip]="
                                 'APP.CONCIERGE.LOCKERS_ACCESSIBLE_INFO'
                                     | translate
                             "
@@ -287,7 +290,7 @@ import { LockerStateService } from './locker-state.service';
                 @if (data) {
                     <div
                         class="bg-success text-success-content mx-auto flex h-8 w-8 items-center justify-center rounded-sm text-2xl"
-                        [matTooltip]="'COMMON.BOOKABLE' | translate"
+                        [appTooltip]="'COMMON.BOOKABLE' | translate"
                     >
                         <icon [label]="'COMMON.YES' | translate">done</icon>
                     </div>
@@ -300,57 +303,61 @@ import { LockerStateService } from './locker-state.service';
                     <button
                         icon
                         default
-                        matRipple
-                        [matMenuTriggerFor]="locker_menu"
+                        ripple
+                        [cdkMenuTriggerFor]="locker_menu"
                         [attr.aria-label]="'COMMON.MORE_OPTIONS' | translate"
                     >
                         <icon>more_vert</icon>
                     </button>
                 </div>
-                <mat-menu #locker_menu="matMenu">
-                    <button mat-menu-item (click)="editLocker(bank, row)">
-                        <div class="flex items-center space-x-2">
-                            <icon class="text-xl">edit</icon>
-                            <span>{{
-                                'APP.CONCIERGE.LOCKERS_EDIT' | translate
-                            }}</span>
-                        </div>
-                    </button>
-                    @if (has_driver) {
-                        <button mat-menu-item (click)="openLocker(row)">
+                <ng-template #locker_menu
+                    ><div cdkMenu>
+                        <button cdkMenuItem (click)="editLocker(bank, row)">
                             <div class="flex items-center space-x-2">
-                                <icon class="text-xl">meeting_room</icon>
+                                <icon class="text-xl">edit</icon>
                                 <span>{{
-                                    'APP.CONCIERGE.LOCKERS_OPEN' | translate
+                                    'APP.CONCIERGE.LOCKERS_EDIT' | translate
                                 }}</span>
                             </div>
                         </button>
-                        <button mat-menu-item (click)="shareLocker(row)">
+                        @if (has_driver) {
+                            <button cdkMenuItem (click)="openLocker(row)">
+                                <div class="flex items-center space-x-2">
+                                    <icon class="text-xl">meeting_room</icon>
+                                    <span>{{
+                                        'APP.CONCIERGE.LOCKERS_OPEN' | translate
+                                    }}</span>
+                                </div>
+                            </button>
+                            <button cdkMenuItem (click)="shareLocker(row)">
+                                <div class="flex items-center space-x-2">
+                                    <icon class="text-xl">share</icon>
+                                    <span>{{
+                                        'APP.CONCIERGE.LOCKERS_SHARE'
+                                            | translate
+                                    }}</span>
+                                </div>
+                            </button>
+                            <button cdkMenuItem (click)="releaseLocker(row)">
+                                <div class="flex items-center space-x-2">
+                                    <icon class="text-xl">event_busy</icon>
+                                    <span>{{
+                                        'APP.CONCIERGE.LOCKERS_RELEASE'
+                                            | translate
+                                    }}</span>
+                                </div>
+                            </button>
+                        }
+                        <button cdkMenuItem (click)="removeLocker(row)">
                             <div class="flex items-center space-x-2">
-                                <icon class="text-xl">share</icon>
+                                <icon class="text-error text-xl">delete</icon>
                                 <span>{{
-                                    'APP.CONCIERGE.LOCKERS_SHARE' | translate
+                                    'APP.CONCIERGE.LOCKERS_REMOVE' | translate
                                 }}</span>
                             </div>
                         </button>
-                        <button mat-menu-item (click)="releaseLocker(row)">
-                            <div class="flex items-center space-x-2">
-                                <icon class="text-xl">event_busy</icon>
-                                <span>{{
-                                    'APP.CONCIERGE.LOCKERS_RELEASE' | translate
-                                }}</span>
-                            </div>
-                        </button>
-                    }
-                    <button mat-menu-item (click)="removeLocker(row)">
-                        <div class="flex items-center space-x-2">
-                            <icon class="text-error text-xl">delete</icon>
-                            <span>{{
-                                'APP.CONCIERGE.LOCKERS_REMOVE' | translate
-                            }}</span>
-                        </div>
-                    </button>
-                </mat-menu>
+                    </div></ng-template
+                >
             </ng-template>
         </ng-template>
     `,
@@ -363,13 +370,14 @@ import { LockerStateService } from './locker-state.service';
         `,
     ],
     imports: [
-        MatMenuModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
         IconComponent,
-        MatRippleModule,
-        MatTooltipModule,
+        TooltipDirective,
         TranslatePipe,
         SimpleTableComponent,
-        MatProgressBarModule,
+        ProgressBarComponent,
     ],
 })
 export class LockerListComponent extends AsyncHandler {

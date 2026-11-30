@@ -1,10 +1,10 @@
 import { Component, ElementRef, OnInit, inject, signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { CustomTooltipComponent } from 'libs/components/src/lib/custom-tooltip.component';
 
 import { MAP_FEATURE_DATA } from 'libs/common/src/lib/types';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { Locker, LockerBank } from 'libs/bookings/src/lib/locker.class';
 import { ExploreLockerBankModalComponent } from './explore-locker-bank-modal.component';
 
@@ -64,7 +64,7 @@ export interface LockerBankInfoData {
 export class ExploreLockerBankInfoComponent implements OnInit {
     private _details = inject<LockerBankInfoData>(MAP_FEATURE_DATA);
     private _element = inject<ElementRef<HTMLElement>>(ElementRef);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
 
     public readonly bank = signal<LockerBank>(this._details.bank);
     public readonly in_use_count = signal(this._details.in_use_count);

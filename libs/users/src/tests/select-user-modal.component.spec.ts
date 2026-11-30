@@ -1,14 +1,13 @@
 vi.mock('@placeos/ts-client');
 
 import { FormsModule } from '@angular/forms';
-import { MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { StaffUser } from '@placeos/common';
 import * as ts_client from '@placeos/ts-client';
 import { MockComponent, MockProvider } from 'ng-mocks';
 
+import { DialogRef } from '@angular/cdk/dialog';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { SelectUserModalComponent } from '../lib/select-user-modal.component';
 
@@ -18,8 +17,8 @@ describe('SelectUserModalComponent', () => {
     const createComponent = createComponentFactory({
         component: SelectUserModalComponent,
         declarations: [MockComponent(IconComponent)],
-        providers: [MockProvider(MatDialogRef, { close: close_fn })],
-        imports: [MatFormFieldModule, MatInputModule, FormsModule],
+        providers: [MockProvider(DialogRef, { close: close_fn })],
+        imports: [FormFieldComponent, FormsModule],
     });
 
     beforeEach(() => close_fn.mockClear());

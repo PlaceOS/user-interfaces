@@ -1,6 +1,5 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { IconComponent, TranslatePipe } from '@placeos/components';
 import { SignageMedia } from '@placeos/ts-client';
 import { SignageMediaService } from '../media/signage-media.service';
@@ -38,7 +37,7 @@ export interface MediaSelectModalData {
             <ng-template [pickerItem]="list" let-media_item>
                 <button
                     type="button"
-                    matRipple
+                    ripple
                     class="border-base-300 hover:bg-base-200 z-0 flex h-20 w-full items-center gap-3 rounded-sm border p-2 text-left"
                     [class.border-primary]="isSelected(media_item)"
                     [class.ring-primary]="isSelected(media_item)"
@@ -72,7 +71,7 @@ export interface MediaSelectModalData {
                 <button
                     btn
                     type="button"
-                    matRipple
+                    ripple
                     class="min-w-32"
                     [disabled]="!picked().length"
                     (click)="confirm()"
@@ -86,7 +85,6 @@ export interface MediaSelectModalData {
         }
     `,
     imports: [
-        MatRippleModule,
         IconComponent,
         TranslatePipe,
         MediaThumbnailComponent,
@@ -95,14 +93,11 @@ export interface MediaSelectModalData {
     ],
 })
 export class MediaSelectModalComponent {
-    private readonly _data = inject<MediaSelectModalData>(MAT_DIALOG_DATA);
+    private readonly _data = inject<MediaSelectModalData>(DIALOG_DATA);
     private readonly _dialog_ref =
         inject<
-            MatDialogRef<
-                MediaSelectModalComponent,
-                SignageMedia | SignageMedia[]
-            >
-        >(MatDialogRef);
+            DialogRef<SignageMedia | SignageMedia[], MediaSelectModalComponent>
+        >(DialogRef);
     private readonly _media_service = inject(SignageMediaService);
 
     public readonly multiple = !!this._data.multiple;

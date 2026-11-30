@@ -1,8 +1,6 @@
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router } from '@angular/router';
 import {
     firstTruthyValueFrom,
@@ -13,6 +11,7 @@ import {
 import {
     AuthenticatedImageDirective,
     IconComponent,
+    SpinnerComponent,
     TranslatePipe,
 } from '@placeos/components';
 import { FooterMenuComponent } from '../components/footer-menu.component';
@@ -35,7 +34,7 @@ import { DealsService } from './deals.service';
                     <div class="-mx-2 flex flex-wrap py-2">
                         @let type_list = types();
                         <button
-                            matRipple
+                            ripple
                             class="border-base-300 m-1 rounded-full border px-4 py-1"
                             [class.bg-base-100]="type() === ''"
                             (click)="type.set('')"
@@ -44,7 +43,7 @@ import { DealsService } from './deals.service';
                         </button>
                         @for (t of type_list; track t) {
                             <button
-                                matRipple
+                                ripple
                                 class="border-base-300 m-1 rounded-full border px-4 py-1"
                                 [class.bg-base-100]="type() === t"
                                 (click)="type.set(t)"
@@ -63,9 +62,9 @@ import { DealsService } from './deals.service';
                             }}
                         </div>
                         <button
-                            matRipple
+                            ripple
                             class="flex items-center rounded-sm p-2"
-                            [matMenuTriggerFor]="sortMenu"
+                            [cdkMenuTriggerFor]="sortMenu"
                         >
                             <div>
                                 @let sort_t = sort_type();
@@ -82,25 +81,28 @@ import { DealsService } from './deals.service';
                                 >keyboard_arrow_down</icon
                             >
                         </button>
-                        <mat-menu #sortMenu="matMenu">
-                            <button mat-menu-item (click)="sort('relevance')">
-                                {{
-                                    'APP.WORKPLACE.SORT_BY_RELEVANCE'
-                                        | translate
-                                }}
-                            </button>
-                            <button mat-menu-item (click)="sort('date_desc')">
-                                {{
-                                    'APP.WORKPLACE.SORT_BY_DATE_DESC'
-                                        | translate
-                                }}
-                            </button>
-                            <button mat-menu-item (click)="sort('date_asc')">
-                                {{
-                                    'APP.WORKPLACE.SORT_BY_DATE_ASC' | translate
-                                }}
-                            </button>
-                        </mat-menu>
+                        <ng-template #sortMenu
+                            ><div cdkMenu>
+                                <button cdkMenuItem (click)="sort('relevance')">
+                                    {{
+                                        'APP.WORKPLACE.SORT_BY_RELEVANCE'
+                                            | translate
+                                    }}
+                                </button>
+                                <button cdkMenuItem (click)="sort('date_desc')">
+                                    {{
+                                        'APP.WORKPLACE.SORT_BY_DATE_DESC'
+                                            | translate
+                                    }}
+                                </button>
+                                <button cdkMenuItem (click)="sort('date_asc')">
+                                    {{
+                                        'APP.WORKPLACE.SORT_BY_DATE_ASC'
+                                            | translate
+                                    }}
+                                </button>
+                            </div></ng-template
+                        >
                     </div>
                 </div>
                 <div
@@ -155,7 +157,7 @@ import { DealsService } from './deals.service';
                         <div
                             class="col-span-6 flex w-full flex-col items-center justify-center space-y-4 p-16"
                         >
-                            <mat-spinner [diameter]="32"></mat-spinner>
+                            <app-spinner [diameter]="32"></app-spinner>
                             <p class="opacity-60">
                                 {{ 'COMMON.LOADING' | translate }}...
                             </p>
@@ -167,7 +169,7 @@ import { DealsService } from './deals.service';
                         >
                             <icon class="text-5xl opacity-60">error</icon>
                             <p>{{ 'COMMON.LOAD_ERROR' | translate }}</p>
-                            <button btn matRipple (click)="reload()">
+                            <button btn ripple (click)="reload()">
                                 <icon>refresh</icon>
                                 <div>{{ 'COMMON.RETRY' | translate }}</div>
                             </button>
@@ -196,7 +198,7 @@ import { DealsService } from './deals.service';
                                             | translate
                                     }}
                                 </p>
-                                <button btn matRipple (click)="reload()">
+                                <button btn ripple (click)="reload()">
                                     <icon>refresh</icon>
                                     <div>
                                         {{ 'COMMON.REFRESH' | translate }}
@@ -216,9 +218,10 @@ import { DealsService } from './deals.service';
         CommonModule,
         IconComponent,
         TranslatePipe,
-        MatRippleModule,
-        MatMenuModule,
-        MatProgressSpinnerModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
+        SpinnerComponent,
         TopbarComponent,
         FooterMenuComponent,
         VirtualConciergeButtonComponent,

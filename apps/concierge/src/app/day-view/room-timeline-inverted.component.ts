@@ -1,3 +1,4 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
 import {
     AfterViewInit,
@@ -10,9 +11,6 @@ import {
     signal,
     viewChild,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     AsyncHandler,
     CalendarEvent,
@@ -23,7 +21,11 @@ import {
     notifyError,
     notifySuccess,
 } from '@placeos/common';
-import { TranslatePipe, openConfirmModal } from '@placeos/components';
+import {
+    TooltipDirective,
+    TranslatePipe,
+    openConfirmModal,
+} from '@placeos/components';
 import { declineEvent } from '@placeos/events';
 import { DateOptionsComponent } from '@placeos/form-fields';
 import { format, isSameDay, startOfMinute } from 'date-fns';
@@ -166,7 +168,7 @@ import {
                         ) {
                             <button
                                 event
-                                matRipple
+                                ripple
                                 class="absolute z-10 text-left transition-transform duration-150 hover:z-20 hover:scale-[1.01]"
                                 [style.left]="timeToOffset(event.date) + '%'"
                                 [style.top]="i * row_height + 0.15 + 'rem'"
@@ -175,7 +177,7 @@ import {
                                 "
                                 [style.height]="row_height - 0.3 + 'rem'"
                                 (click)="viewEvent(event, space.id)"
-                                [matTooltip]="eventTooltip(event)"
+                                [appTooltip]="eventTooltip(event)"
                                 (mouseenter)="hovered_row.set(i)"
                                 (mouseleave)="clearHoveredRow(i)"
                             >
@@ -268,8 +270,7 @@ import {
         DateOptionsComponent,
         TranslatePipe,
         RoomBookingSearchComponent,
-        MatRippleModule,
-        MatTooltipModule,
+        TooltipDirective,
     ],
 })
 export class RoomBookingsInvertedTimelineComponent
@@ -277,7 +278,7 @@ export class RoomBookingsInvertedTimelineComponent
     implements OnInit, AfterViewInit
 {
     private _state = inject(EventsStateService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _settings = inject(SettingsService);
     private _org = inject(OrganisationService);
     private _timeline_el = viewChild<ElementRef<HTMLElement>>('timeline_el');

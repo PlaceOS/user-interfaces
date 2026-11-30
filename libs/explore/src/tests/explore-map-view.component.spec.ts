@@ -1,14 +1,10 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatSelectModule } from '@angular/material/select';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import {
     SpectatorRouting,
     createRoutingFactory,
 } from '@ngneat/spectator/vitest';
-import { MockComponent, MockModule, MockProvider } from 'ng-mocks';
-import { of } from 'rxjs';
+import { MockComponent, MockProvider } from 'ng-mocks';
 
 import {
     BuildingLevel,
@@ -36,18 +32,13 @@ import { ExploreZonesService } from '../lib/explore-zones.service';
 import { ExploreZoomControlComponent } from '../lib/explore-zoom-control.component';
 
 // staff.fn and notifications run for real: showStaff hits the stubbed
-// ts-client `get`, and notifications render through a fake snackbar outlet.
+// ts-client `get`, and notifications are read from `toasts()`.
 vi.mock('@placeos/ts-client', { spy: true });
 
 import * as ts_client from '@placeos/ts-client';
-import { setNotifyOutlet } from 'libs/common/src/lib/notifications';
-
-const fake_snackbar = {
-    open: vi.fn((_message: string) => ({
-        onAction: () => of(),
-        dismiss: vi.fn(),
-    })),
-};
+import { clearToasts, toasts } from 'libs/common/src/lib/notifications';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
 
 describe('ExploreMapViewComponent', () => {
     let spectator: SpectatorRouting<ExploreMapViewComponent>;
@@ -103,8 +94,8 @@ describe('ExploreMapViewComponent', () => {
             } as any),
         ],
         imports: [
-            MockModule(MatSlideToggleModule),
-            MockModule(MatSelectModule),
+            MockComponent(SelectComponent),
+            MockComponent(OptionComponent),
             FormsModule,
         ],
     });
@@ -118,7 +109,7 @@ describe('ExploreMapViewComponent', () => {
     });
 
     afterEach(() => {
-        setNotifyOutlet(null, true);
+        clearToasts();
         vi.useRealTimers();
         if (spectator) {
             spectator.component.hide_zones.set(false);
@@ -235,14 +226,13 @@ describe('ExploreMapViewComponent', () => {
             { position: 'desk-1', level: 'lvl-1' },
         ]);
         vi.mocked(org.module).mockReturnValue({ execute } as any);
-        setNotifyOutlet(fake_snackbar as any, true);
-        fake_snackbar.open.mockClear();
+        clearToasts();
         vi.useFakeTimers();
         spectator.setRouteQueryParam('user', 'jim@jim.com');
         await vi.advanceTimersByTimeAsync(1000);
         // showStaff ran for real against the stubbed ts-client `get`
         expect(execute).toHaveBeenCalled();
-        expect(fake_snackbar.open).not.toHaveBeenCalled();
+        expect(toasts()).toHaveLength(0);
         expect(state.setFeatures).toHaveBeenCalledWith('_located', [
             expect.objectContaining({
                 track_id: expect.stringContaining('locate-'),
@@ -253,7 +243,7 @@ describe('ExploreMapViewComponent', () => {
         spectator.setRouteQueryParam('user', 'jim2@jim.com');
         spectator.detectChanges();
         await vi.advanceTimersByTimeAsync(1000);
-        expect(fake_snackbar.open).toHaveBeenCalled();
+        expect(toasts()).not.toHaveLength(0);
         vi.useRealTimers();
     });
 
@@ -263,7 +253,6 @@ describe('ExploreMapViewComponent', () => {
         vi.mocked(org.module).mockReturnValue({
             execute: vi.fn(async () => locations),
         } as any);
-        setNotifyOutlet(fake_snackbar as any, true);
         vi.useFakeTimers();
         spectator.setRouteQueryParam('user', 'jim@jim.com');
         await vi.advanceTimersByTimeAsync(1000);
@@ -319,13 +308,12 @@ describe('ExploreMapViewComponent', () => {
             status: 404,
             message: 'User not found',
         });
-        setNotifyOutlet(fake_snackbar as any, true);
-        fake_snackbar.open.mockClear();
+        clearToasts();
         vi.useFakeTimers();
         spectator.setRouteQueryParam('user', 'user-1');
         await vi.advanceTimersByTimeAsync(1000);
         expect(execute).not.toHaveBeenCalled();
-        expect(fake_snackbar.open).toHaveBeenCalled();
+        expect(toasts()).not.toHaveLength(0);
         vi.useRealTimers();
     });
 
@@ -344,8 +332,7 @@ describe('ExploreMapViewComponent', () => {
                 zones: ['lvl-2'],
             }),
         );
-        setNotifyOutlet(fake_snackbar as unknown as MatSnackBar, true);
-        fake_snackbar.open.mockClear();
+        clearToasts();
         vi.useFakeTimers();
 
         spectator.setRouteQueryParam('space', 'space-1');
@@ -362,9 +349,9 @@ describe('ExploreMapViewComponent', () => {
         vi.mocked(space_pipe.transform).mockResolvedValue(null);
         spectator.setRouteQueryParam('space', 'space-2');
         await vi.advanceTimersByTimeAsync(300);
-        expect(
-            fake_snackbar.open.mock.calls.map(([message]) => message),
-        ).toEqual(['EXPLORE.LOCATE_SPACE_DETAILS_FAILED']);
+        expect(toasts().map(({ message }) => message)).toEqual([
+            'EXPLORE.LOCATE_SPACE_DETAILS_FAILED',
+        ]);
         vi.useRealTimers();
     });
 
@@ -412,7 +399,6 @@ describe('ExploreMapViewComponent', () => {
             },
         ]);
         vi.mocked(org.module).mockReturnValue({ execute } as any);
-        setNotifyOutlet(fake_snackbar as any, true);
         vi.useFakeTimers();
 
         // desk-9 is not on the map, so the wireless location is pinned

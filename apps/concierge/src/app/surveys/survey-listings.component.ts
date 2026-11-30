@@ -1,7 +1,7 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 
-import { MatMenuModule } from '@angular/material/menu';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { AsyncHandler } from '@placeos/common';
 import {
     BuildingPipe,
@@ -20,7 +20,7 @@ import { SurveyService } from './survey.service';
             <div class="flex">
                 <a
                     icon
-                    matRipple
+                    ripple
                     [routerLink]="['/surveys']"
                     [attr.aria-label]="'COMMON.BACK' | translate"
                 >
@@ -38,7 +38,7 @@ import { SurveyService } from './survey.service';
             </div>
             <a
                 btn
-                matRipple
+                ripple
                 class="space-x-2"
                 data-shortcut="new"
                 [routerLink]="['/surveys', 'builder']"
@@ -99,57 +99,59 @@ import { SurveyService } from './survey.service';
                 <button
                     icon
                     default
-                    matRipple
-                    [matMenuTriggerFor]="actionsMenu"
+                    ripple
+                    [cdkMenuTriggerFor]="actionsMenu"
                     [attr.aria-label]="'COMMON.MORE_OPTIONS' | translate"
                 >
                     <icon>more_vert</icon>
                 </button>
-                <mat-menu #actionsMenu="matMenu">
-                    <a
-                        mat-menu-item
-                        [routerLink]="['/surveys', 'responses', row.id]"
-                    >
-                        <div class="flex items-center space-x-2">
-                            <icon class="text-xl">analytics</icon>
-                            <span>{{
-                                'APP.CONCIERGE.SURVEY_RESPONSES' | translate
-                            }}</span>
-                        </div>
-                    </a>
-                    <a
-                        mat-menu-item
-                        [routerLink]="['/surveys', 'builder', row.id]"
-                    >
-                        <div class="flex items-center space-x-2">
-                            <icon class="text-xl">edit</icon>
-                            <span>{{
-                                'APP.CONCIERGE.SURVEY_EDIT' | translate
-                            }}</span>
-                        </div>
-                    </a>
-                    <a
-                        mat-menu-item
-                        [routerLink]="['/surveys', 'run', row.id]"
-                        target="_blank"
-                        rel="noopener noreferer"
-                    >
-                        <div class="flex items-center space-x-2">
-                            <icon class="text-xl">open_in_new</icon>
-                            <span>{{
-                                'APP.CONCIERGE.SURVEY_TEST' | translate
-                            }}</span>
-                        </div>
-                    </a>
-                    <button mat-menu-item (click)="remove(row)">
-                        <div class="flex items-center space-x-2">
-                            <icon class="text-error text-xl"> delete </icon>
-                            <span>{{
-                                'APP.CONCIERGE.SURVEY_REMOVE' | translate
-                            }}</span>
-                        </div>
-                    </button>
-                </mat-menu>
+                <ng-template #actionsMenu
+                    ><div cdkMenu>
+                        <a
+                            cdkMenuItem
+                            [routerLink]="['/surveys', 'responses', row.id]"
+                        >
+                            <div class="flex items-center space-x-2">
+                                <icon class="text-xl">analytics</icon>
+                                <span>{{
+                                    'APP.CONCIERGE.SURVEY_RESPONSES' | translate
+                                }}</span>
+                            </div>
+                        </a>
+                        <a
+                            cdkMenuItem
+                            [routerLink]="['/surveys', 'builder', row.id]"
+                        >
+                            <div class="flex items-center space-x-2">
+                                <icon class="text-xl">edit</icon>
+                                <span>{{
+                                    'APP.CONCIERGE.SURVEY_EDIT' | translate
+                                }}</span>
+                            </div>
+                        </a>
+                        <a
+                            cdkMenuItem
+                            [routerLink]="['/surveys', 'run', row.id]"
+                            target="_blank"
+                            rel="noopener noreferer"
+                        >
+                            <div class="flex items-center space-x-2">
+                                <icon class="text-xl">open_in_new</icon>
+                                <span>{{
+                                    'APP.CONCIERGE.SURVEY_TEST' | translate
+                                }}</span>
+                            </div>
+                        </a>
+                        <button cdkMenuItem (click)="remove(row)">
+                            <div class="flex items-center space-x-2">
+                                <icon class="text-error text-xl"> delete </icon>
+                                <span>{{
+                                    'APP.CONCIERGE.SURVEY_REMOVE' | translate
+                                }}</span>
+                            </div>
+                        </button>
+                    </div></ng-template
+                >
             </div>
         </ng-template>
     `,
@@ -165,7 +167,9 @@ import { SurveyService } from './survey.service';
         `,
     ],
     imports: [
-        MatMenuModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
         RouterModule,
         SimpleTableComponent,
         TranslatePipe,

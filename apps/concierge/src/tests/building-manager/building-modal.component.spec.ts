@@ -1,7 +1,7 @@
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockProvider } from 'ng-mocks';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { BuildingModalComponent } from '../../app/building-manager/building-modal.component';
 
 describe('BuildingModalComponent', () => {
@@ -12,8 +12,8 @@ describe('BuildingModalComponent', () => {
         shallow: true,
         detectChanges: false,
         providers: [
-            MockProvider(MAT_DIALOG_DATA, { id: 'b1', display_name: 'Tower' }),
-            MockProvider(MatDialogRef, { close: vi.fn() }),
+            MockProvider(DIALOG_DATA, { id: 'b1', display_name: 'Tower' }),
+            MockProvider(DialogRef, { close: vi.fn() }),
         ],
     });
 
@@ -36,7 +36,7 @@ describe('BuildingModalComponent', () => {
 
     it('should close the dialog with the provided value', () => {
         spectator.component.close({ id: 'saved' });
-        expect(spectator.inject(MatDialogRef).close).toHaveBeenCalledWith({
+        expect(spectator.inject(DialogRef).close).toHaveBeenCalledWith({
             id: 'saved',
         });
     });

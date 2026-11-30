@@ -1,11 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { downloadFile, jsonToCsv } from '@placeos/common';
 import {
     IconComponent,
     SimpleTableComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { format } from 'date-fns';
@@ -76,8 +75,8 @@ const USAGE_LISTS = {
                         <button
                             icon
                             default
-                            matRipple
-                            [matTooltip]="
+                            ripple
+                            [appTooltip]="
                                 'APP.CONCIERGE.REPORTS_DOWNLOAD_TABLE'
                                     | translate
                             "
@@ -161,8 +160,7 @@ const USAGE_LISTS = {
         TranslatePipe,
         IconComponent,
         SimpleTableComponent,
-        MatRippleModule,
-        MatTooltipModule,
+        TooltipDirective,
         ReportMetricGuideComponent,
     ],
 })

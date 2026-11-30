@@ -2,11 +2,11 @@ import { signal, WritableSignal } from '@angular/core';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockComponent, MockDirective, MockPipe } from 'ng-mocks';
 
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { SettingsService } from '@placeos/common';
 import {
     AuthenticatedImageDirective,
     SimpleTableComponent,
+    SpinnerComponent,
     TranslatePipe,
 } from '@placeos/components';
 import { UserPipe } from '@placeos/users';
@@ -44,7 +44,7 @@ describe('ContactTracingReportComponent', () => {
                 },
             },
         ],
-        imports: [MatProgressSpinnerModule],
+        imports: [SpinnerComponent],
     });
 
     beforeEach(() => {
@@ -73,7 +73,7 @@ describe('ContactTracingReportComponent', () => {
     it('should show a loading spinner while events are loading', () => {
         loading.set('Loading contact events...');
         spectator.detectChanges();
-        expect(spectator.query('mat-spinner')).toBeTruthy();
+        expect(spectator.query('app-spinner')).toBeTruthy();
         expect(spectator.query('simple-table')).toBeFalsy();
     });
 

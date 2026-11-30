@@ -263,7 +263,9 @@ test.describe('Panel Configuration (US-018 to US-020)', () => {
             .waitFor({ timeout: LOAD_TIMEOUT });
 
         // Should have search input
-        const searchInput = page.locator('input[matInput]');
+        const searchInput = page.locator(
+            'system-bootstrap input[appAutocomplete]',
+        );
         await expect(searchInput).toBeVisible({ timeout: LOAD_TIMEOUT });
     });
 
@@ -279,7 +281,7 @@ test.describe('Panel Configuration (US-018 to US-020)', () => {
             .waitFor({ timeout: LOAD_TIMEOUT });
 
         // Autocomplete component should exist
-        const autocomplete = page.locator('mat-autocomplete');
+        const autocomplete = page.locator('app-autocomplete');
         await expect(autocomplete).toBeAttached();
     });
 

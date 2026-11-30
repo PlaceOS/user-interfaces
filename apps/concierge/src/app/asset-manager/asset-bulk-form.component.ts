@@ -1,9 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router } from '@angular/router';
 import { generateAssetForm, saveAssetsInBulk } from '@placeos/assets';
 import {
@@ -17,7 +14,10 @@ import {
     patchSignalModel,
 } from '@placeos/common';
 import {
+    FormFieldComponent,
     FullscreenModalShellComponent,
+    OptionComponent,
+    SelectComponent,
     TranslatePipe,
 } from '@placeos/components';
 import { showAsset, showAssetType } from '@placeos/ts-client';
@@ -44,25 +44,23 @@ import { AssetManagerStateService } from './asset-manager-state.service';
                     <label for="asset-bulk-form-name">{{
                         'APP.CONCIERGE.ASSETS_PRODUCT' | translate
                     }}</label>
-                    <mat-form-field appearance="outline">
+                    <app-form-field>
                         <input
                             id="asset-bulk-form-name"
-                            matInput
                             [ngModel]="product()?.name || 'No Product'"
                             [ngModelOptions]="{ standalone: true }"
                             [disabled]="true"
                         />
-                    </mat-form-field>
+                    </app-form-field>
                 </div>
                 <div class="flex items-center space-x-2">
                     <div class="flex flex-1 flex-col space-y-2">
                         <label for="asset-bulk-form-count">{{
                             'APP.CONCIERGE.ASSETS_BULK_COUNT' | translate
                         }}</label>
-                        <mat-form-field appearance="outline">
+                        <app-form-field>
                             <input
                                 id="asset-bulk-form-count"
-                                matInput
                                 [ngModel]="count()"
                                 (ngModelChange)="count.set(+$event || 0)"
                                 name="count"
@@ -73,26 +71,25 @@ import { AssetManagerStateService } from './asset-manager-state.service';
                                 "
                                 [ngModelOptions]="{ standalone: true }"
                             />
-                        </mat-form-field>
+                        </app-form-field>
                     </div>
                 </div>
                 <div class="flex flex-1 flex-col space-y-2">
                     <label for="asset-bulk-form-identifier">{{
                         'FORM.DISPLAY_NAME' | translate
                     }}</label>
-                    <mat-form-field appearance="outline">
+                    <app-form-field>
                         <input
                             id="asset-bulk-form-identifier"
-                            matInput
                             [placeholder]="'FORM.DISPLAY_NAME' | translate"
                             [formField]="form.identifier"
                         />
-                        <mat-error>
+                        <div error>
                             {{
                                 'APP.CONCIERGE.ASSETS_NAME_REQUIRED' | translate
                             }}
-                        </mat-error>
-                    </mat-form-field>
+                        </div>
+                    </app-form-field>
                 </div>
                 <div class="flex flex-1 flex-col space-y-2">
                     <label
@@ -102,8 +99,8 @@ import { AssetManagerStateService } from './asset-manager-state.service';
                             'APP.CONCIERGE.ASSETS_ORDER_ID' | translate
                         }}</label
                     >
-                    <mat-form-field appearance="outline">
-                        <mat-select
+                    <app-form-field>
+                        <app-select
                             aria-labelledby="asset-bulk-form-purchase-order-id-label"
                             [formField]="form.purchase_order_id"
                             [placeholder]="
@@ -111,15 +108,15 @@ import { AssetManagerStateService } from './asset-manager-state.service';
                             "
                         >
                             @for (order of purchase_orders(); track order) {
-                                <mat-option [value]="order.id">
+                                <app-option [value]="order.id">
                                     {{
                                         order.purchase_order_number ||
                                             order.invoice_number
                                     }}
-                                </mat-option>
+                                </app-option>
                             }
                             @if (!purchase_orders().length) {
-                                <mat-option
+                                <app-option
                                     class="opacity-70"
                                     [disabled]="true"
                                 >
@@ -127,13 +124,16 @@ import { AssetManagerStateService } from './asset-manager-state.service';
                                         'APP.CONCIERGE.ASSETS_ORDER_ID_EMPTY'
                                             | translate
                                     }}
-                                </mat-option>
+                                </app-option>
                             }
-                        </mat-select>
-                        <mat-error>{{
-                            'APP.CONCIERGE.ASSETS_ORDER_ID_REQUIRED' | translate
-                        }}</mat-error>
-                    </mat-form-field>
+                        </app-select>
+                        <div error>
+                            {{
+                                'APP.CONCIERGE.ASSETS_ORDER_ID_REQUIRED'
+                                    | translate
+                            }}
+                        </div>
+                    </app-form-field>
                 </div>
             </form>
         </fullscreen-modal-shell>
@@ -141,11 +141,11 @@ import { AssetManagerStateService } from './asset-manager-state.service';
     styles: [``],
     imports: [
         FullscreenModalShellComponent,
-        MatFormFieldModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         FormField,
         TranslatePipe,
-        MatInputModule,
         FormsModule,
     ],
 })

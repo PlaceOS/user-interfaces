@@ -1,11 +1,10 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+    DialogCloseDirective,
+    IconComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import { SourceSelectComponent } from './source-select.component';
 
 export class SourceSelectModalData {
@@ -21,8 +20,8 @@ export class SourceSelectModalData {
             <source-select [output]="output" (source)="close()"></source-select>
             <button
                 icon
-                matRipple
-                mat-dialog-close
+                ripple
+                appDialogClose
                 [attr.aria-label]="'COMMON.CLOSE' | translate"
                 class="absolute top-8 right-8"
             >
@@ -32,16 +31,15 @@ export class SourceSelectModalData {
     `,
     imports: [
         TranslatePipe,
-        MatDialogModule,
+        DialogCloseDirective,
         IconComponent,
-        MatRippleModule,
         SourceSelectComponent,
     ],
 })
 export class SourceSelectModalComponent {
-    private _data = inject<SourceSelectModalData>(MAT_DIALOG_DATA);
+    private _data = inject<SourceSelectModalData>(DIALOG_DATA);
     private _dialog_ref =
-        inject<MatDialogRef<SourceSelectModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, SourceSelectModalComponent>>(DialogRef);
 
     public readonly output = this._data.output;
 

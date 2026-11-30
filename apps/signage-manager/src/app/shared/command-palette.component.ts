@@ -1,3 +1,4 @@
+import { DialogRef } from '@angular/cdk/dialog';
 import {
     Component,
     computed,
@@ -8,12 +9,13 @@ import {
     resource,
     signal,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialogRef } from '@angular/material/dialog';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router } from '@angular/router';
 import { i18n } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    SpinnerComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import { MediaPreviewService } from '../media/media-preview.service';
 import { CommandPaletteService } from './command-palette.service';
 import { injectNavItems } from './nav-items';
@@ -77,7 +79,7 @@ const KIND_LABELS: Record<PaletteKind, string> = {
                     (keydown)="onKeydown($event)"
                 />
                 @if (loading()) {
-                    <mat-spinner diameter="20" />
+                    <app-spinner diameter="20" />
                 }
             </div>
             <!-- Announces the result count to screen readers -->
@@ -110,7 +112,7 @@ const KIND_LABELS: Record<PaletteKind, string> = {
                         <button
                             type="button"
                             role="option"
-                            matRipple
+                            ripple
                             tabindex="-1"
                             class="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left"
                             [id]="optionId(item.index)"
@@ -144,18 +146,13 @@ const KIND_LABELS: Record<PaletteKind, string> = {
             </div>
         </div>
     `,
-    imports: [
-        MatRippleModule,
-        MatProgressSpinnerModule,
-        IconComponent,
-        TranslatePipe,
-    ],
+    imports: [SpinnerComponent, IconComponent, TranslatePipe],
 })
 export class CommandPaletteComponent {
     private readonly _palette = inject(CommandPaletteService);
     private readonly _media_preview = inject(MediaPreviewService);
     private readonly _router = inject(Router);
-    private readonly _dialog_ref = inject(MatDialogRef);
+    private readonly _dialog_ref = inject(DialogRef);
     private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly _nav_items = injectNavItems();
 

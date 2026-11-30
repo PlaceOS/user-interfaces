@@ -1,9 +1,9 @@
 import { signal } from '@angular/core';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { MockComponent, MockModule, MockProvider } from 'ng-mocks';
+import { MockComponent, MockProvider } from 'ng-mocks';
 
 import { CateringOrder, SettingsService } from '@placeos/common';
+import { ProgressBarComponent } from 'libs/components/src/lib/controls/progress-bar.component';
 import { SimpleTableComponent } from 'libs/components/src/lib/simple-table.component';
 import { CateringOrderListComponent } from '../lib/catering-order-list.component';
 import { CateringOrdersService } from '../lib/catering-orders.service';
@@ -32,7 +32,7 @@ describe('CateringOrderListComponent', () => {
             }),
             MockProvider(SettingsService, { get: vi.fn() }),
         ],
-        imports: [MockModule(MatProgressBarModule)],
+        imports: [MockComponent(ProgressBarComponent)],
     });
 
     beforeEach(() => {

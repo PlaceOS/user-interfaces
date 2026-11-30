@@ -1,6 +1,6 @@
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
     PaymentCheckoutData,
     PaymentCheckoutModalComponent,
@@ -19,8 +19,8 @@ describe('PaymentCheckoutModalComponent', () => {
     const createComponent = createComponentFactory({
         component: PaymentCheckoutModalComponent,
         providers: [
-            { provide: MAT_DIALOG_DATA, useFactory: () => data },
-            { provide: MatDialogRef, useValue: { close } },
+            { provide: DIALOG_DATA, useFactory: () => data },
+            { provide: DialogRef, useValue: { close } },
         ],
     });
 

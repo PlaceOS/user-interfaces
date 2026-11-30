@@ -8,13 +8,13 @@ import {
     untracked,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 
 import { log, OrganisationService, Point } from '@placeos/common';
 import { SpacesService } from '@placeos/events';
 import { ExploreParkingService, ExploreStateService } from '@placeos/explore';
 
+import { Dialog } from '@angular/cdk/dialog';
 import {
     IconComponent,
     InteractiveMapComponent,
@@ -73,7 +73,7 @@ export class ParkingComponent implements OnInit {
     private _parking = inject(ExploreParkingService);
     private _route = inject(ActivatedRoute);
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _router = inject(Router);
     private _spaces = inject(SpacesService);
 

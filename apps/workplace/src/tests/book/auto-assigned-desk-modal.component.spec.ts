@@ -1,5 +1,4 @@
 import { signal, WritableSignal } from '@angular/core';
-import { MatDialogRef } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { BookingFormService } from '@placeos/bookings';
@@ -14,6 +13,7 @@ import { MockProvider } from 'ng-mocks';
 
 vi.mock('@placeos/ts-client', { spy: true });
 
+import { DialogRef } from '@angular/cdk/dialog';
 import { AutoAssignedDeskModalComponent } from '../../app/book/desk-flow/auto-assigned-desk-modal.component';
 
 describe('AutoAssignedDeskModalComponent', () => {
@@ -69,7 +69,7 @@ describe('AutoAssignedDeskModalComponent', () => {
             MockProvider(Router, {
                 navigate: vi.fn(() => Promise.resolve(true)),
             }),
-            MockProvider(MatDialogRef, {
+            MockProvider(DialogRef, {
                 close: vi.fn(),
             }),
         ],
@@ -253,7 +253,7 @@ describe('AutoAssignedDeskModalComponent', () => {
             expect(await assign([])).toBeNull();
 
             expect(spectator.component.show()).toBe(false);
-            expect(spectator.inject(MatDialogRef).close).toHaveBeenCalledWith(
+            expect(spectator.inject(DialogRef).close).toHaveBeenCalledWith(
                 false,
             );
         });
@@ -268,6 +268,6 @@ describe('AutoAssignedDeskModalComponent', () => {
 
         expect(spectator.component.loading()).toBe('');
         expect(spectator.inject(Router).navigate).not.toHaveBeenCalled();
-        expect(spectator.inject(MatDialogRef).close).not.toHaveBeenCalled();
+        expect(spectator.inject(DialogRef).close).not.toHaveBeenCalled();
     });
 });

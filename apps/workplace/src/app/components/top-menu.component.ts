@@ -1,3 +1,4 @@
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { NgTemplateOutlet } from '@angular/common';
 import {
     afterNextRender,
@@ -10,8 +11,6 @@ import {
     signal,
     viewChild,
 } from '@angular/core';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import {
     i18n,
@@ -20,7 +19,7 @@ import {
     SettingsService,
     userSignal,
 } from '@placeos/common';
-import { IconComponent } from '@placeos/components';
+import { IconComponent, TooltipDirective } from '@placeos/components';
 import { PaymentsService } from '@placeos/payments';
 import { FEATURE_MENU_ITEMS } from './menu-items';
 
@@ -102,15 +101,15 @@ export function hasLoadedTopMenuSettings(state: TopMenuSettingsState) {
                 @for (route of visible_routes(); track trackRoute(route)) {
                     @if (route.external) {
                         <a
-                            matRipple
+                            ripple
                             [name]="'nav-' + route.id"
                             class="relative flex items-center justify-center space-x-2 px-8"
                             [href]="route.url"
                             target="_blank"
                             rel="noopener noreferrer"
-                            [matTooltip]="route.name"
+                            [appTooltip]="route.name"
                             [attr.aria-label]="route.name"
-                            matTooltipPosition="below"
+                            appTooltipPosition="below"
                         >
                             <ng-container
                                 [ngTemplateOutlet]="route_contents"
@@ -119,14 +118,14 @@ export function hasLoadedTopMenuSettings(state: TopMenuSettingsState) {
                         </a>
                     } @else {
                         <a
-                            matRipple
+                            ripple
                             [name]="'nav-' + route.id"
                             class="relative flex items-center justify-center space-x-2 px-8"
                             [routerLink]="route.route"
                             routerLinkActive="text-secondary active"
-                            [matTooltip]="route.name"
+                            [appTooltip]="route.name"
                             [attr.aria-label]="route.name"
-                            matTooltipPosition="below"
+                            appTooltipPosition="below"
                         >
                             <ng-container
                                 [ngTemplateOutlet]="route_contents"
@@ -148,42 +147,43 @@ export function hasLoadedTopMenuSettings(state: TopMenuSettingsState) {
                 <button
                     icon
                     default
-                    matRipple
-                    [matMenuTriggerFor]="menu"
+                    ripple
+                    [cdkMenuTriggerFor]="menu"
                     [attr.aria-label]="menu_label()"
                 >
                     <icon aria-hidden="true">menu</icon>
                 </button>
             </div>
         }
-        <mat-menu #menu="matMenu">
-            @for (route of visible_routes(); track trackRoute(route)) {
-                @if (route.external) {
-                    <a
-                        mat-menu-item
-                        [href]="route.url"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        <ng-container
-                            [ngTemplateOutlet]="mobile_route_contents"
-                            [ngTemplateOutletContext]="{ route }"
-                        />
-                    </a>
-                } @else {
-                    <a
-                        mat-menu-item
-                        [routerLink]="route.route"
-                        routerLinkActive="bg-info-light! active"
-                    >
-                        <ng-container
-                            [ngTemplateOutlet]="mobile_route_contents"
-                            [ngTemplateOutletContext]="{ route }"
-                        />
-                    </a>
-                }
-            }
-        </mat-menu>
+        <ng-template #menu
+            ><div cdkMenu>
+                @for (route of visible_routes(); track trackRoute(route)) {
+                    @if (route.external) {
+                        <a
+                            cdkMenuItem
+                            [href]="route.url"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            <ng-container
+                                [ngTemplateOutlet]="mobile_route_contents"
+                                [ngTemplateOutletContext]="{ route }"
+                            />
+                        </a>
+                    } @else {
+                        <a
+                            cdkMenuItem
+                            [routerLink]="route.route"
+                            routerLinkActive="bg-info-light! active"
+                        >
+                            <ng-container
+                                [ngTemplateOutlet]="mobile_route_contents"
+                                [ngTemplateOutletContext]="{ route }"
+                            />
+                        </a>
+                    }
+                }</div
+        ></ng-template>
         <ng-template #route_contents let-route="route">
             <icon
                 filled
@@ -237,11 +237,11 @@ export function hasLoadedTopMenuSettings(state: TopMenuSettingsState) {
                 display: block;
             }
 
-            a:not([mat-menu-item]):not(.active) {
+            a:not([cdkMenuItem]):not(.active) {
                 opacity: 0.6;
             }
 
-            a:not([mat-menu-item]):not(.active):hover {
+            a:not([cdkMenuItem]):not(.active):hover {
                 border-radius: 0.5rem;
                 margin-top: 0.25rem;
                 margin-bottom: 0.25rem;
@@ -258,10 +258,12 @@ export function hasLoadedTopMenuSettings(state: TopMenuSettingsState) {
         `,
     ],
     imports: [
-        MatMenuModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
         IconComponent,
         RouterModule,
-        MatTooltipModule,
+        TooltipDirective,
         NgTemplateOutlet,
     ],
 })

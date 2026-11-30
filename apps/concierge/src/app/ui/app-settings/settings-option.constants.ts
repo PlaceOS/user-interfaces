@@ -1,6 +1,6 @@
 /**
  * Shared option constants for settings form modals.
- * Eliminates duplication of mat-option value/label pairs across modals.
+ * Eliminates duplication of app-option value/label pairs across modals.
  */
 
 export interface SelectOption<T = number | string> {

@@ -1,12 +1,12 @@
 import { Clipboard } from '@angular/cdk/clipboard';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { Component, inject } from '@angular/core';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { i18n, notifySuccess, SettingsService } from '@placeos/common';
 import {
     IconComponent,
     LevelPipe,
     SimpleTableComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { RoomManagementService } from './room-management.service';
@@ -134,7 +134,7 @@ import { RoomManagementService } from './room-management.service';
                     [class.text-warning-content]="data.status === 'warn'"
                     [class.text-error-content]="data.status === 'closed'"
                     [class.text-info-content]="data.status === 'info'"
-                    [matTooltip]="data.message"
+                    [appTooltip]="data.message"
                     class="mx-auto flex h-8 w-8 items-center justify-center rounded-sm text-2xl text-white"
                 >
                     <icon [label]="data.message">{{
@@ -152,66 +152,71 @@ import { RoomManagementService } from './room-management.service';
                 <button
                     icon
                     default
-                    matRipple
-                    [matMenuTriggerFor]="menu"
+                    ripple
+                    [cdkMenuTriggerFor]="menu"
                     [attr.aria-label]="'COMMON.MORE_OPTIONS' | translate"
                 >
                     <icon>more_vert</icon>
                 </button>
             </div>
-            <mat-menu #menu="matMenu">
-                <button mat-menu-item (click)="editRoom(row)">
-                    <div class="flex items-center space-x-2">
-                        <icon class="text-xl">edit</icon>
-                        <span>{{
-                            'APP.CONCIERGE.ROOMS_EDIT' | translate
-                        }}</span>
-                    </div>
-                </button>
-                <button mat-menu-item (click)="setRoomAlert(row)">
-                    <div class="flex items-center space-x-2">
-                        <icon class="text-xl">notification_important</icon>
-                        <span>{{
-                            'APP.CONCIERGE.ROOMS_SET_ALERT' | translate
-                        }}</span>
-                    </div>
-                </button>
-                <button mat-menu-item (click)="viewBookingHistory(row)">
-                    <div class="flex items-center space-x-2">
-                        <icon class="text-xl">history</icon>
-                        <span>{{
-                            'APP.CONCIERGE.ROOMS_VIEW_HISTORY' | translate
-                        }}</span>
-                    </div>
-                </button>
-                @if (row.support_url || control_path()) {
-                    <a
-                        mat-menu-item
-                        [href]="row.support_url || control_path() + row.id"
-                        target="_blank"
-                        ref="noopener noreferrer"
-                    >
+            <ng-template #menu
+                ><div cdkMenu>
+                    <button cdkMenuItem (click)="editRoom(row)">
                         <div class="flex items-center space-x-2">
-                            <icon
-                                class="text-xl"
-                                className="material-symbols-rounded"
-                                >tv_remote</icon
-                            >
+                            <icon class="text-xl">edit</icon>
                             <span>{{
-                                'APP.CONCIERGE.ROOMS_VIEW_CONTROL' | translate
+                                'APP.CONCIERGE.ROOMS_EDIT' | translate
                             }}</span>
                         </div>
-                    </a>
-                }
-            </mat-menu>
+                    </button>
+                    <button cdkMenuItem (click)="setRoomAlert(row)">
+                        <div class="flex items-center space-x-2">
+                            <icon class="text-xl">notification_important</icon>
+                            <span>{{
+                                'APP.CONCIERGE.ROOMS_SET_ALERT' | translate
+                            }}</span>
+                        </div>
+                    </button>
+                    <button cdkMenuItem (click)="viewBookingHistory(row)">
+                        <div class="flex items-center space-x-2">
+                            <icon class="text-xl">history</icon>
+                            <span>{{
+                                'APP.CONCIERGE.ROOMS_VIEW_HISTORY' | translate
+                            }}</span>
+                        </div>
+                    </button>
+                    @if (row.support_url || control_path()) {
+                        <a
+                            cdkMenuItem
+                            [href]="row.support_url || control_path() + row.id"
+                            target="_blank"
+                            ref="noopener noreferrer"
+                        >
+                            <div class="flex items-center space-x-2">
+                                <icon
+                                    class="text-xl"
+                                    className="material-symbols-rounded"
+                                    >tv_remote</icon
+                                >
+                                <span>{{
+                                    'APP.CONCIERGE.ROOMS_VIEW_CONTROL'
+                                        | translate
+                                }}</span>
+                            </div>
+                        </a>
+                    }
+                </div></ng-template
+            >
         </ng-template>
     `,
     styles: [``],
     imports: [
         SimpleTableComponent,
         IconComponent,
-        MatMenuModule,
-        MatTooltipModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
+        TooltipDirective,
         TranslatePipe,
         LevelPipe,
     ],

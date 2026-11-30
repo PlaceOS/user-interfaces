@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { OrganisationService } from '@placeos/common';
 import {
     IconComponent,
@@ -98,7 +97,7 @@ export interface PointAsset {
                 <button
                     icon
                     default
-                    matRipple
+                    ripple
                     (click)="edit(row)"
                     [attr.aria-label]="'COMMON.EDIT' | translate"
                 >
@@ -108,7 +107,7 @@ export interface PointAsset {
                     icon
                     default
                     error
-                    matRipple
+                    ripple
                     (click)="remove(row)"
                     [attr.aria-label]="'COMMON.DELETE' | translate"
                 >
@@ -127,13 +126,7 @@ export interface PointAsset {
             }
         `,
     ],
-    imports: [
-        CommonModule,
-        SimpleTableComponent,
-        MatRippleModule,
-        IconComponent,
-        TranslatePipe,
-    ],
+    imports: [CommonModule, SimpleTableComponent, IconComponent, TranslatePipe],
 })
 export class PointsAssetsComponent {
     private _state = inject(PointsStateService);

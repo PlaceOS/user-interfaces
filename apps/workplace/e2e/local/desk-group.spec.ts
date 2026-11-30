@@ -251,7 +251,7 @@ test.describe('group desk bookings', () => {
             );
             await group.ui.submit();
             await expect(
-                group.ui.page.locator('mat-snack-bar-container'),
+                group.ui.page.locator('app-toast-stack .toast'),
             ).toBeVisible();
             expect(refused).toBe(1);
             const created = await group.created();

@@ -1,15 +1,16 @@
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
 import { SettingsService } from '@placeos/common';
 import {
+    DialogCloseDirective,
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
     SimpleTableComponent,
+    SpinnerComponent,
     TranslatePipe,
 } from '@placeos/components';
 import {
@@ -37,8 +38,8 @@ type HistoryPeriod = 'week' | 'month' | '3_months' | '12_months';
             </h2>
             <button
                 icon
-                matRipple
-                mat-dialog-close
+                ripple
+                appDialogClose
                 [aria-label]="'COMMON.CLOSE' | translate"
             >
                 <icon>close</icon>
@@ -52,44 +53,44 @@ type HistoryPeriod = 'week' | 'month' | '3_months' | '12_months';
                             | translate: { count: bookings().length }
                     }}
                 </div>
-                <mat-form-field appearance="outline" class="no-subscript w-48">
-                    <mat-select
+                <app-form-field class="no-subscript w-48">
+                    <app-select
                         [ngModel]="period()"
                         (ngModelChange)="setPeriod($event)"
                     >
-                        <mat-option value="week">
+                        <app-option value="week">
                             {{
                                 'APP.CONCIERGE.ROOMS_HISTORY_PERIOD_WEEK'
                                     | translate
                             }}
-                        </mat-option>
-                        <mat-option value="month">
+                        </app-option>
+                        <app-option value="month">
                             {{
                                 'APP.CONCIERGE.ROOMS_HISTORY_PERIOD_MONTH'
                                     | translate
                             }}
-                        </mat-option>
-                        <mat-option value="3_months">
+                        </app-option>
+                        <app-option value="3_months">
                             {{
                                 'APP.CONCIERGE.ROOMS_HISTORY_PERIOD_3_MONTHS'
                                     | translate
                             }}
-                        </mat-option>
-                        <mat-option value="12_months">
+                        </app-option>
+                        <app-option value="12_months">
                             {{
                                 'APP.CONCIERGE.ROOMS_HISTORY_PERIOD_12_MONTHS'
                                     | translate
                             }}
-                        </mat-option>
-                    </mat-select>
-                </mat-form-field>
+                        </app-option>
+                    </app-select>
+                </app-form-field>
             </div>
             <div class="relative min-h-0 flex-1">
                 @if (loading()) {
                     <div
                         class="bg-base-100/60 absolute inset-0 z-10 flex items-center justify-center"
                     >
-                        <mat-spinner diameter="32"></mat-spinner>
+                        <app-spinner diameter="32"></app-spinner>
                     </div>
                 }
                 <div class="relative z-0 h-full w-full overflow-auto px-4 pb-4">
@@ -194,7 +195,7 @@ type HistoryPeriod = 'week' | 'month' | '3_months' | '12_months';
                     <button
                         icon
                         default
-                        matRipple
+                        ripple
                         [attr.aria-label]="
                             (expanded()[row.id]
                                 ? 'APP.CONCIERGE.ROOMS_HISTORY_COLLAPSE'
@@ -217,7 +218,7 @@ type HistoryPeriod = 'week' | 'month' | '3_months' | '12_months';
                 <div class="bg-base-200/40 px-6 py-4">
                     @if (history_loading()[row.id]) {
                         <div class="flex items-center justify-center py-6">
-                            <mat-spinner diameter="24"></mat-spinner>
+                            <app-spinner diameter="24"></app-spinner>
                         </div>
                     } @else {
                         @let changes = histories()[row.id] || [];
@@ -347,11 +348,11 @@ type HistoryPeriod = 'week' | 'month' | '3_months' | '12_months';
     imports: [
         CommonModule,
         FormsModule,
-        MatDialogModule,
-        MatRippleModule,
-        MatFormFieldModule,
-        MatSelectModule,
-        MatProgressSpinnerModule,
+        DialogCloseDirective,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
+        SpinnerComponent,
         IconComponent,
         SimpleTableComponent,
         TranslatePipe,
@@ -359,7 +360,7 @@ type HistoryPeriod = 'week' | 'month' | '3_months' | '12_months';
     ],
 })
 export class RoomBookingHistoryModalComponent {
-    private _data = inject<{ room: PlaceSystem }>(MAT_DIALOG_DATA);
+    private _data = inject<{ room: PlaceSystem }>(DIALOG_DATA);
     private _settings = inject(SettingsService);
 
     public readonly room: PlaceSystem = this._data.room;

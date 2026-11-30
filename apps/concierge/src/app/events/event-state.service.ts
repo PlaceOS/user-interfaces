@@ -1,5 +1,5 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import {
     AsyncHandler,
@@ -32,7 +32,7 @@ export interface GroupEventOptions {
 export class EventStateService extends AsyncHandler {
     private _settings = inject(SettingsService);
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _router = inject(Router);
 
     private readonly _poll = signal(0);

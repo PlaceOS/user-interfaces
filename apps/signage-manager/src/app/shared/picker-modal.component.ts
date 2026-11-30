@@ -8,12 +8,10 @@ import {
     TemplateRef,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialogModule } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import {
-    DIALOG_TITLE_STYLES,
+    DialogCloseDirective,
+    DialogTitleDirective,
+    FormFieldComponent,
     IconComponent,
     LoadErrorComponent,
     TranslatePipe,
@@ -46,7 +44,7 @@ export class PickerItemDirective<T extends { id: string }> {
  * error and empty states, and the sentinel that loads the next page.
  *
  * Give the item button as an `<ng-template [pickerItem]="list" let-item>`
- * child. It usually closes the dialog with `[mat-dialog-close]`. A dialog
+ * child. It usually closes the dialog with `[appDialogClose]`. A dialog
  * that picks several items can put a footer after the `<picker-modal>`.
  */
 @Component({
@@ -55,14 +53,14 @@ export class PickerItemDirective<T extends { id: string }> {
         <header
             class="bg-base-200 sticky top-0 z-10 m-2 w-[calc(100%-1rem)] rounded-sm border-none p-2"
         >
-            <h2 mat-dialog-title class="px-2 text-xl font-medium">
+            <h2 appDialogTitle class="px-2 text-xl font-medium">
                 {{ heading() | translate }}
             </h2>
             <button
                 icon
                 type="button"
-                matRipple
-                mat-dialog-close
+                ripple
+                appDialogClose
                 [attr.aria-label]="close_label() | translate"
             >
                 <icon>close</icon>
@@ -71,17 +69,15 @@ export class PickerItemDirective<T extends { id: string }> {
         <div
             class="h-[65vh] max-w-lg min-w-lg space-y-2 overflow-auto px-4 pt-2 pb-4 text-center max-md:h-auto max-md:max-w-none max-md:min-w-0 max-md:flex-1"
         >
-            <mat-form-field
-                appearance="outline"
+            <app-form-field
                 class="no-subscript bg-base-100 sticky top-0 z-10 w-full"
             >
                 <input
-                    matInput
                     [(ngModel)]="list().search"
                     [placeholder]="search_label() | translate"
                     [attr.aria-label]="search_label() | translate"
                 />
-            </mat-form-field>
+            </app-form-field>
             @if (list().items().length > 0) {
                 @for (entry of list().items(); track entry.id) {
                     <ng-container
@@ -125,14 +121,12 @@ export class PickerItemDirective<T extends { id: string }> {
     `,
     // Lays the header and the main out as children of the dialog component
     host: { class: 'contents' },
-    styles: [DIALOG_TITLE_STYLES],
     imports: [
         NgTemplateOutlet,
         FormsModule,
-        MatRippleModule,
-        MatDialogModule,
-        MatFormFieldModule,
-        MatInputModule,
+        DialogCloseDirective,
+        DialogTitleDirective,
+        FormFieldComponent,
         IconComponent,
         LoadErrorComponent,
         TranslatePipe,

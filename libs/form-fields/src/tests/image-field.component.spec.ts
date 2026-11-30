@@ -3,11 +3,10 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockComponent, MockProvider } from 'ng-mocks';
-import { of } from 'rxjs';
 
 import { UploadsService } from '@placeos/common';
 import { mockDirective } from '@placeos/common/tests';
-import { setNotifyOutlet } from 'libs/common/src/lib/notifications';
+import { clearToasts, toasts } from 'libs/common/src/lib/notifications';
 import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticated-image.directive';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { ImageFieldComponent } from '../lib/image-field.component';
@@ -76,20 +75,9 @@ describe('ImageFieldComponent', () => {
     });
 
     describe('upload failures', () => {
-        // Fake notification outlet so notifyError() is observable; it runs for
-        // real one layer above this spy.
-        const notify_open = vi.fn(() => ({
-            onAction: () => of(),
-            dismiss: vi.fn(),
-        }));
         const fileEvent = (...files: File[]) => ({ target: { files } }) as any;
 
-        beforeEach(() => {
-            notify_open.mockClear();
-            setNotifyOutlet({ open: notify_open } as any, true);
-        });
-
-        afterEach(() => setNotifyOutlet(null, true));
+        beforeEach(() => clearToasts());
 
         it('should report an upload that fails before it starts', () => {
             const uploads = spectator.inject(UploadsService);
@@ -100,7 +88,7 @@ describe('ImageFieldComponent', () => {
                 fileEvent(new File([], 'a.png', { type: 'image/png' })),
             );
             TestBed.tick();
-            expect(notify_open).toHaveBeenCalled();
+            expect(toasts()).not.toHaveLength(0);
             expect(spectator.component.progress()).toBe(0);
             expect(spectator.component.uploading()).toBe(false);
         });
@@ -118,7 +106,7 @@ describe('ImageFieldComponent', () => {
                 fileEvent(new File([], 'a.png', { type: 'image/png' })),
             );
             TestBed.tick();
-            expect(notify_open).toHaveBeenCalledTimes(1);
+            expect(toasts()).toHaveLength(1);
             expect(spectator.component.uploading()).toBe(false);
         });
 

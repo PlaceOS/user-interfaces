@@ -9,8 +9,6 @@ import {
     signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import {
     BuildingLevel,
     OrganisationService,
@@ -18,6 +16,9 @@ import {
 } from '@placeos/common';
 
 import { BuildingPipe } from 'libs/components/src/lib/building.pipe';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
 import { InteractiveMapComponent } from 'libs/components/src/lib/interactive-map.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { ExploreParkingInfoComponent } from 'libs/explore/src/lib/explore-parking-info.component';
@@ -30,12 +31,8 @@ import { BookingAsset } from '../booking-form.types';
     template: `
         @if (levels()?.length) {
             <div class="border-base-200 bg-base-100 w-full border-b p-2">
-                <mat-form-field
-                    levels
-                    appearance="outline"
-                    class="no-subscript w-full"
-                >
-                    <mat-select
+                <app-form-field levels class="no-subscript w-full">
+                    <app-select
                         name="location"
                         [(ngModel)]="level"
                         (ngModelChange)="setOptions({ zone_ids: [$event.id] })"
@@ -43,7 +40,7 @@ import { BookingAsset } from '../booking-form.types';
                         [placeholder]="'COMMON.LEVEL_ANY' | translate"
                     >
                         @for (lvl of levels(); track lvl) {
-                            <mat-option [value]="lvl">
+                            <app-option [value]="lvl">
                                 <div class="flex flex-col-reverse">
                                     @if (use_region()) {
                                         <div class="text-xs opacity-30">
@@ -58,10 +55,10 @@ import { BookingAsset } from '../booking-form.types';
                                         {{ lvl.display_name || lvl.name }}
                                     </div>
                                 </div>
-                            </mat-option>
+                            </app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
+                    </app-select>
+                </app-form-field>
             </div>
         }
         <div class="relative w-full flex-1">
@@ -88,8 +85,9 @@ import { BookingAsset } from '../booking-form.types';
     ],
     imports: [
         InteractiveMapComponent,
-        MatFormFieldModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         FormsModule,
         TranslatePipe,
         BuildingPipe,

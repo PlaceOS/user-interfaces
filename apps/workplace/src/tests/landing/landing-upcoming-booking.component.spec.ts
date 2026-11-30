@@ -1,5 +1,4 @@
 import { signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
     createRoutingFactory,
     SpectatorRouting,
@@ -17,6 +16,7 @@ import { MockProvider } from 'ng-mocks';
 
 vi.mock('@placeos/ts-client', { spy: true });
 
+import { Dialog } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 import { LandingUpcomingBookingComponent } from '../../app/landing-new/landing-upcoming-booking.component';
 import { LandingStateService } from '../../app/landing/landing-state.service';
@@ -45,7 +45,7 @@ describe('LandingUpcomingBookingComponent', () => {
         component: LandingUpcomingBookingComponent,
         providers: [
             {
-                provide: MatDialog,
+                provide: Dialog,
                 useValue: dialog,
             },
             {

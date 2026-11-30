@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import {
     createRoutingFactory,
     SpectatorRouting,
@@ -8,6 +7,7 @@ import {
 import { BookingCardComponent } from '@placeos/bookings';
 import { Booking, CalendarEvent, SettingsService } from '@placeos/common';
 import { mockComponent } from '@placeos/common/tests';
+import { ProgressBarComponent } from '@placeos/components';
 import { EventCardComponent } from '@placeos/events';
 import { MockProvider, ngMocks } from 'ng-mocks';
 import { FooterMenuComponent } from '../../app/components/footer-menu.component';
@@ -58,7 +58,7 @@ describe('ScheduleComponent', () => {
             } as any),
             MockProvider(SettingsService, { get: vi.fn() }),
         ],
-        imports: [MatProgressBarModule, FormsModule],
+        imports: [ProgressBarComponent, FormsModule],
     });
 
     beforeEach(() => {

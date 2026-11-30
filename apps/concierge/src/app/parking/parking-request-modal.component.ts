@@ -1,5 +1,5 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import {
     approveBooking as approveBookingApi,
     BookingFormService,
@@ -116,13 +116,11 @@ export class ParkingRequestModalComponent
     extends AsyncHandler
     implements OnInit
 {
-    private _data = inject<{ booking?: Booking; date?: number }>(
-        MAT_DIALOG_DATA,
-    );
+    private _data = inject<{ booking?: Booking; date?: number }>(DIALOG_DATA);
     private _booking_form = inject(BookingFormService);
     private _parking = inject(ParkingService);
     private _dialog_ref =
-        inject<MatDialogRef<ParkingRequestModalComponent>>(MatDialogRef);
+        inject<DialogRef<string, ParkingRequestModalComponent>>(DialogRef);
     private _settings = inject(SettingsService);
     private _org = inject(OrganisationService);
 

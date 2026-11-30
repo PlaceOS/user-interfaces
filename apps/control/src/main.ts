@@ -20,6 +20,7 @@ import {
 
 import {
     AuthorisedUserGuard,
+    provideControls,
     UnauthorisedComponent,
 } from '@placeos/components';
 
@@ -71,6 +72,7 @@ const routes: Routes = [
 
 bootstrapApplication(AppComponent, {
     providers: [
+        provideControls(),
         provideZonelessChangeDetection(),
         provideRouter(
             routes,

@@ -1,5 +1,4 @@
 import { signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import {
     createRoutingFactory,
@@ -15,6 +14,7 @@ import {
 import { SpacesService } from '@placeos/events';
 import { ExploreParkingService, ExploreStateService } from '@placeos/explore';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { ParkingComponent } from '../app/parking.component';
 
 const state_mock = {
@@ -61,7 +61,7 @@ describe('ParkingComponent', () => {
             { provide: ExploreParkingService, useValue: parking_mock },
         ],
         providers: [
-            { provide: MatDialog, useValue: { closeAll: vi.fn() } },
+            { provide: Dialog, useValue: { closeAll: vi.fn() } },
             {
                 provide: SpacesService,
                 useValue: { initialised: spaces_initialised },
@@ -161,7 +161,7 @@ describe('ParkingComponent', () => {
                 y: 0.5,
             });
             expect(state_mock.setLevel).toHaveBeenCalledWith('lvl-9');
-            expect(spectator.inject(MatDialog).closeAll).toHaveBeenCalled();
+            expect(spectator.inject(Dialog).closeAll).toHaveBeenCalled();
             expect(spectator.inject(Router).navigate).not.toHaveBeenCalled();
         });
 

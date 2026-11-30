@@ -1,7 +1,9 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import { SignageContextService } from '../signage-context.service';
 
 @Component({
@@ -22,13 +24,13 @@ import { SignageContextService } from '../signage-context.service';
                     ) | translate;
                 <button
                     type="button"
-                    matRipple
+                    ripple
                     class="hover:border-base-300 border-base-200 m-0 mr-0.5 flex shrink-0 items-center justify-center rounded-full border p-0 text-sm"
                     [class.min-w-6]="can_toggle"
                     [class.min-h-6]="can_toggle"
                     [class.cursor-pointer]="can_toggle"
                     [attr.aria-label]="label"
-                    [matTooltip]="can_toggle ? label : ''"
+                    [appTooltip]="can_toggle ? label : ''"
                     [attr.aria-pressed]="
                         can_toggle ? include_child_data() : null
                     "
@@ -47,7 +49,7 @@ import { SignageContextService } from '../signage-context.service';
                 @if (show_all_groups()) {
                     <button
                         type="button"
-                        matRipple
+                        ripple
                         class="text-base-content cursor-pointer truncate rounded-full px-1 font-medium hover:underline"
                         aria-current="true"
                         (click)="selectGroup()"
@@ -58,7 +60,7 @@ import { SignageContextService } from '../signage-context.service';
                 @for (group of hierarchy(); track group.id; let last = $last) {
                     <button
                         type="button"
-                        matRipple
+                        ripple
                         class="cursor-pointer truncate rounded-full px-1 hover:underline"
                         [class.text-base-content]="last"
                         [class.font-medium]="last"
@@ -81,7 +83,7 @@ import { SignageContextService } from '../signage-context.service';
         }
     `,
     host: { class: 'flex min-w-0 items-center gap-2' },
-    imports: [MatRippleModule, MatTooltipModule, IconComponent, TranslatePipe],
+    imports: [TooltipDirective, IconComponent, TranslatePipe],
 })
 export class GroupBreadcrumbsComponent {
     private readonly _context = inject(SignageContextService);

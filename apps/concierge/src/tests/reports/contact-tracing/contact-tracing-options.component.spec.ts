@@ -2,10 +2,8 @@ import { signal, WritableSignal } from '@angular/core';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockComponent } from 'ng-mocks';
 
-import { MatRippleModule } from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { SettingsService } from '@placeos/common';
-import { IconComponent } from '@placeos/components';
+import { IconComponent, TooltipDirective } from '@placeos/components';
 import {
     DateRangeFieldComponent,
     UserSearchFieldComponent,
@@ -38,7 +36,7 @@ describe('ContactTracingOptionsComponent', () => {
                 useValue: { get: () => 1 },
             },
         ],
-        imports: [MatRippleModule, MatTooltipModule],
+        imports: [TooltipDirective],
     });
 
     beforeEach(() => {

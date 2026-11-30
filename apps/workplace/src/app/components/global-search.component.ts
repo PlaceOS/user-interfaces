@@ -9,10 +9,13 @@ import {
     viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterModule } from '@angular/router';
 import { AsyncHandler } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    SpinnerComponent,
+    TranslatePipe,
+} from '@placeos/components';
 
 import { ExploreSearchService } from '@placeos/explore';
 import { ScheduleStateService } from '../schedule/schedule-state.service';
@@ -37,7 +40,7 @@ const TYPE_NAMES: Record<string, string> = {
                 #button
                 icon
                 name="global-search"
-                matRipple
+                ripple
                 class="bg-base-200 h-10 w-10 rounded-full"
                 [attr.aria-label]="
                     'APP.WORKPLACE.GLOBAL_SEARCH_LABEL' | translate
@@ -69,7 +72,7 @@ const TYPE_NAMES: Record<string, string> = {
                     (ngModelChange)="setFilter($event)"
                 />
                 @if (loading()) {
-                    <mat-spinner [diameter]="32"></mat-spinner>
+                    <app-spinner [diameter]="32"></app-spinner>
                 }
             </div>
             @if (filter_str()) {
@@ -94,7 +97,7 @@ const TYPE_NAMES: Record<string, string> = {
                             track option.id + $index
                         ) {
                             <a
-                                matRipple
+                                ripple
                                 [routerLink]="['/explore']"
                                 [queryParams]="
                                     option.type === 'space'
@@ -159,7 +162,7 @@ const TYPE_NAMES: Record<string, string> = {
         TranslatePipe,
         IconComponent,
         FormsModule,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
     ],
 })
 export class GlobalSearchComponent extends AsyncHandler implements OnInit {

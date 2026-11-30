@@ -41,7 +41,7 @@ describe('SettingsCurrencySelectComponent', () => {
         );
         expect(
             spectator
-                .query('mat-select')
+                .query('app-select')
                 ?.getAttribute('aria-labelledby')
                 ?.trim(),
         ).toBe('test-currency-label');

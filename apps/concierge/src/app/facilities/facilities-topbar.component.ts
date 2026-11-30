@@ -3,10 +3,14 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import { AsyncHandler, Identity, OrganisationService } from '@placeos/common';
-import { TranslatePipe } from '@placeos/components';
+import {
+    FormFieldComponent,
+    OptionComponent,
+    SelectComponent,
+    SelectTriggerDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import { EventsStateService } from '../day-view/events-state.service';
 import { queryParamsWriter } from '../ui/page-transitions';
 import { SearchbarComponent } from '../ui/searchbar.component';
@@ -18,35 +22,35 @@ import { sameZones } from '../ui/zone-persistence';
         <div
             class="border-base-200 bg-base-100 flex h-20 items-center space-x-2 border-b px-4"
         >
-            <mat-form-field appearance="outline">
-                <mat-select
+            <app-form-field>
+                <app-select
                     multiple
                     [ngModel]="zones()"
                     (ngModelChange)="updateZones($event)"
                     [placeholder]="'COMMON.LEVEL_ALL' | translate"
                 >
                     @for (level of levels(); track level) {
-                        <mat-option [value]="level.id">
+                        <app-option [value]="level.id">
                             {{ level.display_name || level.name }}
-                        </mat-option>
+                        </app-option>
                     }
-                </mat-select>
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-                <mat-select
+                </app-select>
+            </app-form-field>
+            <app-form-field>
+                <app-select
                     multiple
                     [ngModel]="type_list()"
                     (ngModelChange)="updateTypes($event)"
                     placeholder="No Events"
                 >
-                    <mat-select-trigger>Legend</mat-select-trigger>
+                    <app-select-trigger>Legend</app-select-trigger>
                     @for (type of types; track type) {
-                        <mat-option [value]="type.id">
+                        <app-option [value]="type.id">
                             {{ type.name }}
-                        </mat-option>
+                        </app-option>
                     }
-                </mat-select>
-            </mat-form-field>
+                </app-select>
+            </app-form-field>
             <div class="flex-full"></div>
             <searchbar class="mr-2"></searchbar>
         </div>
@@ -58,7 +62,7 @@ import { sameZones } from '../ui/zone-persistence';
                 width: 0.5em;
             }
 
-            mat-form-field {
+            app-form-field {
                 height: 3.25em;
                 width: 8em;
                 margin-left: 1em;
@@ -66,8 +70,10 @@ import { sameZones } from '../ui/zone-persistence';
         `,
     ],
     imports: [
-        MatFormFieldModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
+        SelectTriggerDirective,
         SearchbarComponent,
         FormsModule,
         TranslatePipe,

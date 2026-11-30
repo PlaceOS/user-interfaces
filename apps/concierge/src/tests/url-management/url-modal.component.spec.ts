@@ -1,7 +1,7 @@
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { setNotifyOutlet, ShortURL } from '@placeos/common';
+import { clearToasts, ShortURL, toasts } from '@placeos/common';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 import { ShortUrlModalComponent } from '../../app/url-management/url-modal.component';
 
@@ -11,13 +11,12 @@ describe('ShortUrlModalComponent', () => {
     let spectator: Spectator<ShortUrlModalComponent>;
     let dialog_ref: any;
     let dialog_data: Partial<ShortURL> | undefined;
-    let notify_open: ReturnType<typeof vi.fn>;
 
     const createComponent = createComponentFactory({
         component: ShortUrlModalComponent,
         providers: [
-            { provide: MAT_DIALOG_DATA, useFactory: () => dialog_data },
-            { provide: MatDialogRef, useFactory: () => dialog_ref },
+            { provide: DIALOG_DATA, useFactory: () => dialog_data },
+            { provide: DialogRef, useFactory: () => dialog_ref },
         ],
     });
 
@@ -29,17 +28,13 @@ describe('ShortUrlModalComponent', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         // saveShortURL() -> post()/put() at the ts-client boundary
         (ts_client.post as any).mockResolvedValue({ id: 'url-1' });
         (ts_client.put as any).mockResolvedValue({ id: 'url-1' });
     });
 
-    afterEach(() => setNotifyOutlet(null, true));
+    afterEach(() => clearToasts());
 
     it('should initialise the model from the injected URL', () => {
         spectator = buildComponent({
@@ -61,10 +56,8 @@ describe('ShortUrlModalComponent', () => {
     it('should reject saving when required fields are missing', async () => {
         spectator = buildComponent();
         await spectator.component.save();
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'error' }),
         );
         expect(ts_client.post).not.toHaveBeenCalled();
         expect(ts_client.put).not.toHaveBeenCalled();

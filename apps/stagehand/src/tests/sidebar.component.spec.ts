@@ -1,5 +1,4 @@
 import { signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
     createRoutingFactory,
     SpectatorRouting,
@@ -12,6 +11,7 @@ import {
 import { of } from 'rxjs';
 import type { Mock } from 'vitest';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { DashboardsService } from '../app/dashboards/dashboards.service';
 import { AlertNotificationService } from '../app/push-notification.service';
 import { groupScope } from '../app/support-groups';
@@ -97,7 +97,7 @@ describe('SidebarComponent', () => {
                 { provide: OrganisationService, useValue: org },
                 { provide: DashboardsService, useValue: dash },
                 { provide: SupportGroupsService, useValue: groups },
-                { provide: MatDialog, useValue: dialog },
+                { provide: Dialog, useValue: dialog },
                 { provide: AlertNotificationService, useValue: push },
             ],
         });
@@ -154,14 +154,21 @@ describe('SidebarComponent', () => {
         // let ngModel select "All regions" first
         await spectator.fixture.whenStable();
         const select = spectator.query('#sidebar-region') as HTMLElement;
+        const press = (key: string, keyCode: number) =>
+            select.dispatchEvent(
+                new KeyboardEvent('keydown', {
+                    key,
+                    keyCode,
+                } as KeyboardEventInit),
+            );
 
-        // Arrow keys on a closed select pick the next option, with no click
-        select.dispatchEvent(
-            new KeyboardEvent('keydown', {
-                key: 'ArrowDown',
-                keyCode: 40,
-            } as KeyboardEventInit),
-        );
+        // Open the list, move to the next option and pick it, with no click
+        press('ArrowDown', 40);
+        spectator.detectChanges();
+        // The open list highlights the selected option on the next frame
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        press('ArrowDown', 40);
+        press('Enter', 13);
 
         expect(org.region).toEqual({ id: 'reg-1', name: 'Region 1' });
         expect(dash.listenForDashboardAlerts).toHaveBeenCalledWith(true);
@@ -202,7 +209,7 @@ describe('SidebarComponent', () => {
 
         it('shows "All groups", and switches to the group picked', async () => {
             groups.groups.set([{ group: { id: 'g1', name: 'Level 3 AV' } }]);
-            dialog.open.mockReturnValue({ afterClosed: () => of('g1') });
+            dialog.open.mockReturnValue({ closed: of('g1') });
             spectator.detectChanges();
             const button = spectator.query('[group-selector]');
             expect(button.getAttribute('aria-label')).toBe(
@@ -223,7 +230,7 @@ describe('SidebarComponent', () => {
         });
 
         it('keeps the group when the picker is dismissed', async () => {
-            dialog.open.mockReturnValue({ afterClosed: () => of(undefined) });
+            dialog.open.mockReturnValue({ closed: of(undefined) });
             await component.selectGroup();
             expect(groups.setSelectedGroup).not.toHaveBeenCalled();
         });

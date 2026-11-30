@@ -4,9 +4,10 @@ import {
     SpectatorService,
 } from '@ngneat/spectator/vitest';
 import {
+    clearToasts,
     OrganisationService,
-    setNotifyOutlet,
     StaffUser,
+    toasts,
 } from '@placeos/common';
 import { addHours, getUnixTime } from 'date-fns';
 import { StaffStateService } from '../../app/staff/staff-state.service';
@@ -103,22 +104,19 @@ describe('StaffStateService', () => {
         expect(spectator.service.loading()).toBe(false);
     });
     it('should notify once for a run of failed check-in loads', async () => {
-        const snackbar = {
-            open: vi.fn(() => ({ onAction: () => ({ subscribe: vi.fn() }) })),
-        };
-        setNotifyOutlet(snackbar as any);
+        clearToasts();
         get.mockRejectedValue(new Error('500'));
 
         await (spectator.service as any)._loadEvents();
         await (spectator.service as any)._loadEvents();
-        expect(snackbar.open).toHaveBeenCalledTimes(1);
+        expect(toasts()).toHaveLength(1);
 
         get.mockResolvedValue([]);
         await (spectator.service as any)._loadEvents();
         get.mockRejectedValue(new Error('500'));
         await (spectator.service as any)._loadEvents();
-        expect(snackbar.open).toHaveBeenCalledTimes(2);
-        setNotifyOutlet(null);
+        expect(toasts()).toHaveLength(2);
+        clearToasts();
     });
     it('should keep only the latest directory load', async () => {
         let resolve_first: (value: unknown) => void;

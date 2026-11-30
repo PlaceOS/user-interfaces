@@ -6,14 +6,13 @@ import {
     linkedSignal,
     resource,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatTabsModule } from '@angular/material/tabs';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { LocaleService } from '@placeos/common';
 import {
     IconComponent,
     MediaDurationPipe,
+    TabsComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { PlaceSystem, PlaceZone, SignagePlaylist } from '@placeos/ts-client';
@@ -39,379 +38,346 @@ import { SignagePlaylistService } from './signage-playlist.service';
             <div
                 class="border-base-300 flex h-full min-w-60 flex-col overflow-hidden border-l lg:w-84"
             >
-                <mat-tab-group
-                    class="flex-1 overflow-hidden"
-                    [selectedIndex]="active_tab()"
-                    (selectedIndexChange)="active_tab.set($event)"
-                >
-                    <mat-tab [label]="'COMMON.DETAILS' | translate">
-                        <div class="h-full overflow-auto">
-                            <div class="flex w-full flex-col gap-2 p-4">
-                                <div class="w-full">
-                                    <div
-                                        class="text-base-content/70 mb-1 text-xs font-medium tracking-wider uppercase"
-                                    >
-                                        {{ 'FORM.NAME' | translate }}
-                                    </div>
-                                    <div class="text-sm font-medium">
-                                        {{ playlist().name }}
-                                    </div>
-                                </div>
-                                @if (playlist().description) {
+                <app-tabs
+                    [labels]="[
+                        'COMMON.DETAILS' | translate,
+                        'SIGNAGE_MANAGER.ZONES_COUNT'
+                            | translate
+                                : { count: playlist_zones().length }
+                                : playlist_zones().length,
+                        'SIGNAGE_MANAGER.DISPLAYS_COUNT'
+                            | translate
+                                : { count: playlist_displays().length }
+                                : playlist_displays().length,
+                    ]"
+                    [(selectedIndex)]="active_tab"
+                />
+                <div role="tabpanel" class="flex-1 overflow-hidden">
+                    @switch (active_tab()) {
+                        @case (0) {
+                            <div class="h-full overflow-auto">
+                                <div class="flex w-full flex-col gap-2 p-4">
                                     <div class="w-full">
                                         <div
                                             class="text-base-content/70 mb-1 text-xs font-medium tracking-wider uppercase"
                                         >
-                                            {{
-                                                'COMMON.DESCRIPTION' | translate
-                                            }}
+                                            {{ 'FORM.NAME' | translate }}
                                         </div>
-                                        <div class="text-sm">
-                                            {{ playlist().description }}
+                                        <div class="text-sm font-medium">
+                                            {{ playlist().name }}
                                         </div>
                                     </div>
-                                }
-                                <div>
-                                    <div
-                                        class="text-base-content/70 mb-1 text-xs font-medium tracking-wider uppercase"
-                                    >
-                                        {{ 'COMMON.STATUS' | translate }}
-                                    </div>
-                                    @if (playlist().enabled) {
-                                        <span
-                                            class="bg-success text-success-content rounded px-2 py-1 text-xs font-bold uppercase"
-                                        >
-                                            {{ 'COMMON.ENABLED' | translate }}
-                                        </span>
-                                    } @else {
-                                        <span
-                                            class="bg-warning text-warning-content rounded px-2 py-1 text-xs font-bold uppercase"
-                                        >
-                                            {{ 'COMMON.DISABLED' | translate }}
-                                        </span>
-                                    }
-                                </div>
-                                <div>
-                                    <div
-                                        class="text-base-content/70 mb-1 text-xs font-medium tracking-wider uppercase"
-                                    >
-                                        {{
-                                            'SIGNAGE_MANAGER.PLAYBACK'
-                                                | translate
-                                        }}
-                                    </div>
-                                    <div class="text-sm">
-                                        {{
-                                            (playlist().random
-                                                ? 'SIGNAGE_MANAGER.SHUFFLE'
-                                                : 'SIGNAGE_MANAGER.SEQUENTIAL'
-                                            ) | translate
-                                        }}
-                                    </div>
-                                </div>
-                                <div>
-                                    <div
-                                        class="text-base-content/70 mb-1 text-xs font-medium tracking-wider uppercase"
-                                    >
-                                        {{
-                                            'SIGNAGE_MANAGER.DEFAULT_DURATION'
-                                                | translate
-                                        }}
-                                    </div>
-                                    <div class="font-mono text-sm">
-                                        {{
-                                            playlist().default_duration / 1000
-                                                | mediaDuration
-                                        }}
-                                    </div>
-                                </div>
-                                <div>
-                                    <div
-                                        class="text-base-content/70 mb-1 text-xs font-medium tracking-wider uppercase"
-                                    >
-                                        {{
-                                            'SIGNAGE_MANAGER.DEFAULT_ANIMATION'
-                                                | translate
-                                        }}
-                                    </div>
-                                    <div class="text-sm">
-                                        {{ animation_label() | translate }}
-                                    </div>
-                                </div>
-                                @if (playlist().orientation) {
-                                    <div>
-                                        <div
-                                            class="text-base-content/70 mb-1 text-xs font-medium tracking-wider uppercase"
-                                        >
-                                            {{
-                                                'SIGNAGE_MANAGER.ORIENTATION'
-                                                    | translate
-                                            }}
-                                        </div>
-                                        <div class="text-sm capitalize">
-                                            {{
-                                                playlist().orientation ||
-                                                    ('COMMON.LOCATION_UNSPECIFIED'
-                                                        | translate)
-                                            }}
-                                        </div>
-                                    </div>
-                                }
-                                <div>
-                                    <div
-                                        class="text-base-content/70 mb-1 text-xs font-medium tracking-wider uppercase"
-                                    >
-                                        {{
-                                            'SIGNAGE_MANAGER.TAB_ITEMS'
-                                                | translate
-                                        }}
-                                    </div>
-                                    <div class="text-sm">
-                                        {{ item_count() }}
-                                    </div>
-                                </div>
-                                @if (playlist().valid_from) {
-                                    <div>
-                                        <div
-                                            class="text-base-content/70 mb-1 text-xs font-medium tracking-wider uppercase"
-                                        >
-                                            {{
-                                                'SIGNAGE_MANAGER.VALID_FROM'
-                                                    | translate
-                                            }}
-                                        </div>
-                                        <div class="text-sm">
-                                            {{
-                                                valid_from() | date: 'longDate'
-                                            }}
-                                        </div>
-                                    </div>
-                                }
-                                @if (playlist().valid_until) {
-                                    <div>
-                                        <div
-                                            class="text-base-content/70 mb-1 text-xs font-medium tracking-wider uppercase"
-                                        >
-                                            {{ 'FORM.EXPIRES_AT' | translate }}
-                                        </div>
-                                        <div class="text-sm">
-                                            {{
-                                                valid_until() | date: 'longDate'
-                                            }}
-                                        </div>
-                                    </div>
-                                }
-                                @if (!playlist().distribution) {
-                                    <div>
-                                        <div
-                                            class="text-base-content/70 mb-1 text-xs font-medium tracking-wider uppercase"
-                                        >
-                                            {{
-                                                'SIGNAGE_MANAGER.SCHEDULE'
-                                                    | translate
-                                            }}
-                                        </div>
-                                        <div class="space-y-1 text-sm">
-                                            @for (
-                                                schedule of schedule_labels();
-                                                track schedule
-                                            ) {
-                                                <div
-                                                    [attr.tabindex]="
-                                                        schedule_expiry_tooltips()[
-                                                            $index
-                                                        ]
-                                                            ? 0
-                                                            : null
-                                                    "
-                                                    [matTooltip]="
-                                                        schedule_expiry_tooltips()[
-                                                            $index
-                                                        ]
-                                                    "
-                                                    [matTooltipDisabled]="
-                                                        !schedule_expiry_tooltips()[
-                                                            $index
-                                                        ]
-                                                    "
-                                                >
-                                                    {{ schedule }}
-                                                </div>
-                                            }
-                                        </div>
-                                        <div class="mt-2">
+                                    @if (playlist().description) {
+                                        <div class="w-full">
                                             <div
-                                                class="text-base-content/60 mb-1 text-xs font-medium tracking-wide uppercase"
+                                                class="text-base-content/70 mb-1 text-xs font-medium tracking-wider uppercase"
                                             >
                                                 {{
-                                                    'SIGNAGE_MANAGER.NEXT_5_PLAYS'
+                                                    'COMMON.DESCRIPTION'
                                                         | translate
                                                 }}
                                             </div>
-                                            <div
-                                                class="text-base-content/80 space-y-0.5 font-mono text-xs leading-tight"
-                                            >
-                                                @for (
-                                                    play_time of next_play_sessions();
-                                                    track play_time
-                                                ) {
-                                                    <div class="truncate">
-                                                        {{ play_time }}
-                                                    </div>
-                                                } @empty {
-                                                    <div
-                                                        class="text-base-content/60"
-                                                    >
-                                                        {{
-                                                            'SIGNAGE_MANAGER.NO_UPCOMING_PLAY_TIMES'
-                                                                | translate
-                                                        }}
-                                                    </div>
-                                                }
+                                            <div class="text-sm">
+                                                {{ playlist().description }}
                                             </div>
                                         </div>
+                                    }
+                                    <div>
+                                        <div
+                                            class="text-base-content/70 mb-1 text-xs font-medium tracking-wider uppercase"
+                                        >
+                                            {{ 'COMMON.STATUS' | translate }}
+                                        </div>
+                                        @if (playlist().enabled) {
+                                            <span
+                                                class="bg-success text-success-content rounded px-2 py-1 text-xs font-bold uppercase"
+                                            >
+                                                {{
+                                                    'COMMON.ENABLED' | translate
+                                                }}
+                                            </span>
+                                        } @else {
+                                            <span
+                                                class="bg-warning text-warning-content rounded px-2 py-1 text-xs font-bold uppercase"
+                                            >
+                                                {{
+                                                    'COMMON.DISABLED'
+                                                        | translate
+                                                }}
+                                            </span>
+                                        }
                                     </div>
-                                }
-                                @if (playlist().play_count) {
                                     <div>
                                         <div
                                             class="text-base-content/70 mb-1 text-xs font-medium tracking-wider uppercase"
                                         >
                                             {{
-                                                'SIGNAGE_MANAGER.PLAY_COUNT'
+                                                'SIGNAGE_MANAGER.PLAYBACK'
                                                     | translate
                                             }}
                                         </div>
                                         <div class="text-sm">
-                                            {{ playlist().play_count }}
+                                            {{
+                                                (playlist().random
+                                                    ? 'SIGNAGE_MANAGER.SHUFFLE'
+                                                    : 'SIGNAGE_MANAGER.SEQUENTIAL'
+                                                ) | translate
+                                            }}
                                         </div>
                                     </div>
-                                }
-                                <signage-shared-with
-                                    class="mt-2"
-                                    type="playlists"
-                                    [item_id]="playlist().id"
-                                    [group_id]="selected_group_id()"
-                                    [allow_unshare]="can_update()"
-                                    [compact_label]="true"
-                                />
-                            </div>
-                        </div>
-                    </mat-tab>
-                    <mat-tab>
-                        <ng-template mat-tab-label>
-                            {{
-                                'SIGNAGE_MANAGER.ZONES_COUNT'
-                                    | translate
-                                        : { count: playlist_zones().length }
-                                        : playlist_zones().length
-                            }}
-                        </ng-template>
-                        <div class="flex h-full flex-col overflow-hidden">
-                            <div
-                                class="border-base-300 flex items-center gap-2 border-b px-4 py-3"
-                            >
-                                <h5
-                                    class="text-base-content/80 flex flex-1 items-center gap-2 font-medium tracking-wider uppercase"
-                                >
-                                    <icon class="text-lg">layers</icon>
-                                    {{
-                                        'SIGNAGE_MANAGER.ZONES_COUNT'
-                                            | translate
-                                                : {
-                                                      count: playlist_zones()
-                                                          .length,
-                                                  }
-                                                : playlist_zones().length
-                                    }}
-                                </h5>
-                                @if (can_update()) {
-                                    <button
-                                        icon
-                                        default
-                                        type="button"
-                                        matRipple
-                                        [matTooltip]="
-                                            'SIGNAGE_MANAGER.ADD_ZONE_TOOLTIP'
-                                                | translate
-                                        "
-                                        (click)="addZone()"
-                                        [attr.aria-label]="
-                                            'SIGNAGE_MANAGER.ADD_ZONE_TO_PLAYLIST_ARIA'
-                                                | translate
-                                        "
-                                    >
-                                        <icon>add</icon>
-                                    </button>
-                                }
-                            </div>
-                            <div class="min-h-0 flex-1 gap-2 overflow-auto p-2">
-                                @if (playlist_zones().length > 0) {
-                                    @for (
-                                        zone of playlist_zones();
-                                        track zone.id
-                                    ) {
+                                    <div>
                                         <div
-                                            class="border-base-300 bg-base-100 mb-2 flex items-center gap-3 rounded-lg border p-0.5 pl-1"
+                                            class="text-base-content/70 mb-1 text-xs font-medium tracking-wider uppercase"
                                         >
-                                            <a
-                                                matRipple
-                                                class="hover:bg-base-200 flex min-w-0 flex-1 items-center gap-3 rounded-lg p-1 no-underline transition-colors"
-                                                [routerLink]="[
-                                                    '/zones',
-                                                    zone.id,
-                                                ]"
-                                                [attr.aria-label]="
-                                                    'SIGNAGE_MANAGER.OPEN_ZONE'
-                                                        | translate
-                                                            : {
-                                                                  name:
-                                                                      zone.display_name ||
-                                                                      zone.name,
-                                                              }
-                                                "
+                                            {{
+                                                'SIGNAGE_MANAGER.DEFAULT_DURATION'
+                                                    | translate
+                                            }}
+                                        </div>
+                                        <div class="font-mono text-sm">
+                                            {{
+                                                playlist().default_duration /
+                                                    1000 | mediaDuration
+                                            }}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div
+                                            class="text-base-content/70 mb-1 text-xs font-medium tracking-wider uppercase"
+                                        >
+                                            {{
+                                                'SIGNAGE_MANAGER.DEFAULT_ANIMATION'
+                                                    | translate
+                                            }}
+                                        </div>
+                                        <div class="text-sm">
+                                            {{ animation_label() | translate }}
+                                        </div>
+                                    </div>
+                                    @if (playlist().orientation) {
+                                        <div>
+                                            <div
+                                                class="text-base-content/70 mb-1 text-xs font-medium tracking-wider uppercase"
                                             >
-                                                <icon
-                                                    class="shrink-0 text-xl opacity-60"
-                                                    >location_on</icon
-                                                >
-                                                <div class="min-w-0 flex-1">
+                                                {{
+                                                    'SIGNAGE_MANAGER.ORIENTATION'
+                                                        | translate
+                                                }}
+                                            </div>
+                                            <div class="text-sm capitalize">
+                                                {{
+                                                    playlist().orientation ||
+                                                        ('COMMON.LOCATION_UNSPECIFIED'
+                                                            | translate)
+                                                }}
+                                            </div>
+                                        </div>
+                                    }
+                                    <div>
+                                        <div
+                                            class="text-base-content/70 mb-1 text-xs font-medium tracking-wider uppercase"
+                                        >
+                                            {{
+                                                'SIGNAGE_MANAGER.TAB_ITEMS'
+                                                    | translate
+                                            }}
+                                        </div>
+                                        <div class="text-sm">
+                                            {{ item_count() }}
+                                        </div>
+                                    </div>
+                                    @if (playlist().valid_from) {
+                                        <div>
+                                            <div
+                                                class="text-base-content/70 mb-1 text-xs font-medium tracking-wider uppercase"
+                                            >
+                                                {{
+                                                    'SIGNAGE_MANAGER.VALID_FROM'
+                                                        | translate
+                                                }}
+                                            </div>
+                                            <div class="text-sm">
+                                                {{
+                                                    valid_from()
+                                                        | date: 'longDate'
+                                                }}
+                                            </div>
+                                        </div>
+                                    }
+                                    @if (playlist().valid_until) {
+                                        <div>
+                                            <div
+                                                class="text-base-content/70 mb-1 text-xs font-medium tracking-wider uppercase"
+                                            >
+                                                {{
+                                                    'FORM.EXPIRES_AT'
+                                                        | translate
+                                                }}
+                                            </div>
+                                            <div class="text-sm">
+                                                {{
+                                                    valid_until()
+                                                        | date: 'longDate'
+                                                }}
+                                            </div>
+                                        </div>
+                                    }
+                                    @if (!playlist().distribution) {
+                                        <div>
+                                            <div
+                                                class="text-base-content/70 mb-1 text-xs font-medium tracking-wider uppercase"
+                                            >
+                                                {{
+                                                    'SIGNAGE_MANAGER.SCHEDULE'
+                                                        | translate
+                                                }}
+                                            </div>
+                                            <div class="space-y-1 text-sm">
+                                                @for (
+                                                    schedule of schedule_labels();
+                                                    track schedule
+                                                ) {
                                                     <div
-                                                        class="truncate text-sm font-medium"
+                                                        [attr.tabindex]="
+                                                            schedule_expiry_tooltips()[
+                                                                $index
+                                                            ]
+                                                                ? 0
+                                                                : null
+                                                        "
+                                                        [appTooltip]="
+                                                            schedule_expiry_tooltips()[
+                                                                $index
+                                                            ]
+                                                        "
+                                                        [appTooltipDisabled]="
+                                                            !schedule_expiry_tooltips()[
+                                                                $index
+                                                            ]
+                                                        "
                                                     >
-                                                        {{
-                                                            zone.display_name ||
-                                                                zone.name
-                                                        }}
+                                                        {{ schedule }}
                                                     </div>
-                                                    @if (zone.description) {
+                                                }
+                                            </div>
+                                            <div class="mt-2">
+                                                <div
+                                                    class="text-base-content/60 mb-1 text-xs font-medium tracking-wide uppercase"
+                                                >
+                                                    {{
+                                                        'SIGNAGE_MANAGER.NEXT_5_PLAYS'
+                                                            | translate
+                                                    }}
+                                                </div>
+                                                <div
+                                                    class="text-base-content/80 space-y-0.5 font-mono text-xs leading-tight"
+                                                >
+                                                    @for (
+                                                        play_time of next_play_sessions();
+                                                        track play_time
+                                                    ) {
+                                                        <div class="truncate">
+                                                            {{ play_time }}
+                                                        </div>
+                                                    } @empty {
                                                         <div
-                                                            class="text-base-content/70 truncate text-xs"
+                                                            class="text-base-content/60"
                                                         >
                                                             {{
-                                                                zone.description
+                                                                'SIGNAGE_MANAGER.NO_UPCOMING_PLAY_TIMES'
+                                                                    | translate
                                                             }}
                                                         </div>
                                                     }
                                                 </div>
-                                            </a>
-                                            @if (can_update()) {
-                                                <button
-                                                    icon
-                                                    default
-                                                    error
-                                                    type="button"
-                                                    class="m-1 text-sm"
-                                                    matRipple
-                                                    [matTooltip]="
-                                                        'SIGNAGE_MANAGER.REMOVE_ZONE'
-                                                            | translate
-                                                    "
-                                                    (click)="
-                                                        removeZone($event, zone)
-                                                    "
+                                            </div>
+                                        </div>
+                                    }
+                                    @if (playlist().play_count) {
+                                        <div>
+                                            <div
+                                                class="text-base-content/70 mb-1 text-xs font-medium tracking-wider uppercase"
+                                            >
+                                                {{
+                                                    'SIGNAGE_MANAGER.PLAY_COUNT'
+                                                        | translate
+                                                }}
+                                            </div>
+                                            <div class="text-sm">
+                                                {{ playlist().play_count }}
+                                            </div>
+                                        </div>
+                                    }
+                                    <signage-shared-with
+                                        class="mt-2"
+                                        type="playlists"
+                                        [item_id]="playlist().id"
+                                        [group_id]="selected_group_id()"
+                                        [allow_unshare]="can_update()"
+                                        [compact_label]="true"
+                                    />
+                                </div>
+                            </div>
+                        }
+                        @case (1) {
+                            <div class="flex h-full flex-col overflow-hidden">
+                                <div
+                                    class="border-base-300 flex items-center gap-2 border-b px-4 py-3"
+                                >
+                                    <h5
+                                        class="text-base-content/80 flex flex-1 items-center gap-2 font-medium tracking-wider uppercase"
+                                    >
+                                        <icon class="text-lg">layers</icon>
+                                        {{
+                                            'SIGNAGE_MANAGER.ZONES_COUNT'
+                                                | translate
+                                                    : {
+                                                          count: playlist_zones()
+                                                              .length,
+                                                      }
+                                                    : playlist_zones().length
+                                        }}
+                                    </h5>
+                                    @if (can_update()) {
+                                        <button
+                                            icon
+                                            default
+                                            type="button"
+                                            ripple
+                                            [appTooltip]="
+                                                'SIGNAGE_MANAGER.ADD_ZONE_TOOLTIP'
+                                                    | translate
+                                            "
+                                            (click)="addZone()"
+                                            [attr.aria-label]="
+                                                'SIGNAGE_MANAGER.ADD_ZONE_TO_PLAYLIST_ARIA'
+                                                    | translate
+                                            "
+                                        >
+                                            <icon>add</icon>
+                                        </button>
+                                    }
+                                </div>
+                                <div
+                                    class="min-h-0 flex-1 gap-2 overflow-auto p-2"
+                                >
+                                    @if (playlist_zones().length > 0) {
+                                        @for (
+                                            zone of playlist_zones();
+                                            track zone.id
+                                        ) {
+                                            <div
+                                                class="border-base-300 bg-base-100 mb-2 flex items-center gap-3 rounded-lg border p-0.5 pl-1"
+                                            >
+                                                <a
+                                                    ripple
+                                                    class="hover:bg-base-200 flex min-w-0 flex-1 items-center gap-3 rounded-lg p-1 no-underline transition-colors"
+                                                    [routerLink]="[
+                                                        '/zones',
+                                                        zone.id,
+                                                    ]"
                                                     [attr.aria-label]="
-                                                        'SIGNAGE_MANAGER.REMOVE_ZONE_FROM_PLAYLIST'
+                                                        'SIGNAGE_MANAGER.OPEN_ZONE'
                                                             | translate
                                                                 : {
                                                                       name:
@@ -420,146 +386,140 @@ import { SignagePlaylistService } from './signage-playlist.service';
                                                                   }
                                                     "
                                                 >
-                                                    <icon>close</icon>
-                                                </button>
-                                            }
-                                        </div>
-                                    }
-                                } @else {
-                                    <div
-                                        class="text-base-content/70 flex flex-col items-center justify-center space-y-2 p-8"
-                                    >
-                                        <icon class="text-4xl"
-                                            >location_off</icon
-                                        >
-                                        <p class="text-sm">
-                                            {{
-                                                'SIGNAGE_MANAGER.NO_ZONES_USE_PLAYLIST'
-                                                    | translate
-                                            }}
-                                        </p>
-                                    </div>
-                                }
-                            </div>
-                        </div>
-                    </mat-tab>
-                    <mat-tab>
-                        <ng-template mat-tab-label>
-                            {{
-                                'SIGNAGE_MANAGER.DISPLAYS_COUNT'
-                                    | translate
-                                        : { count: playlist_displays().length }
-                                        : playlist_displays().length
-                            }}
-                        </ng-template>
-                        <div class="flex h-full flex-col overflow-hidden">
-                            <div
-                                class="border-base-300 flex items-center gap-2 border-b px-4 py-3"
-                            >
-                                <h5
-                                    class="text-base-content/80 flex flex-1 items-center gap-2 font-medium tracking-wider uppercase"
-                                >
-                                    <icon class="text-lg">tv</icon>
-                                    {{
-                                        'SIGNAGE_MANAGER.DISPLAYS_COUNT'
-                                            | translate
-                                                : {
-                                                      count: playlist_displays()
-                                                          .length,
-                                                  }
-                                                : playlist_displays().length
-                                    }}
-                                </h5>
-                                @if (can_update()) {
-                                    <button
-                                        icon
-                                        default
-                                        type="button"
-                                        matRipple
-                                        [matTooltip]="
-                                            'SIGNAGE_MANAGER.ADD_DISPLAY_TOOLTIP'
-                                                | translate
-                                        "
-                                        (click)="addDisplay()"
-                                        [attr.aria-label]="
-                                            'SIGNAGE_MANAGER.ADD_DISPLAY_TO_PLAYLIST_ARIA'
-                                                | translate
-                                        "
-                                    >
-                                        <icon>add</icon>
-                                    </button>
-                                }
-                            </div>
-                            <div class="min-h-0 flex-1 gap-2 overflow-auto p-2">
-                                @if (playlist_displays().length > 0) {
-                                    @for (
-                                        display of playlist_displays();
-                                        track display.id
-                                    ) {
-                                        <div
-                                            class="border-base-300 bg-base-100 mb-2 flex items-center gap-3 rounded-lg border p-0.5 pl-1"
-                                        >
-                                            <a
-                                                matRipple
-                                                class="hover:bg-base-200 flex min-w-0 flex-1 items-center gap-3 rounded-lg p-1 no-underline transition-colors"
-                                                [routerLink]="[
-                                                    '/displays',
-                                                    display.id,
-                                                ]"
-                                                [attr.aria-label]="
-                                                    'SIGNAGE_MANAGER.OPEN_DISPLAY'
-                                                        | translate
-                                                            : {
-                                                                  name:
-                                                                      display.display_name ||
-                                                                      display.name,
-                                                              }
-                                                "
-                                            >
-                                                <icon
-                                                    class="shrink-0 text-xl opacity-60"
-                                                    >tv</icon
-                                                >
-                                                <div class="min-w-0 flex-1">
-                                                    <div
-                                                        class="truncate text-sm font-medium"
+                                                    <icon
+                                                        class="shrink-0 text-xl opacity-60"
+                                                        >location_on</icon
                                                     >
-                                                        {{
-                                                            display.display_name ||
-                                                                display.name
-                                                        }}
-                                                    </div>
-                                                    @if (display.description) {
+                                                    <div class="min-w-0 flex-1">
                                                         <div
-                                                            class="text-base-content/70 truncate text-xs"
+                                                            class="truncate text-sm font-medium"
                                                         >
                                                             {{
-                                                                display.description
+                                                                zone.display_name ||
+                                                                    zone.name
                                                             }}
                                                         </div>
-                                                    }
-                                                </div>
-                                            </a>
-                                            @if (can_update()) {
-                                                <button
-                                                    icon
-                                                    default
-                                                    error
-                                                    class="m-1 text-sm"
-                                                    type="button"
-                                                    matRipple
-                                                    [matTooltip]="
-                                                        'SIGNAGE_MANAGER.REMOVE_DISPLAY'
-                                                            | translate
-                                                    "
-                                                    (click)="
-                                                        removeDisplay(
-                                                            $event,
-                                                            display
-                                                        )
-                                                    "
+                                                        @if (zone.description) {
+                                                            <div
+                                                                class="text-base-content/70 truncate text-xs"
+                                                            >
+                                                                {{
+                                                                    zone.description
+                                                                }}
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                </a>
+                                                @if (can_update()) {
+                                                    <button
+                                                        icon
+                                                        default
+                                                        error
+                                                        type="button"
+                                                        class="m-1 text-sm"
+                                                        ripple
+                                                        [appTooltip]="
+                                                            'SIGNAGE_MANAGER.REMOVE_ZONE'
+                                                                | translate
+                                                        "
+                                                        (click)="
+                                                            removeZone(
+                                                                $event,
+                                                                zone
+                                                            )
+                                                        "
+                                                        [attr.aria-label]="
+                                                            'SIGNAGE_MANAGER.REMOVE_ZONE_FROM_PLAYLIST'
+                                                                | translate
+                                                                    : {
+                                                                          name:
+                                                                              zone.display_name ||
+                                                                              zone.name,
+                                                                      }
+                                                        "
+                                                    >
+                                                        <icon>close</icon>
+                                                    </button>
+                                                }
+                                            </div>
+                                        }
+                                    } @else {
+                                        <div
+                                            class="text-base-content/70 flex flex-col items-center justify-center space-y-2 p-8"
+                                        >
+                                            <icon class="text-4xl"
+                                                >location_off</icon
+                                            >
+                                            <p class="text-sm">
+                                                {{
+                                                    'SIGNAGE_MANAGER.NO_ZONES_USE_PLAYLIST'
+                                                        | translate
+                                                }}
+                                            </p>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                        @case (2) {
+                            <div class="flex h-full flex-col overflow-hidden">
+                                <div
+                                    class="border-base-300 flex items-center gap-2 border-b px-4 py-3"
+                                >
+                                    <h5
+                                        class="text-base-content/80 flex flex-1 items-center gap-2 font-medium tracking-wider uppercase"
+                                    >
+                                        <icon class="text-lg">tv</icon>
+                                        {{
+                                            'SIGNAGE_MANAGER.DISPLAYS_COUNT'
+                                                | translate
+                                                    : {
+                                                          count: playlist_displays()
+                                                              .length,
+                                                      }
+                                                    : playlist_displays().length
+                                        }}
+                                    </h5>
+                                    @if (can_update()) {
+                                        <button
+                                            icon
+                                            default
+                                            type="button"
+                                            ripple
+                                            [appTooltip]="
+                                                'SIGNAGE_MANAGER.ADD_DISPLAY_TOOLTIP'
+                                                    | translate
+                                            "
+                                            (click)="addDisplay()"
+                                            [attr.aria-label]="
+                                                'SIGNAGE_MANAGER.ADD_DISPLAY_TO_PLAYLIST_ARIA'
+                                                    | translate
+                                            "
+                                        >
+                                            <icon>add</icon>
+                                        </button>
+                                    }
+                                </div>
+                                <div
+                                    class="min-h-0 flex-1 gap-2 overflow-auto p-2"
+                                >
+                                    @if (playlist_displays().length > 0) {
+                                        @for (
+                                            display of playlist_displays();
+                                            track display.id
+                                        ) {
+                                            <div
+                                                class="border-base-300 bg-base-100 mb-2 flex items-center gap-3 rounded-lg border p-0.5 pl-1"
+                                            >
+                                                <a
+                                                    ripple
+                                                    class="hover:bg-base-200 flex min-w-0 flex-1 items-center gap-3 rounded-lg p-1 no-underline transition-colors"
+                                                    [routerLink]="[
+                                                        '/displays',
+                                                        display.id,
+                                                    ]"
                                                     [attr.aria-label]="
-                                                        'SIGNAGE_MANAGER.REMOVE_DISPLAY_FROM_PLAYLIST'
+                                                        'SIGNAGE_MANAGER.OPEN_DISPLAY'
                                                             | translate
                                                                 : {
                                                                       name:
@@ -568,28 +528,83 @@ import { SignagePlaylistService } from './signage-playlist.service';
                                                                   }
                                                     "
                                                 >
-                                                    <icon>close</icon>
-                                                </button>
-                                            }
+                                                    <icon
+                                                        class="shrink-0 text-xl opacity-60"
+                                                        >tv</icon
+                                                    >
+                                                    <div class="min-w-0 flex-1">
+                                                        <div
+                                                            class="truncate text-sm font-medium"
+                                                        >
+                                                            {{
+                                                                display.display_name ||
+                                                                    display.name
+                                                            }}
+                                                        </div>
+                                                        @if (
+                                                            display.description
+                                                        ) {
+                                                            <div
+                                                                class="text-base-content/70 truncate text-xs"
+                                                            >
+                                                                {{
+                                                                    display.description
+                                                                }}
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                </a>
+                                                @if (can_update()) {
+                                                    <button
+                                                        icon
+                                                        default
+                                                        error
+                                                        class="m-1 text-sm"
+                                                        type="button"
+                                                        ripple
+                                                        [appTooltip]="
+                                                            'SIGNAGE_MANAGER.REMOVE_DISPLAY'
+                                                                | translate
+                                                        "
+                                                        (click)="
+                                                            removeDisplay(
+                                                                $event,
+                                                                display
+                                                            )
+                                                        "
+                                                        [attr.aria-label]="
+                                                            'SIGNAGE_MANAGER.REMOVE_DISPLAY_FROM_PLAYLIST'
+                                                                | translate
+                                                                    : {
+                                                                          name:
+                                                                              display.display_name ||
+                                                                              display.name,
+                                                                      }
+                                                        "
+                                                    >
+                                                        <icon>close</icon>
+                                                    </button>
+                                                }
+                                            </div>
+                                        }
+                                    } @else {
+                                        <div
+                                            class="text-base-content/70 flex flex-col items-center justify-center space-y-2 p-8"
+                                        >
+                                            <icon class="text-4xl">tv_off</icon>
+                                            <p class="text-sm">
+                                                {{
+                                                    'SIGNAGE_MANAGER.NO_DISPLAYS_USE_PLAYLIST'
+                                                        | translate
+                                                }}
+                                            </p>
                                         </div>
                                     }
-                                } @else {
-                                    <div
-                                        class="text-base-content/70 flex flex-col items-center justify-center space-y-2 p-8"
-                                    >
-                                        <icon class="text-4xl">tv_off</icon>
-                                        <p class="text-sm">
-                                            {{
-                                                'SIGNAGE_MANAGER.NO_DISPLAYS_USE_PLAYLIST'
-                                                    | translate
-                                            }}
-                                        </p>
-                                    </div>
-                                }
+                                </div>
                             </div>
-                        </div>
-                    </mat-tab>
-                </mat-tab-group>
+                        }
+                    }
+                </div>
             </div>
         } @else {
             <div
@@ -612,9 +627,8 @@ import { SignagePlaylistService } from './signage-playlist.service';
         `,
     ],
     imports: [
-        MatRippleModule,
-        MatTabsModule,
-        MatTooltipModule,
+        TabsComponent,
+        TooltipDirective,
         RouterLink,
         IconComponent,
         DatePipe,

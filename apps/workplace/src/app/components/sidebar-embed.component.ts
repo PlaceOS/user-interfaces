@@ -1,7 +1,11 @@
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { Component, computed, inject, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
-import { IconComponent, SafePipe, TranslatePipe } from '@placeos/components';
+import {
+    DialogCloseDirective,
+    IconComponent,
+    SafePipe,
+    TranslatePipe,
+} from '@placeos/components';
 
 interface SidebarEmbedData {
     url: string;
@@ -20,8 +24,8 @@ interface SidebarEmbedData {
         </div>
         <button
             icon
-            matRipple
-            mat-dialog-close
+            ripple
+            appDialogClose
             class="sidebar-embed__close border-base-300 bg-base-100 fixed top-2 z-10 rounded border"
             [class.sidebar-embed__close--left]="close_button_side() === 'left'"
             [class.sidebar-embed__close--right]="
@@ -60,16 +64,10 @@ interface SidebarEmbedData {
             }
         `,
     ],
-    imports: [
-        IconComponent,
-        MatRippleModule,
-        SafePipe,
-        TranslatePipe,
-        MatDialogModule,
-    ],
+    imports: [IconComponent, SafePipe, TranslatePipe, DialogCloseDirective],
 })
 export class SidebarEmbedComponent {
-    private _data: SidebarEmbedData = inject(MAT_DIALOG_DATA);
+    private _data: SidebarEmbedData = inject(DIALOG_DATA);
     public readonly embed_url = signal(this._data.url);
     public readonly close_button_side = computed(() =>
         this._data.side === 'right' ? 'left' : 'right',

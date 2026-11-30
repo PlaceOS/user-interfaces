@@ -1,17 +1,15 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, signal, viewChild } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { AsyncHandler } from '@placeos/common';
 
 import { mockTimeState, setMockTime } from './media-helpers';
 
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     CustomTooltipComponent,
+    FormFieldComponent,
     IconComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { DateFieldComponent } from '@placeos/form-fields';
@@ -20,7 +18,7 @@ import { DateFieldComponent } from '@placeos/form-fields';
     selector: 'time-controls',
     template: `
         <button
-            matRipple
+            ripple
             customTooltip
             [content]="time_template"
             (click)="edit()"
@@ -66,9 +64,9 @@ import { DateFieldComponent } from '@placeos/form-fields';
                             icon
                             default
                             error
-                            matRipple
+                            ripple
                             (click)="clear()"
-                            [matTooltip]="'COMMON.CLEAR' | translate"
+                            [appTooltip]="'COMMON.CLEAR' | translate"
                             [attr.aria-label]="'COMMON.CLEAR' | translate"
                         >
                             <icon>delete_sweep</icon>
@@ -76,16 +74,16 @@ import { DateFieldComponent } from '@placeos/form-fields';
                         <button
                             icon
                             default
-                            matRipple
+                            ripple
                             (click)="save()"
-                            [matTooltip]="'COMMON.SAVE' | translate"
+                            [appTooltip]="'COMMON.SAVE' | translate"
                             [attr.aria-label]="'COMMON.SAVE' | translate"
                         >
                             <icon>save</icon>
                         </button>
                         <button
                             icon
-                            matRipple
+                            ripple
                             (click)="close()"
                             [attr.aria-label]="'COMMON.CLOSE' | translate"
                         >
@@ -98,17 +96,13 @@ import { DateFieldComponent } from '@placeos/form-fields';
                             [(ngModel)]="edited_time"
                             class="no-subscript w-40 flex-1"
                         />
-                        <mat-form-field
-                            appearance="outline"
-                            class="no-subscript w-40 flex-1"
-                        >
+                        <app-form-field class="no-subscript w-40 flex-1">
                             <input
-                                matInput
                                 type="time"
                                 [ngModel]="edited_time_value()"
                                 (ngModelChange)="setEditedTime($event)"
                             />
-                        </mat-form-field>
+                        </app-form-field>
                     </div>
                     <div class="my-2">
                         <div class="mb-1 px-1 text-xs font-medium opacity-60">
@@ -119,7 +113,7 @@ import { DateFieldComponent } from '@placeos/form-fields';
                         >
                             @for (value of speed_options; track value) {
                                 <button
-                                    matRipple
+                                    ripple
                                     class="h-9 rounded-sm px-2 font-mono text-sm"
                                     [class.bg-base-100]="
                                         edited_speed() === value
@@ -138,23 +132,18 @@ import { DateFieldComponent } from '@placeos/form-fields';
                     <div class="mb-2 grid grid-cols-3 gap-2">
                         <button
                             btn
-                            matRipple
+                            ripple
                             class="inverse"
                             (click)="shiftTime(-60)"
                         >
                             -1h
                         </button>
-                        <button
-                            btn
-                            matRipple
-                            class="inverse"
-                            (click)="setNow()"
-                        >
+                        <button btn ripple class="inverse" (click)="setNow()">
                             Now
                         </button>
                         <button
                             btn
-                            matRipple
+                            ripple
                             class="inverse"
                             (click)="shiftTime(60)"
                         >
@@ -170,14 +159,12 @@ import { DateFieldComponent } from '@placeos/form-fields';
     imports: [
         CommonModule,
         IconComponent,
-        MatRippleModule,
         FormsModule,
         CustomTooltipComponent,
         DateFieldComponent,
         TranslatePipe,
-        MatFormFieldModule,
-        MatInputModule,
-        MatTooltipModule,
+        FormFieldComponent,
+        TooltipDirective,
     ],
 })
 export class TimeControlsComponent extends AsyncHandler implements OnInit {

@@ -50,10 +50,10 @@ describe('SettingsToggleComponent', () => {
     });
 
     it('should render a checkbox by default and a switch when toggle is set', () => {
-        expect('mat-checkbox').toExist();
+        expect('input[type=checkbox]').toExist();
         expect('[toggle]').not.toExist();
         spectator.setInput({ toggle: true });
-        expect('mat-checkbox').not.toExist();
+        expect('input[type=checkbox]').not.toExist();
         expect('[toggle]').toExist();
     });
 

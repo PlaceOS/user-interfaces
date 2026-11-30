@@ -53,7 +53,7 @@ test.describe('US-SGM-007: Sort Distribution Items by Next Play', () => {
 
         await sort.hover();
         await expect(
-            page.locator('.mat-mdc-tooltip-surface').filter({
+            page.locator('.tooltip-panel').filter({
                 hasText: /toggle between order added and next playing/i,
             }),
         ).toBeVisible();

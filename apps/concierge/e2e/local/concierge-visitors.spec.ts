@@ -288,7 +288,7 @@ test.describe('concierge visitors', () => {
             width,
         );
         await actions.locator('button, [matripple]').first().click();
-        const menu = adminPage.locator('.mat-mdc-menu-panel, [role="menu"]');
+        const menu = adminPage.locator('[role="menu"]');
         await expect(menu, 'the actions menu did not open').toBeVisible({
             timeout: 15_000,
         });

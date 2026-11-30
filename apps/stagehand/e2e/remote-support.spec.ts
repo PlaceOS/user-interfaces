@@ -123,7 +123,7 @@ test.describe('US-SM-021: View Camera Snapshots', () => {
             await page.waitForTimeout(500);
 
             // Check if modal opened
-            const modal = page.locator('mat-dialog-container');
+            const modal = page.locator('.cdk-dialog-container');
             await expect(modal).toBeVisible({ timeout: ACTION_TIMEOUT });
         }
     });
@@ -135,7 +135,7 @@ test.describe('US-SM-022: Filter Rooms by State', () => {
         await waitForRemoteSupportPage(page);
 
         const select = page
-            .locator('mat-select')
+            .locator('app-select')
             .filter({ hasText: /All Rooms|In Use|Available|Has Issues/ })
             .first();
         await expect(select).toBeVisible({ timeout: ACTION_TIMEOUT });
@@ -206,7 +206,7 @@ test.describe('US-SM-024: Access Room Control System', () => {
         const row_count = await getTableRowCount(page);
         if (row_count > 0) {
             const control_icon = page.locator(
-                'simple-table a[matTooltip="Control Room"]',
+                'simple-table a[appTooltip="Control Room"]',
             );
             await expect(control_icon.first()).toBeVisible({
                 timeout: ACTION_TIMEOUT,
@@ -221,7 +221,7 @@ test.describe('US-SM-024: Access Room Control System', () => {
         const row_count = await getTableRowCount(page);
         if (row_count > 0) {
             const devices_icon = page.locator(
-                'simple-table a[matTooltip="Control Room"] icon:has-text("devices")',
+                'simple-table a[appTooltip="Control Room"] icon:has-text("devices")',
             );
             await expect(devices_icon.first()).toBeVisible({
                 timeout: ACTION_TIMEOUT,
@@ -238,7 +238,7 @@ test.describe('US-SM-025: Access Room Management', () => {
         const row_count = await getTableRowCount(page);
         if (row_count > 0) {
             const manage_icon = page.locator(
-                'simple-table a[matTooltip="Manage Room"]',
+                'simple-table a[appTooltip="Manage Room"]',
             );
             await expect(manage_icon.first()).toBeVisible({
                 timeout: ACTION_TIMEOUT,
@@ -253,7 +253,7 @@ test.describe('US-SM-025: Access Room Management', () => {
         const row_count = await getTableRowCount(page);
         if (row_count > 0) {
             const build_icon = page.locator(
-                'simple-table a[matTooltip="Manage Room"] icon:has-text("build")',
+                'simple-table a[appTooltip="Manage Room"] icon:has-text("build")',
             );
             await expect(build_icon.first()).toBeVisible({
                 timeout: ACTION_TIMEOUT,
@@ -268,7 +268,7 @@ test.describe('US-SM-025: Access Room Management', () => {
         const row_count = await getTableRowCount(page);
         if (row_count > 0) {
             const manage_link = page
-                .locator('simple-table a[matTooltip="Manage Room"]')
+                .locator('simple-table a[appTooltip="Manage Room"]')
                 .first();
             const href = await manage_link.getAttribute('href');
             expect(href).toContain('backoffice');
@@ -351,7 +351,7 @@ test.describe('Remote Support - URL Parameter Persistence', () => {
 
         // The state filter should show In Use selected
         const select = page
-            .locator('mat-select')
+            .locator('app-select')
             .filter({ hasText: /In Use/ })
             .first();
         await expect(select).toBeVisible({ timeout: ACTION_TIMEOUT });

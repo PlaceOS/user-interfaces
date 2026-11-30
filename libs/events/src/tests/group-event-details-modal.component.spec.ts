@@ -1,9 +1,5 @@
 import { Clipboard } from '@angular/cdk/clipboard';
-import {
-    MAT_DIALOG_DATA,
-    MatDialog,
-    MatDialogRef,
-} from '@angular/material/dialog';
+import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import {
     CalendarEvent,
@@ -43,13 +39,13 @@ describe('GroupEventDetailsModalComponent', () => {
     const createComponent = createComponentFactory({
         component: GroupEventDetailsModalComponent,
         providers: [
-            MockProvider(MAT_DIALOG_DATA, {
+            MockProvider(DIALOG_DATA, {
                 event,
                 remove_fn,
                 concierge: false,
             }),
-            MockProvider(MatDialogRef, { close: vi.fn() }),
-            MockProvider(MatDialog, { open: vi.fn() }),
+            MockProvider(DialogRef, { close: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn() }),
             MockProvider(Clipboard, { copy: vi.fn(() => true) }),
             MockProvider(OrganisationService, {
                 levelWithID: vi.fn(),
@@ -237,7 +233,7 @@ describe('GroupEventDetailsModalComponent', () => {
 
     it('should not open the locate modal without a map location', () => {
         spectator.component.viewLocation();
-        expect(spectator.inject(MatDialog).open).not.toHaveBeenCalled();
+        expect(spectator.inject(Dialog).open).not.toHaveBeenCalled();
         expect(spectator.component.showing_map()).toBe(false);
     });
 });

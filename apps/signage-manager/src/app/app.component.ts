@@ -11,7 +11,6 @@ import {
     viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatRippleModule } from '@angular/material/core';
 import {
     ActivatedRouteSnapshot,
     NavigationEnd,
@@ -56,7 +55,7 @@ import { SignageContextService } from './signage-context.service';
                 </p>
                 <button
                     btn
-                    matRipple
+                    ripple
                     type="button"
                     class="inverse"
                     (click)="retryGroups()"
@@ -110,7 +109,6 @@ import { SignageContextService } from './signage-context.service';
     ],
     imports: [
         GlobalBannerComponent,
-        MatRippleModule,
         IconComponent,
         RouterOutlet,
         GlobalLoadingComponent,
@@ -197,7 +195,7 @@ export class AppComponent implements OnInit {
             const active = document.activeElement;
             if (active && active !== document.body && active !== last) return;
             const dialogs = document.querySelectorAll<HTMLElement>(
-                'mat-dialog-container',
+                '.cdk-dialog-container',
             );
             const target =
                 dialogs[dialogs.length - 1] ?? this._main().nativeElement;

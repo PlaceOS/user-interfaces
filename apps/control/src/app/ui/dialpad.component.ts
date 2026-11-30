@@ -1,5 +1,4 @@
 import { Component, input, output } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { TranslatePipe } from '@placeos/components';
 
 @Component({
@@ -12,7 +11,7 @@ import { TranslatePipe } from '@placeos/components';
             @for (digit of digits; track digit) {
                 <button
                     digit
-                    matRipple
+                    ripple
                     class="bg-base-100 relative m-2 flex h-16 w-16 items-center justify-center rounded-lg active:top-1"
                     (click)="pressed.emit(digit)"
                 >
@@ -22,7 +21,7 @@ import { TranslatePipe } from '@placeos/components';
             @if (backspace()) {
                 <button
                     digit
-                    matRipple
+                    ripple
                     class="bg-base-100 m-2 flex h-16 w-60 flex-1 items-center justify-center rounded-lg active:-bottom-1"
                     [class]="
                         inline()
@@ -52,7 +51,7 @@ import { TranslatePipe } from '@placeos/components';
             }
         `,
     ],
-    imports: [MatRippleModule, TranslatePipe],
+    imports: [TranslatePipe],
 })
 export class DialpadComponent {
     public readonly backspace = input(true);

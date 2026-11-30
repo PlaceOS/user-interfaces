@@ -260,15 +260,15 @@ test.describe('Accessibility - Screen Reader Support', () => {
             .locator('input[name="name"]')
             .waitFor({ timeout: LOAD_TIMEOUT });
 
-        // Should have mat-form-field elements
-        const formFields = page.locator('mat-form-field');
+        // Should have form field elements
+        const formFields = page.locator('app-form-field');
         const count = await formFields.count();
         expect(count).toBeGreaterThanOrEqual(1);
     });
 });
 
 test.describe('Accessibility - Error Announcements', () => {
-    test('should have mat-error elements for form validation', async ({
+    test('should have field error elements for form validation', async ({
         page,
     }) => {
         await navigateWithConfig(page, REGISTER_URL);
@@ -282,10 +282,10 @@ test.describe('Accessibility - Error Announcements', () => {
         await emailInput.blur();
         await page.waitForTimeout(500);
 
-        // Mat-error should now be present in the DOM after validation
-        const matErrors = page.locator('mat-error');
-        const count = await matErrors.count();
-        expect(count).toBeGreaterThanOrEqual(0); // May or may not have mat-error depending on form implementation
+        // Field errors should now be present in the DOM after validation
+        const fieldErrors = page.locator('app-form-field [error]');
+        const count = await fieldErrors.count();
+        expect(count).toBeGreaterThanOrEqual(0); // May or may not have field errors depending on form implementation
     });
 });
 

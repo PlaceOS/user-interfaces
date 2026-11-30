@@ -1,12 +1,12 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { i18n, notifyError } from '@placeos/common';
 import {
+    FormFieldComponent,
     FullscreenModalShellComponent,
+    OptionComponent,
+    SelectComponent,
     TranslatePipe,
 } from '@placeos/components';
 import { SignagePlugin } from '@placeos/ts-client';
@@ -34,9 +34,8 @@ export interface MediaAddModalData {
         >
             @if (mode === 'link') {
                 <label for="media-url">{{ 'COMMON.URL' | translate }}</label>
-                <mat-form-field appearance="outline" class="w-full">
+                <app-form-field class="w-full">
                     <input
-                        matInput
                         id="media-url"
                         [placeholder]="'COMMON.URL' | translate"
                         [(ngModel)]="link"
@@ -44,13 +43,13 @@ export interface MediaAddModalData {
                             'SIGNAGE_MANAGER.MEDIA_URL_ARIA' | translate
                         "
                     />
-                </mat-form-field>
+                </app-form-field>
             } @else if (available_plugins().length) {
                 <label for="plugin">{{
                     'SIGNAGE_MANAGER.SELECT_PLUGIN' | translate
                 }}</label>
-                <mat-form-field appearance="outline" class="w-full">
-                    <mat-select
+                <app-form-field class="w-full">
+                    <app-select
                         id="plugin"
                         [(ngModel)]="selected_plugin"
                         [placeholder]="
@@ -61,12 +60,12 @@ export interface MediaAddModalData {
                         "
                     >
                         @for (plugin of available_plugins(); track plugin.id) {
-                            <mat-option [value]="plugin">
+                            <app-option [value]="plugin">
                                 {{ plugin.name }}
-                            </mat-option>
+                            </app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
+                    </app-select>
+                </app-form-field>
             } @else {
                 <p class="text-base-content/60 m-0 text-sm">
                     {{ 'SIGNAGE_MANAGER.NO_PLUGINS' | translate }}
@@ -76,9 +75,9 @@ export interface MediaAddModalData {
     `,
     imports: [
         FormsModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         FullscreenModalShellComponent,
         TranslatePipe,
     ],
@@ -86,9 +85,9 @@ export interface MediaAddModalData {
 export class MediaAddModalComponent {
     private readonly _media_service = inject(SignageMediaService);
     private readonly _plugin_service = inject(SignagePluginService);
-    private readonly _data = inject<MediaAddModalData>(MAT_DIALOG_DATA);
+    private readonly _data = inject<MediaAddModalData>(DIALOG_DATA);
     private readonly _dialog_ref =
-        inject<MatDialogRef<MediaAddModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, MediaAddModalComponent>>(DialogRef);
 
     public readonly mode = this._data.mode;
     public readonly link = signal('');

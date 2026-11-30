@@ -1,10 +1,9 @@
 import { AsyncPipe } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { User } from '@placeos/common';
 import { UserPipe } from 'libs/users/src/lib/user.pipe';
 
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { UserAvatarComponent } from 'libs/components/src/lib/user-avatar.component';
@@ -21,7 +20,7 @@ import { UserAvatarComponent } from 'libs/components/src/lib/user-avatar.compone
                         [attr.aria-label]="'COMMON.BACK' | translate"
                         close
                         icon
-                        matRipple
+                        ripple
                         (click)="close.emit()"
                     >
                         <icon>arrow_back</icon>
@@ -84,7 +83,7 @@ import { UserAvatarComponent } from 'libs/components/src/lib/user-avatar.compone
                                     class="h-3 w-3 rounded-full"
                                     [class.bg-success]="user.checked_in"
                                     [class.bg-pending]="!user.checked_in"
-                                    [matTooltip]="
+                                    [appTooltip]="
                                         (user.checked_in
                                             ? 'COMMON.CHECKED_IN'
                                             : 'COMMON.CHECKED_IN_NOT'
@@ -101,10 +100,9 @@ import { UserAvatarComponent } from 'libs/components/src/lib/user-avatar.compone
     styles: [``],
     imports: [
         TranslatePipe,
-        MatRippleModule,
         IconComponent,
         UserAvatarComponent,
-        MatTooltipModule,
+        TooltipDirective,
         AsyncPipe,
         UserPipe,
     ],

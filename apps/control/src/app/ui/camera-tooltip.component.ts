@@ -1,3 +1,4 @@
+import { CdkTrapFocus } from '@angular/cdk/a11y';
 import {
     Component,
     DestroyRef,
@@ -9,16 +10,15 @@ import {
 import {
     BindingDirective,
     CustomTooltipData,
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
     TranslatePipe,
 } from '@placeos/components';
 
+import { CdkMenu, CdkMenuTrigger } from '@angular/cdk/menu';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatSelectModule } from '@angular/material/select';
 import { ControlStateService, RoomInput } from '../control-state.service';
 import {
     execCamera,
@@ -40,19 +40,19 @@ import {
             <div
                 class="bg-base-100 my-2 flex flex-col rounded-sm shadow-sm max-sm:my-0 max-sm:flex-1 max-sm:rounded-none max-sm:shadow-none"
             >
-                <mat-form-field appearance="outline" class="no-subscript m-2">
-                    <mat-select
+                <app-form-field class="no-subscript m-2">
+                    <app-select
                         [ngModel]="active_camera()"
                         (ngModelChange)="selectCamera($event)"
                         [placeholder]="'APP.CONTROL.CAMERA_SELECT' | translate"
                     >
                         @for (cam of camera_list(); track cam) {
-                            <mat-option [value]="cam">
+                            <app-option [value]="cam">
                                 {{ cam.name }}
-                            </mat-option>
+                            </app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
+                    </app-select>
+                </app-form-field>
                 <div
                     class="border-base-200 relative mt-1 flex flex-col border-t sm:flex-row"
                 >
@@ -70,7 +70,7 @@ import {
                                     <button
                                         preset
                                         btn
-                                        matRipple
+                                        ripple
                                         class="w-48 max-sm:w-auto max-sm:flex-1"
                                         [class.inverse]="preset() !== name"
                                         (click)="recallPreset(name)"
@@ -80,7 +80,7 @@ import {
                                     @if (presets().length > 1) {
                                         <button
                                             icon
-                                            matRipple
+                                            ripple
                                             [attr.aria-label]="
                                                 'APP.CONTROL.CAMERA_PRESET_DELETE'
                                                     | translate: { name }
@@ -107,49 +107,54 @@ import {
                         }
                         <button
                             icon
-                            matRipple
+                            ripple
                             class="absolute top-1 right-4"
                             [attr.aria-label]="
                                 'APP.CONTROL.CAMERA_PRESET_ADD' | translate
                             "
-                            [matMenuTriggerFor]="menu"
+                            [cdkMenuTriggerFor]="menu"
+                            #preset_menu="cdkMenuTriggerFor"
                         >
                             <icon aria-hidden="true">add</icon>
                         </button>
-                        <mat-menu #menu="matMenu">
-                            <div class="flex w-full flex-col px-2">
-                                <mat-form-field
-                                    appearance="outline"
-                                    class="h-14 w-full"
-                                    (click)="$event.stopPropagation()"
-                                >
-                                    <input
-                                        matInput
-                                        [ngModel]="new_preset()"
-                                        (ngModelChange)="new_preset.set($event)"
-                                        [placeholder]="
-                                            'APP.CONTROL.CAMERA_PRESETS_NEW'
-                                                | translate
+                        <ng-template #menu
+                            ><div
+                                cdkMenu
+                                cdkTrapFocus
+                                [cdkTrapFocusAutoCapture]="true"
+                            >
+                                <div class="flex w-full flex-col px-2">
+                                    <app-form-field class="h-14 w-full">
+                                        <input
+                                            [ngModel]="new_preset()"
+                                            (ngModelChange)="
+                                                new_preset.set($event)
+                                            "
+                                            [placeholder]="
+                                                'APP.CONTROL.CAMERA_PRESETS_NEW'
+                                                    | translate
+                                            "
+                                        />
+                                    </app-form-field>
+                                    <button
+                                        btn
+                                        ripple
+                                        [disabled]="!new_preset()"
+                                        class="w-full"
+                                        (click)="
+                                            addPreset(new_preset());
+                                            new_preset.set('');
+                                            preset_menu.close()
                                         "
-                                    />
-                                </mat-form-field>
-                                <button
-                                    btn
-                                    matRipple
-                                    [disabled]="!new_preset()"
-                                    class="w-full"
-                                    (click)="
-                                        addPreset(new_preset());
-                                        new_preset.set('')
-                                    "
-                                >
-                                    {{
-                                        'APP.CONTROL.CAMERA_PRESETS_SAVE'
-                                            | translate
-                                    }}
-                                </button>
-                            </div>
-                        </mat-menu>
+                                    >
+                                        {{
+                                            'APP.CONTROL.CAMERA_PRESETS_SAVE'
+                                                | translate
+                                        }}
+                                    </button>
+                                </div>
+                            </div></ng-template
+                        >
                     </div>
                     <div class="p-4">
                         <h3 class="mb-2 text-xl font-medium">
@@ -172,7 +177,7 @@ import {
                                     [attr.aria-label]="
                                         'APP.CONTROL.ZOOM_IN' | translate
                                     "
-                                    matRipple
+                                    ripple
                                     class="touch-none rounded-sm select-none"
                                     (pointerdown)="startZoom('in', $event)"
                                     (pointerup)="stopZoom()"
@@ -193,7 +198,7 @@ import {
                                     [attr.aria-label]="
                                         'APP.CONTROL.ZOOM_OUT' | translate
                                     "
-                                    matRipple
+                                    ripple
                                     class="touch-none rounded-sm select-none"
                                     (pointerdown)="startZoom('out', $event)"
                                     (pointerup)="stopZoom()"
@@ -243,16 +248,17 @@ import {
     `,
     styles: [``],
     imports: [
+        CdkTrapFocus,
         BindingDirective,
         FormsModule,
         TranslatePipe,
-        MatRippleModule,
         IconComponent,
         JoystickComponent,
-        MatMenuModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatSelectModule,
+        CdkMenu,
+        CdkMenuTrigger,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
     ],
 })
 export class CameraTooltipComponent {

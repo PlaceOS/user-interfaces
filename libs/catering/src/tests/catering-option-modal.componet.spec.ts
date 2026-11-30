@@ -1,15 +1,17 @@
 import { ReactiveFormsModule } from '@angular/forms';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { CateringItem } from '@placeos/common';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { MockComponent } from 'ng-mocks';
 
+import { DIALOG_DATA } from '@angular/cdk/dialog';
+import {
+    AutocompleteComponent,
+    AutocompleteTriggerDirective,
+} from 'libs/components/src/lib/controls/autocomplete.component';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
 import { SettingsToggleComponent } from 'libs/components/src/lib/settings-toggle.component';
 import {
     CateringItemOptionModalComponent,
@@ -25,13 +27,13 @@ describe('CateringItemOptionModalComponent', () => {
             MockComponent(IconComponent),
             MockComponent(SettingsToggleComponent),
         ],
-        providers: [{ provide: MAT_DIALOG_DATA, useFactory: () => data }],
+        providers: [{ provide: DIALOG_DATA, useFactory: () => data }],
         imports: [
-            MatAutocompleteModule,
-            MatCheckboxModule,
-            MatFormFieldModule,
-            MatInputModule,
-            MatProgressSpinnerModule,
+            AutocompleteComponent,
+            AutocompleteTriggerDirective,
+            OptionComponent,
+            FormFieldComponent,
+            SpinnerComponent,
             ReactiveFormsModule,
         ],
     });
@@ -51,8 +53,9 @@ describe('CateringItemOptionModalComponent', () => {
         const emitted = new Promise<any>((resolve) => {
             spectator.component.event.subscribe((e) => resolve(e));
         });
-        const name_input =
-            spectator.queryAll<HTMLInputElement>('input[matInput]')[0];
+        const name_input = spectator.queryAll<HTMLInputElement>(
+            'app-form-field input',
+        )[0];
         spectator.typeInElement('Test', name_input);
         spectator.detectChanges();
         spectator.click('footer button');

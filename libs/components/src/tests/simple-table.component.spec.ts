@@ -208,7 +208,7 @@ describe('SimpleTableComponent', () => {
     it('should name each row checkbox after its row', () => {
         spectator.setInput({ columns: COLUMNS, data: DATA, selectable: true });
         const input = spectator.query(
-            '[data-row-index="1"] mat-checkbox input',
+            '[data-row-index="1"] input[type=checkbox]',
         );
         expect(input.getAttribute('aria-label')).toContain('2, Bob');
     });

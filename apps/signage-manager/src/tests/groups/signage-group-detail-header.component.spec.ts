@@ -1,6 +1,6 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import { SignageGroupAccessModalComponent } from '../../app/groups/signage-group-access-modal.component';
 import { SignageGroupAdminService } from '../../app/groups/signage-group-admin.service';
 import { SignageGroupDetailHeaderComponent } from '../../app/groups/signage-group-detail-header.component';
@@ -21,7 +21,7 @@ describe('SignageGroupDetailHeaderComponent', () => {
         TestBed.configureTestingModule({
             providers: [
                 { provide: SignageGroupAdminService, useValue: service_stub },
-                { provide: MatDialog, useValue: dialog },
+                { provide: Dialog, useValue: dialog },
             ],
         }).overrideComponent(SignageGroupDetailHeaderComponent, {
             set: { template: '', imports: [] },

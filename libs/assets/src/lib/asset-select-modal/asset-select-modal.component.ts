@@ -1,6 +1,4 @@
 import { Component, computed, inject, Signal, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import {
     AssetGroup,
     isMobileSafari,
@@ -8,6 +6,8 @@ import {
     toggleListItem,
 } from '@placeos/common';
 
+import { DIALOG_DATA } from '@angular/cdk/dialog';
+import { DialogCloseDirective } from 'libs/components/src/lib/controls/dialog';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { AssetStateService } from '../asset-state.service';
@@ -33,8 +33,8 @@ const EMPTY_FAVS: string[] = [];
                 <button
                     [attr.aria-label]="'COMMON.CLOSE' | translate"
                     icon
-                    matRipple
-                    mat-dialog-close
+                    ripple
+                    appDialogClose
                 >
                     <icon>close</icon>
                 </button>
@@ -86,7 +86,7 @@ const EMPTY_FAVS: string[] = [];
                 @if (!displayed()) {
                     <button
                         icon
-                        matRipple
+                        ripple
                         class="border-base-200 bg-base-100 absolute top-3 right-2 z-20 border sm:hidden"
                         [attr.aria-label]="'COMMON.FILTERS' | translate"
                         [attr.aria-expanded]="show_filters()"
@@ -103,9 +103,9 @@ const EMPTY_FAVS: string[] = [];
             >
                 <button
                     btn
-                    matRipple
+                    ripple
                     name="asset-return"
-                    [mat-dialog-close]="selected()"
+                    [appDialogClose]="selected()"
                     class="inverse bg-base-100 text-secondary"
                 >
                     <div class="flex items-center space-x-2">
@@ -117,7 +117,7 @@ const EMPTY_FAVS: string[] = [];
                 </button>
                 <button
                     btn
-                    matRipple
+                    ripple
                     name="toggle-asset"
                     [disabled]="!displayed()"
                     [class.inverse]="isSelected(displayed()?.id)"
@@ -146,8 +146,7 @@ const EMPTY_FAVS: string[] = [];
     imports: [
         TranslatePipe,
         IconComponent,
-        MatRippleModule,
-        MatDialogModule,
+        DialogCloseDirective,
         AssetListComponent,
         AssetDetailsComponent,
         AssetFiltersComponent,
@@ -163,7 +162,7 @@ export class AssetSelectModalComponent {
         offset?: number;
         offset_day?: number;
         requested: Record<string, number>;
-    }>(MAT_DIALOG_DATA);
+    }>(DIALOG_DATA);
 
     public readonly show_filters = signal(false);
     public readonly displayed = signal<AssetGroup | null>(null);

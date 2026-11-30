@@ -1,6 +1,6 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import {
     query,
     querySignageMedia,
@@ -21,7 +21,7 @@ describe('CommandPaletteService', () => {
     function make() {
         TestBed.configureTestingModule({
             providers: [
-                { provide: MatDialog, useValue: dialog },
+                { provide: Dialog, useValue: dialog },
                 {
                     provide: SignageContextService,
                     useValue: {
@@ -39,7 +39,7 @@ describe('CommandPaletteService', () => {
     /** Make the next opened dialog, and close it when `closed` emits */
     function nextRef() {
         const closed = new Subject<void>();
-        const ref = { close: vi.fn(), afterClosed: () => closed };
+        const ref = { close: vi.fn(), closed: closed };
         dialog.open.mockReturnValue(ref);
         return { ref, closed };
     }

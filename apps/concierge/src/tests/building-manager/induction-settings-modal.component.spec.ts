@@ -1,28 +1,28 @@
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import {
+    clearToasts,
     OrganisationService,
-    setNotifyOutlet,
     SettingsService,
+    toasts,
 } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 
 import { InductionSettingsModalComponent } from '../../app/building-manager/induction-settings-modal.component';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 
 vi.mock('@placeos/ts-client', { spy: true });
 
 describe('InductionSettingsModalComponent', () => {
     let spectator: Spectator<InductionSettingsModalComponent>;
-    let notify_open: ReturnType<typeof vi.fn>;
 
     const createComponent = createComponentFactory({
         component: InductionSettingsModalComponent,
         detectChanges: false,
         providers: [
-            MockProvider(MAT_DIALOG_DATA, 'bld-1' as any),
-            MockProvider(MatDialogRef, { close: vi.fn() }),
+            MockProvider(DIALOG_DATA, 'bld-1' as any),
+            MockProvider(DialogRef, { close: vi.fn() }),
             MockProvider(SettingsService, { get: vi.fn(() => undefined) }),
             MockProvider(OrganisationService, {
                 organisation: { id: 'org-1' } as any,
@@ -31,20 +31,16 @@ describe('InductionSettingsModalComponent', () => {
     });
 
     beforeEach(() => {
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         (ts_client.showMetadata as any).mockReset();
         (ts_client.updateMetadata as any).mockReset();
         (ts_client.updateMetadata as any).mockResolvedValue({ id: 'meta' });
         spectator = createComponent();
-        spectator.inject(MatDialogRef).close.mockClear();
+        spectator.inject(DialogRef).close.mockClear();
     });
 
     afterEach(() => {
-        setNotifyOutlet(null, true);
+        clearToasts();
         vi.restoreAllMocks();
     });
 
@@ -107,12 +103,10 @@ describe('InductionSettingsModalComponent', () => {
             );
             expect(details.induction_enabled).toBe(true);
         }
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['success'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'success' }),
         );
-        expect(spectator.inject(MatDialogRef).close).toHaveBeenCalled();
+        expect(spectator.inject(DialogRef).close).toHaveBeenCalled();
     });
 
     it('should notify error and keep the dialog open when saving fails', async () => {
@@ -126,11 +120,9 @@ describe('InductionSettingsModalComponent', () => {
 
         await spectator.component.save();
 
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'error' }),
         );
-        expect(spectator.inject(MatDialogRef).close).not.toHaveBeenCalled();
+        expect(spectator.inject(DialogRef).close).not.toHaveBeenCalled();
     });
 });

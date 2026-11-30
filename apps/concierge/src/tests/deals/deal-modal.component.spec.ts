@@ -1,9 +1,9 @@
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import {
     createRoutingFactory,
     SpectatorRouting,
 } from '@ngneat/spectator/vitest';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { DealModalComponent } from '../../app/deals/deal-modal.component';
 
 describe('DealModalComponent', () => {
@@ -23,9 +23,9 @@ describe('DealModalComponent', () => {
     const createComponent = createRoutingFactory({
         component: DealModalComponent,
         providers: [
-            { provide: MAT_DIALOG_DATA, useValue: deal },
+            { provide: DIALOG_DATA, useValue: deal },
             {
-                provide: MatDialogRef,
+                provide: DialogRef,
                 useFactory: () => (dialog_ref = { close: vi.fn() }),
             },
         ],

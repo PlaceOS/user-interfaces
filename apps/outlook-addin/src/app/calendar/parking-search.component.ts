@@ -8,10 +8,6 @@ import {
     untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import {
     BookingAsset,
     BookingFormService,
@@ -22,7 +18,12 @@ import {
     SettingsService,
     settingSignal,
 } from '@placeos/common';
-import { IconComponent } from '@placeos/components';
+import {
+    FormFieldComponent,
+    IconComponent,
+    OptionComponent,
+    SelectComponent,
+} from '@placeos/components';
 import {
     BookingLinkFields,
     ParkingLinkService,
@@ -90,7 +91,7 @@ const MODE_NAMES: Record<ParkingMode, string> = {
                         @for (item of modes(); track item) {
                             <button
                                 role="radio"
-                                matRipple
+                                ripple
                                 class="flex-1 rounded-md px-2 py-1 text-sm"
                                 [class.bg-secondary]="mode() === item"
                                 [class.text-secondary-content]="mode() === item"
@@ -115,15 +116,14 @@ const MODE_NAMES: Record<ParkingMode, string> = {
                             <span class="text-error">*</span>
                         }
                     </div>
-                    <mat-form-field appearance="outline" class="no-subscript">
+                    <app-form-field class="no-subscript">
                         <input
-                            matInput
                             name="plate-number"
                             placeholder="For example ABC123"
                             [required]="!!require_plate_number()"
                             [(ngModel)]="plate_number"
                         />
-                    </mat-form-field>
+                    </app-form-field>
                 </label>
                 @if (mode() === 'request') {
                     <section
@@ -136,7 +136,7 @@ const MODE_NAMES: Record<ParkingMode, string> = {
                         </p>
                         <button
                             btn
-                            matRipple
+                            ripple
                             class="w-full"
                             [disabled]="saving() || !plate_valid()"
                             (click)="requestParking()"
@@ -152,19 +152,16 @@ const MODE_NAMES: Record<ParkingMode, string> = {
                     @if (levels().length > 1) {
                         <label class="flex flex-col text-sm">
                             Floor
-                            <mat-form-field
-                                appearance="outline"
-                                class="no-subscript"
-                            >
-                                <mat-select [(value)]="level_id">
-                                    <mat-option value="">Any floor</mat-option>
+                            <app-form-field class="no-subscript">
+                                <app-select [(value)]="level_id">
+                                    <app-option value="">Any floor</app-option>
                                     @for (lvl of levels(); track lvl.id) {
-                                        <mat-option [value]="lvl.id">
+                                        <app-option [value]="lvl.id">
                                             {{ lvl.display_name || lvl.name }}
-                                        </mat-option>
+                                        </app-option>
                                     }
-                                </mat-select>
-                            </mat-form-field>
+                                </app-select>
+                            </app-form-field>
                         </label>
                     }
                     <h3 class="font-medium">
@@ -195,7 +192,7 @@ const MODE_NAMES: Record<ParkingMode, string> = {
                                 </span>
                                 <button
                                     btn
-                                    matRipple
+                                    ripple
                                     class="inverse h-9 min-h-0 text-sm"
                                     [disabled]="saving() || !plate_valid()"
                                     (click)="addSpace(space)"
@@ -224,19 +221,11 @@ const MODE_NAMES: Record<ParkingMode, string> = {
             }
         </div>
     `,
-    styles: [
-        `
-            .no-subscript ::ng-deep .mat-mdc-form-field-subscript-wrapper {
-                display: none;
-            }
-        `,
-    ],
     imports: [
         FormsModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatRippleModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         IconComponent,
         LinkedBookingComponent,
     ],

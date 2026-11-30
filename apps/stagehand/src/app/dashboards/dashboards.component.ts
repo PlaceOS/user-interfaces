@@ -1,9 +1,11 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { AsyncHandler } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import { StagehandPageComponent } from '../ui/stagehand-page.component';
 import { DashboardsService } from './dashboards.service';
 
@@ -22,11 +24,11 @@ import { DashboardsService } from './dashboards.service';
                 <a
                     page-header-start
                     icon
-                    matRipple
+                    ripple
                     aria-label="Back to dashboards"
                     [routerLink]="['/dashboards']"
-                    [matTooltip]="'APP.STAGEHAND.DASHBOARD_BACK' | translate"
-                    matTooltipPosition="right"
+                    [appTooltip]="'APP.STAGEHAND.DASHBOARD_BACK' | translate"
+                    appTooltipPosition="right"
                 >
                     <icon>arrow_back</icon>
                 </a>
@@ -41,30 +43,22 @@ import { DashboardsService } from './dashboards.service';
                 </div>
             }
             <div page-header class="w-px flex-1"></div>
-            <a
-                page-header
-                btn
-                matRipple
-                class="w-40"
-                [routerLink]="new_route()"
-                >{{
-                    (page() === 'alerts'
-                        ? 'APP.STAGEHAND.DASHBOARD_ALERTS_ADD'
-                        : 'APP.STAGEHAND.DASHBOARD_ADD'
-                    ) | translate
-                }}</a
-            >
+            <a page-header btn ripple class="w-40" [routerLink]="new_route()">{{
+                (page() === 'alerts'
+                    ? 'APP.STAGEHAND.DASHBOARD_ALERTS_ADD'
+                    : 'APP.STAGEHAND.DASHBOARD_ADD'
+                ) | translate
+            }}</a>
             <router-outlet />
         </stagehand-page>
     `,
     styles: [],
     imports: [
         StagehandPageComponent,
-        MatRippleModule,
         RouterModule,
         TranslatePipe,
         IconComponent,
-        MatTooltipModule,
+        TooltipDirective,
     ],
 })
 export class DashboardsComponent extends AsyncHandler implements OnInit {

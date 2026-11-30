@@ -1,10 +1,13 @@
 import { ApplicationRef, signal } from '@angular/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockComponent } from 'ng-mocks';
 
 import { SettingsService } from '@placeos/common';
-import { IconComponent, SimpleTableComponent } from '@placeos/components';
+import {
+    IconComponent,
+    SimpleTableComponent,
+    TooltipDirective,
+} from '@placeos/components';
 import * as ts_client from '@placeos/ts-client';
 import { ReportsStateService } from 'apps/concierge/src/app/reports/reports-state.service';
 import { ReportSpacesSpaceListingComponent } from 'apps/concierge/src/app/reports/spaces/report-spaces-space-listing.component';
@@ -25,7 +28,7 @@ describe('ReportSpacesSpaceListingComponent', () => {
             MockComponent(SimpleTableComponent),
             MockComponent(IconComponent),
         ],
-        imports: [MatTooltipModule],
+        imports: [TooltipDirective],
         providers: [
             {
                 provide: ReportsStateService,

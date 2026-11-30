@@ -1,11 +1,10 @@
 import { FormsModule } from '@angular/forms';
-import { MatDialog } from '@angular/material/dialog';
-import { MatRadioModule } from '@angular/material/radio';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { createSettingsServiceMock } from '@placeos/common/tests';
-import { MockComponent, MockModule } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
 import { of } from 'rxjs';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { SettingsService } from 'libs/common/src/lib/settings.service';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { DeskListFieldComponent } from '../lib/desk-list-field.component';
@@ -16,10 +15,10 @@ describe('DeskListFieldComponent', () => {
         component: DeskListFieldComponent,
         providers: [
             {
-                provide: MatDialog,
+                provide: Dialog,
                 useValue: {
                     open: vi.fn(() => ({
-                        afterClosed: () => of([{ id: `1` }]),
+                        closed: of([{ id: `1` }]),
                     })),
                 },
             },
@@ -29,7 +28,7 @@ describe('DeskListFieldComponent', () => {
             },
         ],
         declarations: [MockComponent(IconComponent)],
-        imports: [MockModule(MatRadioModule), FormsModule],
+        imports: [FormsModule],
     });
 
     beforeEach(() => (spectator = createComponent()));
@@ -37,7 +36,7 @@ describe('DeskListFieldComponent', () => {
     it('should allow adding desks', () => {
         expect(spectator.query('button[name="add-desk"]')).toExist();
         spectator.click('button[name="add-desk"]');
-        expect(spectator.inject(MatDialog).open).toHaveBeenCalledTimes(1);
+        expect(spectator.inject(Dialog).open).toHaveBeenCalledTimes(1);
     });
 
     it('should allow removing desks', () => {
@@ -51,7 +50,7 @@ describe('DeskListFieldComponent', () => {
 
     it('should handle desk changes', () => {
         let count = 0;
-        (spectator.inject(MatDialog).open as any).mockImplementation(
+        (spectator.inject(Dialog).open as any).mockImplementation(
             (_, config) => {
                 const itemsSignal = config?.data?.items;
                 const items =
@@ -59,7 +58,7 @@ describe('DeskListFieldComponent', () => {
                         ? itemsSignal()
                         : itemsSignal || [];
                 return {
-                    afterClosed: () => of([...items, { id: `${count++}` }]),
+                    closed: of([...items, { id: `${count++}` }]),
                 };
             },
         );

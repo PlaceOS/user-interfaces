@@ -1,12 +1,14 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { MockComponent, MockModule, MockPipe } from 'ng-mocks';
+import { MockComponent, MockPipe } from 'ng-mocks';
 
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    FormFieldComponent,
+    IconComponent,
+    SpinnerComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import { MobileLayoutService } from '../../app/mobile-layout';
 import { DialpadComponent } from '../../app/ui/dialpad.component';
 import { VideoCallDialViewComponent } from '../../app/video-call/video-call-dial-view.component';
@@ -31,9 +33,8 @@ describe('VideoCallDialViewComponent', () => {
         ],
         imports: [
             FormsModule,
-            MockModule(MatFormFieldModule),
-            MockModule(MatInputModule),
-            MockModule(MatProgressSpinnerModule),
+            MockComponent(FormFieldComponent),
+            MockComponent(SpinnerComponent),
         ],
         providers: [
             { provide: VideoCallStateService, useValue: call_state },

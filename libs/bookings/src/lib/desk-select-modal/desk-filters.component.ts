@@ -4,12 +4,11 @@ import { addDays, endOfDay } from 'date-fns';
 
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import { OrganisationService } from '@placeos/common';
 import { BuildingPipe } from 'libs/components/src/lib/building.pipe';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
 import { SettingsToggleComponent } from 'libs/components/src/lib/settings-toggle.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { DateFieldComponent } from 'libs/form-fields/src/lib/date-field.component';
@@ -44,8 +43,8 @@ import { BookingFormService } from '../booking-form.service';
                         </label>
                     }
                     @if (use_region() && regions()?.length) {
-                        <mat-form-field appearance="outline" class="w-full">
-                            <mat-select
+                        <app-form-field class="w-full">
+                            <app-select
                                 name="region"
                                 [ngModel]="region()"
                                 (ngModelChange)="setRegion($event)"
@@ -53,16 +52,16 @@ import { BookingFormService } from '../booking-form.service';
                                 [placeholder]="'COMMON.REGION_ANY' | translate"
                             >
                                 @for (reg of regions(); track reg) {
-                                    <mat-option [value]="reg">
+                                    <app-option [value]="reg">
                                         {{ reg.display_name || reg.name }}
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                        </mat-form-field>
+                            </app-select>
+                        </app-form-field>
                     }
                     @if (!use_region() && buildings()?.length > 1) {
-                        <mat-form-field appearance="outline" class="w-full">
-                            <mat-select
+                        <app-form-field class="w-full">
+                            <app-select
                                 name="building"
                                 [ngModel]="building()"
                                 (ngModelChange)="setBuilding($event)"
@@ -72,16 +71,16 @@ import { BookingFormService } from '../booking-form.service';
                                 "
                             >
                                 @for (bld of buildings(); track bld) {
-                                    <mat-option [value]="bld">
+                                    <app-option [value]="bld">
                                         {{ bld.display_name || bld.name }}
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                        </mat-form-field>
+                            </app-select>
+                        </app-form-field>
                     }
                     @if (show_level_select()) {
-                        <mat-form-field appearance="outline" class="w-full">
-                            <mat-select
+                        <app-form-field class="w-full">
+                            <app-select
                                 name="location"
                                 [ngModel]="options()?.zones"
                                 (ngModelChange)="setOptions({ zones: $event })"
@@ -90,7 +89,7 @@ import { BookingFormService } from '../booking-form.service';
                                 [multiple]="true"
                             >
                                 @for (lvl of levels(); track lvl) {
-                                    <mat-option [value]="lvl.id">
+                                    <app-option [value]="lvl.id">
                                         <div class="flex flex-col-reverse">
                                             @if (use_region()) {
                                                 <div class="text-xs opacity-30">
@@ -111,10 +110,10 @@ import { BookingFormService } from '../booking-form.service';
                                                 }}
                                             </div>
                                         </div>
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                        </mat-form-field>
+                            </app-select>
+                        </app-form-field>
                     }
                 </div>
 
@@ -137,9 +136,10 @@ import { BookingFormService } from '../booking-form.service';
                 <!-- All Day -->
                 @if (allow_all_day()) {
                     <div class="-mt-2 mb-2 flex justify-end">
-                        <mat-checkbox [formField]="form.all_day">
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" [formField]="form.all_day" />
                             {{ 'COMMON.ALL_DAY' | translate }}
-                        </mat-checkbox>
+                        </label>
                     </div>
                 }
                 <!-- Start End -->
@@ -220,14 +220,13 @@ import { BookingFormService } from '../booking-form.service';
     `,
     imports: [
         TranslatePipe,
-        MatRippleModule,
         SettingsToggleComponent,
         DurationFieldComponent,
         TimeFieldComponent,
         DateFieldComponent,
-        MatFormFieldModule,
-        MatSelectModule,
-        MatCheckboxModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         FormsModule,
         FormField,
         BuildingPipe,

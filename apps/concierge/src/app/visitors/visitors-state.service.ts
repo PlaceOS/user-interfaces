@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { addDays, format, getUnixTime } from 'date-fns';
 
-import { MatDialog } from '@angular/material/dialog';
+import { Dialog } from '@angular/cdk/dialog';
 import {
     approveBooking,
     queryAllBookingsOrThrow,
@@ -49,7 +49,7 @@ export interface VisitorFilters {
     providedIn: 'root',
 })
 export class VisitorsStateService extends AsyncHandler {
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _org = inject(OrganisationService);
     private _settings = inject(SettingsService);
 
@@ -279,7 +279,7 @@ export class VisitorsStateService extends AsyncHandler {
         const ref = this._dialog.open(VisitorInductionModalComponent, {
             data: { item },
         });
-        const result = await ref.afterClosed().toPromise();
+        const result = await ref.closed.toPromise();
         if (result === false) {
             await updateBookingInductionStatus(item.id, 'declined');
         }
@@ -375,7 +375,7 @@ export class VisitorsStateService extends AsyncHandler {
         const ref = this._dialog.open(VisitorNotesModalComponent, {
             data: { item },
         });
-        ref.afterClosed().subscribe(() => this.poll());
+        ref.closed.subscribe(() => this.poll());
     }
 
     public async emailVisitor(item: Booking) {

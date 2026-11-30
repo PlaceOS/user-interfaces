@@ -150,7 +150,7 @@ test.describe('US-007: Route Source to Display', () => {
 
             // Find and click close button
             const closeButton = page.locator(
-                'source-select-modal button[mat-dialog-close], source-select-modal button icon:has-text("close")',
+                'source-select-modal button[appDialogClose], source-select-modal button icon:has-text("close")',
             );
             if (await closeButton.isVisible().catch(() => false)) {
                 await closeButton.click();

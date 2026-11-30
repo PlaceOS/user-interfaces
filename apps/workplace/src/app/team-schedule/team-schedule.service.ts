@@ -1,3 +1,4 @@
+import { Dialog } from '@angular/cdk/dialog';
 import {
     computed,
     effect,
@@ -7,7 +8,6 @@ import {
     signal,
     untracked,
 } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { queryBookings } from '@placeos/bookings';
 import {
     Booking,
@@ -68,7 +68,7 @@ const DEFAULT_FILTERS: TeamScheduleFilters = {
 export class TeamScheduleService {
     private readonly _org = inject(OrganisationService);
     private readonly _settings = inject(SettingsService);
-    private readonly _dialog = inject(MatDialog);
+    private readonly _dialog = inject(Dialog);
 
     // Filter state
     private readonly _filters = signal<TeamScheduleFilters>({
@@ -712,16 +712,16 @@ export class TeamScheduleService {
      */
     public openAddColleaguesModal() {
         const dialog_ref = this._dialog.open<
-            AddColleaguesModalComponent,
+            boolean,
             unknown,
-            boolean
+            AddColleaguesModalComponent
         >(AddColleaguesModalComponent, {
             maxWidth: '100vw',
             maxHeight: '100vh',
             panelClass: 'panel',
             data: {},
         });
-        dialog_ref.afterClosed().subscribe((added) => {
+        dialog_ref.closed.subscribe((added) => {
             if (added) this.refresh();
         });
     }

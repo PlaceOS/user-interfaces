@@ -8,7 +8,6 @@ import {
     signal,
     SimpleChanges,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { IconComponent } from '@placeos/components';
 
 export interface DebugOverlayPosition {
@@ -146,7 +145,7 @@ function snapToGrid(value: number) {
                     type="button"
                     icon
                     default
-                    matRipple
+                    ripple
                     class="absolute right-0 z-30 text-xs"
                     [class.top-full]="position().y < 0.5"
                     [class.mt-2]="position().y < 0.5"
@@ -165,7 +164,7 @@ function snapToGrid(value: number) {
                 type="button"
                 icon
                 default
-                matRipple
+                ripple
                 class="border-base-300 bg-base-100 cursor-move touch-none rounded-full border shadow-sm"
                 (pointerdown)="startDrag($event)"
                 (pointermove)="moveDrag($event)"
@@ -185,7 +184,7 @@ function snapToGrid(value: number) {
             z-index: 20;
         }
     `,
-    imports: [IconComponent, MatRippleModule],
+    imports: [IconComponent],
 })
 export class DebugOverlayComponent implements OnChanges, OnInit {
     private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef);

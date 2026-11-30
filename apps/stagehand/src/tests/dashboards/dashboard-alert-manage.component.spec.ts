@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { ComponentFixtureAutoDetect } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import {
     createRoutingFactory,
@@ -18,7 +17,7 @@ import {
     updateAlert,
 } from '@placeos/ts-client';
 
-import { setNotifyOutlet } from '@placeos/common';
+import { clearToasts, toasts } from '@placeos/common';
 import {
     IconComponent,
     SettingsToggleComponent,
@@ -30,13 +29,13 @@ import { SystemSearchFieldComponent } from '../../app/dashboards/system-search-f
 
 vi.mock('@placeos/ts-client', { spy: true });
 
+import { Dialog } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 
 describe('DashboardAlertManageComponent', () => {
     let spectator: SpectatorRouting<DashboardAlertManageComponent>;
     let service: any;
     let dialog: any;
-    let notify_open: ReturnType<typeof vi.fn>;
 
     const create_component = createRoutingFactory({
         component: DashboardAlertManageComponent,
@@ -50,11 +49,11 @@ describe('DashboardAlertManageComponent', () => {
         ],
         // Disable the zoneless auto-tick: these tests assert on component
         // signals/methods, not the DOM. Auto change-detection would render the
-        // experimental signal-forms + mat-select template and emit benign async
+        // experimental signal-forms + app-select template and emit benign async
         // rxjs/material errors that vitest reports as unhandled.
         providers: [
             MockProvider(DashboardsService),
-            MockProvider(MatDialog),
+            MockProvider(Dialog),
             { provide: ComponentFixtureAutoDetect, useValue: false },
         ],
     });
@@ -63,7 +62,7 @@ describe('DashboardAlertManageComponent', () => {
         spectator = create_component({
             providers: [
                 MockProvider(DashboardsService, service),
-                MockProvider(MatDialog, dialog),
+                MockProvider(Dialog, dialog),
             ],
             ...route_options,
         });
@@ -72,11 +71,7 @@ describe('DashboardAlertManageComponent', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         service = {
             dashboard: signal<unknown>({ id: 'dash-1', name: 'Lobby' }),
             alert: signal<unknown>(undefined),
@@ -88,7 +83,6 @@ describe('DashboardAlertManageComponent', () => {
 
     afterEach(() => {
         spectator?.fixture?.destroy();
-        setNotifyOutlet(null, true);
     });
 
     it('should reject saving when the name is missing', async () => {
@@ -97,7 +91,7 @@ describe('DashboardAlertManageComponent', () => {
 
         await spectator.component.save();
 
-        expect(notify_open).toHaveBeenCalled();
+        expect(toasts().length).toBeGreaterThan(0);
         expect(addAlert).not.toHaveBeenCalled();
         expect(updateAlert).not.toHaveBeenCalled();
     });
@@ -141,7 +135,7 @@ describe('DashboardAlertManageComponent', () => {
 
         await spectator.component.save();
 
-        expect(notify_open).toHaveBeenCalled();
+        expect(toasts().length).toBeGreaterThan(0);
         expect(spectator.inject(Router).navigate).not.toHaveBeenCalled();
     });
 
@@ -209,11 +203,10 @@ describe('DashboardAlertManageComponent', () => {
         const new_comparison = { left: 'temp', operator: '>', right: 50 };
         // The dialog returns every condition, the new one included
         dialog.open.mockReturnValue({
-            afterClosed: () =>
-                of({
-                    comparisons: [old_comparison, new_comparison],
-                    time_dependents: [],
-                }).pipe(delay(1)),
+            closed: of({
+                comparisons: [old_comparison, new_comparison],
+                time_dependents: [],
+            }).pipe(delay(1)),
         });
         build();
         spectator.component.model.update((m) => ({
@@ -236,7 +229,7 @@ describe('DashboardAlertManageComponent', () => {
 
     it('should ignore a cancelled condition dialog', async () => {
         dialog.open.mockReturnValue({
-            afterClosed: () => of(null).pipe(delay(1)),
+            closed: of(null).pipe(delay(1)),
         });
         build();
         spectator.component.template_system.set({ id: 'sys-1' });

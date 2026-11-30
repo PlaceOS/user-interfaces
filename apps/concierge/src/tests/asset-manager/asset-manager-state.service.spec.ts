@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import {
     SpectatorService,
     createServiceFactory,
@@ -9,6 +8,7 @@ import { OrganisationService, SettingsService } from '@placeos/common';
 import { SpacesService } from '@placeos/events';
 import { MockProvider } from 'ng-mocks';
 
+import { Dialog } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 import { AssetManagerStateService } from '../../app/asset-manager/asset-manager-state.service';
 
@@ -32,7 +32,7 @@ describe('AssetManagerStateService', () => {
     const createService = createServiceFactory({
         service: AssetManagerStateService,
         providers: [
-            MockProvider(MatDialog, { open: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn() }),
             MockProvider(SpacesService, {
                 initialised: signal(true),
                 find: vi.fn(),

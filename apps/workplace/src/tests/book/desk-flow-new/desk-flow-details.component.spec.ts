@@ -1,6 +1,5 @@
 import { Injector, signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import {
     BookingForm,
@@ -20,6 +19,7 @@ import { addDays, endOfDay } from 'date-fns';
 import { MockProvider } from 'ng-mocks';
 import { of } from 'rxjs';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { DeskFlowDetailsComponent } from '../../../app/book/desk-flow-new/desk-flow-details.component';
 
 describe('DeskFlowDetailsComponent', () => {
@@ -78,7 +78,7 @@ describe('DeskFlowDetailsComponent', () => {
             MockProvider(SettingsService, {
                 get: vi.fn(() => false),
             } as any),
-            MockProvider(MatDialog, {} as any),
+            MockProvider(Dialog, {} as any),
         ],
     });
 
@@ -93,13 +93,13 @@ describe('DeskFlowDetailsComponent', () => {
         };
         const dialog_ref = {
             componentInstance: dialog_instance,
-            afterClosed: vi.fn(() => of(after_closed_value)),
+            get closed() {
+                return of(after_closed_value);
+            },
         };
         dialog_open = vi.fn(() => dialog_ref);
         spectator = createComponent({
-            providers: [
-                { provide: MatDialog, useValue: { open: dialog_open } },
-            ],
+            providers: [{ provide: Dialog, useValue: { open: dialog_open } }],
         });
     });
 

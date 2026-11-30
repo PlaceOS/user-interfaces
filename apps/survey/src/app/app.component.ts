@@ -7,7 +7,6 @@ import {
     failInitialisation,
     firstTruthyValueFrom,
     HotkeysService,
-    lazySnackbar,
     LocaleService,
     log,
     markInitialisationComplete,
@@ -15,7 +14,6 @@ import {
     OrganisationService,
     setAppName,
     setLoadingMessage,
-    setNotifyOutlet,
     SettingsService,
     setTranslationService,
     setupCache,
@@ -83,10 +81,8 @@ export class AppComponent extends AsyncHandler implements OnInit {
     private _location = inject(Location);
     private _locale = inject(LocaleService);
     private _cache = inject(SwUpdate);
-    private _snackbar = lazySnackbar();
 
     public async ngOnInit() {
-        setNotifyOutlet(this._snackbar);
         setTranslationService(this._locale);
         // Listen for service worker events before any async setup so update
         // notifications emitted during initialisation are not missed.

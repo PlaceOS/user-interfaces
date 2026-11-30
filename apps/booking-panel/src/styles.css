@@ -23,7 +23,7 @@ body:has(checkin-view) {
     touch-action: auto;
 }
 
-#placeos .mat-mdc-dialog-surface {
+#placeos .cdk-dialog-container {
     overflow: visible;
 }
 

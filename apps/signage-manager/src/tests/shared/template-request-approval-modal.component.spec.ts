@@ -1,7 +1,7 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { setNotifyOutlet } from '@placeos/common';
+import { clearToasts } from '@placeos/common';
 import { showSignageTemplate, SignageTemplate } from '@placeos/ts-client';
 import { TemplateRequestApprovalModalComponent } from '../../app/shared/template-request-approval-modal.component';
 import { SignageContextService } from '../../app/signage-context.service';
@@ -9,11 +9,6 @@ import { SignagePluginService } from '../../app/signage-plugin.service';
 import { SignageTemplateService } from '../../app/templates/signage-template.service';
 
 vi.mock('@placeos/ts-client', { spy: true });
-
-const notify_open = vi.fn(() => ({
-    onAction: () => ({ subscribe: () => ({ unsubscribe: () => {} }) }),
-    dismiss: vi.fn(),
-}));
 
 describe('TemplateRequestApprovalModalComponent', () => {
     const dialog_ref = {
@@ -32,13 +27,13 @@ describe('TemplateRequestApprovalModalComponent', () => {
 
     beforeEach(async () => {
         vi.clearAllMocks();
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         dialog_ref.disableClose = false;
         await TestBed.configureTestingModule({
             imports: [TemplateRequestApprovalModalComponent],
             providers: [
                 {
-                    provide: MAT_DIALOG_DATA,
+                    provide: DIALOG_DATA,
                     useValue: {
                         template: new SignageTemplate({
                             id: 'template-1',
@@ -47,7 +42,7 @@ describe('TemplateRequestApprovalModalComponent', () => {
                         approvers: [{ id: 'user-1', name: 'Reviewer' }],
                     },
                 },
-                { provide: MatDialogRef, useValue: dialog_ref },
+                { provide: DialogRef, useValue: dialog_ref },
                 { provide: SignageContextService, useValue: context },
                 { provide: SignagePluginService, useValue: plugin_service },
                 { provide: SignageTemplateService, useValue: template_service },

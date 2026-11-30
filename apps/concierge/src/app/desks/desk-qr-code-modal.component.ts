@@ -3,9 +3,12 @@ import { Desk, SettingsService } from '@placeos/common';
 import { generateQRCode } from '@placeos/common/qr-code';
 import { DesksStateService } from './desks-state.service';
 
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialogModule } from '@angular/material/dialog';
-import { IconComponent, SafePipe, TranslatePipe } from '@placeos/components';
+import {
+    DialogCloseDirective,
+    IconComponent,
+    SafePipe,
+    TranslatePipe,
+} from '@placeos/components';
 
 @Component({
     selector: 'desk-qr-code-modal',
@@ -14,13 +17,13 @@ import { IconComponent, SafePipe, TranslatePipe } from '@placeos/components';
             <div
                 class="sticky top-0 flex w-full items-center justify-between p-4 print:hidden"
             >
-                <button btn matRipple (click)="print()">
+                <button btn ripple (click)="print()">
                     {{ 'APP.CONCIERGE.DESKS_ACTION_PRINT_QR_LIST' | translate }}
                 </button>
                 <button
                     icon
-                    matRipple
-                    mat-dialog-close
+                    ripple
+                    appDialogClose
                     [aria-label]="'COMMON.CLOSE' | translate"
                 >
                     <icon>close</icon>
@@ -101,13 +104,7 @@ import { IconComponent, SafePipe, TranslatePipe } from '@placeos/components';
         `,
     ],
     encapsulation: ViewEncapsulation.None,
-    imports: [
-        MatDialogModule,
-        MatRippleModule,
-        TranslatePipe,
-        IconComponent,
-        SafePipe,
-    ],
+    imports: [DialogCloseDirective, TranslatePipe, IconComponent, SafePipe],
 })
 export class DeskQrCodeModalComponent {
     private _settings = inject(SettingsService);

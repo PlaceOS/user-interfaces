@@ -1,13 +1,13 @@
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockProvider } from 'ng-mocks';
 
-import { setNotifyOutlet } from '@placeos/common';
+import { clearToasts } from '@placeos/common';
 
 import { VisitorNotesModalComponent } from '../../app/visitors/visitor-notes-modal.component';
 
 vi.mock('@placeos/ts-client', { spy: true });
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 
 describe('VisitorNotesModalComponent', () => {
@@ -26,9 +26,9 @@ describe('VisitorNotesModalComponent', () => {
         shallow: true,
         detectChanges: false,
         providers: [
-            MockProvider(MAT_DIALOG_DATA, { item }),
+            MockProvider(DIALOG_DATA, { item }),
             {
-                provide: MatDialogRef,
+                provide: DialogRef,
                 useValue: (dialog_ref = {
                     close: vi.fn(),
                     disableClose: false,
@@ -40,14 +40,14 @@ describe('VisitorNotesModalComponent', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         vi.mocked(ts_client.patch).mockResolvedValue({} as any);
-        setNotifyOutlet(null, true);
+        clearToasts();
         dialog_ref = { close: vi.fn(), disableClose: false };
         spectator = createComponent({
-            providers: [{ provide: MatDialogRef, useValue: dialog_ref }],
+            providers: [{ provide: DialogRef, useValue: dialog_ref }],
         });
     });
 
-    afterEach(() => setNotifyOutlet(null, true));
+    afterEach(() => clearToasts());
 
     it('should seed notes from the booking extension data', () => {
         expect(spectator.component.notes()).toBe('existing note');

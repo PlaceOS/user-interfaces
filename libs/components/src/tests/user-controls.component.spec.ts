@@ -1,5 +1,4 @@
 import { signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { Spectator, createComponentFactory } from '@ngneat/spectator/vitest';
 import {
@@ -19,6 +18,7 @@ import { format } from 'date-fns';
 // getter is overridden per-instance where the update state matters.
 vi.mock('@placeos/ts-client', { spy: true });
 
+import { Dialog } from '@angular/cdk/dialog';
 import { SupportTicketModalComponent } from 'libs/form-fields/src/lib/support-ticket-modal.component';
 import { ChangelogService } from '../lib/changelog.service';
 import { UserControlsComponent } from '../lib/user-controls.component';
@@ -119,7 +119,7 @@ describe('UserControlsComponent', () => {
         settingSignal('features', []).set(['support-ticket']);
         spectator.detectChanges();
         const open_spy = vi
-            .spyOn(MatDialog.prototype, 'open')
+            .spyOn(Dialog.prototype, 'open')
             .mockReturnValue(null);
         spectator.click(findButtonWithIcon('support_agent'));
         expect(open_spy).toHaveBeenCalledWith(SupportTicketModalComponent);

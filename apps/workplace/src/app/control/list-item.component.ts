@@ -1,5 +1,4 @@
 import { Component, inject, input } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { RouterModule } from '@angular/router';
 
 import {
@@ -35,7 +34,7 @@ import { IconComponent, SafePipe, TranslatePipe } from '@placeos/components';
                 >
                     <a
                         btn
-                        matRipple
+                        ripple
                         control
                         class="w-32 flex-1 sm:flex-none"
                         [href]="space().support_url | safe: 'url'"
@@ -45,7 +44,7 @@ import { IconComponent, SafePipe, TranslatePipe } from '@placeos/components';
                     @if (allow_locate) {
                         <a
                             btn
-                            matRipple
+                            ripple
                             locate
                             class="inverse w-32 flex-1 sm:flex-none"
                             [routerLink]="['/explore']"
@@ -59,13 +58,7 @@ import { IconComponent, SafePipe, TranslatePipe } from '@placeos/components';
         }
     `,
     styles: [``],
-    imports: [
-        MatRippleModule,
-        RouterModule,
-        IconComponent,
-        SafePipe,
-        TranslatePipe,
-    ],
+    imports: [RouterModule, IconComponent, SafePipe, TranslatePipe],
 })
 export class ControlSpaceListItemComponent {
     private _settings = inject(SettingsService);

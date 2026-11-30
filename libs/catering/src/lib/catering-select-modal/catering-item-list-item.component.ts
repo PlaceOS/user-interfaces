@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { CateringItem } from '@placeos/common';
 
 import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticated-image.directive';
@@ -15,7 +14,7 @@ import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
             [class.border-info!]="active()"
             [class.ring-2]="active()"
             [class.ring-info]="active()"
-            matRipple
+            ripple
             class="border-base-200 bg-base-100 relative w-full rounded-lg border p-2 shadow-sm"
         >
             <button
@@ -112,7 +111,7 @@ import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
                     ) | translate
                 "
                 icon
-                matRipple
+                ripple
                 name="toggle-catering-item-favourite"
                 class="absolute top-1 right-1"
                 [class.text-info]="favourite()"
@@ -133,7 +132,6 @@ import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
     imports: [
         CommonModule,
         IconComponent,
-        MatRippleModule,
         AuthenticatedImageDirective,
         TranslatePipe,
     ],

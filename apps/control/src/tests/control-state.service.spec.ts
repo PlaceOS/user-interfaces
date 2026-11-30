@@ -1,6 +1,5 @@
 import { effect, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import {
     createServiceFactory,
     SpectatorService,
@@ -11,6 +10,7 @@ import { NEVER, of } from 'rxjs';
 
 vi.mock('@placeos/ts-client', { spy: true });
 
+import { Dialog } from '@angular/cdk/dialog';
 import { Router } from '@angular/router';
 import * as client from '@placeos/ts-client';
 import {
@@ -40,7 +40,7 @@ describe('ControlStateService', () => {
     const createService = createServiceFactory({
         service: ControlStateService,
         providers: [
-            { provide: MatDialog, useValue: { open: vi.fn() } },
+            { provide: Dialog, useValue: { open: vi.fn() } },
             {
                 provide: CalendarService,
                 useValue: { calendar_list, loadCalendars },
@@ -92,7 +92,7 @@ describe('ControlStateService', () => {
                 }) as unknown as ReturnType<typeof client.getModule>,
         );
         spectator = createService();
-        vi.mocked(spectator.inject(MatDialog).open).mockReset();
+        vi.mocked(spectator.inject(Dialog).open).mockReset();
     });
 
     afterEach(() => vi.useRealTimers());
@@ -150,7 +150,7 @@ describe('ControlStateService', () => {
         connect();
         TestBed.tick();
         await spectator.service.viewHelp('wifi');
-        expect(spectator.inject(MatDialog).open).toHaveBeenCalledWith(
+        expect(spectator.inject(Dialog).open).toHaveBeenCalledWith(
             expect.anything(),
             {
                 data: {
@@ -273,13 +273,13 @@ describe('ControlStateService', () => {
     describe('changeRoom', () => {
         let navigate: ReturnType<typeof vi.fn>;
         const confirm = (done: boolean) =>
-            vi.mocked(spectator.inject(MatDialog).open).mockReturnValue({
+            vi.mocked(spectator.inject(Dialog).open).mockReturnValue({
                 componentInstance: {
                     event: done ? of({ reason: 'done' }) : NEVER,
                 },
-                afterClosed: () => (done ? NEVER : of(undefined)),
+                closed: done ? NEVER : of(undefined),
                 close: vi.fn(),
-            } as unknown as ReturnType<MatDialog['open']>);
+            } as unknown as ReturnType<Dialog['open']>);
 
         beforeEach(() => {
             const router = spectator.inject(Router);
@@ -304,7 +304,7 @@ describe('ControlStateService', () => {
         it('should not prompt on a fixed device', async () => {
             vi.mocked(client.isFixedDevice).mockReturnValue(true);
             await spectator.service.changeRoom();
-            expect(spectator.inject(MatDialog).open).not.toHaveBeenCalled();
+            expect(spectator.inject(Dialog).open).not.toHaveBeenCalled();
             expect(localStorage.getItem(CONTROL_STORE_KEY)).toBe('sys-1');
         });
     });
@@ -377,7 +377,7 @@ describe('ControlStateService', () => {
     });
 
     it('should not open the meeting list again when calendars load', async () => {
-        const dialog = spectator.inject(MatDialog);
+        const dialog = spectator.inject(Dialog);
         calendar_list.set([]);
         const ref = TestBed.runInInjectionContext(() =>
             effect(() => {

@@ -61,7 +61,7 @@ describe('MapZoomControlsComponent', () => {
 
     it('should show the 3D view loading, without its controls', () => {
         spectator.setInput({ can3d: true, mode: '3d', loading3d: true });
-        expect(spectator.query('[toggle-3d] mat-spinner')).toBeTruthy();
+        expect(spectator.query('[toggle-3d] app-spinner')).toBeTruthy();
         expect(spectator.query('[toggle-3d]')).toHaveAttribute(
             'aria-busy',
             'true',

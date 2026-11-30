@@ -1,8 +1,8 @@
+import { DialogRef } from '@angular/cdk/dialog';
 import { Component, inject, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import {
-    DIALOG_TITLE_STYLES,
+    DialogCloseDirective,
+    DialogTitleDirective,
     IconComponent,
     TranslatePipe,
 } from '@placeos/components';
@@ -17,14 +17,14 @@ import { ZoneSelectTreeComponent } from './zone-select-tree.component';
         <header
             class="bg-base-200 sticky top-0 z-10 m-2 w-[calc(100%-1rem)] rounded-sm border-none p-2"
         >
-            <h2 mat-dialog-title class="px-2 text-xl font-medium">
+            <h2 appDialogTitle class="px-2 text-xl font-medium">
                 {{ 'SIGNAGE_MANAGER.ADD_ZONE_TITLE' | translate }}
             </h2>
             <button
                 icon
                 type="button"
-                matRipple
-                mat-dialog-close
+                ripple
+                appDialogClose
                 [attr.aria-label]="'SIGNAGE_MANAGER.CLOSE_ADD_ZONE' | translate"
             >
                 <icon>close</icon>
@@ -49,7 +49,7 @@ import { ZoneSelectTreeComponent } from './zone-select-tree.component';
             <button
                 btn
                 type="button"
-                matRipple
+                ripple
                 class="min-w-32"
                 [disabled]="!selected_zone()"
                 (click)="addZone()"
@@ -58,10 +58,9 @@ import { ZoneSelectTreeComponent } from './zone-select-tree.component';
             </button>
         </footer>
     `,
-    styles: [DIALOG_TITLE_STYLES],
     imports: [
-        MatRippleModule,
-        MatDialogModule,
+        DialogCloseDirective,
+        DialogTitleDirective,
         IconComponent,
         TranslatePipe,
         ZoneSelectTreeComponent,
@@ -70,7 +69,7 @@ import { ZoneSelectTreeComponent } from './zone-select-tree.component';
 export class ZoneSelectModalComponent {
     private readonly _zone_service = inject(SignageZoneService);
     private readonly _dialog_ref = inject(
-        MatDialogRef<ZoneSelectModalComponent>,
+        DialogRef<unknown, ZoneSelectModalComponent>,
     );
 
     public readonly roots = this._zone_service.root_zones;

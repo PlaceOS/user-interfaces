@@ -20,7 +20,7 @@ let shown_id = '';
         <button
             [attr.aria-label]="'EXPLORE.SENSORS_SHOW' | translate"
             icon
-            matRipple
+            ripple
             customTooltip
             [content]="stats"
             yPosition="center"

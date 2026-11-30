@@ -1,7 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import { CounterComponent } from '@placeos/form-fields';
 
 @Component({
@@ -29,7 +32,7 @@ import { CounterComponent } from '@placeos/form-fields';
                 ></a-counter>
                 <icon
                     class="text-2xl"
-                    [matTooltip]="'APP.CONCIERGE.POINTS_VALUE_INFO' | translate"
+                    [appTooltip]="'APP.CONCIERGE.POINTS_VALUE_INFO' | translate"
                 >
                     info
                 </icon>
@@ -97,7 +100,7 @@ import { CounterComponent } from '@placeos/form-fields';
         CounterComponent,
         FormsModule,
         TranslatePipe,
-        MatTooltipModule,
+        TooltipDirective,
         IconComponent,
     ],
 })

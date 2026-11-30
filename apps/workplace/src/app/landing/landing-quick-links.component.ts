@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { RouterModule } from '@angular/router';
 import { settingSignal } from '@placeos/common';
 import { TranslatePipe } from '@placeos/components';
@@ -15,7 +14,7 @@ import { TranslatePipe } from '@placeos/components';
         >
             @if (features().includes('spaces')) {
                 <a
-                    matRipple
+                    ripple
                     class="border-base-200 bg-base-100 flex w-64 min-w-64 snap-start items-center space-x-4 rounded-sm border p-2 shadow-sm"
                     [routerLink]="['/book', 'meeting']"
                 >
@@ -34,7 +33,7 @@ import { TranslatePipe } from '@placeos/components';
             }
             @if (features().includes('desks')) {
                 <a
-                    matRipple
+                    ripple
                     class="border-base-200 bg-base-100 flex w-64 min-w-64 snap-start items-center space-x-4 rounded-sm border p-2 shadow-sm"
                     [routerLink]="['/book', 'desk']"
                 >
@@ -53,7 +52,7 @@ import { TranslatePipe } from '@placeos/components';
             }
             @if (features().includes('parking')) {
                 <a
-                    matRipple
+                    ripple
                     class="border-base-200 bg-base-100 flex w-64 min-w-64 snap-start items-center space-x-4 rounded-sm border p-2 shadow-sm"
                     [routerLink]="['/book', 'parking']"
                 >
@@ -72,7 +71,7 @@ import { TranslatePipe } from '@placeos/components';
             }
             @if (features().includes('lockers')) {
                 <a
-                    matRipple
+                    ripple
                     class="border-base-200 bg-base-100 flex w-64 min-w-64 snap-start items-center space-x-4 rounded-sm border p-2 shadow-sm"
                     [routerLink]="['/book', 'locker']"
                 >
@@ -92,7 +91,7 @@ import { TranslatePipe } from '@placeos/components';
         </div>
     `,
     styles: [``],
-    imports: [TranslatePipe, MatRippleModule, RouterModule],
+    imports: [TranslatePipe, RouterModule],
 })
 export class LandingQuickLinksComponent {
     public readonly features = settingSignal<string[]>('features', []);

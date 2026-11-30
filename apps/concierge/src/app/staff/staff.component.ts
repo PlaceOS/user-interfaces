@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 
-import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { ProgressBarComponent } from '@placeos/components';
 import { ApplicationSidebarComponent } from '../ui/app-sidebar.component';
 import { StaffListingComponent } from './staff-listing.component';
 import { StaffStateService } from './staff-state.service';
@@ -15,10 +15,7 @@ import { StaffTopbarComponent } from './staff-topbar.component';
                 <staff-topbar class="w-full"></staff-topbar>
                 <staff-listings class="h-0 w-full flex-1"></staff-listings>
                 @if (loading()) {
-                    <mat-progress-bar
-                        class="w-full"
-                        mode="indeterminate"
-                    ></mat-progress-bar>
+                    <app-progress-bar class="w-full"></app-progress-bar>
                 }
             </main>
         </div>
@@ -35,7 +32,7 @@ import { StaffTopbarComponent } from './staff-topbar.component';
         `,
     ],
     imports: [
-        MatProgressBarModule,
+        ProgressBarComponent,
         ApplicationSidebarComponent,
         StaffTopbarComponent,
         StaffListingComponent,

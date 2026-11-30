@@ -12,6 +12,7 @@ import {
 import { provideServiceWorker } from '@angular/service-worker';
 
 import { LazySentryErrorHandler } from '@placeos/common';
+import { provideControls } from '@placeos/components';
 import { environment } from '../environments/environment';
 import { EnrolmentComponent } from './enrolment.component';
 
@@ -23,6 +24,7 @@ const routes: Routes = [
 
 export const appConfig: ApplicationConfig = {
     providers: [
+        provideControls(),
         provideZonelessChangeDetection(),
         provideRouter(
             routes,

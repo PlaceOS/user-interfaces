@@ -1,9 +1,9 @@
 import { signal } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { OrganisationService, SettingsService } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { LockerBankModalComponent } from '../../app/lockers/locker-bank-modal.component';
 
 describe('LockerBankModalComponent', () => {
@@ -23,8 +23,8 @@ describe('LockerBankModalComponent', () => {
         component: LockerBankModalComponent,
         shallow: true,
         providers: [
-            { provide: MAT_DIALOG_DATA, useFactory: () => dialog_data },
-            MockProvider(MatDialogRef, { disableClose: false }),
+            { provide: DIALOG_DATA, useFactory: () => dialog_data },
+            MockProvider(DialogRef, { disableClose: false }),
             MockProvider(OrganisationService, {
                 level_list,
                 buildingsForRegion: vi.fn(() => [{ id: 'bld-1' }]),

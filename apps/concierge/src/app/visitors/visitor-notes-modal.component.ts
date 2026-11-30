@@ -1,17 +1,15 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { updateBooking } from '@placeos/bookings';
 import { Booking, i18n, notifyError, notifySuccess } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    DialogCloseDirective,
+    FormFieldComponent,
+    IconComponent,
+    SpinnerComponent,
+    TranslatePipe,
+} from '@placeos/components';
 
 @Component({
     selector: 'visitor-notes-modal',
@@ -28,7 +26,7 @@ import { IconComponent, TranslatePipe } from '@placeos/components';
             @if (!loading()) {
                 <button
                     icon
-                    mat-dialog-close
+                    appDialogClose
                     [aria-label]="'COMMON.CLOSE' | translate"
                 >
                     <icon>close</icon>
@@ -37,26 +35,22 @@ import { IconComponent, TranslatePipe } from '@placeos/components';
         </header>
         @if (!loading()) {
             <main class="max-h-[65vh] w-xl overflow-auto p-4">
-                <mat-form-field
-                    appearance="outline"
-                    class="no-subscript w-full"
-                >
+                <app-form-field class="no-subscript w-full">
                     <textarea
-                        matInput
                         [(ngModel)]="notes"
                         class="h-[60vh] max-h-256 resize-none"
                         [placeholder]="
                             'APP.CONCIERGE.VISITORS_NOTES_HEADERS' | translate
                         "
                     ></textarea>
-                </mat-form-field>
+                </app-form-field>
             </main>
         } @else {
             <div
                 loading
                 class="bg-base-100 absolute inset-0 flex flex-col items-center justify-center space-y-2"
             >
-                <mat-spinner [diameter]="32"></mat-spinner>
+                <app-spinner [diameter]="32"></app-spinner>
                 <p>{{ 'APP.CONCIERGE.VISITORS_NOTES_SAVING' | translate }}</p>
             </div>
         }
@@ -64,7 +58,7 @@ import { IconComponent, TranslatePipe } from '@placeos/components';
             <footer
                 class="border-base-200 flex justify-end space-x-2 border-t p-2"
             >
-                <button btn matRipple class="w-32" (click)="save()">
+                <button btn ripple class="w-32" (click)="save()">
                     {{ 'COMMON.SAVE' | translate }}
                 </button>
             </footer>
@@ -72,12 +66,10 @@ import { IconComponent, TranslatePipe } from '@placeos/components';
     `,
     styles: [``],
     imports: [
-        MatDialogModule,
-        MatRippleModule,
+        DialogCloseDirective,
         TranslatePipe,
-        MatFormFieldModule,
-        MatInputModule,
-        MatProgressSpinnerModule,
+        FormFieldComponent,
+        SpinnerComponent,
         IconComponent,
         FormsModule,
     ],
@@ -85,9 +77,9 @@ import { IconComponent, TranslatePipe } from '@placeos/components';
 export class VisitorNotesModalComponent {
     private _data = inject<{
         item: Booking;
-    }>(MAT_DIALOG_DATA);
+    }>(DIALOG_DATA);
     private _dialog_ref =
-        inject<MatDialogRef<VisitorNotesModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, VisitorNotesModalComponent>>(DialogRef);
 
     public item: Booking = this._data.item;
     public readonly notes = signal(this.item.extension_data?.notes || '');

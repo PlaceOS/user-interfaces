@@ -9,7 +9,6 @@ import {
     untracked,
 } from '@angular/core';
 import { ControlValueAccessor, FormsModule } from '@angular/forms';
-import { MatDialog } from '@angular/material/dialog';
 import {
     BookingRecurrence,
     firstRecurrenceInstance,
@@ -27,9 +26,14 @@ import {
 } from '@placeos/common';
 import { addDays, addYears, endOfDay, startOfDay } from 'date-fns';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import {
+    SelectComponent,
+    SelectTriggerDirective,
+} from 'libs/components/src/lib/controls/select.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import {
     RecurrenceModalComponent,
@@ -39,14 +43,14 @@ import {
 @Component({
     selector: 'recurrence-field',
     template: `
-        <mat-form-field appearance="outline" class="w-full">
-            <mat-select
+        <app-form-field class="w-full">
+            <app-select
                 [ngModel]="recurr_type()"
                 (ngModelChange)="setSimple($event)"
                 [disabled]="disabled()"
                 [placeholder]="'FORM.RECURRENCE_NONE' | translate"
             >
-                <mat-select-trigger>
+                <app-select-trigger>
                     @if (value()?._custom) {
                         <div class="flex w-full">
                             <div class="w-1/2 flex-1 truncate">
@@ -77,23 +81,23 @@ import {
                     } @else {
                         {{ 'FORM.RECURRENCE_NONE' | translate }}
                     }
-                </mat-select-trigger>
-                <mat-option value="none">{{
+                </app-select-trigger>
+                <app-option value="none">{{
                     'FORM.RECURRENCE_NONE' | translate
-                }}</mat-option>
-                <mat-option value="daily">{{
+                }}</app-option>
+                <app-option value="daily">{{
                     'FORM.RECURRENCE_DAILY' | translate
-                }}</mat-option>
+                }}</app-option>
                 @if (available_days() >= 14) {
-                    <mat-option value="weekly">
+                    <app-option value="weekly">
                         {{
                             'FORM.RECURRENCE_WEEKLY_ON'
                                 | translate: { day: date() | date: 'EEEE' }
                         }}
-                    </mat-option>
+                    </app-option>
                 }
                 @if (available_days() >= 28) {
-                    <mat-option value="monthly">
+                    <app-option value="monthly">
                         {{
                             'FORM.RECURRENCE_MONTH_INSTANCE'
                                 | translate
@@ -102,10 +106,10 @@ import {
                                           day: date() | date: 'EEEE',
                                       }
                         }}
-                    </mat-option>
+                    </app-option>
                 }
                 @if (value()?._custom) {
-                    <mat-option value="custom_display">
+                    <app-option value="custom_display">
                         <div class="flex w-full">
                             <div class="w-1/2 flex-1 truncate">
                                 {{ formatted_value() }}
@@ -116,16 +120,16 @@ import {
                                 {{ 'FORM.RECURRENCE_CUSTOM' | translate }}
                             </div>
                         </div>
-                    </mat-option>
+                    </app-option>
                 }
-                <mat-option
+                <app-option
                     value="custom"
                     (click)="openCustomRecurrenceModal()"
                 >
                     {{ 'FORM.RECURRENCE_CUSTOM' | translate }}
-                </mat-option>
-            </mat-select>
-        </mat-form-field>
+                </app-option>
+            </app-select>
+        </app-form-field>
     `,
     styles: [
         `
@@ -136,15 +140,17 @@ import {
     ],
     providers: [provideValueAccessor(() => RecurrenceFieldComponent)],
     imports: [
-        MatFormFieldModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
+        SelectTriggerDirective,
         CommonModule,
         TranslatePipe,
         FormsModule,
     ],
 })
 export class RecurrenceFieldComponent implements ControlValueAccessor {
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
 
     public readonly type = input<'event' | 'booking'>('booking');
     public readonly date = input(Date.now());
@@ -250,7 +256,11 @@ export class RecurrenceFieldComponent implements ControlValueAccessor {
     public readonly setDisabledState = (s: boolean) => this.disabled.set(s);
 
     public openCustomRecurrenceModal() {
-        const ref = this._dialog.open(RecurrenceModalComponent, {
+        const ref = this._dialog.open<
+            Recurrence,
+            unknown,
+            RecurrenceModalComponent
+        >(RecurrenceModalComponent, {
             data: {
                 value: this.value(),
                 iom: this.iom(),
@@ -258,7 +268,7 @@ export class RecurrenceFieldComponent implements ControlValueAccessor {
                 available_days: this.available_days(),
             },
         });
-        ref.afterClosed().subscribe((d?) =>
+        ref.closed.subscribe((d) =>
             setTimeout(() => {
                 d ? this.setValue({ ...d }) : '';
                 this.recurr_type.set(d ? 'custom_display' : this.prev_type());

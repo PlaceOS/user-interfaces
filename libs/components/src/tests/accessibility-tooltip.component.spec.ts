@@ -60,7 +60,7 @@ describe('AccessibilityTooltipComponent', () => {
 
     it('should save accessible setting and show text size options', () => {
         vi.useFakeTimers();
-        expect('mat-slider').not.toExist();
+        expect('input[type=range]').not.toExist();
         spectator.component.applySetting('accessible', true);
         vi.advanceTimersByTime(500);
         expect(settings_mock.saveUserSetting).toHaveBeenCalledWith(
@@ -69,7 +69,7 @@ describe('AccessibilityTooltipComponent', () => {
         );
         expect(spectator.component.accessible()).toBe(true);
         spectator.detectChanges();
-        expect('mat-slider').toExist();
+        expect('input[type=range]').toExist();
     });
 
     it('should update locatable state of the user', () => {

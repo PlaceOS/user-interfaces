@@ -2,7 +2,7 @@ import { Component, input, signal } from '@angular/core';
 import { ControlValueAccessor } from '@angular/forms';
 import { Attachment, provideValueAccessor } from '@placeos/common';
 
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { checkFile } from './file-checks';
@@ -37,11 +37,10 @@ import { uploadAttachment } from './upload-attachment';
                     </div>
                     @if (item().progress >= 0 && item().progress < 100) {
                         <div class="relative mx-1">
-                            <mat-progress-spinner
+                            <app-spinner
                                 [diameter]="32"
-                                mode="determinate"
                                 [value]="item().progress"
-                            ></mat-progress-spinner>
+                            ></app-spinner>
                             <div
                                 class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-sm font-bold"
                             >
@@ -53,7 +52,7 @@ import { uploadAttachment } from './upload-attachment';
                         <a
                             [href]="item().url"
                             icon
-                            matRipple
+                            ripple
                             target="_blank"
                             rel="noopener noreferrer"
                             [attr.aria-label]="'COMMON.OPEN_FILE' | translate"
@@ -84,7 +83,7 @@ import { uploadAttachment } from './upload-attachment';
     `,
     styles: [``],
     providers: [provideValueAccessor(() => UploadFileFieldComponent)],
-    imports: [MatProgressSpinnerModule, IconComponent, TranslatePipe],
+    imports: [SpinnerComponent, IconComponent, TranslatePipe],
 })
 export class UploadFileFieldComponent implements ControlValueAccessor {
     public readonly item = signal<Attachment | null>(null);

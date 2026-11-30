@@ -1,13 +1,14 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { OrganisationService, SettingsService } from '@placeos/common';
 import { createSettingsServiceMock } from '@placeos/common/tests';
-import { MockComponent, MockModule, MockPipe } from 'ng-mocks';
+import { MockComponent, MockPipe } from 'ng-mocks';
 
 import { BuildingPipe } from 'libs/components/src/lib/building.pipe';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
 import { InteractiveMapComponent } from 'libs/components/src/lib/interactive-map.component';
 import { BookingFormService } from '../lib/booking-form.service';
 import { LockerMapComponent } from '../lib/locker-select-modal/locker-map.component';
@@ -49,8 +50,9 @@ describe('LockerMapComponent', () => {
         ],
         imports: [
             FormsModule,
-            MockModule(MatFormFieldModule),
-            MockModule(MatSelectModule),
+            MockComponent(FormFieldComponent),
+            MockComponent(SelectComponent),
+            MockComponent(OptionComponent),
         ],
         providers: [
             {

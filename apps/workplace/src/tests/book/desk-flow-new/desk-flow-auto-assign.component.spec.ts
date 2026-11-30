@@ -1,11 +1,11 @@
 import { signal, WritableSignal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { BookingFormService } from '@placeos/bookings';
 import { MockProvider } from 'ng-mocks';
 import { of } from 'rxjs';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { DeskFlowAutoAssignComponent } from '../../../app/book/desk-flow-new/desk-flow-auto-assign.component';
 import { AutoAssignedDeskModalComponent } from '../../../app/book/desk-flow/auto-assigned-desk-modal.component';
 
@@ -27,7 +27,7 @@ describe('DeskFlowAutoAssignComponent', () => {
         shallow: true,
         providers: [
             MockProvider(BookingFormService, {} as any),
-            MockProvider(MatDialog, {} as any),
+            MockProvider(Dialog, {} as any),
             MockProvider(Router, { navigate: vi.fn() }),
         ],
     });
@@ -44,7 +44,9 @@ describe('DeskFlowAutoAssignComponent', () => {
         };
         const dialog_ref = {
             componentInstance: component_instance,
-            afterClosed: vi.fn(() => of(after_closed_value)),
+            get closed() {
+                return of(after_closed_value);
+            },
         };
         dialog_open = vi.fn(() => dialog_ref);
         spectator = createComponent({
@@ -53,7 +55,7 @@ describe('DeskFlowAutoAssignComponent', () => {
                     model,
                     setView: set_view,
                 } as any),
-                { provide: MatDialog, useValue: { open: dialog_open } },
+                { provide: Dialog, useValue: { open: dialog_open } },
             ],
         });
     });

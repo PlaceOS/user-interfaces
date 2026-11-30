@@ -1,18 +1,11 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatChipsModule } from '@angular/material/chips';
-import { MatDialog } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { SettingsService, User } from '@placeos/common';
 import { generateMockUser } from 'libs/users/src/lib/user.utilities';
 import { MockComponent, MockProvider } from 'ng-mocks';
 import { NEVER, Observable, of } from 'rxjs';
 
-import {
-    MatAutocompleteModule,
-    MatAutocompleteTrigger,
-} from '@angular/material/autocomplete';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { UserAvatarComponent } from 'libs/components/src/lib/user-avatar.component';
 import {
@@ -26,7 +19,14 @@ import { UserSearchFieldComponent } from '../lib/user-search-field.component';
 // they call is stubbed.
 vi.mock('@placeos/ts-client', { spy: true });
 
+import { Dialog } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
+import {
+    AutocompleteComponent,
+    AutocompleteTriggerDirective,
+} from 'libs/components/src/lib/controls/autocomplete.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 
 describe('internal email domains', () => {
     it('should default to the user domain and its root domain', () => {
@@ -62,7 +62,7 @@ describe('UserListFieldComponent', () => {
             MockComponent(UserAvatarComponent),
         ],
         providers: [
-            MockProvider(MatDialog, { open: vi.fn(() => ({})) } as any),
+            MockProvider(Dialog, { open: vi.fn(() => ({})) } as any),
             MockProvider(SettingsService, {
                 get: vi.fn(),
                 signal: vi.fn((name: string, default_value?: unknown) =>
@@ -75,34 +75,12 @@ describe('UserListFieldComponent', () => {
             } as any),
         ],
         imports: [
-            MatChipsModule,
             FormsModule,
-            MatTooltipModule,
-            MatAutocompleteModule,
+            TooltipDirective,
+            AutocompleteComponent,
+            AutocompleteTriggerDirective,
+            OptionComponent,
         ],
-    });
-
-    // The search input is a chip input (no `matInput`), so MatAutocompleteTrigger
-    // is its sole value accessor. On teardown its `writeValue` schedules a
-    // microtask that runs `_updateNativeInputValue` against the already-destroyed
-    // view, producing a benign "Cannot set properties of undefined (setting
-    // 'value')" rejection. Null-guard the write so it no-ops once the host input
-    // is gone.
-    const trigger_proto = MatAutocompleteTrigger.prototype;
-    const original_write = trigger_proto.writeValue;
-    beforeAll(() => {
-        trigger_proto.writeValue = function (value: unknown) {
-            Promise.resolve(null).then(() => {
-                try {
-                    this._assignOptionValue(value);
-                } catch {
-                    /* view already destroyed */
-                }
-            });
-        };
-    });
-    afterAll(() => {
-        trigger_proto.writeValue = original_write;
     });
 
     beforeEach(() => {
@@ -133,7 +111,7 @@ describe('UserListFieldComponent', () => {
     it('should allow user to indicate that they want to add a new contact', async () => {
         expect('[name="new-contact"]').toExist();
         spectator.click('[name="new-contact"]');
-        expect(spectator.inject(MatDialog).open).toHaveBeenCalled();
+        expect(spectator.inject(Dialog).open).toHaveBeenCalled();
     });
 
     it('should preserve the file picker default action when the input is clicked', () => {
@@ -428,10 +406,10 @@ describe('UserListFieldComponent', () => {
             event: Observable<unknown>,
             closed: Observable<unknown>,
         ) => {
-            const dialog = spectator.inject(MatDialog);
+            const dialog = spectator.inject(Dialog);
             vi.mocked(dialog.open).mockReturnValue({
                 componentInstance: { event },
-                afterClosed: () => closed,
+                closed: closed,
                 close: vi.fn(),
             } as any);
             // The modal content sent with the latest `open`
@@ -484,21 +462,21 @@ describe('UserListFieldComponent', () => {
         });
 
         it('should show the international checkbox and type radio when enabled', () => {
-            expect('mat-checkbox').toExist();
-            expect('mat-radio-group').toExist();
-            expect('mat-radio-button').toHaveLength(2);
+            expect('input[type="checkbox"]').toExist();
+            expect('[role="radiogroup"]').toExist();
+            expect('input[type="radio"]').toHaveLength(2);
         });
 
         it('should hide the flag controls when the flags input is off', () => {
             spectator.setInput({ flags: false });
             spectator.detectChanges();
-            expect('mat-checkbox').not.toExist();
-            expect('mat-radio-group').not.toExist();
+            expect('input[type="checkbox"]').not.toExist();
+            expect('[role="radiogroup"]').not.toExist();
         });
 
         it('should store the international flag on a copy of the user', () => {
             const original = spectator.component.active_list()[0];
-            spectator.click('mat-checkbox input');
+            spectator.click('input[type="checkbox"]');
             const item = spectator.component.active_list()[0];
             expect(item).not.toBe(original);
             expect(spectator.component.getAttendeeInternational(item)).toBe(
@@ -513,9 +491,7 @@ describe('UserListFieldComponent', () => {
             expect(spectator.component.getAttendeeType(original)).toBe(
                 'internal',
             );
-            spectator.click(
-                'mat-radio-group mat-radio-button[value="external"] input',
-            );
+            spectator.click('input[type="radio"][value="external"]');
             const item = spectator.component.active_list()[0];
             expect(spectator.component.getAttendeeType(item)).toBe('external');
             expect(item.extension_data.visitor_internal_or_external).toBe(
@@ -526,7 +502,7 @@ describe('UserListFieldComponent', () => {
         it('should emit the updated list through the form control', () => {
             const onChange = vi.fn();
             spectator.component.registerOnChange(onChange);
-            spectator.click('mat-checkbox input');
+            spectator.click('input[type="checkbox"]');
             expect(onChange).toHaveBeenCalledTimes(1);
             const [list] = onChange.mock.calls[0];
             expect(list).toHaveLength(1);
@@ -542,8 +518,8 @@ describe('UserListFieldComponent', () => {
                 new User({ name: 'Visitor', email: 'visitor@example.com' }),
             ]);
             spectator.detectChanges();
-            expect('mat-checkbox').not.toExist();
-            expect('mat-radio-group').not.toExist();
+            expect('input[type="checkbox"]').not.toExist();
+            expect('[role="radiogroup"]').not.toExist();
         });
     });
 });

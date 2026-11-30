@@ -9,14 +9,11 @@ import {
     viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatRadioModule } from '@angular/material/radio';
-import { MatSelectModule } from '@angular/material/select';
 import {
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
     SettingsToggleComponent,
     TranslatePipe,
 } from '@placeos/components';
@@ -24,6 +21,8 @@ import { CounterComponent } from '@placeos/form-fields';
 import { SurveyQuestion } from '@placeos/ts-client';
 
 import { QuestionType, QuestionTypeOptions } from './types';
+
+let next_radio_id = 0;
 
 @Component({
     selector: 'placeos-question',
@@ -43,20 +42,17 @@ import { QuestionType, QuestionTypeOptions } from './types';
                     ></settings-toggle>
                     <div class="flex-1"></div>
                     @if (!preview()) {
-                        <mat-form-field
-                            appearance="outline"
-                            class="no-subscript"
-                        >
-                            <mat-select [(ngModel)]="question().type">
+                        <app-form-field class="no-subscript">
+                            <app-select [(ngModel)]="question().type">
                                 @for (item of type_options; track item) {
                                     @if (item.id[0] !== '0') {
-                                        <mat-option [value]="item.id">
+                                        <app-option [value]="item.id">
                                             {{ item.name }}
-                                        </mat-option>
+                                        </app-option>
                                     }
                                 }
-                            </mat-select>
-                        </mat-form-field>
+                            </app-select>
+                        </app-form-field>
 
                         <settings-toggle
                             [(ngModel)]="question().required"
@@ -72,12 +68,8 @@ import { QuestionType, QuestionTypeOptions } from './types';
                 [class.p-4]="!is_card()"
             >
                 @if (!preview()) {
-                    <mat-form-field
-                        class="no-subscript mb-2 w-full"
-                        appearance="outline"
-                    >
+                    <app-form-field class="no-subscript mb-2 w-full">
                         <input
-                            matInput
                             [placeholder]="
                                 'APP.CONCIERGE.SURVEY_QUESTION_ENTER'
                                     | translate
@@ -86,14 +78,14 @@ import { QuestionType, QuestionTypeOptions } from './types';
                             [(ngModel)]="question().title"
                         />
                         @if (!question()?.title) {
-                            <mat-error class="input-error">
+                            <div error class="input-error">
                                 {{
                                     'APP.CONCIERGE.SURVEY_QUESTION_ENTER_ERROR'
                                         | translate
                                 }}
-                            </mat-error>
+                            </div>
                         }
-                    </mat-form-field>
+                    </app-form-field>
                 } @else {
                     <span class="mb-4 w-full text-xl">{{
                         question().title
@@ -107,34 +99,36 @@ import { QuestionType, QuestionTypeOptions } from './types';
                 @if (question().type === QuestionType.Comment_Box) {
                     @if (preview()) {
                         <div class="flex w-full flex-col">
-                            <mat-form-field appearance="outline">
+                            <app-form-field>
                                 <textarea
-                                    matInput
                                     cols="30"
                                     rows="5"
                                     placeholder="Enter option text"
                                 ></textarea>
-                                <mat-hint>{{
-                                    'APP.CONCIERGE.SURVEY_QUESTION_HINT_MULTILINE'
-                                        | translate
-                                }}</mat-hint>
-                            </mat-form-field>
+                                <div hint>
+                                    {{
+                                        'APP.CONCIERGE.SURVEY_QUESTION_HINT_MULTILINE'
+                                            | translate
+                                    }}
+                                </div>
+                            </app-form-field>
                         </div>
                     }
                 } @else if (question().type === QuestionType.Single_Line_Text) {
                     @if (preview()) {
                         <div class="flex w-full flex-col">
-                            <mat-form-field appearance="outline">
+                            <app-form-field>
                                 <input
-                                    matInput
                                     type="text"
                                     placeholder="Enter option text"
                                 />
-                                <mat-hint>{{
-                                    'APP.CONCIERGE.SURVEY_QUESTION_HINT_LINE'
-                                        | translate
-                                }}</mat-hint>
-                            </mat-form-field>
+                                <div hint>
+                                    {{
+                                        'APP.CONCIERGE.SURVEY_QUESTION_HINT_LINE'
+                                            | translate
+                                    }}
+                                </div>
+                            </app-form-field>
                         </div>
                     }
                 } @else if (
@@ -159,21 +153,19 @@ import { QuestionType, QuestionTypeOptions } from './types';
                                             <span class="p-2 font-mono"
                                                 >{{ i + 1 }}.
                                             </span>
-                                            <mat-form-field
+                                            <app-form-field
                                                 class="no-subscript w-full"
-                                                appearance="outline"
                                             >
                                                 <input
-                                                    matInput
                                                     type="text"
                                                     [(ngModel)]="item.text"
                                                     placeholder="Enter option text"
                                                     name="item{{ i }}"
                                                 />
-                                            </mat-form-field>
+                                            </app-form-field>
                                             <button
                                                 icon
-                                                matRipple
+                                                ripple
                                                 class="border-error text-error h-12 min-w-12 rounded-sm border"
                                                 (click)="deleteOption(i)"
                                                 [attr.aria-label]="
@@ -187,7 +179,7 @@ import { QuestionType, QuestionTypeOptions } from './types';
                                 </div>
                                 <button
                                     btn
-                                    matRipple
+                                    ripple
                                     class="w-full"
                                     (click)="addOption()"
                                 >
@@ -200,21 +192,21 @@ import { QuestionType, QuestionTypeOptions } from './types';
                                 </button>
                             } @else {
                                 @if (is_dropdown()) {
-                                    <mat-form-field appearance="outline">
-                                        <mat-select
+                                    <app-form-field>
+                                        <app-select
                                             placeholder="Select an option"
                                         >
                                             @for (
                                                 item of question().choices;
                                                 track item
                                             ) {
-                                                <mat-option
+                                                <app-option
                                                     [value]="item.value"
-                                                    >{{ item.text }}</mat-option
+                                                    >{{ item.text }}</app-option
                                                 >
                                             }
-                                        </mat-select>
-                                    </mat-form-field>
+                                        </app-select>
+                                    </app-form-field>
                                 } @else if (is_checkbox()) {
                                     <div
                                         class="grid grid-cols-1 sm:grid-cols-2"
@@ -223,31 +215,35 @@ import { QuestionType, QuestionTypeOptions } from './types';
                                             choice of question().choices;
                                             track choice
                                         ) {
-                                            <mat-checkbox>{{
-                                                choice.text
-                                            }}</mat-checkbox>
+                                            <label
+                                                class="flex items-center gap-2"
+                                            >
+                                                <input type="checkbox" />
+                                                {{ choice.text }}
+                                            </label>
                                         }
                                     </div>
                                 } @else {
                                     <div class="flex w-full flex-col pl-2">
-                                        <mat-radio-group>
-                                            <div
-                                                class="grid grid-cols-1 sm:grid-cols-2"
-                                            >
-                                                @for (
-                                                    choice of question()
-                                                        .choices;
-                                                    track choice
-                                                ) {
-                                                    <mat-radio-button
-                                                        [value]="choice"
-                                                        >{{
-                                                            choice.text
-                                                        }}</mat-radio-button
-                                                    >
-                                                }
-                                            </div>
-                                        </mat-radio-group>
+                                        <div
+                                            role="radiogroup"
+                                            class="grid grid-cols-1 sm:grid-cols-2"
+                                        >
+                                            @for (
+                                                choice of question().choices;
+                                                track choice
+                                            ) {
+                                                <label
+                                                    class="flex items-center gap-2"
+                                                >
+                                                    <input
+                                                        type="radio"
+                                                        [name]="radio_name"
+                                                    />
+                                                    {{ choice.text }}
+                                                </label>
+                                            }
+                                        </div>
                                     </div>
                                 }
                             }
@@ -258,7 +254,7 @@ import { QuestionType, QuestionTypeOptions } from './types';
                         <div btn-grp class="divide-secondary divide-x">
                             @for (idx of rating_options(); track idx) {
                                 <button
-                                    matRipple
+                                    ripple
                                     class="border-secondary h-12 w-12 border-y first:rounded-l first:border-l last:rounded-r last:border-r!"
                                 >
                                     {{ idx }}
@@ -281,12 +277,9 @@ import { QuestionType, QuestionTypeOptions } from './types';
         </div>
     `,
     imports: [
-        MatFormFieldModule,
-        MatSelectModule,
-        MatInputModule,
-        MatRadioModule,
-        MatCheckboxModule,
-        MatRippleModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         FormsModule,
         TranslatePipe,
         SettingsToggleComponent,
@@ -295,6 +288,8 @@ import { QuestionType, QuestionTypeOptions } from './types';
     ],
 })
 export class QuestionComponent implements AfterViewInit, OnInit {
+    /** Shared `name` of the preview radio buttons of this question */
+    public readonly radio_name = `question-choice-${next_radio_id++}`;
     public is_card = input(true);
     public preview = model(false);
     public readonly question = model(

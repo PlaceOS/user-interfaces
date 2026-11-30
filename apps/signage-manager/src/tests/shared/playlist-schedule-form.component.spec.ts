@@ -2,9 +2,9 @@ import { DatePipe } from '@angular/common';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { form } from '@angular/forms/signals';
-import { MatTooltip } from '@angular/material/tooltip';
 import { By } from '@angular/platform-browser';
 import { LOCAL_TIMEZONE } from '@placeos/common';
+import { TooltipDirective } from '@placeos/components';
 import {
     DateFieldComponent,
     DurationFieldComponent,
@@ -265,12 +265,12 @@ describe('PlaylistScheduleFormComponent', () => {
             '2026-01-03T09:00:00.000Z',
         ]);
         const first = fixture.debugElement.query(By.css('[mask-instance]'));
-        expect(first.injector.get(MatTooltip).message).toBe(
+        expect(first.injector.get(TooltipDirective).text()).toBe(
             component.mask_occurrence_labels()[0],
         );
         component.mask_view.set('list');
         await fixture.whenStable();
-        expect(first.injector.get(MatTooltip).disabled).toBe(true);
+        expect(first.injector.get(TooltipDirective).disabled()).toBe(true);
         expect(
             fixture.debugElement
                 .queryAll(By.css('[mask-instance-date]'))
@@ -501,7 +501,7 @@ describe('PlaylistScheduleFormComponent', () => {
         fixture.componentRef.setInput('open', true);
         expect(component.schedule_timezone_once_only()).toBe(true);
         await fixture.whenStable();
-        const selector = By.css('mat-select[name="timezone"]');
+        const selector = By.css('app-select[name="timezone"]');
         expect(fixture.debugElement.query(selector)).not.toBeNull();
 
         model.update((value) => ({ ...value, schedule_type: 'play_cron' }));
@@ -509,7 +509,7 @@ describe('PlaylistScheduleFormComponent', () => {
         expect(fixture.debugElement.queryAll(selector)).toHaveLength(1);
         expect(
             fixture.debugElement.query(
-                By.css('[schedule-validity] mat-select[name="timezone"]'),
+                By.css('[schedule-validity] app-select[name="timezone"]'),
             ),
         ).not.toBeNull();
 
@@ -539,7 +539,7 @@ describe('PlaylistScheduleFormComponent', () => {
                 .map((field) => field.componentInstance.timezone());
         const validityTimezone = () =>
             fixture.debugElement.query(
-                By.css('[schedule-validity] mat-select[name="timezone"]'),
+                By.css('[schedule-validity] app-select[name="timezone"]'),
             );
 
         expect(playlistSchedulePayload(model()).play_at_local).toBe(
@@ -687,7 +687,7 @@ describe('PlaylistScheduleFormComponent', () => {
         const input: HTMLInputElement = fixture.debugElement.query(
             By.css('input[type="time"]'),
         ).nativeElement;
-        const field = input.closest('mat-form-field').parentElement;
+        const field = input.closest('app-form-field').parentElement;
         expect(field.textContent).toContain('9 : 00');
         expect(field.textContent).toContain(first_label);
         const [target, target_offset] =
@@ -752,7 +752,7 @@ describe('PlaylistScheduleFormComponent', () => {
         component.timezone_search.set('Tokyo');
         await fixture.whenStable();
         const select = fixture.debugElement.query(
-            By.css('mat-select[name="timezone"]'),
+            By.css('app-select[name="timezone"]'),
         );
         expect(component.timezone()).toBe('UTC');
         expect(select.nativeElement.textContent).toContain('UTC');

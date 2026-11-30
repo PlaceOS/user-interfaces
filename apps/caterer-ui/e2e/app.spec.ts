@@ -61,8 +61,8 @@ test.describe('US-ACCESS-001: View Only My Company Orders', () => {
         // Wait for data to load
         await page.waitForTimeout(2000);
 
-        // Check for mat-select elements (level filter and possibly caterer filter)
-        const selects = page.locator('mat-select');
+        // Check for app-select elements (level filter and possibly caterer filter)
+        const selects = page.locator('app-select');
         const count = await selects.count();
         expect(count).toBeGreaterThanOrEqual(1);
     });
@@ -80,8 +80,8 @@ test.describe('US-ACCESS-002: Manage Only My Company Menu Items', () => {
         // Wait for data to load
         await page.waitForTimeout(2000);
 
-        // Check for mat-select elements
-        const selects = page.locator('mat-select');
+        // Check for app-select elements
+        const selects = page.locator('app-select');
         const count = await selects.count();
         expect(count).toBeGreaterThanOrEqual(1);
     });

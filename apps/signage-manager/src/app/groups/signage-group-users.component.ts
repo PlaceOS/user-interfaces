@@ -1,11 +1,14 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { Component, computed, inject } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { i18n } from '@placeos/common';
-import { PlaceGroupUser } from '@placeos/ts-client';
+import { PlaceGroupUser, PlaceUser } from '@placeos/ts-client';
 import { dialogClosed } from '../signage-service.util';
 import { SignageGroupAdminService } from './signage-group-admin.service';
 import { SignageGroupMembersComponent } from './signage-group-members.component';
-import { SignageGroupPermissionsModalComponent } from './signage-group-permissions-modal.component';
+import {
+    GroupPermissionsResult,
+    SignageGroupPermissionsModalComponent,
+} from './signage-group-permissions-modal.component';
 import { SignageGroupUserSelectModalComponent } from './signage-group-user-select-modal.component';
 
 @Component({
@@ -33,7 +36,7 @@ import { SignageGroupUserSelectModalComponent } from './signage-group-user-selec
 })
 export class SignageGroupUsersComponent {
     private readonly _group_admin = inject(SignageGroupAdminService);
-    private readonly _dialog = inject(MatDialog);
+    private readonly _dialog = inject(Dialog);
 
     public readonly users = this._group_admin.managed_group_users;
     public readonly loading = this._group_admin.managed_group_users_loading;
@@ -50,7 +53,7 @@ export class SignageGroupUsersComponent {
 
     public async addUser() {
         const user = await dialogClosed(
-            this._dialog.open(SignageGroupUserSelectModalComponent, {
+            this._dialog.open<PlaceUser>(SignageGroupUserSelectModalComponent, {
                 data: {
                     exclude_ids: this.users().map((item) => item.user_id),
                 },
@@ -62,12 +65,15 @@ export class SignageGroupUsersComponent {
 
     public async editUserPermissions(row: PlaceGroupUser) {
         const result = await dialogClosed(
-            this._dialog.open(SignageGroupPermissionsModalComponent, {
-                data: {
-                    title: i18n('SIGNAGE_MANAGER.USER_PERMISSIONS'),
-                    permissions: row.permissions,
+            this._dialog.open<GroupPermissionsResult>(
+                SignageGroupPermissionsModalComponent,
+                {
+                    data: {
+                        title: i18n('SIGNAGE_MANAGER.USER_PERMISSIONS'),
+                        permissions: row.permissions,
+                    },
                 },
-            }),
+            ),
         );
         if (result) {
             await this._group_admin.updateManagedGroupUser(

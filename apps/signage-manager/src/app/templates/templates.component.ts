@@ -6,11 +6,13 @@ import {
     input,
     signal,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    SpinnerComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import {
     SectionTab,
     SectionTabsComponent,
@@ -50,7 +52,7 @@ type TemplateViewTab = 'preview' | 'layouts' | 'details';
                                     icon
                                     default
                                     type="button"
-                                    matRipple
+                                    ripple
                                     class="desktop-hidden"
                                     (click)="deselectTemplate()"
                                     [attr.aria-label]="
@@ -77,8 +79,8 @@ type TemplateViewTab = 'preview' | 'layouts' | 'details';
                                             icon
                                             default
                                             type="button"
-                                            matRipple
-                                            [matTooltip]="
+                                            ripple
+                                            [appTooltip]="
                                                 'SIGNAGE_MANAGER.APPROVE_TEMPLATE_TOOLTIP'
                                                     | translate
                                             "
@@ -97,8 +99,8 @@ type TemplateViewTab = 'preview' | 'layouts' | 'details';
                                             icon
                                             default
                                             type="button"
-                                            matRipple
-                                            [matTooltip]="
+                                            ripple
+                                            [appTooltip]="
                                                 'SIGNAGE_MANAGER.REQUEST_TEMPLATE_APPROVAL_TOOLTIP'
                                                     | translate
                                             "
@@ -112,7 +114,7 @@ type TemplateViewTab = 'preview' | 'layouts' | 'details';
                                             "
                                         >
                                             @if (approval_request_loading()) {
-                                                <mat-spinner diameter="20" />
+                                                <app-spinner diameter="20" />
                                             } @else {
                                                 <icon class="text-warning"
                                                     >approval</icon
@@ -126,8 +128,8 @@ type TemplateViewTab = 'preview' | 'layouts' | 'details';
                                         icon
                                         default
                                         type="button"
-                                        matRipple
-                                        [matTooltip]="
+                                        ripple
+                                        [appTooltip]="
                                             'SIGNAGE_MANAGER.EDIT_TEMPLATE_TOOLTIP'
                                                 | translate
                                         "
@@ -145,8 +147,8 @@ type TemplateViewTab = 'preview' | 'layouts' | 'details';
                                         icon
                                         default
                                         type="button"
-                                        matRipple
-                                        [matTooltip]="
+                                        ripple
+                                        [appTooltip]="
                                             'SIGNAGE_MANAGER.DUPLICATE_TEMPLATE_TOOLTIP'
                                                 | translate
                                         "
@@ -164,8 +166,8 @@ type TemplateViewTab = 'preview' | 'layouts' | 'details';
                                         icon
                                         default
                                         type="button"
-                                        matRipple
-                                        [matTooltip]="
+                                        ripple
+                                        [appTooltip]="
                                             'SIGNAGE_MANAGER.SHARE_TEMPLATE_TOOLTIP'
                                                 | translate
                                         "
@@ -184,8 +186,8 @@ type TemplateViewTab = 'preview' | 'layouts' | 'details';
                                         default
                                         error
                                         type="button"
-                                        matRipple
-                                        [matTooltip]="
+                                        ripple
+                                        [appTooltip]="
                                             'SIGNAGE_MANAGER.DELETE_TEMPLATE_TOOLTIP'
                                                 | translate
                                         "
@@ -266,9 +268,8 @@ type TemplateViewTab = 'preview' | 'layouts' | 'details';
         TemplatePreviewComponent,
         TemplateLayoutListComponent,
         SectionTabsComponent,
-        MatRippleModule,
-        MatProgressSpinnerModule,
-        MatTooltipModule,
+        SpinnerComponent,
+        TooltipDirective,
         IconComponent,
         TranslatePipe,
     ],

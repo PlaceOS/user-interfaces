@@ -1,5 +1,4 @@
 import { Component, model } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { IconComponent } from '@placeos/components';
 
 export type ResultView = 'list' | 'map';
@@ -21,7 +20,7 @@ const VIEWS: { id: ResultView; name: string; icon: string }[] = [
             @for (item of views; track item.id) {
                 <button
                     role="radio"
-                    matRipple
+                    ripple
                     class="flex items-center gap-1 rounded-md px-2 py-1 text-sm"
                     [class.bg-secondary]="view() === item.id"
                     [class.text-secondary-content]="view() === item.id"
@@ -34,7 +33,7 @@ const VIEWS: { id: ResultView; name: string; icon: string }[] = [
             }
         </div>
     `,
-    imports: [MatRippleModule, IconComponent],
+    imports: [IconComponent],
 })
 export class ViewToggleComponent {
     public readonly views = VIEWS;

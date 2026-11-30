@@ -1,9 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialogModule } from '@angular/material/dialog';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { IconComponent } from '@placeos/components';
+import { DialogCloseDirective, IconComponent } from '@placeos/components';
 import {
     AlertNotificationService,
     AlertSeverity,
@@ -33,9 +30,9 @@ export const NOTIFICATION_SETTINGS_TITLE_ID = 'notification-settings-title';
                 <button
                     icon
                     type="button"
-                    matRipple
+                    ripple
                     aria-label="Close notification settings"
-                    mat-dialog-close
+                    appDialogClose
                     class="rounded-sm"
                 >
                     <icon>close</icon>
@@ -74,7 +71,7 @@ export const NOTIFICATION_SETTINGS_TITLE_ID = 'notification-settings-title';
                         </p>
                         <button
                             btn
-                            matRipple
+                            ripple
                             class="w-full"
                             (click)="requestPermission()"
                         >
@@ -109,7 +106,10 @@ export const NOTIFICATION_SETTINGS_TITLE_ID = 'notification-settings-title';
                                         </div>
                                     </div>
                                 </div>
-                                <mat-slide-toggle
+                                <input
+                                    #toggle
+                                    type="checkbox"
+                                    role="switch"
                                     [attr.aria-label]="
                                         'Toggle ' +
                                         option.label +
@@ -119,10 +119,10 @@ export const NOTIFICATION_SETTINGS_TITLE_ID = 'notification-settings-title';
                                     (change)="
                                         toggleSeverity(
                                             option.key,
-                                            $event.checked
+                                            toggle.checked
                                         )
                                     "
-                                ></mat-slide-toggle>
+                                />
                             </div>
                         }
                     </div>
@@ -140,19 +140,13 @@ export const NOTIFICATION_SETTINGS_TITLE_ID = 'notification-settings-title';
             </div>
 
             <footer class="border-base-300 flex justify-end border-t p-2">
-                <button btn matRipple class="inverse w-40" mat-dialog-close>
+                <button btn ripple class="inverse w-40" appDialogClose>
                     Close
                 </button>
             </footer>
         </div>
     `,
-    imports: [
-        MatDialogModule,
-        MatRippleModule,
-        MatSlideToggleModule,
-        IconComponent,
-        FormsModule,
-    ],
+    imports: [DialogCloseDirective, IconComponent, FormsModule],
 })
 export class PushNotificationSettingsComponent {
     public readonly title_id = NOTIFICATION_SETTINGS_TITLE_ID;

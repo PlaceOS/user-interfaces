@@ -7,7 +7,6 @@ import {
     OnInit,
     signal,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import {
     BookingFormService,
@@ -58,7 +57,7 @@ import { BookLockerFlowSuccessComponent } from './locker-flow/locker-flow-succes
                                   }
                     }}
                 </p>
-                <a btn matRipple class="w-48" [routerLink]="['/your-bookings']">
+                <a btn ripple class="w-48" [routerLink]="['/your-bookings']">
                     {{ 'APP.WORKPLACE.VIEW_SCHEDULE' | translate }}
                 </a>
             </div>
@@ -79,7 +78,6 @@ import { BookLockerFlowSuccessComponent } from './locker-flow/locker-flow-succes
         BookLockerFlowFormComponent,
         BookLockerFlowSuccessComponent,
         RouterModule,
-        MatRippleModule,
     ],
 })
 export class BookLockerFlowComponent extends AsyncHandler implements OnInit {

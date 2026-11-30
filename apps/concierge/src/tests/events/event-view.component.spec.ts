@@ -1,10 +1,9 @@
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import {
     createRoutingFactory,
     SpectatorRouting,
 } from '@ngneat/spectator/vitest';
 import { OrganisationService, SettingsService } from '@placeos/common';
-import { IconComponent } from '@placeos/components';
+import { IconComponent, SpinnerComponent } from '@placeos/components';
 import { GroupEventDetailsModalComponent } from '@placeos/events';
 import { MockComponent, MockProvider } from 'ng-mocks';
 
@@ -22,7 +21,7 @@ describe('EventViewComponent', () => {
             MockComponent(GroupEventDetailsModalComponent),
             MockComponent(IconComponent),
         ],
-        imports: [MatProgressSpinnerModule],
+        imports: [SpinnerComponent],
         providers: [
             MockProvider(OrganisationService, {
                 waitUntilInitialised: vi.fn(() => Promise.resolve()),
@@ -57,7 +56,7 @@ describe('EventViewComponent', () => {
     it('should show a loading spinner while loading', () => {
         spectator.component.loading.set(true);
         spectator.detectChanges();
-        expect('mat-spinner').toExist();
+        expect('app-spinner').toExist();
     });
 
     it('should not load a group event metadata from the metadata route', async () => {

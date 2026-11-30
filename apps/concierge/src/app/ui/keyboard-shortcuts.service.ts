@@ -154,12 +154,12 @@ export class KeyboardShortcutsService {
      * demand to keep it out of the initial bundle.
      */
     public async openHelp() {
-        const [{ MatDialog }, { KeyboardShortcutsModalComponent }] =
+        const [{ Dialog }, { KeyboardShortcutsModalComponent }] =
             await Promise.all([
-                import('@angular/material/dialog'),
+                import('@angular/cdk/dialog'),
                 import('./keyboard-shortcuts-modal.component'),
             ]);
-        this._injector.get(MatDialog).open(KeyboardShortcutsModalComponent);
+        this._injector.get(Dialog).open(KeyboardShortcutsModalComponent);
     }
 
     /** Run the shortcut for a window `keydown` event, if one matches */
@@ -200,12 +200,18 @@ export class KeyboardShortcutsService {
     }
 
     /**
-     * Dialogs, menus and select panels all show a CDK overlay backdrop. Dialogs
-     * opened without a backdrop are found by their container.
+     * Dialogs show a CDK overlay backdrop or a dialog container. Popup menus
+     * and the panels of selects and autocompletes have no backdrop, so they
+     * are found by their own elements, which exist only while they are open.
      */
     private _isOverlayOpen() {
         return !!this._document.querySelector(
-            '.cdk-overlay-backdrop, .mat-mdc-dialog-container, .cdk-dialog-container',
+            [
+                '.cdk-overlay-backdrop',
+                '.cdk-dialog-container',
+                '.cdk-menu:not(.cdk-menu-bar, .cdk-menu-inline)',
+                '.select-panel',
+            ].join(', '),
         );
     }
 }

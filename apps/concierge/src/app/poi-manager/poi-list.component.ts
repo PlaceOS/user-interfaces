@@ -1,7 +1,5 @@
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { Component, effect, inject, signal, untracked } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { AsyncHandler, SettingsService } from '@placeos/common';
 import { generateQRCode } from '@placeos/common/qr-code';
 import {
@@ -11,6 +9,7 @@ import {
     PrintableComponent,
     SafePipe,
     SimpleTableComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import {
@@ -79,11 +78,11 @@ interface QR_Codes {
         </ng-template>
         <ng-template #action_template let-row="row">
             <div class="mx-auto flex gap-2 p-2">
-                <div [matTooltip]="'APP.CONCIERGE.POI_PRIVATE_QR' | translate">
+                <div [appTooltip]="'APP.CONCIERGE.POI_PRIVATE_QR' | translate">
                     <button
                         icon
                         default
-                        matRipple
+                        ripple
                         customTooltip
                         [content]="qr_menu"
                         [data]="{
@@ -98,11 +97,11 @@ interface QR_Codes {
                         <icon>qr_code_2</icon>
                     </button>
                 </div>
-                <div [matTooltip]="'APP.CONCIERGE.POI_PUBLIC_QR' | translate">
+                <div [appTooltip]="'APP.CONCIERGE.POI_PUBLIC_QR' | translate">
                     <button
                         icon
                         default
-                        matRipple
+                        ripple
                         customTooltip
                         [disabled]="!row.short_link_id"
                         [data]="{
@@ -143,7 +142,7 @@ interface QR_Codes {
                         </div>
                         <button
                             btn
-                            matRipple
+                            ripple
                             class="mx-4 my-2 w-[calc(100%-2rem)]"
                             (click)="print()"
                         >
@@ -154,52 +153,57 @@ interface QR_Codes {
                 <button
                     icon
                     default
-                    matRipple
-                    [matMenuTriggerFor]="menu"
+                    ripple
+                    [cdkMenuTriggerFor]="menu"
                     [attr.aria-label]="'COMMON.MORE_OPTIONS' | translate"
                 >
                     <icon>more_vert</icon>
                 </button>
-                <mat-menu #menu="matMenu">
-                    <button mat-menu-item (click)="edit(row)">
-                        <div class="flex items-center space-x-2">
-                            <icon>edit</icon>
-                            <span>{{
-                                'APP.CONCIERGE.POI_EDIT' | translate
-                            }}</span>
-                        </div>
-                    </button>
-                    <button mat-menu-item (click)="preview(row)">
-                        <div class="flex items-center space-x-2">
-                            <icon>preview</icon>
-                            <span>{{
-                                'APP.CONCIERGE.POI_PREVIEW' | translate
-                            }}</span>
-                        </div>
-                    </button>
-                    <button mat-menu-item (click)="remove(row)">
-                        <div class="flex items-center space-x-2 text-red-500">
-                            <icon class="text-error">delete</icon>
-                            <span>{{
-                                'APP.CONCIERGE.POI_REMOVE' | translate
-                            }}</span>
-                        </div>
-                    </button>
-                </mat-menu>
+                <ng-template #menu
+                    ><div cdkMenu>
+                        <button cdkMenuItem (click)="edit(row)">
+                            <div class="flex items-center space-x-2">
+                                <icon>edit</icon>
+                                <span>{{
+                                    'APP.CONCIERGE.POI_EDIT' | translate
+                                }}</span>
+                            </div>
+                        </button>
+                        <button cdkMenuItem (click)="preview(row)">
+                            <div class="flex items-center space-x-2">
+                                <icon>preview</icon>
+                                <span>{{
+                                    'APP.CONCIERGE.POI_PREVIEW' | translate
+                                }}</span>
+                            </div>
+                        </button>
+                        <button cdkMenuItem (click)="remove(row)">
+                            <div
+                                class="flex items-center space-x-2 text-red-500"
+                            >
+                                <icon class="text-error">delete</icon>
+                                <span>{{
+                                    'APP.CONCIERGE.POI_REMOVE' | translate
+                                }}</span>
+                            </div>
+                        </button>
+                    </div></ng-template
+                >
             </div>
         </ng-template>
     `,
     styles: [``],
     imports: [
         SimpleTableComponent,
-        MatMenuModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
         TranslatePipe,
         IconComponent,
-        MatRippleModule,
         PrintableComponent,
         LevelPipe,
         CustomTooltipComponent,
-        MatTooltipModule,
+        TooltipDirective,
         SafePipe,
     ],
 })

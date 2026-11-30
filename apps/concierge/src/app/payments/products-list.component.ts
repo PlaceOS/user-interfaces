@@ -1,14 +1,16 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { errorMessage, i18n, notifyError } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    FormFieldComponent,
+    IconComponent,
+    OptionComponent,
+    SelectComponent,
+    SpinnerComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import {
     PaymentAmountPipe,
     PaymentProduct,
@@ -29,32 +31,34 @@ import {
     selector: 'products-list',
     template: `
         <div class="flex flex-wrap items-center gap-2 pb-4">
-            <mat-form-field appearance="outline" class="no-subscript w-48">
-                <mat-select
+            <app-form-field class="no-subscript w-48">
+                <app-select
                     [(ngModel)]="type"
                     [aria-label]="'PAYMENTS.RESOURCE_TYPE' | translate"
                     [placeholder]="'PAYMENTS.ALL_TYPES' | translate"
                 >
-                    <mat-option value="">{{
+                    <app-option value="">{{
                         'PAYMENTS.ALL_TYPES' | translate
-                    }}</mat-option>
+                    }}</app-option>
                     @for (item of types; track item) {
-                        <mat-option [value]="item">{{
+                        <app-option [value]="item">{{
                             type_key(item) | translate
-                        }}</mat-option>
+                        }}</app-option>
                     }
-                </mat-select>
-            </mat-form-field>
-            <mat-checkbox
-                [ngModel]="show_inactive()"
-                (ngModelChange)="show_inactive.set($event); load()"
-            >
+                </app-select>
+            </app-form-field>
+            <label class="flex items-center gap-2">
+                <input
+                    type="checkbox"
+                    [ngModel]="show_inactive()"
+                    (ngModelChange)="show_inactive.set($event); load()"
+                />
                 {{ 'PAYMENTS.SHOW_INACTIVE' | translate }}
-            </mat-checkbox>
+            </label>
             <div class="flex-1"></div>
             <button
                 btn
-                matRipple
+                ripple
                 name="new-product"
                 data-shortcut="new"
                 (click)="edit()"
@@ -69,7 +73,7 @@ import {
             </div>
         } @else if (loading()) {
             <div class="flex justify-center p-4">
-                <mat-spinner diameter="32"></mat-spinner>
+                <app-spinner diameter="32"></app-spinner>
             </div>
         } @else {
             <div
@@ -144,7 +148,7 @@ import {
                         <div role="cell" class="flex justify-end gap-1 p-1">
                             <button
                                 icon
-                                matRipple
+                                ripple
                                 [attr.aria-label]="
                                     'PAYMENTS.EDIT_PRODUCT' | translate
                                 "
@@ -154,7 +158,7 @@ import {
                             </button>
                             <button
                                 icon
-                                matRipple
+                                ripple
                                 [attr.aria-label]="
                                     (item.active
                                         ? 'PAYMENTS.ARCHIVE_PRODUCT'
@@ -180,18 +184,17 @@ import {
     imports: [
         FormsModule,
         IconComponent,
-        MatCheckboxModule,
-        MatFormFieldModule,
-        MatProgressSpinnerModule,
-        MatRippleModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SpinnerComponent,
+        SelectComponent,
+        OptionComponent,
         PaymentAmountPipe,
         TranslatePipe,
     ],
 })
 export class ProductsListComponent implements OnInit {
     private _payments = inject(PaymentsService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
 
     public readonly types = PRODUCT_RESOURCE_TYPES;
     public readonly unit_key = unitKey;
@@ -233,8 +236,7 @@ export class ProductsListComponent implements OnInit {
     public edit(product?: PaymentProduct) {
         this._dialog
             .open(ProductModalComponent, { data: product ?? null })
-            .afterClosed()
-            .subscribe((saved) => (saved ? this.load() : null));
+            .closed.subscribe((saved) => (saved ? this.load() : null));
     }
 
     /** Archive an active product, or restore an archived one */

@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatSliderModule } from '@angular/material/slider';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { mockComponent, mockDirective } from '@placeos/common/tests';
 import { MockModule, MockPipe, MockProvider, ngMocks } from 'ng-mocks';
@@ -36,7 +35,7 @@ describe('ControlStatusBarComponent', () => {
                 setMute: vi.fn(),
             }),
         ],
-        imports: [MockModule(MatSliderModule), MockModule(FormsModule)],
+        imports: [MockModule(FormsModule)],
     });
 
     beforeEach(() => {

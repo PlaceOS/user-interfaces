@@ -1,4 +1,3 @@
-import { COMMA, ENTER, SPACE } from '@angular/cdk/keycodes';
 import { CurrencyPipe } from '@angular/common';
 import {
     Component,
@@ -10,16 +9,20 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormField, form, required } from '@angular/forms/signals';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatChipInputEvent, MatChipsModule } from '@angular/material/chips';
-import { MatRippleModule } from '@angular/material/core';
-import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+
 import { CateringItem, DialogEvent } from '@placeos/common';
 
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { OrganisationService } from '@placeos/common';
+import {
+    AutocompleteComponent,
+    AutocompleteTriggerDirective,
+} from 'libs/components/src/lib/controls/autocomplete.component';
+import { ChipListComponent } from 'libs/components/src/lib/controls/chip-list.component';
+import { DialogCloseDirective } from 'libs/components/src/lib/controls/dialog';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { SettingsToggleComponent } from 'libs/components/src/lib/settings-toggle.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
@@ -48,8 +51,8 @@ export interface CateringItemModalData {
                 <button
                     [attr.aria-label]="'COMMON.CLOSE' | translate"
                     icon
-                    matRipple
-                    mat-dialog-close
+                    ripple
+                    appDialogClose
                 >
                     <icon>close</icon>
                 </button>
@@ -69,16 +72,15 @@ export interface CateringItemModalData {
                             >
                                 {{ 'FORM.NAME' | translate }}<span>*</span>:
                             </label>
-                            <mat-form-field appearance="outline">
+                            <app-form-field>
                                 <input
-                                    matInput
                                     [placeholder]="'FORM.NAME' | translate"
                                     [formField]="form.name"
                                 />
-                                <mat-error>{{
-                                    'FORM.NAME_REQUIRED' | translate
-                                }}</mat-error>
-                            </mat-form-field>
+                                <div error>
+                                    {{ 'FORM.NAME_REQUIRED' | translate }}
+                                </div>
+                            </app-form-field>
                         </div>
                     }
                 </div>
@@ -95,19 +97,18 @@ export interface CateringItemModalData {
                                 {{ 'COMMON.CATEGORY' | translate
                                 }}<span>*</span>:
                             </label>
-                            <mat-form-field appearance="outline">
+                            <app-form-field>
                                 <input
-                                    matInput
                                     [placeholder]="
                                         'COMMON.CATEGORY' | translate
                                     "
                                     [formField]="form.category"
-                                    [matAutocomplete]="auto"
+                                    [appAutocomplete]="auto"
                                 />
-                                <mat-error>{{
-                                    'COMMON.CATEGORY_REQUIRED' | translate
-                                }}</mat-error>
-                            </mat-form-field>
+                                <div error>
+                                    {{ 'COMMON.CATEGORY_REQUIRED' | translate }}
+                                </div>
+                            </app-form-field>
                         </div>
                     }
                     @if (form.caterer) {
@@ -116,16 +117,15 @@ export interface CateringItemModalData {
                                 {{ 'CATERING.CATERER' | translate
                                 }}<span>*</span>:
                             </label>
-                            <mat-form-field appearance="outline">
+                            <app-form-field>
                                 <input
-                                    matInput
                                     [placeholder]="
                                         'CATERING.CATERER' | translate
                                     "
                                     [formField]="form.caterer"
-                                    [matAutocomplete]="caterer_auto"
+                                    [appAutocomplete]="caterer_auto"
                                 />
-                            </mat-form-field>
+                            </app-form-field>
                         </div>
                     }
                 </div>
@@ -179,13 +179,12 @@ export interface CateringItemModalData {
                         <label for="description">{{
                             'COMMON.DESCRIPTION' | translate
                         }}</label>
-                        <mat-form-field appearance="outline">
+                        <app-form-field>
                             <textarea
-                                matInput
                                 [placeholder]="'COMMON.DESCRIPTION' | translate"
                                 [formField]="form.description"
                             ></textarea>
-                        </mat-form-field>
+                        </app-form-field>
                     </div>
                 }
                 @if (form.tags) {
@@ -198,32 +197,15 @@ export interface CateringItemModalData {
                         >
                             {{ 'COMMON.TAGS' | translate }}
                         </label>
-                        <mat-form-field appearance="outline">
-                            <mat-chip-grid #chipList aria-label="Item Tags">
-                                @for (item of tag_list(); track item) {
-                                    <mat-chip-row (removed)="removeTag(item)">
-                                        {{ item }}
-                                        <button
-                                            matChipRemove
-                                            [attr.aria-label]="
-                                                'COMMON.REMOVE_ITEM'
-                                                    | translate: { item: item }
-                                            "
-                                        >
-                                            <icon>cancel</icon>
-                                        </button>
-                                    </mat-chip-row>
-                                }
-                            </mat-chip-grid>
-                            <input
-                                name="tags"
+                        <app-form-field>
+                            <app-chip-list
+                                inputId="tags"
+                                aria-label="Item Tags"
                                 placeholder="Item tags e.g. Gluten Free, Vegan etc."
-                                [matChipInputFor]="chipList"
-                                [matChipInputSeparatorKeyCodes]="separators"
-                                [matChipInputAddOnBlur]="true"
-                                (matChipInputTokenEnd)="addTag($event)"
+                                [separators]="separators"
+                                [formField]="form.tags"
                             />
-                        </mat-form-field>
+                        </app-form-field>
                     </div>
                 }
                 <label>{{ 'CATERING.TAGS' | translate }}</label>
@@ -234,7 +216,7 @@ export interface CateringItemModalData {
                         [ngModel]="hasTag('Gluten Free')"
                         (ngModelChange)="
                             $event
-                                ? addTag($any({ value: 'Gluten Free' }))
+                                ? addTag('Gluten Free')
                                 : removeTag('Gluten Free')
                         "
                         [ngModelOptions]="{ standalone: true }"
@@ -245,9 +227,7 @@ export interface CateringItemModalData {
                         [label]="'CATERING.TAG_VEGAN' | translate"
                         [ngModel]="hasTag('Vegan')"
                         (ngModelChange)="
-                            $event
-                                ? addTag($any({ value: 'Vegan' }))
-                                : removeTag('Vegan')
+                            $event ? addTag('Vegan') : removeTag('Vegan')
                         "
                         [ngModelOptions]="{ standalone: true }"
                     >
@@ -258,7 +238,7 @@ export interface CateringItemModalData {
                         [ngModel]="hasTag('Vegetarian')"
                         (ngModelChange)="
                             $event
-                                ? addTag($any({ value: 'Vegetarian' }))
+                                ? addTag('Vegetarian')
                                 : removeTag('Vegetarian')
                         "
                         [ngModelOptions]="{ standalone: true }"
@@ -302,7 +282,7 @@ export interface CateringItemModalData {
             </form>
         } @else {
             <div class="flex w-64 flex-col items-center space-y-2 p-8">
-                <mat-spinner diameter="32"></mat-spinner>
+                <app-spinner diameter="32"></app-spinner>
                 <p>{{ 'CATERING.ITEM_SAVING' | translate }}</p>
             </div>
         }
@@ -312,7 +292,7 @@ export interface CateringItemModalData {
             >
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="w-32"
                     [disabled]="!form().dirty()"
                     (click)="saveChanges()"
@@ -321,50 +301,43 @@ export interface CateringItemModalData {
                 </button>
             </footer>
         }
-        <mat-autocomplete #auto="matAutocomplete">
+        <app-autocomplete #auto="appAutocomplete">
             @for (option of categories(); track option) {
-                <mat-option [value]="option">
+                <app-option [value]="option">
                     {{ option }}
-                </mat-option>
+                </app-option>
             }
-        </mat-autocomplete>
-        <mat-autocomplete #caterer_auto="matAutocomplete">
+        </app-autocomplete>
+        <app-autocomplete #caterer_auto="appAutocomplete">
             @for (option of caterers(); track option) {
-                <mat-option [value]="option">
+                <app-option [value]="option">
                     {{ option }}
                     @if (!option) {
                         <i>{{ 'CATERING.CATERER_EMPTY' | translate }}</i>
                     }
-                </mat-option>
+                </app-option>
             }
-        </mat-autocomplete>
+        </app-autocomplete>
     `,
-    styles: [
-        `
-            [list] mat-checkbox {
-                margin: 0.5rem;
-            }
-        `,
-    ],
     imports: [
         IconComponent,
         TranslatePipe,
-        MatRippleModule,
-        MatAutocompleteModule,
-        MatDialogModule,
-        MatProgressSpinnerModule,
-        MatFormFieldModule,
-        MatInputModule,
+        AutocompleteComponent,
+        AutocompleteTriggerDirective,
+        OptionComponent,
+        DialogCloseDirective,
+        SpinnerComponent,
+        FormFieldComponent,
         CounterComponent,
         ImageListFieldComponent,
         SettingsToggleComponent,
-        MatChipsModule,
+        ChipListComponent,
         FormField,
         FormsModule,
     ],
 })
 export class CateringItemModalComponent {
-    private _data = inject<CateringItemModalData>(MAT_DIALOG_DATA);
+    private _data = inject<CateringItemModalData>(DIALOG_DATA);
     private _org = inject(OrganisationService);
 
     /** Emitter for events on the modal */
@@ -396,8 +369,8 @@ export class CateringItemModalComponent {
     });
     /** Whether changes are being saved */
     public readonly loading = signal(false);
-    /** List of separator characters for tags */
-    public readonly separators: number[] = [ENTER, COMMA, SPACE];
+    /** Keys that add the typed text as a tag */
+    public readonly separators = ['Enter', ',', ' '];
 
     public readonly tag_list = computed(() => this.model().tags || []);
 
@@ -425,20 +398,15 @@ export class CateringItemModalComponent {
 
     /**
      * Add a tag to the list of tags for the item
-     * @param event Input event
+     * @param tag Text of the tag
      */
-    public addTag(event: MatChipInputEvent): void {
-        const input = event.input;
-        const value = (event.value || '').trim();
-        if (value) {
-            this.model.update((m) => ({
-                ...m,
-                tags: [...(m.tags || []), value],
-            }));
-        }
-
-        // Reset the input value
-        if (input) input.value = '';
+    public addTag(tag: string): void {
+        const value = tag.trim();
+        if (!value) return;
+        this.model.update((m) => ({
+            ...m,
+            tags: [...(m.tags || []), value],
+        }));
     }
 
     /**

@@ -116,7 +116,7 @@ test.describe('US-NAV-003: Select Active Building/Zone', () => {
             .waitFor({ timeout: LOAD_TIMEOUT });
 
         // Should show level select dropdown
-        const level_select = page.locator('mat-select').first();
+        const level_select = page.locator('app-select').first();
         await expect(level_select).toBeVisible({ timeout: ACTION_TIMEOUT });
     });
 
@@ -127,7 +127,7 @@ test.describe('US-NAV-003: Select Active Building/Zone', () => {
             .waitFor({ timeout: LOAD_TIMEOUT });
 
         // Should show level select dropdown
-        const level_select = page.locator('mat-select').first();
+        const level_select = page.locator('app-select').first();
         await expect(level_select).toBeVisible({ timeout: ACTION_TIMEOUT });
     });
 
@@ -141,16 +141,14 @@ test.describe('US-NAV-003: Select Active Building/Zone', () => {
         await page.waitForTimeout(2000);
 
         // Click on level select
-        const level_select = page.locator('mat-select').first();
+        const level_select = page.locator('app-select').first();
         await level_select.click();
 
         // Wait for dropdown to open
         await page.waitForTimeout(1000);
 
         // Should show dropdown panel
-        const dropdown_panel = page.locator(
-            '.cdk-overlay-pane mat-option, .mat-mdc-select-panel mat-option',
-        );
+        const dropdown_panel = page.locator('app-option');
         const count = await dropdown_panel.count();
         expect(count).toBeGreaterThanOrEqual(0);
     });
@@ -254,7 +252,9 @@ test.describe('Navigation - Search Functionality', () => {
             .waitFor({ timeout: LOAD_TIMEOUT });
 
         // Should show search input
-        const search_input = page.locator('input[matInput]');
+        const search_input = page.locator(
+            'catering-topbar app-form-field input',
+        );
         await expect(search_input).toBeVisible({ timeout: ACTION_TIMEOUT });
     });
 
@@ -265,7 +265,9 @@ test.describe('Navigation - Search Functionality', () => {
             .waitFor({ timeout: LOAD_TIMEOUT });
 
         // Should show search input
-        const search_input = page.locator('input[matInput]');
+        const search_input = page.locator(
+            'catering-topbar app-form-field input',
+        );
         await expect(search_input).toBeVisible({ timeout: ACTION_TIMEOUT });
     });
 
@@ -276,7 +278,9 @@ test.describe('Navigation - Search Functionality', () => {
             .waitFor({ timeout: LOAD_TIMEOUT });
 
         // Type in search input
-        const search_input = page.locator('input[matInput]');
+        const search_input = page.locator(
+            'catering-topbar app-form-field input',
+        );
         await search_input.fill('coffee');
 
         // Should have the value

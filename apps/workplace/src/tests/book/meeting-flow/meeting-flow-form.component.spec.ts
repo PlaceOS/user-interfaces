@@ -1,7 +1,5 @@
 import { inject, Injector, signal } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { MatBottomSheet } from '@angular/material/bottom-sheet';
-import { MatDialog } from '@angular/material/dialog';
 import { createRoutingFactory, Spectator } from '@ngneat/spectator/vitest';
 import { AssetListFieldComponent, AssetStateService } from '@placeos/assets';
 import {
@@ -16,7 +14,7 @@ import {
     Space,
 } from '@placeos/common';
 import { mockComponent } from '@placeos/common/tests';
-import { IconComponent } from '@placeos/components';
+import { BottomSheet, IconComponent } from '@placeos/components';
 import { EventFormService, generateEventForm } from '@placeos/events';
 import {
     RichTextInputComponent,
@@ -27,6 +25,7 @@ import { MeetingFlowFormComponent } from 'apps/workplace/src/app/book/meeting-fl
 import { MockProvider } from 'ng-mocks';
 import { of } from 'rxjs';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { MeetingFormDetailsComponent } from 'libs/events/src/lib/meeting-form-details.component';
 
 describe('MeetingFlowFormComponent', () => {
@@ -65,10 +64,10 @@ describe('MeetingFlowFormComponent', () => {
                 setOptions: vi.fn(),
                 orderAvailable: vi.fn(() => Promise.resolve(true)),
             } as any),
-            MockProvider(MatBottomSheet, {
+            MockProvider(BottomSheet, {
                 open: vi.fn(() => ({
-                    instance: {},
-                    afterDismissed: () => of('1'),
+                    componentInstance: {},
+                    closed: of('1'),
                 })),
             } as any),
             {
@@ -84,10 +83,10 @@ describe('MeetingFlowFormComponent', () => {
                 } as unknown as OrganisationService,
             },
             MockProvider(SettingsService, { get: vi.fn(() => false) } as any),
-            MockProvider(MatDialog, {
+            MockProvider(Dialog, {
                 open: vi.fn(() => ({
                     componentInstance: {},
-                    afterClosed: () => of('1'),
+                    closed: of('1'),
                 })),
             } as any),
         ],

@@ -1,4 +1,5 @@
 import { Clipboard } from '@angular/cdk/clipboard';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import {
     Component,
     computed,
@@ -8,17 +9,16 @@ import {
     signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
 import { i18n, notifySuccess } from '@placeos/common';
 import {
+    FormFieldComponent,
     getMapDetails,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
     SimpleTableComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { hasMap3D } from 'libs/map-3d/src/lib/annotations';
@@ -41,7 +41,7 @@ import { MapManagementService } from './map-management.service';
                     <searchbar (modelChange)="setSearch($event)"></searchbar>
                     <a
                         btn
-                        matRipple
+                        ripple
                         class="w-52 whitespace-nowrap"
                         target="_blank"
                         rel="opener"
@@ -58,30 +58,27 @@ import { MapManagementService } from './map-management.service';
                     </a>
                 </div>
                 <div class="bg-base-100 flex h-20 items-center space-x-2 px-8">
-                    <mat-form-field
-                        appearance="outline"
-                        class="no-subscript w-60"
-                    >
-                        <mat-select
+                    <app-form-field class="no-subscript w-60">
+                        <app-select
                             [ngModel]="options().building || ''"
                             (ngModelChange)="setBuilding($event)"
                             [placeholder]="
                                 'APP.CONCIERGE.MAPS_ALL_BUILDINGS' | translate
                             "
                         >
-                            <mat-option value="">
+                            <app-option value="">
                                 {{
                                     'APP.CONCIERGE.MAPS_ALL_BUILDINGS'
                                         | translate
                                 }}
-                            </mat-option>
+                            </app-option>
                             @for (building of buildings(); track building.id) {
-                                <mat-option [value]="building.id">
+                                <app-option [value]="building.id">
                                     {{ building.display_name || building.name }}
-                                </mat-option>
+                                </app-option>
                             }
-                        </mat-select>
-                    </mat-form-field>
+                        </app-select>
+                    </app-form-field>
                     <div class="w-2 flex-1"></div>
                     <div class="text-sm opacity-70">
                         {{
@@ -196,8 +193,8 @@ import { MapManagementService } from './map-management.service';
                 <button
                     icon
                     default
-                    matRipple
-                    [matTooltip]="'APP.CONCIERGE.MAPS_COPY_URL' | translate"
+                    ripple
+                    [appTooltip]="'APP.CONCIERGE.MAPS_COPY_URL' | translate"
                     (click)="copyToClipboard(row.map_id)"
                     [attr.aria-label]="
                         'APP.CONCIERGE.MAPS_COPY_URL' | translate
@@ -212,9 +209,9 @@ import { MapManagementService } from './map-management.service';
                 <button
                     icon
                     default
-                    matRipple
+                    ripple
                     (click)="editMap(row)"
-                    [matTooltip]="'APP.CONCIERGE.MAPS_EDIT' | translate"
+                    [appTooltip]="'APP.CONCIERGE.MAPS_EDIT' | translate"
                     [attr.aria-label]="'APP.CONCIERGE.MAPS_EDIT' | translate"
                 >
                     <icon>edit</icon>
@@ -222,10 +219,10 @@ import { MapManagementService } from './map-management.service';
                 <button
                     icon
                     default
-                    matRipple
+                    ripple
                     convert-3d
                     (click)="convertTo3D(row)"
-                    [matTooltip]="convertLabel(row) | translate"
+                    [appTooltip]="convertLabel(row) | translate"
                     [attr.aria-label]="convertLabel(row) | translate"
                 >
                     <icon>view_in_ar</icon>
@@ -233,35 +230,37 @@ import { MapManagementService } from './map-management.service';
                 <button
                     icon
                     default
-                    matRipple
-                    [matMenuTriggerFor]="menu"
+                    ripple
+                    [cdkMenuTriggerFor]="menu"
                     [attr.aria-label]="'COMMON.MORE_OPTIONS' | translate"
                 >
                     <icon>more_vert</icon>
                 </button>
-                <mat-menu #menu="matMenu">
-                    <a
-                        mat-menu-item
-                        target="_blank"
-                        rel="opener"
-                        [href]="levelStudioUrl(row)"
-                    >
-                        <div class="flex items-center space-x-2">
-                            <icon class="text-2xl">open_in_new</icon>
-                            <span>{{
-                                'APP.CONCIERGE.MAPS_OPEN_STUDIO' | translate
-                            }}</span>
-                        </div>
-                    </a>
-                    <button mat-menu-item (click)="editLevel(row)">
-                        <div class="flex items-center space-x-2">
-                            <icon class="text-2xl">tune</icon>
-                            <span>{{
-                                'APP.CONCIERGE.MAPS_EDIT_LEVEL' | translate
-                            }}</span>
-                        </div>
-                    </button>
-                </mat-menu>
+                <ng-template #menu
+                    ><div cdkMenu>
+                        <a
+                            cdkMenuItem
+                            target="_blank"
+                            rel="opener"
+                            [href]="levelStudioUrl(row)"
+                        >
+                            <div class="flex items-center space-x-2">
+                                <icon class="text-2xl">open_in_new</icon>
+                                <span>{{
+                                    'APP.CONCIERGE.MAPS_OPEN_STUDIO' | translate
+                                }}</span>
+                            </div>
+                        </a>
+                        <button cdkMenuItem (click)="editLevel(row)">
+                            <div class="flex items-center space-x-2">
+                                <icon class="text-2xl">tune</icon>
+                                <span>{{
+                                    'APP.CONCIERGE.MAPS_EDIT_LEVEL' | translate
+                                }}</span>
+                            </div>
+                        </button>
+                    </div></ng-template
+                >
             </div>
         </ng-template>
     `,
@@ -275,7 +274,7 @@ import { MapManagementService } from './map-management.service';
                 background-color: var(--base-100);
             }
 
-            mat-form-field {
+            app-form-field {
                 height: 3.25rem;
             }
         `,
@@ -287,11 +286,13 @@ import { MapManagementService } from './map-management.service';
         IconComponent,
         TranslatePipe,
         FormsModule,
-        MatFormFieldModule,
-        MatSelectModule,
-        MatMenuModule,
-        MatRippleModule,
-        MatTooltipModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
+        TooltipDirective,
     ],
 })
 export class MapManagerComponent implements OnDestroy {

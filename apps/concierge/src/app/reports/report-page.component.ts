@@ -1,9 +1,9 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, contentChild, input, TemplateRef } from '@angular/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { themedLogo } from '@placeos/common';
 import {
     AuthenticatedImageDirective,
+    SpinnerComponent,
     TranslatePipe,
 } from '@placeos/components';
 
@@ -56,7 +56,7 @@ import {
                 class="flex h-full w-full flex-col items-center p-8"
                 animate.enter="motion-fade-in"
             >
-                <mat-spinner [diameter]="32" class="mb-4"></mat-spinner>
+                <app-spinner [diameter]="32" class="mb-4"></app-spinner>
                 <p class="opacity-70">
                     {{ 'APP.CONCIERGE.REPORTS_LOADING' | translate }}
                 </p>
@@ -65,7 +65,7 @@ import {
     `,
     imports: [
         NgTemplateOutlet,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
         AuthenticatedImageDirective,
         TranslatePipe,
     ],

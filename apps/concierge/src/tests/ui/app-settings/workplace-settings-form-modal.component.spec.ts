@@ -1,34 +1,34 @@
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import {
+    clearToasts,
     OrganisationService,
     setCurrentUser,
-    setNotifyOutlet,
     SettingsService,
     StaffUser,
+    toasts,
 } from '@placeos/common';
 import { mockComponent } from '@placeos/common/tests';
 import {
+    FormFieldComponent,
     FullscreenModalShellComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
     SettingsToggleComponent,
 } from '@placeos/components';
 import { MockProvider } from 'ng-mocks';
 import { UploadButtonComponent } from '../../../app/ui/app-settings/upload-button.component';
 import { WorkplaceSettingsFormModalComponent } from '../../../app/ui/app-settings/workplace-settings-form-modal.component';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 
 vi.mock('@placeos/ts-client', { spy: true });
 
 describe('WorkplaceSettingsFormModalComponent', () => {
     let spectator: Spectator<WorkplaceSettingsFormModalComponent>;
-    let notify_open: ReturnType<typeof vi.fn>;
 
     const mock_zone = {
         id: 'zone-1',
@@ -46,8 +46,8 @@ describe('WorkplaceSettingsFormModalComponent', () => {
             mockComponent(UploadButtonComponent),
         ],
         providers: [
-            MockProvider(MAT_DIALOG_DATA, { zone: mock_zone }),
-            MockProvider(MatDialogRef, { close: vi.fn() }),
+            MockProvider(DIALOG_DATA, { zone: mock_zone }),
+            MockProvider(DialogRef, { close: vi.fn() }),
             MockProvider(SettingsService, {
                 get: vi.fn(() => 'workplace_app'),
             } as any),
@@ -59,9 +59,9 @@ describe('WorkplaceSettingsFormModalComponent', () => {
             NoopAnimationsModule,
             FormsModule,
             ReactiveFormsModule,
-            MatFormFieldModule,
-            MatSelectModule,
-            MatInputModule,
+            FormFieldComponent,
+            SelectComponent,
+            OptionComponent,
         ],
     });
 
@@ -70,11 +70,7 @@ describe('WorkplaceSettingsFormModalComponent', () => {
             details: {},
         } as never);
         vi.mocked(ts_client.updateMetadata).mockResolvedValue({} as never);
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         setCurrentUser(
             new StaffUser({
                 id: 'user-1',
@@ -87,7 +83,7 @@ describe('WorkplaceSettingsFormModalComponent', () => {
     });
 
     afterEach(() => {
-        setNotifyOutlet(null, true);
+        clearToasts();
         setCurrentUser(null);
         vi.restoreAllMocks();
     });
@@ -201,17 +197,18 @@ describe('WorkplaceSettingsFormModalComponent', () => {
     it('should close dialog after successful save', async () => {
         await spectator.component.ngOnInit();
         await spectator.component.save();
-        const dialog_ref = spectator.inject(MatDialogRef);
+        const dialog_ref = spectator.inject(DialogRef);
         expect(dialog_ref.close).toHaveBeenCalled();
     });
 
     it('should show success notification after save', async () => {
         await spectator.component.ngOnInit();
         await spectator.component.save();
-        expect(notify_open).toHaveBeenCalledWith(
-            'Successfully saved workplace app settings',
-            'OK',
-            expect.objectContaining({ panelClass: ['success'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'success',
+                message: 'Successfully saved workplace app settings',
+            }),
         );
     });
 
@@ -221,10 +218,8 @@ describe('WorkplaceSettingsFormModalComponent', () => {
         } as never);
         await spectator.component.ngOnInit();
         await spectator.component.save().catch(() => {});
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            'OK',
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'error' }),
         );
     });
 

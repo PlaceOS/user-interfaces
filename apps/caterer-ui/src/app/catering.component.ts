@@ -1,16 +1,18 @@
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { MatRippleModule } from '@angular/material/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     CateringKitchenBoardComponent,
     CateringMenuComponent,
     CateringOrderListComponent,
     CateringPrepSummaryComponent,
 } from '@placeos/catering';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import { CateringTopbarComponent } from './catering-topbar.component';
 
 @Component({
@@ -20,9 +22,9 @@ import { CateringTopbarComponent } from './catering-topbar.component';
             <catering-kitchen-board class="flex-1">
                 <a
                     icon
-                    matRipple
+                    ripple
                     class="h-12 w-12"
-                    [matTooltip]="'COMMON.BACK' | translate"
+                    [appTooltip]="'COMMON.BACK' | translate"
                     [routerLink]="['/orders']"
                     [attr.aria-label]="'COMMON.BACK' | translate"
                 >
@@ -64,7 +66,7 @@ import { CateringTopbarComponent } from './catering-topbar.component';
                                 class="bg-base-200 my-8 flex h-1/2 w-full flex-1 items-center justify-center rounded-2xl"
                             >
                                 <a
-                                    matRipple
+                                    ripple
                                     class="border-base-300 bg-base-100 text-base-content m-2 flex h-64 w-md flex-col items-center overflow-hidden rounded-sm border"
                                     [routerLink]="['/menu']"
                                 >
@@ -94,7 +96,7 @@ import { CateringTopbarComponent } from './catering-topbar.component';
                                     </div>
                                 </a>
                                 <a
-                                    matRipple
+                                    ripple
                                     class="border-base-300 bg-base-100 text-base-content m-2 flex h-64 w-md flex-col items-center overflow-hidden rounded-sm border"
                                     [routerLink]="['/orders']"
                                 >
@@ -141,7 +143,6 @@ import { CateringTopbarComponent } from './catering-topbar.component';
     ],
     imports: [
         TranslatePipe,
-        MatRippleModule,
         RouterModule,
         CateringMenuComponent,
         CateringOrderListComponent,
@@ -149,7 +150,7 @@ import { CateringTopbarComponent } from './catering-topbar.component';
         CateringKitchenBoardComponent,
         CateringPrepSummaryComponent,
         IconComponent,
-        MatTooltipModule,
+        TooltipDirective,
     ],
 })
 export class CateringComponent {

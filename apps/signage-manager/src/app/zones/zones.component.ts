@@ -1,8 +1,10 @@
 import { Component, computed, inject, input, resource } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import { showZone } from '@placeos/ts-client';
 import { selectRoutedItem } from '../displays/routed-selection.util';
 import { SignageDisplayService } from '../displays/signage-display.service';
@@ -49,7 +51,7 @@ function parseZoneTab(value: string | null): ZoneTab {
                                 <button
                                     icon
                                     type="button"
-                                    matRipple
+                                    ripple
                                     class="desktop-hidden"
                                     (click)="deselectZone()"
                                     [attr.aria-label]="
@@ -82,8 +84,8 @@ function parseZoneTab(value: string | null): ZoneTab {
                                         icon
                                         default
                                         type="button"
-                                        matRipple
-                                        [matTooltip]="
+                                        ripple
+                                        [appTooltip]="
                                             'SIGNAGE_MANAGER.EDIT_ZONE_TOOLTIP'
                                                 | translate
                                         "
@@ -100,8 +102,8 @@ function parseZoneTab(value: string | null): ZoneTab {
                                         default
                                         error
                                         type="button"
-                                        matRipple
-                                        [matTooltip]="
+                                        ripple
+                                        [appTooltip]="
                                             'SIGNAGE_MANAGER.DELETE_ZONE_TOOLTIP'
                                                 | translate
                                         "
@@ -141,8 +143,7 @@ function parseZoneTab(value: string | null): ZoneTab {
         ZoneListComponent,
         ZoneContentComponent,
         SectionTabsComponent,
-        MatRippleModule,
-        MatTooltipModule,
+        TooltipDirective,
         IconComponent,
         TranslatePipe,
     ],

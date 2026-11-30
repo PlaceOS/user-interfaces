@@ -1,3 +1,4 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
     Component,
     computed,
@@ -9,22 +10,17 @@ import {
     signal,
 } from '@angular/core';
 import { form, FormField, required } from '@angular/forms/signals';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { queryBookings } from '@placeos/bookings';
 import { Booking, BuildingLevel, DialogEvent, User } from '@placeos/common';
 import {
+    DialogCloseDirective,
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
     SettingsToggleComponent,
+    SpinnerComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import {
@@ -64,8 +60,8 @@ export interface ParkingSpaceModalData {
                 @if (!loading()) {
                     <button
                         icon
-                        matRipple
-                        mat-dialog-close
+                        ripple
+                        appDialogClose
                         [aria-label]="'COMMON.CLOSE' | translate"
                     >
                         <icon>close</icon>
@@ -81,8 +77,8 @@ export interface ParkingSpaceModalData {
                         >
                             {{ 'RESOURCE.LEVEL' | translate }}<span>*</span>
                         </label>
-                        <mat-form-field appearance="outline">
-                            <mat-select
+                        <app-form-field>
+                            <app-select
                                 aria-labelledby="parking-space-modal-level-label"
                                 [formField]="form.zone_id"
                                 [placeholder]="
@@ -90,48 +86,47 @@ export interface ParkingSpaceModalData {
                                 "
                             >
                                 @for (level of levels; track level.id) {
-                                    <mat-option [value]="level.id">
+                                    <app-option [value]="level.id">
                                         {{ level.display_name || level.name }}
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                            <mat-error>{{
-                                'APP.CONCIERGE.ROOMS_LEVEL_REQUIRED' | translate
-                            }}</mat-error>
-                        </mat-form-field>
+                            </app-select>
+                            <div error>
+                                {{
+                                    'APP.CONCIERGE.ROOMS_LEVEL_REQUIRED'
+                                        | translate
+                                }}
+                            </div>
+                        </app-form-field>
                     }
                     <label for="parking-space-modal-identifier">{{
                         'APP.CONCIERGE.PARKING_SPACE_NAME' | translate
                     }}</label>
-                    <mat-form-field appearance="outline">
+                    <app-form-field>
                         <input
                             id="parking-space-modal-identifier"
-                            matInput
                             [placeholder]="
                                 'APP.CONCIERGE.PARKING_SPACE_NAME' | translate
                             "
                             [formField]="form.identifier"
                         />
-                        <mat-error>{{
-                            'FORM.NAME_REQUIRED' | translate
-                        }}</mat-error>
-                    </mat-form-field>
+                        <div error>{{ 'FORM.NAME_REQUIRED' | translate }}</div>
+                    </app-form-field>
                     <label for="parking-space-modal-map-id">{{
                         'EXPLORE.MAP_ID' | translate
                     }}</label>
-                    <mat-form-field appearance="outline">
+                    <app-form-field>
                         <input
                             id="parking-space-modal-map-id"
-                            matInput
                             [placeholder]="
                                 'EXPLORE.MAP_ID_PLACEHOLDER' | translate
                             "
                             [formField]="form.map_id"
                         />
-                        <mat-error>
+                        <div error>
                             {{ 'EXPLORE.MAP_ID_REQUIRED' | translate }}
-                        </mat-error>
-                    </mat-form-field>
+                        </div>
+                    </app-form-field>
                     <label
                         for="parking-space-modal-user"
                         id="parking-space-modal-user-label"
@@ -148,9 +143,9 @@ export interface ParkingSpaceModalData {
                             icon
                             default
                             error
-                            matRipple
+                            ripple
                             class="text-xl"
-                            [matTooltip]="
+                            [appTooltip]="
                                 'APP.CONCIERGE.USER_CLEAR' | translate
                             "
                             (click)="clearUser()"
@@ -204,20 +199,19 @@ export interface ParkingSpaceModalData {
                     <label for="parking-space-modal-notes">{{
                         'FORM.NOTES' | translate
                     }}</label>
-                    <mat-form-field appearance="outline">
+                    <app-form-field>
                         <textarea
                             id="parking-space-modal-notes"
-                            matInput
                             [placeholder]="'FORM.NOTES' | translate"
                             [formField]="form.notes"
                         ></textarea>
-                    </mat-form-field>
+                    </app-form-field>
                 </main>
             } @else {
                 <main
                     class="flex min-h-48 flex-col items-center justify-center space-y-2 p-12"
                 >
-                    <mat-spinner diameter="32"></mat-spinner>
+                    <app-spinner diameter="32"></app-spinner>
                     <p>{{ 'APP.CONCIERGE.PARKING_SPACE_SAVE' | translate }}</p>
                 </main>
             }
@@ -225,7 +219,7 @@ export interface ParkingSpaceModalData {
                 <footer
                     class="border-base-300 flex items-center justify-end space-x-2 border-t px-4 py-2"
                 >
-                    <button btn matRipple class="w-32" (click)="postForm()">
+                    <button btn ripple class="w-32" (click)="postForm()">
                         {{ 'COMMON.SAVE' | translate }}
                     </button>
                 </footer>
@@ -234,25 +228,24 @@ export interface ParkingSpaceModalData {
     `,
     styles: [``],
     imports: [
-        MatDialogModule,
+        DialogCloseDirective,
         TranslatePipe,
-        MatRippleModule,
-        MatProgressSpinnerModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatSelectModule,
+        SpinnerComponent,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         IconComponent,
         ItemListFieldComponent,
         SettingsToggleComponent,
         UserSearchFieldComponent,
         FormField,
-        MatTooltipModule,
+        TooltipDirective,
     ],
 })
 export class ParkingSpaceModalComponent implements OnInit {
-    private _data = inject<ParkingSpaceModalData>(MAT_DIALOG_DATA);
+    private _data = inject<ParkingSpaceModalData>(DIALOG_DATA);
     private _dialog_ref =
-        inject<MatDialogRef<ParkingSpaceModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, ParkingSpaceModalComponent>>(DialogRef);
 
     @Output() public readonly event = new EventEmitter<DialogEvent>();
     public readonly loading = signal(false);

@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import {
     createServiceFactory,
     SpectatorService,
@@ -10,6 +9,7 @@ import { PlaceSystem } from '@placeos/ts-client';
 import { MockProvider } from 'ng-mocks';
 import { of } from 'rxjs';
 
+import { Dialog } from '@angular/cdk/dialog';
 import * as ts_client_mod from '@placeos/ts-client';
 import { RoomAlertModalComponent } from '../../app/room-manager/room-alert-modal.component';
 import { RoomBookingHistoryModalComponent } from '../../app/room-manager/room-booking-history-modal.component';
@@ -37,7 +37,7 @@ describe('RoomManagementService', () => {
             MockProvider(SettingsService, {
                 get: (name: string) => settings_map[name],
             }),
-            MockProvider(MatDialog, {}),
+            MockProvider(Dialog, {}),
         ],
     });
 
@@ -45,7 +45,7 @@ describe('RoomManagementService', () => {
         settings_map = { 'app.use_region': false };
         organisation_service.active_building = signal({ id: 'bld-1' });
         organisation_service.active_region = signal({ id: 'region-1' });
-        dialog_open = vi.fn(() => ({ afterClosed: () => of(null) }));
+        dialog_open = vi.fn(() => ({ closed: of(null) }));
         vi.clearAllMocks();
         (ts_client_mod.showMetadata as any).mockResolvedValue({
             details: {},
@@ -54,7 +54,7 @@ describe('RoomManagementService', () => {
             Promise.resolve({ data: [] }),
         );
         spectator = createService();
-        (spectator.inject(MatDialog) as any).open = dialog_open;
+        (spectator.inject(Dialog) as any).open = dialog_open;
     });
 
     it('should merge partial filter updates into the current options', () => {

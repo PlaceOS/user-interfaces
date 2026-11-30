@@ -9,9 +9,6 @@ import {
     untracked,
 } from '@angular/core';
 import { form, FormField, required } from '@angular/forms/signals';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import {
     AsyncHandler,
     Building,
@@ -21,7 +18,12 @@ import {
     notifySuccess,
     OrganisationService,
 } from '@placeos/common';
-import { TranslatePipe } from '@placeos/components';
+import {
+    FormFieldComponent,
+    OptionComponent,
+    SelectComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import { addZone, authority, updateZone } from '@placeos/ts-client';
 import { TimezoneFieldComponent } from '../ui/timezone-field.component';
 
@@ -37,36 +39,35 @@ import { TimezoneFieldComponent } from '../ui/timezone-field.component';
                     >
                         {{ 'RESOURCE.REGION' | translate }}
                     </label>
-                    <mat-form-field appearance="outline">
-                        <mat-select
+                    <app-form-field>
+                        <app-select
                             aria-labelledby="building-form-region-label"
                             [formField]="form.parent_id"
                             [placeholder]="'COMMON.REGION_SELECT' | translate"
                         >
-                            <mat-option [value]="default_parent">
+                            <app-option [value]="default_parent">
                                 {{ 'COMMON.NONE' | translate }}
-                            </mat-option>
+                            </app-option>
                             @for (region of region_list(); track region.id) {
-                                <mat-option [value]="region.id">
+                                <app-option [value]="region.id">
                                     {{ region.display_name || region.name }}
-                                </mat-option>
+                                </app-option>
                             }
-                        </mat-select>
-                    </mat-form-field>
+                        </app-select>
+                    </app-form-field>
                 </div>
             }
             <div class="flex flex-col">
                 <label for="building-form-display-name"
                     >{{ 'FORM.DISPLAY_NAME' | translate }}
                 </label>
-                <mat-form-field appearance="outline">
+                <app-form-field>
                     <input
                         id="building-form-display-name"
-                        matInput
                         [placeholder]="'FORM.DISPLAY_NAME' | translate"
                         [formField]="form.display_name"
                     />
-                </mat-form-field>
+                </app-form-field>
             </div>
             <timezone-field
                 field_id="building-form-display-name-2"
@@ -76,14 +77,13 @@ import { TimezoneFieldComponent } from '../ui/timezone-field.component';
                 <label for="building-form-address">
                     {{ 'COMMON.LOCATION' | translate }}
                 </label>
-                <mat-form-field appearance="outline">
+                <app-form-field>
                     <input
                         id="building-form-address"
-                        matInput
                         [placeholder]="'COMMON.LOCATION' | translate"
                         [formField]="form.location"
                     />
-                </mat-form-field>
+                </app-form-field>
             </div>
         </form>
     `,
@@ -92,9 +92,9 @@ import { TimezoneFieldComponent } from '../ui/timezone-field.component';
         TranslatePipe,
         TimezoneFieldComponent,
         FormField,
-        MatFormFieldModule,
-        MatSelectModule,
-        MatInputModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
     ],
 })
 export class BuildingFormComponent extends AsyncHandler {

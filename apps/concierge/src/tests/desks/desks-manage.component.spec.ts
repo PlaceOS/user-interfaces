@@ -1,9 +1,4 @@
 import { signal } from '@angular/core';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { OrganisationService, SettingsService } from '@placeos/common';
 import { MockComponent, MockProvider } from 'ng-mocks';
@@ -17,8 +12,14 @@ import {
 
 vi.mock('@placeos/ts-client', { spy: true });
 
-import { MatDialog } from '@angular/material/dialog';
-import { IconComponent, SimpleTableComponent } from '@placeos/components';
+import { Dialog } from '@angular/cdk/dialog';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
+import {
+    FormFieldComponent,
+    IconComponent,
+    SimpleTableComponent,
+    SpinnerComponent,
+} from '@placeos/components';
 
 describe('DesksManageComponent', () => {
     let spectator: Spectator<DesksManageComponent>;
@@ -42,7 +43,7 @@ describe('DesksManageComponent', () => {
                 levelWithID: vi.fn(() => ({ id: 'lvl-1' })),
                 buildings: [],
             } as unknown as Partial<OrganisationService>),
-            MockProvider(MatDialog, { open: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn() }),
         ],
         declarations: [
             MockComponent(ItemListFieldComponent),
@@ -50,11 +51,11 @@ describe('DesksManageComponent', () => {
             MockComponent(SimpleTableComponent),
         ],
         imports: [
-            MatFormFieldModule,
-            MatInputModule,
-            MatCheckboxModule,
-            MatMenuModule,
-            MatProgressSpinnerModule,
+            FormFieldComponent,
+            CdkMenu,
+            CdkMenuItem,
+            CdkMenuTrigger,
+            SpinnerComponent,
         ],
     });
 

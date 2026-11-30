@@ -86,7 +86,7 @@ async function openDirectory(
     ).toHaveCount(0);
     // The only input in the directory search field (user-list.component.ts).
     // The placeholder is translated and its wording changed, so it is not used.
-    const input = root.locator('mat-form-field[overlay] input');
+    const input = root.locator('app-form-field[overlay] input');
     await expect(input).toBeVisible();
     for (const [key, value] of Object.entries(settings)) {
         await expect

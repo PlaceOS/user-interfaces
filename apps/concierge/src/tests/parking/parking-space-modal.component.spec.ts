@@ -1,7 +1,7 @@
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockProvider } from 'ng-mocks';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
     ParkingSpaceModalComponent,
     ParkingSpaceModalData,
@@ -14,8 +14,8 @@ describe('ParkingSpaceModalComponent', () => {
     const createComponent = createComponentFactory({
         component: ParkingSpaceModalComponent,
         providers: [
-            { provide: MAT_DIALOG_DATA, useFactory: () => dialog_data },
-            MockProvider(MatDialogRef, { disableClose: false }),
+            { provide: DIALOG_DATA, useFactory: () => dialog_data },
+            MockProvider(DialogRef, { disableClose: false }),
         ],
     });
 

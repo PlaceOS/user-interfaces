@@ -7,7 +7,6 @@ import {
     OnInit,
     signal,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { RouterModule } from '@angular/router';
 import { AsyncHandler, settingSignal, SettingsService } from '@placeos/common';
 import { IconComponent, TranslatePipe } from '@placeos/components';
@@ -82,7 +81,7 @@ const SPAN_CLASSES: Record<LandingWidgetSpan, string> = {
                                 @if (editing()) {
                                     <button
                                         btn
-                                        matRipple
+                                        ripple
                                         name="reset-home-layout"
                                         class="inverse h-8 text-sm"
                                         (click)="resetLayout()"
@@ -94,7 +93,7 @@ const SPAN_CLASSES: Record<LandingWidgetSpan, string> = {
                                     </button>
                                     <button
                                         btn
-                                        matRipple
+                                        ripple
                                         name="cancel-home-layout"
                                         class="inverse h-8 text-sm"
                                         (click)="cancelLayout()"
@@ -103,7 +102,7 @@ const SPAN_CLASSES: Record<LandingWidgetSpan, string> = {
                                     </button>
                                     <button
                                         btn
-                                        matRipple
+                                        ripple
                                         name="save-home-layout"
                                         class="h-8 text-sm"
                                         (click)="saveLayout()"
@@ -116,7 +115,7 @@ const SPAN_CLASSES: Record<LandingWidgetSpan, string> = {
                                 } @else {
                                     <button
                                         btn
-                                        matRipple
+                                        ripple
                                         name="edit-home-layout"
                                         class="inverse h-8 space-x-2 text-sm"
                                         (click)="editLayout()"
@@ -154,7 +153,7 @@ const SPAN_CLASSES: Record<LandingWidgetSpan, string> = {
                                     @let added = draft().includes(widget);
                                     <button
                                         btn
-                                        matRipple
+                                        ripple
                                         name="add-home-widget"
                                         class="inverse h-10 space-x-2 text-sm"
                                         [disabled]="added"
@@ -206,7 +205,7 @@ const SPAN_CLASSES: Record<LandingWidgetSpan, string> = {
                                     >
                                         <button
                                             icon
-                                            matRipple
+                                            ripple
                                             cdkDragHandle
                                             class="cursor-grab"
                                             [attr.aria-label]="
@@ -223,7 +222,7 @@ const SPAN_CLASSES: Record<LandingWidgetSpan, string> = {
                                         </div>
                                         <button
                                             icon
-                                            matRipple
+                                            ripple
                                             name="move-home-widget-earlier"
                                             [disabled]="first"
                                             [class.opacity-30]="first"
@@ -239,7 +238,7 @@ const SPAN_CLASSES: Record<LandingWidgetSpan, string> = {
                                         </button>
                                         <button
                                             icon
-                                            matRipple
+                                            ripple
                                             name="move-home-widget-later"
                                             [disabled]="last"
                                             [class.opacity-30]="last"
@@ -255,7 +254,7 @@ const SPAN_CLASSES: Record<LandingWidgetSpan, string> = {
                                         </button>
                                         <button
                                             icon
-                                            matRipple
+                                            ripple
                                             name="remove-home-widget"
                                             [attr.aria-label]="
                                                 'APP.WORKPLACE.HOME_WIDGET_REMOVE'
@@ -317,7 +316,6 @@ const SPAN_CLASSES: Record<LandingWidgetSpan, string> = {
     imports: [
         RouterModule,
         DragDropModule,
-        MatRippleModule,
         IconComponent,
         TranslatePipe,
         TopbarComponent,

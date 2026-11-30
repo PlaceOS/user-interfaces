@@ -85,13 +85,13 @@ test.describe('visitor invite validation', () => {
         }).toPass({ timeout: 30_000 });
 
         await form.sendButton.click();
-        // The page answers Confirm with a snack bar. Waiting for it proves the
+        // The page answers Confirm with a toast. Waiting for it proves the
         // click was handled, so the checks below are not made on a page that
-        // has not reacted yet. A sent invite shows a snack bar too: the checks
+        // has not reacted yet. A sent invite shows a toast too: the checks
         // below are what tell a refusal from a send.
         await expect(
-            staffPage.locator('mat-snack-bar-container'),
-            'Confirm must be answered with a snack bar',
+            staffPage.locator('app-toast-stack .toast'),
+            'Confirm must be answered with a toast',
         ).toBeVisible();
         // Long enough that a slow POST would still have been seen. Asserting
         // "nothing yet" straight after the click would pass either way.

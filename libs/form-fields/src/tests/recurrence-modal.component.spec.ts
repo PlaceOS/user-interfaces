@@ -1,8 +1,8 @@
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { Recurrence, recurrenceEndDate } from '@placeos/common';
 import { addDays, addWeeks, endOfDay } from 'date-fns';
 
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { RecurrenceModalComponent } from '../lib/recurrence-modal.component';
 
 describe('RecurrenceModalComponent', () => {
@@ -33,7 +33,7 @@ describe('RecurrenceModalComponent', () => {
         component: RecurrenceModalComponent,
         providers: [
             {
-                provide: MAT_DIALOG_DATA,
+                provide: DIALOG_DATA,
                 useValue: dialog_data,
             },
         ],

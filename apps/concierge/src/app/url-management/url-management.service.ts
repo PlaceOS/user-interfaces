@@ -1,5 +1,5 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { effect, inject, Injectable, signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
     AsyncHandler,
     deleteShortURL,
@@ -22,7 +22,7 @@ export interface UrlListOptions {
 })
 export class UrlManagementService extends AsyncHandler {
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
 
     private readonly _change = signal(0);
 
@@ -53,7 +53,7 @@ export class UrlManagementService extends AsyncHandler {
         const ref = this._dialog.open(ShortUrlModalComponent, {
             data: url,
         });
-        ref.afterClosed().subscribe(() => this._change.set(Date.now()));
+        ref.closed.subscribe(() => this._change.set(Date.now()));
     }
 
     public async removeURL(url: ShortURL) {

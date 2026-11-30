@@ -1,7 +1,7 @@
-import { MatDialog } from '@angular/material/dialog';
 import { i18n } from 'libs/common/src/lib/locale.service';
 import { notifyError, notifySuccess } from 'libs/common/src/lib/notifications';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { openConfirmModal } from './confirm-modal.component';
 
 /** Number of requests that a bulk action sends at the same time */
@@ -37,7 +37,7 @@ export interface BulkActionOptions {
     /** Ask the user to confirm before the action runs */
     confirm?: { title: string; content: string; icon: string };
     /** Dialog service. Necessary when `confirm` is set. */
-    dialog?: MatDialog;
+    dialog?: Dialog;
     /** Number of items to process at the same time */
     concurrency?: number;
 }

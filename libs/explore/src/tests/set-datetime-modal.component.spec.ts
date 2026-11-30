@@ -1,9 +1,9 @@
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Spectator, createComponentFactory } from '@ngneat/spectator/vitest';
 import { SettingsService } from '@placeos/common';
 import { BookingAsset } from 'libs/bookings/src/lib/booking-form.types';
 import { MockPipe, MockProvider, ngMocks } from 'ng-mocks';
 
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { SetDatetimeModalComponent } from '../lib/set-datetime-modal.component';
 
@@ -23,7 +23,7 @@ describe('SetDatetimeModalComponent', () => {
         spectator = createComponent({
             providers: [
                 {
-                    provide: MAT_DIALOG_DATA,
+                    provide: DIALOG_DATA,
                     useValue: {
                         date: base_date.valueOf(),
                         duration: 60,
@@ -86,12 +86,12 @@ describe('SetDatetimeModalComponent', () => {
 
     it('should hide the all-day checkbox when not allowed', () => {
         setup({ allow_all_day: false });
-        expect(spectator.query('mat-checkbox')).toBeFalsy();
+        expect(spectator.query('input[type="checkbox"]')).toBeFalsy();
     });
 
     it('should show the all-day checkbox when allowed', () => {
         setup({ allow_all_day: true });
-        expect(spectator.query('mat-checkbox')).toBeTruthy();
+        expect(spectator.query('input[type="checkbox"]')).toBeTruthy();
     });
 
     it('should disable the duration control when all-day is selected', () => {

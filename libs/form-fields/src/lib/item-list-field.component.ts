@@ -1,5 +1,3 @@
-import { COMMA, ENTER } from '@angular/cdk/keycodes';
-
 import {
     Component,
     computed,
@@ -9,13 +7,13 @@ import {
     viewChild,
 } from '@angular/core';
 import { ControlValueAccessor, FormControl } from '@angular/forms';
-import {
-    MatAutocompleteModule,
-    MatAutocompleteTrigger,
-} from '@angular/material/autocomplete';
-import { MatChipInputEvent, MatChipsModule } from '@angular/material/chips';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { provideValueAccessor } from '@placeos/common';
+import {
+    AutocompleteComponent,
+    AutocompleteTriggerDirective,
+} from 'libs/components/src/lib/controls/autocomplete.component';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 
@@ -25,17 +23,18 @@ interface ChipListControl<T> {
 }
 
 /**
- * Add a tag to the list of tags for the item
- * @param event Input event
+ * Add the comma separated text of a chip input to the list of items, then
+ * clear the input
+ * @param control Control that holds the list of items
+ * @param input Text input of the chip list
  */
 export function addChipItem<T = string>(
     control: ChipListControl<T> | FormControl<T[]>,
-    event: MatChipInputEvent,
+    input: HTMLInputElement,
 ): void {
-    if (!control) return;
-    const input = event.input;
+    if (!control || !input) return;
     const item_list = uniqueChipItems(control.value || []);
-    const new_items = `${event.value || ''}`
+    const new_items = `${input.value || ''}`
         .split(',')
         .map((item) => item.trim())
         .filter((item) => !!item) as T[];
@@ -46,11 +45,7 @@ export function addChipItem<T = string>(
         }
     }
     control.setValue(item_list);
-
-    // Reset the input value
-    if (input) {
-        input.value = '';
-    }
+    input.value = '';
 }
 
 /**
@@ -81,59 +76,62 @@ export function uniqueChipItems<T = string>(items: T[]): T[] {
 @Component({
     selector: 'item-list-field',
     template: `
-        <mat-form-field appearance="outline" class="w-full">
-            <mat-chip-grid
-                #chipList
+        <app-form-field class="w-full">
+            <div
+                class="flex min-w-0 flex-1 flex-wrap items-center gap-2 py-2"
+                role="list"
                 [attr.aria-label]="
                     placeholder() || ('FORM.ITEM_LIST_PLACEHOLDER' | translate)
                 "
-                [disabled]="disabled()"
             >
                 @for (item of value(); track $index; let i = $index) {
-                    <mat-chip-row (removed)="remove(item, i)">
-                        <span class="max-w-md truncate">{{ item }}</span>
-                        <button
-                            matChipRemove
-                            [attr.aria-label]="
-                                'COMMON.REMOVE_ITEM' | translate: { item }
-                            "
-                        >
-                            <icon>cancel</icon>
-                        </button>
-                    </mat-chip-row>
+                    <span class="chip" role="listitem">
+                        <span class="chip-text">{{ item }}</span>
+                        @if (!disabled()) {
+                            <button
+                                type="button"
+                                class="chip-action"
+                                [attr.aria-label]="
+                                    'COMMON.REMOVE_ITEM' | translate: { item }
+                                "
+                                (click)="remove(item, i)"
+                            >
+                                <icon>cancel</icon>
+                            </button>
+                        }
+                    </span>
                 }
-            </mat-chip-grid>
-            <input
-                #search_field
-                [placeholder]="
-                    placeholder() || ('FORM.ITEM_LIST_PLACEHOLDER' | translate)
-                "
-                [matAutocomplete]="auto"
-                [matChipInputFor]="chipList"
-                [matChipInputSeparatorKeyCodes]="separators()"
-                [matChipInputAddOnBlur]="!panel_open()"
-                [disabled]="disabled()"
-                (input)="search.set(search_field.value)"
-                (matChipInputTokenEnd)="add($event)"
-            />
-        </mat-form-field>
-        <mat-autocomplete
-            #auto="matAutocomplete"
-            (opened)="panel_open.set(true)"
-            (closed)="panel_open.set(false)"
-            (optionSelected)="addSuggestion($event.option.value)"
+                <input
+                    #search_field
+                    class="chip-input"
+                    [placeholder]="
+                        placeholder() ||
+                        ('FORM.ITEM_LIST_PLACEHOLDER' | translate)
+                    "
+                    [appAutocomplete]="auto"
+                    [disabled]="disabled()"
+                    (input)="search.set(search_field.value)"
+                    (keydown)="onKeydown($event, search_field)"
+                    (blur)="addOnBlur(search_field)"
+                />
+            </div>
+        </app-form-field>
+        <app-autocomplete
+            #auto="appAutocomplete"
+            (optionSelected)="addSuggestion($event.value)"
         >
             @for (option of matching_options(); track option) {
-                <mat-option [value]="option">{{ option }}</mat-option>
+                <app-option [value]="option">{{ option }}</app-option>
             }
-        </mat-autocomplete>
+        </app-autocomplete>
     `,
     styles: [``],
     providers: [provideValueAccessor(() => ItemListFieldComponent)],
     imports: [
-        MatFormFieldModule,
-        MatChipsModule,
-        MatAutocompleteModule,
+        FormFieldComponent,
+        AutocompleteComponent,
+        AutocompleteTriggerDirective,
+        OptionComponent,
         IconComponent,
         TranslatePipe,
     ],
@@ -141,7 +139,8 @@ export function uniqueChipItems<T = string>(items: T[]): T[] {
 export class ItemListFieldComponent<
     T = string,
 > implements ControlValueAccessor {
-    public readonly separators = input<number[]>([ENTER, COMMA]);
+    /** Keys that add the typed text as an item */
+    public readonly separators = input<string[]>(['Enter', ',']);
 
     public readonly placeholder = input('');
     /** Existing items to suggest as the user types. New items are still allowed. */
@@ -152,12 +151,9 @@ export class ItemListFieldComponent<
     public readonly disabled = signal(false);
     /** Current contents of the search input */
     public readonly search = signal('');
-    /** Whether the suggestion list is currently shown */
-    public readonly panel_open = signal(false);
-
     private readonly _search_field =
         viewChild<ElementRef<HTMLInputElement>>('search_field');
-    private readonly _autocomplete = viewChild(MatAutocompleteTrigger);
+    private readonly _autocomplete = viewChild(AutocompleteTriggerDirective);
 
     /** Suggestions matching the search text, excluding items already added */
     public readonly matching_options = computed(() => {
@@ -177,22 +173,40 @@ export class ItemListFieldComponent<
     private _onTouch: (_: T[]) => void;
 
     /**
-     * Add the contents of the input to the list of items. Ignored while a
-     * suggestion is highlighted so that it is not added alongside the
-     * partially typed text.
+     * Add the text of a separator key as an item. Ignored while a suggestion
+     * is highlighted, as the key picks the suggestion instead.
      */
-    public readonly add = (e: MatChipInputEvent) => {
-        if (this._autocomplete()?.activeOption) return;
+    public onKeydown(event: KeyboardEvent, input: HTMLInputElement) {
+        if (!this.separators().includes(event.key)) return;
+        if (event.defaultPrevented || this._autocomplete()?.active_id()) {
+            return;
+        }
+        if (!input.value.trim()) return;
+        event.preventDefault();
+        this.add(input);
+    }
+
+    /**
+     * Add the typed text when the input loses focus. Not while suggestions
+     * show, so that partly typed text is not added in place of a suggestion.
+     */
+    public addOnBlur(input: HTMLInputElement) {
+        if (!this.matching_options().length) this.add(input);
+    }
+
+    /** Add the comma separated text of the input to the list of items */
+    public readonly add = (input: HTMLInputElement) => {
         addChipItem(
             { value: this.value(), setValue: (i) => this.setValue(i) },
-            e,
+            input,
         );
         this._clearSearch();
     };
 
     /** Add a suggestion picked from the autocomplete list */
-    public addSuggestion(option: T) {
-        this.setValue([...this.value(), option]);
+    public addSuggestion(option: unknown) {
+        // The options are the items of the `options` input
+        this.setValue([...this.value(), option as T]);
         this._clearSearch();
     }
 

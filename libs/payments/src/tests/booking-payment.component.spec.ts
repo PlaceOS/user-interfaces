@@ -1,8 +1,8 @@
 import { signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockProvider } from 'ng-mocks';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { BookingPaymentComponent } from '../lib/booking-payment.component';
 import { PaymentDetailsModalComponent } from '../lib/payment-details-modal.component';
 import type { Payment } from '../lib/payment.types';
@@ -22,8 +22,8 @@ describe('BookingPaymentComponent', () => {
                 is_enabled: enabled,
                 call: call as unknown as PaymentsService['call'],
             }),
-            MockProvider(MatDialog, {
-                open: open as unknown as MatDialog['open'],
+            MockProvider(Dialog, {
+                open: open as unknown as Dialog['open'],
             }),
         ],
         detectChanges: false,

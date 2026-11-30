@@ -1,3 +1,4 @@
+import { DialogRef } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
 import {
     Component,
@@ -8,12 +9,10 @@ import {
     signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { StaffUser } from '@placeos/common';
 import { queryUsers } from '@placeos/ts-client';
+import { DialogCloseDirective } from 'libs/components/src/lib/controls/dialog';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 
@@ -29,29 +28,27 @@ import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
             <button
                 [attr.aria-label]="'COMMON.CLOSE' | translate"
                 icon
-                matRipple
-                mat-dialog-close
+                ripple
+                appDialogClose
             >
                 <icon>close</icon>
             </button>
         </header>
         <main class="h-[60vh] overflow-auto px-2 pb-2">
-            <mat-form-field
+            <app-form-field
                 class="no-subscript bg-base-100 sticky top-0 z-10 mb-2 w-full"
-                appearance="outline"
             >
-                <icon class="relative -left-2 text-2xl" matPrefix>search</icon>
+                <icon class="relative -left-2 text-2xl" prefix>search</icon>
                 <input
-                    matInput
                     [placeholder]="'COMMON.SELECT_USER_SEARCH' | translate"
                     [(ngModel)]="search"
                 />
-            </mat-form-field>
+            </app-form-field>
             <div class="relative z-0 w-full space-y-2">
                 @for (user of users(); track user) {
                     <button
                         class="border-base-300 hover:bg-base-200 w-full rounded-sm border p-2 text-left"
-                        matRipple
+                        ripple
                         (click)="select(user)"
                     >
                         <div>{{ user.name }}</div>
@@ -77,17 +74,15 @@ import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
     imports: [
         CommonModule,
         TranslatePipe,
-        MatRippleModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatDialogModule,
+        FormFieldComponent,
+        DialogCloseDirective,
         FormsModule,
         IconComponent,
     ],
 })
 export class SelectUserModalComponent {
     private _dialog_ref =
-        inject<MatDialogRef<SelectUserModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, SelectUserModalComponent>>(DialogRef);
 
     public readonly search = signal('');
 

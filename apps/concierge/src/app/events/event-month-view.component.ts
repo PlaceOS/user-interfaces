@@ -1,10 +1,12 @@
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { SettingsService } from '@placeos/common';
-import { CustomTooltipComponent, TranslatePipe } from '@placeos/components';
+import {
+    CustomTooltipComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import { GroupEventCardComponent } from '@placeos/events';
 import {
     addDays,
@@ -50,7 +52,7 @@ import { EventStateService } from './event-state.service';
                             track event.id
                         ) {
                             <button
-                                matRipple
+                                ripple
                                 (click)="viewEvent(event)"
                                 class="border-base-200 bg-base-100 hover:border-info relative mx-1 h-7 w-[calc(100%-0.5rem)] overflow-hidden rounded-sm border py-1 pr-2 pl-3 shadow-sm"
                             >
@@ -86,10 +88,10 @@ import { EventStateService } from './event-state.service';
                         }
                         @if (day.events.length > 3) {
                             <button
-                                matRipple
-                                matTooltip="More events"
+                                ripple
+                                appTooltip="More events"
                                 class="relative mx-1 h-7 w-[calc(100%-0.5rem)] overflow-hidden rounded-sm py-1 pr-2 pl-3 text-sm underline"
-                                [matMenuTriggerFor]="menu"
+                                [cdkMenuTriggerFor]="menu"
                             >
                                 <span class="sr-only"
                                     >{{ day.id | date: 'fullDate' }},
@@ -101,36 +103,41 @@ import { EventStateService } from './event-state.service';
                                 }}
                             </button>
                         }
-                        <mat-menu #menu="matMenu">
-                            @for (
-                                event of day.events | slice: 3;
-                                track event.id
-                            ) {
-                                <button
-                                    mat-menu-item
-                                    (click)="viewEvent(event)"
-                                >
-                                    <div class="flex items-center space-x-4">
-                                        <div class="flex-1">
-                                            <span class="sr-only"
-                                                >{{
-                                                    day.id | date: 'fullDate'
-                                                }},
-                                            </span>
-                                            {{ $any(event).title }}
-                                        </div>
+                        <ng-template #menu
+                            ><div cdkMenu>
+                                @for (
+                                    event of day.events | slice: 3;
+                                    track event.id
+                                ) {
+                                    <button
+                                        cdkMenuItem
+                                        (click)="viewEvent(event)"
+                                    >
                                         <div
-                                            class="bg-base-200 text-base-content rounded-sm px-2 py-1 text-xs opacity-70"
+                                            class="flex items-center space-x-4"
                                         >
-                                            {{
-                                                $any(event).date
-                                                    | date: 'shortTime'
-                                            }}
+                                            <div class="flex-1">
+                                                <span class="sr-only"
+                                                    >{{
+                                                        day.id
+                                                            | date: 'fullDate'
+                                                    }},
+                                                </span>
+                                                {{ $any(event).title }}
+                                            </div>
+                                            <div
+                                                class="bg-base-200 text-base-content rounded-sm px-2 py-1 text-xs opacity-70"
+                                            >
+                                                {{
+                                                    $any(event).date
+                                                        | date: 'shortTime'
+                                                }}
+                                            </div>
                                         </div>
-                                    </div>
-                                </button>
-                            }
-                        </mat-menu>
+                                    </button>
+                                }
+                            </div></ng-template
+                        >
                     </div>
                 }
             </div>
@@ -145,12 +152,13 @@ import { EventStateService } from './event-state.service';
     ],
     imports: [
         CommonModule,
-        MatMenuModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
         GroupEventCardComponent,
         CustomTooltipComponent,
         TranslatePipe,
-        MatRippleModule,
-        MatTooltipModule,
+        TooltipDirective,
     ],
 })
 export class EventMonthViewComponent {

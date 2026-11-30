@@ -8,9 +8,9 @@ import {
     Signal,
     untracked,
 } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { getModule, isFixedDevice } from '@placeos/ts-client';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { Router } from '@angular/router';
 import {
     AsyncHandler,
@@ -22,7 +22,7 @@ import {
     i18n,
     log,
 } from '@placeos/common';
-import { openConfirmModal } from '@placeos/components';
+import { BottomSheet, openConfirmModal } from '@placeos/components';
 import { CalendarService, SpacesService } from '@placeos/events';
 import { CONTROL_STORE_KEY } from './control-store-key';
 import { BOTTOM_SHEET_DIALOG } from './mobile-layout';
@@ -140,7 +140,8 @@ function sameAliases(a: string[], b: string[]) {
     providedIn: 'root',
 })
 export class ControlStateService extends AsyncHandler {
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
+    private _bottom_sheet = inject(BottomSheet);
     private _cal = inject(CalendarService);
     private _spaces = inject(SpacesService);
     private _router = inject(Router);
@@ -543,7 +544,7 @@ export class ControlStateService extends AsyncHandler {
 
     /** Open the display list for an input as a bottom sheet. The phone layout uses it to route a source. */
     public selectDisplay(input: string) {
-        return this._dialog.open(DisplaySelectModalComponent, {
+        return this._bottom_sheet.open(DisplaySelectModalComponent, {
             ...BOTTOM_SHEET_DIALOG,
             ariaLabelledBy: DISPLAY_SELECT_TITLE_ID,
             data: { input },

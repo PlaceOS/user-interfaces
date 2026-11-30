@@ -5,14 +5,8 @@ import {
     moveItemInArray,
 } from '@angular/cdk/drag-drop';
 
+import { DIALOG_DATA, Dialog } from '@angular/cdk/dialog';
 import { Component, Injector, inject, resource, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialog,
-    MatDialogModule,
-} from '@angular/material/dialog';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     BookingRuleConditions,
     BookingRuleset,
@@ -26,6 +20,7 @@ import {
     FullscreenModalShellComponent,
     IconComponent,
     LevelPipe,
+    TooltipDirective,
     TranslatePipe,
     openConfirmModal,
 } from '@placeos/components';
@@ -149,10 +144,10 @@ import { restoreFocusAfterRender } from './restore-focus';
                                             >
                                                 <button
                                                     icon
-                                                    matRipple
+                                                    ripple
                                                     cdkDragHandle
                                                     class="cursor-grab rounded-sm"
-                                                    [matTooltip]="
+                                                    [appTooltip]="
                                                         'APP.CONCIERGE.BOOKING_RULESET_REORDER'
                                                             | translate
                                                     "
@@ -299,10 +294,10 @@ import { restoreFocusAfterRender } from './restore-focus';
                                             >
                                                 <button
                                                     icon
-                                                    matRipple
+                                                    ripple
                                                     class="rounded-sm"
                                                     (click)="editRuleset(row)"
-                                                    [matTooltip]="
+                                                    [appTooltip]="
                                                         'APP.CONCIERGE.BOOKING_RULESET_EDIT'
                                                             | translate
                                                     "
@@ -315,10 +310,10 @@ import { restoreFocusAfterRender } from './restore-focus';
                                                 </button>
                                                 <button
                                                     icon
-                                                    matRipple
+                                                    ripple
                                                     class="rounded-sm"
                                                     (click)="removeRuleset(row)"
-                                                    [matTooltip]="
+                                                    [appTooltip]="
                                                         'APP.CONCIERGE.BOOKING_RULESET_REMOVE'
                                                             | translate
                                                     "
@@ -409,7 +404,7 @@ import { restoreFocusAfterRender } from './restore-focus';
                         @if (view() === 'form') {
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 class="inverse w-36"
                                 (click)="selected.set(null); view.set('list')"
                             >
@@ -419,7 +414,7 @@ import { restoreFocusAfterRender } from './restore-focus';
                         @if (view() !== 'form') {
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 class="w-36"
                                 (click)="editRuleset()"
                             >
@@ -432,7 +427,7 @@ import { restoreFocusAfterRender } from './restore-focus';
                         @if (view() === 'form') {
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 class="w-36"
                                 (click)="
                                     activate_save.update((state) => !state)
@@ -451,11 +446,9 @@ import { restoreFocusAfterRender } from './restore-focus';
     `,
     styles: [``],
     imports: [
-        MatDialogModule,
-        MatRippleModule,
         IconComponent,
         TranslatePipe,
-        MatTooltipModule,
+        TooltipDirective,
         LevelPipe,
         DragDropModule,
         BookingRulesFormComponent,
@@ -465,9 +458,9 @@ import { restoreFocusAfterRender } from './restore-focus';
 export class BookingRulesModalComponent {
     private _data = inject<{
         type: string;
-    }>(MAT_DIALOG_DATA);
+    }>(DIALOG_DATA);
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _announcer = inject(LiveAnnouncer);
     private _injector = inject(Injector);
 

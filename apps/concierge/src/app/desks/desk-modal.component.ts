@@ -1,3 +1,4 @@
+import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
     Component,
     computed,
@@ -8,18 +9,6 @@ import {
     signal,
 } from '@angular/core';
 import { form, FormField, required } from '@angular/forms/signals';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialog,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { queryBookings } from '@placeos/bookings';
 import {
     Booking,
@@ -31,8 +20,14 @@ import {
     User,
 } from '@placeos/common';
 import {
+    DialogCloseDirective,
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
     SettingsToggleComponent,
+    SpinnerComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import {
@@ -75,8 +70,8 @@ export interface DeskModalData {
                 @if (!loading()) {
                     <button
                         icon
-                        matRipple
-                        mat-dialog-close
+                        ripple
+                        appDialogClose
                         [aria-label]="'COMMON.CLOSE' | translate"
                     >
                         <icon>close</icon>
@@ -92,8 +87,8 @@ export interface DeskModalData {
                         >
                             {{ 'RESOURCE.LEVEL' | translate }}<span>*</span>
                         </label>
-                        <mat-form-field appearance="outline">
-                            <mat-select
+                        <app-form-field>
+                            <app-select
                                 aria-labelledby="desk-modal-level-label"
                                 [formField]="form.zone_id"
                                 [placeholder]="
@@ -101,32 +96,34 @@ export interface DeskModalData {
                                 "
                             >
                                 @for (level of levels; track level.id) {
-                                    <mat-option [value]="level.id">
+                                    <app-option [value]="level.id">
                                         {{ level.display_name || level.name }}
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                            <mat-error>{{
-                                'APP.CONCIERGE.ROOMS_LEVEL_REQUIRED' | translate
-                            }}</mat-error>
-                        </mat-form-field>
+                            </app-select>
+                            <div error>
+                                {{
+                                    'APP.CONCIERGE.ROOMS_LEVEL_REQUIRED'
+                                        | translate
+                                }}
+                            </div>
+                        </app-form-field>
                     }
                     <div class="w-full">
                         <label for="desk-modal-id">
                             {{ 'APP.CONCIERGE.DESKS_ID' | translate }}
                             <span>*</span>
                         </label>
-                        <mat-form-field appearance="outline" class="w-full">
+                        <app-form-field class="w-full">
                             <input
                                 id="desk-modal-id"
-                                matInput
                                 [formField]="form.id"
                                 placeholder="desk-10.123"
                             />
-                            <mat-error>{{
-                                'FORM.ID_REQUIRED' | translate
-                            }}</mat-error>
-                        </mat-form-field>
+                            <div error>
+                                {{ 'FORM.ID_REQUIRED' | translate }}
+                            </div>
+                        </app-form-field>
                     </div>
                     <div class="flex space-x-2">
                         <div class="w-1/3 flex-1">
@@ -134,49 +131,44 @@ export interface DeskModalData {
                                 {{ 'APP.CONCIERGE.DESKS_NAME' | translate }}
                                 <span>*</span>
                             </label>
-                            <mat-form-field appearance="outline" class="w-full">
+                            <app-form-field class="w-full">
                                 <input
                                     id="desk-modal-name"
-                                    matInput
                                     [formField]="form.name"
                                     placeholder="e.g. Office Desk"
                                 />
-                                <mat-error>{{
-                                    'FORM.NAME_REQUIRED' | translate
-                                }}</mat-error>
-                            </mat-form-field>
+                                <div error>
+                                    {{ 'FORM.NAME_REQUIRED' | translate }}
+                                </div>
+                            </app-form-field>
                         </div>
                         <div class="w-1/3 flex-1">
                             <label for="desk-modal-map-id">
                                 {{ 'EXPLORE.MAP_ID' | translate }}<span>*</span>
                             </label>
                             <div class="flex space-x-2">
-                                <mat-form-field
-                                    appearance="outline"
-                                    class="w-full"
-                                >
+                                <app-form-field class="w-full">
                                     <input
                                         id="desk-modal-map-id"
-                                        matInput
                                         [formField]="form.map_id"
                                         [placeholder]="
                                             'APP.CONCIERGE.DESKS_MAP_ID_PLACEHOLDER'
                                                 | translate
                                         "
                                     />
-                                    <mat-error>
+                                    <div error>
                                         {{
                                             'EXPLORE.MAP_ID_REQUIRED'
                                                 | translate
                                         }}
-                                    </mat-error>
-                                </mat-form-field>
+                                    </div>
+                                </app-form-field>
                                 <button
                                     icon
                                     default
-                                    matRipple
+                                    ripple
                                     class="text-xl"
-                                    [matTooltip]="
+                                    [appTooltip]="
                                         'APP.CONCIERGE.POI_MAP_SELECT'
                                             | translate
                                     "
@@ -205,9 +197,9 @@ export interface DeskModalData {
                             icon
                             default
                             error
-                            matRipple
+                            ripple
                             class="text-xl"
-                            [matTooltip]="
+                            [appTooltip]="
                                 'APP.CONCIERGE.USER_CLEAR' | translate
                             "
                             (click)="clearUser()"
@@ -282,53 +274,50 @@ export interface DeskModalData {
                     <label for="desk-modal-notes-3">{{
                         'FORM.NOTES' | translate
                     }}</label>
-                    <mat-form-field appearance="outline">
+                    <app-form-field>
                         <textarea
                             id="desk-modal-notes-3"
-                            matInput
                             [placeholder]="'FORM.NOTES' | translate"
                             [formField]="form.notes"
                         ></textarea>
-                    </mat-form-field>
+                    </app-form-field>
                     <label for="desk-modal-homebase">
                         {{ 'APP.CONCIERGE.DESKS_HOMEBASE' | translate }}
                     </label>
-                    <mat-form-field appearance="outline" class="w-full">
+                    <app-form-field class="w-full">
                         <input
                             id="desk-modal-homebase"
-                            matInput
                             [placeholder]="
                                 'APP.CONCIERGE.DESKS_HOMEBASE' | translate
                             "
                             [formField]="form.homebase"
                         />
-                    </mat-form-field>
+                    </app-form-field>
                     <label for="desk-modal-security">
                         {{ 'APP.CONCIERGE.DESKS_SECURITY' | translate }}
                     </label>
-                    <mat-form-field appearance="outline" class="w-full">
+                    <app-form-field class="w-full">
                         <input
                             id="desk-modal-security"
-                            matInput
                             [placeholder]="
                                 'APP.CONCIERGE.DESKS_SECURITY' | translate
                             "
                             [formField]="form.security"
                         />
-                    </mat-form-field>
+                    </app-form-field>
                 </main>
             } @else {
                 <main
                     class="flex flex-col items-center justify-center space-y-2 p-8"
                 >
-                    <mat-spinner diameter="32"></mat-spinner>
+                    <app-spinner diameter="32"></app-spinner>
                     <p>{{ 'APP.CONCIERGE.DESKS_SAVING' | translate }}</p>
                 </main>
             }
             <footer
                 class="border-base-300 flex items-center justify-end space-x-2 border-t px-4 py-2"
             >
-                <button btn matRipple class="w-32" (click)="postForm()">
+                <button btn ripple class="w-32" (click)="postForm()">
                     {{ 'COMMON.SAVE' | translate }}
                 </button>
             </footer>
@@ -336,26 +325,25 @@ export interface DeskModalData {
     `,
     styles: [``],
     imports: [
-        MatDialogModule,
+        DialogCloseDirective,
         TranslatePipe,
         IconComponent,
-        MatRippleModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         FormField,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
         ItemListFieldComponent,
         SettingsToggleComponent,
         UserSearchFieldComponent,
-        MatTooltipModule,
+        TooltipDirective,
     ],
 })
 export class DeskModalComponent implements OnInit {
-    private _data = inject<DeskModalData>(MAT_DIALOG_DATA);
+    private _data = inject<DeskModalData>(DIALOG_DATA);
     private _dialog_ref =
-        inject<MatDialogRef<DeskModalComponent>>(MatDialogRef);
-    private _dialog = inject(MatDialog);
+        inject<DialogRef<unknown, DeskModalComponent>>(DialogRef);
+    private _dialog = inject(Dialog);
 
     public readonly event = output<DialogEvent>();
     public loading = signal(false);
@@ -514,13 +502,17 @@ export class DeskModalComponent implements OnInit {
 
     public selectItemfromMap() {
         let level = this.desk.zone as any;
-        const ref = this._dialog.open(SelectMapItemModalComponent, {
+        const ref = this._dialog.open<
+            string,
+            unknown,
+            SelectMapItemModalComponent
+        >(SelectMapItemModalComponent, {
             data: {
                 location: this.model().map_id,
                 level_id: this.model().zone_id || this.desk?.zone?.id,
             },
         });
-        ref.afterClosed().subscribe((d) => {
+        ref.closed.subscribe((d) => {
             if (!d) return;
             level = ref.componentInstance.level || level;
             this.model.update((m) => ({ ...m, map_id: d }));

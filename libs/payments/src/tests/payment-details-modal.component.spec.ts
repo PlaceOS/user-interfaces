@@ -1,8 +1,8 @@
 import { signal } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockProvider } from 'ng-mocks';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { setCurrentUser, StaffUser } from '@placeos/common';
 import {
     PaymentDetailsData,
@@ -43,8 +43,8 @@ describe('PaymentDetailsModalComponent', () => {
     const createComponent = createComponentFactory({
         component: PaymentDetailsModalComponent,
         providers: [
-            { provide: MAT_DIALOG_DATA, useFactory: () => data },
-            { provide: MatDialogRef, useValue: { disableClose: false } },
+            { provide: DIALOG_DATA, useFactory: () => data },
+            { provide: DialogRef, useValue: { disableClose: false } },
             MockProvider(PaymentsService, {
                 privileged,
                 hasCapability: (capability: PaymentCapability) =>

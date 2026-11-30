@@ -1,11 +1,11 @@
 import { signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { createServiceFactory, SpectatorService } from '@ngneat/spectator';
 import { MockProvider } from 'ng-mocks';
 import { of } from 'rxjs';
 
 import { Building, OrganisationService } from '@placeos/common';
 
+import { Dialog } from '@angular/cdk/dialog';
 import {
     CheckoutCancelledError,
     PaymentCheckoutData,
@@ -45,8 +45,8 @@ describe('PaymentsService', () => {
                     () => module,
                 ) as unknown as OrganisationService['module'],
             }),
-            MockProvider(MatDialog, {
-                open: dialog_open as unknown as MatDialog['open'],
+            MockProvider(Dialog, {
+                open: dialog_open as unknown as Dialog['open'],
             }),
         ],
     });
@@ -116,7 +116,7 @@ describe('PaymentsService', () => {
     it('resolves with the payment that the checkout modal closes with', async () => {
         driver.quote = () => QUOTE;
         dialog_open.mockReturnValue({
-            afterClosed: () => of(payment('authorized')),
+            closed: of(payment('authorized')),
         });
         const result = await spectator.service.checkout({
             description: 'Room 1',
@@ -137,7 +137,7 @@ describe('PaymentsService', () => {
             url: 'https://pay.example.com/cs-1',
         }));
         driver.get_payment = () => payment('authorized');
-        dialog_open.mockReturnValue({ afterClosed: () => of(undefined) });
+        dialog_open.mockReturnValue({ closed: of(undefined) });
         await spectator.service.checkout({
             description: 'Room 1',
             items: [{ resource_type: 'room', resource_id: 'room-1' }],
@@ -157,7 +157,7 @@ describe('PaymentsService', () => {
     /** Open a checkout and get the actions that the modal gets */
     const openCheckout = async (): Promise<PaymentCheckoutData> => {
         driver.quote = () => QUOTE;
-        dialog_open.mockReturnValue({ afterClosed: () => of(undefined) });
+        dialog_open.mockReturnValue({ closed: of(undefined) });
         await spectator.service.checkout({
             description: 'Room 1',
             items: [{ resource_type: 'room', resource_id: 'room-1' }],
@@ -238,7 +238,7 @@ describe('PaymentsService', () => {
 
     it('resolves as cancelled when the checkout modal closes without a payment', async () => {
         driver.quote = () => QUOTE;
-        dialog_open.mockReturnValue({ afterClosed: () => of(undefined) });
+        dialog_open.mockReturnValue({ closed: of(undefined) });
         const result = await spectator.service.checkout({
             description: 'Room 1',
             items: [{ resource_type: 'room', resource_id: 'room-1' }],
@@ -306,7 +306,7 @@ describe('PaymentsService', () => {
 
     it('cancels a reopened payment when the user stops during the first check', async () => {
         driver.quote = () => QUOTE;
-        dialog_open.mockReturnValue({ afterClosed: () => of(undefined) });
+        dialog_open.mockReturnValue({ closed: of(undefined) });
         await spectator.service.checkout({
             description: 'Room 1',
             items: [{ resource_type: 'room', resource_id: 'room-1' }],
@@ -331,7 +331,7 @@ describe('PaymentsService', () => {
         'cancels a reopened payment when the user stops and %s fails',
         async (_, method) => {
             driver.quote = () => QUOTE;
-            dialog_open.mockReturnValue({ afterClosed: () => of(undefined) });
+            dialog_open.mockReturnValue({ closed: of(undefined) });
             await spectator.service.checkout({
                 description: 'Room 1',
                 items: [{ resource_type: 'room', resource_id: 'room-1' }],
@@ -388,7 +388,7 @@ describe('PaymentsService', () => {
 
     it('does not accept a reopened payment that was refunded', async () => {
         driver.quote = () => QUOTE;
-        dialog_open.mockReturnValue({ afterClosed: () => of(undefined) });
+        dialog_open.mockReturnValue({ closed: of(undefined) });
         await spectator.service.checkout({
             description: 'Room 1',
             items: [{ resource_type: 'room', resource_id: 'room-1' }],
@@ -402,7 +402,7 @@ describe('PaymentsService', () => {
 
     it('keeps a partly refunded payment open, as a part of it is still taken', async () => {
         driver.quote = () => QUOTE;
-        dialog_open.mockReturnValue({ afterClosed: () => of(undefined) });
+        dialog_open.mockReturnValue({ closed: of(undefined) });
         await spectator.service.checkout({
             description: 'Room 1',
             items: [{ resource_type: 'room', resource_id: 'room-1' }],

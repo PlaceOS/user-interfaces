@@ -1,13 +1,12 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 
 import { Component, computed, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { AsyncHandler, Booking, i18n, notifySuccess } from '@placeos/common';
 import {
     IconComponent,
+    ProgressBarComponent,
     SimpleTableComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { ParkingStateService } from './parking-state.service';
@@ -16,7 +15,7 @@ import { ParkingStateService } from './parking-state.service';
     selector: 'parking-space-list',
     template: `
         <div class="w-fit min-w-full px-8">
-            <mat-progress-bar
+            <app-progress-bar
                 [class.opacity-0]="!loading().includes('spaces')"
                 class="w-full transition-opacity duration-(--motion-fast)"
             />
@@ -85,10 +84,10 @@ import { ParkingStateService } from './parking-state.service';
                     [class.text-error-content]="
                         space_status()[row.id]?.includes('busy')
                     "
-                    [matTooltip]="
+                    [appTooltip]="
                         statusTooltip(space_status()[row.id]) | translate
                     "
-                    matTooltipPosition="left"
+                    appTooltipPosition="left"
                 >
                     <icon
                         class="text-2xl"
@@ -153,9 +152,9 @@ import { ParkingStateService } from './parking-state.service';
                     <button
                         icon
                         default
-                        matRipple
+                        ripple
                         (click)="editSpace(row)"
-                        [matTooltip]="
+                        [appTooltip]="
                             'APP.CONCIERGE.PARKING_SPACE_EDIT' | translate
                         "
                         [attr.aria-label]="
@@ -167,9 +166,9 @@ import { ParkingStateService } from './parking-state.service';
                     <button
                         icon
                         default
-                        matRipple
+                        ripple
                         error
-                        [matTooltip]="
+                        [appTooltip]="
                             'APP.CONCIERGE.PARKING_SPACE_REMOVE' | translate
                         "
                         (click)="removeSpace(row)"
@@ -205,10 +204,9 @@ import { ParkingStateService } from './parking-state.service';
     `,
     styles: [],
     imports: [
-        MatProgressBarModule,
+        ProgressBarComponent,
         IconComponent,
-        MatRippleModule,
-        MatTooltipModule,
+        TooltipDirective,
         SimpleTableComponent,
         TranslatePipe,
     ],

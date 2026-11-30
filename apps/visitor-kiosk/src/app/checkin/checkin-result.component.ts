@@ -1,6 +1,5 @@
 import { CommonModule, DatePipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { Router } from '@angular/router';
 import {
     AsyncHandler,
@@ -48,21 +47,21 @@ const DEFAULT_TEMPLATE = `
                 <div class="" [innerHTML]="result_template()"></div>
                 <div class="flex items-center space-x-2">
                     @if (allow_printing_label) {
-                        <button btn matRipple class="w-32" (click)="print()">
+                        <button btn ripple class="w-32" (click)="print()">
                             {{ 'APP.VISITOR_KIOSK.PRINT_LABEL' | translate }}
                         </button>
                     }
                     @if (allow_beverages()) {
                         <button
                             btn
-                            matRipple
+                            ripple
                             class="inverse w-32"
                             (click)="next()"
                         >
                             {{ 'APP.VISITOR_KIOSK.BEVERAGES' | translate }}
                         </button>
                     }
-                    <button btn matRipple class="w-32" (click)="done()">
+                    <button btn ripple class="w-32" (click)="done()">
                         {{ 'APP.VISITOR_KIOSK.CONFIRM' | translate }}
                     </button>
                 </div>
@@ -118,7 +117,6 @@ const DEFAULT_TEMPLATE = `
         PageHeadingDirective,
         CommonModule,
         IconComponent,
-        MatRippleModule,
         TranslatePipe,
         UserLabelComponent,
     ],

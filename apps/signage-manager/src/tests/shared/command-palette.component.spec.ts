@@ -1,6 +1,6 @@
+import { DialogRef } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialogRef } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { ImageGenService } from '../../app/image-gen/image-gen.service';
 import { MediaPreviewService } from '../../app/media/media-preview.service';
@@ -45,7 +45,7 @@ describe('CommandPaletteComponent', () => {
                     useValue: { enabled: signal(false) },
                 },
                 { provide: Router, useValue: { navigate } },
-                { provide: MatDialogRef, useValue: { close } },
+                { provide: DialogRef, useValue: { close } },
             ],
         }).overrideComponent(CommandPaletteComponent, {
             set: { template: '' },

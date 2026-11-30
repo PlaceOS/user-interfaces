@@ -1,7 +1,7 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
-import { setNotifyOutlet } from '@placeos/common';
+import { clearToasts, toasts } from '@placeos/common';
 import { SignagePlugin } from '@placeos/ts-client';
 import { ImageGenService } from '../../app/image-gen/image-gen.service';
 import { MediaListHeaderComponent } from '../../app/media/media-list-header.component';
@@ -9,11 +9,6 @@ import { SignageMediaService } from '../../app/media/signage-media.service';
 import { MediaAddModalComponent } from '../../app/shared/media-add-modal.component';
 import { SignageContextService } from '../../app/signage-context.service';
 import { SignagePluginService } from '../../app/signage-plugin.service';
-
-const notify_open = vi.fn(() => ({
-    onAction: () => ({ subscribe: () => ({ unsubscribe: () => {} }) }),
-    dismiss: vi.fn(),
-}));
 
 describe('MediaListHeaderComponent', () => {
     const media_total = signal(0);
@@ -55,7 +50,7 @@ describe('MediaListHeaderComponent', () => {
                 { provide: SignageContextService, useValue: context_stub },
                 { provide: SignageMediaService, useValue: media_stub },
                 { provide: SignagePluginService, useValue: plugin_stub },
-                { provide: MatDialog, useValue: { open: dialog_open } },
+                { provide: Dialog, useValue: { open: dialog_open } },
                 {
                     provide: ImageGenService,
                     useValue: { can_generate: signal(true) },
@@ -72,7 +67,7 @@ describe('MediaListHeaderComponent', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         media_total.set(0);
         media.set([]);
         media_view_active.set(false);
@@ -108,10 +103,8 @@ describe('MediaListHeaderComponent', () => {
         const component = await make();
         component.link.set('not a url');
         await component.addFromLink();
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'error' }),
         );
         expect(add_from_link).not.toHaveBeenCalled();
     });
@@ -135,10 +128,8 @@ describe('MediaListHeaderComponent', () => {
         component.link.set('   ');
         await component.addFromLink();
         expect(add_from_link).not.toHaveBeenCalled();
-        expect(notify_open).not.toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).not.toContainEqual(
+            expect.objectContaining({ type: 'error' }),
         );
     });
 

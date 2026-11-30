@@ -1,15 +1,9 @@
 import { signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import {
-    MockComponent,
-    MockDirective,
-    MockModule,
-    MockProvider,
-} from 'ng-mocks';
+import { MockComponent, MockDirective, MockProvider } from 'ng-mocks';
 
 import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticated-image.directive';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { BookingFormService } from '../lib/booking-form.service';
 import { BookingAsset } from '../lib/booking-form.types';
@@ -43,10 +37,7 @@ describe('ParkingListComponent', () => {
             MockComponent(IconComponent),
             MockDirective(AuthenticatedImageDirective),
         ],
-        imports: [
-            MockModule(MatProgressSpinnerModule),
-            MockModule(MatRippleModule),
-        ],
+        imports: [MockComponent(SpinnerComponent)],
     });
 
     beforeEach(() => {

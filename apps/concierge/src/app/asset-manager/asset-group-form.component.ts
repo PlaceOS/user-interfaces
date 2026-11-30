@@ -1,8 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormField } from '@angular/forms/signals';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router } from '@angular/router';
 import { generateAssetGroupForm, saveAssetType } from '@placeos/assets';
 import {
@@ -13,8 +10,11 @@ import {
     unique,
 } from '@placeos/common';
 import {
+    FormFieldComponent,
     FullscreenModalShellComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
     TranslatePipe,
 } from '@placeos/components';
 import { ImageListFieldComponent } from '@placeos/form-fields';
@@ -44,17 +44,14 @@ import { AssetManagerStateService } from './asset-manager-state.service';
                     <label for="asset-group-form-name"
                         >{{ 'FORM.NAME' | translate }}<span>*</span></label
                     >
-                    <mat-form-field appearance="outline">
+                    <app-form-field>
                         <input
                             id="asset-group-form-name"
-                            matInput
                             [placeholder]="'FORM.NAME' | translate"
                             [formField]="form.name"
                         />
-                        <mat-error>{{
-                            'FORM.NAME_REQUIRED' | translate
-                        }}</mat-error>
-                    </mat-form-field>
+                        <div error>{{ 'FORM.NAME_REQUIRED' | translate }}</div>
+                    </app-form-field>
                 </div>
                 <div class="flex flex-col space-y-2">
                     <label
@@ -63,19 +60,19 @@ import { AssetManagerStateService } from './asset-manager-state.service';
                         >{{ 'COMMON.CATEGORY' | translate
                         }}<span>*</span></label
                     >
-                    <mat-form-field appearance="outline">
-                        <mat-select
+                    <app-form-field>
+                        <app-select
                             aria-labelledby="asset-group-form-name-2-label"
                             [formField]="form.category_id"
                             [placeholder]="'COMMON.CATEGORY' | translate"
                             (click)="current_category.set(model().category_id)"
                         >
                             @for (category of categories(); track category) {
-                                <mat-option [value]="category.id">
+                                <app-option [value]="category.id">
                                     {{ category.name }}
-                                </mat-option>
+                                </app-option>
                             }
-                            <mat-option
+                            <app-option
                                 (click)="newCategory()"
                                 class="relative"
                             >
@@ -85,48 +82,48 @@ import { AssetManagerStateService } from './asset-manager-state.service';
                                         {{ 'COMMON.CATEGORY_NEW' | translate }}
                                     </p>
                                 </div>
-                            </mat-option>
-                        </mat-select>
-                        <mat-error>{{
-                            'COMMON.CATEGORY_REQUIRED' | translate
-                        }}</mat-error>
-                    </mat-form-field>
+                            </app-option>
+                        </app-select>
+                        <div error>
+                            {{ 'COMMON.CATEGORY_REQUIRED' | translate }}
+                        </div>
+                    </app-form-field>
                 </div>
                 <div class="flex flex-col space-y-2">
                     <label for="asset-group-form-brand"
                         >{{ 'APP.CONCIERGE.ASSETS_ITEM_BRAND' | translate
                         }}<span>*</span></label
                     >
-                    <mat-form-field appearance="outline">
+                    <app-form-field>
                         <input
                             id="asset-group-form-brand"
-                            matInput
                             [placeholder]="
                                 'APP.CONCIERGE.ASSETS_ITEM_BRAND' | translate
                             "
                             [formField]="form.brand"
                         />
-                        <mat-error>{{
-                            'APP.CONCIERGE.ASSETS_ITEM_BRAND_REQUIRED'
-                                | translate
-                        }}</mat-error>
-                    </mat-form-field>
+                        <div error>
+                            {{
+                                'APP.CONCIERGE.ASSETS_ITEM_BRAND_REQUIRED'
+                                    | translate
+                            }}
+                        </div>
+                    </app-form-field>
                 </div>
                 <div class="flex flex-col space-y-2">
                     <label for="asset-group-form-description">{{
                         'COMMON.DESCRIPTION' | translate
                     }}</label>
-                    <mat-form-field appearance="outline">
+                    <app-form-field>
                         <textarea
                             id="asset-group-form-description"
-                            matInput
                             placeholder="Description of the product"
                             [formField]="form.description"
                         ></textarea>
-                        <mat-error>{{
-                            'COMMON.DESCRIPTION_REQUIRED' | translate
-                        }}</mat-error>
-                    </mat-form-field>
+                        <div error>
+                            {{ 'COMMON.DESCRIPTION_REQUIRED' | translate }}
+                        </div>
+                    </app-form-field>
                 </div>
                 <div class="flex flex-col space-y-2">
                     <label
@@ -147,10 +144,10 @@ import { AssetManagerStateService } from './asset-manager-state.service';
     imports: [
         FullscreenModalShellComponent,
         ImageListFieldComponent,
-        MatFormFieldModule,
+        FormFieldComponent,
         FormField,
-        MatInputModule,
-        MatSelectModule,
+        SelectComponent,
+        OptionComponent,
         TranslatePipe,
         IconComponent,
     ],

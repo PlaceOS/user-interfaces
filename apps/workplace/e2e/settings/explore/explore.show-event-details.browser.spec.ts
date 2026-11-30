@@ -159,7 +159,7 @@ for (const enabled of [true, false]) {
                     'meeting-host@example.invalid',
                 );
             }
-            await expect(page.locator('mat-dialog-container')).toHaveCount(0);
+            await expect(page.locator('.cdk-dialog-container')).toHaveCount(0);
         },
     );
 }

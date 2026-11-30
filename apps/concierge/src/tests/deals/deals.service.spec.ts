@@ -1,5 +1,4 @@
 import { signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
     createServiceFactory,
     SpectatorService,
@@ -9,13 +8,14 @@ import * as ts_client_mod from '@placeos/ts-client';
 import { MockProvider } from 'ng-mocks';
 import { NEVER, of, Subject } from 'rxjs';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { DealsService } from '../../app/deals/deals.service';
 
 vi.mock('@placeos/ts-client', { spy: true });
 
 /**
  * `openConfirmModal` is a workspace wrapper (unspyable under this builder) that
- * simply opens `ConfirmModalComponent` through the injected `MatDialog` and
+ * simply opens `ConfirmModalComponent` through the injected `Dialog` and
  * resolves from the dialog ref. We drive it entirely through the injected
  * dialog fake below.
  */
@@ -24,14 +24,14 @@ const makeConfirmRef = () => ({
         event: of({ reason: 'done' }),
         loading: { set: vi.fn() },
     },
-    afterClosed: () => of({ reason: 'done' }),
+    closed: of({ reason: 'done' }),
     close: vi.fn(),
 });
 
 const makeDismissRef = () => ({
     // `event` never emits `done`; the dialog closes with a non-done reason.
     componentInstance: { event: NEVER, loading: { set: vi.fn() } },
-    afterClosed: () => of({ reason: 'cancel' }),
+    closed: of({ reason: 'cancel' }),
     close: vi.fn(),
 });
 
@@ -49,7 +49,7 @@ describe('DealsService', () => {
         service: DealsService,
         providers: [
             MockProvider(OrganisationService, organisation_service),
-            MockProvider(MatDialog, {
+            MockProvider(Dialog, {
                 open: (...args: any[]) => dialog_open(...args),
             }),
         ],
@@ -175,7 +175,7 @@ describe('DealsService', () => {
                 event: of({ reason: 'done' }),
                 loading: { set: vi.fn() },
             },
-            afterClosed: () => after_closed,
+            closed: after_closed,
             close,
         });
         stored_deals = [{ id: 'deal-1' }];

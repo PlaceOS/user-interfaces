@@ -1,12 +1,15 @@
 import { signal } from '@angular/core';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { MockComponent, MockModule, MockProvider } from 'ng-mocks';
+import { MockComponent, MockDirective, MockProvider } from 'ng-mocks';
 
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
 import { SettingsService } from '@placeos/common';
 
-import { IconComponent, SimpleTableComponent } from '@placeos/components';
+import {
+    IconComponent,
+    SimpleTableComponent,
+    TooltipDirective,
+} from '@placeos/components';
 import { CateringReportOrdersComponent } from 'apps/concierge/src/app/reports/catering/catering-report-orders.component';
 import { CateringReportStateService } from 'apps/concierge/src/app/reports/catering/catering-report-state.service';
 
@@ -26,7 +29,7 @@ describe('CateringReportOrdersComponent', () => {
             MockProvider(Router, {}),
             MockProvider(SettingsService, { get: vi.fn() }),
         ],
-        imports: [MockModule(MatTooltipModule)],
+        imports: [MockDirective(TooltipDirective)],
     });
 
     beforeEach(() => (spectator = createComponent()));

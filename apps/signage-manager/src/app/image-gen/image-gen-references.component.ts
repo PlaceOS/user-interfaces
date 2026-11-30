@@ -1,8 +1,10 @@
 import { Component, input, output } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { i18n } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 
 import { ImageGenReference } from './image-gen.types';
 
@@ -44,7 +46,7 @@ import { ImageGenReference } from './image-gen.types';
                             icon
                             type="button"
                             class="bg-base-100/80 absolute top-0 right-0 h-6 w-6 rounded-bl text-xs"
-                            [matTooltip]="
+                            [appTooltip]="
                                 'SIGNAGE_MANAGER.IMAGE_GEN_REFERENCE_REMOVE'
                                     | translate
                             "
@@ -65,7 +67,7 @@ import { ImageGenReference } from './image-gen.types';
 
         <button
             btn
-            matRipple
+            ripple
             type="button"
             class="inverse self-start"
             [disabled]="uploading() || items().length >= max()"
@@ -90,7 +92,7 @@ import { ImageGenReference } from './image-gen.types';
             (change)="pick($event)"
         />
     `,
-    imports: [IconComponent, MatRippleModule, MatTooltipModule, TranslatePipe],
+    imports: [IconComponent, TooltipDirective, TranslatePipe],
 })
 export class ImageGenReferencesComponent {
     public readonly items = input.required<ImageGenReference[]>();

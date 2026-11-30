@@ -34,7 +34,7 @@ test.describe('parking.allow_all_day', () => {
         const root = await parkingForm(staffPage, audit, {
             'app.parking.allow_all_day': true,
         });
-        const box = root.locator('mat-checkbox input[type="checkbox"]');
+        const box = root.locator('input[type="checkbox"]');
         await expect(box).toHaveCount(1);
         await expect(box).not.toBeChecked();
         await expect(
@@ -55,7 +55,7 @@ test.describe('parking.allow_all_day', () => {
         const root = await parkingForm(staffPage, audit, {
             'app.parking.allow_all_day': false,
         });
-        await expect(root.locator('mat-checkbox')).toHaveCount(0);
+        await expect(root.locator('input[type="checkbox"]')).toHaveCount(0);
         await expect(
             root.locator('a-time-field[name="start-time"] button[time-field]'),
         ).toBeVisible();
@@ -71,7 +71,7 @@ test.describe('parking.allow_all_day', () => {
             'app.parking.allow_all_day': false,
             'app.bookings.allow_all_day': null,
         });
-        await expect(root.locator('mat-checkbox')).toHaveCount(0);
+        await expect(root.locator('input[type="checkbox"]')).toHaveCount(0);
         await expect(
             root.locator('a-time-field[name="start-time"] button[time-field]'),
         ).toBeVisible();
@@ -86,7 +86,7 @@ test.describe('parking.allow_all_day', () => {
             'app.parking.allow_all_day': false,
             'app.bookings.allow_all_day': true,
         });
-        await expect(root.locator('mat-checkbox')).toHaveCount(0);
+        await expect(root.locator('input[type="checkbox"]')).toHaveCount(0);
         await expect(
             root.locator('a-time-field[name="start-time"] button[time-field]'),
         ).toBeVisible();
@@ -101,9 +101,7 @@ test.describe('parking.allow_all_day', () => {
             'app.parking.allow_all_day': null,
             'app.bookings.allow_all_day': true,
         });
-        await expect(
-            root.locator('mat-checkbox input[type="checkbox"]'),
-        ).toHaveCount(1);
+        await expect(root.locator('input[type="checkbox"]')).toHaveCount(1);
         await untouchedParking(staffPage);
     });
 });

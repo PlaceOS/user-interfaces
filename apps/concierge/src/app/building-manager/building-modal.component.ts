@@ -1,5 +1,5 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject, signal } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Building } from '@placeos/common';
 import {
     FullscreenModalShellComponent,
@@ -38,9 +38,9 @@ import { BuildingFormComponent } from './building-form.component';
     ],
 })
 export class BuildingModalComponent {
-    private _data = inject<Building | undefined>(MAT_DIALOG_DATA);
+    private _data = inject<Building | undefined>(DIALOG_DATA);
     private _dialog_ref =
-        inject<MatDialogRef<BuildingModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, BuildingModalComponent>>(DialogRef);
 
     public readonly loading = signal(false);
     public readonly save_state = signal(0);

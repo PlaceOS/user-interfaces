@@ -1,10 +1,10 @@
 import { signal } from '@angular/core';
-import { MatMenuModule } from '@angular/material/menu';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { SettingsService } from '@placeos/common';
 import { IconComponent, SimpleTableComponent } from '@placeos/components';
 import { MockComponent, MockProvider } from 'ng-mocks';
 
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { LockerBookingsComponent } from '../../app/lockers/locker-bookings.component';
 import { LockerStateService } from '../../app/lockers/locker-state.service';
 
@@ -18,7 +18,7 @@ describe('LockerBookingsComponent', () => {
             MockComponent(IconComponent),
             MockComponent(SimpleTableComponent),
         ],
-        imports: [MatMenuModule],
+        imports: [CdkMenu, CdkMenuItem, CdkMenuTrigger],
         providers: [MockProvider(SettingsService, { time_format: 'h:mm a' })],
     });
 

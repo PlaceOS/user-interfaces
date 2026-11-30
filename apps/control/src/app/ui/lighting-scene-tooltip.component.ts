@@ -5,7 +5,6 @@ import {
     TranslatePipe,
 } from '@placeos/components';
 
-import { MatRippleModule } from '@angular/material/core';
 import { ControlStateService } from '../control-state.service';
 import { execLighting } from './lighting-commands';
 
@@ -25,7 +24,7 @@ import { execLighting } from './lighting-commands';
                     <button
                         state
                         btn
-                        matRipple
+                        ripple
                         class="mx-2 w-64 max-sm:w-[calc(100%-1rem)]"
                         [class.inverse]="scene() !== item.id"
                         (click)="setScene(item.name)"
@@ -48,7 +47,7 @@ import { execLighting } from './lighting-commands';
         </div>
     `,
     styles: [``],
-    imports: [TranslatePipe, IconComponent, MatRippleModule],
+    imports: [TranslatePipe, IconComponent],
 })
 export class LightingSceneTooltipComponent {
     private _state = inject(ControlStateService);

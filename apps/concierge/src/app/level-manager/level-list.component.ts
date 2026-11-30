@@ -1,7 +1,7 @@
 import { Clipboard } from '@angular/cdk/clipboard';
+import { Dialog } from '@angular/cdk/dialog';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { Component, inject } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatMenuModule } from '@angular/material/menu';
 import { Router } from '@angular/router';
 import { i18n, notifySuccess } from '@placeos/common';
 import {
@@ -81,59 +81,66 @@ import { LevelManagementService } from './level-management.service';
                 <button
                     icon
                     default
-                    matRipple
-                    [matMenuTriggerFor]="menu"
+                    ripple
+                    [cdkMenuTriggerFor]="menu"
                     [attr.aria-label]="'COMMON.MORE_OPTIONS' | translate"
                 >
                     <icon>more_vert</icon>
                 </button>
-                <mat-menu #menu="matMenu">
-                    <button mat-menu-item (click)="editLevel(row)">
-                        <div class="flex items-center space-x-2">
-                            <icon class="text-2xl">edit</icon>
-                            <span>{{
-                                'APP.CONCIERGE.LEVELS_EDIT' | translate
-                            }}</span>
-                        </div>
-                    </button>
-                    <button
-                        mat-menu-item
-                        [disabled]="!row.map_id"
-                        (click)="editLevelMap(row)"
-                    >
-                        <div class="flex items-center space-x-2">
-                            <icon class="text-2xl">map</icon>
-                            <span>{{
-                                'APP.CONCIERGE.MAPS_EDIT' | translate
-                            }}</span>
-                        </div>
-                    </button>
-                    <button
-                        mat-menu-item
-                        (click)="editBookingPanelSettings(row)"
-                    >
-                        <div class="flex items-center space-x-2">
-                            <icon
-                                className="material-symbols-rounded"
-                                class="text-2xl"
-                            >
-                                top_panel_open
-                            </icon>
-                            <span>{{
-                                'APP.CONCIERGE.APP_SETTINGS_BOOKING_PANEL'
-                                    | translate
-                            }}</span>
-                        </div>
-                    </button>
-                    <button mat-menu-item (click)="removeLevel(row)">
-                        <div class="flex items-center space-x-2">
-                            <icon class="text-error text-2xl"> delete </icon>
-                            <span>
-                                {{ 'APP.CONCIERGE.LEVELS_REMOVE' | translate }}
-                            </span>
-                        </div>
-                    </button>
-                </mat-menu>
+                <ng-template #menu
+                    ><div cdkMenu>
+                        <button cdkMenuItem (click)="editLevel(row)">
+                            <div class="flex items-center space-x-2">
+                                <icon class="text-2xl">edit</icon>
+                                <span>{{
+                                    'APP.CONCIERGE.LEVELS_EDIT' | translate
+                                }}</span>
+                            </div>
+                        </button>
+                        <button
+                            cdkMenuItem
+                            [disabled]="!row.map_id"
+                            (click)="editLevelMap(row)"
+                        >
+                            <div class="flex items-center space-x-2">
+                                <icon class="text-2xl">map</icon>
+                                <span>{{
+                                    'APP.CONCIERGE.MAPS_EDIT' | translate
+                                }}</span>
+                            </div>
+                        </button>
+                        <button
+                            cdkMenuItem
+                            (click)="editBookingPanelSettings(row)"
+                        >
+                            <div class="flex items-center space-x-2">
+                                <icon
+                                    className="material-symbols-rounded"
+                                    class="text-2xl"
+                                >
+                                    top_panel_open
+                                </icon>
+                                <span>{{
+                                    'APP.CONCIERGE.APP_SETTINGS_BOOKING_PANEL'
+                                        | translate
+                                }}</span>
+                            </div>
+                        </button>
+                        <button cdkMenuItem (click)="removeLevel(row)">
+                            <div class="flex items-center space-x-2">
+                                <icon class="text-error text-2xl">
+                                    delete
+                                </icon>
+                                <span>
+                                    {{
+                                        'APP.CONCIERGE.LEVELS_REMOVE'
+                                            | translate
+                                    }}
+                                </span>
+                            </div>
+                        </button>
+                    </div></ng-template
+                >
             </div>
         </ng-template>
     `,
@@ -142,13 +149,15 @@ import { LevelManagementService } from './level-management.service';
         SimpleTableComponent,
         TranslatePipe,
         IconComponent,
-        MatMenuModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
     ],
 })
 export class LevelListComponent {
     private _manager = inject(LevelManagementService);
     private _clipboard = inject(Clipboard);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _router = inject(Router);
 
     public readonly levels = this._manager.filtered_levels;

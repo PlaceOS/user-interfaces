@@ -12,8 +12,11 @@ import {
 } from '@angular/core';
 import { AsyncHandler, StaffUser } from '@placeos/common';
 
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { LoadErrorComponent, TranslatePipe } from '@placeos/components';
+import {
+    LoadErrorComponent,
+    ProgressBarComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import { StaffDetailsComponent } from './staff-details.component';
 import { StaffStateService } from './staff-state.service';
 
@@ -85,7 +88,7 @@ const LOAD_MORE_DISTANCE = 800;
             }
         </div>
         @if (loading() || users_loading()) {
-            <mat-progress-bar mode="indeterminate" />
+            <app-progress-bar />
         }
     `,
     styles: [
@@ -121,7 +124,7 @@ const LOAD_MORE_DISTANCE = 800;
         `,
     ],
     imports: [
-        MatProgressBarModule,
+        ProgressBarComponent,
         LoadErrorComponent,
         StaffDetailsComponent,
         TranslatePipe,

@@ -26,7 +26,11 @@ import {
     notifyError,
     SettingsService,
 } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    SpinnerComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import {
     checkinEventGuest,
     EventFormService,
@@ -36,9 +40,6 @@ import { showSystem } from '@placeos/ts-client';
 import { addMinutes, endOfDay, getUnixTime } from 'date-fns';
 
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { OrganisationService } from '@placeos/common';
 import { scanForQRCode } from '@placeos/common/qr-code';
 
@@ -89,7 +90,6 @@ import { scanForQRCode } from '@placeos/common/qr-code';
                                 {{ 'COMMON.CODE' | translate }}
                             </label>
                             <input
-                                matInput
                                 id="room-code"
                                 class="w-full border-none bg-none text-left text-3xl"
                                 [(ngModel)]="room_code"
@@ -99,7 +99,7 @@ import { scanForQRCode } from '@placeos/common/qr-code';
                             />
                             <button
                                 icon
-                                matRipple
+                                ripple
                                 type="button"
                                 [attr.aria-label]="
                                     'COMMON.CHECK_IN' | translate
@@ -115,7 +115,7 @@ import { scanForQRCode } from '@placeos/common/qr-code';
                         class="bg-base-100 bg-opacity-50 m-4 flex items-center space-x-2 rounded-sm p-2"
                     >
                         <button
-                            matRipple
+                            ripple
                             [class]="
                                 'w-40 flex-1 border-none text-black ' +
                                 (is_scanning()
@@ -127,7 +127,7 @@ import { scanForQRCode } from '@placeos/common/qr-code';
                             {{ 'APP.WORKPLACE.CODE_SCAN_TITLE' | translate }}
                         </button>
                         <button
-                            matRipple
+                            ripple
                             [class]="
                                 'w-40 flex-1 border-none text-black ' +
                                 (!is_scanning()
@@ -145,7 +145,7 @@ import { scanForQRCode } from '@placeos/common/qr-code';
             <div
                 class="absolute inset-0 flex flex-col items-center justify-center space-y-2"
             >
-                <mat-spinner [diameter]="32"></mat-spinner>
+                <app-spinner [diameter]="32"></app-spinner>
                 <p>{{ 'APP.WORKPLACE.CODE_CHECKING_IN' | translate }}</p>
             </div>
         }
@@ -195,14 +195,7 @@ import { scanForQRCode } from '@placeos/common/qr-code';
             }
         `,
     ],
-    imports: [
-        MatInputModule,
-        MatRippleModule,
-        MatProgressSpinnerModule,
-        FormsModule,
-        IconComponent,
-        TranslatePipe,
-    ],
+    imports: [SpinnerComponent, FormsModule, IconComponent, TranslatePipe],
 })
 export class BookCodeFlowComponent
     extends AsyncHandler

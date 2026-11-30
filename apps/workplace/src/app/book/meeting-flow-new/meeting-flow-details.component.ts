@@ -7,10 +7,6 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { ErrorStateMatcher, MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import {
     OrganisationService,
@@ -18,6 +14,7 @@ import {
     SettingsService,
 } from '@placeos/common';
 import {
+    FormFieldComponent,
     IconComponent,
     SettingsToggleComponent,
     TranslatePipe,
@@ -56,20 +53,16 @@ import { ROOM_CAPACITY_OPTIONS, roomCapacityFilters } from './room-capacity';
                         >{{ 'CALENDAR_EVENT.MEETING_TITLE_LABEL' | translate }}
                         <span required>*</span></label
                     >
-                    <mat-form-field appearance="outline">
+                    <app-form-field [class.field-invalid]="title_error()">
                         <input
                             #title_input
-                            matInput
                             [formField]="form.title"
-                            [errorStateMatcher]="title_error"
                             [placeholder]="
                                 'CALENDAR_EVENT.TITLE_PLACEHOLDER' | translate
                             "
                         />
-                        <mat-error>{{
-                            'FORM.TITLE_REQUIRED' | translate
-                        }}</mat-error>
-                    </mat-form-field>
+                        <div error>{{ 'FORM.TITLE_REQUIRED' | translate }}</div>
+                    </app-form-field>
                     <div
                         class="flex flex-col space-y-2 sm:flex-row sm:space-y-0 sm:space-x-2"
                     >
@@ -82,12 +75,15 @@ import { ROOM_CAPACITY_OPTIONS, roomCapacityFilters } from './room-capacity';
                                 [to]="end_date()"
                             />
                             @if (allow_all_day()) {
-                                <mat-checkbox
-                                    [formField]="form.all_day"
-                                    class="absolute -top-2 right-2"
+                                <label
+                                    class="absolute -top-2 right-2 flex items-center gap-2"
                                 >
+                                    <input
+                                        type="checkbox"
+                                        [formField]="form.all_day"
+                                    />
                                     {{ 'COMMON.ALL_DAY' | translate }}
-                                </mat-checkbox>
+                                </label>
                             }
                         </div>
                         <div class="flex-1">
@@ -201,9 +197,13 @@ import { ROOM_CAPACITY_OPTIONS, roomCapacityFilters } from './room-capacity';
                                 [formField]="form.recurrence"
                             ></recurrence-field>
                             @if (model().id) {
-                                <mat-checkbox [formField]="form.update_master">
+                                <label class="flex items-center gap-2">
+                                    <input
+                                        type="checkbox"
+                                        [formField]="form.update_master"
+                                    />
                                     {{ 'FORM.UPDATE_FUTURE' | translate }}
-                                </mat-checkbox>
+                                </label>
                             }
                         </div>
                     }
@@ -240,7 +240,7 @@ import { ROOM_CAPACITY_OPTIONS, roomCapacityFilters } from './room-capacity';
                     @for (option of capacity_options; track option.value) {
                         <button
                             btn
-                            matRipple
+                            ripple
                             class="m-1 min-w-40 flex-1"
                             [class.inverse]="capacity !== option.value"
                             (click)="setCapacity(option.value)"
@@ -263,7 +263,7 @@ import { ROOM_CAPACITY_OPTIONS, roomCapacityFilters } from './room-capacity';
                 class="border-base-300 bg-base-100 sticky bottom-0 z-20 flex justify-between rounded-t-xl border-x border-t p-3"
             >
                 <div></div>
-                <button btn matRipple (click)="searchRooms()">
+                <button btn ripple (click)="searchRooms()">
                     <div class="flex items-center space-x-2">
                         <icon class="text-2xl">search</icon>
                         <div class="flex-1 pr-4">
@@ -290,10 +290,8 @@ import { ROOM_CAPACITY_OPTIONS, roomCapacityFilters } from './room-capacity';
         `,
     ],
     imports: [
-        MatRippleModule,
         IconComponent,
-        MatFormFieldModule,
-        MatInputModule,
+        FormFieldComponent,
         DateFieldComponent,
         DurationFieldComponent,
         RecurrenceFieldComponent,
@@ -303,7 +301,6 @@ import { ROOM_CAPACITY_OPTIONS, roomCapacityFilters } from './room-capacity';
         RouterModule,
         TranslatePipe,
         SettingsToggleComponent,
-        MatCheckboxModule,
         HostSelectFieldComponent,
         UserSearchFieldComponent,
     ],
@@ -391,9 +388,9 @@ export class MeetingFlowDetailsComponent {
         () => !!this.form_value()?.title?.trim(),
     );
     /** Shows the title error once the title field is touched and empty */
-    public readonly title_error: ErrorStateMatcher = {
-        isErrorState: () => this.form.title().touched() && !this.has_title(),
-    };
+    public readonly title_error = computed(
+        () => this.form.title().touched() && !this.has_title(),
+    );
     private readonly _title_input =
         viewChild<ElementRef<HTMLInputElement>>('title_input');
     public readonly start_time_disabled = computed(

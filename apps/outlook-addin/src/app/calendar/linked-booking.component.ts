@@ -1,5 +1,4 @@
 import { Component, computed, input } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { IconComponent } from '@placeos/components';
 import { BookingLinkService, isParkingRequest } from './booking-link.service';
 
@@ -34,7 +33,7 @@ import { BookingLinkService, isParkingRequest } from './booking-link.service';
                     </div>
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="inverse h-9 min-h-0 text-sm"
                         [disabled]="saving()"
                         (click)="link().remove()"
@@ -53,7 +52,7 @@ import { BookingLinkService, isParkingRequest } from './booking-link.service';
                         </span>
                         <button
                             btn
-                            matRipple
+                            ripple
                             class="h-8 min-h-0 text-sm"
                             [disabled]="saving()"
                             (click)="link().update()"
@@ -70,7 +69,7 @@ import { BookingLinkService, isParkingRequest } from './booking-link.service';
                 <span class="flex-1">{{ link().error() }}</span>
                 <button
                     icon
-                    matRipple
+                    ripple
                     aria-label="Close message"
                     (click)="link().clearError()"
                 >
@@ -86,7 +85,7 @@ import { BookingLinkService, isParkingRequest } from './booking-link.service';
             }
         `,
     ],
-    imports: [MatRippleModule, IconComponent],
+    imports: [IconComponent],
 })
 export class LinkedBookingComponent {
     public readonly link = input.required<BookingLinkService>();

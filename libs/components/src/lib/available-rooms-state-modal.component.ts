@@ -1,3 +1,4 @@
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import {
     afterRenderEffect,
     Component,
@@ -9,14 +10,11 @@ import {
     viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { OrganisationService, unique } from '@placeos/common';
 import { requestSpacesForZone } from 'libs/events/src/lib/space.utilities';
 import { AnnounceDirective } from './announce.directive';
-import { DIALOG_TITLE_STYLES } from './confirm-modal.component';
+import { DialogCloseDirective, DialogTitleDirective } from './controls/dialog';
+import { SpinnerComponent } from './controls/spinner.component';
 import { IconComponent } from './icon.component';
 import { LoadErrorComponent } from './load-error.component';
 import { TranslatePipe } from './translate.pipe';
@@ -30,7 +28,7 @@ import { TranslatePipe } from './translate.pipe';
             >
                 <h2
                     #heading
-                    mat-dialog-title
+                    appDialogTitle
                     tabindex="-1"
                     class="px-2 text-xl font-medium focus:outline-none"
                 >
@@ -42,8 +40,8 @@ import { TranslatePipe } from './translate.pipe';
                 @if (!loading()) {
                     <button
                         icon
-                        matRipple
-                        mat-dialog-close
+                        ripple
+                        appDialogClose
                         [attr.aria-label]="'COMMON.CLOSE' | translate"
                     >
                         <icon>close</icon>
@@ -58,7 +56,7 @@ import { TranslatePipe } from './translate.pipe';
                 <main
                     class="flex h-48 w-lg max-w-full flex-col items-center justify-center space-y-2 text-center"
                 >
-                    <mat-spinner diameter="32" aria-hidden="true"></mat-spinner>
+                    <app-spinner diameter="32" aria-hidden="true"></app-spinner>
                     <p announce>{{ 'COMMON.LOADING' | translate }}</p>
                 </main>
             } @else if (!loading()) {
@@ -67,8 +65,9 @@ import { TranslatePipe } from './translate.pipe';
                         <thead class="border-base-200 border-b">
                             <tr>
                                 <td class="w-12 py-1" (click)="toggleRoom('*')">
-                                    <mat-checkbox
-                                        [aria-label]="
+                                    <input
+                                        type="checkbox"
+                                        [attr.aria-label]="
                                             'COMMON.SELECT_ALL' | translate
                                         "
                                         (click)="$event.stopPropagation()"
@@ -82,7 +81,7 @@ import { TranslatePipe } from './translate.pipe';
                                             rooms()?.length !==
                                                 selected().length
                                         "
-                                    ></mat-checkbox>
+                                    />
                                 </td>
                                 <td></td>
                                 <td class="px-8 text-right text-xs">
@@ -105,8 +104,9 @@ import { TranslatePipe } from './translate.pipe';
                                     (click)="toggleRoom(space.id)"
                                 >
                                     <td>
-                                        <mat-checkbox
-                                            [aria-label]="
+                                        <input
+                                            type="checkbox"
+                                            [attr.aria-label]="
                                                 space.display_name || space.name
                                             "
                                             (click)="$event.stopPropagation()"
@@ -114,7 +114,7 @@ import { TranslatePipe } from './translate.pipe';
                                             [checked]="
                                                 selected().includes(space.id)
                                             "
-                                        ></mat-checkbox>
+                                        />
                                     </td>
                                     <td>
                                         {{ space.display_name || space.name }}
@@ -153,7 +153,7 @@ import { TranslatePipe } from './translate.pipe';
                 >
                     <button
                         btn
-                        matRipple
+                        ripple
                         [disabled]="!selected().length"
                         (click)="enableSelected()"
                     >
@@ -161,7 +161,7 @@ import { TranslatePipe } from './translate.pipe';
                     </button>
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="inverse"
                         [disabled]="!selected().length"
                         (click)="disableSelected()"
@@ -175,7 +175,7 @@ import { TranslatePipe } from './translate.pipe';
                 <main
                     class="flex h-48 w-full min-w-64 flex-col items-center justify-center space-y-2 p-16 text-center"
                 >
-                    <mat-spinner diameter="32" aria-hidden="true"></mat-spinner>
+                    <app-spinner diameter="32" aria-hidden="true"></app-spinner>
                     <p announce>
                         {{
                             'APP.CONCIERGE.AVAILABLE_ROOMS_SAVING'
@@ -187,7 +187,6 @@ import { TranslatePipe } from './translate.pipe';
         </div>
     `,
     styles: [
-        DIALOG_TITLE_STYLES,
         `
             td {
                 padding: 0.5rem;
@@ -195,10 +194,9 @@ import { TranslatePipe } from './translate.pipe';
         `,
     ],
     imports: [
-        MatProgressSpinnerModule,
-        MatRippleModule,
-        MatCheckboxModule,
-        MatDialogModule,
+        SpinnerComponent,
+        DialogCloseDirective,
+        DialogTitleDirective,
         TranslatePipe,
         IconComponent,
         AnnounceDirective,
@@ -206,7 +204,7 @@ import { TranslatePipe } from './translate.pipe';
     ],
 })
 export class AvailableRoomsStateModalComponent {
-    private _data = inject(MAT_DIALOG_DATA);
+    private _data = inject(DIALOG_DATA);
     private _org = inject(OrganisationService);
 
     public readonly change = output<string[]>();

@@ -11,9 +11,6 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import {
     AsyncHandler,
     BookingRecurrence,
@@ -25,6 +22,7 @@ import {
 } from '@placeos/common';
 import { addDays, endOfDay } from 'date-fns';
 import { AssetListFieldComponent } from 'libs/assets/src/lib/asset-list-field.component';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { DateFieldComponent } from 'libs/form-fields/src/lib/date-field.component';
@@ -54,7 +52,7 @@ import { DeskListFieldComponent } from './desk-list-field.component';
                 @if (allow_groups) {
                     <section class="flex items-center">
                         <button
-                            matRipple
+                            ripple
                             class="relative flex h-16 flex-1 items-center justify-center space-x-2"
                             [class.text-secondary]="!options()?.group"
                             (click)="setOptions({ group: false, members: [] })"
@@ -70,7 +68,7 @@ import { DeskListFieldComponent } from './desk-list-field.component';
                             ></div>
                         </button>
                         <button
-                            matRipple
+                            ripple
                             class="relative flex h-16 flex-1 items-center justify-center space-x-2"
                             [class.text-secondary]="options()?.group"
                             (click)="setOptions({ group: true })"
@@ -115,19 +113,18 @@ import { DeskListFieldComponent } from './desk-list-field.component';
                                 >{{ 'FORM.TITLE' | translate
                                 }}<span>*</span></label
                             >
-                            <mat-form-field appearance="outline" class="w-full">
+                            <app-form-field class="w-full">
                                 <input
-                                    matInput
                                     [formField]="form().title"
                                     [placeholder]="
                                         'BOOKINGS.DESK_TITLE_PLACEHOLDER'
                                             | translate
                                     "
                                 />
-                                <mat-error>{{
-                                    'FORM.TITLE_REQUIRED' | translate
-                                }}</mat-error>
-                            </mat-form-field>
+                                <div error>
+                                    {{ 'FORM.TITLE_REQUIRED' | translate }}
+                                </div>
+                            </app-form-field>
                         </div>
                         <div class="relative min-w-[256px] flex-1">
                             <label for="date">
@@ -141,12 +138,15 @@ import { DeskListFieldComponent } from './desk-list-field.component';
                                 {{ 'FORM.DATE_REQUIRED' | translate }}
                             </a-date-field>
                             @if (allow_all_day) {
-                                <mat-checkbox
-                                    [formField]="form().all_day"
-                                    class="absolute -top-2 right-0"
+                                <label
+                                    class="absolute -top-2 right-0 flex items-center gap-2"
                                 >
+                                    <input
+                                        type="checkbox"
+                                        [formField]="form().all_day"
+                                    />
                                     {{ 'COMMON.ALL_DAY' | translate }}
-                                </mat-checkbox>
+                                </label>
                             }
                         </div>
                     </div>
@@ -206,33 +206,37 @@ import { DeskListFieldComponent } from './desk-list-field.component';
                                 [available_days]="available_days()"
                             ></recurrence-field>
                             @if (model().id) {
-                                <mat-checkbox
-                                    [formField]="form().update_master"
-                                >
+                                <label class="flex items-center gap-2">
+                                    <input
+                                        type="checkbox"
+                                        [formField]="form().update_master"
+                                    />
                                     {{ 'FORM.UPDATE_FUTURE' | translate }}
-                                </mat-checkbox>
+                                </label>
                             }
                         </div>
                     }
                     @if (can_book_lockers) {
                         <div class="flex items-center space-x-2">
                             <div class="w-1/3 flex-1">
-                                <mat-checkbox
-                                    [ngModel]="requires_locker()"
-                                    (ngModelChange)="
-                                        setUserValues({
-                                            secondary_resource: $event
-                                                ? 'locker'
-                                                : '',
-                                        })
-                                    "
-                                    [ngModelOptions]="{ standalone: true }"
-                                >
+                                <label class="flex items-center gap-2">
+                                    <input
+                                        type="checkbox"
+                                        [ngModel]="requires_locker()"
+                                        (ngModelChange)="
+                                            setUserValues({
+                                                secondary_resource: $event
+                                                    ? 'locker'
+                                                    : '',
+                                            })
+                                        "
+                                        [ngModelOptions]="{ standalone: true }"
+                                    />
                                     {{
                                         'BOOKINGS.DESK_REQUIRE_LOCKER'
                                             | translate
                                     }}
-                                </mat-checkbox>
+                                </label>
                             </div>
                         </div>
                     }
@@ -334,15 +338,13 @@ import { DeskListFieldComponent } from './desk-list-field.component';
         AssetListFieldComponent,
         DeskListFieldComponent,
         UserListFieldComponent,
-        MatCheckboxModule,
         RecurrenceFieldComponent,
         DurationFieldComponent,
         TimeFieldComponent,
         DateFieldComponent,
         FormsModule,
         FormField,
-        MatFormFieldModule,
-        MatInputModule,
+        FormFieldComponent,
         UserSearchFieldComponent,
     ],
 })

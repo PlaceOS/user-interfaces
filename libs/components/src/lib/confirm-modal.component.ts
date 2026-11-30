@@ -9,20 +9,16 @@ import {
     signal,
     viewChild,
 } from '@angular/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialog,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { first } from 'rxjs/operators';
+import { firstValueFrom } from 'rxjs';
+import { first, map } from 'rxjs/operators';
 
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { DIALOG_DATA, Dialog, DialogRef } from '@angular/cdk/dialog';
 import { AsyncHandler } from 'libs/common/src/lib/async-handler.class';
 import { i18n } from 'libs/common/src/lib/locale.service';
 import { ApplicationIcon, DialogEvent } from 'libs/common/src/lib/types';
 import { AnnounceDirective } from './announce.directive';
+import { DialogCloseDirective, DialogTitleDirective } from './controls/dialog';
+import { SpinnerComponent } from './controls/spinner.component';
 import { IconComponent } from './icon.component';
 import { TranslatePipe } from './translate.pipe';
 
@@ -85,25 +81,6 @@ export function filterConfirmContent(html: string): string {
     return body.innerHTML;
 }
 
-/**
- * Styles for a `<h2 mat-dialog-title>` in a modal header. The directive gives
- * the dialog its accessible name. These styles remove the Material title
- * styles, so the header keeps its Tailwind look.
- */
-export const DIALOG_TITLE_STYLES = `
-    h2[mat-dialog-title] {
-        color: inherit;
-        font-family: inherit;
-        letter-spacing: inherit;
-        margin: 0;
-        padding: 0;
-    }
-
-    h2[mat-dialog-title]::before {
-        display: none;
-    }
-`;
-
 export interface ConfirmRepsonse {
     reason: 'done' | '' | null;
     loading: (_: string) => void;
@@ -112,22 +89,27 @@ export interface ConfirmRepsonse {
 
 export async function openConfirmModal(
     data: ConfirmModalData,
-    dialog: MatDialog,
+    dialog: Dialog,
 ): Promise<ConfirmRepsonse> {
-    const ref = dialog.open<ConfirmModalComponent, ConfirmModalData>(
-        ConfirmModalComponent,
-        {
-            ...CONFIRM_METADATA,
-            data,
-        },
+    const ref = dialog.open<
+        Partial<Pick<ConfirmRepsonse, 'reason'>>,
+        ConfirmModalData,
+        ConfirmModalComponent
+    >(ConfirmModalComponent, {
+        ...CONFIRM_METADATA,
+        data,
+    });
+    const confirmed = ref.componentInstance.event.pipe(
+        first((_) => _.reason === 'done'),
+        map(() => ({ reason: 'done' as const })),
     );
+    // The first of a confirm or a close. A close without a result has no reason
+    const result = await Promise.race([
+        firstValueFrom(confirmed),
+        firstValueFrom(ref.closed),
+    ]);
     return {
-        ...(await Promise.race([
-            ref.componentInstance.event
-                .pipe(first((_) => _.reason === 'done'))
-                .toPromise(),
-            ref.afterClosed().toPromise(),
-        ])),
+        reason: result?.reason ?? null,
         loading: (s) => {
             ref.componentInstance.loading?.set(s);
             // Work is running, so the user must not close the modal
@@ -145,7 +127,7 @@ export async function openConfirmModal(
         >
             <h2
                 #heading
-                mat-dialog-title
+                appDialogTitle
                 tabindex="-1"
                 class="px-2 text-xl font-medium focus:outline-none"
             >
@@ -168,7 +150,7 @@ export async function openConfirmModal(
                 <div
                     class="flex h-48 w-full flex-col items-center justify-center space-y-4"
                 >
-                    <mat-spinner diameter="32" aria-hidden="true"></mat-spinner>
+                    <app-spinner diameter="32" aria-hidden="true"></app-spinner>
                     <p announce>{{ loading() }}</p>
                 </div>
             </main>
@@ -179,15 +161,15 @@ export async function openConfirmModal(
             >
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="inverse bg-base-100 flex-1"
-                    mat-dialog-close
+                    appDialogClose
                 >
                     {{ cancel_text() | translate }}
                 </button>
                 <button
                     btn
-                    matRipple
+                    ripple
                     name="accept"
                     class="flex-1"
                     [class.error]="destructive()"
@@ -198,20 +180,19 @@ export async function openConfirmModal(
             </footer>
         }
     `,
-    styles: [DIALOG_TITLE_STYLES],
     imports: [
-        MatProgressSpinnerModule,
+        SpinnerComponent,
         TranslatePipe,
         IconComponent,
-        MatRippleModule,
-        MatDialogModule,
+        DialogCloseDirective,
+        DialogTitleDirective,
         AnnounceDirective,
     ],
 })
 export class ConfirmModalComponent extends AsyncHandler implements OnInit {
     private _dialog_ref =
-        inject<MatDialogRef<ConfirmModalComponent>>(MatDialogRef);
-    private _data = inject<ConfirmModalData>(MAT_DIALOG_DATA);
+        inject<DialogRef<unknown, ConfirmModalComponent>>(DialogRef);
+    private _data = inject<ConfirmModalData>(DIALOG_DATA);
 
     /** Loading state */
     public readonly loading = signal('');

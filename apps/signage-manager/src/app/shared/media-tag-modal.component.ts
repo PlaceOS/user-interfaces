@@ -1,16 +1,10 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject, signal } from '@angular/core';
 import { form, FormField, required, submit } from '@angular/forms/signals';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
 import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import {
-    DIALOG_TITLE_STYLES,
+    DialogCloseDirective,
+    DialogTitleDirective,
+    FormFieldComponent,
     IconComponent,
     TranslatePipe,
 } from '@placeos/components';
@@ -37,7 +31,7 @@ export type MediaTagModalResult =
             class="bg-base-200 m-2 flex w-[calc(100%-1rem)] min-w-0 items-center justify-between overflow-hidden rounded-sm p-2"
         >
             <h2
-                mat-dialog-title
+                appDialogTitle
                 class="min-w-0 flex-1 truncate px-2 text-xl font-medium"
             >
                 {{
@@ -50,8 +44,8 @@ export type MediaTagModalResult =
             <button
                 icon
                 type="button"
-                matRipple
-                mat-dialog-close
+                ripple
+                appDialogClose
                 class="shrink-0"
                 [aria-label]="'COMMON.CANCEL' | translate"
             >
@@ -63,13 +57,9 @@ export type MediaTagModalResult =
                 <label for="media-tag-name">{{
                     'SIGNAGE_MANAGER.TAG_NAME' | translate
                 }}</label>
-                <mat-form-field appearance="outline" class="w-full">
-                    <input
-                        matInput
-                        id="media-tag-name"
-                        [formField]="tag_form.new_tag"
-                    />
-                </mat-form-field>
+                <app-form-field class="w-full">
+                    <input id="media-tag-name" [formField]="tag_form.new_tag" />
+                </app-form-field>
             } @else {
                 <p>
                     {{
@@ -80,12 +70,13 @@ export type MediaTagModalResult =
                     }}
                 </p>
                 @if (data.can_delete_media) {
-                    <mat-checkbox
-                        class="mt-4"
-                        [formField]="tag_form.remove_media"
-                    >
+                    <label class="mt-4 flex items-center gap-2"
+                        ><input
+                            type="checkbox"
+                            [formField]="tag_form.remove_media"
+                        />
                         {{ 'SIGNAGE_MANAGER.DELETE_TAGGED_MEDIA' | translate }}
-                    </mat-checkbox>
+                    </label>
                     <p class="text-base-content/70 mt-1 text-sm">
                         {{
                             (data.include_child_data
@@ -101,16 +92,16 @@ export type MediaTagModalResult =
             <button
                 btn
                 type="button"
-                matRipple
+                ripple
                 class="inverse min-w-32"
-                mat-dialog-close
+                appDialogClose
             >
                 {{ 'COMMON.CANCEL' | translate }}
             </button>
             <button
                 btn
                 type="button"
-                matRipple
+                ripple
                 class="min-w-32"
                 [class.error]="!is_rename"
                 [disabled]="rename_disabled()"
@@ -125,22 +116,19 @@ export type MediaTagModalResult =
             </button>
         </footer>
     `,
-    styles: [DIALOG_TITLE_STYLES],
     imports: [
         FormField,
         IconComponent,
-        MatCheckboxModule,
-        MatDialogModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatRippleModule,
+        DialogCloseDirective,
+        DialogTitleDirective,
+        FormFieldComponent,
         TranslatePipe,
     ],
 })
 export class MediaTagModalComponent {
     private readonly _dialog_ref =
-        inject<MatDialogRef<MediaTagModalComponent>>(MatDialogRef);
-    public readonly data = inject<MediaTagModalData>(MAT_DIALOG_DATA);
+        inject<DialogRef<unknown, MediaTagModalComponent>>(DialogRef);
+    public readonly data = inject<MediaTagModalData>(DIALOG_DATA);
     public readonly is_rename = this.data.action === 'rename';
     public readonly tag_model = signal({
         new_tag: this.data.tag,

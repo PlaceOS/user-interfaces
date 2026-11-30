@@ -1,41 +1,32 @@
-import {
-    MAT_DIALOG_DATA,
-    MatDialog,
-    MatDialogRef,
-} from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { setNotifyOutlet, SettingsService } from '@placeos/common';
+import { clearToasts, SettingsService, toasts } from '@placeos/common';
 import { getHours, getMinutes } from 'date-fns';
 import { MockProvider } from 'ng-mocks';
 import { stringify as stringifyYaml } from 'yaml';
 
 import { AutoReleaseSettingsModalComponent } from '../../app/building-manager/auto-release-settings-modal.component';
 
+import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 
 vi.mock('@placeos/ts-client', { spy: true });
 
 describe('AutoReleaseSettingsModalComponent', () => {
     let spectator: Spectator<AutoReleaseSettingsModalComponent>;
-    let notify_open: ReturnType<typeof vi.fn>;
 
     const createComponent = createComponentFactory({
         component: AutoReleaseSettingsModalComponent,
         detectChanges: false,
         providers: [
-            MockProvider(MAT_DIALOG_DATA, 'bld-1' as any),
-            MockProvider(MatDialogRef, { close: vi.fn() }),
-            MockProvider(MatDialog, { open: vi.fn() }),
+            MockProvider(DIALOG_DATA, 'bld-1' as any),
+            MockProvider(DialogRef, { close: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn() }),
             MockProvider(SettingsService, { get: vi.fn(() => undefined) }),
         ],
     });
 
     beforeEach(() => {
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         (ts_client.querySettings as any).mockReset();
         (ts_client.addSettings as any).mockReset();
         (ts_client.updateSettings as any).mockReset();
@@ -47,11 +38,11 @@ describe('AutoReleaseSettingsModalComponent', () => {
         (ts_client.showMetadata as any).mockResolvedValue({ details: {} });
         (ts_client.updateMetadata as any).mockResolvedValue({ id: 'meta' });
         spectator = createComponent();
-        spectator.inject(MatDialogRef).close.mockClear();
+        spectator.inject(DialogRef).close.mockClear();
     });
 
     afterEach(() => {
-        setNotifyOutlet(null, true);
+        clearToasts();
         vi.restoreAllMocks();
     });
 
@@ -110,7 +101,7 @@ describe('AutoReleaseSettingsModalComponent', () => {
 
         await spectator.component.loadSettings('bld-1');
 
-        expect(spectator.inject(MatDialogRef).close).toHaveBeenCalled();
+        expect(spectator.inject(DialogRef).close).toHaveBeenCalled();
         expect(spectator.component.loading()).toBe('');
     });
 
@@ -148,11 +139,9 @@ describe('AutoReleaseSettingsModalComponent', () => {
         // the `custom` helper key must be stripped from persisted metadata
         const [, meta_body] = (ts_client.updateMetadata as any).mock.calls[0];
         expect('custom' in meta_body.details.auto_release).toBe(false);
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['success'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'success' }),
         );
-        expect(spectator.inject(MatDialogRef).close).toHaveBeenCalled();
+        expect(spectator.inject(DialogRef).close).toHaveBeenCalled();
     });
 });

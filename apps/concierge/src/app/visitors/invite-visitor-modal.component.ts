@@ -1,5 +1,5 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject, signal } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import {
     FullscreenModalShellComponent,
     TranslatePipe,
@@ -44,9 +44,9 @@ import { VisitorInviteSuccessComponent } from 'libs/bookings/src/lib/visitor-inv
 export class InviteVisitorModalComponent {
     private _data = inject<{
         date: number;
-    }>(MAT_DIALOG_DATA);
+    }>(DIALOG_DATA);
     private _dialog_ref =
-        inject<MatDialogRef<InviteVisitorModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, InviteVisitorModalComponent>>(DialogRef);
     private _form = inject(BookingFormService);
 
     public readonly loading = this._form.loading;

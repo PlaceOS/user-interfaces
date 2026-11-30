@@ -1,3 +1,4 @@
+import { Dialog } from '@angular/cdk/dialog';
 import {
     Component,
     OnInit,
@@ -7,11 +8,6 @@ import {
     signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, ParamMap } from '@angular/router';
 import {
     AsyncHandler,
@@ -20,7 +16,11 @@ import {
 } from '@placeos/common';
 import {
     BuildingPipe,
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { BookingRulesModalComponent } from '../ui/booking-rules-modal.component';
@@ -42,15 +42,15 @@ import { RoomManagementService } from './room-management.service';
             </button>
         </div>
         <div class="bg-base-100 flex h-20 items-center space-x-2 px-8">
-            <mat-form-field appearance="outline" class="no-subscript w-60">
-                <mat-select
+            <app-form-field class="no-subscript w-60">
+                <app-select
                     [ngModel]="filters()?.zones"
                     (ngModelChange)="updateZones($event)"
                     [placeholder]="'COMMON.LEVEL_ALL' | translate"
                     multiple
                 >
                     @for (level of levels(); track level) {
-                        <mat-option [value]="level.id">
+                        <app-option [value]="level.id">
                             <div class="flex flex-col-reverse">
                                 @if (use_region) {
                                     <div class="text-xs opacity-70">
@@ -65,17 +65,17 @@ import { RoomManagementService } from './room-management.service';
                                     {{ level.display_name || level.name }}
                                 </div>
                             </div>
-                        </mat-option>
+                        </app-option>
                     }
-                </mat-select>
-            </mat-form-field>
+                </app-select>
+            </app-form-field>
             <div class="w-2 flex-1"></div>
             <button
                 icon
                 default
-                matRipple
+                ripple
                 (click)="manageRestrictions()"
-                [matTooltip]="'APP.CONCIERGE.ROOMS_BOOKING_RULES' | translate"
+                [appTooltip]="'APP.CONCIERGE.ROOMS_BOOKING_RULES' | translate"
                 [attr.aria-label]="
                     'APP.CONCIERGE.ROOMS_BOOKING_RULES' | translate
                 "
@@ -84,23 +84,16 @@ import { RoomManagementService } from './room-management.service';
             </button>
         </div>
     `,
-    styles: [
-        `
-            mat-form-field {
-                height: 3.25rem;
-            }
-        `,
-    ],
     imports: [
         IconComponent,
         TranslatePipe,
-        MatRippleModule,
-        MatFormFieldModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         BuildingPipe,
         SearchbarComponent,
         FormsModule,
-        MatTooltipModule,
+        TooltipDirective,
     ],
 })
 export class RoomManagerTopbarComponent extends AsyncHandler implements OnInit {
@@ -109,7 +102,7 @@ export class RoomManagerTopbarComponent extends AsyncHandler implements OnInit {
     private _route = inject(ActivatedRoute);
     /** Writes filters to the URL after the page transition */
     private readonly _setQueryParams = queryParamsWriter();
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _settings = inject(SettingsService);
 
     private readonly _ready = signal(false);

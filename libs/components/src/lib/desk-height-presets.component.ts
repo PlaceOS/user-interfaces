@@ -7,8 +7,6 @@ import {
     signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatSliderModule } from '@angular/material/slider';
 import { SettingsService } from '@placeos/common';
 import { TranslatePipe } from './translate.pipe';
 
@@ -37,64 +35,54 @@ import { TranslatePipe } from './translate.pipe';
                     'COMMON.DESK_HEIGHT_SITTING' | translate
                 }}</label>
                 <div class="flex items-center space-x-2">
-                    <mat-slider
+                    <input
+                        type="range"
                         min="60"
                         max="80"
                         step="0.5"
-                        discrete
                         class="flex-1"
-                        [displayWith]="formatLabel"
-                    >
-                        <input
-                            matSliderThumb
-                            id="desk-sitting-height"
-                            [ngModel]="desk_sitting_height()"
-                            (ngModelChange)="
-                                desk_sitting_height.set($event);
-                                saveSetting('desk_sitting_height', $event)
-                            "
-                        />
-                    </mat-slider>
+                        id="desk-sitting-height"
+                        [ngModel]="desk_sitting_height()"
+                        (ngModelChange)="
+                            desk_sitting_height.set($event);
+                            saveSetting('desk_sitting_height', $event)
+                        "
+                    />
                     <div class="w-12 text-right text-sm">
-                        {{ desk_sitting_height().toFixed(1) }}cm
+                        {{ formatLabel(desk_sitting_height()) }}
                     </div>
                 </div>
                 <label for="desk-standing-height">{{
                     'COMMON.DESK_HEIGHT_STANDING' | translate
                 }}</label>
                 <div class="mr-2 flex items-center space-x-2">
-                    <mat-slider
+                    <input
+                        type="range"
                         min="90"
                         max="120"
                         step="0.5"
-                        discrete
                         class="flex-1"
-                        [displayWith]="formatLabel"
-                    >
-                        <input
-                            matSliderThumb
-                            id="desk-standing-height"
-                            [ngModel]="desk_standing_height()"
-                            (ngModelChange)="
-                                desk_standing_height.set($event);
-                                saveSetting('desk_standing_height', $event)
-                            "
-                        />
-                    </mat-slider>
+                        id="desk-standing-height"
+                        [ngModel]="desk_standing_height()"
+                        (ngModelChange)="
+                            desk_standing_height.set($event);
+                            saveSetting('desk_standing_height', $event)
+                        "
+                    />
                     <div class="mr-2 w-12 text-right text-sm">
-                        {{ desk_standing_height().toFixed(1) }}cm
+                        {{ formatLabel(desk_standing_height()) }}
                     </div>
                 </div>
             </div>
             @if (show_close()) {
-                <button btn matRipple (click)="onClose()" class="mt-2 w-full">
+                <button btn ripple (click)="onClose()" class="mt-2 w-full">
                     {{ 'COMMON.SAVE' | translate }}
                 </button>
             }
         </div>
     `,
     styles: [``],
-    imports: [TranslatePipe, MatRippleModule, MatSliderModule, FormsModule],
+    imports: [TranslatePipe, FormsModule],
 })
 export class DeskHeightPresetsComponent implements OnInit {
     private _settings = inject(SettingsService);
@@ -124,6 +112,7 @@ export class DeskHeightPresetsComponent implements OnInit {
         this.close.emit();
     }
 
+    /** Text of a desk height, e.g. `72.0cm` */
     public formatLabel(value: number) {
         return `${value.toFixed(1)}cm`;
     }

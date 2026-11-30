@@ -2,10 +2,13 @@ import { Component, OnInit, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import { AsyncHandler, OrganisationService } from '@placeos/common';
-import { TranslatePipe } from '@placeos/components';
+import {
+    FormFieldComponent,
+    OptionComponent,
+    SelectComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import { DateOptionsComponent } from '@placeos/form-fields';
 import { levelSelection } from '../ui/level-selection';
 import { SearchbarComponent } from '../ui/searchbar.component';
@@ -17,31 +20,31 @@ import { VisitorsStateService } from './visitors-state.service';
         <div
             class="border-base-200 bg-base-100 flex h-20 items-center space-x-2 border-b px-4"
         >
-            <mat-form-field appearance="outline">
-                <mat-select
+            <app-form-field>
+                <app-select
                     multiple
                     [(ngModel)]="zones"
                     (ngModelChange)="updateZones($event)"
                     [placeholder]="'COMMON.LEVEL_ALL' | translate"
                 >
                     @for (level of levels(); track level.id) {
-                        <mat-option [value]="level.id">
+                        <app-option [value]="level.id">
                             {{ level.display_name || level.name }}
-                        </mat-option>
+                        </app-option>
                     }
-                </mat-select>
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-                <mat-select
+                </app-select>
+            </app-form-field>
+            <app-form-field>
+                <app-select
                     [ngModel]="filters()?.period || 1"
                     (ngModelChange)="setFilters({ period: $event })"
                     placeholder="Viewing Period"
                 >
-                    <mat-option [value]="1">Show Day</mat-option>
-                    <mat-option [value]="7">Show Week</mat-option>
-                    <mat-option [value]="30">Show Month</mat-option>
-                </mat-select>
-            </mat-form-field>
+                    <app-option [value]="1">Show Day</app-option>
+                    <app-option [value]="7">Show Week</app-option>
+                    <app-option [value]="30">Show Month</app-option>
+                </app-select>
+            </app-form-field>
             <div class="w-2 flex-1"></div>
             <searchbar
                 class="mr-2"
@@ -50,19 +53,12 @@ import { VisitorsStateService } from './visitors-state.service';
             <date-options (dateChange)="setDate($event)"></date-options>
         </div>
     `,
-    styles: [
-        `
-            mat-form-field {
-                height: 3.25em;
-                width: 8em;
-            }
-        `,
-    ],
     imports: [
         DateOptionsComponent,
         SearchbarComponent,
-        MatFormFieldModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         FormsModule,
         TranslatePipe,
     ],

@@ -7,7 +7,6 @@ import {
     output,
     signal,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { Space, ViewerFeature } from '@placeos/common';
 
 import { OrganisationService } from '@placeos/common';
@@ -39,7 +38,7 @@ import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
                 <button
                     [attr.aria-label]="'COMMON.BACK' | translate"
                     icon
-                    matRipple
+                    ripple
                     name="close-space-details"
                     (click)="close.emit()"
                     class="bg-base-100 absolute top-2 left-2 lg:hidden"
@@ -54,7 +53,7 @@ import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
                         ) | translate
                     "
                     icon
-                    matRipple
+                    ripple
                     name="toggle-space-favourite-details"
                     [class.text-info]="fav()"
                     (click)="toggleFav.emit()"
@@ -178,7 +177,6 @@ import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
     styles: [``],
     imports: [
         TranslatePipe,
-        MatRippleModule,
         InteractiveMapComponent,
         ImageCarouselComponent,
         IconComponent,

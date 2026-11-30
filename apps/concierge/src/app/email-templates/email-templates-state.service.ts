@@ -1,5 +1,5 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { computed, inject, Injectable, resource, signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
     AsyncHandler,
     i18n,
@@ -54,7 +54,7 @@ export interface EmailTemplatesFilters {
 export class EmailTemplatesStateService extends AsyncHandler {
     private _org = inject(OrganisationService);
     private _settings = inject(SettingsService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
 
     private _filters = signal<EmailTemplatesFilters>({});
     private _change = signal(0);

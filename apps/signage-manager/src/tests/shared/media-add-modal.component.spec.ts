@@ -1,7 +1,7 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { setNotifyOutlet } from '@placeos/common';
+import { clearToasts, toasts } from '@placeos/common';
 import { SignagePlugin } from '@placeos/ts-client';
 import { SignageMediaService } from '../../app/media/signage-media.service';
 import {
@@ -9,11 +9,6 @@ import {
     MediaAddModalData,
 } from '../../app/shared/media-add-modal.component';
 import { SignagePluginService } from '../../app/signage-plugin.service';
-
-const notify_open = vi.fn(() => ({
-    onAction: () => ({ subscribe: () => ({ unsubscribe: () => {} }) }),
-    dismiss: vi.fn(),
-}));
 
 describe('MediaAddModalComponent', () => {
     const dialog_ref = { close: vi.fn() };
@@ -29,8 +24,8 @@ describe('MediaAddModalComponent', () => {
         await TestBed.configureTestingModule({
             imports: [MediaAddModalComponent],
             providers: [
-                { provide: MAT_DIALOG_DATA, useValue: data },
-                { provide: MatDialogRef, useValue: dialog_ref },
+                { provide: DIALOG_DATA, useValue: data },
+                { provide: DialogRef, useValue: dialog_ref },
                 { provide: SignageMediaService, useValue: media_service },
                 { provide: SignagePluginService, useValue: plugin_service },
             ],
@@ -45,7 +40,7 @@ describe('MediaAddModalComponent', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         plugins.set([]);
         widgets.set([]);
         TestBed.resetTestingModule();
@@ -69,10 +64,8 @@ describe('MediaAddModalComponent', () => {
 
         await component.add();
 
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'error' }),
         );
         expect(dialog_ref.close).not.toHaveBeenCalled();
         expect(media_service.addMediaFromLink).not.toHaveBeenCalled();
@@ -101,10 +94,8 @@ describe('MediaAddModalComponent', () => {
         expect(media_service.addMediaFromLink).toHaveBeenCalledWith(
             'https://example.com/promo',
         );
-        expect(notify_open).not.toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).not.toContainEqual(
+            expect.objectContaining({ type: 'error' }),
         );
     });
 

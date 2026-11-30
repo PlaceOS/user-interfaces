@@ -7,8 +7,6 @@ import {
     OnInit,
     signal,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     AsyncHandler,
     CateringOrder,
@@ -18,6 +16,7 @@ import {
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 import { CateringOrderAlertsService } from './catering-order-alerts.service';
 import { orderLevelFinder, orderLocation } from './catering-order-details';
 import { deliveryRuns } from './catering-order-tools';
@@ -71,9 +70,9 @@ const BOARD_STATUSES: CateringOrder['status'][] = [
                         | translate
                 "
                 icon
-                matRipple
+                ripple
                 class="h-12 w-12"
-                [matTooltip]="
+                [appTooltip]="
                     (alerts_on() ? 'CATERING.ALERTS_OFF' : 'CATERING.ALERTS_ON')
                         | translate
                 "
@@ -90,9 +89,9 @@ const BOARD_STATUSES: CateringOrder['status'][] = [
             <button
                 [attr.aria-label]="'CATERING.FULLSCREEN' | translate"
                 icon
-                matRipple
+                ripple
                 class="h-12 w-12"
-                [matTooltip]="'CATERING.FULLSCREEN' | translate"
+                [appTooltip]="'CATERING.FULLSCREEN' | translate"
                 (click)="toggleFullscreen()"
             >
                 <icon class="text-2xl">
@@ -208,7 +207,7 @@ const BOARD_STATUSES: CateringOrder['status'][] = [
                 }
                 @if (next) {
                     <button
-                        matRipple
+                        ripple
                         next-status
                         class="flex h-14 w-full items-center justify-center gap-2 rounded-sm text-lg font-medium text-black"
                         [style.background-color]="status(next)?.colour"
@@ -233,8 +232,7 @@ const BOARD_STATUSES: CateringOrder['status'][] = [
     ],
     imports: [
         DatePipe,
-        MatRippleModule,
-        MatTooltipModule,
+        TooltipDirective,
         IconComponent,
         TranslatePipe,
         NgTemplateOutlet,

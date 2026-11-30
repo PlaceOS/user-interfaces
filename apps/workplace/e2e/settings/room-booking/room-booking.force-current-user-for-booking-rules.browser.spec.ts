@@ -151,9 +151,7 @@ test("events.force_current_user_for_booking_rules=false applies the delegate's r
     audit.expected_error = { text: refusal, seen: 0 };
     await confirm.click();
     // The refusal is shown to the user, for the selected room.
-    await expect(page.locator('mat-snack-bar-container')).toContainText(
-        refusal,
-    );
+    await expect(page.locator('app-toast-stack .toast')).toContainText(refusal);
     // Rules were evaluated against the delegate (resolved exactly once),
     // whose group hides the room.
     await expect.poll(() => audit.fixtures[HOST_PATH] ?? 0).toBe(1);

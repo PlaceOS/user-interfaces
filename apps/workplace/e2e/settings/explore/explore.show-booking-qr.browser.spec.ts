@@ -150,10 +150,10 @@ for (const enabled of [true, false]) {
                     }, ROOM.map_id),
                 )
                 .toEqual(['mousedown', 'mouseup', 'touchend', 'touchstart']);
-            await expect(page.locator('mat-dialog-container')).toHaveCount(0);
+            await expect(page.locator('.cdk-dialog-container')).toHaveCount(0);
             // Down/up is shorter than the source's 300 ms panning threshold.
             await feature.click({ position: { x: 10, y: 10 }, delay: 30 });
-            const dialog = page.locator('mat-dialog-container');
+            const dialog = page.locator('.cdk-dialog-container');
             await expect(dialog).toHaveCount(1);
             await expect(dialog).toBeVisible();
             const qr_dialog = dialog.locator('explore-book-qr');

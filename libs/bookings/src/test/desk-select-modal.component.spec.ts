@@ -1,16 +1,11 @@
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { Spectator, createComponentFactory } from '@ngneat/spectator/vitest';
 import { SettingsService } from '@placeos/common';
 import { createSettingsServiceMock } from '@placeos/common/tests';
-import { MockComponent, MockModule, MockPipe } from 'ng-mocks';
+import { MockComponent, MockDirective, MockPipe } from 'ng-mocks';
 import type { Mock } from 'vitest';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { BookingFormService } from '../lib/booking-form.service';
@@ -30,8 +25,8 @@ describe('DeskSelectModalComponent', () => {
     const createComponent = createComponentFactory({
         component: DeskSelectModalComponent,
         providers: [
-            { provide: MAT_DIALOG_DATA, useFactory: () => data },
-            { provide: MatDialogRef, useValue: dialog_ref },
+            { provide: DIALOG_DATA, useFactory: () => data },
+            { provide: DialogRef, useValue: dialog_ref },
             {
                 provide: BookingFormService,
                 useValue: { setOptions: vi.fn() },
@@ -47,11 +42,7 @@ describe('DeskSelectModalComponent', () => {
             MockComponent(DeskFiltersDisplayComponent),
             MockPipe(TranslatePipe, (v) => v),
         ],
-        imports: [
-            MockModule(MatDialogModule),
-            MockModule(MatTooltipModule),
-            MockModule(MatRippleModule),
-        ],
+        imports: [MockDirective(TooltipDirective)],
     });
 
     beforeEach(() => {

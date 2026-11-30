@@ -1,3 +1,4 @@
+import { DIALOG_DATA, Dialog, DialogRef } from '@angular/cdk/dialog';
 import {
     Component,
     computed,
@@ -7,21 +8,14 @@ import {
     signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialog,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { i18n, notifyError } from '@placeos/common';
 import {
+    FormFieldComponent,
     FullscreenModalShellComponent,
     IconComponent,
     SettingsToggleComponent,
+    SpinnerComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { PlaceGroup, PlaceGroupAdMappings } from '@placeos/ts-client';
@@ -62,7 +56,7 @@ interface AdGroupRow {
             <div class="flex w-[36rem] max-w-full flex-col gap-4">
                 @if (!loaded()) {
                     <div class="flex justify-center p-8" role="status">
-                        <mat-spinner diameter="32" aria-hidden="true" />
+                        <app-spinner diameter="32" aria-hidden="true" />
                         <span class="sr-only">{{
                             'COMMON.LOADING' | translate
                         }}</span>
@@ -145,8 +139,8 @@ interface AdGroupRow {
                                         icon
                                         default
                                         type="button"
-                                        matRipple
-                                        [matTooltip]="
+                                        ripple
+                                        [appTooltip]="
                                             'SIGNAGE_MANAGER.AD_GROUP_EDIT_PERMS'
                                                 | translate
                                         "
@@ -168,8 +162,8 @@ interface AdGroupRow {
                                         default
                                         error
                                         type="button"
-                                        matRipple
-                                        [matTooltip]="
+                                        ripple
+                                        [appTooltip]="
                                             'SIGNAGE_MANAGER.AD_GROUP_REMOVE'
                                                 | translate
                                         "
@@ -207,12 +201,8 @@ interface AdGroupRow {
                                     }}
                                 </p>
                                 <div class="flex items-center gap-2">
-                                    <mat-form-field
-                                        appearance="outline"
-                                        class="no-subscript flex-1"
-                                    >
+                                    <app-form-field class="no-subscript flex-1">
                                         <input
-                                            matInput
                                             name="ad-group-id"
                                             [(ngModel)]="manual_id"
                                             [placeholder]="
@@ -224,13 +214,9 @@ interface AdGroupRow {
                                                     | translate
                                             "
                                         />
-                                    </mat-form-field>
-                                    <mat-form-field
-                                        appearance="outline"
-                                        class="no-subscript flex-1"
-                                    >
+                                    </app-form-field>
+                                    <app-form-field class="no-subscript flex-1">
                                         <input
-                                            matInput
                                             name="ad-group-name"
                                             [(ngModel)]="manual_name"
                                             [placeholder]="
@@ -242,14 +228,14 @@ interface AdGroupRow {
                                                     | translate
                                             "
                                         />
-                                    </mat-form-field>
+                                    </app-form-field>
                                     <button
                                         icon
                                         default
                                         type="button"
-                                        matRipple
+                                        ripple
                                         [disabled]="!manual_id().trim()"
-                                        [matTooltip]="
+                                        [appTooltip]="
                                             'SIGNAGE_MANAGER.AD_GROUP_ADD'
                                                 | translate
                                         "
@@ -263,12 +249,8 @@ interface AdGroupRow {
                                     </button>
                                 </div>
                             } @else {
-                                <mat-form-field
-                                    appearance="outline"
-                                    class="no-subscript w-full"
-                                >
+                                <app-form-field class="no-subscript w-full">
                                     <input
-                                        matInput
                                         name="ad-group-search"
                                         [(ngModel)]="search"
                                         [placeholder]="
@@ -280,7 +262,7 @@ interface AdGroupRow {
                                                 | translate
                                         "
                                     />
-                                </mat-form-field>
+                                </app-form-field>
                                 <div
                                     class="flex max-h-60 flex-col gap-1 overflow-auto"
                                 >
@@ -290,7 +272,7 @@ interface AdGroupRow {
                                     ) {
                                         <button
                                             type="button"
-                                            matRipple
+                                            ripple
                                             class="hover:bg-base-200 flex w-full items-center gap-2 rounded-sm p-2 text-left"
                                             (click)="
                                                 addMapping(item.id, item.name)
@@ -329,7 +311,7 @@ interface AdGroupRow {
                                             class="flex justify-center p-2"
                                             role="status"
                                         >
-                                            <mat-spinner
+                                            <app-spinner
                                                 diameter="24"
                                                 aria-hidden="true"
                                             />
@@ -350,21 +332,19 @@ interface AdGroupRow {
         FullscreenModalShellComponent,
         FormsModule,
         IconComponent,
-        MatFormFieldModule,
-        MatInputModule,
-        MatProgressSpinnerModule,
-        MatRippleModule,
-        MatTooltipModule,
+        FormFieldComponent,
+        SpinnerComponent,
+        TooltipDirective,
         SettingsToggleComponent,
         TranslatePipe,
         SignageGroupPermissionLabelsComponent,
     ],
 })
 export class SignageGroupAccessModalComponent {
-    private readonly _data = inject<{ group: PlaceGroup }>(MAT_DIALOG_DATA);
+    private readonly _data = inject<{ group: PlaceGroup }>(DIALOG_DATA);
     private readonly _dialog_ref =
-        inject<MatDialogRef<SignageGroupAccessModalComponent>>(MatDialogRef);
-    private readonly _dialog = inject(MatDialog);
+        inject<DialogRef<unknown, SignageGroupAccessModalComponent>>(DialogRef);
+    private readonly _dialog = inject(Dialog);
     private readonly _group_admin = inject(SignageGroupAdminService);
 
     public readonly group = this._data.group;

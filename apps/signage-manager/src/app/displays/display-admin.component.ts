@@ -7,9 +7,6 @@ import {
     signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import {
     AsyncHandler,
     isRemoteDebugDeviceOnline,
@@ -19,6 +16,7 @@ import {
     remoteSetupModule,
 } from '@placeos/common';
 import {
+    FormFieldComponent,
     IconComponent,
     RemoteDebugPanelComponent,
     RemoteDebugViewService,
@@ -95,7 +93,7 @@ function playerDisplayId(url: string) {
                     <p class="opacity-70">
                         The zone bindings could not be read.
                     </p>
-                    <button btn matRipple type="button" (click)="retry()">
+                    <button btn ripple type="button" (click)="retry()">
                         Try again
                     </button>
                 </div>
@@ -104,7 +102,7 @@ function playerDisplayId(url: string) {
                     <span class="text-sm opacity-70">Devices:</span>
                     @for (chip of device_chips(); track chip.id) {
                         <button
-                            matRipple
+                            ripple
                             type="button"
                             class="border-base-300 flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-sm"
                             [class.bg-secondary]="chip.id === selected()"
@@ -136,21 +134,17 @@ function playerDisplayId(url: string) {
                         class="ml-auto flex items-center gap-2"
                         (ngSubmit)="openTyped()"
                     >
-                        <mat-form-field
-                            appearance="outline"
-                            subscriptSizing="dynamic"
-                        >
+                        <app-form-field class="no-subscript">
                             <input
-                                matInput
                                 name="device"
                                 placeholder="Other device ID"
                                 aria-label="Other device ID"
                                 [(ngModel)]="typed_id"
                             />
-                        </mat-form-field>
+                        </app-form-field>
                         <button
                             btn
-                            matRipple
+                            ripple
                             type="submit"
                             [disabled]="!typed_id.trim()"
                         >
@@ -173,9 +167,7 @@ function playerDisplayId(url: string) {
     `,
     imports: [
         FormsModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatRippleModule,
+        FormFieldComponent,
         IconComponent,
         RemoteDebugPanelComponent,
     ],

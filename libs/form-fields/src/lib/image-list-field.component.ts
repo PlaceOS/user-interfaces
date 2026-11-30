@@ -1,5 +1,4 @@
 import { Clipboard } from '@angular/cdk/clipboard';
-import { COMMA, ENTER } from '@angular/cdk/keycodes';
 import {
     AfterViewInit,
     Component,
@@ -11,12 +10,8 @@ import {
     signal,
     viewChild,
 } from '@angular/core';
-import { MatChipInputEvent, MatChipsModule } from '@angular/material/chips';
 
-import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { Dialog } from '@angular/cdk/dialog';
 import {
     AsyncHandler,
     i18n,
@@ -28,6 +23,10 @@ import {
     UploadsService,
 } from '@placeos/common';
 import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticated-image.directive';
+import { ChipListComponent } from 'libs/components/src/lib/controls/chip-list.component';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { ImageViewerComponent } from 'libs/components/src/lib/image-viewer.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
@@ -134,15 +133,14 @@ export interface PendingImageUpload {
                     upload
                     class="border-base-content/10 bg-base-200 flex h-32 w-36 shrink-0 items-center justify-center rounded-sm border bg-cover bg-center"
                     [style.transform]="'translate(-' + offset() + '00%)'"
-                    [matTooltip]="item.error"
+                    [appTooltip]="item.error"
                     (click)="retryUpload(item)"
                 >
                     @if (!item.error) {
-                        <mat-progress-spinner
+                        <app-spinner
                             [value]="item.progress"
                             [diameter]="64"
-                            mode="determinate"
-                        ></mat-progress-spinner>
+                        ></app-spinner>
                     }
                     @if (item.error) {
                         <icon class="text-error text-6xl" [label]="item.error"
@@ -162,7 +160,7 @@ export interface PendingImageUpload {
             @if (length() > view_space()) {
                 <button
                     icon
-                    matRipple
+                    ripple
                     [disabled]="offset() === 0"
                     class="bg-base-100 absolute top-1/2 left-0 -translate-y-1/2 transform"
                     (click)="previousOffset()"
@@ -174,7 +172,7 @@ export interface PendingImageUpload {
             @if (length() > view_space()) {
                 <button
                     icon
-                    matRipple
+                    ripple
                     [disabled]="offset() >= length() - view_space()"
                     class="bg-base-100 absolute top-1/2 right-0 -translate-y-1/2 transform"
                     (click)="nextOffset()"
@@ -184,34 +182,15 @@ export interface PendingImageUpload {
                 </button>
             }
         </div>
-        <mat-form-field appearance="outline" class="w-full">
-            <mat-chip-grid
-                #chipList
+        <app-form-field class="w-full">
+            <app-chip-list
                 [attr.aria-label]="'COMMON.IMAGES' | translate"
-                [disabled]="disabled()"
-            >
-                @for (item of list(); track item) {
-                    <mat-chip-row (removed)="removeImage(item)">
-                        <div class="max-w-md truncate">{{ item }}</div>
-                        <button
-                            matChipRemove
-                            [attr.aria-label]="
-                                'COMMON.REMOVE_ITEM' | translate: { item }
-                            "
-                        >
-                            <icon>cancel</icon>
-                        </button>
-                    </mat-chip-row>
-                }
-            </mat-chip-grid>
-            <input
                 [placeholder]="'COMMON.IMAGE_ADD_URL' | translate"
-                [matChipInputFor]="chipList"
-                [matChipInputSeparatorKeyCodes]="separators"
-                [matChipInputAddOnBlur]="true"
-                (matChipInputTokenEnd)="addImage($event)"
+                [disabled]="disabled()"
+                [value]="list()"
+                (valueChange)="setValue([...$event])"
             />
-        </mat-form-field>
+        </app-form-field>
     `,
     styles: [
         `
@@ -246,10 +225,10 @@ export interface PendingImageUpload {
     ],
     providers: [provideValueAccessor(() => ImageListFieldComponent)],
     imports: [
-        MatFormFieldModule,
-        MatChipsModule,
-        MatProgressSpinnerModule,
-        MatTooltipModule,
+        FormFieldComponent,
+        ChipListComponent,
+        SpinnerComponent,
+        TooltipDirective,
         IconComponent,
         TranslatePipe,
         AuthenticatedImageDirective,
@@ -261,7 +240,7 @@ export class ImageListFieldComponent
 {
     private _clipboard = inject(Clipboard);
     private _uploads = inject(UploadsService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _injector = inject(Injector);
 
     /** List of images */
@@ -276,7 +255,6 @@ export class ImageListFieldComponent
     public readonly dragging = signal(false);
 
     public readonly view_space = signal(0);
-    public readonly separators = [COMMA, ENTER];
 
     public readonly length = computed(
         () => this.list().length + this.uploads().length + 1,
@@ -320,12 +298,6 @@ export class ImageListFieldComponent
 
     public removeImage(url: string) {
         this.setValue(this.list().filter((_) => _ !== url));
-    }
-
-    public addImage(event: MatChipInputEvent) {
-        if (!event.value) return;
-        this.setValue(unique([...this.list(), event.value]));
-        event.chipInput.inputElement.value = '';
     }
 
     public addImageUrl(url: string) {

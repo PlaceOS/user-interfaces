@@ -1,8 +1,8 @@
-import { MatDialog } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MAP_FEATURE_DATA } from '@placeos/common';
 import { MockProvider, ngMocks } from 'ng-mocks';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { ExploreLockerBankInfoComponent } from '../lib/explore-locker-bank-info.component';
 import { ExploreLockerBankModalComponent } from '../lib/explore-locker-bank-modal.component';
 
@@ -26,7 +26,7 @@ describe('ExploreLockerBankInfoComponent', () => {
         ...ngMocks.guts(null),
         providers: [
             MockProvider(MAP_FEATURE_DATA, details),
-            MockProvider(MatDialog, { open }),
+            MockProvider(Dialog, { open }),
         ],
     });
 

@@ -12,9 +12,7 @@ for (const enabled of [false, true]) {
             const details = await openRoom(staffPage, audit, {
                 'app.events.allow_all_day': enabled,
             });
-            const checkbox = details.locator(
-                'mat-checkbox input[type="checkbox"]',
-            );
+            const checkbox = details.locator('input[type="checkbox"]');
             const time = details.locator(
                 'time-field[name="time"] button[time-field]',
             );

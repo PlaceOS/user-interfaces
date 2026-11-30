@@ -1,9 +1,6 @@
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { CommonModule, DatePipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { ParkingSpacePipe } from '@placeos/assets';
 import {
     AsyncHandler,
@@ -11,7 +8,12 @@ import {
     settingSignal,
     SettingsService,
 } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    ProgressBarComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import { addDays, isSameDay, startOfWeek } from 'date-fns';
 import { ParkingStateService } from './parking-state.service';
 import {
@@ -23,7 +25,7 @@ import {
 @Component({
     selector: 'parking-bookings-week-view',
     template: `
-        <mat-progress-bar
+        <app-progress-bar
             [class.opacity-0]="!loading().includes('[BOOKINGS]')"
             class="sticky left-0 w-full"
         />
@@ -187,7 +189,7 @@ import {
                                     </div>
                                 }
                                 <button
-                                    matRipple
+                                    ripple
                                     class="my-1 min-h-6 w-full flex-1 rounded-full border-none text-left text-xs"
                                     [class.text-success-content]="
                                         booking.status === 'approved' &&
@@ -256,7 +258,7 @@ import {
                                         !isAssignedBooking(booking) &&
                                         !isCancelledBooking(booking)
                                     "
-                                    [matMenuTriggerFor]="menu"
+                                    [cdkMenuTriggerFor]="menu"
                                     [disabled]="isStatusActionDisabled(booking)"
                                 >
                                     <div
@@ -279,56 +281,58 @@ import {
                                     </div>
                                 </button>
                                 <div class="mt-1 flex items-center gap-1">
-                                    <mat-menu #menu="matMenu">
-                                        <button
-                                            mat-menu-item
-                                            [disabled]="
-                                                !canApproveBooking(booking)
-                                            "
-                                            (click)="approve(booking)"
-                                        >
-                                            <div
-                                                class="flex items-center space-x-2"
+                                    <ng-template #menu
+                                        ><div cdkMenu>
+                                            <button
+                                                cdkMenuItem
+                                                [disabled]="
+                                                    !canApproveBooking(booking)
+                                                "
+                                                (click)="approve(booking)"
                                             >
-                                                <icon class="text-2xl"
-                                                    >event_available</icon
+                                                <div
+                                                    class="flex items-center space-x-2"
                                                 >
-                                                <div class="pr-2">
-                                                    {{
-                                                        'APP.CONCIERGE.PARKING_APPROVE'
-                                                            | translate
-                                                    }}
+                                                    <icon class="text-2xl"
+                                                        >event_available</icon
+                                                    >
+                                                    <div class="pr-2">
+                                                        {{
+                                                            'APP.CONCIERGE.PARKING_APPROVE'
+                                                                | translate
+                                                        }}
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        </button>
-                                        <button
-                                            mat-menu-item
-                                            [disabled]="
-                                                !canApproveBooking(booking)
-                                            "
-                                            (click)="reject(booking)"
-                                        >
-                                            <div
-                                                class="flex items-center space-x-2"
+                                            </button>
+                                            <button
+                                                cdkMenuItem
+                                                [disabled]="
+                                                    !canApproveBooking(booking)
+                                                "
+                                                (click)="reject(booking)"
                                             >
-                                                <icon class="text-2xl"
-                                                    >event_busy</icon
+                                                <div
+                                                    class="flex items-center space-x-2"
                                                 >
-                                                <div class="pr-2">
-                                                    {{
-                                                        'APP.CONCIERGE.PARKING_DECLINE'
-                                                            | translate
-                                                    }}
+                                                    <icon class="text-2xl"
+                                                        >event_busy</icon
+                                                    >
+                                                    <div class="pr-2">
+                                                        {{
+                                                            'APP.CONCIERGE.PARKING_DECLINE'
+                                                                | translate
+                                                        }}
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        </button>
-                                    </mat-menu>
+                                            </button>
+                                        </div></ng-template
+                                    >
                                     @if (isRequest(booking)) {
                                         @if (!hide_assign_space) {
                                             <button
                                                 icon
                                                 default
-                                                matRipple
+                                                ripple
                                                 class="text-xs"
                                                 [disabled]="
                                                     booking.checked_in ||
@@ -338,7 +342,7 @@ import {
                                                         'ended' ||
                                                     isCancelledBooking(booking)
                                                 "
-                                                [matTooltip]="
+                                                [appTooltip]="
                                                     'APP.CONCIERGE.PARKING_ASSIGN_SPACE'
                                                         | translate
                                                 "
@@ -358,7 +362,7 @@ import {
                                         <button
                                             icon
                                             default
-                                            matRipple
+                                            ripple
                                             class="text-xs"
                                             [disabled]="
                                                 booking.checked_in ||
@@ -368,7 +372,7 @@ import {
                                                 isCancelledBooking(booking) ||
                                                 booking.instance
                                             "
-                                            [matTooltip]="
+                                            [appTooltip]="
                                                 'APP.CONCIERGE.PARKING_EDIT'
                                                     | translate
                                             "
@@ -385,7 +389,7 @@ import {
                                         <button
                                             icon
                                             default
-                                            matRipple
+                                            ripple
                                             class="text-xs"
                                             [disabled]="
                                                 booking.checked_in ||
@@ -394,7 +398,7 @@ import {
                                                 booking.status === 'ended' ||
                                                 isCancelledBooking(booking)
                                             "
-                                            [matTooltip]="
+                                            [appTooltip]="
                                                 'BOOKINGS.ACTION_DELETE'
                                                     | translate
                                             "
@@ -437,10 +441,11 @@ import {
     ],
     imports: [
         CommonModule,
-        MatProgressBarModule,
-        MatRippleModule,
-        MatMenuModule,
-        MatTooltipModule,
+        ProgressBarComponent,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
+        TooltipDirective,
         IconComponent,
         TranslatePipe,
         ParkingSpacePipe,

@@ -12,7 +12,6 @@ import {
     untracked,
     type WritableSignal,
 } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { Event, NavigationEnd, Router } from '@angular/router';
 import {
     AsyncHandler,
@@ -109,6 +108,7 @@ import {
 } from './bookings.fn';
 import { DeskQuestionsModalComponent } from './desk-questions-modal.component';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { AssetStateService } from 'libs/assets/src/lib/asset-state.service';
 import { validateAssetRequestsForResource } from 'libs/assets/src/lib/assets.fn';
 import { findDeskByLegacyId } from 'libs/assets/src/lib/desk-assets.fn';
@@ -242,7 +242,7 @@ export class BookingFormService extends AsyncHandler {
     private _router = inject(Router);
     private _settings = inject(SettingsService);
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _payments = inject(PaymentsService);
     private _assets = inject(AssetStateService);
     private _calendar = inject(CalendarService);
@@ -2427,7 +2427,7 @@ export class BookingFormService extends AsyncHandler {
                     if (event?.reason === 'done') finish(event);
                 }),
             );
-            subs.push(ref.afterClosed().subscribe((event) => finish(event)));
+            subs.push(ref.closed.subscribe((event) => finish(event)));
         });
         if (result?.reason !== 'done') throw 'User cancelled';
         const form = ref.componentInstance.model();

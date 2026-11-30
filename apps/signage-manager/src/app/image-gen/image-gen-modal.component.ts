@@ -11,27 +11,22 @@ import {
     viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { i18n, notifyError, notifySuccess } from '@placeos/common';
 import {
     AnnounceDirective,
     AuthenticatedImageDirective,
+    DialogCloseDirective,
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
+    SpinnerComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { SignageMedia } from '@placeos/ts-client';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { brandEditingOn, canEditBrandKit } from '../branding/brand-access';
 import { SignageMediaService } from '../media/signage-media.service';
 import { SignagePlaylistService } from '../playlists/signage-playlist.service';
@@ -92,8 +87,8 @@ interface Candidate {
                 <button
                     icon
                     type="button"
-                    matRipple
-                    mat-dialog-close
+                    ripple
+                    appDialogClose
                     [disabled]="saving()"
                     [attr.aria-label]="'COMMON.CLOSE' | translate"
                 >
@@ -126,7 +121,7 @@ interface Candidate {
                         } @else if (selected()) {
                             <!-- the pick is still being read; the source
                                  image here would look like the result -->
-                            <mat-spinner diameter="32"></mat-spinner>
+                            <app-spinner diameter="32"></app-spinner>
                         } @else if (source_url()) {
                             <img
                                 auth
@@ -151,10 +146,10 @@ interface Candidate {
                             <div
                                 class="absolute inset-0 flex flex-col items-center justify-center gap-3"
                             >
-                                <mat-spinner
+                                <app-spinner
                                     diameter="48"
                                     aria-hidden="true"
-                                ></mat-spinner>
+                                ></app-spinner>
                                 <p class="m-0 text-sm" announce>
                                     {{
                                         'SIGNAGE_MANAGER.IMAGE_GEN_WORKING'
@@ -203,7 +198,7 @@ interface Candidate {
                                             selected()?.upload_id ===
                                             candidate.upload_id
                                         "
-                                        [matTooltip]="versionLabel(candidate)"
+                                        [appTooltip]="versionLabel(candidate)"
                                         (click)="select(candidate)"
                                     >
                                         <img
@@ -236,12 +231,8 @@ interface Candidate {
                                         ) | translate
                                     }}</label
                                 >
-                                <mat-form-field
-                                    appearance="outline"
-                                    class="no-subscript w-full"
-                                >
+                                <app-form-field class="no-subscript w-full">
                                     <textarea
-                                        matInput
                                         id="image-gen-brief"
                                         rows="4"
                                         [placeholder]="
@@ -254,14 +245,14 @@ interface Candidate {
                                         (keydown.control.enter)="start()"
                                         (keydown.meta.enter)="start()"
                                     ></textarea>
-                                </mat-form-field>
+                                </app-form-field>
                             </div>
 
                             <!-- an edit comes back at the source's own
                                  shape, so there is nothing here to choose -->
                             @if (!is_edit()) {
                                 <div class="flex flex-col">
-                                    <!-- a mat-select names itself from the
+                                    <!-- an app-select names itself from the
                                          label by its id -->
                                     <label
                                         id="image-gen-shape-label"
@@ -272,11 +263,8 @@ interface Candidate {
                                                 | translate
                                         }}</label
                                     >
-                                    <mat-form-field
-                                        appearance="outline"
-                                        class="no-subscript w-full"
-                                    >
-                                        <mat-select
+                                    <app-form-field class="no-subscript w-full">
+                                        <app-select
                                             id="image-gen-shape"
                                             aria-labelledby="image-gen-shape-label"
                                             [(ngModel)]="aspect"
@@ -285,12 +273,12 @@ interface Candidate {
                                                 option of aspect_options();
                                                 track option
                                             ) {
-                                                <mat-option [value]="option">{{
+                                                <app-option [value]="option">{{
                                                     option
-                                                }}</mat-option>
+                                                }}</app-option>
                                             }
-                                        </mat-select>
-                                    </mat-form-field>
+                                        </app-select>
+                                    </app-form-field>
                                 </div>
                             }
                             <div class="flex flex-col">
@@ -303,11 +291,8 @@ interface Candidate {
                                             | translate
                                     }}</label
                                 >
-                                <mat-form-field
-                                    appearance="outline"
-                                    class="no-subscript w-full"
-                                >
-                                    <mat-select
+                                <app-form-field class="no-subscript w-full">
+                                    <app-select
                                         id="image-gen-count"
                                         aria-labelledby="image-gen-count-label"
                                         [(ngModel)]="candidates"
@@ -316,24 +301,27 @@ interface Candidate {
                                             count of candidate_options();
                                             track count
                                         ) {
-                                            <mat-option [value]="count">{{
+                                            <app-option [value]="count">{{
                                                 count
-                                            }}</mat-option>
+                                            }}</app-option>
                                         }
-                                    </mat-select>
-                                </mat-form-field>
+                                    </app-select>
+                                </app-form-field>
                             </div>
 
                             @if (has_branding()) {
                                 <div class="flex flex-col gap-1">
-                                    <mat-slide-toggle
-                                        [(ngModel)]="use_branding"
-                                    >
+                                    <label class="flex items-center gap-2"
+                                        ><input
+                                            type="checkbox"
+                                            role="switch"
+                                            [(ngModel)]="use_branding"
+                                        />
                                         {{
                                             'SIGNAGE_MANAGER.IMAGE_GEN_USE_BRANDING'
                                                 | translate
                                         }}
-                                    </mat-slide-toggle>
+                                    </label>
                                     <p class="text-base-content/60 m-0 text-xs">
                                         {{
                                             'SIGNAGE_MANAGER.IMAGE_GEN_USE_BRANDING_HINT'
@@ -347,14 +335,17 @@ interface Candidate {
                                  whatever the image already has -->
                             @if (!is_edit()) {
                                 <div class="flex flex-col gap-1">
-                                    <mat-slide-toggle
-                                        [(ngModel)]="add_text_with_layer"
-                                    >
+                                    <label class="flex items-center gap-2"
+                                        ><input
+                                            type="checkbox"
+                                            role="switch"
+                                            [(ngModel)]="add_text_with_layer"
+                                        />
                                         {{
                                             'SIGNAGE_MANAGER.IMAGE_GEN_ADD_WORDS_LAYER'
                                                 | translate
                                         }}
-                                    </mat-slide-toggle>
+                                    </label>
                                     <p class="text-base-content/60 m-0 text-xs">
                                         {{
                                             'SIGNAGE_MANAGER.IMAGE_GEN_ADD_WORDS_LAYER_HINT'
@@ -364,14 +355,17 @@ interface Candidate {
                                 </div>
 
                                 @if (has_logo()) {
-                                    <mat-slide-toggle
-                                        [(ngModel)]="include_logo"
-                                    >
+                                    <label class="flex items-center gap-2"
+                                        ><input
+                                            type="checkbox"
+                                            role="switch"
+                                            [(ngModel)]="include_logo"
+                                        />
                                         {{
                                             'SIGNAGE_MANAGER.IMAGE_GEN_LEAVE_LOGO_SPACE'
                                                 | translate
                                         }}
-                                    </mat-slide-toggle>
+                                    </label>
                                 }
                             }
                         } @else {
@@ -397,12 +391,10 @@ interface Candidate {
                                                     | translate
                                             }}</label
                                         >
-                                        <mat-form-field
-                                            appearance="outline"
+                                        <app-form-field
                                             class="no-subscript w-full"
                                         >
                                             <textarea
-                                                matInput
                                                 id="image-gen-refine"
                                                 rows="2"
                                                 [placeholder]="
@@ -415,11 +407,11 @@ interface Candidate {
                                                 "
                                                 (keydown.meta.enter)="refine()"
                                             ></textarea>
-                                        </mat-form-field>
+                                        </app-form-field>
                                     </div>
                                     <button
                                         btn
-                                        matRipple
+                                        ripple
                                         type="button"
                                         class="inverse self-start"
                                         [disabled]="
@@ -502,7 +494,7 @@ interface Candidate {
                         @if (state() === 'generating') {
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 type="button"
                                 class="inverse min-w-32"
                                 (click)="cancel()"
@@ -513,7 +505,7 @@ interface Candidate {
                             @if (rail().length) {
                                 <button
                                     btn
-                                    matRipple
+                                    ripple
                                     type="button"
                                     class="inverse min-w-32"
                                     (click)="composing.set(false)"
@@ -523,7 +515,7 @@ interface Candidate {
                             }
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 type="button"
                                 class="min-w-32"
                                 [disabled]="!brief().trim()"
@@ -537,7 +529,7 @@ interface Candidate {
                         } @else {
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 type="button"
                                 class="inverse min-w-32"
                                 [disabled]="claim_pending() || saving()"
@@ -550,14 +542,14 @@ interface Candidate {
                             </button>
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 type="button"
                                 class="flex min-w-32 items-center justify-center gap-2"
                                 [disabled]="!can_save()"
                                 (click)="save()"
                             >
                                 @if (saving()) {
-                                    <mat-spinner diameter="18"></mat-spinner>
+                                    <app-spinner diameter="18"></app-spinner>
                                     {{
                                         'SIGNAGE_MANAGER.IMAGE_GEN_SAVING'
                                             | translate
@@ -575,14 +567,12 @@ interface Candidate {
     imports: [
         AnnounceDirective,
         FormsModule,
-        MatDialogModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatProgressSpinnerModule,
-        MatRippleModule,
-        MatSelectModule,
-        MatSlideToggleModule,
-        MatTooltipModule,
+        DialogCloseDirective,
+        FormFieldComponent,
+        SpinnerComponent,
+        SelectComponent,
+        OptionComponent,
+        TooltipDirective,
         AuthenticatedImageDirective,
         IconComponent,
         TranslatePipe,
@@ -592,9 +582,9 @@ interface Candidate {
     ],
 })
 export class ImageGenModalComponent implements OnDestroy {
-    private readonly _data = inject<ImageGenModalData>(MAT_DIALOG_DATA);
+    private readonly _data = inject<ImageGenModalData>(DIALOG_DATA);
     private readonly _dialog_ref =
-        inject<MatDialogRef<ImageGenModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, ImageGenModalComponent>>(DialogRef);
     private readonly _context = inject(SignageContextService);
     private readonly _media_service = inject(SignageMediaService);
     private readonly _playlist_service = inject(SignagePlaylistService);

@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 
 vi.mock('@placeos/ts-client', { spy: true });
 
 import { showMetadata } from '@placeos/ts-client';
 
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { DialogEvent } from '@placeos/common';
 import {
     AttachedResourceConfigModalComponent,
@@ -55,7 +55,7 @@ describe('AttachedResourceConfigModalComponent', () => {
     const createModal = (data: Partial<AttachedResourceConfigModalData>) => {
         TestBed.configureTestingModule({
             imports: [AttachedResourceConfigModalComponent],
-            providers: [{ provide: MAT_DIALOG_DATA, useValue: data }],
+            providers: [{ provide: DIALOG_DATA, useValue: data }],
         });
         return TestBed.createComponent(AttachedResourceConfigModalComponent)
             .componentInstance;
@@ -129,7 +129,7 @@ describe('AttachedResourceConfigModalComponent', () => {
             imports: [AttachedResourceConfigModalComponent],
             providers: [
                 {
-                    provide: MAT_DIALOG_DATA,
+                    provide: DIALOG_DATA,
                     useValue: { config: [], require_notes: false, saveNotes },
                 },
             ],

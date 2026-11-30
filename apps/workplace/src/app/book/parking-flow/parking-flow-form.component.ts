@@ -1,7 +1,6 @@
+import { DialogRef } from '@angular/cdk/dialog';
 import { Component, inject, OnInit } from '@angular/core';
 import { FormField } from '@angular/forms/signals';
-import { MatBottomSheet } from '@angular/material/bottom-sheet';
-import { MatRippleModule } from '@angular/material/core';
 import { Router } from '@angular/router';
 import {
     BookingFormService,
@@ -9,7 +8,7 @@ import {
     ParkingSpaceListFieldComponent,
 } from '@placeos/bookings';
 import { AsyncHandler, currentUser, SettingsService } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import { BottomSheet, IconComponent, TranslatePipe } from '@placeos/components';
 import { roundToNearestMinutes } from 'date-fns';
 import { notifyInvalidBookingFields } from '../booking-invalid-fields';
 import { NewParkingFlowConfirmComponent } from './parking-flow-confirm.component';
@@ -49,7 +48,7 @@ import { ParkingFormDetailsComponent } from './parking-form-details.component';
                             <button
                                 icon
                                 type="button"
-                                matRipple
+                                ripple
                                 [attr.aria-label]="'COMMON.DETAILS' | translate"
                                 [attr.aria-expanded]="!hide_block.details"
                                 (click)="
@@ -87,7 +86,7 @@ import { ParkingFormDetailsComponent } from './parking-form-details.component';
                             <button
                                 icon
                                 type="button"
-                                matRipple
+                                ripple
                                 [attr.aria-label]="
                                     'RESOURCE.PARKING_SPACE' | translate
                                 "
@@ -116,7 +115,7 @@ import { ParkingFormDetailsComponent } from './parking-form-details.component';
                         <button
                             btn
                             type="button"
-                            matRipple
+                            ripple
                             confirm
                             class="mb-2 w-full sm:mb-0 sm:w-auto"
                             (click)="viewConfirm()"
@@ -126,7 +125,7 @@ import { ParkingFormDetailsComponent } from './parking-form-details.component';
                         <button
                             btn
                             type="button"
-                            matRipple
+                            ripple
                             clear-form
                             class="inverse w-full sm:w-auto"
                             (click)="clearForm()"
@@ -143,7 +142,6 @@ import { ParkingFormDetailsComponent } from './parking-form-details.component';
     `,
     styles: [``],
     imports: [
-        MatRippleModule,
         FormField,
         TranslatePipe,
         IconComponent,
@@ -155,11 +153,11 @@ export class ParkingFlowFormComponent extends AsyncHandler implements OnInit {
     private _state = inject(BookingFormService);
     private _settings = inject(SettingsService);
     private _router = inject(Router);
-    private _bottom_sheet = inject(MatBottomSheet);
+    private _bottom_sheet = inject(BottomSheet);
     private _parking = inject(ParkingService);
 
     public hide_block: Record<string, boolean> = {};
-    public sheet_ref: any;
+    public sheet_ref: DialogRef<unknown, NewParkingFlowConfirmComponent>;
 
     public readonly clearForm = () => this._state.resetForm();
 
@@ -209,8 +207,8 @@ export class ParkingFlowFormComponent extends AsyncHandler implements OnInit {
         this.sheet_ref = this._bottom_sheet.open(
             NewParkingFlowConfirmComponent,
         );
-        this.sheet_ref.instance.show_close.set(true);
-        this.sheet_ref.afterDismissed().subscribe((value) => {
+        this.sheet_ref.componentInstance.show_close.set(true);
+        this.sheet_ref.closed.subscribe((value) => {
             if (value) {
                 this._router.navigate(['/book', 'parking', 'success']);
                 this._state.setView('success');

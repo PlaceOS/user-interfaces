@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { RouterModule } from '@angular/router';
 import { BookingFormService } from '@placeos/bookings';
 import {
@@ -68,7 +67,7 @@ import { BookingCalendarLinksComponent } from '../booking-calendar-links.compone
                 <a
                     btn
                     name="locker-confirm-continue"
-                    matRipple
+                    ripple
                     class="mx-auto w-full max-w-lg"
                     [routerLink]="['/']"
                 >
@@ -81,7 +80,6 @@ import { BookingCalendarLinksComponent } from '../booking-calendar-links.compone
         CommonModule,
         TranslatePipe,
         RouterModule,
-        MatRippleModule,
         BookingCalendarLinksComponent,
     ],
 })

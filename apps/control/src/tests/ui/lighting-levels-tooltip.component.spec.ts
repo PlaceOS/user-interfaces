@@ -1,12 +1,11 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatSliderModule } from '@angular/material/slider';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { MockDirective, MockModule } from 'ng-mocks';
+import { MockDirective } from 'ng-mocks';
 
 vi.mock('@placeos/ts-client', { spy: true });
 
-import { setNotifyOutlet, setTranslationService } from '@placeos/common';
+import { clearToasts, setTranslationService, toasts } from '@placeos/common';
 import { BindingDirective, CustomTooltipData } from '@placeos/components';
 import * as client from '@placeos/ts-client';
 import { ControlStateService } from '../../app/control-state.service';
@@ -20,7 +19,7 @@ describe('LightingLevelsTooltipComponent', () => {
     const createComponent = createComponentFactory({
         component: LightingLevelsTooltipComponent,
         declarations: [MockDirective(BindingDirective)],
-        imports: [MockModule(MatSliderModule), FormsModule],
+        imports: [FormsModule],
         providers: [
             {
                 provide: ControlStateService,
@@ -48,7 +47,7 @@ describe('LightingLevelsTooltipComponent', () => {
     it('should show empty state when no lights', () => {
         spectator.detectChanges();
         expect('p').toExist();
-        expect('mat-slider').not.toExist();
+        expect('input[type=range]').not.toExist();
     });
 
     it('should render a slider per light with its name', () => {
@@ -58,7 +57,7 @@ describe('LightingLevelsTooltipComponent', () => {
         ]);
         spectator.detectChanges();
         expect('p').not.toExist();
-        expect(spectator.queryAll('mat-slider')).toHaveLength(2);
+        expect(spectator.queryAll('input[type=range]')).toHaveLength(2);
         expect(spectator.element).toContainText('Overheads');
         expect(spectator.element).toContainText('Wall');
     });
@@ -117,10 +116,7 @@ describe('LightingLevelsTooltipComponent', () => {
         execute_fn.mockImplementationOnce(async () =>
             Promise.reject('Request timed out.'),
         );
-        const open = vi.fn(() => ({ onAction: () => ({ subscribe() {} }) }));
-        setNotifyOutlet({ open } as unknown as Parameters<
-            typeof setNotifyOutlet
-        >[0]);
+        clearToasts();
         // Echo the error argument so the notice text shows it reached i18n
         setTranslationService({
             get: (key: string, args: Record<string, string>) =>
@@ -133,15 +129,16 @@ describe('LightingLevelsTooltipComponent', () => {
         await new Promise((r) => setTimeout(r, 70));
 
         process.off('unhandledRejection', on_unhandled);
-        setNotifyOutlet(null, true);
         setTranslationService(
             undefined as unknown as Parameters<typeof setTranslationService>[0],
         );
         expect(on_unhandled).not.toHaveBeenCalled();
-        expect(open).toHaveBeenCalledWith(
-            'APP.CONTROL.LIGHTING_COMMAND_ERROR: Request timed out.',
-            'OK',
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message:
+                    'APP.CONTROL.LIGHTING_COMMAND_ERROR: Request timed out.',
+            }),
         );
     });
 });

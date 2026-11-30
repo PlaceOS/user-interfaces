@@ -1,7 +1,5 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import { Router } from '@angular/router';
 import {
     createRoutingFactory,
@@ -22,6 +20,11 @@ import {
 import { MockComponent } from 'ng-mocks';
 import type { MockInstance } from 'vitest';
 
+import {
+    FormFieldComponent,
+    OptionComponent,
+    SelectComponent,
+} from '@placeos/components';
 import { DateOptionsComponent } from '@placeos/form-fields';
 import { CateringTopbarComponent } from '../app/catering-topbar.component';
 
@@ -125,7 +128,12 @@ describe('CateringTopbarComponent', () => {
     const create_component = createRoutingFactory({
         component: CateringTopbarComponent,
         declarations: [MockComponent(DateOptionsComponent)],
-        imports: [MatFormFieldModule, MatSelectModule, FormsModule],
+        imports: [
+            FormFieldComponent,
+            SelectComponent,
+            OptionComponent,
+            FormsModule,
+        ],
     });
 
     beforeEach(() => {
@@ -280,9 +288,9 @@ describe('CateringTopbarComponent', () => {
             ]);
             settingSignal('use_region', false).set(true);
             spectator.detectChanges();
-            spectator.click('.mat-mdc-select-trigger');
+            spectator.click('app-select');
 
-            const option = document.querySelector<HTMLElement>('mat-option');
+            const option = document.querySelector<HTMLElement>('app-option');
             expect(option).toHaveText('Level A');
             expect(option).toHaveText('Tower Two');
             spectator.click(option);
@@ -357,22 +365,20 @@ describe('CateringTopbarComponent', () => {
         });
 
         it('should show the caterer selector only for multiple caterers', () => {
-            expect(spectator.queryAll('mat-select')).toHaveLength(1);
+            expect(spectator.queryAll('app-select')).toHaveLength(1);
             state.caterers.set(['a', 'b']);
             spectator.detectChanges();
-            expect(spectator.queryAll('mat-select')).toHaveLength(2);
+            expect(spectator.queryAll('app-select')).toHaveLength(2);
         });
 
         it('should filter by the empty caterer with the <empty> value', () => {
             state.caterers.set(['Cafe Nine', '']);
             spectator.detectChanges();
-            const [, caterer_select] = spectator.queryAll(
-                '.mat-mdc-select-trigger',
-            );
+            const [, caterer_select] = spectator.queryAll('app-select');
             spectator.click(caterer_select);
 
             const options = Array.from(
-                document.querySelectorAll<HTMLElement>('mat-option'),
+                document.querySelectorAll<HTMLElement>('app-option'),
             );
             // Options: all caterers, 'Cafe Nine', then the empty caterer
             expect(options).toHaveLength(3);
@@ -496,7 +502,12 @@ describe('CateringTopbarComponent before the organisation loads', () => {
     const create_component = createRoutingFactory({
         component: CateringTopbarComponent,
         declarations: [MockComponent(DateOptionsComponent)],
-        imports: [MatFormFieldModule, MatSelectModule, FormsModule],
+        imports: [
+            FormFieldComponent,
+            SelectComponent,
+            OptionComponent,
+            FormsModule,
+        ],
         queryParams: { building_id: 'bld-2' },
     });
 
@@ -521,7 +532,12 @@ describe('CateringTopbarComponent with filters in the URL', () => {
     const create_component = createRoutingFactory({
         component: CateringTopbarComponent,
         declarations: [MockComponent(DateOptionsComponent)],
-        imports: [MatFormFieldModule, MatSelectModule, FormsModule],
+        imports: [
+            FormFieldComponent,
+            SelectComponent,
+            OptionComponent,
+            FormsModule,
+        ],
         queryParams: { search: 'tea', caterer: 'Cafe' },
     });
 

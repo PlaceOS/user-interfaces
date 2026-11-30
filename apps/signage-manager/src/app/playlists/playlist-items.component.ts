@@ -3,6 +3,7 @@ import {
     DragDropModule,
     moveItemInArray,
 } from '@angular/cdk/drag-drop';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import {
     afterNextRender,
     Component,
@@ -14,16 +15,13 @@ import {
     signal,
     viewChildren,
 } from '@angular/core';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { i18n, LocaleService } from '@placeos/common';
 import {
     IconComponent,
     LoadErrorComponent,
     MediaDurationPipe,
+    SpinnerComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import {
@@ -65,7 +63,7 @@ const NEXT_PLAY_SORT_STORAGE_KEY = 'PlaceOS.SIGNAGE:playlist-next-play-sort:v1';
             @if (!loading() && items().length > 0 && !is_distribution()) {
                 <div
                     class="text-base-content/60 flex items-center gap-1 px-4 pt-2 text-xs"
-                    [matTooltip]="
+                    [appTooltip]="
                         'SIGNAGE_MANAGER.PLAYLIST_LOOP_TOOLTIP' | translate
                     "
                 >
@@ -86,7 +84,7 @@ const NEXT_PLAY_SORT_STORAGE_KEY = 'PlaceOS.SIGNAGE:playlist-next-play-sort:v1';
                 <div
                     class="flex flex-1 flex-col items-center justify-center space-y-3 p-8 opacity-70"
                 >
-                    <mat-spinner diameter="32" />
+                    <app-spinner diameter="32" />
                     <p>
                         {{
                             'SIGNAGE_MANAGER.LOADING_PLAYLIST_ITEMS' | translate
@@ -129,9 +127,10 @@ const NEXT_PLAY_SORT_STORAGE_KEY = 'PlaceOS.SIGNAGE:playlist-next-play-sort:v1';
                                     class="shrink-0 cursor-grab opacity-40"
                                     >drag_indicator</icon
                                 >
-                                <mat-checkbox
+                                <input
+                                    type="checkbox"
                                     [checked]="isBulkItemSelected($index)"
-                                    [aria-label]="
+                                    [attr.aria-label]="
                                         'SIGNAGE_MANAGER.SELECT_MEDIA'
                                             | translate: { name: item.name }
                                     "
@@ -204,8 +203,8 @@ const NEXT_PLAY_SORT_STORAGE_KEY = 'PlaceOS.SIGNAGE:playlist-next-play-sort:v1';
                                     icon
                                     default
                                     type="button"
-                                    matRipple
-                                    [matMenuTriggerFor]="item_menu"
+                                    ripple
+                                    [cdkMenuTriggerFor]="item_menu"
                                     (click)="$event.stopPropagation()"
                                     [attr.aria-label]="
                                         'SIGNAGE_MANAGER.ACTIONS_FOR'
@@ -214,89 +213,94 @@ const NEXT_PLAY_SORT_STORAGE_KEY = 'PlaceOS.SIGNAGE:playlist-next-play-sort:v1';
                                 >
                                     <icon>more_vert</icon>
                                 </button>
-                                <mat-menu #item_menu="matMenu">
-                                    <button
-                                        type="button"
-                                        mat-menu-item
-                                        (click)="previewItem(item)"
-                                    >
-                                        <div
-                                            class="flex items-center space-x-2"
-                                        >
-                                            <icon class="text-2xl"
-                                                >visibility</icon
-                                            >
-                                            <div class="pr-2">
-                                                {{
-                                                    'COMMON.PREVIEW' | translate
-                                                }}
-                                            </div>
-                                        </div>
-                                    </button>
-                                    @if (can_update()) {
+                                <ng-template #item_menu
+                                    ><div cdkMenu>
                                         <button
                                             type="button"
-                                            mat-menu-item
-                                            [disabled]="$first"
-                                            (click)="moveItem($index, -1)"
+                                            cdkMenuItem
+                                            (click)="previewItem(item)"
                                         >
                                             <div
                                                 class="flex items-center space-x-2"
                                             >
                                                 <icon class="text-2xl"
-                                                    >arrow_upward</icon
+                                                    >visibility</icon
                                                 >
                                                 <div class="pr-2">
                                                     {{
-                                                        'SIGNAGE_MANAGER.PLAYLIST_ITEM_MOVE_UP'
+                                                        'COMMON.PREVIEW'
                                                             | translate
                                                     }}
                                                 </div>
                                             </div>
                                         </button>
-                                        <button
-                                            type="button"
-                                            mat-menu-item
-                                            [disabled]="$last"
-                                            (click)="moveItem($index, 1)"
-                                        >
-                                            <div
-                                                class="flex items-center space-x-2"
+                                        @if (can_update()) {
+                                            <button
+                                                type="button"
+                                                cdkMenuItem
+                                                [disabled]="$first"
+                                                (click)="moveItem($index, -1)"
                                             >
-                                                <icon class="text-2xl"
-                                                    >arrow_downward</icon
+                                                <div
+                                                    class="flex items-center space-x-2"
                                                 >
-                                                <div class="pr-2">
-                                                    {{
-                                                        'SIGNAGE_MANAGER.PLAYLIST_ITEM_MOVE_DOWN'
-                                                            | translate
-                                                    }}
+                                                    <icon class="text-2xl"
+                                                        >arrow_upward</icon
+                                                    >
+                                                    <div class="pr-2">
+                                                        {{
+                                                            'SIGNAGE_MANAGER.PLAYLIST_ITEM_MOVE_UP'
+                                                                | translate
+                                                        }}
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        </button>
-                                        <button
-                                            type="button"
-                                            mat-menu-item
-                                            (click)="removeItem(item, $index)"
-                                        >
-                                            <div
-                                                class="flex items-center space-x-2"
+                                            </button>
+                                            <button
+                                                type="button"
+                                                cdkMenuItem
+                                                [disabled]="$last"
+                                                (click)="moveItem($index, 1)"
                                             >
-                                                <icon
-                                                    class="text-error text-2xl"
+                                                <div
+                                                    class="flex items-center space-x-2"
                                                 >
-                                                    delete
-                                                </icon>
-                                                <div class="pr-2">
-                                                    {{
-                                                        'SIGNAGE_MANAGER.REMOVE_FROM_PLAYLIST'
-                                                            | translate
-                                                    }}
+                                                    <icon class="text-2xl"
+                                                        >arrow_downward</icon
+                                                    >
+                                                    <div class="pr-2">
+                                                        {{
+                                                            'SIGNAGE_MANAGER.PLAYLIST_ITEM_MOVE_DOWN'
+                                                                | translate
+                                                        }}
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        </button>
-                                    }
-                                </mat-menu>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                cdkMenuItem
+                                                (click)="
+                                                    removeItem(item, $index)
+                                                "
+                                            >
+                                                <div
+                                                    class="flex items-center space-x-2"
+                                                >
+                                                    <icon
+                                                        class="text-error text-2xl"
+                                                    >
+                                                        delete
+                                                    </icon>
+                                                    <div class="pr-2">
+                                                        {{
+                                                            'SIGNAGE_MANAGER.REMOVE_FROM_PLAYLIST'
+                                                                | translate
+                                                        }}
+                                                    </div>
+                                                </div>
+                                            </button>
+                                        }
+                                    </div></ng-template
+                                >
                             </div>
                         </div>
                     }
@@ -316,9 +320,9 @@ const NEXT_PLAY_SORT_STORAGE_KEY = 'PlaceOS.SIGNAGE:playlist-next-play-sort:v1';
                             [class.hover:bg-base-content/80]="
                                 sort_by_next_play()
                             "
-                            matRipple
+                            ripple
                             [attr.aria-pressed]="sort_by_next_play()"
-                            [matTooltip]="
+                            [appTooltip]="
                                 'SIGNAGE_MANAGER.SORT_NEXT_PLAY_TOOLTIP'
                                     | translate
                             "
@@ -332,7 +336,7 @@ const NEXT_PLAY_SORT_STORAGE_KEY = 'PlaceOS.SIGNAGE:playlist-next-play-sort:v1';
                         <button
                             type="button"
                             class="text-base-content/70 hover:bg-base-200 flex w-28 items-center justify-center gap-1 rounded px-2 py-1 text-xs font-medium"
-                            matRipple
+                            ripple
                             (click)="toggleAllSchedules($event)"
                         >
                             <icon class="text-base">{{
@@ -370,11 +374,12 @@ const NEXT_PLAY_SORT_STORAGE_KEY = 'PlaceOS.SIGNAGE:playlist-next-play-sort:v1';
                                 (click)="selectItem(item, row.index)"
                             >
                                 <div class="flex items-start gap-3">
-                                    <mat-checkbox
+                                    <input
+                                        type="checkbox"
                                         [checked]="
                                             isBulkItemSelected(row.index)
                                         "
-                                        [aria-label]="
+                                        [attr.aria-label]="
                                             'SIGNAGE_MANAGER.SELECT_MEDIA'
                                                 | translate: { name: item.name }
                                         "
@@ -448,8 +453,8 @@ const NEXT_PLAY_SORT_STORAGE_KEY = 'PlaceOS.SIGNAGE:playlist-next-play-sort:v1';
                                         icon
                                         default
                                         type="button"
-                                        matRipple
-                                        [matMenuTriggerFor]="
+                                        ripple
+                                        [cdkMenuTriggerFor]="
                                             distribution_item_menu
                                         "
                                         (click)="$event.stopPropagation()"
@@ -460,73 +465,80 @@ const NEXT_PLAY_SORT_STORAGE_KEY = 'PlaceOS.SIGNAGE:playlist-next-play-sort:v1';
                                     >
                                         <icon>more_vert</icon>
                                     </button>
-                                    <mat-menu #distribution_item_menu="matMenu">
-                                        <button
-                                            type="button"
-                                            mat-menu-item
-                                            (click)="previewItem(item)"
-                                        >
-                                            <div
-                                                class="flex items-center space-x-2"
-                                            >
-                                                <icon class="text-2xl"
-                                                    >visibility</icon
-                                                >
-                                                <div class="pr-2">
-                                                    {{
-                                                        'COMMON.PREVIEW'
-                                                            | translate
-                                                    }}
-                                                </div>
-                                            </div>
-                                        </button>
-                                        @if (can_update()) {
+                                    <ng-template #distribution_item_menu
+                                        ><div cdkMenu>
                                             <button
                                                 type="button"
-                                                mat-menu-item
-                                                (click)="
-                                                    editItemSchedule(schedule)
-                                                "
+                                                cdkMenuItem
+                                                (click)="previewItem(item)"
                                             >
                                                 <div
                                                     class="flex items-center space-x-2"
                                                 >
                                                     <icon class="text-2xl"
-                                                        >edit_calendar</icon
+                                                        >visibility</icon
                                                     >
                                                     <div class="pr-2">
                                                         {{
-                                                            'SIGNAGE_MANAGER.EDIT_SCHEDULE'
+                                                            'COMMON.PREVIEW'
                                                                 | translate
                                                         }}
                                                     </div>
                                                 </div>
                                             </button>
-                                            <button
-                                                type="button"
-                                                mat-menu-item
-                                                (click)="
-                                                    removeItem(item, row.index)
-                                                "
-                                            >
-                                                <div
-                                                    class="flex items-center space-x-2"
+                                            @if (can_update()) {
+                                                <button
+                                                    type="button"
+                                                    cdkMenuItem
+                                                    (click)="
+                                                        editItemSchedule(
+                                                            schedule
+                                                        )
+                                                    "
                                                 >
-                                                    <icon
-                                                        class="text-error text-2xl"
+                                                    <div
+                                                        class="flex items-center space-x-2"
                                                     >
-                                                        delete
-                                                    </icon>
-                                                    <div class="pr-2">
-                                                        {{
-                                                            'SIGNAGE_MANAGER.REMOVE_FROM_PLAYLIST'
-                                                                | translate
-                                                        }}
+                                                        <icon class="text-2xl"
+                                                            >edit_calendar</icon
+                                                        >
+                                                        <div class="pr-2">
+                                                            {{
+                                                                'SIGNAGE_MANAGER.EDIT_SCHEDULE'
+                                                                    | translate
+                                                            }}
+                                                        </div>
                                                     </div>
-                                                </div>
-                                            </button>
-                                        }
-                                    </mat-menu>
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    cdkMenuItem
+                                                    (click)="
+                                                        removeItem(
+                                                            item,
+                                                            row.index
+                                                        )
+                                                    "
+                                                >
+                                                    <div
+                                                        class="flex items-center space-x-2"
+                                                    >
+                                                        <icon
+                                                            class="text-error text-2xl"
+                                                        >
+                                                            delete
+                                                        </icon>
+                                                        <div class="pr-2">
+                                                            {{
+                                                                'SIGNAGE_MANAGER.REMOVE_FROM_PLAYLIST'
+                                                                    | translate
+                                                            }}
+                                                        </div>
+                                                    </div>
+                                                </button>
+                                            }
+                                        </div></ng-template
+                                    >
                                 </div>
                                 <div
                                     class="border-base-300 bg-base-100 text-base-content relative mt-4 flex flex-col gap-1 rounded-lg border text-sm"
@@ -570,12 +582,11 @@ const NEXT_PLAY_SORT_STORAGE_KEY = 'PlaceOS.SIGNAGE:playlist-next-play-sort:v1';
                                                             ? 0
                                                             : null
                                                     "
-                                                    [matTooltip]="
+                                                    [appTooltip]="
                                                         schedule_tooltips().get(
                                                             item_schedule
                                                         )
                                                     "
-                                                    matTooltipClass="playlist-schedule-tooltip"
                                                 >
                                                     {{
                                                         scheduleLabel(
@@ -610,7 +621,7 @@ const NEXT_PLAY_SORT_STORAGE_KEY = 'PlaceOS.SIGNAGE:playlist-next-play-sort:v1';
                         <button
                             btn
                             type="button"
-                            matRipple
+                            ripple
                             class="inverse"
                             (click)="addMedia()"
                         >
@@ -630,13 +641,13 @@ const NEXT_PLAY_SORT_STORAGE_KEY = 'PlaceOS.SIGNAGE:playlist-next-play-sort:v1';
                         <button
                             icon
                             type="button"
-                            matRipple
+                            ripple
                             class="hover:bg-base-200 rounded-xl"
                             [attr.aria-label]="
                                 'SIGNAGE_MANAGER.CLEAR_SELECTED_PLAYLIST_ITEMS'
                                     | translate
                             "
-                            [matTooltip]="
+                            [appTooltip]="
                                 'SIGNAGE_MANAGER.CLEAR_SELECTED_PLAYLIST_ITEMS'
                                     | translate
                             "
@@ -658,9 +669,9 @@ const NEXT_PLAY_SORT_STORAGE_KEY = 'PlaceOS.SIGNAGE:playlist-next-play-sort:v1';
                                     icon
                                     default
                                     type="button"
-                                    matRipple
+                                    ripple
                                     (click)="applyScheduleToSelected()"
-                                    [matTooltip]="
+                                    [appTooltip]="
                                         'SIGNAGE_MANAGER.APPLY_SCHEDULE'
                                             | translate
                                     "
@@ -677,9 +688,9 @@ const NEXT_PLAY_SORT_STORAGE_KEY = 'PlaceOS.SIGNAGE:playlist-next-play-sort:v1';
                                 default
                                 error
                                 type="button"
-                                matRipple
+                                ripple
                                 (click)="deleteSelected()"
-                                [matTooltip]="
+                                [appTooltip]="
                                     'SIGNAGE_MANAGER.REMOVE_SELECTED_FROM_PLAYLIST'
                                         | translate
                                 "
@@ -718,19 +729,15 @@ const NEXT_PLAY_SORT_STORAGE_KEY = 'PlaceOS.SIGNAGE:playlist-next-play-sort:v1';
             .cdk-drag-placeholder {
                 opacity: 0.3;
             }
-
-            ::ng-deep .playlist-schedule-tooltip .mdc-tooltip__surface {
-                white-space: pre-line;
-            }
         `,
     ],
     imports: [
         DragDropModule,
-        MatCheckboxModule,
-        MatRippleModule,
-        MatMenuModule,
-        MatProgressSpinnerModule,
-        MatTooltipModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
+        SpinnerComponent,
+        TooltipDirective,
         IconComponent,
         LoadErrorComponent,
         MediaDurationPipe,

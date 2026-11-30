@@ -1,9 +1,11 @@
 import { Component, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router, RouterLink } from '@angular/router';
 import { remoteSetupModule } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import { SectionHeaderComponent } from '../shared/section-header.component';
 import { SignageContextService } from '../signage-context.service';
 import { SignageDisplayService } from './signage-display.service';
@@ -23,11 +25,11 @@ import { SignageDisplayService } from './signage-display.service';
                 <a
                     icon
                     remote-setup
-                    matRipple
+                    ripple
                     class="text-xl"
                     routerLink="/remote-setup"
                     [attr.aria-label]="'COMMON.REMOTE_SETUP_TITLE' | translate"
-                    [matTooltip]="'COMMON.REMOTE_SETUP_TITLE' | translate"
+                    [appTooltip]="'COMMON.REMOTE_SETUP_TITLE' | translate"
                 >
                     <icon>qr_code_scanner</icon>
                 </a>
@@ -37,8 +39,7 @@ import { SignageDisplayService } from './signage-display.service';
     imports: [
         SectionHeaderComponent,
         IconComponent,
-        MatRippleModule,
-        MatTooltipModule,
+        TooltipDirective,
         RouterLink,
         TranslatePipe,
     ],

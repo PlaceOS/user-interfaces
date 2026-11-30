@@ -1,7 +1,7 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { applyEach, form, minLength, submit } from '@angular/forms/signals';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { i18n, notifyError, notifySuccess } from '@placeos/common';
 import {
     FullscreenModalShellComponent,
@@ -107,10 +107,11 @@ export interface PlaylistItemScheduleModalData {
     ],
 })
 export class PlaylistItemScheduleModalComponent {
-    private readonly _data =
-        inject<PlaylistItemScheduleModalData>(MAT_DIALOG_DATA);
+    private readonly _data = inject<PlaylistItemScheduleModalData>(DIALOG_DATA);
     private readonly _dialog_ref =
-        inject<MatDialogRef<PlaylistItemScheduleModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, PlaylistItemScheduleModalComponent>>(
+            DialogRef,
+        );
 
     /** Media the schedules are attached to, shown as context in the modal header */
     public readonly media = new SignageMedia(this._data.item.media || {});

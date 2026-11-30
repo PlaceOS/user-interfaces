@@ -30,6 +30,7 @@ import {
 } from '@placeos/common';
 import {
     AuthorisedUserGuard,
+    provideControls,
     UnauthorisedComponent,
 } from '@placeos/components';
 import { environment } from '../environments/environment';
@@ -200,6 +201,7 @@ const APP_ROUTES: Routes = [
 
 export const APP_CONFIG: ApplicationConfig = {
     providers: [
+        provideControls(),
         provideBrowserGlobalErrorListeners(),
         // Wraps ngsw-worker.js so video and audio skip it, see the script
         provideServiceWorker('service-worker.js', {

@@ -1,5 +1,5 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { inject } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { CanDeactivateFn } from '@angular/router';
 import { i18n } from '@placeos/common';
 import { openConfirmModal } from '@placeos/components';
@@ -26,7 +26,7 @@ export const unsavedChangesGuard: CanDeactivateFn<HasUnsavedChanges> = async (
             icon: { content: 'warning' },
             confirm_text: i18n('APP.CONCIERGE.UNSAVED_CHANGES_DISCARD'),
         },
-        inject(MatDialog),
+        inject(Dialog),
     );
     ref.close();
     return ref.reason === 'done';

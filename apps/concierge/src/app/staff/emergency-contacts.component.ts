@@ -1,23 +1,22 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     notifySuccess,
     OrganisationService,
     userSignal,
 } from '@placeos/common';
 import {
+    FormFieldComponent,
     IconComponent,
     LevelPipe,
     openConfirmModal,
+    OptionComponent,
+    SelectComponent,
     SimpleTableComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { ApplicationSidebarComponent } from '../ui/app-sidebar.component';
@@ -42,13 +41,9 @@ export type { EmergencyContact } from './emergency-contacts.service';
                             {{ 'APP.CONCIERGE.CONTACTS_HEADER' | translate }}
                         </h2>
                         <div class="flex items-center space-x-2">
-                            <mat-form-field
-                                class="no-subscript"
-                                appearance="outline"
-                            >
-                                <icon class="text-2xl" matPrefix> search </icon>
+                            <app-form-field class="no-subscript">
+                                <icon class="text-2xl" prefix> search </icon>
                                 <input
-                                    matInput
                                     data-shortcut="search"
                                     [(ngModel)]="search"
                                     [placeholder]="
@@ -56,10 +51,10 @@ export type { EmergencyContact } from './emergency-contacts.service';
                                             | translate
                                     "
                                 />
-                            </mat-form-field>
+                            </app-form-field>
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 class="space-x-2"
                                 data-shortcut="new"
                                 (click)="editContact()"
@@ -74,35 +69,32 @@ export type { EmergencyContact } from './emergency-contacts.service';
                         </div>
                     </div>
                     <div class="mt-2 flex items-center justify-between py-2">
-                        <mat-form-field
-                            class="no-subscript"
-                            appearance="outline"
-                        >
-                            <mat-select
+                        <app-form-field class="no-subscript">
+                            <app-select
                                 [(ngModel)]="role_filter"
                                 [placeholder]="
                                     'APP.CONCIERGE.CONTACTS_ROLES_ALL'
                                         | translate
                                 "
                             >
-                                <mat-option value="">{{
+                                <app-option value="">{{
                                     'APP.CONCIERGE.CONTACTS_ROLES_ALL'
                                         | translate
-                                }}</mat-option>
+                                }}</app-option>
                                 @for (role of roles(); track role + $index) {
-                                    <mat-option [value]="role">
+                                    <app-option [value]="role">
                                         {{ role }}
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                        </mat-form-field>
+                            </app-select>
+                        </app-form-field>
                         @if (can_manage_roles()) {
                             <div class="flex items-center space-x-2">
                                 <button
                                     icon
                                     default
-                                    matRipple
-                                    [matTooltip]="
+                                    ripple
+                                    [appTooltip]="
                                         'APP.CONCIERGE.CONTACTS_ROLES_MANAGE'
                                             | translate
                                     "
@@ -193,8 +185,8 @@ export type { EmergencyContact } from './emergency-contacts.service';
                             <button
                                 icon
                                 default
-                                matRipple
-                                [matTooltip]="
+                                ripple
+                                [appTooltip]="
                                     'APP.CONCIERGE.CONTACTS_EDIT' | translate
                                 "
                                 (click)="editContact(row)"
@@ -207,10 +199,10 @@ export type { EmergencyContact } from './emergency-contacts.service';
                             <button
                                 icon
                                 default
-                                matRipple
+                                ripple
                                 error
                                 (click)="removeContact(row)"
-                                [matTooltip]="
+                                [appTooltip]="
                                     'APP.CONCIERGE.CONTACTS_REMOVE' | translate
                                 "
                                 [attr.aria-label]="
@@ -237,13 +229,12 @@ export type { EmergencyContact } from './emergency-contacts.service';
         `,
     ],
     imports: [
-        MatRippleModule,
         IconComponent,
-        MatTooltipModule,
+        TooltipDirective,
         SimpleTableComponent,
-        MatFormFieldModule,
-        MatSelectModule,
-        MatInputModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         ApplicationSidebarComponent,
         FormsModule,
         TranslatePipe,
@@ -252,7 +243,7 @@ export type { EmergencyContact } from './emergency-contacts.service';
 })
 export class EmergencyContactsComponent implements OnInit {
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _clipboard = inject(Clipboard);
     private _contacts_service = inject(EmergencyContactsService);
 
@@ -308,14 +299,14 @@ export class EmergencyContactsComponent implements OnInit {
     public manageRoles(): void {
         if (!this.can_manage_roles()) return;
         const ref = this._dialog.open(RoleManagementModalComponent, {});
-        ref.afterClosed().subscribe(() => this._contacts_service.refresh());
+        ref.closed.subscribe(() => this._contacts_service.refresh());
     }
 
     public editContact(contact?: EmergencyContact): void {
         const ref = this._dialog.open(EmergencyContactModalComponent, {
             data: contact,
         });
-        ref.afterClosed().subscribe(() => this._contacts_service.refresh());
+        ref.closed.subscribe(() => this._contacts_service.refresh());
     }
 
     public async removeContact(contact: EmergencyContact): Promise<void> {

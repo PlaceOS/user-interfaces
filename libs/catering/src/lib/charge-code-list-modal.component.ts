@@ -1,12 +1,11 @@
+import { DialogRef } from '@angular/cdk/dialog';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { csvToJson, downloadFile, notifyError, unique } from '@placeos/common';
+import { DialogCloseDirective } from 'libs/components/src/lib/controls/dialog';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { CateringStateService } from './catering-state.service';
@@ -24,8 +23,8 @@ import { CateringStateService } from './catering-state.service';
                 <button
                     [attr.aria-label]="'COMMON.CLOSE' | translate"
                     icon
-                    matRipple
-                    mat-dialog-close
+                    ripple
+                    appDialogClose
                 >
                     <icon>close</icon>
                 </button>
@@ -38,27 +37,23 @@ import { CateringStateService } from './catering-state.service';
                         <div
                             class="hover:bg-base-200 flex w-full items-center space-x-2 px-2 py-1"
                         >
-                            <mat-form-field
-                                appearance="outline"
-                                class="no-subscript flex-1"
-                            >
+                            <app-form-field class="no-subscript flex-1">
                                 <input
-                                    matInput
                                     [ngModel]="charge_codes()[i]"
                                     (ngModelChange)="updateCode(i, $event)"
                                     [placeholder]="
                                         'CATERING.CHARGE_CODES' | translate
                                     "
                                 />
-                            </mat-form-field>
+                            </app-form-field>
                             <button
                                 [attr.aria-label]="
                                     'CATERING.CHARGE_CODES_REMOVE' | translate
                                 "
                                 icon
-                                matRipple
+                                ripple
                                 class="border-error text-error h-12 w-12 rounded-sm border"
-                                [matTooltip]="
+                                [appTooltip]="
                                     'CATERING.CHARGE_CODES_REMOVE' | translate
                                 "
                                 (click)="removeCode(i)"
@@ -81,7 +76,7 @@ import { CateringStateService } from './catering-state.service';
             <main
                 class="flex flex-col items-center justify-center space-y-2 p-20"
             >
-                <mat-spinner diameter="32"></mat-spinner>
+                <app-spinner diameter="32"></app-spinner>
                 <p>{{ 'CATERING.CHARGE_CODE_SAVE' | translate }}</p>
             </main>
         }
@@ -89,7 +84,7 @@ import { CateringStateService } from './catering-state.service';
             <footer
                 class="border-base-200 flex items-center space-x-2 border-t p-2"
             >
-                <button btn matRipple class="inverse relative w-48">
+                <button btn ripple class="inverse relative w-48">
                     {{ 'CATERING.CHARGE_CODES_IMPORT' | translate }}
                     <input
                         class="absolute inset-0 opacity-0"
@@ -102,17 +97,17 @@ import { CateringStateService } from './catering-state.service';
                         'CATERING.CHARGE_CODE_DOWNLOAD' | translate
                     "
                     icon
-                    matRipple
+                    ripple
                     (click)="downloadTemplate()"
-                    [matTooltip]="'CATERING.CHARGE_CODE_DOWNLOAD' | translate"
+                    [appTooltip]="'CATERING.CHARGE_CODE_DOWNLOAD' | translate"
                     class="border-secondary text-secondary h-12 w-12 rounded-sm border"
                 >
                     <icon>download</icon>
                 </button>
-                <button btn matRipple class="w-48" (click)="newCode()">
+                <button btn ripple class="w-48" (click)="newCode()">
                     {{ 'CATERING.CHARGE_CODES_ADD' | translate }}
                 </button>
-                <button btn matRipple class="w-48" (click)="saveChargeCodes()">
+                <button btn ripple class="w-48" (click)="saveChargeCodes()">
                     {{ 'COMMON.SAVE' | translate }}
                 </button>
             </footer>
@@ -121,20 +116,18 @@ import { CateringStateService } from './catering-state.service';
     styles: [``],
     imports: [
         TranslatePipe,
-        MatProgressSpinnerModule,
-        MatRippleModule,
+        SpinnerComponent,
         IconComponent,
-        MatDialogModule,
-        MatFormFieldModule,
-        MatInputModule,
+        DialogCloseDirective,
+        FormFieldComponent,
         FormsModule,
-        MatTooltipModule,
+        TooltipDirective,
     ],
 })
 export class ChargeCodeListModalComponent implements OnInit {
     private _state = inject(CateringStateService);
     private _dialog_ref =
-        inject<MatDialogRef<ChargeCodeListModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, ChargeCodeListModalComponent>>(DialogRef);
 
     public readonly charge_codes = signal<string[]>([]);
     public readonly loading = signal<boolean>(false);

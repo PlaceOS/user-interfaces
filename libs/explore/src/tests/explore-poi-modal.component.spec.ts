@@ -1,7 +1,7 @@
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Spectator, createComponentFactory } from '@ngneat/spectator/vitest';
 import { ngMocks } from 'ng-mocks';
 
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import {
     ExplorePointOfInterestModalComponent,
     POI,
@@ -27,7 +27,7 @@ describe('ExplorePointOfInterestModalComponent', () => {
 
     function setup(data: POI) {
         spectator = createComponent({
-            providers: [{ provide: MAT_DIALOG_DATA, useValue: data }],
+            providers: [{ provide: DIALOG_DATA, useValue: data }],
         });
         spectator.detectChanges();
     }

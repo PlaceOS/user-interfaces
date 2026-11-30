@@ -1,7 +1,7 @@
+import { Dialog } from '@angular/cdk/dialog';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatMenuModule } from '@angular/material/menu';
 import { RouterModule } from '@angular/router';
 import {
     currentUser,
@@ -32,26 +32,26 @@ import {
                 {{ 'APP.CONCIERGE.EMAIL_TEMPLATES_HEADER' | translate }}
             </h2>
             <div class="flex-1"></div>
-            <!-- <mat-form-field appearance="outline" class="w-56 no-subscript">
-            <mat-select
+            <!-- <app-form-field class="w-56 no-subscript">
+            <app-select
               [ngModel]="(filters | async)?.category"
               [placeholder]="'COMMON.CATEGORY_ALL' | translate"
               (ngModelChange)="setFilters({ category: $event })"
               >
-              <mat-option value="">{{'COMMON.CATEGORY_ALL' | translate}}</mat-option>
-              <mat-option value="internal">{{'COMMON.TYPE_INTERNAL' | translate}}</mat-option>
-              <mat-option value="external">{{'COMMON.TYPE_EXTERNAL' | translate}}</mat-option>
-            </mat-select>
-          </mat-form-field> -->
+              <app-option value="">{{'COMMON.CATEGORY_ALL' | translate}}</app-option>
+              <app-option value="internal">{{'COMMON.TYPE_INTERNAL' | translate}}</app-option>
+              <app-option value="external">{{'COMMON.TYPE_EXTERNAL' | translate}}</app-option>
+            </app-select>
+          </app-form-field> -->
             @if (has_mailing_binding) {
-                <button btn matRipple (click)="openBroadcastModal()">
+                <button btn ripple (click)="openBroadcastModal()">
                     <div class="ml-2">Broadcast Email</div>
                     <icon class="text-2xl">campaign</icon>
                 </button>
             }
             <a
                 btn
-                matRipple
+                ripple
                 data-shortcut="new"
                 [routerLink]="['/email-templates', 'manage']"
             >
@@ -137,57 +137,59 @@ import {
                     <button
                         icon
                         default
-                        matRipple
-                        [matMenuTriggerFor]="menu"
+                        ripple
+                        [cdkMenuTriggerFor]="menu"
                         class="mx-auto"
                         [attr.aria-label]="'COMMON.MORE_OPTIONS' | translate"
                     >
                         <icon>more_vert</icon>
                     </button>
-                    <mat-menu #menu="matMenu">
-                        <button mat-menu-item (click)="sendTestEmail(row)">
-                            <div class="flex items-center space-x-2">
-                                <icon class="text-2xl">send</icon>
-                                <div>
-                                    {{
-                                        'APP.CONCIERGE.EMAIL_TEMPLATES_SEND_TEST'
-                                            | translate
-                                    }}
+                    <ng-template #menu
+                        ><div cdkMenu>
+                            <button cdkMenuItem (click)="sendTestEmail(row)">
+                                <div class="flex items-center space-x-2">
+                                    <icon class="text-2xl">send</icon>
+                                    <div>
+                                        {{
+                                            'APP.CONCIERGE.EMAIL_TEMPLATES_SEND_TEST'
+                                                | translate
+                                        }}
+                                    </div>
                                 </div>
-                            </div>
-                        </button>
-                        <a
-                            mat-menu-item
-                            [routerLink]="[
-                                '/email-templates',
-                                'manage',
-                                row.id,
-                            ]"
-                        >
-                            <div class="flex items-center space-x-2">
-                                <icon class="text-2xl">edit</icon>
-                                <div>
-                                    {{
-                                        'APP.CONCIERGE.EMAIL_TEMPLATES_EDIT'
-                                            | translate
-                                    }}
+                            </button>
+                            <a
+                                cdkMenuItem
+                                [routerLink]="[
+                                    '/email-templates',
+                                    'manage',
+                                    row.id,
+                                ]"
+                            >
+                                <div class="flex items-center space-x-2">
+                                    <icon class="text-2xl">edit</icon>
+                                    <div>
+                                        {{
+                                            'APP.CONCIERGE.EMAIL_TEMPLATES_EDIT'
+                                                | translate
+                                        }}
+                                    </div>
                                 </div>
-                            </div>
-                        </a>
-                        <button mat-menu-item (click)="removeTemplate(row)">
-                            <div class="flex items-center space-x-2">
-                                <icon class="text-error text-2xl">
-                                    delete
-                                </icon>
-                                <div>
-                                    {{
-                                        'APP.CONCIERGE.EMAIL_TEMPLATES_REMOVE'
-                                            | translate
-                                    }}
+                            </a>
+                            <button cdkMenuItem (click)="removeTemplate(row)">
+                                <div class="flex items-center space-x-2">
+                                    <icon class="text-error text-2xl">
+                                        delete
+                                    </icon>
+                                    <div>
+                                        {{
+                                            'APP.CONCIERGE.EMAIL_TEMPLATES_REMOVE'
+                                                | translate
+                                        }}
+                                    </div>
                                 </div>
-                            </div>
-                        </button>
-                    </mat-menu>
+                            </button>
+                        </div></ng-template
+                    >
                 </ng-template>
             </div>
         </div>
@@ -199,14 +201,16 @@ import {
         IconComponent,
         SimpleTableComponent,
         RouterModule,
-        MatMenuModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
         BuildingPipe,
     ],
 })
 export class EmailTemplatesListComponent {
     private _state = inject(EmailTemplatesStateService);
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
 
     public sending_email: string;
     public readonly filters = this._state.filters;

@@ -1,6 +1,6 @@
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { NO_ERRORS_SCHEMA, SecurityContext } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { DomSanitizer } from '@angular/platform-browser';
 import {
     MediaAnimation,
@@ -28,7 +28,7 @@ describe('MediaPreviewModalComponent', () => {
             imports: [MediaPreviewModalComponent],
             providers: [
                 {
-                    provide: MAT_DIALOG_DATA,
+                    provide: DIALOG_DATA,
                     useValue: { media, plugin, group_id },
                 },
                 { provide: SignageMediaService, useValue: service },
@@ -87,7 +87,7 @@ describe('MediaPreviewModalComponent', () => {
             imports: [MediaPreviewModalComponent],
             providers: [
                 {
-                    provide: MAT_DIALOG_DATA,
+                    provide: DIALOG_DATA,
                     useValue: { media },
                 },
                 { provide: SignageMediaService, useValue: service },
@@ -113,7 +113,7 @@ describe('MediaPreviewModalComponent', () => {
         await TestBed.configureTestingModule({
             imports: [MediaPreviewModalComponent],
             providers: [
-                { provide: MAT_DIALOG_DATA, useValue: { media } },
+                { provide: DIALOG_DATA, useValue: { media } },
                 { provide: SignageMediaService, useValue: service },
                 // The rendered shared-with list injects the context
                 { provide: SignageContextService, useValue: {} },

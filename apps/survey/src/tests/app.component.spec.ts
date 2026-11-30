@@ -1,5 +1,4 @@
 import { Location } from '@angular/common';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { DefaultUrlSerializer, UrlTree } from '@angular/router';
 import { SwUpdate, VersionEvent } from '@angular/service-worker';
 import {
@@ -24,7 +23,7 @@ import {
     GlobalLoadingComponent,
 } from '@placeos/components';
 import { MockComponent, MockProvider } from 'ng-mocks';
-import { BehaviorSubject, of, Subject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 
 // Only the external ts-client package can be intercepted by the bundler; the
 // workspace `@placeos/common` helpers run for real. `setupPlace` ends in the
@@ -71,13 +70,6 @@ describe('AppComponent', () => {
         organisation: { id: 'org-1' },
         waitUntilInitialised: vi.fn(async () => undefined),
     };
-    // The real `notifySuccess` runs (workspace code is not mocked) and needs a
-    // snackbar ref exposing `onAction`; `ngOnInit` points the notify outlet at
-    // this mock via `setNotifyOutlet`.
-    const snackbar = {
-        open: vi.fn(() => ({ onAction: () => of(), dismiss: vi.fn() })),
-    };
-
     const url_serializer = new DefaultUrlSerializer();
 
     const create_component = createRoutingFactory({
@@ -96,7 +88,6 @@ describe('AppComponent', () => {
             // starts map effects that the mocked organisation cannot satisfy.
             MockProvider(PlaceOS_Service),
             MockProvider(SwUpdate),
-            { provide: MatSnackBar, useValue: snackbar },
         ],
     });
 

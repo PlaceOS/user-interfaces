@@ -1,9 +1,9 @@
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { Booking, SettingsService } from '@placeos/common';
 import { createSettingsServiceMock } from '@placeos/common/tests';
 import { MockProvider } from 'ng-mocks';
 
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { BookingLinkModalComponent } from '../lib/booking-link-modal.component';
 
 describe('BookingLinkModalComponent', () => {
@@ -19,7 +19,7 @@ describe('BookingLinkModalComponent', () => {
         component: BookingLinkModalComponent,
         shallow: true,
         providers: [
-            { provide: MAT_DIALOG_DATA, useValue: event },
+            { provide: DIALOG_DATA, useValue: event },
             MockProvider(SettingsService, createSettingsServiceMock()),
         ],
     });

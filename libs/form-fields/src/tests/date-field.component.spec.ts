@@ -3,12 +3,9 @@ import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { toZonedTime } from 'date-fns-tz';
 import { MockComponent, MockProvider } from 'ng-mocks';
 
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-
 import { getTimeInTimezone, getTimezoneOffsetInMinutes } from '@placeos/common';
 import { mockComponent } from '@placeos/common/tests';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
 import { CustomTooltipComponent } from 'libs/components/src/lib/custom-tooltip.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { DateFieldComponent } from '../lib/date-field.component';
@@ -23,12 +20,7 @@ describe('DateFieldComponent', () => {
             mockComponent(CustomTooltipComponent),
         ],
         providers: [MockProvider(NgControl)],
-        imports: [
-            MatDatepickerModule,
-            MatFormFieldModule,
-            MatInputModule,
-            FormsModule,
-        ],
+        imports: [FormFieldComponent, FormsModule],
     });
 
     beforeEach(() => (spectator = createComponent()));

@@ -2,9 +2,6 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, Injector, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
     isRemoteDebugDeviceOnline,
@@ -13,6 +10,7 @@ import {
     user_group_names,
 } from '@placeos/common';
 import {
+    FormFieldComponent,
     IconComponent,
     RemoteDebugPanelComponent,
     RemoteDebugViewService,
@@ -82,7 +80,7 @@ export function filterRemoteDebugDevices(
                         <p class="opacity-70">
                             The zone bindings could not be read.
                         </p>
-                        <button btn matRipple type="button" (click)="retry()">
+                        <button btn ripple type="button" (click)="retry()">
                             Try again
                         </button>
                     </div>
@@ -97,23 +95,21 @@ export function filterRemoteDebugDevices(
                                 class="flex items-center gap-2"
                                 (ngSubmit)="openQuery()"
                             >
-                                <mat-form-field
-                                    appearance="outline"
+                                <app-form-field
                                     class="flex-1"
                                     subscriptSizing="dynamic"
                                 >
                                     <input
-                                        matInput
                                         name="device"
                                         placeholder="Filter or enter a device ID"
                                         aria-label="Filter or enter a device ID"
                                         [ngModel]="query()"
                                         (ngModelChange)="query.set($event)"
                                     />
-                                </mat-form-field>
+                                </app-form-field>
                                 <button
                                     btn
-                                    matRipple
+                                    ripple
                                     type="submit"
                                     [disabled]="!openable()"
                                 >
@@ -140,7 +136,7 @@ export function filterRemoteDebugDevices(
                                 @for (item of shown(); track item.id) {
                                     <li>
                                         <button
-                                            matRipple
+                                            ripple
                                             type="button"
                                             class="hover:bg-base-200 flex w-full flex-col items-start px-4 py-2 text-left"
                                             [class.bg-base-200]="
@@ -233,9 +229,7 @@ export function filterRemoteDebugDevices(
     imports: [
         DatePipe,
         FormsModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatRippleModule,
+        FormFieldComponent,
         ApplicationSidebarComponent,
         IconComponent,
         RemoteDebugPanelComponent,

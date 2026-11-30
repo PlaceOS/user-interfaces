@@ -15,11 +15,13 @@ import {
 import { provideServiceWorker } from '@angular/service-worker';
 
 import { reloadOnChunkLoadError } from '@placeos/common';
+import { provideControls } from '@placeos/components';
 import { environment } from '../environments/environment';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
     providers: [
+        provideControls(),
         provideZonelessChangeDetection(),
         provideHttpClient(withXhr(), withInterceptorsFromDi()),
         provideRouter(

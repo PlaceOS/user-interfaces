@@ -1,6 +1,6 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { Router } from '@angular/router';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
@@ -33,7 +33,7 @@ describe('LandingColleaguesNewComponent', () => {
                 ]) as any,
                 removeContact: vi.fn(),
             }),
-            MockProvider(MatDialog, {
+            MockProvider(Dialog, {
                 open: vi.fn(),
                 closeAll: vi.fn(),
             }),

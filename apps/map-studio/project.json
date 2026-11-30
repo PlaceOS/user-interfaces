@@ -33,7 +33,8 @@
                     "apps/map-studio/src/manifest.webmanifest"
                 ],
                 "styles": [
-                    "./node_modules/@angular/material/prebuilt-themes/indigo-pink.css",
+                    "./node_modules/@angular/cdk/overlay-prebuilt.css",
+                    "./node_modules/@angular/cdk/a11y-prebuilt.css",
                     "apps/map-studio/src/styles.css",
                     "shared/assets/material-symbols.css",
                     "shared/styles/application.css"

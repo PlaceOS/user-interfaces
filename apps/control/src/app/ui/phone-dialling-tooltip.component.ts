@@ -1,9 +1,10 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    FormFieldComponent,
+    IconComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import { getModule } from '@placeos/ts-client';
 import { ControlStateService } from '../control-state.service';
 import { DialpadComponent } from './dialpad.component';
@@ -14,9 +15,8 @@ import { DialpadComponent } from './dialpad.component';
         <div
             class="bg-base-100 my-2 flex flex-col items-center space-y-2 rounded-sm p-4 shadow-sm max-sm:my-0 max-sm:flex-1 max-sm:rounded-none max-sm:shadow-none"
         >
-            <mat-form-field appearance="outline" class="h-13 w-full">
+            <app-form-field class="h-13 w-full">
                 <input
-                    matInput
                     readonly
                     [ngModel]="system()?.phone"
                     [placeholder]="'FORM.PHONE' | translate"
@@ -24,23 +24,23 @@ import { DialpadComponent } from './dialpad.component';
                 @if (system()?.phone) {
                     <button
                         icon
-                        matRipple
-                        matSuffix
+                        ripple
+                        suffix
                         [attr.aria-label]="'COMMON.CLEAR' | translate"
                         (click)="clear()"
                     >
                         <icon aria-hidden="true">close</icon>
                     </button>
                 }
-            </mat-form-field>
+            </app-form-field>
             <dialpad [inline]="true" (pressed)="handleInput($event)"></dialpad>
             @if (!(system()?.offhook || system()?.ringing)) {
-                <button btn matRipple class="w-full" (click)="dialPhone()">
+                <button btn ripple class="w-full" (click)="dialPhone()">
                     {{ 'APP.CONTROL.PHONE_DIAL' | translate }}
                 </button>
             }
             @if (system()?.offhook || system()?.ringing) {
-                <button btn matRipple class="inverse w-full" (click)="hangup()">
+                <button btn ripple class="inverse w-full" (click)="hangup()">
                     {{ 'APP.CONTROL.PHONE_HANGUP' | translate }}
                 </button>
             }
@@ -48,9 +48,7 @@ import { DialpadComponent } from './dialpad.component';
     `,
     styles: [``],
     imports: [
-        MatFormFieldModule,
-        MatInputModule,
-        MatRippleModule,
+        FormFieldComponent,
         IconComponent,
         TranslatePipe,
         DialpadComponent,
