@@ -213,6 +213,9 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
                         [disabled]="!dirty() || !!saving()"
                         (click)="discard()"
                         [matTooltip]="'APP.CONCIERGE.MAPS_DISCARD' | translate"
+                        [attr.aria-label]="
+                            'APP.CONCIERGE.MAPS_DISCARD' | translate
+                        "
                     >
                         <icon>delete</icon>
                     </button>
@@ -223,9 +226,12 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
                         [disabled]="!dirty() || !!saving()"
                         (click)="save()"
                         [matTooltip]="saving() || ('COMMON.SAVE' | translate)"
+                        [attr.aria-label]="
+                            saving() || ('COMMON.SAVE' | translate)
+                        "
                     >
                         @if (saving()) {
-                            <mat-spinner />
+                            <mat-spinner [diameter]="20" />
                         } @else {
                             <icon>save</icon>
                         }
@@ -271,6 +277,8 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
         >
             <aside
                 id="map-3d-details"
+                role="tabpanel"
+                aria-labelledby="map-3d-tab-details"
                 [class]="narrow_tab() === 'details' ? '' : 'max-md:hidden'"
                 class="border-base-300 bg-base-100 flex min-h-0 w-full flex-1 flex-col overflow-y-auto text-sm md:w-80 md:flex-none md:border-r"
             >
@@ -604,6 +612,8 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
             </aside>
             <main
                 id="map-3d-map"
+                role="tabpanel"
+                aria-labelledby="map-3d-tab-map"
                 [class]="narrow_tab() === 'map' ? '' : 'max-md:hidden'"
                 class="bg-base-200 relative min-w-0 flex-1"
             >
@@ -1205,8 +1215,10 @@ export class Map3DPageComponent implements OnInit, HasUnsavedChanges {
     public readonly metres = (value: number | null) =>
         value == null || `${value}` === '' ? '–' : `${(+value).toFixed(2)} m`;
 
+    /** The counter also writes its value on blur, so an unchanged value is skipped */
     public setWidth(metres: number) {
-        if (metres > 0) this._session?.setWidthMetres(metres);
+        if (!(metres > 0) || metres === this.width_metres()) return;
+        this._session?.setWidthMetres(metres);
     }
 
     public setKindHeight(kind: Map3DKind, height: number) {
@@ -1224,7 +1236,9 @@ export class Map3DPageComponent implements OnInit, HasUnsavedChanges {
 
     public setSelectionHeight(height: number) {
         const kind = this.selection_kind();
-        if (!(height > 0) || !kind) return;
+        if (!(height > 0) || !kind || height === this.selection_height()) {
+            return;
+        }
         this._session?.assign(this.targets(), kind, height);
     }
 

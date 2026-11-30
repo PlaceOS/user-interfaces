@@ -198,10 +198,9 @@ const _view_point = new Vector3();
 /** Metres a highlight is drawn above the top of what it marks */
 const HIGHLIGHT_LIFT = 0.03;
 /**
- * Most cells across the longer side of the map in the grid the label and
- * space layers are drawn over. Each is drawn only over the cells it has
- * anything in, not over the whole floor, as each costs a pass over every
- * pixel of the view.
+ * Most cells across the longer side of the map in the grid the space layer
+ * is drawn over. It is drawn only over the cells it has anything in, not
+ * over the whole floor, as it costs a pass over every pixel of the view.
  */
 const LAYER_CELLS = 128;
 /** Most samples a texture is filtered with at an angle */
@@ -1341,8 +1340,10 @@ export class Map3DViewer {
      * @param parsed The map already parsed, to share it with an editing session
      */
     public setMapData(map: Map3DDetails, parsed?: ParsedMap) {
+        // Parse first, so a map that fails to parse leaves the old one whole
+        const next = parsed || parseMap(map.raw_data);
         this.map = map;
-        this.parsed = parsed || parseMap(map.raw_data);
+        this.parsed = next;
         // The previous map's textures do not fit this one
         this._image_generation++;
         this._texture_key = null;
@@ -2726,8 +2727,8 @@ export class Map3DViewer {
     }
 
     /**
-     * Build quads for the label and space layers over only the cells they
-     * have anything in, in metres on the map as it is now.
+     * Build quads for the space layer over only the cells it has anything
+     * in, in metres on the map as it is now.
      */
     private _setLayerGeometry() {
         for (const name of ['spaces'] as const) {
@@ -2921,10 +2922,6 @@ export class Map3DViewer {
         this._invalidate();
     }
 
-    /**
-     * Note a frame drawn after the view moved. What is under the pointer is
-     * checked again after a single move, or once a moving view settles.
-     */
     /** Draw again when the screen's pixel ratio changes, even if nothing moves */
     private _watchPixelRatio() {
         this._pixel_ratio_query?.removeEventListener(
@@ -2943,6 +2940,10 @@ export class Map3DViewer {
         );
     }
 
+    /**
+     * Note a frame drawn after the view moved. What is under the pointer is
+     * checked again after a single move, or once a moving view settles.
+     */
     private _noteMove(now: number) {
         if (!this._moved_since_frame) return;
         this._moved_since_frame = false;

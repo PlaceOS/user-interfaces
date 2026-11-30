@@ -143,6 +143,21 @@ describe('Map3DPageComponent', () => {
         expect(component.width_metres()).toBe(50);
     });
 
+    it('does not change the map when a field writes its value back unchanged', async () => {
+        map_text = MAP.replace('<svg', '<svg data-3d-unit="8"').replace(
+            '<g id="walls"',
+            '<g id="walls" data-3d-kind="glass" data-3d-height="2"',
+        );
+        await mount();
+        const { component } = spectator;
+        component.setWidth(component.width_metres());
+        const walls = component.layers().find((_) => _.name === 'walls')!;
+        component.selectElement(walls.element);
+        component.setSelectionHeight(component.selection_height()!);
+        expect(component.dirty()).toBe(false);
+        expect(component.can_undo()).toBe(false);
+    });
+
     it('changes what the selection is, redraws, and can undo', async () => {
         await mount();
         const { component } = spectator;
