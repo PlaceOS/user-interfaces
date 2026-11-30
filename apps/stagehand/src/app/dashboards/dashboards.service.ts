@@ -42,6 +42,7 @@ import { SupportGroupsService } from '../support-groups.service';
 import {
     Alert,
     BrokerValue,
+    coerceValue,
     compareAsTopic,
     parseBrokerMessage,
     raisedAlerts,
@@ -62,6 +63,7 @@ const NO_CONNECT_TIMEOUT = 2 ** 31 - 1;
  * failed attempts from piling up while the broker cannot be reached
  */
 const MAX_RECONNECT_DELAY = 3 * 60_000;
+const OFFLINE_NOTIFICATION_RECOVERY_PERIOD = 60 * 60_000;
 
 /** Raised when there is no dashboard, or its alerts are not loaded */
 const DISCONNECTED_ALERT = {
@@ -78,8 +80,18 @@ const DISCONNECTED_ALERT = {
     },
 } as PlaceAlert;
 
-interface OfflineModuleSeverities {
-    levels?: Map<string, Alert['severity']>;
+interface OfflineModuleLookup {
+    modules?: Map<string, { id: string; severity: Alert['severity'] }>;
+}
+
+interface OfflineEpisode {
+    started_at: number;
+    device?: OfflineDevice;
+}
+
+interface OfflineDevice {
+    module_id?: string;
+    recovered_at: number | null;
 }
 
 @Injectable({
@@ -100,7 +112,10 @@ export class DashboardsService extends AsyncHandler {
     /** The latest value of each topic the broker holds, by topic */
     private _values = new Map<string, BrokerValue>();
     /** One lookup per system with disconnected devices */
-    private _offline_severities = new Map<string, OfflineModuleSeverities>();
+    private _offline_modules = new Map<string, OfflineModuleLookup>();
+    private _offline_episodes = new Map<string, OfflineEpisode>();
+    /** Indexed by module ID and by topic for when module details are unavailable */
+    private _offline_devices = new Map<string, OfflineDevice>();
     private _initialising = signal(false);
     private _region_set_from_params = false;
     /** Capture original URL query string at construction time before effects can modify it */
@@ -460,8 +475,8 @@ export class DashboardsService extends AsyncHandler {
             this._mqtt_broker.on('error', (e) =>
                 log('ALERTS', 'Broker connection error:', e),
             );
-            this._mqtt_broker.on('message', (t, b) =>
-                this._handleBrokerMessage(t, b),
+            this._mqtt_broker.on('message', (t, b, packet) =>
+                this._handleBrokerMessage(t, b, packet?.retain),
             );
             await this._connectBroker();
         } catch (e) {
@@ -556,10 +571,15 @@ export class DashboardsService extends AsyncHandler {
 
     private _clearBrokerValues() {
         this._values.clear();
-        this._offline_severities.clear();
+        this._offline_modules.clear();
+        this._offline_episodes.clear();
     }
 
-    private _handleBrokerMessage(t: string, msg_buffer: Buffer) {
+    private _handleBrokerMessage(
+        t: string,
+        msg_buffer: Buffer,
+        retained = false,
+    ) {
         let entry: BrokerValue | null;
         try {
             entry = parseBrokerMessage(t, msg_buffer.toString());
@@ -579,15 +599,40 @@ export class DashboardsService extends AsyncHandler {
             topic?.state_key === 'connected' &&
             (entry?.value !== previous?.value || entry?.time !== previous?.time)
         ) {
-            this._offline_severities.delete(topic.system_id);
+            this._offline_modules.delete(topic.system_id);
+        }
+        if (t.endsWith('/connected/false')) {
+            this._trackOfflineEpisode(t, entry, retained);
         }
         this._updateDashboardAlertList();
     }
 
-    private async _loadOfflineSeverities(system_id: string) {
-        const lookup: OfflineModuleSeverities = {};
-        this._offline_severities.set(system_id, lookup);
-        const levels = new Map<string, Alert['severity']>();
+    private _trackOfflineEpisode(
+        topic: string,
+        entry: BrokerValue | null,
+        retained: boolean,
+    ) {
+        const episode = this._offline_episodes.get(topic);
+        if (coerceValue(entry?.value) === false) {
+            if (!episode) {
+                // Retained state can describe an outage that started before we subscribed.
+                const now = Date.now();
+                const started_at =
+                    retained && Number.isFinite(entry.time)
+                        ? Math.min(now, entry.time * 1000)
+                        : now;
+                this._offline_episodes.set(topic, { started_at });
+            }
+        } else if (episode) {
+            if (episode.device) episode.device.recovered_at = Date.now();
+            this._offline_episodes.delete(topic);
+        }
+    }
+
+    private async _loadOfflineModules(system_id: string) {
+        const lookup: OfflineModuleLookup = {};
+        this._offline_modules.set(system_id, lookup);
+        const devices: OfflineModuleLookup['modules'] = new Map();
         try {
             const system = await showSystem(system_id, { complete: true });
             const modules = new Map(
@@ -601,7 +646,10 @@ export class DashboardsService extends AsyncHandler {
                 const name = mod.custom_name || mod.name;
                 const index = (counts.get(name) || 0) + 1;
                 counts.set(name, index);
-                levels.set(`${name}_${index}`, mod.alert_level ?? 'medium');
+                devices.set(`${name}_${index}`, {
+                    id: mod.id,
+                    severity: mod.alert_level ?? 'medium',
+                });
             }
         } catch (error) {
             log(
@@ -610,8 +658,8 @@ export class DashboardsService extends AsyncHandler {
                 error,
             );
         }
-        if (this._offline_severities.get(system_id) !== lookup) return;
-        lookup.levels = levels;
+        if (this._offline_modules.get(system_id) !== lookup) return;
+        lookup.modules = devices;
         this._updateDashboardAlertList();
     }
 
@@ -628,19 +676,51 @@ export class DashboardsService extends AsyncHandler {
                 const disconnected = definitions[0] === DISCONNECTED_ALERT;
                 if (disconnected) {
                     for (const alert of alerts) {
-                        const lookup = this._offline_severities.get(
+                        const lookup = this._offline_modules.get(
                             alert.location,
                         );
                         if (!lookup)
-                            void this._loadOfflineSeverities(alert.location);
+                            void this._loadOfflineModules(alert.location);
                         alert.severity =
-                            lookup?.levels?.get(alert.device) ?? alert.severity;
+                            lookup?.modules?.get(alert.device)?.severity ??
+                            alert.severity;
                     }
                 }
                 this._sendPushNotifications(alerts, disconnected);
                 this.dashboard_alerts.set(alerts);
             },
             50,
+        );
+    }
+
+    private _shouldNotifyOffline(alert: Alert): boolean {
+        if (!alert.offline_topic) return false;
+        const modules = this._offline_modules.get(alert.location)?.modules;
+        const episode = this._offline_episodes.get(alert.offline_topic);
+        if (!modules || !episode) return false;
+
+        const module_id = modules.get(alert.device)?.id;
+        const by_topic = this._offline_devices.get(alert.offline_topic);
+        // A known module ID different from the topic's last device is a replacement.
+        const previous =
+            this._offline_devices.get(module_id) ??
+            (!module_id || !by_topic?.module_id ? by_topic : undefined);
+        const device = previous ?? { recovered_at: null };
+        if (module_id && device.module_id !== module_id) {
+            device.module_id = module_id;
+            this._offline_devices.set(module_id, device);
+        }
+        if (episode.device === device) return false;
+
+        const recovered_at = previous?.recovered_at;
+        device.recovered_at = null;
+        this._offline_devices.set(alert.offline_topic, device);
+        episode.device = device;
+        return (
+            recovered_at === undefined ||
+            (recovered_at !== null &&
+                episode.started_at - recovered_at >
+                    OFFLINE_NOTIFICATION_RECOVERY_PERIOD)
         );
     }
 
@@ -654,16 +734,11 @@ export class DashboardsService extends AsyncHandler {
             `_sendPushNotifications called with ${alerts.length} alerts`,
         );
         for (const alert of alerts) {
-            // Use the configured severity for the first notification too.
             if (
-                disconnected &&
-                !this._offline_severities.get(alert.location)?.levels
+                disconnected
+                    ? !this._shouldNotifyOffline(alert)
+                    : this._notified_alert_ids.has(alert.id)
             ) {
-                continue;
-            }
-            // Skip if already notified
-            if (this._notified_alert_ids.has(alert.id)) {
-                log('ALERTS', `Skipping already notified alert: ${alert.id}`);
                 continue;
             }
 
@@ -672,7 +747,7 @@ export class DashboardsService extends AsyncHandler {
                 `Sending notification for new alert: ${alert.id}, severity: ${alert.severity}`,
             );
             // Mark as notified before sending to prevent duplicates
-            this._notified_alert_ids.add(alert.id);
+            if (!disconnected) this._notified_alert_ids.add(alert.id);
 
             // Send push notification
             this._push.notifyAlert({
@@ -685,7 +760,9 @@ export class DashboardsService extends AsyncHandler {
         }
 
         // Clean up old notified IDs that are no longer in the current alert list
-        const current_ids = new Set(alerts.map((a) => a.id));
+        const current_ids = new Set(
+            disconnected ? [] : alerts.map((a) => a.id),
+        );
         for (const id of this._notified_alert_ids) {
             if (!current_ids.has(id)) {
                 this._notified_alert_ids.delete(id);

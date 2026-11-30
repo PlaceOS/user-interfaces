@@ -21,6 +21,7 @@ export interface Alert {
     body: string;
     status: AlertStatus;
     timestamp: number;
+    offline_topic?: string;
 }
 
 export interface StateTopic {
@@ -221,7 +222,10 @@ export function findCompareMatches(
 }
 
 /** The hot list alert that a broker value raises for a definition */
-function toAlert(alert: PlaceAlert, { time, topic }: BrokerValue): Alert {
+function toAlert(
+    alert: PlaceAlert,
+    { time, topic, topic_str, value }: BrokerValue,
+): Alert {
     const device = `${topic.module_name}_${topic.module_index}`;
     return {
         id: `${alert.id}+${topic.system_id}+${device}`,
@@ -233,6 +237,9 @@ function toAlert(alert: PlaceAlert, { time, topic }: BrokerValue): Alert {
         body: alert.description,
         status: 'open',
         timestamp: time * 1000,
+        ...(topic.state_key === 'connected' && coerceValue(value) === false
+            ? { offline_topic: topic_str }
+            : {}),
     };
 }
 

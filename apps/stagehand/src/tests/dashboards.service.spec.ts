@@ -675,16 +675,23 @@ describe('DashboardsService', () => {
     // The broker is the source of truth: each topic's latest value raises or
     // clears an alert, and nothing is checked again over REST
     describe('broker messages', () => {
+        const HOUR = 60 * 60_000;
         const topic = (system: string, device: string, index = 1) =>
             `placeos/org-1/state/_/bld/lvl/_/${system}/driver-1/${device}/${index}/connected/false`;
-        const send = (t: string, payload: unknown) =>
+        const send = (
+            t: string,
+            payload: unknown,
+            time = 1,
+            retained = false,
+        ) =>
             (spectator.service as any)._handleBrokerMessage(
                 t,
                 Buffer.from(
                     payload === ''
                         ? ''
-                        : JSON.stringify({ time: 1, value: payload }),
+                        : JSON.stringify({ time, value: payload }),
                 ),
+                retained,
             );
 
         beforeEach(() => {
@@ -862,6 +869,132 @@ describe('DashboardsService', () => {
             vi.advanceTimersByTime(100);
             send(topic('sys-1', 'Display'), false);
             vi.advanceTimersByTime(100);
+            expect(notifyAlert).toHaveBeenCalledTimes(2);
+        });
+
+        it.each([
+            { online_ms: HOUR - 1, notifications: 1 },
+            { online_ms: HOUR, notifications: 1 },
+            { online_ms: HOUR + 1, notifications: 2 },
+        ])(
+            'uses the offline report time after $online_ms ms online',
+            async ({ online_ms, notifications }) => {
+                const { notifyAlert } = spectator.inject(
+                    AlertNotificationService,
+                );
+                const device = topic('sys-1', 'Display');
+                send(device, false);
+                await vi.advanceTimersByTimeAsync(100);
+                expect(notifyAlert).toHaveBeenCalledTimes(1);
+
+                send(device, '');
+                await vi.advanceTimersByTimeAsync(100);
+                expect(spectator.service.dashboard_alerts()).toEqual([]);
+
+                await vi.advanceTimersByTimeAsync(online_ms - 100);
+                send(device, false);
+                await vi.advanceTimersByTimeAsync(100);
+                expect(spectator.service.dashboard_alerts()).toHaveLength(1);
+                expect(notifyAlert).toHaveBeenCalledTimes(notifications);
+            },
+        );
+
+        it('starts a new recovery window each time a flapping device comes back online', async () => {
+            const { notifyAlert } = spectator.inject(AlertNotificationService);
+            const device = topic('sys-1', 'Display');
+            send(device, false);
+            await vi.advanceTimersByTimeAsync(100);
+            send(device, '');
+            send(device, false);
+            await vi.advanceTimersByTimeAsync(HOUR + 100);
+            expect(notifyAlert).toHaveBeenCalledTimes(1);
+
+            send(device, '');
+            await vi.advanceTimersByTimeAsync(1000);
+            send(device, false);
+            await vi.advanceTimersByTimeAsync(100);
+            expect(notifyAlert).toHaveBeenCalledTimes(1);
+        });
+
+        it('does not notify again when the same outage returns in retained state', async () => {
+            const { notifyAlert } = spectator.inject(AlertNotificationService);
+            const device = topic('sys-1', 'Display');
+            send(device, false);
+            await vi.advanceTimersByTimeAsync(100);
+
+            (spectator.service as any)._clearBrokerValues();
+            send(device, false, 1, true);
+            await vi.advanceTimersByTimeAsync(100);
+            expect(spectator.service.dashboard_alerts()).toHaveLength(1);
+            expect(notifyAlert).toHaveBeenCalledTimes(1);
+        });
+
+        it('uses the original start time of a retained outage after recovery', async () => {
+            const { notifyAlert } = spectator.inject(AlertNotificationService);
+            const device = topic('sys-1', 'Display');
+            send(device, false);
+            await vi.advanceTimersByTimeAsync(100);
+            send(device, '');
+            const offline_at = Math.floor((Date.now() + 1000) / 1000);
+
+            (spectator.service as any)._clearBrokerValues();
+            await vi.advanceTimersByTimeAsync(HOUR + 1000);
+            send(device, false, offline_at, true);
+            await vi.advanceTimersByTimeAsync(100);
+
+            expect(spectator.service.dashboard_alerts()).toHaveLength(1);
+            expect(notifyAlert).toHaveBeenCalledTimes(1);
+        });
+
+        it('keeps the cooldown when module details are temporarily unavailable', async () => {
+            const { notifyAlert } = spectator.inject(AlertNotificationService);
+            vi.mocked(ts_client.showSystem)
+                .mockResolvedValueOnce(
+                    new ts_client.PlaceSystem({
+                        modules: ['mod-1'],
+                        module_data: [
+                            new ts_client.PlaceModule({
+                                id: 'mod-1',
+                                name: 'Display',
+                            }),
+                        ],
+                    }),
+                )
+                .mockRejectedValueOnce(new Error('Unavailable'));
+            const device = topic('sys-1', 'Display');
+            send(device, false);
+            await vi.advanceTimersByTimeAsync(100);
+            send(device, '');
+            send(device, false);
+            await vi.advanceTimersByTimeAsync(100);
+
+            expect(notifyAlert).toHaveBeenCalledTimes(1);
+        });
+
+        it('allows a new module at the same topic to notify immediately', async () => {
+            const { notifyAlert } = spectator.inject(AlertNotificationService);
+            const system = (id: string) =>
+                new ts_client.PlaceSystem({
+                    modules: [id],
+                    module_data: [
+                        new ts_client.PlaceModule({
+                            id,
+                            name: 'Display',
+                            alert_level: 'critical',
+                        }),
+                    ],
+                });
+            vi.mocked(ts_client.showSystem)
+                .mockResolvedValueOnce(system('mod-1'))
+                .mockResolvedValueOnce(system('mod-2'));
+
+            const device = topic('sys-1', 'Display');
+            send(device, false);
+            await vi.advanceTimersByTimeAsync(100);
+            send(device, '');
+            send(device, false);
+            await vi.advanceTimersByTimeAsync(100);
+
             expect(notifyAlert).toHaveBeenCalledTimes(2);
         });
     });

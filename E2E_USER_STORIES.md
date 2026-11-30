@@ -484,6 +484,7 @@ disconnected-device alerts, Stagehand reads severity from the affected system's 
 | SH-HOT-02 | P1 | A module added to a system after stagehand has loaded it can still raise an alert. | **done** — `local/stagehand-hotlist.spec.ts`. Was a module list cached forever by the REST re-check, which is gone. |
 | SH-HOT-03 | P0 | A deleted module leaves the hot list, the module after it is listed at its index, and the page makes no per-alert REST calls. | **done** — `local/stagehand-hotlist.spec.ts`. Red against the REST re-checking stagehand: an emptied topic failed to parse, so the deleted module stayed listed. |
 | SH-HOT-04 | P1 | An offline device uses its configured severity, including after its index changes. | Covered by `local/stagehand-hotlist.spec.ts`. |
+| SH-HOT-05 | P1 | During a monitoring session, an offline device can notify again only after it has been back online for more than an hour. The hot list continues to show every outage. | Covered with simulated time in `dashboards.service.spec.ts`. |
 
 ### Support groups
 
