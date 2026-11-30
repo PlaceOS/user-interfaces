@@ -1,7 +1,7 @@
 {
   "version": 3,
   "sources": ["map-3d-page.component.ts"],
-  "sourcesContent": ["\n            :host {\n                display: flex;\n                flex-direction: column;\n                height: 100%;\n                width: 100%;\n                background-color: var(--base-100);\n            }\n        "],
-  "mappings": "AACY,MACI,QAAA,KACA,eAAA,OACA,OAAA,KACA,MAAA,KACA,iBAAA,IAAA,WACJ",
+  "sourcesContent": ["\n            :host {\n                display: flex;\n                flex-direction: column;\n                height: 100%;\n                width: 100%;\n                background-color: var(--base-100);\n            }\n\n            /* A selected layer or part, set apart from a hovered row */\n            .selected-row {\n                background-color: color-mix(\n                    in srgb,\n                    var(--info) 18%,\n                    transparent\n                );\n                box-shadow: inset 3px 0 0 var(--info);\n                font-weight: 500;\n            }\n\n            /* A kind chip whose whole kind is the selection */\n            .selected-chip {\n                background-color: color-mix(\n                    in srgb,\n                    var(--info) 18%,\n                    transparent\n                );\n                box-shadow: inset 0 0 0 1px var(--info);\n            }\n        "],
+  "mappings": "AACY,MACI,QAAA,KACA,eAAA,OACA,OAAA,KACA,MAAA,KACA,iBAAA,IAAA,WACJ,CAGA,CAAA,aACI,iBAAA,+CAKA,WAAA,MAAA,IAAA,EAAA,EAAA,IAAA,QACA,YAAA,GACJ,CAGA,CAAA,cACI,iBAAA,+CAKA,WAAA,MAAA,EAAA,EAAA,EAAA,IAAA,IAAA,OACJ",
   "names": []
 }
