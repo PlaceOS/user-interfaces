@@ -1,0 +1,1 @@
+function o(t){return[{originX:t,originY:`bottom`,overlayX:t,overlayY:`top`,offsetY:2},{originX:t,originY:`top`,overlayX:t,overlayY:`bottom`,offsetY:-2}]}var r=[...o(`start`),...o(`end`)];[...o(`end`),...o(`start`)];var s=[r[1],r[0],r[3],r[2]];export{s as t};
