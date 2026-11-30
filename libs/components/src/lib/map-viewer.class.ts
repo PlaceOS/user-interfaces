@@ -29,6 +29,11 @@ export interface MapOverlay {
     min_zoom?: number;
     /** Z index to apply to the overlay element */
     z_index?: string | number;
+    /**
+     * Whether a box covers only the top face of a raised element in the 3D
+     * view, not all of it. The 2D view draws every element flat.
+     */
+    top_face?: boolean;
 }
 
 export interface MapAction {

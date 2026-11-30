@@ -1,8 +1,12 @@
 import {
+    Box3,
     BufferAttribute,
     BufferGeometry,
     CanvasTexture,
+    CustomBlending,
     DoubleSide,
+    GLSL3,
+    Group,
     LinearFilter,
     LinearMipmapLinearFilter,
     LineBasicMaterial,
@@ -10,15 +14,21 @@ import {
     Mesh,
     MeshBasicMaterial,
     MOUSE,
+    OneFactor,
+    OneMinusSrcAlphaFactor,
     PerspectiveCamera,
+    PlaneGeometry,
     Raycaster,
     Scene,
+    ShaderMaterial,
     ShapeUtils,
+    Sphere,
     SRGBColorSpace,
     TOUCH,
     Vector2,
     Vector3,
     WebGLRenderer,
+    WebGLRenderTarget,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
@@ -34,9 +44,11 @@ import {
 import {
     buildMesh,
     Footprint,
-    footprintAtIndex,
     footprintsOf,
+    intersectMesh,
     MeshData,
+    MeshHit,
+    rangeBounds,
 } from './mesh';
 import { MapShape, ParsedMap, parseMap, Point2 } from './shapes';
 
@@ -66,6 +78,8 @@ export interface Map3DOverlay {
     hover?: boolean;
     min_zoom?: number;
     z_index?: string | number;
+    /** Whether a box covers only the top face of a raised element, not all of it */
+    top_face?: boolean;
 }
 
 /** Same shape as the 2D viewer's action */
@@ -129,6 +143,68 @@ const ISOMETRIC_FIELD_OF_VIEW = 2;
 const TURN_DURATION = 300;
 /** Furthest the camera tilts from straight down, in degrees */
 const MAX_TILT = 78;
+/** Highest pixel ratio the view is drawn at */
+const MAX_PIXEL_RATIO = 2;
+/**
+ * Lowest pixel ratio of a screen that needs no multisampling: its pixels
+ * are small enough to smooth the edges. Multisampling costs more than the
+ * map itself on a large screen, as each pixel is drawn four times: a screen
+ * at 1.5 without it draws fewer samples than one at 1 with it.
+ */
+const SMOOTH_PIXEL_RATIO = 1.5;
+/** Milliseconds after the view last moved that it counts as still */
+const SETTLE_DELAY = 150;
+/** Most cells across the longer side of the map in the grid labels are found in */
+const LABEL_CELLS = 512;
+/** Metres apart that marks still belong to the same label, such as its lines */
+const LABEL_REACH = 0.3;
+/** Most metres wide the outline around a label is */
+const LABEL_OUTLINE = 0.02;
+/** Colours of the outline around light marks and around dark ones */
+const LABEL_DARK_OUTLINE = [31, 41, 55];
+const LABEL_LIGHT_OUTLINE = [255, 255, 255];
+/**
+ * Linear light above which a mark is light, and outlined in the dark colour:
+ * where white gives it less than 3:1 contrast. Mid tones keep a light
+ * outline, which a dark one would read as the edge of each letter.
+ */
+const LABEL_LIGHT = 0.3;
+/** Width of the outline as a share of the width of a label's strokes */
+const LABEL_OUTLINE_SHARE = 0.4;
+/** Most pixels wide the outline around a label is */
+const MAX_LABEL_OUTLINE = 6;
+/** How opaque the outline around a label is */
+const LABEL_OUTLINE_OPACITY = 0.75;
+/** Most cells apart that marks are joined into a label, for a map at a tiny scale */
+const MAX_LABEL_REACH = 64;
+/** How far texture filtering reaches, in the footprints of a pixel */
+const FILTER_REACH = 4;
+/**
+ * Blending for a texture premultiplied on upload: its colour is already
+ * multiplied by its alpha, so it is not multiplied again
+ */
+const PREMULTIPLIED_BLENDING = {
+    transparent: true,
+    blending: CustomBlending,
+    blendSrc: OneFactor,
+    blendDst: OneMinusSrcAlphaFactor,
+    blendSrcAlpha: OneFactor,
+    blendDstAlpha: OneMinusSrcAlphaFactor,
+};
+/** Scratch point for a corner of the map */
+const _corner_point = new Vector3();
+/** Scratch point for `_project` */
+const _view_point = new Vector3();
+/** Metres a highlight is drawn above the top of what it marks */
+const HIGHLIGHT_LIFT = 0.03;
+/**
+ * Most cells across the longer side of the map in the grid the space layer
+ * is drawn over. It is drawn only over the cells it has anything in, not
+ * over the whole floor, as it costs a pass over every pixel of the view.
+ */
+const LAYER_CELLS = 128;
+/** Most samples a texture is filtered with at an angle */
+const MAX_ANISOTROPY = 8;
 /** Longest side of the map texture in pixels */
 const DESKTOP_TEXTURE_SIZE = 4096;
 const MOBILE_TEXTURE_SIZE = 2048;
@@ -180,6 +256,108 @@ const FLOOR_CSS = layerCss(
 const LABEL_CSS = layerCss((kind) => kind === 'label', false);
 const SPACE_CSS = layerCss((kind) => kind === 'space', false);
 
+/** Numbers that stand for elements in a texture key, which last while they do */
+const ELEMENT_IDS = new WeakMap<Element, number>();
+let next_element_id = 0;
+
+function elementId(element: Element): number {
+    let id = ELEMENT_IDS.get(element);
+    if (id === undefined) ELEMENT_IDS.set(element, (id = next_element_id++));
+    return id;
+}
+
+/**
+ * What the map textures are drawn from besides the SVG itself: which
+ * elements are annotated, as labels, spaces or other kinds, and which are
+ * hidden. The layers show an annotated element whatever its own styles say,
+ * so any annotation counts, but not its height or which raised kind it is.
+ * A change of those, such as a desk turned into a seat, leaves the key the
+ * same, so the textures are not drawn again for it.
+ * @param raw Whether styles refer to the annotations, which makes every
+ * value of them count
+ */
+export function textureKey(svg: Element, raw = false): string {
+    if (raw) return rawTextureKey(svg);
+    const parts: string[] = [];
+    for (const element of Array.from(
+        svg.querySelectorAll(`[${KIND_ATTR}], [${HIDDEN_ATTR}]`),
+    )) {
+        const kind = element.getAttribute(KIND_ATTR);
+        const hidden = element.hasAttribute(HIDDEN_ATTR);
+        const category =
+            kind === 'label' || kind === 'space' ? kind : kind ? 'other' : '';
+        parts.push(`${elementId(element)}:${category}:${hidden ? 1 : 0}`);
+    }
+    return parts.join(' ');
+}
+
+/** Every annotation of the map, with its values, for styles that select them */
+function rawTextureKey(svg: Element): string {
+    const parts: string[] = ['raw'];
+    for (const element of [svg, ...Array.from(svg.querySelectorAll('*'))]) {
+        const values = Array.from(element.attributes)
+            .filter((attribute) => attribute.name.startsWith('data-3d-'))
+            .map((attribute) => [attribute.name, attribute.value]);
+        if (values.length) {
+            parts.push(`${elementId(element)}:${JSON.stringify(values)}`);
+        }
+    }
+    return parts.join(' ');
+}
+
+/** Whether CSS in the map or set on the viewer refers to the annotations */
+function stylesReferTo3D(svg: Element, styles: string): boolean {
+    if (styles.includes('data-3d-')) return true;
+    return Array.from(svg.querySelectorAll('style')).some((style) =>
+        style.textContent?.includes('data-3d-'),
+    );
+}
+
+/** A label cut out of the label layer */
+interface LabelPart {
+    /** Where it is, as a part of the map's width and depth: `[left, top, right, bottom]` */
+    region: [number, number, number, number];
+    texture: CanvasTexture;
+    /** Whether it is the whole layer, lying on the floor */
+    flat?: boolean;
+    /** Size of its texture in texels */
+    size?: [number, number];
+    /** The cells of the cut that are the label's own, row by row from the top */
+    mask?: {
+        columns: number;
+        rows: number;
+        block: number;
+        /** Pixels of space around the cells, for the outline */
+        offset: number;
+        cells: Uint8Array;
+    };
+}
+
+/** A grid over a drawn layer, read back a pixel a cell */
+interface LayerScan {
+    columns: number;
+    rows: number;
+    /** Texels along each side of a cell */
+    block: number;
+    /** Size of a cell as a part of the layer's width and height */
+    cell_u: number;
+    cell_v: number;
+    /** RGBA of each cell, row by row from the top, alpha above 0 when covered */
+    pixels: Uint8Array;
+}
+
+/** Cells of a grid over a drawn layer that it has anything in */
+interface LayerCells {
+    /** Size of a cell as a part of the layer's width and height */
+    cell_u: number;
+    cell_v: number;
+    /** `[row, first column, last column]` of each run of cells */
+    runs: [number, number, number][];
+}
+
+/** Action events that end a press, which a drag must not trigger */
+const RELEASE_EVENTS = new Set(['click', 'mouseup', 'pointerup', 'touchend']);
+
 /** The bearing in degrees of the corner of the map nearest to a bearing */
 function nearestCorner(bearing: number): number {
     return (
@@ -221,6 +399,467 @@ export function turnAbout(
         centre[0] + x * Math.cos(angle) + z * Math.sin(angle),
         centre[1] - x * Math.sin(angle) + z * Math.cos(angle),
     ];
+}
+
+/**
+ * The centre of the view after a keyboard pan along the screen. A step is a
+ * tenth of the view. The step turns with the view in map units, then is
+ * scaled to each axis, so it goes straight across the screen of any map.
+ * @param bearing Degrees the view is turned, as `Map3DViewer.bearing`
+ * @param aspect Width over depth of the map
+ * @param across Steps to the right of the screen
+ * @param down Steps down the screen
+ */
+export function panCentre(
+    centre: Map3DPoint,
+    zoom: number,
+    bearing: number,
+    aspect: number,
+    across: number,
+    down: number,
+): Map3DPoint {
+    const step = 0.1 / zoom;
+    const angle = (bearing * Math.PI) / 180;
+    const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+    return {
+        x: centre.x + step * (across * cos - down * sin),
+        y: centre.y + step * aspect * (across * sin + down * cos),
+    };
+}
+
+/**
+ * Groups of covered cells of a grid, where cells up to `reach` cells apart
+ * belong to one group, such as the lines and marks of a label. The covered
+ * cells are grown by half the reach and the grown areas that touch are
+ * joined, which takes the same time whatever the reach.
+ * @param pixels RGBA values of the grid, a pixel a cell, row by row, with
+ * alpha above 0 for a covered cell
+ * @returns `boxes`, the `[first column, first row, last column, last row]`
+ * of the covered cells of each group, in the order their first cells come
+ * row by row, and `membership`, the group of each covered cell or -1
+ */
+export function cellGroups(
+    pixels: ArrayLike<number>,
+    columns: number,
+    rows: number,
+    reach: number,
+): { boxes: [number, number, number, number][]; membership: Int32Array } {
+    const count = columns * rows;
+    const covered = new Uint8Array(count);
+    for (let i = 0; i < count; i++) if (pixels[i * 4 + 3] > 0) covered[i] = 1;
+    // Each cell grows `before` cells back and `after` cells on, so the grown
+    // areas of two cells touch when they are up to `reach` cells apart. A
+    // cell is grown when a covered cell is from `after` back to `before` on.
+    const before = Math.max(0, Math.floor((reach - 1) / 2));
+    const after = Math.max(0, reach - 1 - before);
+    const across = new Uint8Array(count);
+    for (let row = 0; row < rows; row++) {
+        let in_window = 0;
+        const offset = row * columns;
+        for (let column = -before; column < columns + after; column++) {
+            const entering = column + before;
+            const leaving = column - after - 1;
+            if (entering < columns && covered[offset + entering]) in_window++;
+            if (leaving >= 0 && covered[offset + leaving]) in_window--;
+            if (column >= 0 && column < columns && in_window > 0) {
+                across[offset + column] = 1;
+            }
+        }
+    }
+    const grown = new Uint8Array(count);
+    for (let column = 0; column < columns; column++) {
+        let in_window = 0;
+        for (let row = -before; row < rows + after; row++) {
+            const entering = row + before;
+            const leaving = row - after - 1;
+            if (entering < rows && across[entering * columns + column]) {
+                in_window++;
+            }
+            if (leaving >= 0 && across[leaving * columns + column]) in_window--;
+            if (row >= 0 && row < rows && in_window > 0) {
+                grown[row * columns + column] = 1;
+            }
+        }
+    }
+    // Areas of the grown grid, joined with their 8 neighbours
+    const area = new Int32Array(count).fill(-1);
+    let areas = 0;
+    const queue: number[] = [];
+    for (let start = 0; start < count; start++) {
+        if (!grown[start] || area[start] >= 0) continue;
+        area[start] = areas;
+        queue.length = 0;
+        queue.push(start);
+        while (queue.length) {
+            const cell = queue.pop()!;
+            const c = cell % columns;
+            const r = Math.floor(cell / columns);
+            for (
+                let y = Math.max(0, r - 1);
+                y <= Math.min(rows - 1, r + 1);
+                y++
+            ) {
+                for (
+                    let x = Math.max(0, c - 1);
+                    x <= Math.min(columns - 1, c + 1);
+                    x++
+                ) {
+                    const next = y * columns + x;
+                    if (!grown[next] || area[next] >= 0) continue;
+                    area[next] = areas;
+                    queue.push(next);
+                }
+            }
+        }
+        areas++;
+    }
+    // Groups numbered by their first covered cell, boxed by covered cells
+    const group_of_area = new Int32Array(areas).fill(-1);
+    const membership = new Int32Array(count).fill(-1);
+    const boxes: [number, number, number, number][] = [];
+    for (let cell = 0; cell < count; cell++) {
+        if (!covered[cell]) continue;
+        const c = cell % columns;
+        const r = Math.floor(cell / columns);
+        let group = group_of_area[area[cell]];
+        if (group < 0) {
+            group = group_of_area[area[cell]] = boxes.length;
+            boxes.push([c, r, c, r]);
+        }
+        membership[cell] = group;
+        const box = boxes[group];
+        box[0] = Math.min(box[0], c);
+        box[1] = Math.min(box[1], r);
+        box[2] = Math.max(box[2], c);
+        box[3] = Math.max(box[3], r);
+    }
+    return { boxes, membership };
+}
+
+/**
+ * The number of texels along each side of a cell of a grid over a layer:
+ * the smallest power of two that leaves at most `max_cells` cells along
+ * the longer side.
+ */
+function cellBlock(width: number, height: number, max_cells: number): number {
+    let block = 1;
+    while (
+        Math.max(Math.ceil(width / block), Math.ceil(height / block)) >
+        max_cells
+    ) {
+        block *= 2;
+    }
+    return block;
+}
+
+/** Linear light of each 8-bit sRGB value */
+const LINEAR = Array.from({ length: 256 }, (_, value) => {
+    const c = value / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+});
+
+/** Canvases reused while outlining labels, one after another */
+const SCRATCH: HTMLCanvasElement[] = [];
+
+/** An empty canvas of a size, reused from one label to the next */
+function scratchCanvas(index: number, width: number, height: number) {
+    const canvas = (SCRATCH[index] ??= document.createElement('canvas'));
+    if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+    } else {
+        canvas.getContext('2d')?.clearRect(0, 0, width, height);
+    }
+    return canvas;
+}
+
+/**
+ * Pixels across the strokes of what an image holds: the mean length of the
+ * runs of solid pixels along its rows or its columns, whichever is shorter,
+ * so the long bars of letters count for little. 0 when it holds nothing.
+ * @param data RGBA pixels of the image
+ */
+export function strokeWidth(
+    data: ArrayLike<number>,
+    width: number,
+    height: number,
+): number {
+    let solid = 0;
+    let row_runs = 0;
+    let column_runs = 0;
+    for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+            const i = (y * width + x) * 4;
+            if (data[i + 3] < 128) continue;
+            solid++;
+            if (!x || data[i - 1] < 128) row_runs++;
+            if (!y || data[i - width * 4 + 3] < 128) column_runs++;
+        }
+    }
+    if (!solid) return 0;
+    return solid / Math.max(row_runs, column_runs);
+}
+
+/**
+ * Put an outline around what a canvas holds, so it shows over anything of
+ * its own colour: dark around light marks and light around dark ones, by
+ * the linear light of each mark's own pixels, so dark text beside a white
+ * badge is outlined in white. The outline is the marks' shapes drawn in its
+ * colours all round them, with the marks drawn again on top, and is a share
+ * of the width of their strokes so it does not swamp thin text. The canvas
+ * is left as it was when the outline cannot be drawn.
+ * @param max_radius Most pixels wide the outline can be
+ */
+export function outlineLabel(canvas: HTMLCanvasElement, max_radius: number) {
+    const { width, height } = canvas;
+    const context = canvas.getContext('2d');
+    if (!context || !width || !height || max_radius < 1) return;
+    const image = context.getImageData(0, 0, width, height);
+    const { data } = image;
+    const radius = Math.min(
+        max_radius,
+        Math.max(
+            1,
+            Math.round(strokeWidth(data, width, height) * LABEL_OUTLINE_SHARE),
+        ),
+    );
+    const shapes = [
+        scratchCanvas(0, width, height),
+        scratchCanvas(1, width, height),
+    ];
+    const outline = scratchCanvas(2, width, height);
+    const marks = scratchCanvas(3, width, height);
+    const contexts = [...shapes, outline, marks].map((_) => _.getContext('2d'));
+    if (contexts.some((_) => !_)) return;
+    const [light_context, dark_context, outline_context, marks_context] =
+        contexts as CanvasRenderingContext2D[];
+    // The shapes of the light marks and the dark marks, each in the colour
+    // of its outline
+    const around_light = light_context.createImageData(width, height);
+    const around_dark = dark_context.createImageData(width, height);
+    for (let i = 0; i < data.length; i += 4) {
+        const alpha = data[i + 3];
+        if (!alpha) continue;
+        const light =
+            0.2126 * LINEAR[data[i]] +
+                0.7152 * LINEAR[data[i + 1]] +
+                0.0722 * LINEAR[data[i + 2]] >
+            LABEL_LIGHT;
+        const [target, colour] = light
+            ? [around_light, LABEL_DARK_OUTLINE]
+            : [around_dark, LABEL_LIGHT_OUTLINE];
+        target.data[i] = colour[0];
+        target.data[i + 1] = colour[1];
+        target.data[i + 2] = colour[2];
+        target.data[i + 3] = alpha;
+    }
+    light_context.putImageData(around_light, 0, 0);
+    dark_context.putImageData(around_dark, 0, 0);
+    // The outline: each shape drawn all round, at the radius and half of it
+    const steps = 8;
+    for (const shape of shapes) {
+        for (let step = 0; step < steps; step++) {
+            const angle = (step / steps) * Math.PI * 2;
+            for (const distance of [radius, radius / 2]) {
+                outline_context.drawImage(
+                    shape,
+                    Math.cos(angle) * distance,
+                    Math.sin(angle) * distance,
+                );
+            }
+        }
+    }
+    marks_context.putImageData(image, 0, 0);
+    context.clearRect(0, 0, width, height);
+    context.globalAlpha = LABEL_OUTLINE_OPACITY;
+    context.drawImage(outline, 0, 0);
+    context.globalAlpha = 1;
+    context.drawImage(marks, 0, 0);
+}
+
+/**
+ * Scan a drawn layer on the CPU, as the GPU pass does: slower, for when
+ * that pass cannot run.
+ */
+function scanOnCpu(
+    canvas: HTMLCanvasElement,
+    max_cells: number,
+): LayerScan | null {
+    const { width, height } = canvas;
+    const context = canvas.getContext('2d');
+    if (!context || !width || !height) return null;
+    const block = cellBlock(width, height, max_cells);
+    const columns = Math.ceil(width / block);
+    const rows = Math.ceil(height / block);
+    const pixels = new Uint8Array(columns * rows * 4);
+    const data = context.getImageData(0, 0, width, height).data;
+    for (let y = 0; y < height; y++) {
+        const row = Math.floor(y / block);
+        for (let x = 0; x < width; x++) {
+            if (!data[(y * width + x) * 4 + 3]) continue;
+            const cell = row * columns + Math.floor(x / block);
+            pixels[cell * 4] = 255;
+            pixels[cell * 4 + 3] = 255;
+        }
+    }
+    return {
+        columns,
+        rows,
+        block,
+        cell_u: block / width,
+        cell_v: block / height,
+        pixels,
+    };
+}
+
+/**
+ * Distance from a point to the nearest thing drawn: the floor below it, or
+ * the box of a raised element. The near plane goes no further than this,
+ * as the nearer it is the less exact the depth of everything else.
+ * @param boxes Boxes of the meshes' ranges, from `rangeBounds`
+ */
+export function nearestDrawn(
+    point: { x: number; y: number; z: number },
+    boxes: readonly Float64Array[],
+): number {
+    let nearest = Math.max(0, point.y);
+    for (const bounds of boxes) {
+        for (let i = 0; i < bounds.length; i += 6) {
+            if (!(bounds[i] <= bounds[i + 3])) continue;
+            const dx = Math.max(
+                bounds[i] - point.x,
+                0,
+                point.x - bounds[i + 3],
+            );
+            const dy = Math.max(
+                bounds[i + 1] - point.y,
+                0,
+                point.y - bounds[i + 4],
+            );
+            const dz = Math.max(
+                bounds[i + 2] - point.z,
+                0,
+                point.z - bounds[i + 5],
+            );
+            nearest = Math.min(nearest, Math.hypot(dx, dy, dz));
+        }
+    }
+    return nearest;
+}
+
+/**
+ * The cells of a grid over an image that hold anything not transparent,
+ * with the cells next to them, as runs along each row.
+ * @param pixels RGBA values of the image, row by row
+ * @returns `[row, first column, last column]` of each run
+ */
+export function coveredRuns(
+    pixels: ArrayLike<number>,
+    width: number,
+    height: number,
+    columns: number,
+    rows: number,
+): [number, number, number][] {
+    const covered = new Uint8Array(columns * rows);
+    for (let y = 0; y < height; y++) {
+        const row = Math.min(rows - 1, Math.floor((y * rows) / height));
+        const offset = y * width * 4;
+        for (let x = 0; x < width; x++) {
+            if (!pixels[offset + x * 4 + 3]) continue;
+            const column = Math.min(
+                columns - 1,
+                Math.floor((x * columns) / width),
+            );
+            covered[row * columns + column] = 1;
+        }
+    }
+    // The cells next to one that is covered take the edge of what is in it,
+    // which texture filtering spreads a little
+    const grown = new Uint8Array(columns * rows);
+    for (let row = 0; row < rows; row++) {
+        for (let column = 0; column < columns; column++) {
+            if (!covered[row * columns + column]) continue;
+            for (let dy = -1; dy <= 1; dy++) {
+                for (let dx = -1; dx <= 1; dx++) {
+                    const r = row + dy;
+                    const c = column + dx;
+                    if (r < 0 || r >= rows || c < 0 || c >= columns) continue;
+                    grown[r * columns + c] = 1;
+                }
+            }
+        }
+    }
+    const runs: [number, number, number][] = [];
+    for (let row = 0; row < rows; row++) {
+        let start = -1;
+        for (let column = 0; column <= columns; column++) {
+            const on = column < columns && grown[row * columns + column];
+            if (on && start < 0) start = column;
+            if (!on && start >= 0) {
+                runs.push([row, start, column - 1]);
+                start = -1;
+            }
+        }
+    }
+    return runs;
+}
+
+/**
+ * Pixel ratio to draw the view at.
+ * @param device Pixel ratio of the screen
+ */
+export function renderPixelRatio(device: number): number {
+    return Math.min(device || 1, MAX_PIXEL_RATIO);
+}
+
+/**
+ * Whether the view is drawn with multisampling to smooth its edges.
+ * @param device Pixel ratio of the screen
+ */
+export function multisampled(device: number): boolean {
+    return (device || 1) < SMOOTH_PIXEL_RATIO;
+}
+
+/**
+ * Whether the view is moving, from the frames drawn after it moved. A view
+ * is moving when a frame after a move follows another within `delay`. It
+ * stops `delay` after the last of them, when `onSettle` is called.
+ */
+export class ViewMotion {
+    public moving = false;
+    private _last_frame = -Infinity;
+    private _timer: ReturnType<typeof setTimeout> | null = null;
+
+    constructor(
+        private _onSettle: () => void,
+        private _delay = SETTLE_DELAY,
+    ) {}
+
+    /**
+     * Note a frame drawn after the view moved.
+     * @param now Time of the frame in milliseconds
+     */
+    public frame(now: number) {
+        this.moving = now - this._last_frame < this._delay;
+        this._last_frame = now;
+        this._clearTimer();
+        if (!this.moving) return;
+        this._timer = setTimeout(() => {
+            this._timer = null;
+            this.moving = false;
+            this._onSettle();
+        }, this._delay);
+    }
+
+    public dispose() {
+        this._clearTimer();
+        this.moving = false;
+    }
+
+    private _clearTimer() {
+        if (this._timer !== null) clearTimeout(this._timer);
+        this._timer = null;
+    }
 }
 
 function reducedMotion(): boolean {
@@ -328,7 +967,8 @@ export class Map3DViewer {
     /** The parsed map. Annotations changed on it show after `refresh()`. */
     public parsed: ParsedMap | null = null;
     public footprints: Footprint[] = [];
-    public map_image: HTMLCanvasElement | null = null;
+    /** Size in pixels of the floor texture. Its canvas is released once on the GPU. */
+    public map_image: { width: number; height: number } | null = null;
     public styles_string = '';
     /** Target of the view on the map, 0 to 1 on each axis */
     public center: Map3DPoint = { x: 0.5, y: 0.5 };
@@ -359,11 +999,29 @@ export class Map3DViewer {
     private _controls: OrbitControls;
     private _raycaster = new Raycaster();
     private _texture: CanvasTexture | null = null;
-    private _label_texture: CanvasTexture | null = null;
     private _space_texture: CanvasTexture | null = null;
     private _floor: Mesh<BufferGeometry, MeshBasicMaterial>;
-    /** Labels, drawn on the floor over everything else */
-    private _labels: Mesh<BufferGeometry, MeshBasicMaterial>;
+    /**
+     * Labels, each a billboard that faces the camera and stands upright,
+     * drawn over everything else
+     */
+    private _labels = new Group();
+    /**
+     * Each label cut out of the label layer: where it is on the map, as a
+     * part of its width and depth (`[left, top, right, bottom]`), and its
+     * own texture
+     */
+    private _label_parts: LabelPart[] = [];
+    /** Size of a cell of the grid the labels were found in, as a part of the layer */
+    private _label_cell: [number, number] | null = null;
+    /** Cells apart that marks were joined into a label */
+    private _label_reach = 0;
+    /** Width in pixels of the label layer the labels were cut from */
+    private _label_layer_width = 0;
+    /** Width in pixels of the outline around the labels */
+    private _label_outline = 0;
+    /** Box around each label, which turns to face the camera */
+    private _label_bounds = new Float64Array(0);
     private _solid: Mesh<BufferGeometry, MeshBasicMaterial>;
     private _glass: Mesh<BufferGeometry, MeshBasicMaterial>;
     /**
@@ -380,7 +1038,19 @@ export class Map3DViewer {
     private _selection_fill: Mesh<BufferGeometry, MeshBasicMaterial>;
     private _hover: LineSegments<BufferGeometry, LineBasicMaterial>;
     private _hover_fill: Mesh<BufferGeometry, MeshBasicMaterial>;
-    private _meshes: { solid: MeshData; glass: MeshData } | null = null;
+    private _meshes: ReturnType<typeof buildMesh> | null = null;
+    /**
+     * Outlines in metres of the raised elements whose outlines were
+     * simplified for their mesh, by shape index, to highlight what is drawn
+     */
+    private _simplified_by_shape = new Map<
+        number,
+        readonly { outer: Point2[]; holes: Point2[][] }[]
+    >();
+    /** Boxes around the ranges of each mesh, to find what a ray hits quickly */
+    private _bounds: { solid: Float64Array; glass: Float64Array } | null = null;
+    /** Box around each highlight, which can reach past the meshes' boxes */
+    private _outline_bounds = new Map<object, Float64Array>();
     /** Map size in metres */
     private _width = 1;
     private _depth = 1;
@@ -389,16 +1059,61 @@ export class Map3DViewer {
     private _load?: (path: string) => Promise<Map3DDetails>;
     private _map_path = '';
     private _image_generation = 0;
+    /** Cells of the layer grid the space layer is drawn over */
+    private _layer_cells: {
+        spaces: LayerCells | null;
+    } = { spaces: null };
+    /** Counts the drawings of the layers, so cells found for an older one are dropped */
+    private _layer_generation = 0;
+    /** The pass that finds the cells of a layer */
+    private _layer_pass: {
+        scene: Scene;
+        material: ShaderMaterial;
+        quad: Mesh;
+    } | null = null;
+    /** Quads over the cells of each layer, which the layer is drawn with when near enough */
+    private _layer_geometry: {
+        spaces: BufferGeometry | null;
+    } = { spaces: null };
+    /** Texture key of the textures on show, and of those being drawn */
+    private _texture_key: string | null = null;
+    private _pending_texture_key: string | null = null;
     private _image_frame_id: number | null = null;
     private _draw_frame_id: number | null = null;
     private _notify_frame_id: number | null = null;
+    /** Whether the view is moving, while which what is under the pointer is not checked */
+    private _motion = new ViewMotion(() => this._queueHoverCheck());
+    /** Media query that changes when the screen's pixel ratio does */
+    private _pixel_ratio_query: MediaQueryList | null = null;
+    private _onPixelRatioChange = () => {
+        this._watchPixelRatio();
+        // The ratio drawn at is capped, so a change can leave it the same
+        const ratio = renderPixelRatio(window.devicePixelRatio);
+        if (ratio !== this._renderer.getPixelRatio()) this._invalidate();
+    };
+    /** Whether the view moved since the last frame was drawn */
+    private _moved_since_frame = false;
     private _resize_observer: ResizeObserver | null = null;
+    /** Whether the view has been sized to its container */
+    private _sized = false;
+    /** Size of the container in CSS pixels, as of the last resize */
+    private _view_size = { width: 1, height: 1 };
     private _overlay_instances: OverlayInstance[] = [];
     private _actions: Map3DAction[] = [];
     private _action_handlers = new Map<string, (e: Event) => void>();
     private _action_last_triggered = new Map<string, number>();
     private _pointer_down: Map3DPoint | null = null;
+    /** Set once the press moves more than 5px or adds a finger, so its release is not an action */
+    private _dragged = false;
+    /** Pointers pressed on the map now */
+    private _pointers = new Set<number>();
     private _hover_shape: MapShape | null = null;
+    /** Elements outlined as selected and as hovered */
+    private _highlighted: readonly MapShape[] = [];
+    private _hovered: MapShape | null = null;
+    /** Where the pointer last was, for the hover check on the next frame */
+    private _hover_pointer: { clientX: number; clientY: number } | null = null;
+    private _hover_frame_id: number | null = null;
     /** Height in metres of the top of each raised element, by element ID */
     private _top_by_id = new Map<string, number>();
     private _top_by_shape = new Map<number, number>();
@@ -422,8 +1137,15 @@ export class Map3DViewer {
         this.container.style.overflow = 'hidden';
         this.container.style.touchAction = 'none';
 
-        this._renderer = new WebGLRenderer({ antialias: true, alpha: true });
-        this._renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        // Multisampling is chosen for the screen the view opens on and kept,
+        // as a WebGL context cannot change it. A window moved to another
+        // screen keeps it until the view is made again.
+        this._renderer = new WebGLRenderer({
+            antialias: multisampled(window.devicePixelRatio),
+            alpha: true,
+        });
+        this._renderer.setPixelRatio(renderPixelRatio(window.devicePixelRatio));
+        this._watchPixelRatio();
         this._renderer.outputColorSpace = SRGBColorSpace;
         this.canvas = this._renderer.domElement;
         this.canvas.style.cssText =
@@ -438,9 +1160,10 @@ export class Map3DViewer {
             new BufferGeometry(),
             new MeshBasicMaterial({ transparent: true }),
         );
+        // Only the side of a face towards the camera is drawn: tops face up
+        // and sides face out, and the faces below them are never seen
         const solid = new MeshBasicMaterial({
             vertexColors: true,
-            side: DoubleSide,
         });
         // Vertical faces carry a vertex shade below 1. Ones darker than
         // MIN_SIDE_COLOUR are drawn at it, so the faces of black walls show.
@@ -465,8 +1188,7 @@ export class Map3DViewer {
         this._spaces = new Mesh(
             new BufferGeometry(),
             new MeshBasicMaterial({
-                transparent: true,
-                premultipliedAlpha: true,
+                ...PREMULTIPLIED_BLENDING,
                 depthWrite: false,
                 // Lies in the plane of the floor and is drawn over it
                 polygonOffset: true,
@@ -487,17 +1209,6 @@ export class Map3DViewer {
         this._glass_depth.renderOrder = -2;
         this._spaces.renderOrder = -1;
         this._spaces.visible = false;
-        this._labels = new Mesh(
-            new BufferGeometry(),
-            new MeshBasicMaterial({
-                transparent: true,
-                premultipliedAlpha: true,
-                depthTest: false,
-                depthWrite: false,
-            }),
-        );
-        this._labels.renderOrder = 5;
-        this._labels.visible = false;
         this._selection = this._outline(SELECT_COLOUR);
         this._selection_fill = this._tint(SELECT_COLOUR, 0.4);
         this._hover = this._outline(HOVER_COLOUR);
@@ -530,12 +1241,20 @@ export class Map3DViewer {
         this._controls.addEventListener('change', () => this._onControls());
 
         this._resize_observer = new ResizeObserver(() => this._onResize());
-        this._resize_observer.observe(this.container);
+        // The canvas fills the padding box of the container, which the view
+        // is sized from, whatever its border or padding do
+        this._resize_observer.observe(this.canvas);
 
         this._listen(this.container, 'pointerdown', (e) => {
             const event = e as PointerEvent;
             this._cancelTurn();
+            // A primary pointer starts a new gesture, which also drops a release
+            // that never arrived. A second finger makes it a pinch.
+            if (event.isPrimary) this._pointers.clear();
+            this._dragged = this._pointers.size > 0;
+            this._pointers.add(event.pointerId);
             this._pointer_down = { x: event.clientX, y: event.clientY };
+            this._cancelHoverFrame();
             // The controls have captured the pointer, which sends the click
             // to the container and not to content placed over the map
             if (
@@ -545,21 +1264,33 @@ export class Map3DViewer {
                 this.container.releasePointerCapture(event.pointerId);
             }
         });
+        // A press can end away from the map, or over content that released
+        // the pointer, so its release is heard on the whole page
+        const page = this.container.ownerDocument || document;
+        for (const name of ['pointerup', 'pointercancel']) {
+            this._listen(page, name, (e) => {
+                this._pointers.delete((e as PointerEvent).pointerId);
+                // A drag moved the map under the pointer
+                if (this._dragged) this._queueHoverCheck();
+            });
+        }
         this._listen(this.container, 'click', (e) => this._onClick(e));
         this._listen(this.container, 'pointermove', (e) =>
             this._onPointerMove(e as PointerEvent),
         );
-        this._listen(this.container, 'pointerleave', () =>
-            this._setHover(null),
-        );
+        this._listen(this.container, 'pointerleave', () => {
+            this._cancelHoverFrame();
+            this._hover_pointer = null;
+            this._setHover(null);
+        });
+        // The texture canvases are released after upload, so draw them again
         this._listen(this.canvas, 'webglcontextrestored', () => {
-            for (const texture of [
-                this._texture,
-                this._label_texture,
-                this._space_texture,
-            ]) {
-                if (texture) texture.needsUpdate = true;
-            }
+            // The textures' canvases are empty, so nothing draws from them,
+            // and scans under way are of the textures that were lost
+            this._texture_key = null;
+            this._pending_texture_key = null;
+            this._setTextures(null, null, null);
+            this._renderMapImage();
             this._invalidate();
         });
         this._onResize();
@@ -585,6 +1316,11 @@ export class Map3DViewer {
         return this._overlay_instances.length;
     }
 
+    /** Width over depth of the map on show */
+    public get aspect(): number {
+        return this._width / this._depth || 1;
+    }
+
     /** SVG user units per metre of the map on show */
     public get unit(): number {
         return this._unit;
@@ -596,6 +1332,7 @@ export class Map3DViewer {
         const map = await this._load(path);
         if (this._map_path !== path || this._destroyed) return;
         this.setMapData(map);
+        if (!(await this.draw())) throw new Error('Failed to draw the map');
     }
 
     /**
@@ -603,9 +1340,37 @@ export class Map3DViewer {
      * @param parsed The map already parsed, to share it with an editing session
      */
     public setMapData(map: Map3DDetails, parsed?: ParsedMap) {
+        // Parse first, so a map that fails to parse leaves the old one whole
+        const next = parsed || parseMap(map.raw_data);
         this.map = map;
-        this.parsed = parsed || parseMap(map.raw_data);
+        this.parsed = next;
+        // The previous map's textures do not fit this one
+        this._image_generation++;
+        this._texture_key = null;
+        this._pending_texture_key = null;
+        this._setTextures(null, null, null);
+        // The outlined elements belong to the previous map
+        this._highlighted = [];
+        this._hovered = null;
+        this._hover_shape = null;
+        this._setOutline(this._selection, this._selection_fill, []);
+        this._setOutline(this._hover, this._hover_fill, []);
         this.refresh();
+        // What is under the pointer is on the new map
+        this._queueHoverCheck();
+    }
+
+    /**
+     * Draw the map's textures now, not on the next frame. Resolves `false`
+     * when the browser cannot draw the map, and `true` when drawn or when a
+     * later change replaced this drawing.
+     */
+    public draw(): Promise<boolean> {
+        if (this._image_frame_id !== null) {
+            cancelAnimationFrame(this._image_frame_id);
+            this._image_frame_id = null;
+        }
+        return this._doRenderMapImage();
     }
 
     /**
@@ -628,8 +1393,12 @@ export class Map3DViewer {
             depth: this._depth,
             texel: this._width / texture_size.width,
         });
-        this._setGeometry(this._solid, this._meshes.solid);
-        this._setGeometry(this._glass, this._meshes.glass);
+        this._bounds = {
+            solid: rangeBounds(this._meshes.solid),
+            glass: rangeBounds(this._meshes.glass),
+        };
+        this._setGeometry(this._solid, this._meshes.solid, this._bounds.solid);
+        this._setGeometry(this._glass, this._meshes.glass, this._bounds.glass);
         this._glass_depth.geometry = this._glass.geometry;
         this._glass_depth.visible = this._glass.visible;
 
@@ -659,13 +1428,21 @@ export class Map3DViewer {
             new BufferAttribute(new Float32Array([0, 1, 1, 1, 1, 0, 0, 0]), 2),
         );
         floor.setIndex([0, 2, 1, 0, 3, 2]);
-        this._floor.geometry.dispose();
+        const previous_floor = this._floor.geometry;
         this._floor.geometry = floor;
-        this._labels.geometry = floor;
-        this._spaces.geometry = floor;
+        this._setLayerGeometry();
+        this._setLabels();
+        previous_floor.dispose();
 
         this._top_by_id.clear();
         this._top_by_shape.clear();
+        this._simplified_by_shape.clear();
+        for (const [index, polygons] of this._meshes.simplified) {
+            this._simplified_by_shape.set(
+                this.footprints[index].shape,
+                polygons,
+            );
+        }
         for (const footprint of this.footprints) {
             this._top_by_shape.set(footprint.shape, footprint.top);
             let current: Element | null = footprint.element;
@@ -681,7 +1458,30 @@ export class Map3DViewer {
             }
         }
         this._placeCamera(tilt, bearing);
-        this._renderMapImage();
+        // Outlines follow the new tops of what they mark
+        if (this._highlighted.length) {
+            this._setOutline(
+                this._selection,
+                this._selection_fill,
+                this._highlighted,
+            );
+        }
+        if (this._hovered) {
+            this._setOutline(this._hover, this._hover_fill, [this._hovered]);
+        }
+        // Most changes, such as heights, do not change what the textures show.
+        // A new scale can change which marks are near enough to be a label.
+        const key = this._textureKey();
+        const cell = this._label_cell;
+        const regroup =
+            !!cell &&
+            (this._labelReach(...cell) !== this._label_reach ||
+                this._outlineRadius(this._label_layer_width) !==
+                    this._label_outline);
+        if (regroup) this._texture_key = null;
+        if (key !== this._texture_key && key !== this._pending_texture_key) {
+            this._renderMapImage();
+        }
         this._invalidate();
     }
 
@@ -704,7 +1504,7 @@ export class Map3DViewer {
         target.z += dz;
         this._camera.position.x += dx;
         this._camera.position.z += dz;
-        this._invalidate();
+        this._moved();
     }
 
     public setZoom(new_zoom: number) {
@@ -714,7 +1514,7 @@ export class Map3DViewer {
         const offset = this._camera.position.clone().sub(this._controls.target);
         offset.setLength(this._fitDistance() / new_zoom);
         this._camera.position.copy(this._controls.target).add(offset);
-        this._invalidate();
+        this._moved();
     }
 
     /**
@@ -722,17 +1522,27 @@ export class Map3DViewer {
      * keeps its tilt and turns about the middle of the map.
      */
     public setAngles(tilt: number, bearing: number) {
+        this._cancelTurn();
         if (this.isometric) tilt = ISOMETRIC_TILT;
+        // Angles the view already has draw nothing new
+        let turned = bearing - this.bearing;
+        turned -= Math.round(turned / 360) * 360;
+        const tilted = Math.max(0.01, Math.min(MAX_TILT, tilt)) - this.tilt;
+        if (Math.abs(turned) < 1e-4 && Math.abs(tilted) < 1e-4) return;
         this._placeCamera(tilt, bearing);
-        this._invalidate();
+        this._moved();
+        // An isometric turn can move the centre, which hosts keep in step with
+        this._notifyViewChange();
     }
 
     /**
-     * Turn the view as a short animation, by an angle in degrees clockwise.
-     * An isometric view turns the same way to the next corner of the map,
-     * about the middle of the map.
+     * Turn the map on screen as a short animation, by an angle in degrees
+     * clockwise. An isometric view turns the same way to the next corner of
+     * the map, about the middle of the map.
      */
     public turnBy(degrees: number) {
+        // The bearing is the camera's, which goes round the other way to the map
+        degrees = -degrees;
         const tilt = this.isometric ? ISOMETRIC_TILT : this.tilt;
         const from = this.bearing;
         // A turn asked for during another carries on from where that one was going
@@ -754,7 +1564,7 @@ export class Map3DViewer {
         if (this.isometric)
             this._placeCamera(ISOMETRIC_TILT, ISOMETRIC_BEARING);
         else this._placeCamera(DEFAULT_TILT, 0);
-        this._invalidate();
+        this._moved();
     }
 
     /**
@@ -777,7 +1587,7 @@ export class Map3DViewer {
         // The view goes to its corner where it is, not about the middle of the map
         this._pivot_bearing = bearing;
         this._placeCamera(isometric ? ISOMETRIC_TILT : DEFAULT_TILT, bearing);
-        this._invalidate();
+        this._moved();
         this._notifyViewChange();
     }
 
@@ -802,6 +1612,21 @@ export class Map3DViewer {
         this.debug_info.highlight_id = ref;
     }
 
+    /** Pan along the screen, in steps of a tenth of the view. */
+    public panBy(across: number, down: number) {
+        this.setCenter(
+            panCentre(
+                this.center,
+                this.zoom,
+                this.bearing,
+                this.aspect,
+                across,
+                down,
+            ),
+        );
+        this._notifyViewChange();
+    }
+
     public focusOn(ref: string) {
         const bounds = this.map?.element_bounds.get(ref);
         if (!bounds) return;
@@ -812,14 +1637,26 @@ export class Map3DViewer {
         this._notifyViewChange();
     }
 
-    /** Outline drawn elements as selected and one as hovered. */
-    public setHighlight(
-        selected: readonly MapShape[],
-        hover?: MapShape | null,
-    ) {
-        this._setOutline(this._selection, this._selection_fill, selected);
+    /**
+     * Outline drawn elements as selected, and clear the hovered one. The
+     * same selection again draws nothing new.
+     */
+    public setHighlight(selected: readonly MapShape[]) {
+        const same =
+            selected.length === this._highlighted.length &&
+            selected.every((shape, i) => shape === this._highlighted[i]);
+        if (!same) {
+            this._highlighted = [...selected];
+            this._setOutline(this._selection, this._selection_fill, selected);
+        }
+        this.setHover(null);
+    }
+
+    /** Outline one drawn element as hovered, or none. The same one again draws nothing new. */
+    public setHover(hover: MapShape | null) {
+        if (hover === this._hovered) return;
+        this._hovered = hover;
         this._setOutline(this._hover, this._hover_fill, hover ? [hover] : []);
-        this._invalidate();
     }
 
     public setOverlays(overlays: Map3DOverlay[]) {
@@ -875,7 +1712,10 @@ export class Map3DViewer {
         const event_names = new Set(actions.flatMap((_) => _.events));
         for (const event_name of event_names) {
             const handler = (e: Event) =>
-                this._handleActionEvent(event_name, e as PointerEvent);
+                this._handleActionEvent(
+                    event_name,
+                    e as PointerEvent | TouchEvent,
+                );
             this._action_handlers.set(event_name, handler);
             this.container.addEventListener(event_name, handler);
         }
@@ -901,6 +1741,12 @@ export class Map3DViewer {
         this._image_generation++;
         this._resize_observer?.disconnect();
         this._resize_observer = null;
+        this._motion.dispose();
+        this._pixel_ratio_query?.removeEventListener(
+            'change',
+            this._onPixelRatioChange,
+        );
+        this._pixel_ratio_query = null;
         for (const [target, name, handler] of this._listeners) {
             target.removeEventListener(name, handler);
         }
@@ -915,6 +1761,7 @@ export class Map3DViewer {
             this._draw_frame_id,
             this._notify_frame_id,
             this._turn_frame_id,
+            this._hover_frame_id,
         ]) {
             if (id !== null) cancelAnimationFrame(id);
         }
@@ -923,23 +1770,32 @@ export class Map3DViewer {
         }
         this._overlay_instances = [];
         this._controls.dispose();
+        // Some meshes share a geometry, which is disposed of once
+        const geometries = new Set<BufferGeometry>(
+            [this._layer_geometry.spaces].filter(
+                (geometry): geometry is BufferGeometry => !!geometry,
+            ),
+        );
+        this._clearLabels();
         for (const object of [
             this._floor,
             this._solid,
             this._glass,
             this._glass_depth,
             this._spaces,
-            this._labels,
             this._selection,
             this._selection_fill,
             this._hover,
             this._hover_fill,
         ]) {
-            object.geometry.dispose();
+            geometries.add(object.geometry);
             object.material.dispose();
         }
+        for (const geometry of geometries) geometry.dispose();
+        this._layer_pass?.material.dispose();
+        this._layer_pass?.quad.geometry.dispose();
+        this._layer_pass = null;
         this._texture?.dispose();
-        this._label_texture?.dispose();
         this._space_texture?.dispose();
         this._renderer.dispose();
         this._renderer.forceContextLoss();
@@ -956,7 +1812,7 @@ export class Map3DViewer {
         );
         const eased = 1 - Math.pow(1 - progress, 3);
         this._placeCamera(turn.tilt, turn.from + (turn.to - turn.from) * eased);
-        this._invalidate();
+        this._moved();
         this._notifyViewChange();
         if (progress >= 1) {
             this._turn = null;
@@ -1018,7 +1874,11 @@ export class Map3DViewer {
         return mesh;
     }
 
-    private _setGeometry(mesh: Mesh<BufferGeometry>, data: MeshData) {
+    private _setGeometry(
+        mesh: Mesh<BufferGeometry>,
+        data: MeshData,
+        bounds: Float64Array,
+    ) {
         const geometry = new BufferGeometry();
         geometry.setAttribute(
             'position',
@@ -1027,7 +1887,20 @@ export class Map3DViewer {
         geometry.setAttribute('uv', new BufferAttribute(data.uvs, 2));
         geometry.setAttribute('color', new BufferAttribute(data.colors, 3));
         geometry.setIndex(new BufferAttribute(data.indices, 1));
-        geometry.computeBoundingSphere();
+        // The boxes of the ranges hold every vertex, so no pass over them
+        const box = new Box3();
+        for (let i = 0; i < bounds.length; i += 6) {
+            if (!(bounds[i] <= bounds[i + 3])) continue;
+            box.expandByPoint(
+                new Vector3(bounds[i], bounds[i + 1], bounds[i + 2]),
+            );
+            box.expandByPoint(
+                new Vector3(bounds[i + 3], bounds[i + 4], bounds[i + 5]),
+            );
+        }
+        geometry.boundingSphere = box.isEmpty()
+            ? new Sphere()
+            : box.getBoundingSphere(new Sphere());
         mesh.geometry.dispose();
         mesh.geometry = geometry;
         mesh.visible = data.indices.length > 0;
@@ -1044,25 +1917,49 @@ export class Map3DViewer {
         const fill_indices: number[] = [];
         const view_box = this.parsed?.view_box;
         if (view_box) {
-            const x = (point: Point2) => (point[0] - view_box.x) / this._unit;
-            const z = (point: Point2) => (point[1] - view_box.y) / this._unit;
+            const metres = (point: Point2): Point2 => [
+                (point[0] - view_box.x) / this._unit,
+                (point[1] - view_box.y) / this._unit,
+            ];
             for (const shape of shapes) {
-                const y = (this._top_by_shape.get(shape.index) || 0) + 0.03;
-                for (const sub of shape.subpaths) {
-                    const count = sub.points.length;
-                    const segments = sub.closed ? count : count - 1;
+                // A hidden element is not drawn, so it is not outlined
+                if (isHidden(shape.element)) continue;
+                const y =
+                    (this._top_by_shape.get(shape.index) || 0) + HIGHLIGHT_LIFT;
+                // A simplified element is outlined as its mesh is drawn
+                const simplified = this._simplified_by_shape.get(shape.index);
+                const outlines = simplified
+                    ? simplified.flatMap((polygon) =>
+                          [polygon.outer, ...polygon.holes].map((points) => ({
+                              points,
+                              closed: true,
+                          })),
+                      )
+                    : shape.subpaths.map((sub) => ({
+                          points: sub.points.map(metres),
+                          closed: sub.closed,
+                      }));
+                for (const { points, closed } of outlines) {
+                    const count = points.length;
+                    const segments = closed ? count : count - 1;
                     for (let i = 0; i < segments; i++) {
-                        const a = sub.points[i];
-                        const b = sub.points[(i + 1) % count];
-                        positions.push(x(a), y, z(a), x(b), y, z(b));
+                        const [ax, az] = points[i];
+                        const [bx, bz] = points[(i + 1) % count];
+                        positions.push(ax, y, az, bx, y, bz);
                     }
                 }
                 if (!shape.has_fill) continue;
-                for (const polygon of shape.polygons) {
+                const polygons =
+                    simplified ||
+                    shape.polygons.map((polygon) => ({
+                        outer: polygon.outer.map(metres),
+                        holes: polygon.holes.map((hole) => hole.map(metres)),
+                    }));
+                for (const polygon of polygons) {
                     const first = fill_positions.length / 3;
                     for (const ring of [polygon.outer, ...polygon.holes]) {
-                        for (const point of ring) {
-                            fill_positions.push(x(point), y, z(point));
+                        for (const [px, pz] of ring) {
+                            fill_positions.push(px, y, pz);
                         }
                     }
                     try {
@@ -1099,6 +1996,24 @@ export class Map3DViewer {
         fill.geometry.dispose();
         fill.geometry = fill_geometry;
         fill.visible = fill_indices.length > 0;
+
+        const box = [
+            Infinity,
+            Infinity,
+            Infinity,
+            -Infinity,
+            -Infinity,
+            -Infinity,
+        ];
+        for (const list of [positions, fill_positions]) {
+            for (let i = 0; i < list.length; i++) {
+                const axis = i % 3;
+                box[axis] = Math.min(box[axis], list[i]);
+                box[axis + 3] = Math.max(box[axis + 3], list[i]);
+            }
+        }
+        this._outline_bounds.set(lines, new Float64Array(box));
+        this._invalidate();
     }
 
     /** Distance from the target at which the whole map fits the view */
@@ -1123,12 +2038,33 @@ export class Map3DViewer {
 
     /** Keep the near and far planes close around the map, for depth precision at any distance */
     private _fitClipPlanes() {
-        const distance = this._camera.position.distanceTo(
-            this._controls.target,
-        );
-        const reach = Math.hypot(this._width, this._depth) + MAX_HEIGHT;
+        const camera = this._camera;
+        const distance = camera.position.distanceTo(this._controls.target);
+        // Tops are as high as the highest base and height together
+        const reach = Math.hypot(this._width, this._depth) + MAX_HEIGHT * 2;
         const far = distance + reach;
-        const near = Math.max(far / 20000, distance - reach);
+        // Nothing drawn is nearer than the floor or the nearest raised
+        // element, less the lift of a highlight. A point that far away is
+        // nearest to the camera's plane at a corner of the view.
+        const nearest = this._bounds
+            ? nearestDrawn(camera.position, [
+                  this._bounds.solid,
+                  this._bounds.glass,
+                  ...this._outline_bounds.values(),
+                  this._label_bounds,
+              ])
+            : camera.position.y;
+        const tan_up = Math.tan((camera.fov * Math.PI) / 360);
+        const tan_across = tan_up * (camera.aspect || 1);
+        const corner = 1 / Math.sqrt(1 + tan_up ** 2 + tan_across ** 2);
+        const near = Math.min(
+            far / 2,
+            Math.max(
+                far / 20000,
+                distance - reach,
+                (nearest - HIGHLIGHT_LIFT * 2) * corner * 0.95,
+            ),
+        );
         if (near === this._camera.near && far === this._camera.far) return;
         this._camera.near = near;
         this._camera.far = far;
@@ -1214,13 +2150,20 @@ export class Map3DViewer {
         this.zoom =
             this._fitDistance() /
             (this._camera.position.distanceTo(target) || 1);
-        this._invalidate();
+        this._moved();
         this._notifyViewChange();
     }
 
     private _onResize() {
         const width = this.container.clientWidth || 1;
         const height = this.container.clientHeight || 1;
+        // A resize to the size the view already has draws nothing new
+        const size = this._view_size;
+        if (this._sized && size.width === width && size.height === height) {
+            return;
+        }
+        this._sized = true;
+        this._view_size = { width, height };
         this._renderer.setSize(width, height, false);
         this._camera.aspect = width / height;
         this._camera.updateProjectionMatrix();
@@ -1255,9 +2198,12 @@ export class Map3DViewer {
         });
     }
 
-    private async _doRenderMapImage() {
-        if (!this.map?.raw_data || !this.parsed) return;
+    /** Draw the textures. Resolves `false` only when the floor cannot be drawn. */
+    private async _doRenderMapImage(): Promise<boolean> {
+        if (!this.map?.raw_data || !this.parsed) return true;
         const generation = ++this._image_generation;
+        const key = this._textureKey();
+        this._pending_texture_key = key;
         const { width, height } = this._textureSize();
         const has_labels = !!this.parsed.svg.querySelector(
             `[${KIND_ATTR}="label"]`,
@@ -1271,21 +2217,60 @@ export class Map3DViewer {
             has_labels
                 ? this._rasterise(svg_text, width, height, LABEL_CSS)
                 : null,
+            // Spaces are flat fills, so half the size loses only edge sharpness
             has_spaces
-                ? this._rasterise(svg_text, width, height, SPACE_CSS)
+                ? this._rasterise(
+                      svg_text,
+                      Math.max(1, Math.round(width / 2)),
+                      Math.max(1, Math.round(height / 2)),
+                      SPACE_CSS,
+                  )
                 : null,
         ]);
-        if (generation !== this._image_generation || this._destroyed) return;
-        if (!floor) return console.error('Failed to load map image');
+        if (generation !== this._image_generation || this._destroyed) {
+            return true;
+        }
+        this._pending_texture_key = null;
+        if (!floor) {
+            console.error('Failed to load map image');
+            return false;
+        }
+        // The map changed back while this was drawn, such as by an undo
+        const current = this._textureKey();
+        if (key !== current) {
+            if (current !== this._texture_key) this._renderMapImage();
+            return true;
+        }
+        this._setTextures(floor, spaces, labels);
+        this._texture_key = key;
+        return true;
+    }
 
-        this.map_image = floor;
+    private _textureKey(): string {
+        const svg = this.parsed?.svg;
+        if (!svg) return '';
+        return textureKey(svg, stylesReferTo3D(svg, this.styles_string));
+    }
+
+    /** Replace the textures. A layer with no canvas is not drawn. */
+    private _setTextures(
+        floor: HTMLCanvasElement | null,
+        spaces: HTMLCanvasElement | null,
+        labels: HTMLCanvasElement | null,
+    ) {
+        // Sizes of the layers, before the textures take the canvases
+        const label_size = labels && [labels.width, labels.height];
+        const space_size = spaces && [spaces.width, spaces.height];
+        this.map_image = floor
+            ? { width: floor.width, height: floor.height }
+            : null;
         this._texture?.dispose();
-        this._texture = this._textureOf(floor);
+        this._texture = floor ? this._textureOf(floor) : null;
         for (const mesh of [this._floor, this._solid, this._glass]) {
             mesh.material.map = this._texture;
             mesh.material.needsUpdate = true;
         }
-        this._floor.visible = true;
+        this._floor.visible = !!floor;
 
         this._space_texture?.dispose();
         this._space_texture = null;
@@ -1297,22 +2282,570 @@ export class Map3DViewer {
         this._spaces.material.needsUpdate = true;
         this._spaces.visible = !!spaces;
 
-        this._label_texture?.dispose();
-        this._label_texture = null;
-        if (labels) {
-            this._label_texture = this._textureOf(labels);
-            this._label_texture.premultiplyAlpha = true;
-        }
-        this._labels.material.map = this._label_texture;
-        this._labels.material.needsUpdate = true;
-        this._labels.visible = !!labels;
+        // The labels show once they are found in their layer
+        this._clearLabels();
+
+        // The space layer covers the floor until its cells are known
+        this._layer_cells = { spaces: null };
+        this._setLayerGeometry();
         this._invalidate();
+        const generation = ++this._layer_generation;
+        const current = () =>
+            generation === this._layer_generation && !this._destroyed;
+        const space_texture = this._space_texture;
+        if (space_texture && space_size) {
+            this._cellsOf(space_texture, space_size[0], space_size[1])
+                .then((spaces) => {
+                    if (!current()) return;
+                    this._layer_cells = { spaces };
+                    this._setLayerGeometry();
+                    this._invalidate();
+                })
+                // The space layer keeps covering the floor
+                .catch(() => undefined);
+        }
+        if (labels) {
+            // Nothing reads the layer once its labels are cut out, unless it
+            // is the labels' texture, which empties it once uploaded
+            const release = () => {
+                labels.width = 0;
+                labels.height = 0;
+            };
+            this._findLabels(labels, current).then(
+                (kept) => kept || release(),
+                release,
+            );
+        }
     }
 
+    /** The cells of a grid over a drawn layer that it has anything in, as runs */
+    private async _cellsOf(
+        texture: CanvasTexture,
+        width: number,
+        height: number,
+    ): Promise<LayerCells | null> {
+        const scan = await this._scanCells(texture, width, height, LAYER_CELLS);
+        if (!scan) return null;
+        const { columns, rows, pixels } = scan;
+        return {
+            cell_u: scan.cell_u,
+            cell_v: scan.cell_v,
+            runs: coveredRuns(pixels, columns, rows, columns, rows),
+        };
+    }
+
+    /**
+     * Which cells of a grid over a drawn layer it has anything in. Each cell
+     * is a square of texels, the smallest power of two that leaves at most
+     * `max_cells` cells along the longer side. The GPU reads every texel of
+     * each cell and marks the cell when any is not transparent, so nothing
+     * faint is missed. Only the small grid is read back, without waiting on
+     * the GPU. Resolves `null` when the pass could not be drawn.
+     * @param width Size of the layer in texels
+     * @returns A pixel a cell, row by row from the top, alpha above 0 for
+     * a cell with anything in it
+     */
+    private async _scanCells(
+        texture: CanvasTexture,
+        width: number,
+        height: number,
+        max_cells: number,
+    ): Promise<LayerScan | null> {
+        if (!width || !height) return null;
+        let block = 1;
+        while (
+            Math.max(Math.ceil(width / block), Math.ceil(height / block)) >
+            max_cells
+        ) {
+            block *= 2;
+        }
+        const columns = Math.ceil(width / block);
+        const rows = Math.ceil(height / block);
+        const renderer = this._renderer;
+        // The texture goes to the GPU now, which empties its canvas
+        renderer.initTexture(texture);
+        const pass = this._layerPass();
+        pass.material.uniforms['layer'].value = texture;
+        pass.material.uniforms['size'].value.set(width, height);
+        pass.material.uniforms['block'].value = block;
+        const target = new WebGLRenderTarget(columns, rows, {
+            depthBuffer: false,
+        });
+        const pixels = new Uint8Array(columns * rows * 4);
+        const previous = renderer.getRenderTarget();
+        try {
+            renderer.setRenderTarget(target);
+            renderer.render(pass.scene, this._camera);
+        } finally {
+            renderer.setRenderTarget(previous);
+            pass.material.uniforms['layer'].value = null;
+        }
+        try {
+            await renderer.readRenderTargetPixelsAsync(
+                target,
+                0,
+                0,
+                columns,
+                rows,
+                pixels,
+            );
+        } finally {
+            target.dispose();
+        }
+        // A pass that did not run, such as when the shader could not be
+        // made, finds nothing
+        if (!pixels[0]) return null;
+        return {
+            columns,
+            rows,
+            block,
+            cell_u: block / width,
+            cell_v: block / height,
+            pixels,
+        };
+    }
+
+    /**
+     * Find the labels in the label layer and cut each out into a texture of
+     * its own: the marks near enough to each other to be one label, with a
+     * cell around them. A label's cut clears the cells of any other label
+     * inside it, and each texture is filtered on its own.
+     * @param current Whether the layer is still the one on show
+     * @returns Whether the layer is kept as the labels' texture
+     */
+    private async _findLabels(
+        canvas: HTMLCanvasElement,
+        current: () => boolean,
+    ): Promise<boolean> {
+        const { width, height } = canvas;
+        // A texture to scan with, which leaves the canvas to cut from. The
+        // scan reads only its full size, so it has no smaller levels.
+        const scan_texture = new CanvasTexture(canvas);
+        scan_texture.generateMipmaps = false;
+        scan_texture.minFilter = LinearFilter;
+        let scan: LayerScan | null = null;
+        try {
+            scan = await this._scanCells(
+                scan_texture,
+                width,
+                height,
+                LABEL_CELLS,
+            );
+        } catch {
+            scan = null;
+        } finally {
+            scan_texture.dispose();
+        }
+        if (!current()) return false;
+        scan ??= scanOnCpu(canvas, LABEL_CELLS);
+        if (!scan) return false;
+        const { columns, rows, block } = scan;
+        const reach = this._labelReach(scan.cell_u, scan.cell_v);
+        const { boxes, membership } = cellGroups(
+            scan.pixels,
+            columns,
+            rows,
+            reach,
+        );
+        // Each label with a cell around it, in cells of the grid
+        const cuts = boxes.map((box) => ({
+            first_column: Math.max(0, box[0] - 1),
+            first_row: Math.max(0, box[1] - 1),
+            last_column: Math.min(columns - 1, box[2] + 1),
+            last_row: Math.min(rows - 1, box[3] + 1),
+        }));
+        const area = cuts.reduce(
+            (sum, cut) =>
+                sum +
+                (cut.last_column - cut.first_column + 1) *
+                    (cut.last_row - cut.first_row + 1) *
+                    block *
+                    block,
+            0,
+        );
+        let parts: LabelPart[];
+        if (area > width * height) {
+            // Labels whose boxes hold each other would need more than the
+            // layer itself, so the layer lies on the floor as one
+            const texture = this._textureOf(canvas);
+            texture.premultiplyAlpha = true;
+            parts = [{ region: [0, 0, 1, 1], texture, flat: true }];
+        } else {
+            parts = cuts.map((cut, id) =>
+                this._cutLabel(canvas, scan, membership, cut, id),
+            );
+        }
+        this._clearLabels();
+        this._label_parts = parts;
+        this._label_cell = [scan.cell_u, scan.cell_v];
+        this._label_reach = reach;
+        this._label_layer_width = width;
+        this._label_outline = this._outlineRadius(width);
+        this._setLabels();
+        this._invalidate();
+        // The flat label texture is the layer itself
+        return !!parts[0]?.flat;
+    }
+
+    /**
+     * Cells of the label grid apart that marks still belong to one label,
+     * for cells of the given size, as a part of the layer
+     */
+    private _labelReach(cell_u: number, cell_v: number): number {
+        const cell_metres =
+            Math.min(cell_u * this._width, cell_v * this._depth) || 1;
+        return Math.min(
+            MAX_LABEL_REACH,
+            Math.max(1, Math.ceil(LABEL_REACH / cell_metres)),
+        );
+    }
+
+    /**
+     * Cut a label out of the label layer into a texture of its own. The
+     * cells of other labels inside the cut are cleared, and the cells that
+     * are the label's own are kept, for picking.
+     */
+    private _cutLabel(
+        canvas: HTMLCanvasElement,
+        scan: LayerScan,
+        membership: Int32Array,
+        cells: {
+            first_column: number;
+            first_row: number;
+            last_column: number;
+            last_row: number;
+        },
+        id: number,
+    ): LabelPart {
+        const { width, height } = canvas;
+        const { columns, block } = scan;
+        const { first_column, first_row, last_column, last_row } = cells;
+        const x = first_column * block;
+        const y = first_row * block;
+        const inner_width = Math.max(
+            1,
+            Math.min(width, (last_column + 1) * block) - x,
+        );
+        const inner_height = Math.max(
+            1,
+            Math.min(height, (last_row + 1) * block) - y,
+        );
+        // Space all round for the outline, also at the edge of the map
+        const pad = this._outlineRadius(width);
+        const cut = document.createElement('canvas');
+        cut.width = inner_width + pad * 2;
+        cut.height = inner_height + pad * 2;
+        const context = cut.getContext('2d');
+        context?.drawImage(
+            canvas,
+            x,
+            y,
+            inner_width,
+            inner_height,
+            pad,
+            pad,
+            inner_width,
+            inner_height,
+        );
+        const mask_columns = last_column - first_column + 1;
+        const mask_rows = last_row - first_row + 1;
+        const mask = new Uint8Array(mask_columns * mask_rows);
+        for (let row = first_row; row <= last_row; row++) {
+            for (let column = first_column; column <= last_column; column++) {
+                const owner = membership[row * columns + column];
+                if (owner === id) {
+                    mask[
+                        (row - first_row) * mask_columns + column - first_column
+                    ] = 1;
+                } else if (owner >= 0) {
+                    // Another label's marks inside the cut are not this label's
+                    context?.clearRect(
+                        column * block - x + pad,
+                        row * block - y + pad,
+                        block,
+                        block,
+                    );
+                }
+            }
+        }
+        // An outline keeps the label readable over anything its own colour
+        outlineLabel(cut, pad);
+        const texture = this._textureOf(cut);
+        texture.premultiplyAlpha = true;
+        return {
+            region: [
+                (x - pad) / width,
+                (y - pad) / height,
+                (x + inner_width + pad) / width,
+                (y + inner_height + pad) / height,
+            ],
+            texture,
+            mask: {
+                columns: mask_columns,
+                rows: mask_rows,
+                block,
+                offset: pad,
+                cells: mask,
+            },
+            size: [cut.width, cut.height],
+        };
+    }
+
+    /**
+     * Most pixels wide the outline around a label is, in a label layer of
+     * the given width: `LABEL_OUTLINE` on the map, at least a pixel
+     */
+    private _outlineRadius(layer_width: number): number {
+        const texels_per_metre = layer_width / (this._width || 1);
+        return Math.min(
+            MAX_LABEL_OUTLINE,
+            Math.max(1, Math.round(LABEL_OUTLINE * texels_per_metre)),
+        );
+    }
+
+    /**
+     * Make a billboard for each label: a plane that shows its texture, the
+     * size it is on the map, centred on its place, which is turned to face
+     * the camera before each frame.
+     */
+    private _setLabels() {
+        for (const mesh of [...this._labels.children] as Mesh<
+            BufferGeometry,
+            MeshBasicMaterial
+        >[]) {
+            mesh.geometry.dispose();
+            mesh.material.dispose();
+            this._labels.remove(mesh);
+        }
+        const bounds = new Float64Array(this._label_parts.length * 6);
+        this._label_parts.forEach((part, i) => {
+            const { region, texture } = part;
+            const [left, top, right, bottom] = region;
+            const mesh = new Mesh(
+                new PlaneGeometry(1, 1),
+                new MeshBasicMaterial({
+                    ...PREMULTIPLIED_BLENDING,
+                    map: texture,
+                    depthTest: false,
+                    depthWrite: false,
+                }),
+            );
+            const width = (right - left) * this._width;
+            const depth = (bottom - top) * this._depth;
+            const x = ((left + right) / 2) * this._width;
+            const z = ((top + bottom) / 2) * this._depth;
+            mesh.scale.set(width, depth, 1);
+            mesh.position.set(x, 0, z);
+            mesh.renderOrder = 5;
+            mesh.userData['part'] = part;
+            // The whole layer lies on the floor, as labels did before
+            if (part.flat) mesh.rotation.x = -Math.PI / 2;
+            this._labels.add(mesh);
+            // Turned to face the camera, it stays within this box
+            const radius = Math.hypot(width, depth) / 2;
+            bounds.set(
+                [
+                    x - radius,
+                    -radius,
+                    z - radius,
+                    x + radius,
+                    radius,
+                    z + radius,
+                ],
+                i * 6,
+            );
+        });
+        this._label_bounds = bounds;
+        this._faceLabels();
+    }
+
+    /** Turn the labels to face the camera, upright on the screen */
+    private _faceLabels() {
+        for (const label of this._labels.children) {
+            if ((label.userData['part'] as LabelPart).flat) continue;
+            label.quaternion.copy(this._camera.quaternion);
+        }
+        this._labels.updateMatrixWorld(true);
+    }
+
+    /** Remove the labels and their textures */
+    private _clearLabels() {
+        for (const { texture } of this._label_parts) texture.dispose();
+        this._label_parts = [];
+        this._label_cell = null;
+        this._setLabels();
+    }
+
+    /** The pass that finds the cells of a layer, made once and kept */
+    private _layerPass() {
+        if (this._layer_pass) return this._layer_pass;
+        const material = new ShaderMaterial({
+            glslVersion: GLSL3,
+            uniforms: {
+                layer: { value: null },
+                size: { value: new Vector2() },
+                block: { value: 1 },
+            },
+            vertexShader: `void main() {
+                gl_Position = vec4(position.xy, 0.0, 1.0);
+            }`,
+            // Rows of the texture run up from the bottom of the canvas
+            fragmentShader: `uniform sampler2D layer;
+            uniform vec2 size;
+            uniform float block;
+            out highp vec4 cell_colour;
+            void main() {
+                ivec2 cell = ivec2(gl_FragCoord.xy);
+                int b = int(block);
+                int w = int(size.x);
+                int h = int(size.y);
+                float found = 0.0;
+                for (int dy = 0; dy < 1024; dy++) {
+                    int y = cell.y * b + dy;
+                    if (dy >= b || y >= h || found > 0.0) break;
+                    for (int dx = 0; dx < 1024; dx++) {
+                        int x = cell.x * b + dx;
+                        if (dx >= b || x >= w) break;
+                        if (texelFetch(layer, ivec2(x, h - 1 - y), 0).a > 0.0) {
+                            found = 1.0;
+                            break;
+                        }
+                    }
+                }
+                // Red marks that the cell was read, alpha that it holds anything
+                cell_colour = vec4(1.0, 0.0, 0.0, found);
+            }`,
+            depthTest: false,
+            depthWrite: false,
+        });
+        const quad = new Mesh(new PlaneGeometry(2, 2), material);
+        quad.frustumCulled = false;
+        const scene = new Scene();
+        scene.add(quad);
+        this._layer_pass = { scene, material, quad };
+        return this._layer_pass;
+    }
+
+    /**
+     * Build quads for the space layer over only the cells it has anything
+     * in, in metres on the map as it is now.
+     */
+    private _setLayerGeometry() {
+        for (const name of ['spaces'] as const) {
+            this._layer_geometry[name]?.dispose();
+            this._layer_geometry[name] = null;
+            const cells = this._layer_cells[name];
+            if (!cells) continue;
+            const { cell_u, cell_v, runs } = cells;
+            const positions = new Float32Array(runs.length * 12);
+            const uvs = new Float32Array(runs.length * 8);
+            const indices: number[] = [];
+            runs.forEach(([row, first, last], i) => {
+                const u0 = first * cell_u;
+                const u1 = Math.min(1, (last + 1) * cell_u);
+                const v0 = row * cell_v;
+                const v1 = Math.min(1, (row + 1) * cell_v);
+                const corners = [
+                    [u0, v0],
+                    [u1, v0],
+                    [u1, v1],
+                    [u0, v1],
+                ];
+                corners.forEach(([u, v], k) => {
+                    positions.set(
+                        [u * this._width, 0, v * this._depth],
+                        (i * 4 + k) * 3,
+                    );
+                    uvs.set([u, 1 - v], (i * 4 + k) * 2);
+                });
+                const first_vertex = i * 4;
+                indices.push(
+                    first_vertex,
+                    first_vertex + 2,
+                    first_vertex + 1,
+                    first_vertex,
+                    first_vertex + 3,
+                    first_vertex + 2,
+                );
+            });
+            const geometry = new BufferGeometry();
+            geometry.setAttribute(
+                'position',
+                new BufferAttribute(positions, 3),
+            );
+            geometry.setAttribute('uv', new BufferAttribute(uvs, 2));
+            geometry.setIndex(indices);
+            geometry.computeBoundingSphere();
+            this._layer_geometry[name] = geometry;
+        }
+        this._chooseLayerGeometry();
+    }
+
+    /**
+     * Draw each layer over its cells, or over the whole floor when the view
+     * is so far out that filtering a pixel of the layer reaches further than
+     * the cell around what it has in it. That is measured at the furthest
+     * corner of the map, along the floor where it is seen at an angle.
+     */
+    private _chooseLayerGeometry() {
+        const camera = this._camera;
+        const height = this._renderer.getContext().drawingBufferHeight || 1;
+        let footprint = 0;
+        for (const [x, z] of [
+            [0, 0],
+            [this._width, 0],
+            [this._width, this._depth],
+            [0, this._depth],
+        ]) {
+            const distance = camera.position.distanceTo(
+                _corner_point.set(x, 0, z),
+            );
+            // Metres a pixel covers there, across and along the floor
+            const across =
+                (2 * distance * Math.tan((camera.fov * Math.PI) / 360)) /
+                height;
+            // A camera at the floor sees it edge on, so the floor is used
+            const along =
+                camera.position.y > 0.01
+                    ? (across * distance) / camera.position.y
+                    : Infinity;
+            footprint = Math.max(footprint, along);
+        }
+        // Filtering between the levels of a mipmap reaches out about four
+        // times the footprint of a pixel, which the cell around it must hold
+        const reach = footprint * FILTER_REACH;
+        for (const name of ['spaces'] as const) {
+            const mesh = this._spaces;
+            const cells = this._layer_cells[name];
+            const geometry = this._layer_geometry[name];
+            const cell = cells
+                ? Math.min(
+                      cells.cell_u * this._width,
+                      cells.cell_v * this._depth,
+                  )
+                : 0;
+            const target =
+                geometry && reach <= cell ? geometry : this._floor.geometry;
+            if (mesh.geometry !== target) mesh.geometry = target;
+        }
+    }
+
+    /**
+     * A texture of a canvas. The canvas is emptied once the GPU has it, as
+     * nothing reads it again; a lost WebGL context draws the map again.
+     */
     private _textureOf(canvas: HTMLCanvasElement): CanvasTexture {
         const texture = new CanvasTexture(canvas);
+        texture.onUpdate = () => {
+            canvas.width = 0;
+            canvas.height = 0;
+        };
         texture.colorSpace = SRGBColorSpace;
-        texture.anisotropy = this._renderer.capabilities.getMaxAnisotropy();
+        // Sharp enough at a steep tilt, at less cost than the most the GPU has
+        texture.anisotropy = Math.min(
+            MAX_ANISOTROPY,
+            this._renderer.capabilities.getMaxAnisotropy(),
+        );
         texture.minFilter = LinearMipmapLinearFilter;
         texture.magFilter = LinearFilter;
         return texture;
@@ -1378,22 +2911,92 @@ export class Map3DViewer {
         });
     }
 
+    /**
+     * Draw the view, which has moved. A view that keeps moving counts as
+     * moving until it has not moved for `SETTLE_DELAY`. A single move, such
+     * as a jump to an element, does not, also when it changes the centre and
+     * the zoom together.
+     */
+    private _moved() {
+        this._moved_since_frame = true;
+        this._invalidate();
+    }
+
+    /** Draw again when the screen's pixel ratio changes, even if nothing moves */
+    private _watchPixelRatio() {
+        this._pixel_ratio_query?.removeEventListener(
+            'change',
+            this._onPixelRatioChange,
+        );
+        this._pixel_ratio_query =
+            typeof window.matchMedia === 'function'
+                ? window.matchMedia(
+                      `(resolution: ${window.devicePixelRatio || 1}dppx)`,
+                  )
+                : null;
+        this._pixel_ratio_query?.addEventListener(
+            'change',
+            this._onPixelRatioChange,
+        );
+    }
+
+    /**
+     * Note a frame drawn after the view moved. What is under the pointer is
+     * checked again after a single move, or once a moving view settles.
+     */
+    private _noteMove(now: number) {
+        if (!this._moved_since_frame) return;
+        this._moved_since_frame = false;
+        this._motion.frame(now);
+        if (!this._motion.moving) this._queueHoverCheck();
+    }
+
+    /**
+     * Follow a change of the screen's pixel ratio, such as when the window
+     * moves to another screen. Called just before a frame is drawn, as
+     * resizing the buffer empties it.
+     */
+    private _applyPixelRatio() {
+        const ratio = renderPixelRatio(window.devicePixelRatio);
+        // Keeps the size in CSS pixels the last resize set
+        if (ratio !== this._renderer.getPixelRatio()) {
+            this._renderer.setPixelRatio(ratio);
+        }
+    }
+
     private _invalidate() {
         if (this._draw_frame_id !== null || this._destroyed) return;
-        this._draw_frame_id = requestAnimationFrame(() => {
+        this._draw_frame_id = requestAnimationFrame((now) => {
             this._draw_frame_id = null;
+            this._noteMove(now);
+            this._applyPixelRatio();
             this._fitClipPlanes();
+            this._chooseLayerGeometry();
+            this._faceLabels();
             this._renderer.render(this._scene, this._camera);
             this._updateOverlayPositions();
         });
     }
 
-    /** Screen position in CSS pixels of a point on the map at a height in metres. */
-    private _project(x: number, y: number, height: number, out: Vector3) {
-        out.set(x * this._width, height, y * this._depth).project(this._camera);
-        const width = this.container.clientWidth || 1;
-        const view_height = this.container.clientHeight || 1;
-        const visible = out.z > -1 && out.z < 1;
+    /**
+     * Screen position in CSS pixels of a point on the map at a height in metres.
+     * @param view Size of the container in CSS pixels
+     */
+    private _project(
+        x: number,
+        y: number,
+        height: number,
+        view: { width: number; height: number },
+        out: Vector3,
+    ) {
+        out.set(x * this._width, height, y * this._depth);
+        // In front of the camera, whatever the near and far planes are, as
+        // those are fitted to the map and not to the overlays
+        const visible =
+            _view_point.copy(out).applyMatrix4(this._camera.matrixWorldInverse)
+                .z < 0;
+        out.project(this._camera);
+        const { width, height: view_height } = view;
         out.set(
             ((out.x + 1) / 2) * width,
             ((1 - out.y) / 2) * view_height,
@@ -1406,6 +3009,8 @@ export class Map3DViewer {
         if (!this.map?.element_bounds) return;
         this._camera.updateMatrixWorld();
         const point = new Vector3();
+        // Kept from the last resize, so drawing a frame reads no layout
+        const view = this._view_size;
         const setDisplay = (instance: OverlayInstance, value: string) => {
             if (instance.last_display === value) return;
             instance.last_display = value;
@@ -1444,13 +3049,19 @@ export class Map3DViewer {
             }
 
             if (overlay.type === 'box' && bounds.w > 0 && bounds.h > 0) {
-                // The box covers the element on screen, from floor to top
+                // The box covers the element on screen from floor to top, or
+                // only its top face, so a desk's tooltip sits on the desk
                 let min_x = Infinity;
                 let min_y = Infinity;
                 let max_x = -Infinity;
                 let max_y = -Infinity;
                 let visible = true;
-                for (const height of top ? [0, top] : [0]) {
+                const heights = !top
+                    ? [0]
+                    : overlay.top_face
+                      ? [top]
+                      : [0, top];
+                for (const height of heights) {
                     for (const [dx, dy] of [
                         [0, 0],
                         [1, 0],
@@ -1461,6 +3072,7 @@ export class Map3DViewer {
                             bounds.x + bounds.w * dx,
                             bounds.y + bounds.h * dy,
                             height,
+                            view,
                             point,
                         );
                         if (!point.z) visible = false;
@@ -1482,6 +3094,7 @@ export class Map3DViewer {
                     bounds.x + bounds.w / 2,
                     bounds.y + bounds.h / 2,
                     top,
+                    view,
                     point,
                 );
                 if (!point.z) {
@@ -1500,8 +3113,16 @@ export class Map3DViewer {
         }
     }
 
-    /** What the pointer is over: where on the map, and which raised element. */
-    private _hit(e: { clientX: number; clientY: number }): {
+    /**
+     * What the pointer is over: where on the map, and which raised element.
+     * @param labels Whether a label in the way counts, as the place on the
+     * map it stands on. Actions look through labels, as they did when the
+     * labels lay on the floor.
+     */
+    private _hit(
+        e: { clientX: number; clientY: number },
+        labels = false,
+    ): {
         point: Map3DPoint;
         footprint: Footprint | null;
     } | null {
@@ -1513,31 +3134,67 @@ export class Map3DViewer {
         );
         this._camera.updateMatrixWorld();
         this._raycaster.setFromCamera(pointer, this._camera);
-        const [hit] = this._raycaster.intersectObjects(
-            [this._floor, this._solid, this._glass],
-            false,
-        );
-        if (!hit) return null;
-        let footprint: Footprint | null = null;
-        if (
-            hit.object !== this._floor &&
-            this._meshes &&
-            hit.faceIndex != null
-        ) {
-            const mesh =
-                hit.object === this._glass
-                    ? this._meshes.glass
-                    : this._meshes.solid;
-            footprint =
-                this.footprints[footprintAtIndex(mesh, hit.faceIndex * 3)] ||
-                null;
+        if (labels && this._labels.children.length) {
+            // Labels are drawn over everything, so one in the way is hit
+            // where it shows anything, as the place on the map it shows
+            this._faceLabels();
+            for (const hit of this._raycaster.intersectObjects(
+                this._labels.children,
+                false,
+            )) {
+                const part = hit.object.userData['part'] as LabelPart;
+                const { mask, size } = part;
+                if (!mask || !size || !hit.uv) continue;
+                // The texture's rows run up from the bottom of the cut
+                const column = Math.floor(
+                    (hit.uv.x * size[0] - mask.offset) / mask.block,
+                );
+                const row = Math.floor(
+                    ((1 - hit.uv.y) * size[1] - mask.offset) / mask.block,
+                );
+                if (column < 0 || column >= mask.columns) continue;
+                if (row < 0 || row >= mask.rows) continue;
+                if (!mask.cells[row * mask.columns + column]) continue;
+                const [left, top, right, bottom] = part.region;
+                return {
+                    point: {
+                        x: left + hit.uv.x * (right - left),
+                        y: top + (1 - hit.uv.y) * (bottom - top),
+                    },
+                    footprint: null,
+                };
+            }
         }
+        const { ray } = this._raycaster;
+        let best: MeshHit | null = null;
+        // The floor is two triangles, which three tests quickly
+        const [floor] = this._raycaster.intersectObject(this._floor, false);
+        if (floor) {
+            best = {
+                footprint: -1,
+                distance: floor.distance,
+                point: floor.point,
+            };
+        }
+        if (this._meshes && this._bounds) {
+            for (const kind of ['solid', 'glass'] as const) {
+                // Solids are hit only from the side that is drawn
+                const hit = intersectMesh(
+                    ray,
+                    this._meshes[kind],
+                    this._bounds[kind],
+                    kind === 'glass',
+                );
+                if (hit && (!best || hit.distance < best.distance)) best = hit;
+            }
+        }
+        if (!best) return null;
         return {
             point: {
-                x: hit.point.x / this._width,
-                y: hit.point.z / this._depth,
+                x: best.point.x / this._width,
+                y: best.point.z / this._depth,
             },
-            footprint,
+            footprint: this.footprints[best.footprint] || null,
         };
     }
 
@@ -1563,28 +3220,50 @@ export class Map3DViewer {
         return null;
     }
 
-    private _wasDrag(e: { clientX: number; clientY: number }): boolean {
-        return (
-            !!this._pointer_down &&
-            Math.hypot(
-                e.clientX - this._pointer_down.x,
-                e.clientY - this._pointer_down.y,
-            ) > 5
-        );
-    }
-
     private _onClick(e: Event) {
         const event = e as MouseEvent;
-        if (!this.onPick || this._wasDrag(event)) return;
-        const hit = this._hit(event);
+        if (!this.onPick || this._dragged) return;
+        const hit = this._hit(event, true);
         if (!hit) return;
         this.onPick({ point: hit.point, shape: this._shapeAt(hit), event });
     }
 
     private _onPointerMove(e: PointerEvent) {
-        if (!this.onHover || e.buttons) return;
-        const hit = this._hit(e);
-        this._setHover(hit ? this._shapeAt(hit) : null);
+        const down = this._pointer_down;
+        if (
+            e.buttons &&
+            down &&
+            Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5
+        ) {
+            this._dragged = true;
+        }
+        this._hover_pointer = { clientX: e.clientX, clientY: e.clientY };
+        if (!e.buttons) this._queueHoverCheck();
+    }
+
+    /**
+     * Check what is under the pointer on the next frame. Pointer events can
+     * come faster than frames, so it is checked once a frame at most. It is
+     * not checked while a press is held or the view moves; the release or
+     * the end of the move checks it again.
+     */
+    private _queueHoverCheck() {
+        if (!this.onHover || this._hover_frame_id !== null) return;
+        if (this._destroyed) return;
+        this._hover_frame_id = requestAnimationFrame(() => {
+            this._hover_frame_id = null;
+            const pointer = this._hover_pointer;
+            if (!pointer || this._motion.moving || this._pointers.size) return;
+            const hit = this._hit(pointer, true);
+            this._setHover(hit ? this._shapeAt(hit) : null);
+        });
+    }
+
+    private _cancelHoverFrame() {
+        if (this._hover_frame_id !== null) {
+            cancelAnimationFrame(this._hover_frame_id);
+        }
+        this._hover_frame_id = null;
     }
 
     private _setHover(shape: MapShape | null) {
@@ -1593,10 +3272,17 @@ export class Map3DViewer {
         this.onHover?.(shape);
     }
 
-    private _handleActionEvent(event_name: string, e: PointerEvent) {
+    private _handleActionEvent(
+        event_name: string,
+        e: PointerEvent | TouchEvent,
+    ) {
         if (!this.map?.element_bounds) return;
-        if (event_name === 'click' && this._wasDrag(e)) return;
-        const hit = this._hit(e);
+        // A press that moved the map is a drag, so its release is not an action
+        if (RELEASE_EVENTS.has(event_name) && this._dragged) return;
+        // A touch event has its position on the touch that changed
+        const position = 'changedTouches' in e ? e.changedTouches[0] : e;
+        if (!position) return;
+        const hit = this._hit(position);
         if (!hit) return;
         const norm = hit.point;
 

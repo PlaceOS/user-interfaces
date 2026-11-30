@@ -38,6 +38,11 @@ export interface ViewerFeature {
     readonly location: string | Point | MapElementBounds;
     /** Z index to apply the the container element */
     readonly z_index?: string | number;
+    /**
+     * Whether a full size or hover feature covers only the top face of a
+     * raised element in the 3D view, such as a desk's tooltip
+     */
+    readonly top_face?: boolean;
     /** Data associated with the feature */
     readonly data?: Record<string, unknown>;
 }

@@ -214,6 +214,8 @@ export class DeskFlowSelectMapComponent extends AsyncHandler implements OnInit {
                 content: ExploreDeskInfoComponent,
                 full_size: true,
                 no_scale: true,
+                // In 3D, the tooltip sits on the top of the desk
+                top_face: true,
                 data: {
                     id: space.id,
                     map_id,
