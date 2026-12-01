@@ -1376,7 +1376,21 @@ export class Map3DViewer {
             this._debug_highlight,
         );
 
-        this._controls = new OrbitControls(this._camera, this.container);
+        this._controls = new OrbitControls(this._camera);
+        // A script can make a press with a pointer that is not active, such
+        // as the default pointerId 0. The controls capture the pointer of each
+        // press, which throws for that pointer, so the press stops here. This
+        // listens before the controls connect, so it hears the press first.
+        this._listen(this.container, 'pointerdown', (e) => {
+            const event = e as PointerEvent;
+            if (event.isTrusted) return;
+            try {
+                this.container.setPointerCapture(event.pointerId);
+            } catch {
+                event.stopImmediatePropagation();
+            }
+        });
+        this._controls.connect(this.container);
         this._controls.screenSpacePanning = false;
         this._controls.zoomToCursor = true;
         this._controls.minPolarAngle = 0;
