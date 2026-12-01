@@ -1,6 +1,6 @@
 import {
   CustomTooltipComponent
-} from "./chunk-2NGQIVTD.js";
+} from "./chunk-JIQG34I4.js";
 import {
   DebugPanelResize
 } from "./chunk-ZLEYW4W3.js";
@@ -26,12 +26,13 @@ import "./chunk-EZTJM5HE.js";
 import {
   Clipboard,
   OrganisationService
-} from "./chunk-2MJ3FAWE.js";
+} from "./chunk-AILQLMQF.js";
 import {
   DEFAULT_SETTINGS,
   SettingsService
-} from "./chunk-XOSNATPU.js";
+} from "./chunk-CROBGFN2.js";
 import "./chunk-EFB7UJYX.js";
+import "./chunk-5IEOQCCI.js";
 import {
   IconComponent
 } from "./chunk-PQMJE22Y.js";
@@ -1243,5 +1244,5 @@ var SettingsDebugPanelComponent = class _SettingsDebugPanelComponent {
 export {
   SettingsDebugPanelComponent
 };
-//# debugId=bf7b93af-55fa-5251-bdd1-2ff8552fc35e
-//# sourceMappingURL=settings-debug-panel.component-5CNMUD5J.js.map
+//# debugId=e9509856-755b-580d-9709-69113aed5cc4
+//# sourceMappingURL=settings-debug-panel.component-X5ZXKMHB.js.map

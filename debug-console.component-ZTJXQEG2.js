@@ -1,10 +1,10 @@
 import {
   ConsoleHistoryService
-} from "./chunk-WWZLQ2GJ.js";
+} from "./chunk-JP64RJCM.js";
 import {
   CustomTooltipComponent,
   CustomTooltipData
-} from "./chunk-2NGQIVTD.js";
+} from "./chunk-JIQG34I4.js";
 import "./chunk-UC67RWSJ.js";
 import {
   CdkFixedSizeVirtualScroll,
@@ -20,17 +20,18 @@ import {
 } from "./chunk-Z2J5S5M4.js";
 import {
   TranslatePipe
-} from "./chunk-BFBIX52A.js";
+} from "./chunk-AVCNHXLR.js";
 import "./chunk-3ONMCSGM.js";
 import "./chunk-5V55Q2HM.js";
 import "./chunk-EZTJM5HE.js";
-import "./chunk-2MJ3FAWE.js";
+import "./chunk-AILQLMQF.js";
 import {
   AsyncHandler,
   HotkeysService,
   SettingsService
-} from "./chunk-XOSNATPU.js";
+} from "./chunk-CROBGFN2.js";
 import "./chunk-EFB7UJYX.js";
+import "./chunk-5IEOQCCI.js";
 import {
   IconComponent
 } from "./chunk-PQMJE22Y.js";
@@ -674,5 +675,5 @@ var DebugConsoleComponent = class _DebugConsoleComponent extends AsyncHandler {
 export {
   DebugConsoleComponent
 };
-//# debugId=c1499b29-b9d4-5f04-a992-531725dea1ed
-//# sourceMappingURL=debug-console.component-ZU5WUYWS.js.map
+//# debugId=2404a285-eda6-568f-9907-c4350dd78d60
+//# sourceMappingURL=debug-console.component-ZTJXQEG2.js.map
