@@ -189,6 +189,16 @@ var _TooltipDirective = class _TooltipDirective {
     this._panel = this._overlay_ref.attach(new ComponentPortal(TooltipPanelComponent));
     this._setText(text);
   }
+  /**
+   * A press that opens a popup, e.g. a menu, hides the tooltip so that it
+   * does not cover the popup. Other presses keep it, e.g. to show a value
+   * that the press changes.
+   */
+  onPress() {
+    if (this._element.nativeElement.hasAttribute("aria-haspopup")) {
+      this.hide();
+    }
+  }
   hide() {
     var _a;
     (_a = this._overlay_ref) == null ? void 0 : _a.detach();
@@ -218,7 +228,7 @@ _TooltipDirective.\u0275dir = /* @__PURE__ */ \u0275\u0275defineDirective({ type
     })("mouseleave", function TooltipDirective_mouseleave_HostBindingHandler() {
       return ctx.hide();
     })("pointerdown", function TooltipDirective_pointerdown_HostBindingHandler() {
-      return ctx.hide();
+      return ctx.onPress();
     })("keydown.escape", function TooltipDirective_keydown_escape_HostBindingHandler() {
       return ctx.hide();
     });
@@ -234,7 +244,7 @@ var TooltipDirective = _TooltipDirective;
       host: {
         "(mouseenter)": "show()",
         "(mouseleave)": "hide()",
-        "(pointerdown)": "hide()",
+        "(pointerdown)": "onPress()",
         "(keydown.escape)": "hide()"
       }
     }]
@@ -244,5 +254,5 @@ var TooltipDirective = _TooltipDirective;
 export {
   TooltipDirective
 };
-//# debugId=e3c55acf-027e-5b7d-8886-0a85d156bea4
-//# sourceMappingURL=chunk-P3UU2FHS.js.map
+//# debugId=27ac001d-f38e-5116-b796-6966c74546ef
+//# sourceMappingURL=chunk-223VB5ZD.js.map
