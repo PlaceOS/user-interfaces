@@ -11,6 +11,7 @@ import {
     inject,
     input,
     OnDestroy,
+    signal,
 } from '@angular/core';
 import { VIEWPORT_MARGIN } from './overlay';
 
@@ -82,11 +83,12 @@ const FALLBACK: Record<TooltipPosition, TooltipPosition> = {
 
 @Component({
     selector: 'app-tooltip-panel',
-    template: `{{ text }}`,
+    template: `{{ text() }}`,
     host: { class: 'tooltip-panel', 'aria-hidden': 'true' },
 })
 export class TooltipPanelComponent {
-    public text = '';
+    /** A signal, so the text also changes while the tooltip shows */
+    public readonly text = signal('');
 }
 
 /**
@@ -177,7 +179,6 @@ export class TooltipDirective implements OnDestroy {
             new ComponentPortal(TooltipPanelComponent),
         );
         this._setText(text);
-        this._overlay_ref.updatePosition();
     }
 
     public hide() {
@@ -197,7 +198,9 @@ export class TooltipDirective implements OnDestroy {
     }
 
     private _setText(text: string) {
-        this._panel.instance.text = text;
+        this._panel.instance.text.set(text);
+        // Render now and place the panel again for its new size
         this._panel.changeDetectorRef.detectChanges();
+        this._overlay_ref.updatePosition();
     }
 }

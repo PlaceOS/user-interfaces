@@ -15,6 +15,7 @@ import { OptionComponent } from '../lib/controls/option.component';
 import { installRipple } from '../lib/controls/ripple';
 import { SelectComponent } from '../lib/controls/select.component';
 import { attachToastOutlet } from '../lib/controls/toast-outlet';
+import { TooltipDirective } from '../lib/controls/tooltip.directive';
 
 describe('ChipListComponent', () => {
     it('should remove one item for a held Backspace', () => {
@@ -113,5 +114,28 @@ describe('installRipple', () => {
         expect(button.classList).toContain('rippling');
         expect(button.children).toHaveLength(2);
         button.remove();
+    });
+});
+
+@Component({
+    template: `<button [appTooltip]="text()">Add</button>`,
+    imports: [TooltipDirective],
+})
+class TooltipHostComponent {
+    public readonly text = signal('+1');
+}
+
+describe('TooltipDirective', () => {
+    it('should change the text while the tooltip shows', async () => {
+        const fixture = TestBed.createComponent(TooltipHostComponent);
+        await fixture.whenStable();
+        fixture.nativeElement
+            .querySelector('button')
+            .dispatchEvent(new MouseEvent('mouseenter'));
+        const panel = () => document.querySelector('.tooltip-panel');
+        expect(panel()?.textContent).toBe('+1');
+        fixture.componentInstance.text.set('+10');
+        await fixture.whenStable();
+        expect(panel()?.textContent).toBe('+10');
     });
 });
