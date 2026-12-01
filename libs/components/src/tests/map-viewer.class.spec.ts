@@ -154,6 +154,27 @@ describe('MapViewer overlays', () => {
         viewer.destroy();
     });
 
+    it('lets an overlay shown on hover take pointer events', () => {
+        const viewer = new MapViewer(document.createElement('div'));
+        viewer.map = {
+            raw_data: '',
+            element_bounds: new Map(),
+            aspect_ratio: 1,
+        };
+        const point = { x: 0.5, y: 0.5 };
+        viewer.setOverlays([
+            { ref: point, type: 'point', contents: 'Room' },
+            { ref: point, type: 'box', contents: 'Bay 1', hover: true },
+        ]);
+        const [room, bay] = Array.from(viewer.overlays.children).map(
+            (_) => _ as HTMLElement,
+        );
+        expect(room.style.pointerEvents).toBe('none');
+        expect(bay.classList.contains('map-overlay-hover')).toBe(true);
+        expect(bay.style.pointerEvents).toBe('auto');
+        viewer.destroy();
+    });
+
     it('keeps overlay wrappers whose contents stay when the overlays change', () => {
         const viewer = new MapViewer(document.createElement('div'));
         viewer.map = {
@@ -351,6 +372,28 @@ describe('getMapDetails', () => {
         });
         expect(details.aspect_ratio).toBe(2);
         expect(details.raw_data).toBe(svg);
+    });
+
+    it('gives a repeated ID the bounds of its first element', async () => {
+        vi.spyOn(client, 'authority').mockReturnValue(
+            {} as ReturnType<typeof client.authority>,
+        );
+        vi.spyOn(client, 'token').mockReturnValue('');
+        const svg =
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100">' +
+            '<rect id="bay-1" x="20" y="10" width="40" height="80"/>' +
+            '<g id="labels"><rect id="bay-1" x="36" y="46" width="8" height="4"/></g>' +
+            '</svg>';
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(svg)));
+
+        const details = await getMapDetails('/maps/repeated-ids.svg');
+
+        expect(details.element_bounds.get('bay-1')).toEqual({
+            x: 0.1,
+            y: 0.1,
+            w: 0.2,
+            h: 0.8,
+        });
     });
 
     it('drops the least recently used map when the cache is full', async () => {

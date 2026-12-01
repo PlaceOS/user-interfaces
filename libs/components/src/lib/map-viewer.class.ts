@@ -276,7 +276,8 @@ function generateElementBounds(data: string): ElementBoundsResult {
     const elements_with_id = svg_element.querySelectorAll('[id]');
     elements_with_id.forEach((element) => {
         const id = element.getAttribute('id');
-        if (!id) return;
+        // A repeated ID belongs to its first element, as for getElementById
+        if (!id || bounds_map.has(id)) return;
 
         // SVG elements have getBBox() for accurate geometry bounds
         if (typeof (element as SVGGraphicsElement).getBBox === 'function') {
@@ -665,6 +666,8 @@ export class MapViewer {
             }
             // Contents are only shown while the overlay area is hovered
             element.classList.toggle('map-overlay-hover', !!overlay.hover);
+            // `:hover` only matches a wrapper that takes pointer events
+            if (overlay.hover) element.style.pointerEvents = 'auto';
 
             if (typeof overlay.contents === 'string') {
                 element.innerHTML = overlay.contents;

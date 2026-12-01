@@ -66,6 +66,11 @@ export interface ParkingOptions {
 
 type ParkingStatus = 'not-bookable' | 'busy' | 'pending' | 'free';
 
+/** Name of a parking space. An asset has it in `identifier`. */
+function spaceName(space: ParkingSpace): string {
+    return space.identifier || space.name || '';
+}
+
 /** Map status of a parking space. Sets its colour and the text on its card. */
 function parkingStatus(
     space: ParkingSpace,
@@ -377,12 +382,12 @@ export class ExploreParkingService extends AsyncHandler {
             ...m,
             resources: [space],
             asset_id: space.id,
-            asset_name: space.name,
+            asset_name: spaceName(space),
             date,
             duration: 11 * 60,
             all_day: true,
             map_id: space?.map_id || space?.id,
-            description: space.name,
+            description: spaceName(space),
             user,
             user_email,
             booking_type: 'parking',
@@ -397,7 +402,7 @@ export class ExploreParkingService extends AsyncHandler {
             if (e === 'User cancelled') throw e;
             notifyError(
                 i18n('EXPLORE.PARKING_BOOKING_ERROR', {
-                    name: space.name || space.id,
+                    name: spaceName(space) || space.id,
                     error: e.message || e.error || e,
                 }),
             );
@@ -405,7 +410,7 @@ export class ExploreParkingService extends AsyncHandler {
         });
         notifySuccess(
             i18n('EXPLORE.PARKING_BOOKING_SUCCESS', {
-                name: space.name || space.id,
+                name: spaceName(space) || space.id,
             }),
         );
         this.timeout('poll', () => this._poll.set(Date.now()), 1000);
@@ -421,7 +426,7 @@ export class ExploreParkingService extends AsyncHandler {
         }
         if (this._assigned_space() && this._booked_space()) {
             return i18n('EXPLORE.PARKING_ASSIGNED_ERROR', {
-                name: space.name || space.id,
+                name: spaceName(space) || space.id,
             });
         }
         if (this._booked_space()) {
@@ -429,7 +434,7 @@ export class ExploreParkingService extends AsyncHandler {
         }
         if (status !== 'free') {
             return i18n('EXPLORE.UNAVAILABLE_ERROR', {
-                name: space.name || 'Parking Space',
+                name: spaceName(space) || 'Parking Space',
             });
         }
         // The placeholder user has no groups before the user loads
@@ -438,7 +443,9 @@ export class ExploreParkingService extends AsyncHandler {
             space.place_groups?.length &&
             !space.place_groups.find((_) => user_groups.includes(_))
         ) {
-            return i18n('EXPLORE.NOT_ALLOWED_ERROR', { name: space.name });
+            return i18n('EXPLORE.NOT_ALLOWED_ERROR', {
+                name: spaceName(space),
+            });
         }
         return null;
     }

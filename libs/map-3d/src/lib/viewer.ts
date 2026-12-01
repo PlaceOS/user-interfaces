@@ -115,6 +115,8 @@ interface OverlayInstance {
     last_display?: string;
     last_transform?: string;
     last_size?: string;
+    /** Whether the pointer is over the element of an overlay shown on hover */
+    hovered?: boolean;
 }
 
 const MAX_ZOOM = 20;
@@ -1100,6 +1102,8 @@ export class Map3DViewer {
     private _view_size = { width: 1, height: 1 };
     private _overlay_instances: OverlayInstance[] = [];
     private _actions: Map3DAction[] = [];
+    /** Whether any overlay is only shown while its element is hovered */
+    private _has_hover_overlays = false;
     private _action_handlers = new Map<string, (e: Event) => void>();
     private _action_last_triggered = new Map<string, number>();
     private _pointer_down: Map3DPoint | null = null;
@@ -1282,6 +1286,7 @@ export class Map3DViewer {
             this._cancelHoverFrame();
             this._hover_pointer = null;
             this._setHover(null);
+            this._showHoverOverlays(null);
         });
         // The texture canvases are released after upload, so draw them again
         this._listen(this.canvas, 'webglcontextrestored', () => {
@@ -1681,6 +1686,7 @@ export class Map3DViewer {
                 element.style.zIndex = `${overlay.z_index}`;
             }
             element.classList.toggle('map-overlay-hover', !!overlay.hover);
+            element.classList.remove('map-overlay-hovered');
             if (typeof overlay.contents === 'string') {
                 element.innerHTML = overlay.contents;
             } else if (overlay.contents.parentNode !== element) {
@@ -1689,6 +1695,7 @@ export class Map3DViewer {
             wrappers.push(element);
             this._overlay_instances.push({ overlay, element });
         }
+        this._has_hover_overlays = overlays.some((_) => _.hover);
         for (const element of old_wrappers.values()) element.remove();
 
         let expected = this.overlays.firstChild;
@@ -1700,6 +1707,7 @@ export class Map3DViewer {
             }
         }
         this._updateOverlayPositions();
+        this._queueHoverCheck();
     }
 
     public setActions(actions: Map3DAction[]) {
@@ -3248,15 +3256,42 @@ export class Map3DViewer {
      * the end of the move checks it again.
      */
     private _queueHoverCheck() {
-        if (!this.onHover || this._hover_frame_id !== null) return;
-        if (this._destroyed) return;
+        if (!this.onHover && !this._has_hover_overlays) return;
+        if (this._hover_frame_id !== null || this._destroyed) return;
         this._hover_frame_id = requestAnimationFrame(() => {
             this._hover_frame_id = null;
             const pointer = this._hover_pointer;
             if (!pointer || this._motion.moving || this._pointers.size) return;
             const hit = this._hit(pointer, true);
-            this._setHover(hit ? this._shapeAt(hit) : null);
+            if (this.onHover) this._setHover(hit ? this._shapeAt(hit) : null);
+            this._showHoverOverlays(hit?.point || null);
         });
+    }
+
+    /**
+     * Show the overlays that are only shown on hover and whose element is
+     * under the pointer.
+     * @param point Position of the pointer on the map, 0 to 1 on each axis
+     */
+    private _showHoverOverlays(point: Map3DPoint | null) {
+        if (!this._has_hover_overlays) return;
+        for (const instance of this._overlay_instances) {
+            const { overlay } = instance;
+            if (!overlay.hover) continue;
+            let hovered = false;
+            if (point && typeof overlay.ref === 'string') {
+                const bounds = this.map?.element_bounds.get(overlay.ref);
+                hovered =
+                    !!bounds &&
+                    point.x >= bounds.x &&
+                    point.x <= bounds.x + bounds.w &&
+                    point.y >= bounds.y &&
+                    point.y <= bounds.y + bounds.h;
+            }
+            if (hovered === !!instance.hovered) continue;
+            instance.hovered = hovered;
+            instance.element.classList.toggle('map-overlay-hovered', hovered);
+        }
     }
 
     private _cancelHoverFrame() {
