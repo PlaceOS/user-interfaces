@@ -27,6 +27,7 @@ describe('PublishPanelComponent', () => {
         mode: () => 'manual',
         getZones: vi.fn(),
         getSystems: vi.fn(),
+        getLevelMap: vi.fn(),
         uploadSvg: vi.fn(),
         updateZone: vi.fn(),
         updateSystem: vi.fn(),
@@ -105,6 +106,29 @@ describe('PublishPanelComponent', () => {
             url: '/maps/l1.svg',
             failed_links: 1,
         });
+    });
+
+    it('warns that publishing loses the 3D view of the current map', async () => {
+        placeos.getLevelMap.mockResolvedValue({
+            map_id: '/maps/l1.svg',
+            svg: '<svg data-3d-unit="20" viewBox="0 0 10 10"></svg>',
+        });
+        await openLevel([]);
+        await Promise.resolve();
+        expect(panel.level_has_3d()).toBe(true);
+
+        placeos.getLevelMap.mockResolvedValue({
+            map_id: '/maps/l1.svg',
+            svg: '<svg viewBox="0 0 10 10"></svg>',
+        });
+        await panel.pickLevel('level-1');
+        await Promise.resolve();
+        expect(panel.level_has_3d()).toBe(false);
+
+        placeos.getLevelMap.mockRejectedValue(new Error('offline'));
+        await panel.pickLevel('level-1');
+        await Promise.resolve();
+        expect(panel.level_has_3d()).toBe(false);
     });
 
     it('keeps the links staged and shows why when the upload fails', async () => {
