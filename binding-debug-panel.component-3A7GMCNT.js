@@ -3,7 +3,7 @@ import {
   execute_messages,
   installBindingDebugHooks,
   records_by_key
-} from "./chunk-5CXS6LM7.js";
+} from "./chunk-EGQ35YLJ.js";
 import {
   DebugPanelResize
 } from "./chunk-JGZFQB75.js";
@@ -17,13 +17,14 @@ import "./chunk-VCWQKJEP.js";
 import "./chunk-QS575AXT.js";
 import {
   Clipboard
-} from "./chunk-245XF3XA.js";
+} from "./chunk-HU565O36.js";
 import {
   AsyncHandler,
   HotkeysService,
   Ua
-} from "./chunk-BUP5O7WU.js";
+} from "./chunk-4NNZINSN.js";
 import "./chunk-IEWRU5F6.js";
+import "./chunk-5IEOQCCI.js";
 import {
   DefaultValueAccessor,
   FormsModule,
@@ -1910,5 +1911,5 @@ export {
   BindingDebugPanelComponent,
   pairExecuteMessages
 };
-//# debugId=888ea0a0-3720-58ce-9ff6-8f3b2d16e9d2
-//# sourceMappingURL=binding-debug-panel.component-R64AVGA4.js.map
+//# debugId=7a0aab17-aa85-5852-9ba0-4272bbebfc97
+//# sourceMappingURL=binding-debug-panel.component-3A7GMCNT.js.map

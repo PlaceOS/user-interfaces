@@ -6,7 +6,7 @@ import {
 } from "./chunk-6NLRNHQF.js";
 import {
   CustomTooltipComponent
-} from "./chunk-N36YYVZT.js";
+} from "./chunk-3SDK4XV4.js";
 import "./chunk-U5NH3S5F.js";
 import "./chunk-BZ6EFEUL.js";
 import "./chunk-DSHXBJOS.js";
@@ -15,12 +15,13 @@ import "./chunk-QS575AXT.js";
 import {
   Clipboard,
   OrganisationService
-} from "./chunk-245XF3XA.js";
+} from "./chunk-HU565O36.js";
 import {
   DEFAULT_SETTINGS,
   SettingsService
-} from "./chunk-BUP5O7WU.js";
+} from "./chunk-4NNZINSN.js";
 import "./chunk-IEWRU5F6.js";
+import "./chunk-5IEOQCCI.js";
 import {
   DefaultValueAccessor,
   FormsModule,
@@ -1242,5 +1243,5 @@ var SettingsDebugPanelComponent = class _SettingsDebugPanelComponent {
 export {
   SettingsDebugPanelComponent
 };
-//# debugId=925e2c2b-a80a-5375-baef-8bb104d8e617
-//# sourceMappingURL=settings-debug-panel.component-KKHAZGK5.js.map
+//# debugId=bf7b93af-55fa-5251-bdd1-2ff8552fc35e
+//# sourceMappingURL=settings-debug-panel.component-MZZUMMYC.js.map

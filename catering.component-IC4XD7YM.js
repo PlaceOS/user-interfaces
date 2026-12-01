@@ -16,7 +16,7 @@ import {
 } from "./chunk-6NLRNHQF.js";
 import {
   CustomTooltipComponent
-} from "./chunk-N36YYVZT.js";
+} from "./chunk-3SDK4XV4.js";
 import {
   PANEL_POSITIONS,
   VIEWPORT_MARGIN
@@ -37,10 +37,10 @@ import {
   orderLocation,
   requestSpacesForZone,
   subDays
-} from "./chunk-B4PVNY5P.js";
+} from "./chunk-S472FCKH.js";
 import {
   TranslatePipe
-} from "./chunk-I6O3WHFS.js";
+} from "./chunk-VOBDKWW4.js";
 import {
   FormField,
   form,
@@ -56,7 +56,7 @@ import {
   PushNotificationService,
   UploadsService,
   toQueryString
-} from "./chunk-245XF3XA.js";
+} from "./chunk-HU565O36.js";
 import {
   AssetRequest,
   AsyncHandler,
@@ -138,12 +138,13 @@ import {
   up,
   user_group_names,
   warnOrThrowProtectedError
-} from "./chunk-BUP5O7WU.js";
+} from "./chunk-4NNZINSN.js";
 import {
   notifyError,
   notifyInfo,
   notifySuccess
 } from "./chunk-IEWRU5F6.js";
+import "./chunk-5IEOQCCI.js";
 import {
   CheckboxControlValueAccessor,
   DefaultValueAccessor,
@@ -16596,5 +16597,5 @@ var CateringComponent = class _CateringComponent {
 export {
   CateringComponent
 };
-//# debugId=18c9a335-0217-562f-957b-cb6d59cfae44
-//# sourceMappingURL=catering.component-WI53TTUP.js.map
+//# debugId=69992313-a1d4-53e9-b0f7-70029d8062ee
+//# sourceMappingURL=catering.component-IC4XD7YM.js.map
