@@ -13,10 +13,10 @@ import {
 } from "./chunk-VSQJFSRF.js";
 import {
   TooltipDirective
-} from "./chunk-PCWBJF4F.js";
+} from "./chunk-6NLRNHQF.js";
 import {
   CustomTooltipComponent
-} from "./chunk-NLLVGLKI.js";
+} from "./chunk-URIZIGQQ.js";
 import {
   PANEL_POSITIONS,
   VIEWPORT_MARGIN
@@ -37,10 +37,10 @@ import {
   orderLocation,
   requestSpacesForZone,
   subDays
-} from "./chunk-JS4CB7UU.js";
+} from "./chunk-I7RXF5ZT.js";
 import {
   TranslatePipe
-} from "./chunk-AHQUYITB.js";
+} from "./chunk-6ZQXOOS3.js";
 import {
   FormField,
   form,
@@ -56,7 +56,7 @@ import {
   PushNotificationService,
   UploadsService,
   toQueryString
-} from "./chunk-2G2KVFB7.js";
+} from "./chunk-EQIDMROS.js";
 import {
   AssetRequest,
   AsyncHandler,
@@ -138,7 +138,7 @@ import {
   up,
   user_group_names,
   warnOrThrowProtectedError
-} from "./chunk-HWHPU6TA.js";
+} from "./chunk-KODDCOL6.js";
 import {
   notifyError,
   notifyInfo,
@@ -16597,4 +16597,4 @@ export {
   CateringComponent
 };
 //# debugId=18c9a335-0217-562f-957b-cb6d59cfae44
-//# sourceMappingURL=catering.component-GEJCUHDR.js.map
+//# sourceMappingURL=catering.component-CU7C2TZ5.js.map

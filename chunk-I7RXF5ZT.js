@@ -1,12 +1,12 @@
 import {
   TranslatePipe
-} from "./chunk-AHQUYITB.js";
+} from "./chunk-6ZQXOOS3.js";
 import {
   LiveAnnouncer
 } from "./chunk-VCWQKJEP.js";
 import {
   OrganisationService
-} from "./chunk-2G2KVFB7.js";
+} from "./chunk-EQIDMROS.js";
 import {
   Ia,
   LocaleService,
@@ -17,7 +17,7 @@ import {
   addDays,
   i18n,
   predictableRandomInt
-} from "./chunk-HWHPU6TA.js";
+} from "./chunk-KODDCOL6.js";
 import {
   Component,
   DatePipe,
@@ -621,4 +621,4 @@ export {
   CateringOrderDocketsComponent
 };
 //# debugId=4127242b-5489-5242-bfbd-d31a16497d90
-//# sourceMappingURL=chunk-JS4CB7UU.js.map
+//# sourceMappingURL=chunk-I7RXF5ZT.js.map

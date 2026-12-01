@@ -1,9 +1,9 @@
 import {
   TranslatePipe
-} from "./chunk-AHQUYITB.js";
+} from "./chunk-6ZQXOOS3.js";
 import {
   OrganisationService
-} from "./chunk-2G2KVFB7.js";
+} from "./chunk-EQIDMROS.js";
 import {
   AsyncHandler,
   J,
@@ -19,7 +19,7 @@ import {
   log,
   randomString,
   settingSignal
-} from "./chunk-HWHPU6TA.js";
+} from "./chunk-KODDCOL6.js";
 import {
   notifyError
 } from "./chunk-IEWRU5F6.js";
@@ -3237,4 +3237,4 @@ export {
   ChatComponent
 };
 //# debugId=61c16638-aaac-58da-8c59-236504f057c6
-//# sourceMappingURL=chat.component-7OTXACSO.js.map
+//# sourceMappingURL=chat.component-K2HF7GQ5.js.map
