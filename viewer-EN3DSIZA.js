@@ -9,6 +9,9 @@ import {
   mapUnit
 } from "./chunk-QKKOD4PD.js";
 import {
+  MAP_OVERLAY_CLASS
+} from "./chunk-5IEOQCCI.js";
+import {
   __spreadProps,
   __spreadValues
 } from "./chunk-RQBZITXC.js";
@@ -34656,6 +34659,27 @@ function distanceToSegment2(x, y, a, b) {
   const t = length ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / length)) : 0;
   return Math.hypot(x - (a[0] + dx * t), y - (a[1] + dy * t));
 }
+function convexHull(points) {
+  const sorted = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  if (sorted.length < 3)
+    return sorted.map(([x, y]) => [x, y]);
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const half = (list) => {
+    const out = [];
+    for (const point of list) {
+      while (out.length >= 2 && cross(out[out.length - 2], out[out.length - 1], point) <= 0) {
+        out.pop();
+      }
+      out.push(point);
+    }
+    out.pop();
+    return out;
+  };
+  return [...half(sorted), ...half([...sorted].reverse())].map(([x, y]) => [
+    x,
+    y
+  ]);
+}
 function elementAt(element_bounds, point) {
   let best = "";
   let best_area = Number.POSITIVE_INFINITY;
@@ -35292,6 +35316,7 @@ var Map3DViewer = class {
       if (overlay.z_index != null) {
         element.style.zIndex = `${overlay.z_index}`;
       }
+      element.classList.add(MAP_OVERLAY_CLASS);
       element.classList.toggle("map-overlay-hover", !!overlay.hover);
       element.classList.remove("map-overlay-hovered");
       if (typeof overlay.contents === "string") {
@@ -36407,6 +36432,7 @@ ${css}`;
         let max_x = -Infinity;
         let max_y = -Infinity;
         let visible = true;
+        const corners = [];
         const heights = !top ? [0] : overlay.top_face ? [top] : [0, top];
         for (const height of heights) {
           for (const [dx, dy] of [
@@ -36418,6 +36444,7 @@ ${css}`;
             this._project(bounds.x + bounds.w * dx, bounds.y + bounds.h * dy, height, view, point);
             if (!point.z)
               visible = false;
+            corners.push([point.x, point.y]);
             min_x = Math.min(min_x, point.x);
             min_y = Math.min(min_y, point.y);
             max_x = Math.max(max_x, point.x);
@@ -36431,6 +36458,11 @@ ${css}`;
         setDisplay(instance, "");
         setTransform(instance, `translate(${min_x}px, ${min_y}px)`);
         setSize(instance, `${max_x - min_x}px`, `${max_y - min_y}px`);
+        const clip = `polygon(${convexHull(corners).map(([x, y]) => `${(x - min_x).toFixed(1)}px ${(y - min_y).toFixed(1)}px`).join(", ")})`;
+        if (instance.last_clip !== clip) {
+          instance.last_clip = clip;
+          instance.element.style.clipPath = clip;
+        }
       } else {
         this._project(bounds.x + bounds.w / 2, bounds.y + bounds.h / 2, top, view, point);
         if (!point.z) {
@@ -36549,6 +36581,12 @@ ${css}`;
     const down = this._pointer_down;
     if (e.buttons && down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5) {
       this._dragged = true;
+      if (!this.container.hasPointerCapture(e.pointerId)) {
+        try {
+          this.container.setPointerCapture(e.pointerId);
+        } catch {
+        }
+      }
     }
     this._hover_pointer = { clientX: e.clientX, clientY: e.clientY };
     if (!e.buttons)
@@ -36770,6 +36808,7 @@ export {
   Map3DViewer,
   ViewMotion,
   cellGroups,
+  convexHull,
   coveredRuns,
   elementAt,
   multisampled,
@@ -36783,5 +36822,5 @@ export {
   turnAbout,
   turnTarget
 };
-//# debugId=fdcb024d-4efa-539f-b014-8ef779d2193a
-//# sourceMappingURL=viewer-D5KKDIJ6.js.map
+//# debugId=f8cc0d55-a702-525c-84ef-4778685428c1
+//# sourceMappingURL=viewer-EN3DSIZA.js.map

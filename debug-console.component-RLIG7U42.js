@@ -1,7 +1,7 @@
 import {
   CustomTooltipComponent,
   CustomTooltipData
-} from "./chunk-LOII2UWY.js";
+} from "./chunk-L7JM67PB.js";
 import "./chunk-5H7CFUML.js";
 import {
   CdkFixedSizeVirtualScroll,
@@ -11,22 +11,23 @@ import {
 } from "./chunk-PIJXRFIN.js";
 import {
   TranslatePipe
-} from "./chunk-NPXEAJVN.js";
+} from "./chunk-E6MOHJU3.js";
 import {
   DefaultValueAccessor,
   FormsModule,
   NgControlStatus,
   NgModel
-} from "./chunk-XIT32UTN.js";
+} from "./chunk-P5P3U7AH.js";
 import {
   AsyncHandler,
   ConsoleHistoryService,
   HotkeysService,
   SettingsService
-} from "./chunk-7Y5CTEYC.js";
+} from "./chunk-XTXKDO5A.js";
 import {
   IconComponent
 } from "./chunk-RXZJTOKU.js";
+import "./chunk-5IEOQCCI.js";
 import "./chunk-5REYVKWQ.js";
 import {
   Component,
@@ -666,5 +667,5 @@ var DebugConsoleComponent = class _DebugConsoleComponent extends AsyncHandler {
 export {
   DebugConsoleComponent
 };
-//# debugId=85fa9ff3-6b6f-539c-bd7c-5c317073e14b
-//# sourceMappingURL=debug-console.component-N2F4KFRU.js.map
+//# debugId=016f2c30-4ee8-57e3-aebc-c531b8a7b7f5
+//# sourceMappingURL=debug-console.component-RLIG7U42.js.map

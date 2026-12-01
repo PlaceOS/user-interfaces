@@ -1,6 +1,6 @@
 import {
   CustomTooltipComponent
-} from "./chunk-LOII2UWY.js";
+} from "./chunk-L7JM67PB.js";
 import {
   DebugPanelResize
 } from "./chunk-J6CGLHSU.js";
@@ -21,14 +21,15 @@ import {
   OrganisationService,
   SelectControlValueAccessor,
   ɵNgSelectMultipleOption
-} from "./chunk-XIT32UTN.js";
+} from "./chunk-P5P3U7AH.js";
 import {
   DEFAULT_SETTINGS,
   SettingsService
-} from "./chunk-7Y5CTEYC.js";
+} from "./chunk-XTXKDO5A.js";
 import {
   IconComponent
 } from "./chunk-RXZJTOKU.js";
+import "./chunk-5IEOQCCI.js";
 import "./chunk-5REYVKWQ.js";
 import {
   Component,
@@ -1236,5 +1237,5 @@ var SettingsDebugPanelComponent = class _SettingsDebugPanelComponent {
 export {
   SettingsDebugPanelComponent
 };
-//# debugId=d5627359-341d-5f3d-a499-b7111abe56da
-//# sourceMappingURL=settings-debug-panel.component-I2IEXR74.js.map
+//# debugId=4caae3d5-77a6-51d7-b7f7-d61db104d9f4
+//# sourceMappingURL=settings-debug-panel.component-3AANU3WF.js.map

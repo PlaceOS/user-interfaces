@@ -13,10 +13,10 @@ import {
 } from "./chunk-QKKOD4PD.js";
 import {
   FormFieldComponent
-} from "./chunk-OG57OFKA.js";
+} from "./chunk-PEGVKGSH.js";
 import {
   CustomTooltipComponent
-} from "./chunk-LOII2UWY.js";
+} from "./chunk-L7JM67PB.js";
 import {
   TooltipDirective
 } from "./chunk-VPQ25DD3.js";
@@ -38,10 +38,10 @@ import {
   SpacePipe,
   requestSpacesForZone,
   setHours
-} from "./chunk-EWGSEXAF.js";
+} from "./chunk-KKAPVNCE.js";
 import {
   TranslatePipe
-} from "./chunk-NPXEAJVN.js";
+} from "./chunk-E6MOHJU3.js";
 import {
   FormField,
   disabled,
@@ -49,7 +49,7 @@ import {
   form,
   required,
   validate
-} from "./chunk-PG4GUSGP.js";
+} from "./chunk-CDPARJFK.js";
 import {
   AbstractControl,
   Booking,
@@ -78,7 +78,7 @@ import {
   stringToMinutes,
   toBookingRecurrence,
   toQueryString
-} from "./chunk-XIT32UTN.js";
+} from "./chunk-P5P3U7AH.js";
 import {
   $,
   AssetRequest,
@@ -172,7 +172,7 @@ import {
   up,
   userSignal,
   user_group_names
-} from "./chunk-7Y5CTEYC.js";
+} from "./chunk-XTXKDO5A.js";
 import {
   IconComponent,
   SafePipe,
@@ -181,6 +181,9 @@ import {
   notifySuccess,
   notifyWarn
 } from "./chunk-RXZJTOKU.js";
+import {
+  MAP_OVERLAY_CLASS
+} from "./chunk-5IEOQCCI.js";
 import {
   NavigationEnd,
   Router
@@ -4085,6 +4088,7 @@ var MapViewer = class {
       if (overlay.z_index != null) {
         element.style.zIndex = `${overlay.z_index}`;
       }
+      element.classList.add(MAP_OVERLAY_CLASS);
       element.classList.toggle("map-overlay-hover", !!overlay.hover);
       if (overlay.hover)
         element.style.pointerEvents = "auto";
@@ -5679,7 +5683,7 @@ var DynamicMapComponent = class _DynamicMapComponent {
         []
       )
     );
-    this._load3DViewer = () => import("./viewer-D5KKDIJ6.js").then((m) => m.Map3DViewer);
+    this._load3DViewer = () => import("./viewer-EN3DSIZA.js").then((m) => m.Map3DViewer);
     effect(() => {
       this._viewer_version();
       const src = this.src();
@@ -24121,5 +24125,5 @@ var CalendarPaneComponent = class _CalendarPaneComponent {
 export {
   CalendarPaneComponent
 };
-//# debugId=bb539855-98e1-5b72-bde1-9ad278bf6e4a
-//# sourceMappingURL=calendar-pane.component-5DUE54RM.js.map
+//# debugId=73daa3fa-0acd-5e7f-b81f-a30a91b4be7c
+//# sourceMappingURL=calendar-pane.component-YN2K7UNM.js.map

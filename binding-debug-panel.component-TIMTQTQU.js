@@ -3,7 +3,7 @@ import {
   execute_messages,
   installBindingDebugHooks,
   records_by_key
-} from "./chunk-76FC2B2C.js";
+} from "./chunk-AUUQRROC.js";
 import {
   DebugPanelResize
 } from "./chunk-J6CGLHSU.js";
@@ -19,15 +19,16 @@ import {
   FormsModule,
   NgControlStatus,
   NgModel
-} from "./chunk-XIT32UTN.js";
+} from "./chunk-P5P3U7AH.js";
 import {
   AsyncHandler,
   HotkeysService,
   Ua
-} from "./chunk-7Y5CTEYC.js";
+} from "./chunk-XTXKDO5A.js";
 import {
   IconComponent
 } from "./chunk-RXZJTOKU.js";
+import "./chunk-5IEOQCCI.js";
 import "./chunk-5REYVKWQ.js";
 import {
   Component,
@@ -1904,5 +1905,5 @@ export {
   BindingDebugPanelComponent,
   pairExecuteMessages
 };
-//# debugId=539af1b0-7a4f-5c4a-b5c1-cf56edecea2b
-//# sourceMappingURL=binding-debug-panel.component-ACNINPCP.js.map
+//# debugId=c77e14ea-d48a-5ea0-8159-c28dce9b8e99
+//# sourceMappingURL=binding-debug-panel.component-TIMTQTQU.js.map
