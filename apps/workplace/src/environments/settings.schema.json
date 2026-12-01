@@ -948,6 +948,10 @@
             "type": "boolean",
             "description": "Whether the global search bar is shown in the top bar. Defaults to enabled"
         },
+        "sidebar_nav": {
+            "type": "boolean",
+            "description": "Whether a sidebar at the left of the app replaces the top bar. Small screens keep the top bar. Defaults to disabled"
+        },
         "group_events_calendar": {
             "type": "string",
             "description": "ID (email) of the calendar used to list group events"

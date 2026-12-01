@@ -1,4 +1,4 @@
-import { Component, inject, viewChild } from '@angular/core';
+import { Component, DestroyRef, inject, viewChild } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { SettingsService, themedLogo, userSignal } from '@placeos/common';
 import {
@@ -7,6 +7,7 @@ import {
     UserControlsSidebarComponent,
 } from '@placeos/components';
 import { GlobalSearchComponent } from './global-search.component';
+import { NavLayoutService } from './nav-layout.service';
 import { TopMenuComponent } from './top-menu.component';
 
 const EMPTY = [];
@@ -16,6 +17,7 @@ const EMPTY = [];
     template: `
         <div
             topbar
+            [class.sm:hidden]="sidebar_enabled()"
             class="border-base-200 bg-base-100 relative z-50 flex min-h-14 items-center justify-between border-b pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] shadow-sm"
         >
             <a
@@ -67,6 +69,14 @@ const EMPTY = [];
 })
 export class TopbarComponent {
     private _settings = inject(SettingsService);
+    private _nav_layout = inject(NavLayoutService);
+
+    /** The sidebar replaces the topbar on screens of `sm` width and more */
+    public readonly sidebar_enabled = this._nav_layout.sidebar_enabled;
+
+    constructor() {
+        inject(DestroyRef).onDestroy(this._nav_layout.addTopbar());
+    }
 
     public show_menu: boolean;
     public readonly user = userSignal();

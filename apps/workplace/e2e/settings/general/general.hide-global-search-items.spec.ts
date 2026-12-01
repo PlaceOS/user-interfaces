@@ -5,8 +5,8 @@
 //
 // Source: libs/explore/src/lib/explore-search.service.ts (space and user
 //   searches, and hideItem, which reads `app.hide_global_search_items`);
-//   apps/workplace/src/app/components/global-search.component.ts renders one
-//   row per result with the raw option type as the badge).
+//   apps/workplace/src/app/components/search-palette.component.ts renders one
+//   row per result with the translated type as the badge).
 //
 // Scenarios: 3
 //   1. [] (baseline) shows both the matching user and the matching space.
@@ -165,11 +165,11 @@ async function prepare(page: Page, overrides: Settings) {
 }
 
 /**
- * Every search result row: the component's links to /explore (hash routing).
- * The search button and input are not links, so nothing else matches.
+ * Every search result row: the palette's links to /explore with a query.
+ * Page rows have no query, so they do not match.
  */
 function resultRows(page: Page) {
-    return page.locator('global-search a[href*="/explore?"]');
+    return page.locator('search-palette a[href*="/explore?"]');
 }
 /**
  * The user result: its link opens Explore with `user=<email>`. Matched on the
@@ -177,7 +177,7 @@ function resultRows(page: Page) {
  */
 function userRow(page: Page) {
     return page.locator(
-        'global-search a[href*="/explore?"][href*="user=' +
+        'search-palette a[href*="/explore?"][href*="user=' +
             USER.email.split('@')[0] +
             '"]',
     );
@@ -185,25 +185,24 @@ function userRow(page: Page) {
 /** The space result: its link opens Explore with `space=<id>`. */
 function spaceRow(page: Page) {
     return page.locator(
-        'global-search a[href*="/explore?"][href*="space=' + SPACE.id + '"]',
+        'search-palette a[href*="/explore?"][href*="space=' + SPACE.id + '"]',
     );
 }
-/** The empty-state message (`div[empty]`). */
+/** The empty-state message (`[empty]`). */
 function emptyState(page: Page) {
-    return page.locator('global-search div[empty]');
+    return page.locator('search-palette [empty]');
 }
 /**
- * The badge shows the translated result type (global-search.component.ts
+ * The badge shows the translated result type (search-palette.component.ts
  * TYPE_NAMES): user -> COMMON.PERSON ("Person"), space -> RESOURCE.ROOM ("Room").
- * It is the row's only direct child div without a nested div.
  */
 function badge(row: Locator) {
-    return row.locator(':scope > div:not(:has(div))');
+    return row.locator('[badge]');
 }
 
 async function search(page: Page) {
     await page.locator('global-search button[name="global-search"]').click();
-    const input = page.locator('global-search div[search] input');
+    const input = page.locator('search-palette input');
     await expect(input).toBeVisible();
     await input.fill(QUERY);
     // Rows appear after the 400 ms debounce once loading clears.

@@ -12,34 +12,9 @@ import {
     viewChild,
 } from '@angular/core';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
-import {
-    i18n,
-    OrganisationService,
-    settingSignal,
-    SettingsService,
-    userSignal,
-} from '@placeos/common';
+import { i18n, OrganisationService, SettingsService } from '@placeos/common';
 import { IconComponent, TooltipDirective } from '@placeos/components';
-import { PaymentsService } from '@placeos/payments';
-import { FEATURE_MENU_ITEMS } from './menu-items';
-
-export interface TopMenuEmbedItem {
-    id: string;
-    name: string;
-    url: string;
-    icon?: string;
-    external?: boolean;
-}
-
-interface TopMenuRoute {
-    id: string;
-    route: string;
-    url?: string;
-    icon: string;
-    name: string;
-    embed?: boolean;
-    external?: boolean;
-}
+import { NavRoute, navRoutes } from './nav-routes';
 
 interface TopMenuSettingsState {
     settings_initialised: boolean;
@@ -270,7 +245,6 @@ export function hasLoadedTopMenuSettings(state: TopMenuSettingsState) {
 export class TopMenuComponent {
     private _element = inject(ElementRef);
     private _org = inject(OrganisationService);
-    private _payments = inject(PaymentsService);
     private _router = inject(Router);
     private _settings = inject(SettingsService);
     private _destroy_ref = inject(DestroyRef);
@@ -302,39 +276,11 @@ export class TopMenuComponent {
     public readonly mobile_menu = signal(false);
     public readonly hide_text = signal(false);
 
-    public readonly setBuilding = (b) => (this._org.building = b);
-    public readonly user = userSignal();
-    public readonly feature_list = settingSignal<string[]>('features', []);
-    public readonly feature_groups = settingSignal<Record<string, string[]>>(
-        'feature_groups',
-        {},
-    );
-    public readonly default_page = settingSignal('default_route', '/landing');
-    public readonly new_features = settingSignal('new_features', false);
-    public readonly menu_embeds = settingSignal<TopMenuEmbedItem[]>(
-        'menu_embeds',
-        [],
-    );
-
-    public readonly is_admin = computed(() => {
-        const groups = this.user().groups;
-        return (
-            groups.includes('placeos_admin') ||
-            groups.includes('placeos_support')
-        );
-    });
-
-    public readonly features = computed(() => {
-        const feature_list = this.feature_list();
-        const feature_groups = this.feature_groups();
-        const groups = this.user().groups;
-        return feature_list.filter(
-            (name) =>
-                (!feature_groups[name]?.length ||
-                    feature_groups[name].find((_) => groups.includes(_))) &&
-                (name !== 'payments' || this._payments.is_enabled()),
-        );
-    });
+    private readonly _nav = navRoutes();
+    public readonly default_page = this._nav.default_page;
+    public readonly features = this._nav.features;
+    public readonly routes = this._nav.routes;
+    public readonly visible_routes = this._nav.visible_routes;
 
     private readonly url = signal(this._router.url);
 
@@ -342,45 +288,7 @@ export class TopMenuComponent {
         topMenuFeatureForUrl(this.url(), this.default_page()),
     );
 
-    public readonly routes = computed<TopMenuRoute[]>(() => [
-        {
-            id: 'home',
-            route: this.default_page(),
-            icon: 'home',
-            name: i18n('APP.WORKPLACE.MENU_HOME'),
-        },
-        ...FEATURE_MENU_ITEMS.map((item) => ({
-            id: item.id,
-            route: item.route,
-            icon: item.icon,
-            name: i18n(item.name),
-        })),
-        ...this.menu_embeds()
-            .filter((item) => item?.id && item?.name && item?.url)
-            .map((item) => ({
-                id: `embed-${item.id}`,
-                route: item.external
-                    ? item.url
-                    : `/embedded/${encodeURIComponent(item.id)}`,
-                url: item.external ? item.url : undefined,
-                icon: item.icon || 'open_in_browser',
-                name: item.name,
-                embed: true,
-                external: !!item.external,
-            })),
-    ]);
-
-    public readonly visible_routes = computed(() => {
-        const features = this.features();
-        return this.routes().filter(
-            (route) =>
-                route.embed ||
-                route.id === 'home' ||
-                features.includes(route.id),
-        );
-    });
-
-    public readonly trackRoute = (route: TopMenuRoute) => route.id;
+    public readonly trackRoute = (route: NavRoute) => route.id;
     public readonly menu_label = computed(() => i18n('APP.WORKPLACE.MENU'));
 
     private _check_menu_timer: ReturnType<typeof setTimeout> | null = null;

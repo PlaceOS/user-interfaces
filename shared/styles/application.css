@@ -1636,6 +1636,12 @@ app-progress-bar {
     }
 }
 
+/* Search palette of the workplace sidebar */
+.search-palette-dialog .cdk-dialog-container {
+    border-radius: 0.75rem;
+    overflow: hidden;
+}
+
 .sidebar-embed-dialog .cdk-dialog-container {
     border-radius: 0;
     overflow: hidden;

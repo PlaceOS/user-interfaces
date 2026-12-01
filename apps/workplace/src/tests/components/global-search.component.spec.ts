@@ -1,99 +1,63 @@
-import { signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import {
-    createRoutingFactory,
-    SpectatorRouting,
-} from '@ngneat/spectator/vitest';
-import { Booking, CalendarEvent, SettingsService } from '@placeos/common';
+import { Dialog } from '@angular/cdk/dialog';
+import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { IconComponent } from '@placeos/components';
-import { ExploreSearchService, SearchResult } from '@placeos/explore';
 import { MockComponent, MockProvider } from 'ng-mocks';
+import { Subject } from 'rxjs';
 
 import { GlobalSearchComponent } from '../../app/components/global-search.component';
-import { ScheduleStateService } from '../../app/schedule/schedule-state.service';
+import { SearchPaletteComponent } from '../../app/components/search-palette.component';
 
 describe('GlobalSearchComponent', () => {
-    let spectator: SpectatorRouting<GlobalSearchComponent>;
-    const results = signal<SearchResult[]>([]);
-    const bookings = signal<(Booking | CalendarEvent)[]>([]);
-    const createComponent = createRoutingFactory({
+    let spectator: Spectator<GlobalSearchComponent>;
+    let closed: Subject<void>;
+    const createComponent = createComponentFactory({
         component: GlobalSearchComponent,
-        // A real router gives each result link its URL
-        stubsEnabled: false,
-        providers: [
-            MockProvider(SettingsService, { get: vi.fn() }),
-            MockProvider(ExploreSearchService, {
-                global_search_results: results,
-                loading: signal(false),
-                setFilter: vi.fn(),
-                setInProgressBookings: vi.fn(),
-            }),
-            MockProvider(ScheduleStateService, { bookings }),
-        ],
+        providers: [MockProvider(Dialog, { open: vi.fn(), openDialogs: [] })],
         declarations: [MockComponent(IconComponent)],
-        imports: [FormsModule],
     });
 
     beforeEach(() => {
-        results.set([]);
-        bookings.set([]);
+        // The dialog mock is shared by every test in the file
+        vi.clearAllMocks();
         spectator = createComponent();
+        closed = new Subject<void>();
+        vi.mocked(spectator.inject(Dialog).open).mockReturnValue({
+            closed,
+        } as never);
     });
 
-    it('should search for the text that the user types', () => {
-        spectator.typeInElement('Alex', 'input');
-        expect(
-            spectator.inject(ExploreSearchService).setFilter,
-        ).toHaveBeenCalledWith('Alex');
+    // The open state is shared by every search button, so close each palette
+    afterEach(() => closed.next());
+
+    it('opens the search palette from the button', () => {
+        spectator.click('button[name="global-search"]');
+        expect(spectator.inject(Dialog).open).toHaveBeenCalledWith(
+            SearchPaletteComponent,
+            expect.objectContaining({ panelClass: 'search-palette-dialog' }),
+        );
     });
 
-    it('should show an empty state when nothing matches', () => {
-        spectator.typeInElement('Nobody', 'input');
-        expect('[empty]').toExist();
-        expect('a').not.toExist();
+    it('opens the search palette with the keyboard shortcut', () => {
+        const apple = /Mac|iPhone|iPad/.test(navigator.userAgent);
+        window.dispatchEvent(
+            new KeyboardEvent('keydown', {
+                key: 'k',
+                metaKey: apple,
+                ctrlKey: !apple,
+            }),
+        );
+        expect(spectator.inject(Dialog).open).toHaveBeenCalledTimes(1);
     });
 
-    it('should link each result to its location on the map', () => {
-        results.set([
-            { id: 'space-1', type: 'space', name: 'Room 1', description: '' },
-            { id: 'user-1', type: 'user', name: 'Alex S', description: '' },
-            {
-                id: 'role-1',
-                type: 'contact',
-                name: 'First aid',
-                description: '',
-                is_role: true,
-            },
-            {
-                id: 'feat-1',
-                type: 'feature',
-                name: 'Printer',
-                description: '',
-                zone: 'lvl-1',
-            },
-        ]);
-        spectator.typeInElement('a', 'input');
-
-        const links = spectator
-            .queryAll('a')
-            .map((link) => link.getAttribute('href'));
-        expect(links).toEqual([
-            '/explore?space=space-1',
-            '/explore?user=user-1',
-            '/explore?user=role-1',
-            '/explore?locate=feat-1&name=Printer&zone=lvl-1',
-        ]);
-        expect('[empty]').not.toExist();
-    });
-
-    it('should pass the bookings in progress to the search', () => {
-        const started = new Booking({ id: 'started' });
-        vi.spyOn(started, 'state', 'get').mockReturnValue('in_progress');
-        bookings.set([started, new Booking({ id: 'future' })]);
+    it('shows the button as pressed while the palette shows', () => {
+        const button = 'button[name="global-search"]';
+        expect(button).toHaveAttribute('aria-expanded', 'false');
+        spectator.click(button);
+        expect(button).toHaveClass('bg-secondary');
+        expect(button).toHaveAttribute('aria-expanded', 'true');
+        closed.next();
         spectator.detectChanges();
-
-        expect(
-            spectator.inject(ExploreSearchService).setInProgressBookings,
-        ).toHaveBeenLastCalledWith([started]);
+        expect(button).not.toHaveClass('bg-secondary');
+        expect(button).toHaveAttribute('aria-expanded', 'false');
     });
 });

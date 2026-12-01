@@ -4,7 +4,7 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
 import { settingSignal } from '@placeos/common';
 import { SafePipe, TranslatePipe } from '@placeos/components';
 import { FooterMenuComponent } from './footer-menu.component';
-import type { TopMenuEmbedItem } from './top-menu.component';
+import type { TopMenuEmbedItem } from './nav-routes';
 import { TopbarComponent } from './topbar.component';
 
 @Component({

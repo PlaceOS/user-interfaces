@@ -177,12 +177,12 @@ test('basic_user_search true searches the PlaceOS user list in the global search
     await staffPage
         .locator('topbar global-search button[name="global-search"]')
         .click();
-    const input = staffPage.locator('global-search div[search] input');
+    const input = staffPage.locator('search-palette input');
     await expect(input).toBeVisible();
     await input.fill(QUERY);
-    const rows = staffPage.locator('global-search a[href*="/explore?"]');
+    const rows = staffPage.locator('search-palette a[href*="/explore?"]');
     const engine = staffPage.locator(
-        'global-search a[href*="/explore?"][href*="user=' +
+        'search-palette a[href*="/explore?"][href*="user=' +
             ENGINE_USER.email.split('@')[0] +
             '"]',
     );
