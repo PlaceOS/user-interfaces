@@ -1,6 +1,6 @@
 import {
   OrganisationService
-} from "./chunk-6MX3IH6A.js";
+} from "./chunk-WIJRQKBS.js";
 import {
   AsyncHandler,
   J,
@@ -13,7 +13,7 @@ import {
   i18n,
   log,
   randomString
-} from "./chunk-262VKZCX.js";
+} from "./chunk-WMM6OPPE.js";
 import {
   notifyError
 } from "./chunk-HFRLFUTY.js";
@@ -2587,4 +2587,4 @@ export {
   ChatService
 };
 //# debugId=24bf0ab1-d24c-5029-b14a-dc93cfb8feeb
-//# sourceMappingURL=chunk-VDZOQF5C.js.map
+//# sourceMappingURL=chunk-B5E6SVSW.js.map
