@@ -3,6 +3,12 @@
  * Previously sourced from the `@placeos/svg-viewer` package.
  */
 
+/**
+ * Class of the element that holds each overlay on a map, in 2D and in 3D.
+ * Overlays move on each frame of a pan, so session replay does not record them.
+ */
+export const MAP_OVERLAY_CLASS = 'map-overlay';
+
 export interface Point {
     readonly x: number;
     readonly y: number;

@@ -32,6 +32,7 @@ import {
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
+import { MAP_OVERLAY_CLASS } from 'libs/common/src/lib/map.interfaces';
 import {
     HIDDEN_ATTR,
     isHidden,
@@ -115,6 +116,7 @@ interface OverlayInstance {
     last_display?: string;
     last_transform?: string;
     last_size?: string;
+    last_clip?: string;
     /** Whether the pointer is over the element of an overlay shown on hover */
     hovered?: boolean;
 }
@@ -926,6 +928,41 @@ function distanceToSegment(x: number, y: number, a: Point2, b: Point2): number {
     return Math.hypot(x - (a[0] + dx * t), y - (a[1] + dy * t));
 }
 
+/**
+ * Corners of the smallest convex shape around points, in order around it.
+ * For the few corners of an overlay box, so a simple sort is enough.
+ */
+export function convexHull(
+    points: readonly (readonly [number, number])[],
+): [number, number][] {
+    const sorted = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    if (sorted.length < 3) return sorted.map(([x, y]) => [x, y]);
+    const cross = (
+        o: readonly number[],
+        a: readonly number[],
+        b: readonly number[],
+    ) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    // Monotone chain: the lower and then the upper side of the shape
+    const half = (list: (readonly [number, number])[]) => {
+        const out: (readonly [number, number])[] = [];
+        for (const point of list) {
+            while (
+                out.length >= 2 &&
+                cross(out[out.length - 2], out[out.length - 1], point) <= 0
+            ) {
+                out.pop();
+            }
+            out.push(point);
+        }
+        out.pop();
+        return out;
+    };
+    return [...half(sorted), ...half([...sorted].reverse())].map(([x, y]) => [
+        x,
+        y,
+    ]);
+}
+
 /** Whether a point in SVG user units is on a drawn element. */
 export function shapeContains(
     shape: MapShape,
@@ -1726,6 +1763,7 @@ export class Map3DViewer {
             if (overlay.z_index != null) {
                 element.style.zIndex = `${overlay.z_index}`;
             }
+            element.classList.add(MAP_OVERLAY_CLASS);
             element.classList.toggle('map-overlay-hover', !!overlay.hover);
             element.classList.remove('map-overlay-hovered');
             if (typeof overlay.contents === 'string') {
@@ -3170,6 +3208,7 @@ export class Map3DViewer {
                 let max_x = -Infinity;
                 let max_y = -Infinity;
                 let visible = true;
+                const corners: [number, number][] = [];
                 const heights = !top
                     ? [0]
                     : overlay.top_face
@@ -3190,6 +3229,7 @@ export class Map3DViewer {
                             point,
                         );
                         if (!point.z) visible = false;
+                        corners.push([point.x, point.y]);
                         min_x = Math.min(min_x, point.x);
                         min_y = Math.min(min_y, point.y);
                         max_x = Math.max(max_x, point.x);
@@ -3203,6 +3243,19 @@ export class Map3DViewer {
                 setDisplay(instance, '');
                 setTransform(instance, `translate(${min_x}px, ${min_y}px)`);
                 setSize(instance, `${max_x - min_x}px`, `${max_y - min_y}px`);
+                // A turned or tilted element is not a rectangle on screen.
+                // Clip the box to its shape, so it takes the pointer only
+                // over the element and not over the elements around it.
+                const clip = `polygon(${convexHull(corners)
+                    .map(
+                        ([x, y]) =>
+                            `${(x - min_x).toFixed(1)}px ${(y - min_y).toFixed(1)}px`,
+                    )
+                    .join(', ')})`;
+                if (instance.last_clip !== clip) {
+                    instance.last_clip = clip;
+                    instance.element.style.clipPath = clip;
+                }
             } else {
                 this._project(
                     bounds.x + bounds.w / 2,
@@ -3351,6 +3404,17 @@ export class Map3DViewer {
             Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5
         ) {
             this._dragged = true;
+            // A press on content over the map let the content have the
+            // pointer, for its clicks. A drag moves the map, so the map takes
+            // the pointer back: content it passes over, such as a desk's
+            // tooltip, does not react while the map moves under it.
+            if (!this.container.hasPointerCapture(e.pointerId)) {
+                try {
+                    this.container.setPointerCapture(e.pointerId);
+                } catch {
+                    // The pointer is no longer active
+                }
+            }
         }
         this._hover_pointer = { clientX: e.clientX, clientY: e.clientY };
         if (!e.buttons) this._queueHoverCheck();

@@ -1,5 +1,6 @@
 import {
     isMobileSafari,
+    MAP_OVERLAY_CLASS,
     MapElementBounds,
     Point,
     randomString,
@@ -664,6 +665,7 @@ export class MapViewer {
             if (overlay.z_index != null) {
                 element.style.zIndex = `${overlay.z_index}`;
             }
+            element.classList.add(MAP_OVERLAY_CLASS);
             // Contents are only shown while the overlay area is hovered
             element.classList.toggle('map-overlay-hover', !!overlay.hover);
             // `:hover` only matches a wrapper that takes pointer events

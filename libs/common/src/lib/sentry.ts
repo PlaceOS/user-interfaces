@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import type { Breadcrumb } from '@sentry/angular';
 import { log } from './general';
 import { formatLogArgs, stripConsoleStyles } from './log-format';
+import { MAP_OVERLAY_CLASS } from './map.interfaces';
 import { scrubSecrets } from './scrub-secrets';
 import { DEFAULT_SENTRY_RATES } from './sentry-rates';
 import type { makeFetchTransport } from './sentry-sdk';
@@ -186,9 +187,16 @@ export async function initSentry(
                 Sentry.browserTracingIntegration(),
                 // Replay masks all text and inputs, and blocks media, by
                 // default. Without compression, `scrubEnvelope` can read the
-                // recordings.
+                // recordings. Map overlays move on each frame of a pan or a
+                // turn, and recording each of those style changes used most
+                // of a core, so Replay shows them as blocked boxes.
                 ...(use_replay
-                    ? [Sentry.replayIntegration({ useCompression: false })]
+                    ? [
+                          Sentry.replayIntegration({
+                              useCompression: false,
+                              block: [`.${MAP_OVERLAY_CLASS}`],
+                          }),
+                      ]
                     : []),
             ],
             tracesSampleRate: sampleRate(
