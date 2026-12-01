@@ -342,6 +342,8 @@ export class DynamicMapComponent implements OnInit, OnDestroy {
         elements: number;
         overlays: number;
         draw: string;
+        /** Lines only the 3D view has */
+        extra: string[];
     } | null>(null);
 
     public readonly debug_text = computed(() => {
@@ -369,6 +371,7 @@ export class DynamicMapComponent implements OnInit, OnDestroy {
             `elements: ${state.elements}`,
             `overlays: ${state.overlays}`,
             `draw:     ${state.draw}`,
+            ...state.extra,
         ].join('\n');
     });
 
@@ -625,6 +628,7 @@ export class DynamicMapComponent implements OnInit, OnDestroy {
                     elements: viewer.map?.element_bounds.size || 0,
                     overlays: viewer.overlay_count,
                     draw: `${info.last_draw_ms.toFixed(1)}ms · ${info.draws_last_second}/s`,
+                    extra: 'setAngles' in viewer ? this._debug3D(viewer) : [],
                 });
             };
             update();
@@ -1022,6 +1026,27 @@ export class DynamicMapComponent implements OnInit, OnDestroy {
         return typeof location === 'string'
             ? `#${location}`
             : `${location.x.toFixed(3)}, ${location.y.toFixed(3)}`;
+    }
+
+    /** Debug panel lines for the 3D view: camera, scale, raised elements and GPU work */
+    private _debug3D(viewer: Map3DViewer): string[] {
+        const info = viewer.debug_info;
+        const { width, depth } = viewer.size;
+        const kinds = new Map<string, number>();
+        for (const { kind } of viewer.footprints) {
+            kinds.set(kind, (kinds.get(kind) || 0) + 1);
+        }
+        const raised = [...kinds]
+            .sort((a, b) => b[1] - a[1])
+            .map(([kind, count]) => `${kind} ${count}`)
+            .join(', ');
+        return [
+            `camera:   tilt ${viewer.tilt.toFixed(1)}° · bearing ${viewer.bearing.toFixed(1)}°${viewer.isometric ? ' · isometric' : ''}`,
+            `scale:    ${viewer.unit.toFixed(2)} units/m · ${width.toFixed(1)}×${depth.toFixed(1)} m`,
+            `raised:   ${viewer.footprints.length}${raised ? ` (${raised})` : ''}`,
+            `surface:  ${info.surface || '—'}`,
+            `gpu:      ${info.draw_calls} calls · ${info.triangles.toLocaleString()} tris`,
+        ];
     }
 
     private _debugRef(ref: string | Point): {

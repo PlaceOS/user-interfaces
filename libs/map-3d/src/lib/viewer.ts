@@ -231,6 +231,10 @@ const POINTED_COLOUR = 0x1f2937;
 const LABEL_BOX = 0.8;
 const SELECT_COLOUR = 0x2563eb;
 const HOVER_COLOUR = 0xf59e0b;
+/** Colours of debug marks, as the 2D map viewer draws them */
+const DEBUG_COLOUR = 0xff00ff;
+const DEBUG_BOUNDS_COLOUR = [0, 200 / 255, 1] as const;
+const DEBUG_BORDER_COLOUR = [1, 0, 1] as const;
 const SVG_NS = 'http://www.w3.org/2000/svg';
 /** Groups inside groups that the layer styles follow an annotation through */
 const ANNOTATION_DEPTH = 4;
@@ -963,6 +967,35 @@ export function convexHull(
     ]);
 }
 
+/**
+ * ID of the smallest element whose bounds hold a point, as the 2D map
+ * viewer finds it, or '' for none.
+ * @param point Position on the map, 0 to 1 on each axis
+ */
+export function elementAt(
+    element_bounds: ReadonlyMap<string, Map3DBounds> | undefined,
+    point: Map3DPoint,
+): string {
+    let best = '';
+    let best_area = Number.POSITIVE_INFINITY;
+    for (const [id, bounds] of element_bounds || []) {
+        if (
+            point.x < bounds.x ||
+            point.x > bounds.x + bounds.w ||
+            point.y < bounds.y ||
+            point.y > bounds.y + bounds.h
+        ) {
+            continue;
+        }
+        const area = bounds.w * bounds.h;
+        if (area < best_area) {
+            best = id;
+            best_area = area;
+        }
+    }
+    return best;
+}
+
 /** Whether a point in SVG user units is on a drawn element. */
 export function shapeContains(
     shape: MapShape,
@@ -1036,13 +1069,25 @@ export class Map3DViewer {
     public onPick: ((pick: Map3DPick) => void) | null = null;
     /** Called when the element under the pointer changes. Set to track hover. */
     public onHover: ((shape: MapShape | null) => void) | null = null;
+    /** Whether to draw debugging info: element bounds, view centre and draw stats */
     public debug = false;
+    /** Live debugging details, filled while debug mode is on */
     public debug_info = {
+        /** Pointer position on the map, 0 to 1 on each axis */
         pointer: null as Map3DPoint | null,
+        /** ID of the smallest map element under the pointer */
         hover_id: '',
+        /** ID of the map element highlighted from the debug panel */
         highlight_id: '',
+        /** What the pointer is over: a raised kind with its heights, or the floor */
+        surface: '',
+        /** Duration of the last frame in milliseconds */
         last_draw_ms: 0,
+        /** Number of frames over the last second */
         draws_last_second: 0,
+        /** WebGL draw calls and triangles of the last frame */
+        draw_calls: 0,
+        triangles: 0,
     };
     public readonly texture_mode = '3d';
 
@@ -1192,6 +1237,16 @@ export class Map3DViewer {
     private _pivot_bearing = 0;
     private _destroyed = false;
     private _listeners: [EventTarget, string, EventListener][] = [];
+    /** Debug mode: map border and element bounds, at the tops of the elements */
+    private _debug_bounds: LineSegments<BufferGeometry, LineBasicMaterial>;
+    private _debug_highlight: LineSegments<BufferGeometry, LineBasicMaterial>;
+    private _debug_highlight_fill: Mesh<BufferGeometry, MeshBasicMaterial>;
+    /** ID outlined by `_debug_highlight` */
+    private _debug_outlined = '';
+    /** Mark at the centre of the view, which the camera looks at */
+    private _debug_cross: HTMLElement | null = null;
+    private _debug_draw_count = 0;
+    private _debug_count_start = 0;
 
     constructor(el: Element, options: Map3DViewerOptions = {}) {
         this.container = el as HTMLElement;
@@ -1288,6 +1343,20 @@ export class Map3DViewer {
         this._hover_fill = this._tint(HOVER_COLOUR, 0.25);
         this._pointed = this._outline(POINTED_COLOUR);
         this._pointed_fill = this._tint(0xffffff, 0.3);
+        this._debug_bounds = new LineSegments(
+            new BufferGeometry(),
+            new LineBasicMaterial({
+                vertexColors: true,
+                depthTest: false,
+                transparent: true,
+                opacity: 0.6,
+            }),
+        );
+        this._debug_bounds.renderOrder = 8;
+        this._debug_bounds.frustumCulled = false;
+        this._debug_bounds.visible = false;
+        this._debug_highlight = this._outline(DEBUG_COLOUR);
+        this._debug_highlight_fill = this._tint(DEBUG_COLOUR, 0.25);
         this._floor.visible = false;
         this._scene.add(
             this._floor,
@@ -1302,6 +1371,9 @@ export class Map3DViewer {
             this._pointed,
             this._hover,
             this._selection,
+            this._debug_bounds,
+            this._debug_highlight_fill,
+            this._debug_highlight,
         );
 
         this._controls = new OrbitControls(this._camera, this.container);
@@ -1361,6 +1433,7 @@ export class Map3DViewer {
             this._setHover(null);
             this._showHoverOverlays(null);
             this._setPointed(null);
+            if (this.debug) this._setDebugPointer(null, null);
         });
         // The texture canvases are released after upload, so draw them again
         this._listen(this.canvas, 'webglcontextrestored', () => {
@@ -1405,6 +1478,11 @@ export class Map3DViewer {
         return this._unit;
     }
 
+    /** Size in metres of the map on show */
+    public get size(): { width: number; depth: number } {
+        return { width: this._width, depth: this._depth };
+    }
+
     public async setMap(path: string) {
         if (!this._load) throw new Error('No map loader');
         this._map_path = path;
@@ -1438,6 +1516,9 @@ export class Map3DViewer {
         this._pointed_ref = '';
         this._setOutline(this._pointed, this._pointed_fill, []);
         this.container.style.cursor = '';
+        this.debug_info.hover_id = '';
+        this.debug_info.surface = '';
+        this._debug_outlined = '';
         this.refresh();
         // What is under the pointer is on the new map
         this._queueHoverCheck();
@@ -1551,6 +1632,10 @@ export class Map3DViewer {
         }
         if (this._hovered) {
             this._setOutline(this._hover, this._hover_fill, [this._hovered]);
+        }
+        if (this.debug) {
+            this._drawDebugBounds();
+            this._outlineDebug(true);
         }
         // Most changes, such as heights, do not change what the textures show.
         // A new scale can change which marks are near enough to be a label.
@@ -1687,12 +1772,43 @@ export class Map3DViewer {
         this._controls.enableRotate = this._canRotate();
     }
 
+    /**
+     * Draw debugging info over the map: the map border, the bounds of each
+     * element at the height of its top, a mark at the centre of the view and
+     * an outline of the element under the pointer. Clicks are logged.
+     */
     public setDebug(enabled: boolean) {
+        if (enabled === this.debug) return;
         this.debug = enabled;
+        this._debug_draw_count = 0;
+        this._debug_count_start = performance.now();
+        if (enabled) {
+            const cross = document.createElement('div');
+            cross.style.cssText =
+                'position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; z-index: 1;';
+            cross.innerHTML = `<svg width="17" height="17" viewBox="0 0 17 17"><path d="M0 8.5h17M8.5 0v17" stroke="#f00" /></svg>`;
+            this.container.appendChild(cross);
+            this._debug_cross = cross;
+            this._drawDebugBounds();
+            this._queueHoverCheck();
+        } else {
+            this._debug_cross?.remove();
+            this._debug_cross = null;
+            this._debug_bounds.visible = false;
+            this.debug_info.pointer = null;
+            this.debug_info.hover_id = '';
+            this.debug_info.highlight_id = '';
+            this.debug_info.surface = '';
+        }
+        this._outlineDebug();
+        this._invalidate();
     }
 
+    /** Outline a map element while debug mode is on, or none for '' */
     public setDebugHighlight(ref: string) {
+        if (this.debug_info.highlight_id === ref) return;
         this.debug_info.highlight_id = ref;
+        this._outlineDebug();
     }
 
     /** Pan along the screen, in steps of a tenth of the view. */
@@ -1879,6 +1995,11 @@ export class Map3DViewer {
             this._selection_fill,
             this._hover,
             this._hover_fill,
+            this._pointed,
+            this._pointed_fill,
+            this._debug_bounds,
+            this._debug_highlight,
+            this._debug_highlight_fill,
         ]) {
             geometries.add(object.geometry);
             object.material.dispose();
@@ -3127,7 +3248,23 @@ export class Map3DViewer {
             this._cullLabels();
             this._renderer.render(this._scene, this._camera);
             this._updateOverlayPositions();
+            if (this.debug) this._countDebugFrame(now);
         });
+    }
+
+    /** Note the time and size of a frame that started at `start`, for debug mode */
+    private _countDebugFrame(start: number) {
+        const info = this.debug_info;
+        const end = performance.now();
+        info.last_draw_ms = end - start;
+        info.draw_calls = this._renderer.info.render.calls;
+        info.triangles = this._renderer.info.render.triangles;
+        this._debug_draw_count++;
+        if (end - this._debug_count_start >= 1000) {
+            info.draws_last_second = this._debug_draw_count;
+            this._debug_draw_count = 0;
+            this._debug_count_start = end;
+        }
     }
 
     /**
@@ -3390,6 +3527,17 @@ export class Map3DViewer {
 
     private _onClick(e: Event) {
         const event = e as MouseEvent;
+        if (this.debug && !this._dragged) {
+            const hit = this._hit(event, true);
+            if (hit) {
+                const { x, y } = hit.point;
+                const id = elementAt(this.map?.element_bounds, hit.point);
+                const kind = hit.footprint ? ` (${hit.footprint.kind})` : '';
+                console.log(
+                    `[MAP][DEBUG] Click at { x: ${x.toFixed(4)}, y: ${y.toFixed(4)} } on "${id || 'no element'}"${kind}`,
+                );
+            }
+        }
         if (!this.onPick || this._dragged) return;
         const hit = this._hit(event, true);
         if (!hit) return;
@@ -3428,7 +3576,10 @@ export class Map3DViewer {
      */
     private _queueHoverCheck() {
         const wanted =
-            this.onHover || this._has_hover_overlays || this._actions.length;
+            this.onHover ||
+            this._has_hover_overlays ||
+            this._actions.length ||
+            this.debug;
         if (!wanted || this._hover_frame_id !== null || this._destroyed) return;
         this._hover_frame_id = requestAnimationFrame(() => {
             this._hover_frame_id = null;
@@ -3438,7 +3589,97 @@ export class Map3DViewer {
             if (this.onHover) this._setHover(hit ? this._shapeAt(hit) : null);
             this._showHoverOverlays(hit?.point || null);
             this._setPointed(hit?.point || null);
+            if (this.debug) {
+                this._setDebugPointer(hit?.point || null, hit?.footprint);
+            }
         });
+    }
+
+    /** Note in debug mode what the pointer is over, and outline its element. */
+    private _setDebugPointer(
+        point: Map3DPoint | null,
+        footprint: Footprint | null | undefined,
+    ) {
+        const info = this.debug_info;
+        info.pointer = point;
+        info.hover_id = point ? elementAt(this.map?.element_bounds, point) : '';
+        info.surface = !point
+            ? ''
+            : footprint
+              ? `${footprint.kind} ${footprint.base.toFixed(2)}–${footprint.top.toFixed(2)} m <${footprint.element.tagName}>`
+              : 'floor';
+        this._outlineDebug();
+    }
+
+    /**
+     * Outline the element highlighted from the debug panel, or else the one
+     * under the pointer.
+     * @param force Draw the outline again for the same element, as after a refresh
+     */
+    private _outlineDebug(force = false) {
+        const id = this.debug
+            ? this.debug_info.highlight_id || this.debug_info.hover_id
+            : '';
+        if (id === this._debug_outlined && !force) return;
+        this._debug_outlined = id;
+        this._setOutline(
+            this._debug_highlight,
+            this._debug_highlight_fill,
+            id ? this._shapesOf(id) : [],
+        );
+    }
+
+    /** Line the map border and the bounds of every element, each at the height of its top. */
+    private _drawDebugBounds() {
+        const positions: number[] = [];
+        const colours: number[] = [];
+        const box = (
+            x: number,
+            y: number,
+            w: number,
+            h: number,
+            height: number,
+            colour: readonly number[],
+        ) => {
+            const left = x * this._width;
+            const right = (x + w) * this._width;
+            const near = y * this._depth;
+            const far = (y + h) * this._depth;
+            const lift = height + HIGHLIGHT_LIFT;
+            // Four sides, each a segment of two points
+            positions.push(
+                ...[left, lift, near, right, lift, near],
+                ...[right, lift, near, right, lift, far],
+                ...[right, lift, far, left, lift, far],
+                ...[left, lift, far, left, lift, near],
+            );
+            for (let i = 0; i < 8; i++) colours.push(...colour);
+        };
+        box(0, 0, 1, 1, 0, DEBUG_BORDER_COLOUR);
+        for (const [id, bounds] of this.map?.element_bounds || []) {
+            const top = this._top_by_id.get(id) || 0;
+            box(
+                bounds.x,
+                bounds.y,
+                bounds.w,
+                bounds.h,
+                top,
+                DEBUG_BOUNDS_COLOUR,
+            );
+        }
+        const geometry = new BufferGeometry();
+        geometry.setAttribute(
+            'position',
+            new BufferAttribute(new Float32Array(positions), 3),
+        );
+        geometry.setAttribute(
+            'color',
+            new BufferAttribute(new Float32Array(colours), 3),
+        );
+        this._debug_bounds.geometry.dispose();
+        this._debug_bounds.geometry = geometry;
+        this._debug_bounds.visible = true;
+        this._invalidate();
     }
 
     /**

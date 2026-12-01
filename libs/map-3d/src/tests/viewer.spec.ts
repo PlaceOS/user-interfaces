@@ -3,6 +3,7 @@ import {
     cellGroups,
     convexHull,
     coveredRuns,
+    elementAt,
     multisampled,
     nearestDrawn,
     panCentre,
@@ -177,6 +178,23 @@ describe('convexHull', () => {
         const hull = convexHull([...floor, ...top]);
         expect(hull).toHaveLength(6);
         expect(hull).not.toContainEqual([20, 17]);
+    });
+});
+
+describe('elementAt', () => {
+    const bounds = new Map([
+        ['zone', { x: 0, y: 0, w: 0.5, h: 0.5 }],
+        ['desk', { x: 0.1, y: 0.1, w: 0.1, h: 0.1 }],
+    ]);
+
+    it('finds the smallest element that holds the point', () => {
+        expect(elementAt(bounds, { x: 0.15, y: 0.15 })).toBe('desk');
+        expect(elementAt(bounds, { x: 0.4, y: 0.4 })).toBe('zone');
+    });
+
+    it('finds nothing outside every element', () => {
+        expect(elementAt(bounds, { x: 0.9, y: 0.9 })).toBe('');
+        expect(elementAt(undefined, { x: 0.15, y: 0.15 })).toBe('');
     });
 });
 
