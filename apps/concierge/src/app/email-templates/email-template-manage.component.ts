@@ -458,7 +458,8 @@ export class EmailTemplateManageComponent
 
     public async save() {
         const value = this.model();
-        if (!value.zone_id) return notifyError('A building is required');
+        if (!value.zone_id)
+            return notifyError(i18n('COMMON.BUILDING_REQUIRED'));
         this.loading.set(i18n('APP.CONCIERGE.EMAIL_TEMPLATES_SAVING'));
         const zone =
             this.template()?.zone_id !== value.zone_id

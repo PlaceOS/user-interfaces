@@ -2,7 +2,12 @@ import { Clipboard } from '@angular/cdk/clipboard';
 import { signal } from '@angular/core';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { clearToasts, OrganisationService, toasts } from '@placeos/common';
+import {
+    clearToasts,
+    i18n,
+    OrganisationService,
+    toasts,
+} from '@placeos/common';
 import { MockComponent, MockProvider } from 'ng-mocks';
 import { of } from 'rxjs';
 
@@ -77,6 +82,18 @@ describe('EmailTemplateManageComponent', () => {
 
         expect(spectator.component.active_trigger()).toEqual(
             expect.objectContaining({ id: 'created', name: 'Created' }),
+        );
+    });
+
+    it('should show an error, not reject, when no building is set', async () => {
+        await expect(spectator.component.save()).resolves.toBeUndefined();
+
+        expect(saveTemplate).not.toHaveBeenCalled();
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: i18n('COMMON.BUILDING_REQUIRED'),
+            }),
         );
     });
 
