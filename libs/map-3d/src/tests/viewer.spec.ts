@@ -4,6 +4,8 @@ import {
     convexHull,
     coveredRuns,
     elementAt,
+    flatDistance,
+    flattenedView,
     multisampled,
     nearestDrawn,
     panCentre,
@@ -482,5 +484,51 @@ describe('strokeWidth', () => {
         const pixels = image(10, 10, [[2, 0, 4, 10]]);
         pixels[(5 * 10 + 6) * 4 + 3] = 100;
         expect(strokeWidth(pixels, 10, 10)).toBe(2);
+    });
+});
+
+describe('flatDistance', () => {
+    it('puts the camera where the map is as tall on screen as its drawing', () => {
+        // A 20 m deep map drawn 400 px tall in a view 800 px tall
+        const distance = flatDistance(20, 800, 30, 400);
+        // The view then shows 40 m from top to bottom
+        const shown = 2 * distance * Math.tan((15 * Math.PI) / 180);
+        expect(shown).toBeCloseTo(40, 6);
+    });
+
+    it('comes closer as the drawing is zoomed in', () => {
+        expect(flatDistance(20, 800, 30, 800)).toBeCloseTo(
+            flatDistance(20, 800, 30, 400) / 2,
+            6,
+        );
+    });
+});
+
+describe('flattenedView', () => {
+    const view = { tilt: 48, bearing: 90, distance: 100 };
+
+    it('is the 3D view when the map is not flat', () => {
+        expect(flattenedView(view, 60, 0)).toEqual(view);
+    });
+
+    it('looks straight down with no turn when the map is flat', () => {
+        const flat = flattenedView(view, 60, 1);
+        expect(flat.tilt).toBe(0);
+        expect(flat.bearing).toBe(0);
+        expect(flat.distance).toBeCloseTo(60, 6);
+    });
+
+    it('is between the two part of the way', () => {
+        const half = flattenedView(view, 60, 0.5);
+        expect(half.tilt).toBeCloseTo(24, 6);
+        expect(half.bearing).toBeCloseTo(45, 6);
+        expect(half.distance).toBeGreaterThan(60);
+        expect(half.distance).toBeLessThan(100);
+    });
+
+    it('turns back the short way round', () => {
+        expect(
+            flattenedView({ ...view, bearing: 315 }, 60, 0.5).bearing,
+        ).toBeCloseTo(-22.5, 6);
     });
 });

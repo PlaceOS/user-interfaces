@@ -378,6 +378,21 @@ export function getMapDetails(url: string): Promise<MapDetails> {
     return STORE.get(url);
 }
 
+/**
+ * Height in CSS pixels at which a view shows the whole of a map at zoom 1,
+ * where the map fits within the view.
+ * @param width Width of the view in CSS pixels
+ * @param height Height of the view in CSS pixels
+ * @param aspect Width of the map over its height
+ */
+export function fittedMapHeight(
+    width: number,
+    height: number,
+    aspect: number,
+): number {
+    return Math.min(height, width / aspect) * (1 - VIEW_PADDING * 2);
+}
+
 export class MapViewer {
     public readonly id: string;
     public readonly container: HTMLElement;
@@ -841,8 +856,7 @@ export class MapViewer {
         const aspect = this.map?.aspect_ratio || 1;
         const width = this.container.clientWidth || 1;
         const height = this.container.clientHeight || 1;
-        const fit_height =
-            Math.min(height, width / aspect) * (1 - VIEW_PADDING * 2) * zoom;
+        const fit_height = fittedMapHeight(width, height, aspect) * zoom;
         return { x: fit_height * aspect, y: fit_height };
     }
 

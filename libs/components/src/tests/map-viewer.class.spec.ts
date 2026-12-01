@@ -1,7 +1,11 @@
 vi.mock('@placeos/ts-client', { spy: true });
 
 import * as client from '@placeos/ts-client';
-import { getMapDetails, MapViewer } from '../lib/map-viewer.class';
+import {
+    fittedMapHeight,
+    getMapDetails,
+    MapViewer,
+} from '../lib/map-viewer.class';
 
 describe('MapViewer overlays', () => {
     beforeEach(() => {
@@ -312,6 +316,16 @@ describe('MapViewer zoom and pan', () => {
         wheel(-1);
         expect(viewer.center).toEqual(center);
         expect(viewer.zoom).toBe(1);
+    });
+});
+
+describe('fittedMapHeight', () => {
+    it('fits a wide map to the width of the view, inside the padding', () => {
+        expect(fittedMapHeight(1000, 800, 2)).toBeCloseTo(450, 6);
+    });
+
+    it('fits a tall map to the height of the view, inside the padding', () => {
+        expect(fittedMapHeight(1000, 800, 0.5)).toBeCloseTo(720, 6);
     });
 });
 
