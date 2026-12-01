@@ -1,0 +1,4 @@
+import{cn as aH}from"./chunk-CQcj3Bj3.js";function a(t,i,r){aH({earlyRead:()=>{let e=r()?.id;if(!e)return;let o=t().findIndex(({id:l})=>l===e);return i()[o]?.nativeElement},write:e=>{e()?.scrollIntoView?.({behavior:`instant`,block:`nearest`,inline:`nearest`})}})}export{a as t};
+;!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="90827e80-73be-5ccd-8844-f4cf3d5bfaf8")}catch(e){}}();
+//# debugId=90827e80-73be-5ccd-8844-f4cf3d5bfaf8
+//# sourceMappingURL=chunk-DLvokcal2.js.map
