@@ -1,0 +1,4 @@
+import{go as zn}from"./main.js";function n(o,s){return zn(o,`${s}_booking_rules`).then(t=>t?.details instanceof Array?t.details:[]).catch(()=>[])}var d={free:`#43a047`,pending:`#ffb300`,reserved:`#e65100`,busy:`#e53935`,"signs-of-life":`#1565c0`,"not-bookable":`#757575`,unknown:`#757575`};export{n,d as t};
+;!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="eb152447-cd81-545d-a704-fcb467cfed38")}catch(e){}}();
+//# debugId=eb152447-cd81-545d-a704-fcb467cfed38
+//# sourceMappingURL=chunk-BvqW5G7P.js.map

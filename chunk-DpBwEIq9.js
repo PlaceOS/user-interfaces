@@ -1,0 +1,4 @@
+import{Ri as et}from"./main.js";function r(e){return`${e.id}:${e.instance||``}`}function E(e,t){let o=new Set(t);return e.filter(i=>o.has(r(i)))}function s(e,t){return{dialog:t,confirm:{title:et(`APP.CONCIERGE.BULK_REJECT_TITLE`),content:et(`APP.CONCIERGE.BULK_REJECT_MSG`,{count:e}),icon:`event_busy`}}}export{r as n,s as r,E as t};
+;!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="71d62644-8d0a-57bd-8030-1a36ff186165")}catch(e){}}();
+//# debugId=71d62644-8d0a-57bd-8030-1a36ff186165
+//# sourceMappingURL=chunk-DpBwEIq9.js.map
