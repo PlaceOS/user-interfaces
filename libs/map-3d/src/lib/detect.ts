@@ -237,6 +237,8 @@ const FLOOR_COVERAGE = 0.4;
 const LABEL_SPAN = 0.12;
 /** How many times the size of the largest label beside it a mark drawn with labels may be */
 const MARK_SIZE_RANGE = 4;
+/** Furthest apart the sides of two boxes that count as the same are, as a share of the shorter side */
+const BOX_TOLERANCE = 0.1;
 
 /** The kind a layer or element name suggests, or `null`. */
 export function kindFromName(
@@ -300,6 +302,13 @@ function covers(outer: MapShape, inner: MapShape): boolean {
         y > outer.bbox[1] &&
         y < outer.bbox[3]
     );
+}
+
+/** Whether the bounding boxes of two elements are the same, to within `BOX_TOLERANCE`. */
+function sameBox(a: MapShape, b: MapShape): boolean {
+    const tolerance =
+        Math.min(a.bbox[2] - a.bbox[0], a.bbox[3] - a.bbox[1]) * BOX_TOLERANCE;
+    return a.bbox.every((side, i) => Math.abs(side - b.bbox[i]) <= tolerance);
 }
 
 function boxArea(shape: MapShape): number {
@@ -390,17 +399,19 @@ export function detectMap3D(
     // A see-through element painted over raised ones it is larger than is
     // the area of a space.
     const raised: MapShape[] = [];
+    /** How opaque the fill of an element is, from 0 to 1 */
+    const fillOpacity = (shape: MapShape) =>
+        shape.opacity *
+        (numberValue(
+            map.styles.inherited(shape.element, 'fill-opacity', '1'),
+        ) ?? 1);
     const isOverlay = (shape: MapShape) =>
         kinds.get(shape.element) === 'flat' &&
         !parts.has(shape.element) &&
         shape.has_fill &&
         shape.polygons.length > 0 &&
         !area_ids.has(shape.element.getAttribute('id') || '') &&
-        shape.opacity *
-            (numberValue(
-                map.styles.inherited(shape.element, 'fill-opacity', '1'),
-            ) ?? 1) <
-            1;
+        fillOpacity(shape) < 1;
     /** Bounding box area of the largest label found in each parent */
     const label_parents = new Map<Element | null, number>();
     const isMark = (shape: MapShape) =>
@@ -447,6 +458,34 @@ export function detectMap3D(
             boxArea(shape) <= largest * MARK_SIZE_RANGE
         ) {
             kinds.set(shape.element, 'label');
+        }
+    }
+
+    // A see-through fill drawn behind labels, and a line drawn around that
+    // fill, are part of the floor the labels name, such as a lift.
+    const labels = shapes.filter(
+        (shape) => kinds.get(shape.element) === 'label',
+    );
+    const backdrops = labels.filter(
+        (shape) =>
+            shape.has_fill &&
+            shape.polygons.length > 0 &&
+            fillOpacity(shape) < MIN_OPACITY &&
+            labels.some(
+                (other) =>
+                    other.has_fill &&
+                    fillOpacity(other) >= MIN_OPACITY &&
+                    boxArea(other) < boxArea(shape) &&
+                    covers(shape, other),
+            ),
+    );
+    for (const shape of labels) {
+        const is_frame = !shape.has_fill && shape.has_stroke;
+        if (
+            backdrops.includes(shape) ||
+            (is_frame && backdrops.some((backdrop) => sameBox(backdrop, shape)))
+        ) {
+            kinds.set(shape.element, 'flat');
         }
     }
     for (const text of Array.from(svg.querySelectorAll('text'))) {

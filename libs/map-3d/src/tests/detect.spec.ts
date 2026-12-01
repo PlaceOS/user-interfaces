@@ -79,6 +79,27 @@ describe('detectMap3D', () => {
         expect(result.counts.space).toBe(1);
     });
 
+    it('leaves a tint behind a label, and the line around it, on the floor', () => {
+        const map =
+            parseMap(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">
+            <g id="icons">
+                <rect id="tint" x="100" y="50" width="30" height="36" fill="#06a" opacity="0.2"/>
+                <polyline id="frame" points="108,49 99,49 99,87 131,87 131,49 122,49" fill="none" stroke="#06a"/>
+                <circle id="badge" cx="115" cy="62" r="6" fill="#06a"/>
+                <path id="glyph" d="M113 60 h4 v4 h-4 z" fill="#fff"/>
+                <path id="line" d="M300 60 h40" fill="none" stroke="#06a"/>
+                <rect id="ghost" x="300" y="100" width="10" height="10" fill="#06a" opacity="0.2"/>
+            </g>
+        </svg>`);
+        detectMap3D(map);
+        expect(kindOf(map.svg, '#tint')).toBe('flat');
+        expect(kindOf(map.svg, '#frame')).toBe('flat');
+        expect(kindOf(map.svg, '#badge')).toBe('label');
+        expect(kindOf(map.svg, '#glyph')).toBe('label');
+        expect(kindOf(map.svg, '#line')).toBe('label');
+        expect(kindOf(map.svg, '#ghost')).toBe('label');
+    });
+
     it('annotates a group once when everything in it is one kind', () => {
         const map = parseMap(SMALL_MAP);
         detectMap3D(map);
