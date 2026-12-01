@@ -1,24 +1,24 @@
 import {
   subMinutes
-} from "./chunk-NBAVVBSK.js";
+} from "./chunk-CYLPXVUO.js";
 import {
   REMOTE_SETUP_MOCK_SYSTEM,
   REMOTE_SETUP_MODULE,
   RemoteSetupService,
   bookingRemoteSetup,
   remoteSetupCommandBinding
-} from "./chunk-KGS2MYTC.js";
+} from "./chunk-XO4RBVS4.js";
 import {
   generateMockSpace,
   setHours,
   subDays
-} from "./chunk-JBL3X4BY.js";
+} from "./chunk-M5KOJBT4.js";
 import {
   AnnounceDirective
-} from "./chunk-HUQQOZPG.js";
+} from "./chunk-WIN4ZIQS.js";
 import {
   TranslatePipe
-} from "./chunk-OOX3HGJX.js";
+} from "./chunk-K5VCGETY.js";
 import "./chunk-2IFSAJXV.js";
 import "./chunk-EMTKG6LU.js";
 import "./chunk-QWD2RBH6.js";
@@ -45,7 +45,7 @@ import {
   serviceWorkerUpdate,
   setMocks,
   toQueryString
-} from "./chunk-2DBJXI7G.js";
+} from "./chunk-5QLE5X2F.js";
 import {
   AsyncHandler,
   Bp,
@@ -81,7 +81,7 @@ import {
   unique,
   user_groups_failed,
   user_groups_loaded
-} from "./chunk-OVMOOQQK.js";
+} from "./chunk-K4M7HEJT.js";
 import {
   toasts
 } from "./chunk-SH3SXK3M.js";
@@ -1183,6 +1183,7 @@ var AuthorisedUserGuard = _AuthorisedUserGuard;
 // libs/components/src/lib/controls/ripple.ts
 var RIPPLE_MS = 500;
 var _installed = /* @__PURE__ */ new WeakSet();
+var _timers = /* @__PURE__ */ new WeakMap();
 function installRipple(doc) {
   var _a, _b;
   if (_installed.has(doc))
@@ -1198,13 +1199,14 @@ function installRipple(doc) {
     }
     const rect = host.getBoundingClientRect();
     const size = Math.hypot(rect.width, rect.height) * 2;
-    const wave = doc.createElement("span");
-    wave.className = "ripple-wave";
-    wave.style.width = wave.style.height = `${size}px`;
-    wave.style.left = `${event.clientX - rect.left - size / 2}px`;
-    wave.style.top = `${event.clientY - rect.top - size / 2}px`;
-    host.appendChild(wave);
-    setTimeout(() => wave.remove(), RIPPLE_MS);
+    host.style.setProperty("--ripple-size", `${size}px`);
+    host.style.setProperty("--ripple-x", `${event.clientX - rect.left - size / 2}px`);
+    host.style.setProperty("--ripple-y", `${event.clientY - rect.top - size / 2}px`);
+    host.classList.remove("rippling");
+    void host.offsetWidth;
+    host.classList.add("rippling");
+    clearTimeout(_timers.get(host));
+    _timers.set(host, setTimeout(() => host.classList.remove("rippling"), RIPPLE_MS));
   }, { passive: true });
 }
 
@@ -10887,11 +10889,11 @@ function mocksInit() {
 // apps/booking-panel/src/app/app.component.ts
 var AppComponent_Defer_5_DepsFn = () => [
   /* @ts-ignore */
-  import("./chat.component-5DRHS4BI.js").then((m) => m.ChatComponent)
+  import("./chat.component-ORSYQC5X.js").then((m) => m.ChatComponent)
 ];
 var AppComponent_Defer_10_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-6BDSL6AS.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-6HPB3I7L.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
 function AppComponent_Defer_3_Template(rf, ctx) {
   if (rf & 1) {
@@ -10956,9 +10958,9 @@ var AppComponent = _AppComponent;
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./chat.component-5DRHS4BI.js").then((m) => m.ChatComponent),
+    import("./chat.component-ORSYQC5X.js").then((m) => m.ChatComponent),
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-6BDSL6AS.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-6HPB3I7L.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (ChatComponent, SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -11009,22 +11011,22 @@ var routes = [
   { path: "unauthorised", component: UnauthorisedComponent },
   {
     path: "bootstrap",
-    loadComponent: () => import("./bootstrap.component-EBAGEEXV.js").then((m) => m.BootstrapComponent),
+    loadComponent: () => import("./bootstrap.component-NJAJH5D5.js").then((m) => m.BootstrapComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "panel/:system_id",
-    loadComponent: () => import("./panel-view.component-RWSUC23F.js").then((m) => m.PanelViewComponent),
+    loadComponent: () => import("./panel-view.component-4RIFIWUO.js").then((m) => m.PanelViewComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "checkin/:system_id",
-    loadComponent: () => import("./checkin-view.component-I6CHIH2U.js").then((m) => m.CheckinViewComponent),
+    loadComponent: () => import("./checkin-view.component-NQE4JJRZ.js").then((m) => m.CheckinViewComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "events/:system_id",
-    loadComponent: () => import("./event-panel.component-FJQJ5DOW.js").then((m) => m.EventPanelComponent),
+    loadComponent: () => import("./event-panel.component-C7HKZTWL.js").then((m) => m.EventPanelComponent),
     canActivate: [AuthorisedUserGuard]
   },
   { path: "**", redirectTo: "bootstrap" }
@@ -11057,5 +11059,5 @@ if (environment.production) {
   enableProdMode();
 }
 bootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err));
-//# debugId=0ac209a0-b733-5d04-a3ef-140d15de1afd
+//# debugId=6db9f286-1cef-5c2f-8b7f-25213e411833
 //# sourceMappingURL=main.js.map
