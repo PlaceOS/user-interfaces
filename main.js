@@ -1,24 +1,24 @@
 import {
   subMinutes
-} from "./chunk-BDZHA43Z.js";
+} from "./chunk-XPS7SK4R.js";
 import {
   REMOTE_SETUP_MOCK_SYSTEM,
   REMOTE_SETUP_MODULE,
   RemoteSetupService,
   bookingRemoteSetup,
   remoteSetupCommandBinding
-} from "./chunk-5YZU5LCJ.js";
+} from "./chunk-JSO4P6CN.js";
 import {
   generateMockSpace,
   setHours,
   subDays
-} from "./chunk-RDLWLQBG.js";
+} from "./chunk-XEZG445T.js";
 import {
   AnnounceDirective
-} from "./chunk-RWNZTNZO.js";
+} from "./chunk-XAMWKQIU.js";
 import {
   TranslatePipe
-} from "./chunk-6M42JSOT.js";
+} from "./chunk-YHCLJUXH.js";
 import "./chunk-2IFSAJXV.js";
 import "./chunk-EMTKG6LU.js";
 import "./chunk-QWD2RBH6.js";
@@ -45,7 +45,7 @@ import {
   serviceWorkerUpdate,
   setMocks,
   toQueryString
-} from "./chunk-5TAH2VF7.js";
+} from "./chunk-7BZ2QD25.js";
 import {
   AsyncHandler,
   Bp,
@@ -81,10 +81,11 @@ import {
   unique,
   user_groups_failed,
   user_groups_loaded
-} from "./chunk-IKW6XXKI.js";
+} from "./chunk-MZNK3M7P.js";
 import {
   toasts
 } from "./chunk-SH3SXK3M.js";
+import "./chunk-5IEOQCCI.js";
 import {
   IconComponent
 } from "./chunk-BV36A7ET.js";
@@ -10889,11 +10890,11 @@ function mocksInit() {
 // apps/booking-panel/src/app/app.component.ts
 var AppComponent_Defer_5_DepsFn = () => [
   /* @ts-ignore */
-  import("./chat.component-7DNQKVK7.js").then((m) => m.ChatComponent)
+  import("./chat.component-KCNUTLKG.js").then((m) => m.ChatComponent)
 ];
 var AppComponent_Defer_10_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-4LUBA5YY.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-OTMVN3Z4.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
 function AppComponent_Defer_3_Template(rf, ctx) {
   if (rf & 1) {
@@ -10958,9 +10959,9 @@ var AppComponent = _AppComponent;
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./chat.component-7DNQKVK7.js").then((m) => m.ChatComponent),
+    import("./chat.component-KCNUTLKG.js").then((m) => m.ChatComponent),
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-4LUBA5YY.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-OTMVN3Z4.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (ChatComponent, SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -11011,22 +11012,22 @@ var routes = [
   { path: "unauthorised", component: UnauthorisedComponent },
   {
     path: "bootstrap",
-    loadComponent: () => import("./bootstrap.component-64LXBUNX.js").then((m) => m.BootstrapComponent),
+    loadComponent: () => import("./bootstrap.component-23HT2FYV.js").then((m) => m.BootstrapComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "panel/:system_id",
-    loadComponent: () => import("./panel-view.component-QUH34S33.js").then((m) => m.PanelViewComponent),
+    loadComponent: () => import("./panel-view.component-HACXGQY2.js").then((m) => m.PanelViewComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "checkin/:system_id",
-    loadComponent: () => import("./checkin-view.component-PU2H6ROQ.js").then((m) => m.CheckinViewComponent),
+    loadComponent: () => import("./checkin-view.component-MAVNHPVD.js").then((m) => m.CheckinViewComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "events/:system_id",
-    loadComponent: () => import("./event-panel.component-BK3PQ3B7.js").then((m) => m.EventPanelComponent),
+    loadComponent: () => import("./event-panel.component-HZ77U674.js").then((m) => m.EventPanelComponent),
     canActivate: [AuthorisedUserGuard]
   },
   { path: "**", redirectTo: "bootstrap" }
@@ -11059,5 +11060,5 @@ if (environment.production) {
   enableProdMode();
 }
 bootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err));
-//# debugId=6db9f286-1cef-5c2f-8b7f-25213e411833
+//# debugId=5bfbd2e7-4cd4-5637-963f-1d92510be20c
 //# sourceMappingURL=main.js.map
