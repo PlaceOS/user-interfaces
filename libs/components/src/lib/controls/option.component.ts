@@ -86,6 +86,14 @@ export class OptionComponent<T = unknown> implements Highlightable {
         if (!this.disabled) this._host.pick(this);
     }
 
+    /**
+     * Pick the option from the keyboard. It clicks the option, so a
+     * `(click)` handler on the `app-option` runs as it does for the mouse.
+     */
+    public click() {
+        this._element.nativeElement.click();
+    }
+
     public setActiveStyles() {
         this.active.set(true);
         this._element.nativeElement.scrollIntoView?.({ block: 'nearest' });

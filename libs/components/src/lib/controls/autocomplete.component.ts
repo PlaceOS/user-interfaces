@@ -206,7 +206,7 @@ export class AutocompleteTriggerDirective<T = unknown> implements OnDestroy {
             this.close();
         } else if (event.key === 'Enter' && this._key_manager?.activeItem) {
             event.preventDefault();
-            this._key_manager.activeItem.pickOption();
+            this._key_manager.activeItem.click();
         } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
             this.open();
             this._key_manager?.onKeydown(event);

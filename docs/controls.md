@@ -74,6 +74,7 @@ Put the input, textarea or `app-select` directly in the `app-form-field`. Put th
 - `[compareWith]` compares an option value with the selected value.
 - `(selectionChange)` gives `{ value }`.
 - An element with the `select-search` attribute shows above the options. The arrow keys, Enter, Escape and Tab in its input go to the select.
+- Enter and Space click the active option. A `(click)` handler on an `app-option` runs for the keyboard and for the mouse.
 
 ## Autocomplete
 
@@ -86,7 +87,7 @@ Put the input, textarea or `app-select` directly in the `app-form-field`. Put th
 </app-autocomplete>
 ```
 
-When the user picks an option, the input gets the text of a text or number value. Set `[displayWith]` to write other text. The model of the input does not get an object value. Use `(optionSelected)` for an object value.
+Enter clicks the active option, as for a select. When the user picks an option, the input gets the text of a text or number value. Set `[displayWith]` to write other text. The model of the input does not get an object value. Use `(optionSelected)` for an object value.
 
 ## Dialogs
 

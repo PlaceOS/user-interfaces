@@ -1,0 +1,99 @@
+import { LiveAnnouncer } from '@angular/cdk/a11y';
+import { Dialog } from '@angular/cdk/dialog';
+import { Component, EnvironmentInjector, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import {
+    clearToasts,
+    dismissToast,
+    notify,
+    setNotifyLogging,
+    toasts,
+} from 'libs/common/src/lib/notifications';
+
+import { ChipListComponent } from '../lib/controls/chip-list.component';
+import { OptionComponent } from '../lib/controls/option.component';
+import { SelectComponent } from '../lib/controls/select.component';
+import { attachToastOutlet } from '../lib/controls/toast-outlet';
+
+describe('ChipListComponent', () => {
+    it('should remove one item for a held Backspace', () => {
+        const chips =
+            TestBed.createComponent(ChipListComponent).componentInstance;
+        chips.value.set(['a', 'b', 'c']);
+        const input = document.createElement('input');
+        const backspace = (repeat: boolean) =>
+            chips.onKeydown(
+                new KeyboardEvent('keydown', { key: 'Backspace', repeat }),
+                input,
+            );
+        backspace(false);
+        backspace(true);
+        backspace(true);
+        expect(chips.value()).toEqual(['a', 'b']);
+    });
+});
+
+@Component({
+    template: `
+        <app-select placeholder="Level" [attr.aria-label]="label()">
+            <app-option value="1">One</app-option>
+        </app-select>
+    `,
+    imports: [SelectComponent, OptionComponent],
+})
+class LabelledSelectComponent {
+    public readonly label = signal<string | null>(null);
+}
+
+describe('SelectComponent', () => {
+    it('should keep a label that the page sets after the placeholder', async () => {
+        const fixture = TestBed.createComponent(LabelledSelectComponent);
+        const select = () =>
+            fixture.nativeElement.querySelector('app-select') as HTMLElement;
+        await fixture.whenStable();
+        expect(select().getAttribute('aria-label')).toBe('Level');
+        fixture.componentInstance.label.set('Floor level');
+        await fixture.whenStable();
+        // A later render must not write the placeholder again
+        fixture.detectChanges();
+        expect(select().getAttribute('aria-label')).toBe('Floor level');
+    });
+});
+
+@Component({ template: 'Dialog' })
+class EmptyDialogComponent {}
+
+describe('attachToastOutlet', () => {
+    let announce: ReturnType<typeof vi.spyOn>;
+
+    beforeEach(() => {
+        setNotifyLogging(false);
+        announce = vi
+            .spyOn(TestBed.inject(LiveAnnouncer), 'announce')
+            .mockResolvedValue();
+        attachToastOutlet(TestBed.inject(EnvironmentInjector));
+    });
+
+    afterEach(() => {
+        clearToasts();
+        setNotifyLogging(true);
+    });
+
+    it('should not announce a toast again when a newer toast closes', () => {
+        notify('error', 'Lasting', 'Reload', undefined, { duration: 0 });
+        TestBed.tick();
+        notify('success', 'Saved');
+        TestBed.tick();
+        dismissToast(toasts()[1].id);
+        TestBed.tick();
+        expect(announce).toHaveBeenCalledTimes(2);
+    });
+
+    it('should move the toasts above a dialog that opens after them', () => {
+        notify('error', 'Lasting', 'Reload', undefined, { duration: 0 });
+        TestBed.tick();
+        TestBed.inject(Dialog).open(EmptyDialogComponent);
+        const host = document.querySelector('.toast-pane')!.parentElement!;
+        expect(host.parentElement!.lastElementChild).toBe(host);
+    });
+});

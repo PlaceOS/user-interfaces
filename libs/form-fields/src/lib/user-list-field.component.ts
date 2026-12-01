@@ -871,7 +871,6 @@ export class UserListFieldComponent
         this._onTouch = fn;
     }
 
-    /** Add the typed email when its option is picked. User options have no value */
     /** Add the picked user, or the typed email of an external user */
     public onOptionSelected(value: unknown) {
         if (typeof value === 'string') {

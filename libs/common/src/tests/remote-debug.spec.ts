@@ -93,6 +93,9 @@ describe('RemoteDebugService', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
+        // Tests that register set a fixed device. Other tests must not
+        // register, as the random first call can come in their time
+        vi.mocked(ts_client.isFixedDevice).mockReturnValue(false);
         vi.useFakeTimers();
         originals = Object.fromEntries(methods.map((_) => [_, console[_]]));
         for (const method of methods) console[method] = vi.fn();

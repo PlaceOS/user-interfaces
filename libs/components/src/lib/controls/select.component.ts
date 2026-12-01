@@ -166,6 +166,8 @@ export class SelectComponent<T = unknown>
             : value === undefined || value === null || value === '';
     });
     private readonly _display = signal('');
+    /** `aria-label` that the select wrote from the placeholder */
+    private _placeholder_label: string | null = null;
     /** Text of the selected options */
     public readonly display = this._display.asReadonly();
 
@@ -177,19 +179,37 @@ export class SelectComponent<T = unknown>
                 .map((option) => option.getLabel())
                 .join(', ');
             if (text !== this._display()) this._display.set(text);
-            // A combobox does not take its name from its text, so use the
-            // placeholder when the page gives the select no label
-            const host = this._element.nativeElement;
-            const placeholder = this.placeholder();
-            const own = host.hasAttribute('data-placeholder-label');
-            const labelled =
-                host.hasAttribute('aria-label') ||
-                host.hasAttribute('aria-labelledby');
-            if (!placeholder || (labelled && !own)) return;
-            if (host.getAttribute('aria-label') === placeholder) return;
-            host.setAttribute('aria-label', placeholder);
-            host.setAttribute('data-placeholder-label', '');
+            this._labelFromPlaceholder();
         });
+    }
+
+    /**
+     * A combobox does not take its name from its text, so use the
+     * placeholder when the page gives the select no label. A label that the
+     * page sets later replaces it.
+     */
+    private _labelFromPlaceholder() {
+        const host = this._element.nativeElement;
+        const current = host.getAttribute('aria-label');
+        const own =
+            this._placeholder_label !== null &&
+            current === this._placeholder_label;
+        if (!own) {
+            this._placeholder_label = null;
+            if (current !== null || host.hasAttribute('aria-labelledby')) {
+                return;
+            }
+        }
+        const placeholder = host.hasAttribute('aria-labelledby')
+            ? ''
+            : this.placeholder();
+        if (!placeholder) {
+            if (own) host.removeAttribute('aria-label');
+            this._placeholder_label = null;
+        } else if (placeholder !== current) {
+            host.setAttribute('aria-label', placeholder);
+            this._placeholder_label = placeholder;
+        }
     }
 
     public isSelected(option: OptionComponent): boolean {
@@ -300,7 +320,7 @@ export class SelectComponent<T = unknown>
             this.close();
         } else if (key === 'Enter' || (key === ' ' && !this._typing())) {
             event.preventDefault();
-            this._key_manager?.activeItem?.pickOption();
+            this._key_manager?.activeItem?.click();
         } else {
             this._key_manager?.onKeydown(event);
         }

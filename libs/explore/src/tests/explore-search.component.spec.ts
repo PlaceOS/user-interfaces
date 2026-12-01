@@ -80,6 +80,24 @@ describe('ExploreSearchComponent', () => {
         expect(spectator.component.show()).toBeFalsy();
     });
 
+    it('should select an option picked with the keyboard', () => {
+        spectator.component.show.set(true);
+        spectator.typeInElement('test', 'input');
+        const service = spectator.inject(ExploreSearchService);
+        (service.search_results as any).set([{ id: '1', name: 'First' }]);
+        spectator.detectChanges();
+        const spy = vi.spyOn(spectator.component, 'select');
+        const input = spectator.query('input')!;
+        // The CDK key manager reads `keyCode`
+        input.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'ArrowDown', keyCode: 40 }),
+        );
+        input.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13 }),
+        );
+        expect(spy).toHaveBeenCalledWith({ id: '1', name: 'First' });
+    });
+
     it.each([
         [{ id: 'room-1', type: 'space', name: 'Room 1' }, { space: 'room-1' }],
         [

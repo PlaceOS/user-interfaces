@@ -83,6 +83,8 @@ export class ChipListComponent implements ControlValueAccessor {
             event.preventDefault();
             this.addText(element);
         } else if (event.key === 'Backspace' && !element.value) {
+            // A held key removes the text only, not the items after it
+            if (event.repeat) return;
             const items = this.list();
             if (items.length) this.remove(items[items.length - 1]);
         }
