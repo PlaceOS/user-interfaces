@@ -5,17 +5,17 @@ import {
   resetBootRetries,
   scheduleBootRetry,
   startWatchdog
-} from "./chunk-FW4DXS7D.js";
+} from "./chunk-PGFKHT6Q.js";
 import {
   STORE_DISPLAY_KEY,
   hasBootstrappedDisplay
 } from "./chunk-OQDJRCPY.js";
 import {
   RemoteSetupService
-} from "./chunk-AD3S7MYM.js";
+} from "./chunk-2OP2NQFE.js";
 import {
   TranslatePipe
-} from "./chunk-43YHFTIV.js";
+} from "./chunk-BCZMKINU.js";
 import "./chunk-3ONMCSGM.js";
 import {
   LiveAnnouncer
@@ -37,7 +37,7 @@ import {
   serviceWorkerUpdate,
   setInitReloadHandler,
   setMocks
-} from "./chunk-N3PAKM2S.js";
+} from "./chunk-ZM4POGKF.js";
 import {
   AsyncHandler,
   GroupPermission,
@@ -56,7 +56,7 @@ import {
   settingSignal,
   user_groups_failed,
   user_groups_loaded
-} from "./chunk-7B6ORATF.js";
+} from "./chunk-M2RTT64P.js";
 import {
   setNotifyFilter,
   toasts
@@ -1283,7 +1283,7 @@ function signageRemoteSetup(router) {
 // apps/signage/src/app/app.component.ts
 var AppComponent_Defer_6_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-RBYPVUH3.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-U5S7NVIR.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
 function AppComponent_Conditional_3_Template(rf, ctx) {
   if (rf & 1) {
@@ -1313,7 +1313,7 @@ var AppComponent = class _AppComponent {
     startWatchdog({ isExpectedToRun: hasBootstrappedDisplay });
     setNotifyFilter(() => isDebugMode());
     setInitReloadHandler(() => requestRecovery("init-error"));
-    setMocks(() => import("./src-6SC6UYEI.js").then(({ mocksInit }) => mocksInit()));
+    setMocks(() => import("./src-Y7LJM2WB.js").then(({ mocksInit }) => mocksInit()));
     this._placeos.init();
     this._remote_setup.start(signageRemoteSetup(this._router));
   }
@@ -1348,7 +1348,7 @@ var AppComponent = class _AppComponent {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-RBYPVUH3.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-U5S7NVIR.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -1388,7 +1388,7 @@ var environment = {
 };
 
 // apps/signage/src/app/app.routes.ts
-var loadSignageTemplate = () => import("./template.component-CSAIZFQE.js").then((m) => m.SignageTemplateComponent);
+var loadSignageTemplate = () => import("./template.component-DKNZXY3M.js").then((m) => m.SignageTemplateComponent);
 var routes = [
   {
     path: "unauthorised",
@@ -1396,7 +1396,7 @@ var routes = [
   },
   {
     path: "bootstrap",
-    loadComponent: () => import("./bootstrap.component-Z5CMNYLZ.js").then((m) => m.BootstrapComponent),
+    loadComponent: () => import("./bootstrap.component-D6V4VLVE.js").then((m) => m.BootstrapComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {

@@ -1,7 +1,7 @@
 import {
   listenToConsole,
   randomInt
-} from "./chunk-7B6ORATF.js";
+} from "./chunk-M2RTT64P.js";
 import {
   Injectable,
   setClassMetadata,
@@ -63,4 +63,4 @@ export {
   ConsoleHistoryService
 };
 //# debugId=2f972c6d-6a8d-546a-9915-f47fe021912f
-//# sourceMappingURL=chunk-6VLKCVMC.js.map
+//# sourceMappingURL=chunk-4EVRCPNU.js.map
