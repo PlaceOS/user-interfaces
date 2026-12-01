@@ -4,10 +4,10 @@ import {
 import {
   CommandPaletteService,
   injectNavItems
-} from "./chunk-DU5UD37J.js";
+} from "./chunk-ACTP6NF3.js";
 import {
   SignageTemplateService
-} from "./chunk-7WS5OQQZ.js";
+} from "./chunk-DBHJVFNM.js";
 import "./chunk-BVFVDOVA.js";
 import {
   blockMissedFileDrop
@@ -18,21 +18,21 @@ import {
   CdkMenuTrigger
 } from "./chunk-6PMWHJLE.js";
 import "./chunk-4DX7EWQX.js";
-import "./chunk-YZRAPWOC.js";
+import "./chunk-B6AAFUUZ.js";
 import {
   AuthenticatedImageDirective
-} from "./chunk-RJ65GSEX.js";
+} from "./chunk-QJDGBKYY.js";
 import "./chunk-7AX2Q2AN.js";
 import {
   openConfirmModal
-} from "./chunk-CAKJECY3.js";
+} from "./chunk-53M64L3J.js";
 import {
   AnnounceDirective
 } from "./chunk-2R7C26CR.js";
 import "./chunk-P5MJ4Q4B.js";
 import {
   SignageContextService
-} from "./chunk-NF25WKJW.js";
+} from "./chunk-AA5E4TF4.js";
 import "./chunk-TYMKTQ5Y.js";
 import "./chunk-HXXE4YLJ.js";
 import "./chunk-45ZLNGQB.js";
@@ -45,7 +45,7 @@ import {
 import "./chunk-WIU5DP3K.js";
 import {
   CustomTooltipComponent
-} from "./chunk-OBZNMN7A.js";
+} from "./chunk-6MMX5FEX.js";
 import {
   TooltipDirective
 } from "./chunk-FKL36ELK.js";
@@ -84,7 +84,7 @@ import {
   serviceWorkerUpdate,
   setMocks,
   toQueryString
-} from "./chunk-5WDUOLWN.js";
+} from "./chunk-HZLBDXCD.js";
 import "./chunk-IUTFV5YL.js";
 import {
   AsyncHandler,
@@ -99,7 +99,7 @@ import {
   themedLogo,
   user_groups_failed,
   user_groups_loaded
-} from "./chunk-ZDOGCSN4.js";
+} from "./chunk-EXVXO7QA.js";
 import {
   Bp,
   J,
@@ -676,7 +676,7 @@ var ServiceWorkerUpdateCardComponent = class _ServiceWorkerUpdateCardComponent {
 // libs/components/src/lib/global-loading.component.ts
 var NativeDomainOverlayLoaderComponent_Conditional_0_Defer_1_DepsFn = () => [
   /* @ts-ignore */
-  import("./native-domain-overlay.component-XKN4IK7M.js").then((m) => m.NativeDomainOverlayComponent)
+  import("./native-domain-overlay.component-YMMCXGQG.js").then((m) => m.NativeDomainOverlayComponent)
 ];
 function NativeDomainOverlayLoaderComponent_Conditional_0_Defer_0_Template(rf, ctx) {
   if (rf & 1) {
@@ -804,7 +804,7 @@ var NativeDomainOverlayLoaderComponent = class _NativeDomainOverlayLoaderCompone
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(NativeDomainOverlayLoaderComponent, () => [
     /* @ts-ignore */
-    import("./native-domain-overlay.component-XKN4IK7M.js").then((m) => m.NativeDomainOverlayComponent)
+    import("./native-domain-overlay.component-YMMCXGQG.js").then((m) => m.NativeDomainOverlayComponent)
   ], (NativeDomainOverlayComponent) => {
     setClassMetadata(NativeDomainOverlayLoaderComponent, [{
       type: Component,
@@ -1235,6 +1235,7 @@ var AuthorisedUserGuard = class _AuthorisedUserGuard {
 // libs/components/src/lib/controls/ripple.ts
 var RIPPLE_MS = 500;
 var _installed = /* @__PURE__ */ new WeakSet();
+var _timers = /* @__PURE__ */ new WeakMap();
 function installRipple(doc) {
   if (_installed.has(doc))
     return;
@@ -1248,13 +1249,14 @@ function installRipple(doc) {
     }
     const rect = host.getBoundingClientRect();
     const size = Math.hypot(rect.width, rect.height) * 2;
-    const wave = doc.createElement("span");
-    wave.className = "ripple-wave";
-    wave.style.width = wave.style.height = `${size}px`;
-    wave.style.left = `${event.clientX - rect.left - size / 2}px`;
-    wave.style.top = `${event.clientY - rect.top - size / 2}px`;
-    host.appendChild(wave);
-    setTimeout(() => wave.remove(), RIPPLE_MS);
+    host.style.setProperty("--ripple-size", `${size}px`);
+    host.style.setProperty("--ripple-x", `${event.clientX - rect.left - size / 2}px`);
+    host.style.setProperty("--ripple-y", `${event.clientY - rect.top - size / 2}px`);
+    host.classList.remove("rippling");
+    void host.offsetWidth;
+    host.classList.add("rippling");
+    clearTimeout(_timers.get(host));
+    _timers.set(host, setTimeout(() => host.classList.remove("rippling"), RIPPLE_MS));
   }, { passive: true });
 }
 
@@ -12006,7 +12008,7 @@ var NavSidebarComponent = class _NavSidebarComponent {
 var _c04 = ["main"];
 var AppComponent_Defer_14_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-ATZLYJ2F.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-P5JIM7TL.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
 function AppComponent_Conditional_4_Template(rf, ctx) {
   if (rf & 1) {
@@ -12151,7 +12153,7 @@ var AppComponent = class _AppComponent {
     setMocks(mocksInit);
     await this._placeos.init();
     this._uploads.init();
-    const { ImageGenService } = await import("./image-gen.service-ZL6MH6O7.js");
+    const { ImageGenService } = await import("./image-gen.service-TOR4W3C2.js");
     const image_gen = this._injector.get(ImageGenService);
     await image_gen.load(Mt()?.config?.org_zone);
     if (image_gen.enabled())
@@ -12229,7 +12231,7 @@ var AppComponent = class _AppComponent {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-ATZLYJ2F.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-P5JIM7TL.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -12482,58 +12484,58 @@ var APP_ROUTES = [
       {
         path: "media",
         title: "SIGNAGE_MANAGER.NAV_MEDIA",
-        loadComponent: () => import("./media.component-I77A4F5G.js").then((m) => m.MediaSectionComponent)
+        loadComponent: () => import("./media.component-YPEOBH5X.js").then((m) => m.MediaSectionComponent)
       },
       {
         matcher: listOrItem("playlists"),
         title: "SIGNAGE_MANAGER.NAV_PLAYLISTS",
-        loadComponent: () => import("./playlists.component-NKORBW2T.js").then((m) => m.PlaylistsSectionComponent)
+        loadComponent: () => import("./playlists.component-MRNA6C3O.js").then((m) => m.PlaylistsSectionComponent)
       },
       {
         path: "templates/:id",
         canActivate: [templatesEnabledGuard],
         canDeactivate: [templateUnsavedGuard],
         title: "SIGNAGE_MANAGER.NAV_TEMPLATES",
-        loadComponent: () => import("./templates.component-QEQFVZMC.js").then((m) => m.TemplatesSectionComponent)
+        loadComponent: () => import("./templates.component-XGVLGCSS.js").then((m) => m.TemplatesSectionComponent)
       },
       {
         path: "templates",
         canActivate: [templatesEnabledGuard],
         title: "SIGNAGE_MANAGER.NAV_TEMPLATES",
-        loadComponent: () => import("./templates.component-QEQFVZMC.js").then((m) => m.TemplatesSectionComponent)
+        loadComponent: () => import("./templates.component-XGVLGCSS.js").then((m) => m.TemplatesSectionComponent)
       },
       {
         path: "schedules",
         title: "SIGNAGE_MANAGER.NAV_SCHEDULES",
-        loadComponent: () => import("./schedules.component-52UWIYLF.js").then((m) => m.SchedulesSectionComponent)
+        loadComponent: () => import("./schedules.component-I4B66ID4.js").then((m) => m.SchedulesSectionComponent)
       },
       {
         matcher: listOrItem("displays"),
         title: "SIGNAGE_MANAGER.NAV_DISPLAYS",
-        loadComponent: () => import("./displays.component-M5JBXXCD.js").then((m) => m.DisplaysSectionComponent)
+        loadComponent: () => import("./displays.component-AYXUTTRV.js").then((m) => m.DisplaysSectionComponent)
       },
       {
         path: "manage",
         title: "SIGNAGE_MANAGER.NAV_MANAGE",
-        loadComponent: () => import("./manage.component-LGKKSICX.js").then((m) => m.ManageSectionComponent),
+        loadComponent: () => import("./manage.component-YSUNTSMS.js").then((m) => m.ManageSectionComponent),
         children: [
           { path: "", pathMatch: "full", redirectTo: "report" },
           {
             path: "report",
             title: "SIGNAGE_MANAGER.NAV_REPORT",
-            loadComponent: () => import("./content-report.component-UJCTSM4O.js").then((m) => m.ContentReportComponent)
+            loadComponent: () => import("./content-report.component-XFYXZ5FR.js").then((m) => m.ContentReportComponent)
           },
           {
             path: "branding",
             title: "SIGNAGE_MANAGER.NAV_BRANDING",
-            loadComponent: () => import("./branding.component-KEKR3FZU.js").then((m) => m.BrandingComponent)
+            loadComponent: () => import("./branding.component-F5PGDZRX.js").then((m) => m.BrandingComponent)
           }
         ]
       },
       {
         path: "remote-setup",
         data: { nav: false },
-        loadComponent: () => import("./remote-setup.component-K6TSKKHS.js").then((m) => m.RemoteSetupComponent)
+        loadComponent: () => import("./remote-setup.component-CXD66PJE.js").then((m) => m.RemoteSetupComponent)
       },
       // Old addresses of the pages now under Manage
       { path: "report", redirectTo: "manage/report" },
@@ -12542,12 +12544,12 @@ var APP_ROUTES = [
         path: "groups",
         canActivate: [manageGroupsGuard],
         title: "COMMON.GROUPS",
-        loadComponent: () => import("./groups.component-R5P6DKKY.js").then((m) => m.GroupsSectionComponent)
+        loadComponent: () => import("./groups.component-U4MXBG4G.js").then((m) => m.GroupsSectionComponent)
       },
       {
         matcher: listOrItem("zones"),
         title: "SIGNAGE_MANAGER.NAV_ZONES",
-        loadComponent: () => import("./zones.component-RHWQJQYK.js").then((m) => m.ZonesSectionComponent)
+        loadComponent: () => import("./zones.component-HZSIFAOI.js").then((m) => m.ZonesSectionComponent)
       },
       { path: "**", redirectTo: "media" }
     ]
@@ -12582,5 +12584,5 @@ var APP_CONFIG = {
 
 // apps/signage-manager/src/main.ts
 bootstrapApplication(AppComponent, APP_CONFIG).catch((err) => console.error(err));
-//# debugId=b0af92a2-5401-5783-bb28-c5622e95c55d
+//# debugId=8ccb9985-15ac-5be9-a8e9-f24ddd4067f1
 //# sourceMappingURL=main.js.map
