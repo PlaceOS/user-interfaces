@@ -1379,21 +1379,52 @@ app-chip-list {
 
 /* Checkboxes, radios, switches and sliders are native inputs */
 input:is([type='checkbox'], [type='radio']) {
+    --toggle-color: var(--info);
+    position: relative;
     flex-shrink: 0;
     width: 1.125rem;
     height: 1.125rem;
     margin: 0;
-    accent-color: var(--info);
+    accent-color: var(--toggle-color);
     cursor: pointer;
 
     &:disabled {
         cursor: default;
         opacity: 0.5;
     }
+
+    /*
+     * Touch area around the box. It does not change the layout. A circle
+     * shows on it for hover and keyboard focus. Firefox does not show
+     * pseudo-elements on native inputs, so there the area is the box only.
+     */
+    &:not([role='switch'])::after {
+        content: '';
+        position: absolute;
+        inset: -0.5rem;
+        border-radius: 50%;
+        transition: background-color 150ms;
+    }
+
+    &:not([role='switch']):not(:disabled):hover::after {
+        background-color: color-mix(
+            in srgb,
+            var(--toggle-color) 12%,
+            transparent
+        );
+    }
+
+    &:not([role='switch']):focus-visible::after {
+        background-color: color-mix(
+            in srgb,
+            var(--toggle-color) 20%,
+            transparent
+        );
+    }
 }
 
 input[type='radio'] {
-    accent-color: var(--secondary);
+    --toggle-color: var(--secondary);
 }
 
 /* Add `role="switch"` to a checkbox to show it as an on/off switch */

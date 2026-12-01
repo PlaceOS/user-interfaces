@@ -18,7 +18,7 @@ import {
     UserControlsSidebarComponent,
 } from '@placeos/components';
 import { PaymentsService } from '@placeos/payments';
-import { MockProvider } from 'ng-mocks';
+import { MockProvider, ngMocks } from 'ng-mocks';
 
 import { NavLayoutService } from '../../app/components/nav-layout.service';
 import { SidebarComponent } from '../../app/components/sidebar.component';
@@ -63,14 +63,23 @@ describe('SidebarComponent', () => {
             'nav-embed-wiki',
         ]);
     });
+
+    it('opens the user controls from the user section', () => {
+        const controls = ngMocks.findInstance(UserControlsSidebarComponent);
+        const open = vi.spyOn(controls, 'open');
+        spectator.click('[name="user-section"]');
+        expect(open).toHaveBeenCalled();
+    });
 });
 
 describe('NavLayoutService', () => {
     const sidebar_nav = settingSignal('sidebar_nav', false);
 
     beforeEach(() => sidebar_nav.set(false));
+    afterEach(() => vi.useRealTimers());
 
     it('shows the sidebar only with the setting and a topbar on the page', () => {
+        vi.useFakeTimers();
         const service = TestBed.inject(NavLayoutService);
         const removeTopbar = service.addTopbar();
         expect(service.show_sidebar()).toBe(false);
@@ -78,6 +87,9 @@ describe('NavLayoutService', () => {
         expect(service.show_sidebar()).toBe(true);
         removeTopbar();
         removeTopbar();
+        // The removal waits, so the next page can add its topbar
+        expect(service.show_sidebar()).toBe(true);
+        vi.advanceTimersByTime(200);
         expect(service.show_sidebar()).toBe(false);
     });
 });
