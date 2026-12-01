@@ -3,11 +3,11 @@ import {
   setHours,
   setInternalUserDomain,
   subDays
-} from "./chunk-P5KUJEQZ.js";
+} from "./chunk-PSZMLVCV.js";
 import {
   TranslatePipe
-} from "./chunk-YPUAHWWB.js";
-import "./chunk-RLA3PE7P.js";
+} from "./chunk-O5MK4YYW.js";
+import "./chunk-776KTHRZ.js";
 import {
   MAX_REMOTE_DEBUG_COMMANDS,
   OrganisationService,
@@ -37,7 +37,7 @@ import {
   serviceWorkerUpdate,
   setupCache,
   toQueryString
-} from "./chunk-WTLV66PJ.js";
+} from "./chunk-T27YL63S.js";
 import {
   AsyncHandler,
   Bp,
@@ -83,7 +83,7 @@ import {
   waitForCurrentUser,
   wi,
   withTimeout
-} from "./chunk-77GXT23A.js";
+} from "./chunk-5GOWD53J.js";
 import {
   IconComponent,
   toasts
@@ -346,7 +346,7 @@ var ServiceWorkerUpdateCardComponent = class _ServiceWorkerUpdateCardComponent {
 // libs/components/src/lib/global-loading.component.ts
 var NativeDomainOverlayLoaderComponent_Conditional_0_Defer_1_DepsFn = () => [
   /* @ts-ignore */
-  import("./native-domain-overlay.component-SYUZ56XC.js").then((m) => m.NativeDomainOverlayComponent)
+  import("./native-domain-overlay.component-JFV653DG.js").then((m) => m.NativeDomainOverlayComponent)
 ];
 function NativeDomainOverlayLoaderComponent_Conditional_0_Defer_0_Template(rf, ctx) {
   if (rf & 1) {
@@ -474,7 +474,7 @@ var NativeDomainOverlayLoaderComponent = class _NativeDomainOverlayLoaderCompone
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(NativeDomainOverlayLoaderComponent, () => [
     /* @ts-ignore */
-    import("./native-domain-overlay.component-SYUZ56XC.js").then((m) => m.NativeDomainOverlayComponent)
+    import("./native-domain-overlay.component-JFV653DG.js").then((m) => m.NativeDomainOverlayComponent)
   ], (NativeDomainOverlayComponent) => {
     setClassMetadata(NativeDomainOverlayLoaderComponent, [{
       type: Component,
@@ -905,6 +905,7 @@ var AuthorisedUserGuard = class _AuthorisedUserGuard {
 // libs/components/src/lib/controls/ripple.ts
 var RIPPLE_MS = 500;
 var _installed = /* @__PURE__ */ new WeakSet();
+var _timers = /* @__PURE__ */ new WeakMap();
 function installRipple(doc) {
   if (_installed.has(doc))
     return;
@@ -918,13 +919,14 @@ function installRipple(doc) {
     }
     const rect = host.getBoundingClientRect();
     const size = Math.hypot(rect.width, rect.height) * 2;
-    const wave = doc.createElement("span");
-    wave.className = "ripple-wave";
-    wave.style.width = wave.style.height = `${size}px`;
-    wave.style.left = `${event.clientX - rect.left - size / 2}px`;
-    wave.style.top = `${event.clientY - rect.top - size / 2}px`;
-    host.appendChild(wave);
-    setTimeout(() => wave.remove(), RIPPLE_MS);
+    host.style.setProperty("--ripple-size", `${size}px`);
+    host.style.setProperty("--ripple-x", `${event.clientX - rect.left - size / 2}px`);
+    host.style.setProperty("--ripple-y", `${event.clientY - rect.top - size / 2}px`);
+    host.classList.remove("rippling");
+    void host.offsetWidth;
+    host.classList.add("rippling");
+    clearTimeout(_timers.get(host));
+    _timers.set(host, setTimeout(() => host.classList.remove("rippling"), RIPPLE_MS));
   }, { passive: true });
 }
 
@@ -10555,7 +10557,7 @@ async function authority() {
 // apps/outlook-addin/src/app/app.component.ts
 var AppComponent_Defer_2_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-RVDBBHA5.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-CHGAW3YZ.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
 function AppComponent_Defer_0_Template(rf, ctx) {
   if (rf & 1) {
@@ -10765,7 +10767,7 @@ var AppComponent = class _AppComponent extends AsyncHandler {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-RVDBBHA5.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-CHGAW3YZ.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -10807,7 +10809,7 @@ var routes = [
     children: [
       {
         path: "calendar",
-        loadComponent: () => import("./calendar-pane.component-7Y3RYH7B.js").then((m) => m.CalendarPaneComponent)
+        loadComponent: () => import("./calendar-pane.component-BBX63JM7.js").then((m) => m.CalendarPaneComponent)
       },
       { path: "**", redirectTo: "calendar" }
     ]
@@ -10833,5 +10835,5 @@ if (environment.production) {
   enableProdMode();
 }
 bootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err));
-//# debugId=1c62f501-799d-5a56-bc4d-9c9e07469890
+//# debugId=30c302a1-e2b0-57af-8d57-27397e97f304
 //# sourceMappingURL=main.js.map
