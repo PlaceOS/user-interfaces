@@ -1190,11 +1190,17 @@ app-form-field:is(.field-invalid, :has(.ng-invalid.ng-touched))
 }
 
 /* Form fields on a coloured or image background */
-app-form-field:is(.white, .map, [overlay]) .field-box,
+app-form-field:is(.white, .map) .field-box,
 .white .field-box,
 [bg='white'] .field-box {
     background-color: #fff;
     color: #000;
+}
+
+/* Form fields that float over a map or other content. They follow the theme */
+app-form-field[overlay] .field-box {
+    background-color: var(--base-100);
+    color: var(--base-content);
 }
 
 app-form-field.white-faded .field-box {
