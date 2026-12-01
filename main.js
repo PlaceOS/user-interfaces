@@ -3,15 +3,15 @@ import {
   REMOTE_SETUP_MODULE,
   RemoteSetupService,
   remoteSetupCommandBinding
-} from "./chunk-574U6FTL.js";
-import "./chunk-CAFLUT7Q.js";
+} from "./chunk-WRYH2242.js";
+import "./chunk-W6CKIEIX.js";
 import {
   AnnounceDirective,
   CONTROL_STORE_KEY
-} from "./chunk-J6E7HC5D.js";
+} from "./chunk-NMMAHG54.js";
 import {
   TranslatePipe
-} from "./chunk-4Y7JTXBK.js";
+} from "./chunk-VG32OBWQ.js";
 import "./chunk-BK752FLA.js";
 import {
   LazySentryErrorHandler,
@@ -36,7 +36,7 @@ import {
   serviceWorkerUpdate,
   setMocks,
   toQueryString
-} from "./chunk-MQUQZQSU.js";
+} from "./chunk-EY26IAD5.js";
 import {
   AsyncHandler,
   Bp,
@@ -71,7 +71,7 @@ import {
   unique,
   user_groups_failed,
   user_groups_loaded
-} from "./chunk-464MFBHK.js";
+} from "./chunk-VWXQ34HB.js";
 import "./chunk-VDB2KPKK.js";
 import {
   toasts
@@ -1207,6 +1207,7 @@ var AuthorisedUserGuard = _AuthorisedUserGuard;
 // libs/components/src/lib/controls/ripple.ts
 var RIPPLE_MS = 500;
 var _installed = /* @__PURE__ */ new WeakSet();
+var _timers = /* @__PURE__ */ new WeakMap();
 function installRipple(doc) {
   var _a, _b;
   if (_installed.has(doc))
@@ -1222,13 +1223,14 @@ function installRipple(doc) {
     }
     const rect = host.getBoundingClientRect();
     const size = Math.hypot(rect.width, rect.height) * 2;
-    const wave = doc.createElement("span");
-    wave.className = "ripple-wave";
-    wave.style.width = wave.style.height = `${size}px`;
-    wave.style.left = `${event.clientX - rect.left - size / 2}px`;
-    wave.style.top = `${event.clientY - rect.top - size / 2}px`;
-    host.appendChild(wave);
-    setTimeout(() => wave.remove(), RIPPLE_MS);
+    host.style.setProperty("--ripple-size", `${size}px`);
+    host.style.setProperty("--ripple-x", `${event.clientX - rect.left - size / 2}px`);
+    host.style.setProperty("--ripple-y", `${event.clientY - rect.top - size / 2}px`);
+    host.classList.remove("rippling");
+    void host.offsetWidth;
+    host.classList.add("rippling");
+    clearTimeout(_timers.get(host));
+    _timers.set(host, setTimeout(() => host.classList.remove("rippling"), RIPPLE_MS));
   }, { passive: true });
 }
 
@@ -10923,7 +10925,7 @@ function controlRemoteSetup(router) {
 // apps/control/src/app/app.component.ts
 var AppComponent_Defer_2_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-BPF7P62P.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-W5G75AH6.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
 function AppComponent_Defer_0_Template(rf, ctx) {
   if (rf & 1) {
@@ -10967,7 +10969,7 @@ var AppComponent = _AppComponent;
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-BPF7P62P.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-W5G75AH6.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -11040,22 +11042,22 @@ var routes = [
   { path: "unauthorised", component: UnauthorisedComponent },
   {
     path: "bootstrap",
-    loadComponent: () => import("./bootstrap.component-DZGXPPED.js").then((m) => m.BootstrapComponent),
+    loadComponent: () => import("./bootstrap.component-6IUZPYIM.js").then((m) => m.BootstrapComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "panel/:system",
-    loadComponent: () => import("./main-view.component-RI5UIRHY.js").then((m) => m.ControlMainViewComponent),
+    loadComponent: () => import("./main-view.component-65NC2NYJ.js").then((m) => m.ControlMainViewComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     matcher: tabbedRouteMatcher,
-    loadComponent: () => import("./tabbed-view.component-76VF6LT4.js").then((m) => m.ControlTabbedViewComponent),
+    loadComponent: () => import("./tabbed-view.component-ZJP4CYOU.js").then((m) => m.ControlTabbedViewComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "panel/:system/call",
-    loadComponent: () => import("./video-call-view.component-RZHKLWSQ.js").then((m) => m.ControlVideoCallViewComponent),
+    loadComponent: () => import("./video-call-view.component-HVEDU6LP.js").then((m) => m.ControlVideoCallViewComponent),
     canActivate: [AuthorisedUserGuard]
   },
   { path: "**", redirectTo: "bootstrap" }
@@ -11084,5 +11086,5 @@ bootstrapApplication(AppComponent, {
     }
   ]
 }).catch((err) => console.error(err));
-//# debugId=6315263e-7cdf-590a-8805-cb6556ac3af5
+//# debugId=a4b08fbd-f97e-53b0-bb44-c9ad39e9a4cd
 //# sourceMappingURL=main.js.map
