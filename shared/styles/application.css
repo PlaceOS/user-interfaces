@@ -1429,8 +1429,31 @@ input:is([type='checkbox'], [type='radio']) {
     }
 }
 
+/*
+ * Radios are drawn here. The native checked radio shows a white ring in the
+ * dark theme, and accent-color cannot change it.
+ */
 input[type='radio'] {
     --toggle-color: var(--secondary);
+    appearance: none;
+    border: 2px solid color-mix(in srgb, var(--base-content) 55%, transparent);
+    border-radius: 50%;
+    background-color: var(--base-100);
+    transition: border-color 150ms;
+
+    &:checked {
+        border-color: var(--toggle-color);
+        background-image: radial-gradient(
+            circle closest-side,
+            var(--toggle-color) 0 55%,
+            transparent 65%
+        );
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--toggle-color);
+        outline-offset: 2px;
+    }
 }
 
 /*
