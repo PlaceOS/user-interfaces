@@ -1,13 +1,13 @@
 import {
   TranslatePipe
-} from "./chunk-S54H2YO6.js";
+} from "./chunk-BLBZOVQT.js";
 import {
   DefaultValueAccessor,
   FormsModule,
   NgControlStatus,
   NgModel,
   OrganisationService
-} from "./chunk-MHCANJ3P.js";
+} from "./chunk-ZTSVAQLL.js";
 import {
   AsyncHandler,
   J,
@@ -23,7 +23,7 @@ import {
   log,
   randomString,
   settingSignal
-} from "./chunk-RXKS4XQF.js";
+} from "./chunk-KA4MWKNX.js";
 import {
   IconComponent,
   notifyError
@@ -3232,4 +3232,4 @@ export {
   ChatComponent
 };
 //# debugId=24d75dc8-c30a-5269-b520-00073d0d24bc
-//# sourceMappingURL=chat.component-GMKG3IAD.js.map
+//# sourceMappingURL=chat.component-XPY6MKBL.js.map

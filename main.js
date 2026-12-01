@@ -3,11 +3,11 @@ import {
   generateMockSpace,
   setHours,
   subDays
-} from "./chunk-C3QSH6LQ.js";
+} from "./chunk-JESOFYQD.js";
 import {
   TranslatePipe
-} from "./chunk-S54H2YO6.js";
-import "./chunk-2CEHFPOV.js";
+} from "./chunk-BLBZOVQT.js";
+import "./chunk-5RR2R4IE.js";
 import "./chunk-3ALOY7BJ.js";
 import "./chunk-4DQ42DOM.js";
 import {
@@ -37,7 +37,7 @@ import {
   serviceWorkerUpdate,
   setMocks,
   toQueryString
-} from "./chunk-MHCANJ3P.js";
+} from "./chunk-ZTSVAQLL.js";
 import {
   AsyncHandler,
   Bp,
@@ -72,7 +72,7 @@ import {
   unique,
   user_groups_failed,
   user_groups_loaded
-} from "./chunk-RXKS4XQF.js";
+} from "./chunk-KA4MWKNX.js";
 import {
   IconComponent,
   toasts
@@ -548,7 +548,7 @@ var ServiceWorkerUpdateCardComponent = class _ServiceWorkerUpdateCardComponent {
 // libs/components/src/lib/global-loading.component.ts
 var NativeDomainOverlayLoaderComponent_Conditional_0_Defer_1_DepsFn = () => [
   /* @ts-ignore */
-  import("./native-domain-overlay.component-NETGNWMW.js").then((m) => m.NativeDomainOverlayComponent)
+  import("./native-domain-overlay.component-B24ELGDT.js").then((m) => m.NativeDomainOverlayComponent)
 ];
 function NativeDomainOverlayLoaderComponent_Conditional_0_Defer_0_Template(rf, ctx) {
   if (rf & 1) {
@@ -676,7 +676,7 @@ var NativeDomainOverlayLoaderComponent = class _NativeDomainOverlayLoaderCompone
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(NativeDomainOverlayLoaderComponent, () => [
     /* @ts-ignore */
-    import("./native-domain-overlay.component-NETGNWMW.js").then((m) => m.NativeDomainOverlayComponent)
+    import("./native-domain-overlay.component-B24ELGDT.js").then((m) => m.NativeDomainOverlayComponent)
   ], (NativeDomainOverlayComponent) => {
     setClassMetadata(NativeDomainOverlayLoaderComponent, [{
       type: Component,
@@ -10720,11 +10720,11 @@ function mocksInit() {
 // apps/map-kiosk/src/app/app.component.ts
 var AppComponent_Defer_5_DepsFn = () => [
   /* @ts-ignore */
-  import("./chat.component-GMKG3IAD.js").then((m) => m.ChatComponent)
+  import("./chat.component-XPY6MKBL.js").then((m) => m.ChatComponent)
 ];
 var AppComponent_Defer_10_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-5FHTMUEM.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-3CFRE4JE.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
 function AppComponent_Defer_3_Template(rf, ctx) {
   if (rf & 1) {
@@ -10787,9 +10787,9 @@ var AppComponent = class _AppComponent {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./chat.component-GMKG3IAD.js").then((m) => m.ChatComponent),
+    import("./chat.component-XPY6MKBL.js").then((m) => m.ChatComponent),
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-5FHTMUEM.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-3CFRE4JE.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (ChatComponent, SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -10842,22 +10842,22 @@ var routes = [
   },
   {
     path: "bootstrap",
-    loadComponent: () => import("./bootstrap.component-HLWG2ZGT.js").then((m) => m.BootstrapComponent),
+    loadComponent: () => import("./bootstrap.component-LS6QT2QW.js").then((m) => m.BootstrapComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "explore",
-    loadComponent: () => import("./explore.route-LUIP4RB6.js").then((m) => m.ExploreComponent),
+    loadComponent: () => import("./explore.route-TAAPZDRS.js").then((m) => m.ExploreComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "desks",
-    loadComponent: () => import("./desk-booking.component-NPSMDOVP.js").then((m) => m.DeskBookingComponent),
+    loadComponent: () => import("./desk-booking.component-RQPDDRES.js").then((m) => m.DeskBookingComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "parking",
-    loadComponent: () => import("./parking.component-GAKL5HMY.js").then((m) => m.ParkingComponent),
+    loadComponent: () => import("./parking.component-ZA67HI73.js").then((m) => m.ParkingComponent),
     canActivate: [AuthorisedUserGuard]
   },
   { path: "**", redirectTo: "bootstrap" }
