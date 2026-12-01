@@ -16,7 +16,7 @@ import {
 } from "./chunk-2GN4ZFZ2.js";
 import {
   CustomTooltipComponent
-} from "./chunk-R3H6ERG7.js";
+} from "./chunk-D6YIZRGZ.js";
 import {
   PANEL_POSITIONS,
   VIEWPORT_MARGIN
@@ -37,10 +37,10 @@ import {
   orderLocation,
   requestSpacesForZone,
   subDays
-} from "./chunk-UYSIJBJD.js";
+} from "./chunk-ZCBIQCDS.js";
 import {
   TranslatePipe
-} from "./chunk-7QKUMFCO.js";
+} from "./chunk-S3SOQHEL.js";
 import {
   FormField,
   form,
@@ -56,7 +56,7 @@ import {
   PushNotificationService,
   UploadsService,
   toQueryString
-} from "./chunk-S2DR6YW5.js";
+} from "./chunk-WMFECITC.js";
 import {
   AssetRequest,
   AsyncHandler,
@@ -138,7 +138,7 @@ import {
   up,
   user_group_names,
   warnOrThrowProtectedError
-} from "./chunk-OW7QDUKP.js";
+} from "./chunk-M7EFLJZ5.js";
 import {
   notifyError,
   notifyInfo,
@@ -5796,8 +5796,8 @@ function CounterComponent_Conditional_1_Template(rf, ctx) {
   }
   if (rf & 2) {
     const ctx_r1 = \u0275\u0275nextContext();
-    \u0275\u0275property("disabled", ctx_r1.disabled() || ctx_r1.at_min());
-    \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(1, 2, "COMMON.DECREASE"));
+    \u0275\u0275property("disabled", ctx_r1.disabled() || ctx_r1.at_min())("appTooltip", "\u2212" + ctx_r1.step_text());
+    \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(1, 3, "COMMON.DECREASE"));
   }
 }
 function CounterComponent_Conditional_3_Template(rf, ctx) {
@@ -5840,11 +5840,11 @@ function CounterComponent_Conditional_5_Template(rf, ctx) {
   if (rf & 2) {
     const ctx_r1 = \u0275\u0275nextContext();
     \u0275\u0275advance();
-    \u0275\u0275property("disabled", ctx_r1.disabled() || ctx_r1.at_max());
-    \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(2, 4, "COMMON.INCREASE"));
+    \u0275\u0275property("disabled", ctx_r1.disabled() || ctx_r1.at_max())("appTooltip", "+" + ctx_r1.step_text());
+    \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(2, 6, "COMMON.INCREASE"));
     \u0275\u0275advance(4);
-    \u0275\u0275property("disabled", ctx_r1.disabled() || ctx_r1.at_min());
-    \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(6, 6, "COMMON.DECREASE"));
+    \u0275\u0275property("disabled", ctx_r1.disabled() || ctx_r1.at_min())("appTooltip", "\u2212" + ctx_r1.step_text());
+    \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(6, 8, "COMMON.DECREASE"));
   }
 }
 function CounterComponent_Conditional_6_Template(rf, ctx) {
@@ -5863,8 +5863,8 @@ function CounterComponent_Conditional_6_Template(rf, ctx) {
   }
   if (rf & 2) {
     const ctx_r1 = \u0275\u0275nextContext();
-    \u0275\u0275property("disabled", ctx_r1.disabled() || ctx_r1.at_max());
-    \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(1, 2, "COMMON.INCREASE"));
+    \u0275\u0275property("disabled", ctx_r1.disabled() || ctx_r1.at_max())("appTooltip", "+" + ctx_r1.step_text());
+    \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(1, 3, "COMMON.INCREASE"));
   }
 }
 var CounterComponent = class _CounterComponent {
@@ -5928,6 +5928,17 @@ var CounterComponent = class _CounterComponent {
     this.focused = signal(
       false,
       ...ngDevMode ? [{ debugName: "focused" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.step_text = computed(
+      () => {
+        const step = this.step() || 1;
+        const render = this.render_fn();
+        return render ? render(step) : `${step}`;
+      },
+      ...ngDevMode ? [{ debugName: "step_text" }] : (
         /* istanbul ignore next */
         []
       )
@@ -6021,10 +6032,10 @@ var CounterComponent = class _CounterComponent {
     };
   }
   static {
-    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _CounterComponent, selectors: [["a-counter"]], inputs: { step: [1, "step"], max: [1, "max"], min: [1, "min"], render_fn: [1, "render_fn"], input_id: [1, "input_id"], compact: [1, "compact"], disabled: [1, "disabled"] }, outputs: { disabled: "disabledChange" }, features: [\u0275\u0275ProvidersFeature([provideValueAccessor(() => _CounterComponent)])], decls: 7, vars: 18, consts: [["counter", "", 1, "flex", "items-center", "text-base"], ["decrease", "", "icon", "", "ripple", "", "type", "button", 1, "border-secondary", "text-secondary", "z-10", "h-12", "w-12", "rounded-l", "rounded-r-none", "border", 3, "disabled"], ["value", "", 1, "border-secondary", "relative", "z-0", "-mx-px", "flex", "h-12", "min-w-16", "flex-1", "items-center", "justify-center", "border", "focus-within:z-20"], [3, "px-3"], ["type", "text", "inputmode", "decimal", 1, "absolute", "inset-0", "h-full", "w-full", "min-w-0", "rounded-none", "p-2", "opacity-0", "focus:opacity-100", 3, "ngModelChange", "keydown", "focus", "blur", "disabled", "ngModel"], [1, "flex", "flex-col", "justify-center", "space-y-1"], ["increase", "", "icon", "", "ripple", "", "type", "button", 1, "border-secondary", "text-secondary", "z-10", "h-12", "w-12", "rounded-l-none", "rounded-r", "border", 3, "disabled"], ["decrease", "", "icon", "", "ripple", "", "type", "button", 1, "border-secondary", "text-secondary", "z-10", "h-12", "w-12", "rounded-l", "rounded-r-none", "border", 3, "click", "disabled"], ["increase", "", "icon", "", "ripple", "", "type", "button", 1, "border-secondary", "text-secondary", "z-10", "h-5.5", "w-5.5", "min-w-0", "rounded-sm", "border", "text-sm", 3, "click", "disabled"], ["decrease", "", "icon", "", "ripple", "", "type", "button", 1, "border-secondary", "text-secondary", "z-10", "h-5.5", "w-5.5", "min-w-0", "rounded-sm", "border", "text-sm", 3, "click", "disabled"], ["increase", "", "icon", "", "ripple", "", "type", "button", 1, "border-secondary", "text-secondary", "z-10", "h-12", "w-12", "rounded-l-none", "rounded-r", "border", 3, "click", "disabled"]], template: function CounterComponent_Template(rf, ctx) {
+    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _CounterComponent, selectors: [["a-counter"]], inputs: { step: [1, "step"], max: [1, "max"], min: [1, "min"], render_fn: [1, "render_fn"], input_id: [1, "input_id"], compact: [1, "compact"], disabled: [1, "disabled"] }, outputs: { disabled: "disabledChange" }, features: [\u0275\u0275ProvidersFeature([provideValueAccessor(() => _CounterComponent)])], decls: 7, vars: 18, consts: [["counter", "", 1, "flex", "items-center", "text-base"], ["decrease", "", "icon", "", "ripple", "", "type", "button", 1, "border-secondary", "text-secondary", "z-10", "h-12", "w-12", "rounded-l", "rounded-r-none", "border", 3, "disabled", "appTooltip"], ["value", "", 1, "border-secondary", "relative", "z-0", "-mx-px", "flex", "h-12", "min-w-16", "flex-1", "items-center", "justify-center", "border", "focus-within:z-20"], [3, "px-3"], ["type", "text", "inputmode", "decimal", 1, "absolute", "inset-0", "h-full", "w-full", "min-w-0", "rounded-none", "p-2", "opacity-0", "focus:opacity-100", 3, "ngModelChange", "keydown", "focus", "blur", "disabled", "ngModel"], [1, "flex", "flex-col", "justify-center", "space-y-1"], ["increase", "", "icon", "", "ripple", "", "type", "button", 1, "border-secondary", "text-secondary", "z-10", "h-12", "w-12", "rounded-l-none", "rounded-r", "border", 3, "disabled", "appTooltip"], ["decrease", "", "icon", "", "ripple", "", "type", "button", 1, "border-secondary", "text-secondary", "z-10", "h-12", "w-12", "rounded-l", "rounded-r-none", "border", 3, "click", "disabled", "appTooltip"], ["increase", "", "icon", "", "ripple", "", "type", "button", "appTooltipPosition", "above", 1, "border-secondary", "text-secondary", "z-10", "h-5.5", "w-5.5", "min-w-0", "rounded-sm", "border", "text-sm", 3, "click", "disabled", "appTooltip"], ["decrease", "", "icon", "", "ripple", "", "type", "button", 1, "border-secondary", "text-secondary", "z-10", "h-5.5", "w-5.5", "min-w-0", "rounded-sm", "border", "text-sm", 3, "click", "disabled", "appTooltip"], ["increase", "", "icon", "", "ripple", "", "type", "button", 1, "border-secondary", "text-secondary", "z-10", "h-12", "w-12", "rounded-l-none", "rounded-r", "border", 3, "click", "disabled", "appTooltip"]], template: function CounterComponent_Template(rf, ctx) {
       if (rf & 1) {
         \u0275\u0275elementStart(0, "div", 0);
-        \u0275\u0275conditionalCreate(1, CounterComponent_Conditional_1_Template, 4, 4, "button", 1);
+        \u0275\u0275conditionalCreate(1, CounterComponent_Conditional_1_Template, 4, 5, "button", 1);
         \u0275\u0275elementStart(2, "div", 2);
         \u0275\u0275conditionalCreate(3, CounterComponent_Conditional_3_Template, 2, 3, "span", 3);
         \u0275\u0275elementStart(4, "input", 4);
@@ -6041,7 +6052,7 @@ var CounterComponent = class _CounterComponent {
         \u0275\u0275elementEnd();
         \u0275\u0275controlCreate();
         \u0275\u0275elementEnd();
-        \u0275\u0275conditionalCreate(5, CounterComponent_Conditional_5_Template, 9, 8, "div", 5)(6, CounterComponent_Conditional_6_Template, 4, 4, "button", 6);
+        \u0275\u0275conditionalCreate(5, CounterComponent_Conditional_5_Template, 9, 10, "div", 5)(6, CounterComponent_Conditional_6_Template, 4, 5, "button", 6);
         \u0275\u0275elementEnd();
       }
       if (rf & 2) {
@@ -6059,7 +6070,7 @@ var CounterComponent = class _CounterComponent {
         \u0275\u0275advance();
         \u0275\u0275conditional(ctx.compact() ? 5 : 6);
       }
-    }, dependencies: [FormsModule, DefaultValueAccessor, NgControlStatus, NgModel, IconComponent, TranslatePipe], styles: ["\n[counter].disabled[_ngcontent-%COMP%] {\n  pointer-events: none;\n  opacity: 30%;\n}\n\n/*# sourceMappingURL=counter.component.css.map */"] });
+    }, dependencies: [FormsModule, DefaultValueAccessor, NgControlStatus, NgModel, IconComponent, TooltipDirective, TranslatePipe], styles: ["\n[counter].disabled[_ngcontent-%COMP%] {\n  pointer-events: none;\n  opacity: 30%;\n}\n\n/*# sourceMappingURL=counter.component.css.map */"] });
   }
 };
 (() => {
@@ -6082,6 +6093,7 @@ var CounterComponent = class _CounterComponent {
                     [disabled]="disabled() || at_min()"
                     (click)="remove($event)"
                     [attr.aria-label]="'COMMON.DECREASE' | translate"
+                    [appTooltip]="'\u2212' + step_text()"
                 >
                     <icon>remove</icon>
                 </button>
@@ -6126,6 +6138,8 @@ var CounterComponent = class _CounterComponent {
                         [disabled]="disabled() || at_max()"
                         (click)="add($event)"
                         [attr.aria-label]="'COMMON.INCREASE' | translate"
+                        [appTooltip]="'+' + step_text()"
+                        appTooltipPosition="above"
                     >
                         <icon>add</icon>
                     </button>
@@ -6138,6 +6152,7 @@ var CounterComponent = class _CounterComponent {
                         [disabled]="disabled() || at_min()"
                         (click)="remove($event)"
                         [attr.aria-label]="'COMMON.DECREASE' | translate"
+                        [appTooltip]="'\u2212' + step_text()"
                     >
                         <icon>remove</icon>
                     </button>
@@ -6152,16 +6167,17 @@ var CounterComponent = class _CounterComponent {
                     [disabled]="disabled() || at_max()"
                     (click)="add($event)"
                     [attr.aria-label]="'COMMON.INCREASE' | translate"
+                    [appTooltip]="'+' + step_text()"
                 >
                     <icon>add</icon>
                 </button>
             }
         </div>
-    `, providers: [provideValueAccessor(() => CounterComponent)], imports: [FormsModule, IconComponent, TranslatePipe], styles: ["/* angular:styles/component:css;a6b2eba167820a19f3bfe4858772015401d059291041c0f38f39de4e622992d8;/home/runner/work/user-interfaces/user-interfaces/libs/form-fields/src/lib/counter.component.ts */\n[counter].disabled {\n  pointer-events: none;\n  opacity: 30%;\n}\n/*! tailwindcss v4.2.4 | MIT License | https://tailwindcss.com */\n/*# sourceMappingURL=counter.component.css.map */\n"] }]
+    `, providers: [provideValueAccessor(() => CounterComponent)], imports: [FormsModule, IconComponent, TooltipDirective, TranslatePipe], styles: ["/* angular:styles/component:css;a6b2eba167820a19f3bfe4858772015401d059291041c0f38f39de4e622992d8;/home/runner/work/user-interfaces/user-interfaces/libs/form-fields/src/lib/counter.component.ts */\n[counter].disabled {\n  pointer-events: none;\n  opacity: 30%;\n}\n/*! tailwindcss v4.2.4 | MIT License | https://tailwindcss.com */\n/*# sourceMappingURL=counter.component.css.map */\n"] }]
   }], null, { step: [{ type: Input, args: [{ isSignal: true, alias: "step", required: false }] }], max: [{ type: Input, args: [{ isSignal: true, alias: "max", required: false }] }], min: [{ type: Input, args: [{ isSignal: true, alias: "min", required: false }] }], render_fn: [{ type: Input, args: [{ isSignal: true, alias: "render_fn", required: false }] }], input_id: [{ type: Input, args: [{ isSignal: true, alias: "input_id", required: false }] }], compact: [{ type: Input, args: [{ isSignal: true, alias: "compact", required: false }] }], disabled: [{ type: Input, args: [{ isSignal: true, alias: "disabled", required: false }] }, { type: Output, args: ["disabledChange"] }] });
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(CounterComponent, { className: "CounterComponent", filePath: "libs/form-fields/src/lib/counter.component.ts", lineNumber: 117 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(CounterComponent, { className: "CounterComponent", filePath: "libs/form-fields/src/lib/counter.component.ts", lineNumber: 123 });
 })();
 
 // libs/components/src/lib/controls/spinner.component.ts
@@ -16540,5 +16556,5 @@ var CateringComponent = class _CateringComponent {
 export {
   CateringComponent
 };
-//# debugId=bbf66b78-550b-5dc8-8039-3164f93be663
-//# sourceMappingURL=catering.component-Z24UUJUZ.js.map
+//# debugId=dff6113f-2730-567e-a21c-d28dcb512ee3
+//# sourceMappingURL=catering.component-BPRDP2EU.js.map
