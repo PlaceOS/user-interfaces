@@ -6813,15 +6813,15 @@ var DEFAULT_SETTINGS = {
 // libs/common/src/lib/version.ts
 var VERSION = {
   "dirty": false,
-  "raw": "beb6481",
-  "hash": "beb6481",
+  "raw": "71f85f2",
+  "hash": "71f85f2",
   "distance": null,
   "tag": null,
   "semver": null,
-  "suffix": "beb6481",
+  "suffix": "71f85f2",
   "semverString": null,
   "version": "1.12.0",
-  "time": 1796093151474
+  "time": 1796094036759
 };
 
 // libs/common/src/lib/placeos.ts
@@ -8961,5 +8961,5 @@ export {
   SettingsService,
   ConsoleHistoryService
 };
-//# debugId=2984ce2c-d857-5c11-afa6-6e7311d55334
-//# sourceMappingURL=chunk-QUR7Z5PL.js.map
+//# debugId=05226a13-f481-5a6f-881e-3a71c8377405
+//# sourceMappingURL=chunk-M2TZRU3Z.js.map

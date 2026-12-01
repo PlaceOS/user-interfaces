@@ -3,11 +3,11 @@ import {
   setHours,
   setInternalUserDomain,
   subDays
-} from "./chunk-6NQB7XEY.js";
+} from "./chunk-PZ6AYCIV.js";
 import {
   TranslatePipe
-} from "./chunk-KEQVGQO7.js";
-import "./chunk-XWRLXAGD.js";
+} from "./chunk-XBXBZ3CP.js";
+import "./chunk-OMFJQJUG.js";
 import {
   MAX_REMOTE_DEBUG_COMMANDS,
   OrganisationService,
@@ -37,7 +37,7 @@ import {
   serviceWorkerUpdate,
   setupCache,
   toQueryString
-} from "./chunk-EHHT36NM.js";
+} from "./chunk-66KWJQS4.js";
 import {
   AsyncHandler,
   Bp,
@@ -83,7 +83,7 @@ import {
   waitForCurrentUser,
   wi,
   withTimeout
-} from "./chunk-QUR7Z5PL.js";
+} from "./chunk-M2TZRU3Z.js";
 import {
   IconComponent,
   toasts
@@ -346,7 +346,7 @@ var ServiceWorkerUpdateCardComponent = class _ServiceWorkerUpdateCardComponent {
 // libs/components/src/lib/global-loading.component.ts
 var NativeDomainOverlayLoaderComponent_Conditional_0_Defer_1_DepsFn = () => [
   /* @ts-ignore */
-  import("./native-domain-overlay.component-CPCJU527.js").then((m) => m.NativeDomainOverlayComponent)
+  import("./native-domain-overlay.component-YTTIC3TH.js").then((m) => m.NativeDomainOverlayComponent)
 ];
 function NativeDomainOverlayLoaderComponent_Conditional_0_Defer_0_Template(rf, ctx) {
   if (rf & 1) {
@@ -474,7 +474,7 @@ var NativeDomainOverlayLoaderComponent = class _NativeDomainOverlayLoaderCompone
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(NativeDomainOverlayLoaderComponent, () => [
     /* @ts-ignore */
-    import("./native-domain-overlay.component-CPCJU527.js").then((m) => m.NativeDomainOverlayComponent)
+    import("./native-domain-overlay.component-YTTIC3TH.js").then((m) => m.NativeDomainOverlayComponent)
   ], (NativeDomainOverlayComponent) => {
     setClassMetadata(NativeDomainOverlayLoaderComponent, [{
       type: Component,
@@ -10557,7 +10557,7 @@ async function authority() {
 // apps/outlook-addin/src/app/app.component.ts
 var AppComponent_Defer_2_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-5QFYLIE5.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-3FAKWJYY.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
 function AppComponent_Defer_0_Template(rf, ctx) {
   if (rf & 1) {
@@ -10767,7 +10767,7 @@ var AppComponent = class _AppComponent extends AsyncHandler {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-5QFYLIE5.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-3FAKWJYY.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -10809,7 +10809,7 @@ var routes = [
     children: [
       {
         path: "calendar",
-        loadComponent: () => import("./calendar-pane.component-R5SE4AVA.js").then((m) => m.CalendarPaneComponent)
+        loadComponent: () => import("./calendar-pane.component-IYMTH4GJ.js").then((m) => m.CalendarPaneComponent)
       },
       { path: "**", redirectTo: "calendar" }
     ]
