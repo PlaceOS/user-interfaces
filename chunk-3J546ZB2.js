@@ -1,6 +1,6 @@
 import {
   i18n
-} from "./chunk-G4OW6CUH.js";
+} from "./chunk-PRAEOQ7L.js";
 import {
   Component,
   DestroyRef,
@@ -363,4 +363,4 @@ export {
   toSignal
 };
 //# debugId=5cbf9e64-13c4-517c-af55-1e0f34192662
-//# sourceMappingURL=chunk-JBJFO3MS.js.map
+//# sourceMappingURL=chunk-3J546ZB2.js.map
