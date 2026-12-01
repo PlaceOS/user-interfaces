@@ -3,15 +3,15 @@ import {
   REMOTE_SETUP_MODULE,
   RemoteSetupService,
   remoteSetupCommandBinding
-} from "./chunk-HMBLREPR.js";
-import "./chunk-LTMZ4ZET.js";
+} from "./chunk-3KOZWR35.js";
+import "./chunk-BQXXAYY7.js";
 import {
   AnnounceDirective,
   CONTROL_STORE_KEY
-} from "./chunk-MOOKOEGM.js";
+} from "./chunk-LKXW2S3X.js";
 import {
   TranslatePipe
-} from "./chunk-GEPG2DWV.js";
+} from "./chunk-IIPK45KP.js";
 import "./chunk-BK752FLA.js";
 import {
   LazySentryErrorHandler,
@@ -36,7 +36,7 @@ import {
   serviceWorkerUpdate,
   setMocks,
   toQueryString
-} from "./chunk-S7RLX3PU.js";
+} from "./chunk-7FOHZTG3.js";
 import {
   AsyncHandler,
   Bp,
@@ -71,11 +71,12 @@ import {
   unique,
   user_groups_failed,
   user_groups_loaded
-} from "./chunk-CH7U2JDR.js";
+} from "./chunk-T7GQAE7W.js";
 import "./chunk-VDB2KPKK.js";
 import {
   toasts
 } from "./chunk-VYGKICOK.js";
+import "./chunk-5IEOQCCI.js";
 import {
   IconComponent
 } from "./chunk-5NUS6RU6.js";
@@ -10925,7 +10926,7 @@ function controlRemoteSetup(router) {
 // apps/control/src/app/app.component.ts
 var AppComponent_Defer_2_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-D5ZIIG5F.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-L2GZWQM3.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
 function AppComponent_Defer_0_Template(rf, ctx) {
   if (rf & 1) {
@@ -10969,7 +10970,7 @@ var AppComponent = _AppComponent;
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-D5ZIIG5F.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-L2GZWQM3.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -11042,22 +11043,22 @@ var routes = [
   { path: "unauthorised", component: UnauthorisedComponent },
   {
     path: "bootstrap",
-    loadComponent: () => import("./bootstrap.component-UDULYXBS.js").then((m) => m.BootstrapComponent),
+    loadComponent: () => import("./bootstrap.component-7KMLFT6H.js").then((m) => m.BootstrapComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "panel/:system",
-    loadComponent: () => import("./main-view.component-DZ2NLIDD.js").then((m) => m.ControlMainViewComponent),
+    loadComponent: () => import("./main-view.component-Q7IWGVVY.js").then((m) => m.ControlMainViewComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     matcher: tabbedRouteMatcher,
-    loadComponent: () => import("./tabbed-view.component-YT2ML63O.js").then((m) => m.ControlTabbedViewComponent),
+    loadComponent: () => import("./tabbed-view.component-N7LTOROM.js").then((m) => m.ControlTabbedViewComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "panel/:system/call",
-    loadComponent: () => import("./video-call-view.component-NQ4FVO3M.js").then((m) => m.ControlVideoCallViewComponent),
+    loadComponent: () => import("./video-call-view.component-FUFO2U65.js").then((m) => m.ControlVideoCallViewComponent),
     canActivate: [AuthorisedUserGuard]
   },
   { path: "**", redirectTo: "bootstrap" }
@@ -11086,5 +11087,5 @@ bootstrapApplication(AppComponent, {
     }
   ]
 }).catch((err) => console.error(err));
-//# debugId=a4b08fbd-f97e-53b0-bb44-c9ad39e9a4cd
+//# debugId=afa7aa66-0413-59ea-a187-c84460991977
 //# sourceMappingURL=main.js.map
