@@ -25,12 +25,12 @@ export type Map3DKind = (typeof MAP_3D_KINDS)[number];
 
 /** Height in metres given to each kind unless the user sets another. */
 export const DEFAULT_HEIGHTS: Readonly<Record<Map3DKind, number>> = {
-    wall: 1.2,
-    glass: 1.2,
-    partition: 0.6,
-    desk: 0.74,
-    seat: 0.45,
-    furniture: 0.5,
+    wall: 0.3,
+    glass: 0.3,
+    partition: 0.2,
+    desk: 0.4,
+    seat: 0.25,
+    furniture: 0.3,
     space: 0,
     label: 0,
     flat: 0,

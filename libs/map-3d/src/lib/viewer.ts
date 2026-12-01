@@ -197,6 +197,10 @@ const PREMULTIPLIED_BLENDING = {
 const _corner_point = new Vector3();
 /** Scratch point for `_project` */
 const _view_point = new Vector3();
+/** Scratch vectors for the screen boxes of the labels */
+const _label_point = new Vector3();
+const _label_right = new Vector3();
+const _label_up = new Vector3();
 /** Metres a highlight is drawn above the top of what it marks */
 const HIGHLIGHT_LIFT = 0.03;
 /**
@@ -213,6 +217,16 @@ const MOBILE_TEXTURE_SIZE = 2048;
 /** Metres across assumed for a map with no 3D view */
 const FALLBACK_SPAN = 45;
 const GLASS_OPACITY = 0.42;
+/** Share of its saturation the floor keeps, so status colours stand out from it */
+const FLOOR_SATURATION = 0.5;
+/** How far the floor is lightened towards white */
+const FLOOR_LIGHTEN = 0.3;
+/** Colour that toned raised elements are lightened towards, in linear RGB */
+const TONE_COLOUR = [0.85, 0.87, 0.91];
+/** Colour of the outline of the element under the pointer that can be acted on */
+const POINTED_COLOUR = 0x1f2937;
+/** Share of a label's box that counts when labels are checked for overlap */
+const LABEL_BOX = 0.8;
 const SELECT_COLOUR = 0x2563eb;
 const HOVER_COLOUR = 0xf59e0b;
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -1102,6 +1116,14 @@ export class Map3DViewer {
     private _view_size = { width: 1, height: 1 };
     private _overlay_instances: OverlayInstance[] = [];
     private _actions: Map3DAction[] = [];
+    /** Outline and tint of the element under the pointer that an action is set on */
+    private _pointed: LineSegments<BufferGeometry, LineBasicMaterial>;
+    private _pointed_fill: Mesh<BufferGeometry, MeshBasicMaterial>;
+    private _pointed_ref = '';
+    /** The shapes drawn by the element with each ID and by the elements inside it */
+    private _shapes_by_id: Map<string, MapShape[]> | null = null;
+    /** CSS that shows, in the space layer, the elements the host has set a fill on */
+    private _styled_css = '';
     /** Whether any overlay is only shown while its element is hovered */
     private _has_hover_overlays = false;
     private _action_handlers = new Map<string, (e: Event) => void>();
@@ -1160,22 +1182,32 @@ export class Map3DViewer {
             'position: absolute; inset: 0; z-index: 0; pointer-events: none;';
         this.container.appendChild(this.overlays);
 
-        this._floor = new Mesh(
-            new BufferGeometry(),
-            new MeshBasicMaterial({ transparent: true }),
-        );
+        const floor = new MeshBasicMaterial({ transparent: true });
+        floor.onBeforeCompile = (shader) => {
+            shader.fragmentShader = shader.fragmentShader.replace(
+                '#include <map_fragment>',
+                `#include <map_fragment>
+                float floor_grey = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+                diffuseColor.rgb = mix(vec3(floor_grey), diffuseColor.rgb, ${FLOOR_SATURATION.toFixed(3)});
+                diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), ${FLOOR_LIGHTEN.toFixed(3)});`,
+            );
+        };
+        this._floor = new Mesh(new BufferGeometry(), floor);
         // Only the side of a face towards the camera is drawn: tops face up
         // and sides face out, and the faces below them are never seen
         const solid = new MeshBasicMaterial({
             vertexColors: true,
         });
-        // Vertical faces carry a vertex shade below 1. Ones darker than
-        // MIN_SIDE_COLOUR are drawn at it, so the faces of black walls show.
+        // The red channel of a vertex colour is its shade, below 1 on a
+        // vertical face, and the green channel is its tone. Vertical faces
+        // darker than MIN_SIDE_COLOUR are drawn at it, so the faces of
+        // black walls show.
         solid.onBeforeCompile = (shader) => {
             shader.fragmentShader = shader.fragmentShader.replace(
                 '#include <color_fragment>',
-                `if (vColor.r < 0.99) diffuseColor.rgb = max(diffuseColor.rgb, vec3(${MIN_SIDE_COLOUR.toFixed(3)}));
-                #include <color_fragment>`,
+                `diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${TONE_COLOUR.map((_) => _.toFixed(3)).join(', ')}), vColor.g);
+                if (vColor.r < 0.99) diffuseColor.rgb = max(diffuseColor.rgb, vec3(${MIN_SIDE_COLOUR.toFixed(3)}));
+                diffuseColor.rgb *= vColor.r;`,
             );
         };
         this._solid = new Mesh(new BufferGeometry(), solid);
@@ -1217,6 +1249,8 @@ export class Map3DViewer {
         this._selection_fill = this._tint(SELECT_COLOUR, 0.4);
         this._hover = this._outline(HOVER_COLOUR);
         this._hover_fill = this._tint(HOVER_COLOUR, 0.25);
+        this._pointed = this._outline(POINTED_COLOUR);
+        this._pointed_fill = this._tint(0xffffff, 0.3);
         this._floor.visible = false;
         this._scene.add(
             this._floor,
@@ -1225,8 +1259,10 @@ export class Map3DViewer {
             this._glass_depth,
             this._spaces,
             this._labels,
+            this._pointed_fill,
             this._hover_fill,
             this._selection_fill,
+            this._pointed,
             this._hover,
             this._selection,
         );
@@ -1287,6 +1323,7 @@ export class Map3DViewer {
             this._hover_pointer = null;
             this._setHover(null);
             this._showHoverOverlays(null);
+            this._setPointed(null);
         });
         // The texture canvases are released after upload, so draw them again
         this._listen(this.canvas, 'webglcontextrestored', () => {
@@ -1360,6 +1397,10 @@ export class Map3DViewer {
         this._hover_shape = null;
         this._setOutline(this._selection, this._selection_fill, []);
         this._setOutline(this._hover, this._hover_fill, []);
+        this._shapes_by_id = null;
+        this._pointed_ref = '';
+        this._setOutline(this._pointed, this._pointed_fill, []);
+        this.container.style.cursor = '';
         this.refresh();
         // What is under the pointer is on the new map
         this._queueHoverCheck();
@@ -1732,13 +1773,18 @@ export class Map3DViewer {
     /** Apply CSS to the map's SVG elements. Mapping of CSS selector to declarations. */
     public setStyles(styles: Record<string, string>) {
         let style_content = '';
+        let styled = '';
         for (const [selector, css_text] of Object.entries(styles)) {
-            if (css_text) {
-                style_content += `svg ${cleanCssSelector(selector)} { ${css_text} }\n`;
+            if (!css_text) continue;
+            const clean = cleanCssSelector(selector);
+            style_content += `svg ${clean} { ${css_text} }\n`;
+            if (/(^|[;\s])fill\s*:/.test(css_text) && !clean.includes(',')) {
+                styled += `svg ${clean}, svg ${clean} * { visibility: visible !important; }\n`;
             }
         }
         if (style_content !== this.styles_string) {
             this.styles_string = style_content;
+            this._styled_css = styled;
             this._renderMapImage();
         }
     }
@@ -2216,9 +2262,12 @@ export class Map3DViewer {
         const has_labels = !!this.parsed.svg.querySelector(
             `[${KIND_ATTR}="label"]`,
         );
-        const has_spaces = !!this.parsed.svg.querySelector(
-            `[${KIND_ATTR}="space"]`,
-        );
+        // Fills set by the host, such as a booking status, are drawn in the
+        // space layer too, where the floor's muted colours do not reach them
+        const styled = this._styled_css;
+        const has_spaces =
+            !!styled ||
+            !!this.parsed.svg.querySelector(`[${KIND_ATTR}="space"]`);
         const svg_text = new XMLSerializer().serializeToString(this.parsed.svg);
         const [floor, labels, spaces] = await Promise.all([
             this._rasterise(svg_text, width, height, FLOOR_CSS),
@@ -2231,7 +2280,7 @@ export class Map3DViewer {
                       svg_text,
                       Math.max(1, Math.round(width / 2)),
                       Math.max(1, Math.round(height / 2)),
-                      SPACE_CSS,
+                      `${SPACE_CSS}\n${styled}`,
                   )
                 : null,
         ]);
@@ -2676,6 +2725,62 @@ export class Map3DViewer {
         this._labels.updateMatrixWorld(true);
     }
 
+    /**
+     * Hide each label that would be drawn over a larger one. The larger
+     * labels are placed first, and a label shows again once the view has
+     * room for it.
+     */
+    private _cullLabels() {
+        const labels = this._labels.children;
+        if (labels.length < 2) return;
+        const { width, height } = this._view_size;
+        const camera = this._camera;
+        _label_right.setFromMatrixColumn(camera.matrixWorld, 0);
+        _label_up.setFromMatrixColumn(camera.matrixWorld, 1);
+        const boxes: { label: (typeof labels)[number]; box: number[] }[] = [];
+        for (const label of labels) {
+            if ((label.userData['part'] as LabelPart).flat) continue;
+            const centre = _label_point.copy(label.position).project(camera);
+            const x = ((centre.x + 1) / 2) * width;
+            const y = ((1 - centre.y) / 2) * height;
+            const side = _label_point
+                .copy(label.position)
+                .addScaledVector(_label_right, label.scale.x / 2)
+                .project(camera);
+            const half_width =
+                Math.abs(((side.x + 1) / 2) * width - x) * LABEL_BOX;
+            const top = _label_point
+                .copy(label.position)
+                .addScaledVector(_label_up, label.scale.y / 2)
+                .project(camera);
+            const half_height =
+                Math.abs(((1 - top.y) / 2) * height - y) * LABEL_BOX;
+            boxes.push({
+                label,
+                box: [
+                    x - half_width,
+                    y - half_height,
+                    x + half_width,
+                    y + half_height,
+                ],
+            });
+        }
+        const area = (box: number[]) => (box[2] - box[0]) * (box[3] - box[1]);
+        boxes.sort((a, b) => area(b.box) - area(a.box));
+        const placed: number[][] = [];
+        for (const { label, box } of boxes) {
+            const covered = placed.some(
+                (other) =>
+                    box[0] < other[2] &&
+                    box[2] > other[0] &&
+                    box[1] < other[3] &&
+                    box[3] > other[1],
+            );
+            label.visible = !covered;
+            if (!covered) placed.push(box);
+        }
+    }
+
     /** Remove the labels and their textures */
     private _clearLabels() {
         for (const { texture } of this._label_parts) texture.dispose();
@@ -2981,6 +3086,7 @@ export class Map3DViewer {
             this._fitClipPlanes();
             this._chooseLayerGeometry();
             this._faceLabels();
+            this._cullLabels();
             this._renderer.render(this._scene, this._camera);
             this._updateOverlayPositions();
         });
@@ -3150,6 +3256,7 @@ export class Map3DViewer {
                 this._labels.children,
                 false,
             )) {
+                if (!hit.object.visible) continue;
                 const part = hit.object.userData['part'] as LabelPart;
                 const { mask, size } = part;
                 if (!mask || !size || !hit.uv) continue;
@@ -3256,8 +3363,9 @@ export class Map3DViewer {
      * the end of the move checks it again.
      */
     private _queueHoverCheck() {
-        if (!this.onHover && !this._has_hover_overlays) return;
-        if (this._hover_frame_id !== null || this._destroyed) return;
+        const wanted =
+            this.onHover || this._has_hover_overlays || this._actions.length;
+        if (!wanted || this._hover_frame_id !== null || this._destroyed) return;
         this._hover_frame_id = requestAnimationFrame(() => {
             this._hover_frame_id = null;
             const pointer = this._hover_pointer;
@@ -3265,7 +3373,95 @@ export class Map3DViewer {
             const hit = this._hit(pointer, true);
             if (this.onHover) this._setHover(hit ? this._shapeAt(hit) : null);
             this._showHoverOverlays(hit?.point || null);
+            this._setPointed(hit?.point || null);
         });
+    }
+
+    /**
+     * Mark the element under the pointer that a press would act on, and show
+     * the pointer cursor over it.
+     * @param point Position of the pointer on the map, 0 to 1 on each axis
+     */
+    private _setPointed(point: Map3DPoint | null) {
+        const action = point
+            ? this._actionAt(point, (_) =>
+                  _.events.some((event) => RELEASE_EVENTS.has(event)),
+              )
+            : null;
+        const ref = action && action.ref !== '*' ? action.ref : '';
+        if (ref === this._pointed_ref) return;
+        this._pointed_ref = ref;
+        this.container.style.cursor = ref ? 'pointer' : '';
+        this._setOutline(
+            this._pointed,
+            this._pointed_fill,
+            ref ? this._shapesOf(ref) : [],
+        );
+        this._invalidate();
+    }
+
+    /** The shapes drawn by the element with an ID and by the elements inside it */
+    private _shapesOf(id: string): MapShape[] {
+        if (!this._shapes_by_id) {
+            const by_id = new Map<string, MapShape[]>();
+            const svg = this.parsed?.svg;
+            for (const shape of this.parsed?.shapes || []) {
+                let element: Element | null = shape.element;
+                while (element && element !== svg) {
+                    const element_id = element.getAttribute('id');
+                    if (element_id) {
+                        const list = by_id.get(element_id);
+                        if (list) list.push(shape);
+                        else by_id.set(element_id, [shape]);
+                    }
+                    element = element.parentElement;
+                }
+            }
+            this._shapes_by_id = by_id;
+        }
+        return this._shapes_by_id.get(id) || [];
+    }
+
+    /**
+     * The action to run for a position on the map: of the actions that
+     * match, the one with the highest priority, then on the smallest element.
+     */
+    private _actionAt(
+        norm: Map3DPoint,
+        matches: (action: Map3DAction) => boolean,
+    ): Map3DAction | null {
+        if (!this.map?.element_bounds) return null;
+        let best: Map3DAction | null = null;
+        let best_area = Number.POSITIVE_INFINITY;
+        for (const action of this._actions) {
+            if (!matches(action)) continue;
+            if (action.ref === '*') {
+                if (!best) best = action;
+                continue;
+            }
+            const bounds = this.map.element_bounds.get(action.ref);
+            if (!bounds) continue;
+            if (
+                norm.x < bounds.x ||
+                norm.x > bounds.x + bounds.w ||
+                norm.y < bounds.y ||
+                norm.y > bounds.y + bounds.h
+            ) {
+                continue;
+            }
+            const area = bounds.w * bounds.h;
+            if (
+                !best ||
+                best.ref === '*' ||
+                (action.priority || 0) > (best.priority || 0) ||
+                ((action.priority || 0) === (best.priority || 0) &&
+                    area < best_area)
+            ) {
+                best = action;
+                best_area = area;
+            }
+        }
+        return best;
     }
 
     /**
@@ -3321,36 +3517,7 @@ export class Map3DViewer {
         if (!hit) return;
         const norm = hit.point;
 
-        let best: Map3DAction | null = null;
-        let best_area = Number.POSITIVE_INFINITY;
-        for (const action of this._actions) {
-            if (!action.events.includes(event_name)) continue;
-            if (action.ref === '*') {
-                if (!best) best = action;
-                continue;
-            }
-            const bounds = this.map.element_bounds.get(action.ref);
-            if (!bounds) continue;
-            if (
-                norm.x < bounds.x ||
-                norm.x > bounds.x + bounds.w ||
-                norm.y < bounds.y ||
-                norm.y > bounds.y + bounds.h
-            ) {
-                continue;
-            }
-            const area = bounds.w * bounds.h;
-            if (
-                !best ||
-                best.ref === '*' ||
-                (action.priority || 0) > (best.priority || 0) ||
-                ((action.priority || 0) === (best.priority || 0) &&
-                    area < best_area)
-            ) {
-                best = action;
-                best_area = area;
-            }
-        }
+        const best = this._actionAt(norm, (_) => _.events.includes(event_name));
         if (!best) return;
 
         const now = Date.now();
