@@ -5,6 +5,7 @@ import {
 } from '@ngneat/spectator/vitest';
 import {
     clearToasts,
+    i18n,
     OrganisationService,
     SettingsService,
     toasts,
@@ -78,7 +79,7 @@ describe('EmailTemplatesStateService', () => {
     it('should reject templates that have no building zone', async () => {
         await expect(
             spectator.service.saveTemplate({ zone_id: '' } as EmailTemplate),
-        ).rejects.toBe('A building is required');
+        ).rejects.toEqual(new Error(i18n('COMMON.BUILDING_REQUIRED')));
         expect(ts_client.updateMetadata).not.toHaveBeenCalled();
     });
 

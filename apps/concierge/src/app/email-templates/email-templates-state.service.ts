@@ -184,7 +184,8 @@ export class EmailTemplatesStateService extends AsyncHandler {
     }
 
     public async saveTemplate(template: EmailTemplate, old_zone = '') {
-        if (!template.zone_id) throw 'A building is required';
+        if (!template.zone_id)
+            throw new Error(i18n('COMMON.BUILDING_REQUIRED'));
         const moved =
             !!template.id && !!old_zone && old_zone !== template.zone_id;
         if (!template.id) {
