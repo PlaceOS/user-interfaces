@@ -210,8 +210,10 @@ import { landingFeatures } from './landing-features';
                                 </div></ng-template
                             >
                             @if (isSelected(user)) {
+                                <!-- Tint only. It covers the row, so it must
+                                     let clicks through to the checkbox -->
                                 <div
-                                    class="bg-secondary absolute inset-0 !m-0 opacity-10"
+                                    class="bg-secondary pointer-events-none absolute inset-0 !m-0 opacity-10"
                                 ></div>
                             }
                         </div>
