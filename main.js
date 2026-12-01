@@ -1,24 +1,24 @@
 import {
   subMinutes
-} from "./chunk-3AQS2M6R.js";
+} from "./chunk-NBAVVBSK.js";
 import {
   REMOTE_SETUP_MOCK_SYSTEM,
   REMOTE_SETUP_MODULE,
   RemoteSetupService,
   bookingRemoteSetup,
   remoteSetupCommandBinding
-} from "./chunk-IVTQIMP7.js";
+} from "./chunk-KGS2MYTC.js";
 import {
   generateMockSpace,
   setHours,
   subDays
-} from "./chunk-NYV35OST.js";
+} from "./chunk-JBL3X4BY.js";
 import {
   AnnounceDirective
-} from "./chunk-RDTP2KCN.js";
+} from "./chunk-HUQQOZPG.js";
 import {
   TranslatePipe
-} from "./chunk-7YQRT7EA.js";
+} from "./chunk-OOX3HGJX.js";
 import "./chunk-2IFSAJXV.js";
 import "./chunk-EMTKG6LU.js";
 import "./chunk-QWD2RBH6.js";
@@ -45,7 +45,7 @@ import {
   serviceWorkerUpdate,
   setMocks,
   toQueryString
-} from "./chunk-OLYJWNIC.js";
+} from "./chunk-2DBJXI7G.js";
 import {
   AsyncHandler,
   Bp,
@@ -81,7 +81,7 @@ import {
   unique,
   user_groups_failed,
   user_groups_loaded
-} from "./chunk-PYSWVUHB.js";
+} from "./chunk-OVMOOQQK.js";
 import {
   toasts
 } from "./chunk-SH3SXK3M.js";
@@ -1218,7 +1218,7 @@ function provideControls() {
         if (!toasts().length)
           return;
         watcher.destroy();
-        import("./toast-outlet-5O34BAFW.js").then(({ attachToastOutlet }) => attachToastOutlet(injector), (error) => console.error("Failed to load the toasts", error));
+        import("./toast-outlet-DNHZ67MZ.js").then(({ attachToastOutlet }) => attachToastOutlet(injector), (error) => console.error("Failed to load the toasts", error));
       }, __spreadProps(__spreadValues({}, ngDevMode ? { debugName: "watcher" } : (
         /* istanbul ignore next */
         {}
@@ -10887,11 +10887,11 @@ function mocksInit() {
 // apps/booking-panel/src/app/app.component.ts
 var AppComponent_Defer_5_DepsFn = () => [
   /* @ts-ignore */
-  import("./chat.component-7NBHSJYW.js").then((m) => m.ChatComponent)
+  import("./chat.component-5DRHS4BI.js").then((m) => m.ChatComponent)
 ];
 var AppComponent_Defer_10_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-CAF5T7XZ.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-6BDSL6AS.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
 function AppComponent_Defer_3_Template(rf, ctx) {
   if (rf & 1) {
@@ -10956,9 +10956,9 @@ var AppComponent = _AppComponent;
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./chat.component-7NBHSJYW.js").then((m) => m.ChatComponent),
+    import("./chat.component-5DRHS4BI.js").then((m) => m.ChatComponent),
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-CAF5T7XZ.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-6BDSL6AS.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (ChatComponent, SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -11009,22 +11009,22 @@ var routes = [
   { path: "unauthorised", component: UnauthorisedComponent },
   {
     path: "bootstrap",
-    loadComponent: () => import("./bootstrap.component-QTACOYOQ.js").then((m) => m.BootstrapComponent),
+    loadComponent: () => import("./bootstrap.component-EBAGEEXV.js").then((m) => m.BootstrapComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "panel/:system_id",
-    loadComponent: () => import("./panel-view.component-3QO5DWEA.js").then((m) => m.PanelViewComponent),
+    loadComponent: () => import("./panel-view.component-RWSUC23F.js").then((m) => m.PanelViewComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "checkin/:system_id",
-    loadComponent: () => import("./checkin-view.component-67LUMENM.js").then((m) => m.CheckinViewComponent),
+    loadComponent: () => import("./checkin-view.component-I6CHIH2U.js").then((m) => m.CheckinViewComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "events/:system_id",
-    loadComponent: () => import("./event-panel.component-HZUR7P5R.js").then((m) => m.EventPanelComponent),
+    loadComponent: () => import("./event-panel.component-FJQJ5DOW.js").then((m) => m.EventPanelComponent),
     canActivate: [AuthorisedUserGuard]
   },
   { path: "**", redirectTo: "bootstrap" }

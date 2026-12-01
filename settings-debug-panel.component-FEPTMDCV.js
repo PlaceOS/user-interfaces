@@ -3,7 +3,7 @@ import {
 } from "./chunk-TS35A66M.js";
 import {
   CustomTooltipComponent
-} from "./chunk-UZQNXWDQ.js";
+} from "./chunk-GZFXDIH4.js";
 import {
   TooltipDirective
 } from "./chunk-MPGNJ6DJ.js";
@@ -15,11 +15,11 @@ import "./chunk-QWD2RBH6.js";
 import {
   Clipboard,
   OrganisationService
-} from "./chunk-OLYJWNIC.js";
+} from "./chunk-2DBJXI7G.js";
 import {
   DEFAULT_SETTINGS,
   SettingsService
-} from "./chunk-PYSWVUHB.js";
+} from "./chunk-OVMOOQQK.js";
 import "./chunk-SH3SXK3M.js";
 import {
   IconComponent
@@ -1246,4 +1246,4 @@ export {
   SettingsDebugPanelComponent
 };
 //# debugId=69d88699-7752-5254-8812-38739fdd7f22
-//# sourceMappingURL=settings-debug-panel.component-DCSX2UYH.js.map
+//# sourceMappingURL=settings-debug-panel.component-FEPTMDCV.js.map

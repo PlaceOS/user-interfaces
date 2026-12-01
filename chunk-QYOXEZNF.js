@@ -10,7 +10,7 @@ import {
 } from "./chunk-EMTKG6LU.js";
 import {
   i18n
-} from "./chunk-PYSWVUHB.js";
+} from "./chunk-OVMOOQQK.js";
 import {
   Component,
   ContentChildren,
@@ -227,6 +227,13 @@ var _OptionComponent = class _OptionComponent {
   pickOption() {
     if (!this.disabled)
       this._host.pick(this);
+  }
+  /**
+   * Pick the option from the keyboard. It clicks the option, so a
+   * `(click)` handler on the `app-option` runs as it does for the mouse.
+   */
+  click() {
+    this._element.nativeElement.click();
   }
   setActiveStyles() {
     var _a, _b;
@@ -522,7 +529,7 @@ var _AutocompleteTriggerDirective = class _AutocompleteTriggerDirective {
       this.close();
     } else if (event.key === "Enter" && ((_a = this._key_manager) == null ? void 0 : _a.activeItem)) {
       event.preventDefault();
-      this._key_manager.activeItem.pickOption();
+      this._key_manager.activeItem.click();
     } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       this.open();
       (_b = this._key_manager) == null ? void 0 : _b.onKeydown(event);
@@ -599,5 +606,5 @@ export {
   AutocompleteComponent,
   AutocompleteTriggerDirective
 };
-//# debugId=e92153e4-6a23-5cb0-91d6-47e911c2f94c
-//# sourceMappingURL=chunk-UVXFTJXJ.js.map
+//# debugId=0a60e68f-1af9-56f6-85d9-c02bdd915108
+//# sourceMappingURL=chunk-QYOXEZNF.js.map

@@ -1,3 +1,6 @@
+import {
+  Dialog
+} from "./chunk-Q6BVYBEJ.js";
 import "./chunk-3MB5JKS4.js";
 import {
   ComponentPortal,
@@ -149,7 +152,7 @@ var ToastStackComponent = _ToastStackComponent;
   }], null, null);
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(ToastStackComponent, { className: "ToastStackComponent", filePath: "libs/components/src/lib/controls/toast-outlet.ts", lineNumber: 46 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(ToastStackComponent, { className: "ToastStackComponent", filePath: "libs/components/src/lib/controls/toast-outlet.ts", lineNumber: 47 });
 })();
 function attachToastOutlet(injector) {
   const overlay = injector.get(Overlay);
@@ -159,23 +162,33 @@ function attachToastOutlet(injector) {
     panelClass: "toast-pane"
   });
   const portal = new ComponentPortal(ToastStackComponent, null, injector);
+  const raise = () => {
+    var _a;
+    if (!overlay_ref.hasAttached())
+      return;
+    const host = overlay_ref.hostElement;
+    if (host.hasAttribute("popover")) {
+      host.hidePopover();
+      host.showPopover();
+    } else if (host.nextElementSibling) {
+      (_a = host.parentElement) == null ? void 0 : _a.appendChild(host);
+    }
+  };
+  const dialog_opened = injector.get(Dialog).afterOpened.subscribe(raise);
   let last_id = -1;
   const watcher = effect(() => {
-    var _a;
     const list = toasts();
     const newest = list[list.length - 1];
     if (!newest) {
       overlay_ref.detach();
       return;
     }
-    if (newest.id === last_id)
+    if (newest.id <= last_id)
       return;
     last_id = newest.id;
-    const host = overlay_ref.hostElement;
-    const on_top = ((_a = host.parentElement) == null ? void 0 : _a.lastElementChild) === host;
-    if (overlay_ref.hasAttached() && !on_top)
-      overlay_ref.detach();
-    if (!overlay_ref.hasAttached())
+    if (overlay_ref.hasAttached())
+      raise();
+    else
       overlay_ref.attach(portal);
     untracked(() => announcer.announce(newest.message, newest.type === "error" ? "assertive" : "polite"));
   }, __spreadProps(__spreadValues({}, ngDevMode ? { debugName: "watcher" } : (
@@ -184,6 +197,7 @@ function attachToastOutlet(injector) {
   )), { injector }));
   injector.get(DestroyRef).onDestroy(() => {
     watcher.destroy();
+    dialog_opened.unsubscribe();
     overlay_ref.dispose();
   });
 }
@@ -191,5 +205,5 @@ export {
   ToastStackComponent,
   attachToastOutlet
 };
-//# debugId=d60f2422-3fb0-52ad-8866-9bc0081e7486
-//# sourceMappingURL=toast-outlet-5O34BAFW.js.map
+//# debugId=b4eb273f-aafd-5b16-9cec-c6ad857afc8e
+//# sourceMappingURL=toast-outlet-DNHZ67MZ.js.map

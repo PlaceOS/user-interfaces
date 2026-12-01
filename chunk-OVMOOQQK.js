@@ -6357,15 +6357,15 @@ var HotkeysService = _HotkeysService;
 // libs/common/src/lib/version.ts
 var VERSION = {
   "dirty": false,
-  "raw": "93b32a9",
-  "hash": "93b32a9",
+  "raw": "5187d76",
+  "hash": "5187d76",
   "distance": null,
   "tag": null,
   "semver": null,
-  "suffix": "93b32a9",
+  "suffix": "5187d76",
   "semverString": null,
   "version": "1.12.0",
-  "time": 1796022256530
+  "time": 1796090164100
 };
 
 // libs/common/src/lib/settings.ts
@@ -8472,5 +8472,5 @@ export {
   themedLogo,
   SettingsService
 };
-//# debugId=bd17446b-fb62-5a95-baf0-0c9ebfa43607
-//# sourceMappingURL=chunk-PYSWVUHB.js.map
+//# debugId=e46f0a91-bc80-52ea-99d3-fc65a6c7ca3f
+//# sourceMappingURL=chunk-OVMOOQQK.js.map
