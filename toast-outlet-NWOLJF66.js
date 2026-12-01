@@ -1,3 +1,6 @@
+import {
+  Dialog
+} from "./chunk-CNLOXVUG.js";
 import "./chunk-QA77SYAA.js";
 import {
   ComponentPortal,
@@ -150,7 +153,7 @@ var ToastStackComponent = class _ToastStackComponent {
   }], null, null);
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(ToastStackComponent, { className: "ToastStackComponent", filePath: "libs/components/src/lib/controls/toast-outlet.ts", lineNumber: 46 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(ToastStackComponent, { className: "ToastStackComponent", filePath: "libs/components/src/lib/controls/toast-outlet.ts", lineNumber: 47 });
 })();
 function attachToastOutlet(injector) {
   const overlay = injector.get(Overlay);
@@ -160,6 +163,18 @@ function attachToastOutlet(injector) {
     panelClass: "toast-pane"
   });
   const portal = new ComponentPortal(ToastStackComponent, null, injector);
+  const raise = () => {
+    if (!overlay_ref.hasAttached())
+      return;
+    const host = overlay_ref.hostElement;
+    if (host.hasAttribute("popover")) {
+      host.hidePopover();
+      host.showPopover();
+    } else if (host.nextElementSibling) {
+      host.parentElement?.appendChild(host);
+    }
+  };
+  const dialog_opened = injector.get(Dialog).afterOpened.subscribe(raise);
   let last_id = -1;
   const watcher = effect(() => {
     const list = toasts();
@@ -168,14 +183,12 @@ function attachToastOutlet(injector) {
       overlay_ref.detach();
       return;
     }
-    if (newest.id === last_id)
+    if (newest.id <= last_id)
       return;
     last_id = newest.id;
-    const host = overlay_ref.hostElement;
-    const on_top = host.parentElement?.lastElementChild === host;
-    if (overlay_ref.hasAttached() && !on_top)
-      overlay_ref.detach();
-    if (!overlay_ref.hasAttached())
+    if (overlay_ref.hasAttached())
+      raise();
+    else
       overlay_ref.attach(portal);
     untracked(() => announcer.announce(newest.message, newest.type === "error" ? "assertive" : "polite"));
   }, __spreadProps(__spreadValues({}, ngDevMode ? { debugName: "watcher" } : (
@@ -184,6 +197,7 @@ function attachToastOutlet(injector) {
   )), { injector }));
   injector.get(DestroyRef).onDestroy(() => {
     watcher.destroy();
+    dialog_opened.unsubscribe();
     overlay_ref.dispose();
   });
 }
@@ -191,5 +205,5 @@ export {
   ToastStackComponent,
   attachToastOutlet
 };
-//# debugId=4d7d7b51-59fb-5b41-8710-17ce66d94f6e
-//# sourceMappingURL=toast-outlet-GP55DOXO.js.map
+//# debugId=1c23c9b4-a9ce-579f-9cdf-974963140a37
+//# sourceMappingURL=toast-outlet-NWOLJF66.js.map

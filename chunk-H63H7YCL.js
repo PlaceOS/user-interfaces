@@ -15,10 +15,10 @@ import {
 import {
   NG_VALUE_ACCESSOR,
   provideValueAccessor
-} from "./chunk-4NXFPZ2J.js";
+} from "./chunk-GSWFKWAS.js";
 import {
   AsyncHandler
-} from "./chunk-Q3L25UPO.js";
+} from "./chunk-HHGX75S4.js";
 import {
   IconComponent
 } from "./chunk-MFYMJDYK.js";
@@ -851,6 +851,13 @@ var OptionComponent = class _OptionComponent {
     if (!this.disabled)
       this._host.pick(this);
   }
+  /**
+   * Pick the option from the keyboard. It clicks the option, so a
+   * `(click)` handler on the `app-option` runs as it does for the mouse.
+   */
+  click() {
+    this._element.nativeElement.click();
+  }
   setActiveStyles() {
     this.active.set(true);
     this._element.nativeElement.scrollIntoView?.({ block: "nearest" });
@@ -1107,22 +1114,39 @@ var SelectComponent = class _SelectComponent {
         []
       )
     );
+    this._placeholder_label = null;
     this.display = this._display.asReadonly();
     afterEveryRender(() => {
       const text = this.selected().map((option) => option.getLabel()).join(", ");
       if (text !== this._display())
         this._display.set(text);
-      const host = this._element.nativeElement;
-      const placeholder = this.placeholder();
-      const own = host.hasAttribute("data-placeholder-label");
-      const labelled = host.hasAttribute("aria-label") || host.hasAttribute("aria-labelledby");
-      if (!placeholder || labelled && !own)
-        return;
-      if (host.getAttribute("aria-label") === placeholder)
-        return;
-      host.setAttribute("aria-label", placeholder);
-      host.setAttribute("data-placeholder-label", "");
+      this._labelFromPlaceholder();
     });
+  }
+  /**
+   * A combobox does not take its name from its text, so use the
+   * placeholder when the page gives the select no label. A label that the
+   * page sets later replaces it.
+   */
+  _labelFromPlaceholder() {
+    const host = this._element.nativeElement;
+    const current = host.getAttribute("aria-label");
+    const own = this._placeholder_label !== null && current === this._placeholder_label;
+    if (!own) {
+      this._placeholder_label = null;
+      if (current !== null || host.hasAttribute("aria-labelledby")) {
+        return;
+      }
+    }
+    const placeholder = host.hasAttribute("aria-labelledby") ? "" : this.placeholder();
+    if (!placeholder) {
+      if (own)
+        host.removeAttribute("aria-label");
+      this._placeholder_label = null;
+    } else if (placeholder !== current) {
+      host.setAttribute("aria-label", placeholder);
+      this._placeholder_label = placeholder;
+    }
   }
   isSelected(option) {
     const value = this.value();
@@ -1217,7 +1241,7 @@ var SelectComponent = class _SelectComponent {
       this.close();
     } else if (key === "Enter" || key === " " && !this._typing()) {
       event.preventDefault();
-      this._key_manager?.activeItem?.pickOption();
+      this._key_manager?.activeItem?.click();
     } else {
       this._key_manager?.onKeydown(event);
     }
@@ -1397,5 +1421,5 @@ export {
   toSignal,
   VirtualKeyboardComponent
 };
-//# debugId=5237ecaf-3ce1-5353-8e04-464290420f0a
-//# sourceMappingURL=chunk-MLDTP3EB.js.map
+//# debugId=84bb3eb8-7f6d-52f7-99ae-b869c163914f
+//# sourceMappingURL=chunk-H63H7YCL.js.map
