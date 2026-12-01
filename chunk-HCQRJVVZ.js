@@ -1,0 +1,10635 @@
+import {
+  CdkMenu,
+  CdkMenuItem,
+  CdkMenuTrigger
+} from "./chunk-VWZFNZSV.js";
+import {
+  DIALOG_DATA,
+  Dialog,
+  DialogRef
+} from "./chunk-PJEBZZHU.js";
+import {
+  OPTION_HOST,
+  OptionComponent,
+  SpinnerComponent
+} from "./chunk-KUHJFIZG.js";
+import {
+  FormFieldComponent
+} from "./chunk-SG3ANL33.js";
+import {
+  CustomTooltipComponent,
+  CustomTooltipData
+} from "./chunk-CES4JECC.js";
+import {
+  TooltipDirective
+} from "./chunk-KOMDKE77.js";
+import {
+  PANEL_POSITIONS,
+  VIEWPORT_MARGIN
+} from "./chunk-U5NH3S5F.js";
+import {
+  CdkConnectedOverlay,
+  CdkScrollable,
+  createGlobalPositionStrategy
+} from "./chunk-AVB434PZ.js";
+import {
+  SpacePipe
+} from "./chunk-LTMZ4ZET.js";
+import {
+  AnnounceDirective,
+  CONTROL_STORE_KEY
+} from "./chunk-MOOKOEGM.js";
+import {
+  TranslatePipe
+} from "./chunk-GEPG2DWV.js";
+import {
+  OrganisationService,
+  firstValueWhere,
+  toQueryString
+} from "./chunk-S7RLX3PU.js";
+import {
+  AsyncHandler,
+  CalendarEvent,
+  J,
+  Jp,
+  Mt,
+  Ra,
+  SettingsService,
+  Space,
+  Ua,
+  VERSION,
+  Wi,
+  currentUser,
+  d,
+  differenceInMinutes,
+  endOfDay,
+  eo,
+  errorMessage,
+  et,
+  flatten,
+  format,
+  getUnixTime,
+  i18n,
+  log,
+  oo,
+  padLength,
+  themedLogo,
+  unique,
+  ys
+} from "./chunk-CH7U2JDR.js";
+import {
+  ActiveDescendantKeyManager,
+  CdkTrapFocus
+} from "./chunk-VDB2KPKK.js";
+import {
+  notifyError,
+  notifySuccess
+} from "./chunk-VYGKICOK.js";
+import {
+  IconComponent
+} from "./chunk-5NUS6RU6.js";
+import {
+  DefaultValueAccessor,
+  FormsModule,
+  NG_VALUE_ACCESSOR,
+  NgControlStatus,
+  NgModel,
+  RangeValueAccessor
+} from "./chunk-QOEAI4NZ.js";
+import {
+  Router,
+  RouterLink,
+  RouterModule
+} from "./chunk-NPA7LE2B.js";
+import {
+  Component,
+  ContentChild,
+  ContentChildren,
+  DOCUMENT,
+  DatePipe,
+  DestroyRef,
+  Directive,
+  DomSanitizer,
+  ElementRef,
+  EventEmitter,
+  Injectable,
+  Injector,
+  Input,
+  NgComponentOutlet,
+  Output,
+  Pipe,
+  Renderer2,
+  SecurityContext,
+  ViewChild,
+  afterEveryRender,
+  afterRenderEffect,
+  booleanAttribute,
+  computed,
+  contentChild,
+  contentChildren,
+  effect,
+  first,
+  firstValueFrom,
+  forwardRef,
+  inject,
+  input,
+  linkedSignal,
+  map,
+  model,
+  output,
+  resource,
+  setClassMetadata,
+  signal,
+  untracked,
+  viewChild,
+  ɵsetClassDebugInfo,
+  ɵɵInheritDefinitionFeature,
+  ɵɵNgOnChangesFeature,
+  ɵɵProvidersFeature,
+  ɵɵadvance,
+  ɵɵanimateEnter,
+  ɵɵariaProperty,
+  ɵɵattribute,
+  ɵɵclassMap,
+  ɵɵclassProp,
+  ɵɵconditional,
+  ɵɵconditionalCreate,
+  ɵɵcontentQuerySignal,
+  ɵɵcontrol,
+  ɵɵcontrolCreate,
+  ɵɵdeclareLet,
+  ɵɵdefineComponent,
+  ɵɵdefineDirective,
+  ɵɵdefineInjectable,
+  ɵɵdefinePipe,
+  ɵɵdomElement,
+  ɵɵdomElementEnd,
+  ɵɵdomElementStart,
+  ɵɵdomListener,
+  ɵɵdomProperty,
+  ɵɵelement,
+  ɵɵelementContainer,
+  ɵɵelementEnd,
+  ɵɵelementStart,
+  ɵɵgetCurrentView,
+  ɵɵgetInheritedFactory,
+  ɵɵlistener,
+  ɵɵnextContext,
+  ɵɵpipe,
+  ɵɵpipeBind1,
+  ɵɵpipeBind2,
+  ɵɵprojection,
+  ɵɵprojectionDef,
+  ɵɵproperty,
+  ɵɵpureFunction1,
+  ɵɵpureFunction2,
+  ɵɵqueryAdvance,
+  ɵɵreadContextLet,
+  ɵɵreference,
+  ɵɵrepeater,
+  ɵɵrepeaterCreate,
+  ɵɵrepeaterTrackByIdentity,
+  ɵɵresetView,
+  ɵɵrestoreView,
+  ɵɵsanitizeHtml,
+  ɵɵstoreLet,
+  ɵɵstyleProp,
+  ɵɵtemplate,
+  ɵɵtemplateRefExtractor,
+  ɵɵtext,
+  ɵɵtextInterpolate,
+  ɵɵtextInterpolate1,
+  ɵɵtextInterpolate2,
+  ɵɵtwoWayBindingSet,
+  ɵɵtwoWayListener,
+  ɵɵtwoWayProperty,
+  ɵɵviewQuerySignal
+} from "./chunk-UNHZWGBG.js";
+import {
+  __spreadProps,
+  __spreadValues
+} from "./chunk-RQBZITXC.js";
+
+// libs/common/src/lib/value-accessor.ts
+function provideValueAccessor(component) {
+  return {
+    provide: NG_VALUE_ACCESSOR,
+    useExisting: forwardRef(component),
+    multi: true
+  };
+}
+
+// libs/common/src/lib/types/calendar.class.ts
+var Calendar = class {
+  constructor(data = {}) {
+    this.id = data.id || "";
+    this.name = data.name || "";
+    this.primary = !!data.primary;
+    this.summary = data.summary || "";
+    this.can_edit = !!data.can_edit;
+    this.resource = new Space(data.resource || data.system);
+    this.availability = (data.availability || []).map(({ starts_at, ends_at, date, duration, status }) => {
+      return {
+        date: new Date(date || starts_at * 1e3).valueOf(),
+        duration: duration || differenceInMinutes(ends_at * 1e3, starts_at * 1e3),
+        status
+      };
+    });
+    this.hidden = !!data.hidden;
+  }
+};
+
+// libs/components/src/lib/authenticated-image.ts
+var MAX_CACHED_IMAGES = 64;
+var MAX_FAILED_LOADS = 64;
+var FAILED_LOAD_TTL = 30 * 1e3;
+var LEGACY_CACHE_NAME = "PlaceOS.image-cache-v1";
+var LEGACY_CACHE_KEYS = "PlaceOS.image-cache-keys-v1";
+var IMAGE_STORE = /* @__PURE__ */ new Map();
+var IMAGE_LOADS = /* @__PURE__ */ new Map();
+var FAILED_LOADS = /* @__PURE__ */ new Map();
+var _legacy_cache_removed = false;
+function removeLegacyCache() {
+  if (_legacy_cache_removed)
+    return;
+  _legacy_cache_removed = true;
+  if (typeof caches !== "undefined") {
+    void caches.delete(LEGACY_CACHE_NAME).catch(() => false);
+  }
+  if (typeof sessionStorage !== "undefined") {
+    try {
+      sessionStorage.removeItem(LEGACY_CACHE_KEYS);
+    } catch {
+    }
+  }
+}
+function getCachedAuthenticatedImage(source) {
+  const cached = IMAGE_STORE.get(source);
+  if (!cached)
+    return void 0;
+  IMAGE_STORE.delete(source);
+  IMAGE_STORE.set(source, cached);
+  return cached;
+}
+function cacheObjectUrl(source, url) {
+  const previous = IMAGE_STORE.get(source);
+  if (previous && previous !== url)
+    URL.revokeObjectURL(previous);
+  IMAGE_STORE.delete(source);
+  IMAGE_STORE.set(source, url);
+  while (IMAGE_STORE.size > MAX_CACHED_IMAGES) {
+    const oldest_source = IMAGE_STORE.keys().next().value;
+    if (!oldest_source)
+      break;
+    const oldest_url = IMAGE_STORE.get(oldest_source);
+    IMAGE_STORE.delete(oldest_source);
+    if (oldest_url)
+      URL.revokeObjectURL(oldest_url);
+  }
+  return url;
+}
+function rememberFailedLoad(source) {
+  FAILED_LOADS.delete(source);
+  FAILED_LOADS.set(source, Date.now() + FAILED_LOAD_TTL);
+  while (FAILED_LOADS.size > MAX_FAILED_LOADS) {
+    const oldest_source = FAILED_LOADS.keys().next().value;
+    if (!oldest_source)
+      break;
+    FAILED_LOADS.delete(oldest_source);
+  }
+}
+function setAuthCookie(cookie_path) {
+  const tkn = J();
+  document.cookie = `${tkn === "x-api-key" ? "api-key=" + encodeURIComponent(et()) : "bearer_token=" + encodeURIComponent(tkn)};max-age=30;path=${cookie_path};samesite=strict;${location.protocol === "https:" ? "secure;" : ""}`;
+}
+function authRequest() {
+  const tkn = J();
+  return tkn === "x-api-key" ? { headers: { "X-API-Key": et() }, redirect: "error" } : { headers: { Authorization: `Bearer ${tkn}` } };
+}
+function loadAuthenticatedImage(source, cookie_path) {
+  return loadImage(source, () => {
+    setAuthCookie(cookie_path);
+    return fetch(source);
+  });
+}
+function loadAuthenticatedImageWithHeader(source) {
+  return loadImage(source, () => fetch(source, authRequest()));
+}
+async function loadImage(source, request) {
+  removeLegacyCache();
+  const cached = getCachedAuthenticatedImage(source);
+  if (cached)
+    return cached;
+  const retry_after = FAILED_LOADS.get(source) || 0;
+  if (retry_after > Date.now()) {
+    throw new Error("Image load is in retry cooldown");
+  }
+  FAILED_LOADS.delete(source);
+  const pending = IMAGE_LOADS.get(source);
+  if (pending)
+    return pending;
+  const load = request().then(async (response) => {
+    if (!(response == null ? void 0 : response.ok)) {
+      throw new Error(`Failed to fetch image: ${response == null ? void 0 : response.status}`);
+    }
+    const url = URL.createObjectURL(await response.blob());
+    return cacheObjectUrl(source, url);
+  }).catch((error) => {
+    rememberFailedLoad(source);
+    throw error;
+  }).finally(() => IMAGE_LOADS.delete(source));
+  IMAGE_LOADS.set(source, load);
+  return load;
+}
+
+// libs/components/src/lib/authenticated-image.directive.ts
+var AUTH_COOKIE_REFRESH = 20 * 1e3;
+var AUTHORITY_RETRY_DELAY = 300;
+var AUTHORITY_RETRY_LIMIT = 200;
+var _AuthenticatedImageDirective = class _AuthenticatedImageDirective extends AsyncHandler {
+  constructor() {
+    super(...arguments);
+    this._element = inject(ElementRef);
+    this._observer = null;
+    this._source_version = 0;
+    this.source = input(
+      void 0,
+      ...ngDevMode ? [{ debugName: "source" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+  }
+  ngOnChanges(changes) {
+    var _a;
+    if (!changes.source)
+      return;
+    this._source_version += 1;
+    this.clearTimeout("load");
+    this.clearInterval("auth_cookie");
+    this.unsub("media_events");
+    (_a = this._observer) == null ? void 0 : _a.disconnect();
+    this._observer = null;
+    const source = this.source();
+    if (!source) {
+      this._clearMedia();
+      return;
+    }
+    if (!this._isLocalUrl(source)) {
+      this._element.nativeElement.src = source;
+      return;
+    }
+    this._loadWhenVisible(source, this._source_version);
+  }
+  ngOnDestroy() {
+    var _a;
+    (_a = this._observer) == null ? void 0 : _a.disconnect();
+    this._observer = null;
+    super.ngOnDestroy();
+  }
+  _loadWhenVisible(source, version) {
+    if (typeof IntersectionObserver === "undefined") {
+      void this._loadImage(source, version);
+      return;
+    }
+    this._observer = new IntersectionObserver((entries) => {
+      var _a;
+      if (!entries.some(({ isIntersecting }) => isIntersecting)) {
+        return;
+      }
+      (_a = this._observer) == null ? void 0 : _a.disconnect();
+      this._observer = null;
+      void this._loadImage(source, version);
+    }, { rootMargin: "300px" });
+    this._observer.observe(this._element.nativeElement);
+  }
+  async _loadImage(source, version, attempt = 0) {
+    if (version !== this._source_version || source !== this.source())
+      return;
+    if (!Mt()) {
+      if (attempt >= AUTHORITY_RETRY_LIMIT) {
+        this._dispatchError(new Error("Auth client is not ready"));
+        return;
+      }
+      this.timeout("load", () => void this._loadImage(source, version, attempt + 1), AUTHORITY_RETRY_DELAY);
+      return;
+    }
+    const is_signage = source.includes("/api/engine/v2/signage");
+    const is_api = is_signage || source.includes("/api/engine/v2/uploads");
+    const element = this._element.nativeElement;
+    if (is_api && !(element instanceof HTMLImageElement)) {
+      this._streamMedia(source);
+      return;
+    }
+    if (is_signage) {
+      setAuthCookie(this._cookiePath(source));
+      element.src = source;
+      return;
+    }
+    const cached = getCachedAuthenticatedImage(source);
+    if (cached) {
+      this._element.nativeElement.src = cached;
+      return;
+    }
+    try {
+      const url = is_api ? await loadAuthenticatedImage(source, this._cookiePath(source)) : await loadAuthenticatedImageWithHeader(source);
+      if (version === this._source_version && source === this.source()) {
+        this._element.nativeElement.src = url;
+      }
+    } catch (error) {
+      if (version === this._source_version)
+        this._dispatchError(error);
+    }
+  }
+  /** Tell listeners, such as an avatar fallback, that the load failed */
+  _dispatchError(error) {
+    this._element.nativeElement.dispatchEvent(new ErrorEvent("error", { error }));
+  }
+  /** Remove the old media, so a reused element does not show it */
+  _clearMedia() {
+    const element = this._element.nativeElement;
+    if (!element.hasAttribute("src"))
+      return;
+    element.removeAttribute("src");
+    if (!(element instanceof HTMLImageElement))
+      element.load();
+  }
+  /**
+   * Let the browser stream video and audio with range requests, in place
+   * of downloading the whole file first. The auth cookie only lasts 30
+   * seconds, so it is set again on a timer, and before the events that
+   * start new requests, as hidden tabs can delay timers for a minute.
+   */
+  _streamMedia(source) {
+    const media = this._element.nativeElement;
+    const cookie_path = this._cookiePath(source);
+    const renew = () => setAuthCookie(cookie_path);
+    let retried = false;
+    const recover = () => {
+      if (retried)
+        return;
+      retried = true;
+      renew();
+      const time = media.currentTime;
+      const was_playing = !media.paused;
+      media.load();
+      media.currentTime = time;
+      if (was_playing)
+        void media.play().catch(() => void 0);
+    };
+    const events = ["play", "seeking", "waiting"];
+    for (const name of events)
+      media.addEventListener(name, renew);
+    media.addEventListener("error", recover);
+    document.addEventListener("visibilitychange", renew);
+    this.subscription("media_events", () => {
+      for (const name of events)
+        media.removeEventListener(name, renew);
+      media.removeEventListener("error", recover);
+      document.removeEventListener("visibilitychange", renew);
+    });
+    renew();
+    this.interval("auth_cookie", renew, AUTH_COOKIE_REFRESH);
+    media.src = source;
+  }
+  /** Whether the source resolves to the current origin. */
+  _isLocalUrl(source) {
+    try {
+      return new URL(source, location.href).origin === location.origin;
+    } catch {
+      return false;
+    }
+  }
+  /** Return the narrowest cookie path that includes the resource. */
+  _cookiePath(source) {
+    return source.includes("/api/engine/v2/uploads") ? "/api/engine/v2/uploads" : "/api/engine/v2/signage";
+  }
+};
+_AuthenticatedImageDirective.\u0275fac = /* @__PURE__ */ (() => {
+  let \u0275AuthenticatedImageDirective_BaseFactory;
+  return function AuthenticatedImageDirective_Factory(__ngFactoryType__) {
+    return (\u0275AuthenticatedImageDirective_BaseFactory || (\u0275AuthenticatedImageDirective_BaseFactory = \u0275\u0275getInheritedFactory(_AuthenticatedImageDirective)))(__ngFactoryType__ || _AuthenticatedImageDirective);
+  };
+})();
+_AuthenticatedImageDirective.\u0275dir = /* @__PURE__ */ \u0275\u0275defineDirective({ type: _AuthenticatedImageDirective, selectors: [["img", "auth", ""], ["video", "auth", ""], ["audio", "auth", ""]], inputs: { source: [1, "source"] }, features: [\u0275\u0275InheritDefinitionFeature, \u0275\u0275NgOnChangesFeature] });
+var AuthenticatedImageDirective = _AuthenticatedImageDirective;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(AuthenticatedImageDirective, [{
+    type: Directive,
+    args: [{
+      selector: "img[auth], video[auth], audio[auth]"
+    }]
+  }], null, { source: [{ type: Input, args: [{ isSignal: true, alias: "source", required: false }] }] });
+})();
+
+// libs/components/src/lib/controls/dialog.ts
+var _DialogCloseDirective = class _DialogCloseDirective {
+  constructor() {
+    this._ref = inject(DialogRef, {
+      optional: true
+    });
+    this.result = input(void 0, __spreadProps(__spreadValues({}, ngDevMode ? { debugName: "result" } : (
+      /* istanbul ignore next */
+      {}
+    )), { alias: "appDialogClose" }));
+    this.type = input(
+      "button",
+      ...ngDevMode ? [{ debugName: "type" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+  }
+  close() {
+    var _a;
+    (_a = this._ref) == null ? void 0 : _a.close(this.result());
+  }
+};
+_DialogCloseDirective.\u0275fac = function DialogCloseDirective_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _DialogCloseDirective)();
+};
+_DialogCloseDirective.\u0275dir = /* @__PURE__ */ \u0275\u0275defineDirective({ type: _DialogCloseDirective, selectors: [["", "appDialogClose", ""]], hostVars: 1, hostBindings: function DialogCloseDirective_HostBindings(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275listener("click", function DialogCloseDirective_click_HostBindingHandler() {
+      return ctx.close();
+    });
+  }
+  if (rf & 2) {
+    \u0275\u0275attribute("type", ctx.type());
+  }
+}, inputs: { result: [1, "appDialogClose", "result"], type: [1, "type"] } });
+var DialogCloseDirective = _DialogCloseDirective;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(DialogCloseDirective, [{
+    type: Directive,
+    args: [{
+      selector: "[appDialogClose]",
+      host: {
+        "[attr.type]": "type()",
+        "(click)": "close()"
+      }
+    }]
+  }], null, { result: [{ type: Input, args: [{ isSignal: true, alias: "appDialogClose", required: false }] }], type: [{ type: Input, args: [{ isSignal: true, alias: "type", required: false }] }] });
+})();
+var next_title_id = 0;
+var _DialogTitleDirective = class _DialogTitleDirective {
+  constructor() {
+    var _a;
+    this.id = `app-dialog-title-${next_title_id++}`;
+    this._container = (_a = inject(DialogRef, { optional: true })) == null ? void 0 : _a.containerInstance;
+  }
+  // Deferred so the dialog's host binding does not change while it is
+  // being checked
+  ngOnInit() {
+    Promise.resolve().then(() => {
+      var _a;
+      return (_a = this._container) == null ? void 0 : _a._addAriaLabelledBy(this.id);
+    });
+  }
+  ngOnDestroy() {
+    Promise.resolve().then(() => {
+      var _a;
+      return (_a = this._container) == null ? void 0 : _a._removeAriaLabelledBy(this.id);
+    });
+  }
+};
+_DialogTitleDirective.\u0275fac = function DialogTitleDirective_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _DialogTitleDirective)();
+};
+_DialogTitleDirective.\u0275dir = /* @__PURE__ */ \u0275\u0275defineDirective({ type: _DialogTitleDirective, selectors: [["", "appDialogTitle", ""]], hostVars: 1, hostBindings: function DialogTitleDirective_HostBindings(rf, ctx) {
+  if (rf & 2) {
+    \u0275\u0275domProperty("id", ctx.id);
+  }
+} });
+var DialogTitleDirective = _DialogTitleDirective;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(DialogTitleDirective, [{
+    type: Directive,
+    args: [{
+      selector: "[appDialogTitle]",
+      host: { "[id]": "id" }
+    }]
+  }], null, null);
+})();
+var _BottomSheet = class _BottomSheet {
+  constructor() {
+    this._dialog = inject(Dialog);
+    this._injector = inject(Injector);
+  }
+  open(component, config = {}) {
+    const extra = config.panelClass ?? [];
+    return this._dialog.open(component, __spreadProps(__spreadValues({
+      positionStrategy: createGlobalPositionStrategy(this._injector).bottom("0").centerHorizontally()
+    }, config), {
+      panelClass: [
+        "bottom-sheet",
+        ...Array.isArray(extra) ? extra : [extra]
+      ]
+    }));
+  }
+};
+_BottomSheet.\u0275fac = function BottomSheet_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _BottomSheet)();
+};
+_BottomSheet.\u0275prov = /* @__PURE__ */ \u0275\u0275defineInjectable({ token: _BottomSheet, factory: _BottomSheet.\u0275fac, providedIn: "root" });
+var BottomSheet = _BottomSheet;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(BottomSheet, [{
+    type: Injectable,
+    args: [{ providedIn: "root" }]
+  }], null, null);
+})();
+
+// libs/components/src/lib/controls/select.component.ts
+var _c0 = [[["app-select-trigger"]], [["", "select-search", ""]], "*"];
+var _c1 = ["app-select-trigger", "[select-search]", "*"];
+function SelectComponent_Conditional_1_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "span", 1);
+    \u0275\u0275text(1);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r0 = \u0275\u0275nextContext();
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate(ctx_r0.placeholder());
+  }
+}
+function SelectComponent_Conditional_2_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275projection(0);
+  }
+}
+function SelectComponent_Conditional_3_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275text(0);
+  }
+  if (rf & 2) {
+    const ctx_r0 = \u0275\u0275nextContext();
+    \u0275\u0275textInterpolate1(" ", ctx_r0.display(), " ");
+  }
+}
+function SelectComponent_ng_template_5_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r2 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 4);
+    \u0275\u0275listener("keydown", function SelectComponent_ng_template_5_Template_div_keydown_0_listener($event) {
+      \u0275\u0275restoreView(_r2);
+      const ctx_r0 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r0.onPanelKeydown($event));
+    });
+    \u0275\u0275projection(1, 1);
+    \u0275\u0275elementStart(2, "div", 5);
+    \u0275\u0275projection(3, 2);
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    const ctx_r0 = \u0275\u0275nextContext();
+    \u0275\u0275advance(2);
+    \u0275\u0275property("id", ctx_r0.panel_id);
+    \u0275\u0275attribute("aria-multiselectable", ctx_r0.multiple());
+  }
+}
+var _SelectTriggerDirective = class _SelectTriggerDirective {
+};
+_SelectTriggerDirective.\u0275fac = function SelectTriggerDirective_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _SelectTriggerDirective)();
+};
+_SelectTriggerDirective.\u0275dir = /* @__PURE__ */ \u0275\u0275defineDirective({ type: _SelectTriggerDirective, selectors: [["app-select-trigger"]] });
+var SelectTriggerDirective = _SelectTriggerDirective;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(SelectTriggerDirective, [{
+    type: Directive,
+    args: [{ selector: "app-select-trigger" }]
+  }], null, null);
+})();
+var SAME_VALUE = (a, b) => a === b;
+var PANEL_KEYS = ["ArrowUp", "ArrowDown", "Enter", "Escape", "Tab"];
+var next_id = 0;
+var _SelectComponent = class _SelectComponent {
+  constructor() {
+    this._element = inject(ElementRef);
+    this._injector = inject(Injector);
+    this._onChange = () => void 0;
+    this._onTouched = () => void 0;
+    this.panel_id = `app-select-panel-${next_id++}`;
+    this.positions = PANEL_POSITIONS;
+    this.viewport_margin = VIEWPORT_MARGIN;
+    this.value = model(
+      ...ngDevMode ? [void 0, { debugName: "value" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.placeholder = input(
+      "",
+      ...ngDevMode ? [{ debugName: "placeholder" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.multiple = input(false, __spreadProps(__spreadValues({}, ngDevMode ? { debugName: "multiple" } : (
+      /* istanbul ignore next */
+      {}
+    )), { transform: booleanAttribute }));
+    this.disabled = input(false, __spreadProps(__spreadValues({}, ngDevMode ? { debugName: "disabled" } : (
+      /* istanbul ignore next */
+      {}
+    )), { transform: booleanAttribute }));
+    this.compareWith = input(
+      SAME_VALUE,
+      ...ngDevMode ? [{ debugName: "compareWith" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.selectionChange = output();
+    this.openedChange = output();
+    this.options = contentChildren(OptionComponent, __spreadProps(__spreadValues({}, ngDevMode ? { debugName: "options" } : (
+      /* istanbul ignore next */
+      {}
+    )), { descendants: true }));
+    this.custom_trigger = contentChild(
+      SelectTriggerDirective,
+      ...ngDevMode ? [{ debugName: "custom_trigger" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.opened = signal(
+      false,
+      ...ngDevMode ? [{ debugName: "opened" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.width = signal(
+      0,
+      ...ngDevMode ? [{ debugName: "width" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.origin = signal(
+      this._element,
+      ...ngDevMode ? [{ debugName: "origin" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.active_id = signal(
+      null,
+      ...ngDevMode ? [{ debugName: "active_id" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._form_disabled = signal(
+      false,
+      ...ngDevMode ? [{ debugName: "_form_disabled" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.is_disabled = computed(
+      () => this.disabled() || this._form_disabled(),
+      ...ngDevMode ? [{ debugName: "is_disabled" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.selected = computed(
+      () => this.options().filter((option) => this.isSelected(option)),
+      ...ngDevMode ? [{ debugName: "selected" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.empty = computed(
+      () => {
+        const value = this.value();
+        return Array.isArray(value) ? !value.length : value === void 0 || value === null || value === "";
+      },
+      ...ngDevMode ? [{ debugName: "empty" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._display = signal(
+      "",
+      ...ngDevMode ? [{ debugName: "_display" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._placeholder_label = null;
+    this.display = this._display.asReadonly();
+    afterEveryRender(() => {
+      const text = this.selected().map((option) => option.getLabel()).join(", ");
+      if (text !== this._display())
+        this._display.set(text);
+      this._labelFromPlaceholder();
+    });
+  }
+  /**
+   * A combobox does not take its name from its text, so use the
+   * placeholder when the page gives the select no label. A label that the
+   * page sets later replaces it.
+   */
+  _labelFromPlaceholder() {
+    const host = this._element.nativeElement;
+    const current = host.getAttribute("aria-label");
+    const own = this._placeholder_label !== null && current === this._placeholder_label;
+    if (!own) {
+      this._placeholder_label = null;
+      if (current !== null || host.hasAttribute("aria-labelledby")) {
+        return;
+      }
+    }
+    const placeholder = host.hasAttribute("aria-labelledby") ? "" : this.placeholder();
+    if (!placeholder) {
+      if (own)
+        host.removeAttribute("aria-label");
+      this._placeholder_label = null;
+    } else if (placeholder !== current) {
+      host.setAttribute("aria-label", placeholder);
+      this._placeholder_label = placeholder;
+    }
+  }
+  isSelected(option) {
+    const value = this.value();
+    const same = this.compareWith();
+    return this.multiple() && Array.isArray(value) ? value.some((item) => same(option.value(), item)) : same(option.value(), value);
+  }
+  pick(option) {
+    var _a;
+    const option_value = option.value();
+    if (this.multiple()) {
+      const value = this.value();
+      const list2 = Array.isArray(value) ? value : [];
+      const same = this.compareWith();
+      const next = list2.some((item) => same(option_value, item)) ? list2.filter((item) => !same(option_value, item)) : [...list2, option_value];
+      this._setValue(next);
+      (_a = this._key_manager) == null ? void 0 : _a.setActiveItem(option);
+      return;
+    }
+    this._setValue(option_value);
+    this.close();
+  }
+  open() {
+    if (this.opened() || this.is_disabled())
+      return;
+    const host = this._element.nativeElement;
+    const box = host.closest(".field-box") ?? host;
+    this.origin.set(box);
+    this.width.set(box.getBoundingClientRect().width);
+    this._key_manager = new ActiveDescendantKeyManager(this.options, this._injector).withWrap().withTypeAhead();
+    this._key_manager.change.subscribe(() => {
+      var _a;
+      return this.active_id.set(((_a = this._key_manager.activeItem) == null ? void 0 : _a.id) ?? null);
+    });
+    this.opened.set(true);
+    this.openedChange.emit(true);
+    requestAnimationFrame(() => {
+      var _a, _b;
+      const first2 = this.selected()[0];
+      if (first2)
+        (_a = this._key_manager) == null ? void 0 : _a.setActiveItem(first2);
+      else
+        (_b = this._key_manager) == null ? void 0 : _b.setFirstItemActive();
+    });
+  }
+  close() {
+    var _a, _b, _c;
+    if (!this.opened())
+      return;
+    const doc = this._element.nativeElement.ownerDocument;
+    const panel = (_a = doc.getElementById(this.panel_id)) == null ? void 0 : _a.parentElement;
+    const refocus = !!(panel == null ? void 0 : panel.contains(doc.activeElement));
+    this.opened.set(false);
+    this.active_id.set(null);
+    (_b = this._key_manager) == null ? void 0 : _b.setActiveItem(-1);
+    (_c = this._key_manager) == null ? void 0 : _c.destroy();
+    this._key_manager = void 0;
+    this._onTouched();
+    this.openedChange.emit(false);
+    if (refocus)
+      this.focus();
+  }
+  toggle() {
+    if (this.opened())
+      this.close();
+    else
+      this.open();
+  }
+  focus() {
+    this._element.nativeElement.focus();
+  }
+  /** Close on a click outside the panel. A click on the select toggles it */
+  onOutsideClick(event) {
+    const target = event.target;
+    if (!this._element.nativeElement.contains(target))
+      this.close();
+  }
+  onBlur() {
+    if (!this.opened())
+      this._onTouched();
+  }
+  onKeydown(keyboard_event) {
+    var _a, _b, _c;
+    const event = keyboard_event;
+    if (this.is_disabled())
+      return;
+    const key = event.key;
+    if (!this.opened()) {
+      if (["Enter", " ", "ArrowDown", "ArrowUp"].includes(key)) {
+        event.preventDefault();
+        this.open();
+      }
+      return;
+    }
+    if (key === "Escape" || key === "Tab") {
+      if (key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      this.close();
+    } else if (key === "Enter" || key === " " && !this._typing()) {
+      event.preventDefault();
+      (_b = (_a = this._key_manager) == null ? void 0 : _a.activeItem) == null ? void 0 : _b.click();
+    } else {
+      (_c = this._key_manager) == null ? void 0 : _c.onKeydown(event);
+    }
+  }
+  /**
+   * Keys from the `select-search` input. The input is in the panel, not in
+   * the select, so the keys that move through the options come here.
+   */
+  onPanelKeydown(event) {
+    if (!PANEL_KEYS.includes(event.key) || event.ctrlKey || event.metaKey) {
+      return;
+    }
+    this.onKeydown(event);
+  }
+  writeValue(value) {
+    this.value.set(value);
+  }
+  registerOnChange(fn) {
+    this._onChange = fn;
+  }
+  registerOnTouched(fn) {
+    this._onTouched = fn;
+  }
+  setDisabledState(disabled) {
+    this._form_disabled.set(disabled);
+  }
+  _setValue(value) {
+    this.value.set(value);
+    this._onChange(value);
+    this.selectionChange.emit({ value });
+  }
+  /** Whether a typeahead search is in progress, so space is part of it */
+  _typing() {
+    var _a;
+    return !!((_a = this._key_manager) == null ? void 0 : _a.isTyping());
+  }
+};
+_SelectComponent.\u0275fac = function SelectComponent_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _SelectComponent)();
+};
+_SelectComponent.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _SelectComponent, selectors: [["app-select"]], contentQueries: function SelectComponent_ContentQueries(rf, ctx, dirIndex) {
+  if (rf & 1) {
+    \u0275\u0275contentQuerySignal(dirIndex, ctx.options, OptionComponent, 5)(dirIndex, ctx.custom_trigger, SelectTriggerDirective, 5);
+  }
+  if (rf & 2) {
+    \u0275\u0275queryAdvance(2);
+  }
+}, hostAttrs: ["role", "combobox", "aria-haspopup", "listbox"], hostVars: 7, hostBindings: function SelectComponent_HostBindings(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275listener("click", function SelectComponent_click_HostBindingHandler() {
+      return ctx.toggle();
+    })("keydown", function SelectComponent_keydown_HostBindingHandler($event) {
+      return ctx.onKeydown($event);
+    })("blur", function SelectComponent_blur_HostBindingHandler() {
+      return ctx.onBlur();
+    });
+  }
+  if (rf & 2) {
+    \u0275\u0275attribute("tabindex", ctx.is_disabled() ? -1 : 0)("aria-disabled", ctx.is_disabled())("aria-expanded", ctx.opened())("aria-controls", ctx.opened() ? ctx.panel_id : null)("aria-activedescendant", ctx.active_id());
+    \u0275\u0275classProp("disabled", ctx.is_disabled());
+  }
+}, inputs: { value: [1, "value"], placeholder: [1, "placeholder"], multiple: [1, "multiple"], disabled: [1, "disabled"], compareWith: [1, "compareWith"] }, outputs: { value: "valueChange", selectionChange: "selectionChange", openedChange: "openedChange" }, features: [\u0275\u0275ProvidersFeature([
+  {
+    provide: NG_VALUE_ACCESSOR,
+    useExisting: forwardRef(() => _SelectComponent),
+    multi: true
+  },
+  {
+    provide: OPTION_HOST,
+    useExisting: forwardRef(() => _SelectComponent)
+  }
+])], ngContentSelectors: _c1, decls: 6, vars: 8, consts: [[1, "select-value"], [1, "select-placeholder"], ["aria-hidden", "true", 1, "select-arrow"], ["cdkConnectedOverlay", "", "cdkConnectedOverlayUsePopover", "inline", 3, "overlayOutsideClick", "detach", "cdkConnectedOverlayOrigin", "cdkConnectedOverlayOpen", "cdkConnectedOverlayPositions", "cdkConnectedOverlayViewportMargin", "cdkConnectedOverlayPush", "cdkConnectedOverlayMinWidth", "cdkConnectedOverlayDisposeOnNavigation"], [1, "select-panel", 3, "keydown"], ["role", "listbox", 3, "id"]], template: function SelectComponent_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275projectionDef(_c0);
+    \u0275\u0275elementStart(0, "span", 0);
+    \u0275\u0275conditionalCreate(1, SelectComponent_Conditional_1_Template, 2, 1, "span", 1)(2, SelectComponent_Conditional_2_Template, 1, 0)(3, SelectComponent_Conditional_3_Template, 1, 1);
+    \u0275\u0275elementEnd();
+    \u0275\u0275element(4, "span", 2);
+    \u0275\u0275template(5, SelectComponent_ng_template_5_Template, 4, 2, "ng-template", 3);
+    \u0275\u0275listener("overlayOutsideClick", function SelectComponent_Template_ng_template_overlayOutsideClick_5_listener($event) {
+      return ctx.onOutsideClick($event);
+    })("detach", function SelectComponent_Template_ng_template_detach_5_listener() {
+      return ctx.close();
+    });
+  }
+  if (rf & 2) {
+    \u0275\u0275advance();
+    \u0275\u0275conditional(ctx.empty() ? 1 : ctx.custom_trigger() ? 2 : 3);
+    \u0275\u0275advance(4);
+    \u0275\u0275property("cdkConnectedOverlayOrigin", ctx.origin())("cdkConnectedOverlayOpen", ctx.opened())("cdkConnectedOverlayPositions", ctx.positions)("cdkConnectedOverlayViewportMargin", ctx.viewport_margin)("cdkConnectedOverlayPush", true)("cdkConnectedOverlayMinWidth", ctx.width())("cdkConnectedOverlayDisposeOnNavigation", true);
+  }
+}, dependencies: [CdkConnectedOverlay], encapsulation: 2 });
+var SelectComponent = _SelectComponent;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(SelectComponent, [{
+    type: Component,
+    args: [{
+      selector: "app-select",
+      template: `
+        <span class="select-value">
+            @if (empty()) {
+                <span class="select-placeholder">{{ placeholder() }}</span>
+            } @else if (custom_trigger()) {
+                <ng-content select="app-select-trigger" />
+            } @else {
+                {{ display() }}
+            }
+        </span>
+        <span class="select-arrow" aria-hidden="true"></span>
+        <ng-template
+            cdkConnectedOverlay
+            [cdkConnectedOverlayOrigin]="origin()"
+            [cdkConnectedOverlayOpen]="opened()"
+            [cdkConnectedOverlayPositions]="positions"
+            [cdkConnectedOverlayViewportMargin]="viewport_margin"
+            [cdkConnectedOverlayPush]="true"
+            [cdkConnectedOverlayMinWidth]="width()"
+            [cdkConnectedOverlayDisposeOnNavigation]="true"
+            cdkConnectedOverlayUsePopover="inline"
+            (overlayOutsideClick)="onOutsideClick($event)"
+            (detach)="close()"
+        >
+            <div class="select-panel" (keydown)="onPanelKeydown($event)">
+                <ng-content select="[select-search]" />
+                <div
+                    role="listbox"
+                    [id]="panel_id"
+                    [attr.aria-multiselectable]="multiple()"
+                >
+                    <ng-content />
+                </div>
+            </div>
+        </ng-template>
+    `,
+      imports: [CdkConnectedOverlay],
+      providers: [
+        {
+          provide: NG_VALUE_ACCESSOR,
+          useExisting: forwardRef(() => SelectComponent),
+          multi: true
+        },
+        {
+          provide: OPTION_HOST,
+          useExisting: forwardRef(() => SelectComponent)
+        }
+      ],
+      host: {
+        role: "combobox",
+        "aria-haspopup": "listbox",
+        "[attr.tabindex]": "is_disabled() ? -1 : 0",
+        "[attr.aria-disabled]": "is_disabled()",
+        "[attr.aria-expanded]": "opened()",
+        "[attr.aria-controls]": "opened() ? panel_id : null",
+        "[attr.aria-activedescendant]": "active_id()",
+        "[class.disabled]": "is_disabled()",
+        "(click)": "toggle()",
+        "(keydown)": "onKeydown($event)",
+        "(blur)": "onBlur()"
+      }
+    }]
+  }], () => [], { value: [{ type: Input, args: [{ isSignal: true, alias: "value", required: false }] }, { type: Output, args: ["valueChange"] }], placeholder: [{ type: Input, args: [{ isSignal: true, alias: "placeholder", required: false }] }], multiple: [{ type: Input, args: [{ isSignal: true, alias: "multiple", required: false }] }], disabled: [{ type: Input, args: [{ isSignal: true, alias: "disabled", required: false }] }], compareWith: [{ type: Input, args: [{ isSignal: true, alias: "compareWith", required: false }] }], selectionChange: [{ type: Output, args: ["selectionChange"] }], openedChange: [{ type: Output, args: ["openedChange"] }], options: [{ type: ContentChildren, args: [forwardRef(() => OptionComponent), __spreadProps(__spreadValues({}, {
+    descendants: true
+  }), { isSignal: true })] }], custom_trigger: [{ type: ContentChild, args: [forwardRef(() => SelectTriggerDirective), { isSignal: true }] }] });
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(SelectComponent, { className: "SelectComponent", filePath: "libs/components/src/lib/controls/select.component.ts", lineNumber: 119 });
+})();
+
+// libs/components/src/lib/settings-toggle.component.ts
+var _c02 = ["*"];
+function SettingsToggleComponent_Conditional_6_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 3);
+    \u0275\u0275text(1);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r0 = \u0275\u0275nextContext();
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate(ctx_r0.info());
+  }
+}
+function SettingsToggleComponent_Conditional_7_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "icon", 4);
+    \u0275\u0275text(1, "info");
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r0 = \u0275\u0275nextContext();
+    \u0275\u0275property("appTooltip", ctx_r0.info());
+  }
+}
+function SettingsToggleComponent_Conditional_8_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275element(0, "div", 5);
+  }
+}
+function SettingsToggleComponent_Conditional_9_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 6)(1, "div", 8)(2, "div", 9)(3, "icon", 10);
+    \u0275\u0275text(4);
+    \u0275\u0275elementEnd()()()();
+  }
+  if (rf & 2) {
+    const ctx_r0 = \u0275\u0275nextContext();
+    \u0275\u0275advance();
+    \u0275\u0275classProp("bg-base-200", !ctx_r0.value())("bg-info", ctx_r0.value())("border-info!", ctx_r0.value());
+    \u0275\u0275advance();
+    \u0275\u0275classProp("left-1", !ctx_r0.value())("left-5", ctx_r0.value())("bg-base-400", !ctx_r0.value())("bg-info-light", ctx_r0.value());
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(ctx_r0.value() ? "done" : "remove");
+  }
+}
+function SettingsToggleComponent_Conditional_10_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "span", 7);
+    \u0275\u0275element(1, "input", 11);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r0 = \u0275\u0275nextContext();
+    \u0275\u0275advance();
+    \u0275\u0275property("checked", !!ctx_r0.value());
+  }
+}
+var _SettingsToggleComponent = class _SettingsToggleComponent {
+  constructor() {
+    this.toggle = input(
+      void 0,
+      ...ngDevMode ? [{ debugName: "toggle" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.label = input(
+      void 0,
+      ...ngDevMode ? [{ debugName: "label" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.info = input(
+      void 0,
+      ...ngDevMode ? [{ debugName: "info" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.inline = input(
+      true,
+      ...ngDevMode ? [{ debugName: "inline" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.value = signal(
+      void 0,
+      ...ngDevMode ? [{ debugName: "value" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.disabled = signal(
+      false,
+      ...ngDevMode ? [{ debugName: "disabled" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.registerOnChange = (fn) => this._onChange = fn;
+    this.registerOnTouched = (fn) => this._onTouch = fn;
+  }
+  /**
+   * Update the form field value
+   * @param new_value New value to set on the form field
+   */
+  setValue(new_value) {
+    this.value.set(new_value);
+    if (this._onChange)
+      this._onChange(new_value);
+  }
+  /* istanbul ignore next */
+  /**
+   * Update local value when form control value is changed
+   * @param value The new value for the component
+   */
+  writeValue(value) {
+    this.value.set(value);
+  }
+  /** Disable the toggle with the parent form control */
+  setDisabledState(disabled) {
+    this.disabled.set(disabled);
+  }
+};
+_SettingsToggleComponent.\u0275fac = function SettingsToggleComponent_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _SettingsToggleComponent)();
+};
+_SettingsToggleComponent.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _SettingsToggleComponent, selectors: [["settings-toggle"]], inputs: { toggle: [1, "toggle"], label: [1, "label"], info: [1, "info"], inline: [1, "inline"] }, features: [\u0275\u0275ProvidersFeature([provideValueAccessor(() => _SettingsToggleComponent)])], ngContentSelectors: _c02, decls: 11, vars: 17, consts: [["type", "button", "ripple", "", 1, "hover:bg-base-200", "relative", "flex", "flex-1", "items-center", "space-x-2", "overflow-hidden", "rounded-sm", "border", "py-1", "pr-1", "pl-2", "disabled:opacity-50", 3, "click", "disabled"], [1, "z-10", "flex", "flex-1", "items-center", "space-x-2", "px-2", "text-left"], [1, "flex", "h-full", "w-full", "flex-col", "justify-center", "leading-none"], [1, "text-xs", "opacity-70"], ["aria-hidden", "true", 3, "appTooltip"], [1, "bg-info", "absolute", "inset-0", "z-0", "m-0!", "opacity-10"], [1, "px-2"], [1, "flex", "h-11", "w-10", "shrink-0", "items-center", "justify-center"], ["toggle", "", 1, "border-base-400", "relative", "h-8", "w-12", "rounded-full", "border-2"], [1, "absolute", "top-1/2", "flex", "h-6", "w-6", "-translate-x-0.5", "-translate-y-1/2", "items-center", "justify-center", "rounded-full", "text-black", "shadow-sm"], ["aria-hidden", "true"], ["type", "checkbox", "aria-hidden", "true", "tabindex", "-1", 1, "pointer-events-none", 3, "checked"]], template: function SettingsToggleComponent_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275projectionDef();
+    \u0275\u0275elementStart(0, "button", 0);
+    \u0275\u0275listener("click", function SettingsToggleComponent_Template_button_click_0_listener() {
+      return ctx.setValue(!ctx.value());
+    });
+    \u0275\u0275elementStart(1, "div", 1)(2, "div", 2)(3, "div");
+    \u0275\u0275text(4);
+    \u0275\u0275projection(5);
+    \u0275\u0275elementEnd();
+    \u0275\u0275conditionalCreate(6, SettingsToggleComponent_Conditional_6_Template, 2, 1, "div", 3);
+    \u0275\u0275elementEnd();
+    \u0275\u0275conditionalCreate(7, SettingsToggleComponent_Conditional_7_Template, 2, 1, "icon", 4);
+    \u0275\u0275elementEnd();
+    \u0275\u0275conditionalCreate(8, SettingsToggleComponent_Conditional_8_Template, 1, 0, "div", 5);
+    \u0275\u0275conditionalCreate(9, SettingsToggleComponent_Conditional_9_Template, 5, 15, "div", 6)(10, SettingsToggleComponent_Conditional_10_Template, 2, 1, "span", 7);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    \u0275\u0275classProp("border-base-300", !ctx.value())("border-info", ctx.value());
+    \u0275\u0275property("disabled", ctx.disabled());
+    \u0275\u0275attribute("role", ctx.toggle() ? "switch" : "checkbox")("aria-checked", !!ctx.value())("aria-description", !ctx.inline() ? ctx.info() : null);
+    \u0275\u0275advance();
+    \u0275\u0275classProp("py-2", !ctx.inline())("py-1", ctx.inline());
+    \u0275\u0275advance(3);
+    \u0275\u0275textInterpolate(ctx.label());
+    \u0275\u0275advance(2);
+    \u0275\u0275conditional(ctx.info() && ctx.inline() ? 6 : -1);
+    \u0275\u0275advance();
+    \u0275\u0275conditional(ctx.info() && !ctx.inline() ? 7 : -1);
+    \u0275\u0275advance();
+    \u0275\u0275conditional(ctx.value() ? 8 : -1);
+    \u0275\u0275advance();
+    \u0275\u0275conditional(ctx.toggle() ? 9 : 10);
+  }
+}, dependencies: [IconComponent, TooltipDirective], styles: ["\n[_nghost-%COMP%] {\n  display: flex;\n}\n[toggle][_ngcontent-%COMP%] {\n  transition: background 200ms, left 200ms;\n}\n/*# sourceMappingURL=settings-toggle.component.css.map */"] });
+var SettingsToggleComponent = _SettingsToggleComponent;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(SettingsToggleComponent, [{
+    type: Component,
+    args: [{ selector: "settings-toggle", template: `
+        <button
+            type="button"
+            ripple
+            class="hover:bg-base-200 relative flex flex-1 items-center space-x-2 overflow-hidden rounded-sm border py-1 pr-1 pl-2 disabled:opacity-50"
+            [disabled]="disabled()"
+            [class.border-base-300]="!value()"
+            [class.border-info]="value()"
+            [attr.role]="toggle() ? 'switch' : 'checkbox'"
+            [attr.aria-checked]="!!value()"
+            [attr.aria-description]="!inline() ? info() : null"
+            (click)="setValue(!value())"
+        >
+            <div
+                class="z-10 flex flex-1 items-center space-x-2 px-2 text-left"
+                [class.py-2]="!inline()"
+                [class.py-1]="inline()"
+            >
+                <div
+                    class="flex h-full w-full flex-col justify-center leading-none"
+                >
+                    <div>{{ label() }}<ng-content></ng-content></div>
+                    @if (info() && inline()) {
+                        <div class="text-xs opacity-70">{{ info() }}</div>
+                    }
+                </div>
+                @if (info() && !inline()) {
+                    <icon aria-hidden="true" [appTooltip]="info()">info</icon>
+                }
+            </div>
+            @if (value()) {
+                <div class="bg-info absolute inset-0 z-0 m-0! opacity-10"></div>
+            }
+            @if (toggle()) {
+                <div class="px-2">
+                    <div
+                        toggle
+                        class="border-base-400 relative h-8 w-12 rounded-full border-2"
+                        [class.bg-base-200]="!value()"
+                        [class.bg-info]="value()"
+                        [class.border-info!]="value()"
+                    >
+                        <div
+                            class="absolute top-1/2 flex h-6 w-6 -translate-x-0.5 -translate-y-1/2 items-center justify-center rounded-full text-black shadow-sm"
+                            [class.left-1]="!value()"
+                            [class.left-5]="value()"
+                            [class.bg-base-400]="!value()"
+                            [class.bg-info-light]="value()"
+                        >
+                            <icon aria-hidden="true">{{
+                                value() ? 'done' : 'remove'
+                            }}</icon>
+                        </div>
+                    </div>
+                </div>
+            } @else {
+                <!-- Visual only. The button is the checkbox for assistive technology.
+                     The box keeps the size of the old Material checkbox, 40 by 44px -->
+                <span
+                    class="flex h-11 w-10 shrink-0 items-center justify-center"
+                >
+                    <input
+                        type="checkbox"
+                        aria-hidden="true"
+                        tabindex="-1"
+                        [checked]="!!value()"
+                        class="pointer-events-none"
+                    />
+                </span>
+            }
+        </button>
+    `, providers: [provideValueAccessor(() => SettingsToggleComponent)], imports: [IconComponent, TooltipDirective], styles: ["/* angular:styles/component:css;09d472dfc67150cf01347a580874515fc3cc343b61a90041f2b167ad15a01cf4;/home/runner/work/user-interfaces/user-interfaces/libs/components/src/lib/settings-toggle.component.ts */\n:host {\n  display: flex;\n}\n[toggle] {\n  transition: background 200ms, left 200ms;\n}\n/*# sourceMappingURL=settings-toggle.component.css.map */\n"] }]
+  }], null, { toggle: [{ type: Input, args: [{ isSignal: true, alias: "toggle", required: false }] }], label: [{ type: Input, args: [{ isSignal: true, alias: "label", required: false }] }], info: [{ type: Input, args: [{ isSignal: true, alias: "info", required: false }] }], inline: [{ type: Input, args: [{ isSignal: true, alias: "inline", required: false }] }] });
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(SettingsToggleComponent, { className: "SettingsToggleComponent", filePath: "libs/components/src/lib/settings-toggle.component.ts", lineNumber: 97 });
+})();
+
+// libs/components/src/lib/confirm-modal.component.ts
+var _c03 = ["heading"];
+function ConfirmModalComponent_Conditional_4_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "main", 3);
+    \u0275\u0275element(1, "icon", 6)(2, "p", 7);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r0 = \u0275\u0275nextContext();
+    \u0275\u0275advance();
+    \u0275\u0275property("icon", ctx_r0.icon());
+    \u0275\u0275advance();
+    \u0275\u0275property("innerHTML", ctx_r0.safe_content(), \u0275\u0275sanitizeHtml);
+  }
+}
+function ConfirmModalComponent_Conditional_5_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "main", 4)(1, "div", 8);
+    \u0275\u0275element(2, "app-spinner", 9);
+    \u0275\u0275elementStart(3, "p", 10);
+    \u0275\u0275text(4);
+    \u0275\u0275elementEnd()()();
+  }
+  if (rf & 2) {
+    const ctx_r0 = \u0275\u0275nextContext();
+    \u0275\u0275advance(4);
+    \u0275\u0275textInterpolate(ctx_r0.loading());
+  }
+}
+function ConfirmModalComponent_Conditional_6_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r2 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "footer", 5)(1, "button", 11);
+    \u0275\u0275text(2);
+    \u0275\u0275pipe(3, "translate");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(4, "button", 12);
+    \u0275\u0275listener("click", function ConfirmModalComponent_Conditional_6_Template_button_click_4_listener() {
+      \u0275\u0275restoreView(_r2);
+      const ctx_r0 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r0.onConfirm());
+    });
+    \u0275\u0275text(5);
+    \u0275\u0275pipe(6, "translate");
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    const ctx_r0 = \u0275\u0275nextContext();
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(3, 4, ctx_r0.cancel_text()), " ");
+    \u0275\u0275advance(2);
+    \u0275\u0275classProp("error", ctx_r0.destructive());
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(6, 6, ctx_r0.confirm_text()), " ");
+  }
+}
+var CONFIRM_METADATA = {
+  height: "auto"
+};
+var CONFIRM_CONTENT_TAGS = /* @__PURE__ */ new Set([
+  "B",
+  "BR",
+  "EM",
+  "I",
+  "LI",
+  "OL",
+  "P",
+  "STRONG",
+  "UL"
+]);
+function filterConfirmContent(html2) {
+  const body = new DOMParser().parseFromString(html2, "text/html").body;
+  for (const el of Array.from(body.querySelectorAll("*"))) {
+    if (!CONFIRM_CONTENT_TAGS.has(el.tagName)) {
+      el.replaceWith(...Array.from(el.childNodes));
+      continue;
+    }
+    for (const { name } of Array.from(el.attributes)) {
+      el.removeAttribute(name);
+    }
+  }
+  return body.innerHTML;
+}
+async function openConfirmModal(data, dialog) {
+  const ref = dialog.open(ConfirmModalComponent, __spreadProps(__spreadValues({}, CONFIRM_METADATA), {
+    data
+  }));
+  const confirmed = ref.componentInstance.event.pipe(first((_) => _.reason === "done"), map(() => ({ reason: "done" })));
+  const result = await Promise.race([
+    firstValueFrom(confirmed),
+    firstValueFrom(ref.closed)
+  ]);
+  return {
+    reason: (result == null ? void 0 : result.reason) ?? null,
+    loading: (s) => {
+      var _a;
+      (_a = ref.componentInstance.loading) == null ? void 0 : _a.set(s);
+      ref.disableClose = !!s;
+    },
+    close: () => ref.close()
+  };
+}
+var _ConfirmModalComponent = class _ConfirmModalComponent extends AsyncHandler {
+  constructor() {
+    super();
+    this._dialog_ref = inject(DialogRef);
+    this._data = inject(DIALOG_DATA);
+    this.loading = signal(
+      "",
+      ...ngDevMode ? [{ debugName: "loading" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.event = new EventEmitter();
+    this.title = signal(
+      this._data.title || i18n("COMMON.CONFIRM"),
+      ...ngDevMode ? [{ debugName: "title" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.content = signal(
+      this._data.content || "Are you sure?",
+      ...ngDevMode ? [{ debugName: "content" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.safe_content = computed(
+      () => filterConfirmContent(this.content()),
+      ...ngDevMode ? [{ debugName: "safe_content" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.confirm_text = signal(
+      this._data.confirm_text || "COMMON.ACCEPT",
+      ...ngDevMode ? [{ debugName: "confirm_text" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.cancel_text = signal(
+      this._data.cancel_text || "COMMON.CANCEL",
+      ...ngDevMode ? [{ debugName: "cancel_text" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.destructive = signal(
+      !!this._data.destructive,
+      ...ngDevMode ? [{ debugName: "destructive" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.icon = signal(
+      this._data.icon || {
+        class: "material-symbols-rounded",
+        content: "done"
+      },
+      ...ngDevMode ? [{ debugName: "icon" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.disableClose = () => this._dialog_ref.disableClose = true;
+    this.enableClose = () => this._dialog_ref.disableClose = false;
+    this._heading = viewChild.required(
+      "heading",
+      ...ngDevMode ? [{ debugName: "_heading" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._focus_on_load = afterRenderEffect(() => {
+      if (this.loading())
+        this._heading().nativeElement.focus();
+    });
+  }
+  ngOnInit() {
+    if (this._data.close_delay) {
+      this.timeout("close", () => this._dialog_ref.close(), this._data.close_delay);
+    }
+  }
+  /** User confirmation of the content of the modal */
+  onConfirm() {
+    this.event.emit({ reason: "done" });
+  }
+};
+_ConfirmModalComponent.\u0275fac = function ConfirmModalComponent_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _ConfirmModalComponent)();
+};
+_ConfirmModalComponent.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _ConfirmModalComponent, selectors: [["confirm-modal"]], viewQuery: function ConfirmModalComponent_Query(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275viewQuerySignal(ctx._heading, _c03, 5);
+  }
+  if (rf & 2) {
+    \u0275\u0275queryAdvance();
+  }
+}, features: [\u0275\u0275InheritDefinitionFeature], decls: 7, vars: 3, consts: [["heading", ""], [1, "bg-base-200", "sticky", "top-0", "z-10", "m-2", "h-14", "w-[calc(100%-1rem)]", "min-w-[20rem]", "rounded-sm", "border-none", "p-2"], ["appDialogTitle", "", "tabindex", "-1", 1, "px-2", "text-xl", "font-medium", "focus:outline-none"], [1, "flex", "w-md", "max-w-[85vw]", "flex-col", "items-center", "space-y-4", "p-4", "sm:h-auto"], ["loading", ""], [1, "bg-base-200", "sticky", "bottom-0", "m-2", "flex", "items-center", "justify-center", "space-x-2", "rounded-sm", "border-none", "p-2"], [1, "text-5xl", 3, "icon"], ["content", "", 1, "text-center", "[&_ul]:my-2", "[&_ul]:text-left", 3, "innerHTML"], [1, "flex", "h-48", "w-full", "flex-col", "items-center", "justify-center", "space-y-4"], ["diameter", "32", "aria-hidden", "true"], ["announce", ""], ["btn", "", "ripple", "", "appDialogClose", "", 1, "inverse", "bg-base-100", "flex-1"], ["btn", "", "ripple", "", "name", "accept", 1, "flex-1", 3, "click"]], template: function ConfirmModalComponent_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "header", 1)(1, "h2", 2, 0);
+    \u0275\u0275text(3);
+    \u0275\u0275elementEnd()();
+    \u0275\u0275conditionalCreate(4, ConfirmModalComponent_Conditional_4_Template, 3, 2, "main", 3)(5, ConfirmModalComponent_Conditional_5_Template, 5, 1, "main", 4);
+    \u0275\u0275conditionalCreate(6, ConfirmModalComponent_Conditional_6_Template, 7, 8, "footer", 5);
+  }
+  if (rf & 2) {
+    \u0275\u0275advance(3);
+    \u0275\u0275textInterpolate1(" ", ctx.title(), " ");
+    \u0275\u0275advance();
+    \u0275\u0275conditional(!ctx.loading() ? 4 : 5);
+    \u0275\u0275advance(2);
+    \u0275\u0275conditional(!ctx.loading() ? 6 : -1);
+  }
+}, dependencies: [
+  SpinnerComponent,
+  IconComponent,
+  DialogCloseDirective,
+  DialogTitleDirective,
+  AnnounceDirective,
+  TranslatePipe
+], encapsulation: 2 });
+var ConfirmModalComponent = _ConfirmModalComponent;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(ConfirmModalComponent, [{
+    type: Component,
+    args: [{
+      selector: "confirm-modal",
+      template: `
+        <header
+            class="bg-base-200 sticky top-0 z-10 m-2 h-14 w-[calc(100%-1rem)] min-w-[20rem] rounded-sm border-none p-2"
+        >
+            <h2
+                #heading
+                appDialogTitle
+                tabindex="-1"
+                class="px-2 text-xl font-medium focus:outline-none"
+            >
+                {{ title() }}
+            </h2>
+        </header>
+        @if (!loading()) {
+            <main
+                class="flex w-md max-w-[85vw] flex-col items-center space-y-4 p-4 sm:h-auto"
+            >
+                <icon [icon]="icon()" class="text-5xl"></icon>
+                <p
+                    content
+                    class="text-center [&_ul]:my-2 [&_ul]:text-left"
+                    [innerHTML]="safe_content()"
+                ></p>
+            </main>
+        } @else {
+            <main loading>
+                <div
+                    class="flex h-48 w-full flex-col items-center justify-center space-y-4"
+                >
+                    <app-spinner diameter="32" aria-hidden="true"></app-spinner>
+                    <p announce>{{ loading() }}</p>
+                </div>
+            </main>
+        }
+        @if (!loading()) {
+            <footer
+                class="bg-base-200 sticky bottom-0 m-2 flex items-center justify-center space-x-2 rounded-sm border-none p-2"
+            >
+                <button
+                    btn
+                    ripple
+                    class="inverse bg-base-100 flex-1"
+                    appDialogClose
+                >
+                    {{ cancel_text() | translate }}
+                </button>
+                <button
+                    btn
+                    ripple
+                    name="accept"
+                    class="flex-1"
+                    [class.error]="destructive()"
+                    (click)="onConfirm()"
+                >
+                    {{ confirm_text() | translate }}
+                </button>
+            </footer>
+        }
+    `,
+      imports: [
+        SpinnerComponent,
+        TranslatePipe,
+        IconComponent,
+        DialogCloseDirective,
+        DialogTitleDirective,
+        AnnounceDirective
+      ]
+    }]
+  }], () => [], { _heading: [{ type: ViewChild, args: ["heading", { isSignal: true }] }] });
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(ConfirmModalComponent, { className: "ConfirmModalComponent", filePath: "libs/components/src/lib/confirm-modal.component.ts", lineNumber: 192 });
+})();
+
+// node_modules/marked/lib/marked.esm.js
+function _getDefaults() {
+  return {
+    async: false,
+    breaks: false,
+    extensions: null,
+    gfm: true,
+    hooks: null,
+    pedantic: false,
+    renderer: null,
+    silent: false,
+    tokenizer: null,
+    walkTokens: null
+  };
+}
+var _defaults = _getDefaults();
+function changeDefaults(newDefaults) {
+  _defaults = newDefaults;
+}
+var escapeTest = /[&<>"']/;
+var escapeReplace = new RegExp(escapeTest.source, "g");
+var escapeTestNoEncode = /[<>"']|&(?!(#\d{1,7}|#[Xx][a-fA-F0-9]{1,6}|\w+);)/;
+var escapeReplaceNoEncode = new RegExp(escapeTestNoEncode.source, "g");
+var escapeReplacements = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;"
+};
+var getEscapeReplacement = (ch) => escapeReplacements[ch];
+function escape$1(html2, encode) {
+  if (encode) {
+    if (escapeTest.test(html2)) {
+      return html2.replace(escapeReplace, getEscapeReplacement);
+    }
+  } else {
+    if (escapeTestNoEncode.test(html2)) {
+      return html2.replace(escapeReplaceNoEncode, getEscapeReplacement);
+    }
+  }
+  return html2;
+}
+var unescapeTest = /&(#(?:\d+)|(?:#x[0-9A-Fa-f]+)|(?:\w+));?/ig;
+function unescape(html2) {
+  return html2.replace(unescapeTest, (_, n) => {
+    n = n.toLowerCase();
+    if (n === "colon")
+      return ":";
+    if (n.charAt(0) === "#") {
+      return n.charAt(1) === "x" ? String.fromCharCode(parseInt(n.substring(2), 16)) : String.fromCharCode(+n.substring(1));
+    }
+    return "";
+  });
+}
+var caret = /(^|[^\[])\^/g;
+function edit(regex, opt) {
+  let source = typeof regex === "string" ? regex : regex.source;
+  opt = opt || "";
+  const obj = {
+    replace: (name, val) => {
+      let valSource = typeof val === "string" ? val : val.source;
+      valSource = valSource.replace(caret, "$1");
+      source = source.replace(name, valSource);
+      return obj;
+    },
+    getRegex: () => {
+      return new RegExp(source, opt);
+    }
+  };
+  return obj;
+}
+function cleanUrl(href) {
+  try {
+    href = encodeURI(href).replace(/%25/g, "%");
+  } catch {
+    return null;
+  }
+  return href;
+}
+var noopTest = { exec: () => null };
+function splitCells(tableRow, count) {
+  const row = tableRow.replace(/\|/g, (match, offset, str) => {
+    let escaped = false;
+    let curr = offset;
+    while (--curr >= 0 && str[curr] === "\\")
+      escaped = !escaped;
+    if (escaped) {
+      return "|";
+    } else {
+      return " |";
+    }
+  }), cells = row.split(/ \|/);
+  let i = 0;
+  if (!cells[0].trim()) {
+    cells.shift();
+  }
+  if (cells.length > 0 && !cells[cells.length - 1].trim()) {
+    cells.pop();
+  }
+  if (count) {
+    if (cells.length > count) {
+      cells.splice(count);
+    } else {
+      while (cells.length < count)
+        cells.push("");
+    }
+  }
+  for (; i < cells.length; i++) {
+    cells[i] = cells[i].trim().replace(/\\\|/g, "|");
+  }
+  return cells;
+}
+function rtrim(str, c, invert) {
+  const l = str.length;
+  if (l === 0) {
+    return "";
+  }
+  let suffLen = 0;
+  while (suffLen < l) {
+    const currChar = str.charAt(l - suffLen - 1);
+    if (currChar === c && !invert) {
+      suffLen++;
+    } else if (currChar !== c && invert) {
+      suffLen++;
+    } else {
+      break;
+    }
+  }
+  return str.slice(0, l - suffLen);
+}
+function findClosingBracket(str, b) {
+  if (str.indexOf(b[1]) === -1) {
+    return -1;
+  }
+  let level = 0;
+  for (let i = 0; i < str.length; i++) {
+    if (str[i] === "\\") {
+      i++;
+    } else if (str[i] === b[0]) {
+      level++;
+    } else if (str[i] === b[1]) {
+      level--;
+      if (level < 0) {
+        return i;
+      }
+    }
+  }
+  return -1;
+}
+function outputLink(cap, link2, raw, lexer2) {
+  const href = link2.href;
+  const title = link2.title ? escape$1(link2.title) : null;
+  const text = cap[1].replace(/\\([\[\]])/g, "$1");
+  if (cap[0].charAt(0) !== "!") {
+    lexer2.state.inLink = true;
+    const token = {
+      type: "link",
+      raw,
+      href,
+      title,
+      text,
+      tokens: lexer2.inlineTokens(text)
+    };
+    lexer2.state.inLink = false;
+    return token;
+  }
+  return {
+    type: "image",
+    raw,
+    href,
+    title,
+    text: escape$1(text)
+  };
+}
+function indentCodeCompensation(raw, text) {
+  const matchIndentToCode = raw.match(/^(\s+)(?:```)/);
+  if (matchIndentToCode === null) {
+    return text;
+  }
+  const indentToCode = matchIndentToCode[1];
+  return text.split("\n").map((node) => {
+    const matchIndentInNode = node.match(/^\s+/);
+    if (matchIndentInNode === null) {
+      return node;
+    }
+    const [indentInNode] = matchIndentInNode;
+    if (indentInNode.length >= indentToCode.length) {
+      return node.slice(indentToCode.length);
+    }
+    return node;
+  }).join("\n");
+}
+var _Tokenizer = class {
+  options;
+  rules;
+  // set by the lexer
+  lexer;
+  // set by the lexer
+  constructor(options2) {
+    this.options = options2 || _defaults;
+  }
+  space(src) {
+    const cap = this.rules.block.newline.exec(src);
+    if (cap && cap[0].length > 0) {
+      return {
+        type: "space",
+        raw: cap[0]
+      };
+    }
+  }
+  code(src) {
+    const cap = this.rules.block.code.exec(src);
+    if (cap) {
+      const text = cap[0].replace(/^ {1,4}/gm, "");
+      return {
+        type: "code",
+        raw: cap[0],
+        codeBlockStyle: "indented",
+        text: !this.options.pedantic ? rtrim(text, "\n") : text
+      };
+    }
+  }
+  fences(src) {
+    const cap = this.rules.block.fences.exec(src);
+    if (cap) {
+      const raw = cap[0];
+      const text = indentCodeCompensation(raw, cap[3] || "");
+      return {
+        type: "code",
+        raw,
+        lang: cap[2] ? cap[2].trim().replace(this.rules.inline.anyPunctuation, "$1") : cap[2],
+        text
+      };
+    }
+  }
+  heading(src) {
+    const cap = this.rules.block.heading.exec(src);
+    if (cap) {
+      let text = cap[2].trim();
+      if (/#$/.test(text)) {
+        const trimmed = rtrim(text, "#");
+        if (this.options.pedantic) {
+          text = trimmed.trim();
+        } else if (!trimmed || / $/.test(trimmed)) {
+          text = trimmed.trim();
+        }
+      }
+      return {
+        type: "heading",
+        raw: cap[0],
+        depth: cap[1].length,
+        text,
+        tokens: this.lexer.inline(text)
+      };
+    }
+  }
+  hr(src) {
+    const cap = this.rules.block.hr.exec(src);
+    if (cap) {
+      return {
+        type: "hr",
+        raw: rtrim(cap[0], "\n")
+      };
+    }
+  }
+  blockquote(src) {
+    const cap = this.rules.block.blockquote.exec(src);
+    if (cap) {
+      let lines = rtrim(cap[0], "\n").split("\n");
+      let raw = "";
+      let text = "";
+      const tokens = [];
+      while (lines.length > 0) {
+        let inBlockquote = false;
+        const currentLines = [];
+        let i;
+        for (i = 0; i < lines.length; i++) {
+          if (/^ {0,3}>/.test(lines[i])) {
+            currentLines.push(lines[i]);
+            inBlockquote = true;
+          } else if (!inBlockquote) {
+            currentLines.push(lines[i]);
+          } else {
+            break;
+          }
+        }
+        lines = lines.slice(i);
+        const currentRaw = currentLines.join("\n");
+        const currentText = currentRaw.replace(/\n {0,3}((?:=+|-+) *)(?=\n|$)/g, "\n    $1").replace(/^ {0,3}>[ \t]?/gm, "");
+        raw = raw ? `${raw}
+${currentRaw}` : currentRaw;
+        text = text ? `${text}
+${currentText}` : currentText;
+        const top = this.lexer.state.top;
+        this.lexer.state.top = true;
+        this.lexer.blockTokens(currentText, tokens, true);
+        this.lexer.state.top = top;
+        if (lines.length === 0) {
+          break;
+        }
+        const lastToken = tokens[tokens.length - 1];
+        if ((lastToken == null ? void 0 : lastToken.type) === "code") {
+          break;
+        } else if ((lastToken == null ? void 0 : lastToken.type) === "blockquote") {
+          const oldToken = lastToken;
+          const newText = oldToken.raw + "\n" + lines.join("\n");
+          const newToken = this.blockquote(newText);
+          tokens[tokens.length - 1] = newToken;
+          raw = raw.substring(0, raw.length - oldToken.raw.length) + newToken.raw;
+          text = text.substring(0, text.length - oldToken.text.length) + newToken.text;
+          break;
+        } else if ((lastToken == null ? void 0 : lastToken.type) === "list") {
+          const oldToken = lastToken;
+          const newText = oldToken.raw + "\n" + lines.join("\n");
+          const newToken = this.list(newText);
+          tokens[tokens.length - 1] = newToken;
+          raw = raw.substring(0, raw.length - lastToken.raw.length) + newToken.raw;
+          text = text.substring(0, text.length - oldToken.raw.length) + newToken.raw;
+          lines = newText.substring(tokens[tokens.length - 1].raw.length).split("\n");
+          continue;
+        }
+      }
+      return {
+        type: "blockquote",
+        raw,
+        tokens,
+        text
+      };
+    }
+  }
+  list(src) {
+    let cap = this.rules.block.list.exec(src);
+    if (cap) {
+      let bull = cap[1].trim();
+      const isordered = bull.length > 1;
+      const list2 = {
+        type: "list",
+        raw: "",
+        ordered: isordered,
+        start: isordered ? +bull.slice(0, -1) : "",
+        loose: false,
+        items: []
+      };
+      bull = isordered ? `\\d{1,9}\\${bull.slice(-1)}` : `\\${bull}`;
+      if (this.options.pedantic) {
+        bull = isordered ? bull : "[*+-]";
+      }
+      const itemRegex = new RegExp(`^( {0,3}${bull})((?:[	 ][^\\n]*)?(?:\\n|$))`);
+      let endsWithBlankLine = false;
+      while (src) {
+        let endEarly = false;
+        let raw = "";
+        let itemContents = "";
+        if (!(cap = itemRegex.exec(src))) {
+          break;
+        }
+        if (this.rules.block.hr.test(src)) {
+          break;
+        }
+        raw = cap[0];
+        src = src.substring(raw.length);
+        let line = cap[2].split("\n", 1)[0].replace(/^\t+/, (t) => " ".repeat(3 * t.length));
+        let nextLine = src.split("\n", 1)[0];
+        let blankLine = !line.trim();
+        let indent = 0;
+        if (this.options.pedantic) {
+          indent = 2;
+          itemContents = line.trimStart();
+        } else if (blankLine) {
+          indent = cap[1].length + 1;
+        } else {
+          indent = cap[2].search(/[^ ]/);
+          indent = indent > 4 ? 1 : indent;
+          itemContents = line.slice(indent);
+          indent += cap[1].length;
+        }
+        if (blankLine && /^ *$/.test(nextLine)) {
+          raw += nextLine + "\n";
+          src = src.substring(nextLine.length + 1);
+          endEarly = true;
+        }
+        if (!endEarly) {
+          const nextBulletRegex = new RegExp(`^ {0,${Math.min(3, indent - 1)}}(?:[*+-]|\\d{1,9}[.)])((?:[ 	][^\\n]*)?(?:\\n|$))`);
+          const hrRegex = new RegExp(`^ {0,${Math.min(3, indent - 1)}}((?:- *){3,}|(?:_ *){3,}|(?:\\* *){3,})(?:\\n+|$)`);
+          const fencesBeginRegex = new RegExp(`^ {0,${Math.min(3, indent - 1)}}(?:\`\`\`|~~~)`);
+          const headingBeginRegex = new RegExp(`^ {0,${Math.min(3, indent - 1)}}#`);
+          while (src) {
+            const rawLine = src.split("\n", 1)[0];
+            nextLine = rawLine;
+            if (this.options.pedantic) {
+              nextLine = nextLine.replace(/^ {1,4}(?=( {4})*[^ ])/g, "  ");
+            }
+            if (fencesBeginRegex.test(nextLine)) {
+              break;
+            }
+            if (headingBeginRegex.test(nextLine)) {
+              break;
+            }
+            if (nextBulletRegex.test(nextLine)) {
+              break;
+            }
+            if (hrRegex.test(src)) {
+              break;
+            }
+            if (nextLine.search(/[^ ]/) >= indent || !nextLine.trim()) {
+              itemContents += "\n" + nextLine.slice(indent);
+            } else {
+              if (blankLine) {
+                break;
+              }
+              if (line.search(/[^ ]/) >= 4) {
+                break;
+              }
+              if (fencesBeginRegex.test(line)) {
+                break;
+              }
+              if (headingBeginRegex.test(line)) {
+                break;
+              }
+              if (hrRegex.test(line)) {
+                break;
+              }
+              itemContents += "\n" + nextLine;
+            }
+            if (!blankLine && !nextLine.trim()) {
+              blankLine = true;
+            }
+            raw += rawLine + "\n";
+            src = src.substring(rawLine.length + 1);
+            line = nextLine.slice(indent);
+          }
+        }
+        if (!list2.loose) {
+          if (endsWithBlankLine) {
+            list2.loose = true;
+          } else if (/\n *\n *$/.test(raw)) {
+            endsWithBlankLine = true;
+          }
+        }
+        let istask = null;
+        let ischecked;
+        if (this.options.gfm) {
+          istask = /^\[[ xX]\] /.exec(itemContents);
+          if (istask) {
+            ischecked = istask[0] !== "[ ] ";
+            itemContents = itemContents.replace(/^\[[ xX]\] +/, "");
+          }
+        }
+        list2.items.push({
+          type: "list_item",
+          raw,
+          task: !!istask,
+          checked: ischecked,
+          loose: false,
+          text: itemContents,
+          tokens: []
+        });
+        list2.raw += raw;
+      }
+      list2.items[list2.items.length - 1].raw = list2.items[list2.items.length - 1].raw.trimEnd();
+      list2.items[list2.items.length - 1].text = list2.items[list2.items.length - 1].text.trimEnd();
+      list2.raw = list2.raw.trimEnd();
+      for (let i = 0; i < list2.items.length; i++) {
+        this.lexer.state.top = false;
+        list2.items[i].tokens = this.lexer.blockTokens(list2.items[i].text, []);
+        if (!list2.loose) {
+          const spacers = list2.items[i].tokens.filter((t) => t.type === "space");
+          const hasMultipleLineBreaks = spacers.length > 0 && spacers.some((t) => /\n.*\n/.test(t.raw));
+          list2.loose = hasMultipleLineBreaks;
+        }
+      }
+      if (list2.loose) {
+        for (let i = 0; i < list2.items.length; i++) {
+          list2.items[i].loose = true;
+        }
+      }
+      return list2;
+    }
+  }
+  html(src) {
+    const cap = this.rules.block.html.exec(src);
+    if (cap) {
+      const token = {
+        type: "html",
+        block: true,
+        raw: cap[0],
+        pre: cap[1] === "pre" || cap[1] === "script" || cap[1] === "style",
+        text: cap[0]
+      };
+      return token;
+    }
+  }
+  def(src) {
+    const cap = this.rules.block.def.exec(src);
+    if (cap) {
+      const tag2 = cap[1].toLowerCase().replace(/\s+/g, " ");
+      const href = cap[2] ? cap[2].replace(/^<(.*)>$/, "$1").replace(this.rules.inline.anyPunctuation, "$1") : "";
+      const title = cap[3] ? cap[3].substring(1, cap[3].length - 1).replace(this.rules.inline.anyPunctuation, "$1") : cap[3];
+      return {
+        type: "def",
+        tag: tag2,
+        raw: cap[0],
+        href,
+        title
+      };
+    }
+  }
+  table(src) {
+    const cap = this.rules.block.table.exec(src);
+    if (!cap) {
+      return;
+    }
+    if (!/[:|]/.test(cap[2])) {
+      return;
+    }
+    const headers = splitCells(cap[1]);
+    const aligns = cap[2].replace(/^\||\| *$/g, "").split("|");
+    const rows = cap[3] && cap[3].trim() ? cap[3].replace(/\n[ \t]*$/, "").split("\n") : [];
+    const item = {
+      type: "table",
+      raw: cap[0],
+      header: [],
+      align: [],
+      rows: []
+    };
+    if (headers.length !== aligns.length) {
+      return;
+    }
+    for (const align of aligns) {
+      if (/^ *-+: *$/.test(align)) {
+        item.align.push("right");
+      } else if (/^ *:-+: *$/.test(align)) {
+        item.align.push("center");
+      } else if (/^ *:-+ *$/.test(align)) {
+        item.align.push("left");
+      } else {
+        item.align.push(null);
+      }
+    }
+    for (let i = 0; i < headers.length; i++) {
+      item.header.push({
+        text: headers[i],
+        tokens: this.lexer.inline(headers[i]),
+        header: true,
+        align: item.align[i]
+      });
+    }
+    for (const row of rows) {
+      item.rows.push(splitCells(row, item.header.length).map((cell, i) => {
+        return {
+          text: cell,
+          tokens: this.lexer.inline(cell),
+          header: false,
+          align: item.align[i]
+        };
+      }));
+    }
+    return item;
+  }
+  lheading(src) {
+    const cap = this.rules.block.lheading.exec(src);
+    if (cap) {
+      return {
+        type: "heading",
+        raw: cap[0],
+        depth: cap[2].charAt(0) === "=" ? 1 : 2,
+        text: cap[1],
+        tokens: this.lexer.inline(cap[1])
+      };
+    }
+  }
+  paragraph(src) {
+    const cap = this.rules.block.paragraph.exec(src);
+    if (cap) {
+      const text = cap[1].charAt(cap[1].length - 1) === "\n" ? cap[1].slice(0, -1) : cap[1];
+      return {
+        type: "paragraph",
+        raw: cap[0],
+        text,
+        tokens: this.lexer.inline(text)
+      };
+    }
+  }
+  text(src) {
+    const cap = this.rules.block.text.exec(src);
+    if (cap) {
+      return {
+        type: "text",
+        raw: cap[0],
+        text: cap[0],
+        tokens: this.lexer.inline(cap[0])
+      };
+    }
+  }
+  escape(src) {
+    const cap = this.rules.inline.escape.exec(src);
+    if (cap) {
+      return {
+        type: "escape",
+        raw: cap[0],
+        text: escape$1(cap[1])
+      };
+    }
+  }
+  tag(src) {
+    const cap = this.rules.inline.tag.exec(src);
+    if (cap) {
+      if (!this.lexer.state.inLink && /^<a /i.test(cap[0])) {
+        this.lexer.state.inLink = true;
+      } else if (this.lexer.state.inLink && /^<\/a>/i.test(cap[0])) {
+        this.lexer.state.inLink = false;
+      }
+      if (!this.lexer.state.inRawBlock && /^<(pre|code|kbd|script)(\s|>)/i.test(cap[0])) {
+        this.lexer.state.inRawBlock = true;
+      } else if (this.lexer.state.inRawBlock && /^<\/(pre|code|kbd|script)(\s|>)/i.test(cap[0])) {
+        this.lexer.state.inRawBlock = false;
+      }
+      return {
+        type: "html",
+        raw: cap[0],
+        inLink: this.lexer.state.inLink,
+        inRawBlock: this.lexer.state.inRawBlock,
+        block: false,
+        text: cap[0]
+      };
+    }
+  }
+  link(src) {
+    const cap = this.rules.inline.link.exec(src);
+    if (cap) {
+      const trimmedUrl = cap[2].trim();
+      if (!this.options.pedantic && /^</.test(trimmedUrl)) {
+        if (!/>$/.test(trimmedUrl)) {
+          return;
+        }
+        const rtrimSlash = rtrim(trimmedUrl.slice(0, -1), "\\");
+        if ((trimmedUrl.length - rtrimSlash.length) % 2 === 0) {
+          return;
+        }
+      } else {
+        const lastParenIndex = findClosingBracket(cap[2], "()");
+        if (lastParenIndex > -1) {
+          const start = cap[0].indexOf("!") === 0 ? 5 : 4;
+          const linkLen = start + cap[1].length + lastParenIndex;
+          cap[2] = cap[2].substring(0, lastParenIndex);
+          cap[0] = cap[0].substring(0, linkLen).trim();
+          cap[3] = "";
+        }
+      }
+      let href = cap[2];
+      let title = "";
+      if (this.options.pedantic) {
+        const link2 = /^([^'"]*[^\s])\s+(['"])(.*)\2/.exec(href);
+        if (link2) {
+          href = link2[1];
+          title = link2[3];
+        }
+      } else {
+        title = cap[3] ? cap[3].slice(1, -1) : "";
+      }
+      href = href.trim();
+      if (/^</.test(href)) {
+        if (this.options.pedantic && !/>$/.test(trimmedUrl)) {
+          href = href.slice(1);
+        } else {
+          href = href.slice(1, -1);
+        }
+      }
+      return outputLink(cap, {
+        href: href ? href.replace(this.rules.inline.anyPunctuation, "$1") : href,
+        title: title ? title.replace(this.rules.inline.anyPunctuation, "$1") : title
+      }, cap[0], this.lexer);
+    }
+  }
+  reflink(src, links) {
+    let cap;
+    if ((cap = this.rules.inline.reflink.exec(src)) || (cap = this.rules.inline.nolink.exec(src))) {
+      const linkString = (cap[2] || cap[1]).replace(/\s+/g, " ");
+      const link2 = links[linkString.toLowerCase()];
+      if (!link2) {
+        const text = cap[0].charAt(0);
+        return {
+          type: "text",
+          raw: text,
+          text
+        };
+      }
+      return outputLink(cap, link2, cap[0], this.lexer);
+    }
+  }
+  emStrong(src, maskedSrc, prevChar = "") {
+    let match = this.rules.inline.emStrongLDelim.exec(src);
+    if (!match)
+      return;
+    if (match[3] && prevChar.match(/[\p{L}\p{N}]/u))
+      return;
+    const nextChar = match[1] || match[2] || "";
+    if (!nextChar || !prevChar || this.rules.inline.punctuation.exec(prevChar)) {
+      const lLength = [...match[0]].length - 1;
+      let rDelim, rLength, delimTotal = lLength, midDelimTotal = 0;
+      const endReg = match[0][0] === "*" ? this.rules.inline.emStrongRDelimAst : this.rules.inline.emStrongRDelimUnd;
+      endReg.lastIndex = 0;
+      maskedSrc = maskedSrc.slice(-1 * src.length + lLength);
+      while ((match = endReg.exec(maskedSrc)) != null) {
+        rDelim = match[1] || match[2] || match[3] || match[4] || match[5] || match[6];
+        if (!rDelim)
+          continue;
+        rLength = [...rDelim].length;
+        if (match[3] || match[4]) {
+          delimTotal += rLength;
+          continue;
+        } else if (match[5] || match[6]) {
+          if (lLength % 3 && !((lLength + rLength) % 3)) {
+            midDelimTotal += rLength;
+            continue;
+          }
+        }
+        delimTotal -= rLength;
+        if (delimTotal > 0)
+          continue;
+        rLength = Math.min(rLength, rLength + delimTotal + midDelimTotal);
+        const lastCharLength = [...match[0]][0].length;
+        const raw = src.slice(0, lLength + match.index + lastCharLength + rLength);
+        if (Math.min(lLength, rLength) % 2) {
+          const text2 = raw.slice(1, -1);
+          return {
+            type: "em",
+            raw,
+            text: text2,
+            tokens: this.lexer.inlineTokens(text2)
+          };
+        }
+        const text = raw.slice(2, -2);
+        return {
+          type: "strong",
+          raw,
+          text,
+          tokens: this.lexer.inlineTokens(text)
+        };
+      }
+    }
+  }
+  codespan(src) {
+    const cap = this.rules.inline.code.exec(src);
+    if (cap) {
+      let text = cap[2].replace(/\n/g, " ");
+      const hasNonSpaceChars = /[^ ]/.test(text);
+      const hasSpaceCharsOnBothEnds = /^ /.test(text) && / $/.test(text);
+      if (hasNonSpaceChars && hasSpaceCharsOnBothEnds) {
+        text = text.substring(1, text.length - 1);
+      }
+      text = escape$1(text, true);
+      return {
+        type: "codespan",
+        raw: cap[0],
+        text
+      };
+    }
+  }
+  br(src) {
+    const cap = this.rules.inline.br.exec(src);
+    if (cap) {
+      return {
+        type: "br",
+        raw: cap[0]
+      };
+    }
+  }
+  del(src) {
+    const cap = this.rules.inline.del.exec(src);
+    if (cap) {
+      return {
+        type: "del",
+        raw: cap[0],
+        text: cap[2],
+        tokens: this.lexer.inlineTokens(cap[2])
+      };
+    }
+  }
+  autolink(src) {
+    const cap = this.rules.inline.autolink.exec(src);
+    if (cap) {
+      let text, href;
+      if (cap[2] === "@") {
+        text = escape$1(cap[1]);
+        href = "mailto:" + text;
+      } else {
+        text = escape$1(cap[1]);
+        href = text;
+      }
+      return {
+        type: "link",
+        raw: cap[0],
+        text,
+        href,
+        tokens: [
+          {
+            type: "text",
+            raw: text,
+            text
+          }
+        ]
+      };
+    }
+  }
+  url(src) {
+    var _a;
+    let cap;
+    if (cap = this.rules.inline.url.exec(src)) {
+      let text, href;
+      if (cap[2] === "@") {
+        text = escape$1(cap[0]);
+        href = "mailto:" + text;
+      } else {
+        let prevCapZero;
+        do {
+          prevCapZero = cap[0];
+          cap[0] = ((_a = this.rules.inline._backpedal.exec(cap[0])) == null ? void 0 : _a[0]) ?? "";
+        } while (prevCapZero !== cap[0]);
+        text = escape$1(cap[0]);
+        if (cap[1] === "www.") {
+          href = "http://" + cap[0];
+        } else {
+          href = cap[0];
+        }
+      }
+      return {
+        type: "link",
+        raw: cap[0],
+        text,
+        href,
+        tokens: [
+          {
+            type: "text",
+            raw: text,
+            text
+          }
+        ]
+      };
+    }
+  }
+  inlineText(src) {
+    const cap = this.rules.inline.text.exec(src);
+    if (cap) {
+      let text;
+      if (this.lexer.state.inRawBlock) {
+        text = cap[0];
+      } else {
+        text = escape$1(cap[0]);
+      }
+      return {
+        type: "text",
+        raw: cap[0],
+        text
+      };
+    }
+  }
+};
+var newline = /^(?: *(?:\n|$))+/;
+var blockCode = /^( {4}[^\n]+(?:\n(?: *(?:\n|$))*)?)+/;
+var fences = /^ {0,3}(`{3,}(?=[^`\n]*(?:\n|$))|~{3,})([^\n]*)(?:\n|$)(?:|([\s\S]*?)(?:\n|$))(?: {0,3}\1[~`]* *(?=\n|$)|$)/;
+var hr = /^ {0,3}((?:-[\t ]*){3,}|(?:_[ \t]*){3,}|(?:\*[ \t]*){3,})(?:\n+|$)/;
+var heading = /^ {0,3}(#{1,6})(?=\s|$)(.*)(?:\n+|$)/;
+var bullet = /(?:[*+-]|\d{1,9}[.)])/;
+var lheading = edit(/^(?!bull |blockCode|fences|blockquote|heading|html)((?:.|\n(?!\s*?\n|bull |blockCode|fences|blockquote|heading|html))+?)\n {0,3}(=+|-+) *(?:\n+|$)/).replace(/bull/g, bullet).replace(/blockCode/g, / {4}/).replace(/fences/g, / {0,3}(?:`{3,}|~{3,})/).replace(/blockquote/g, / {0,3}>/).replace(/heading/g, / {0,3}#{1,6}/).replace(/html/g, / {0,3}<[^\n>]+>\n/).getRegex();
+var _paragraph = /^([^\n]+(?:\n(?!hr|heading|lheading|blockquote|fences|list|html|table| +\n)[^\n]+)*)/;
+var blockText = /^[^\n]+/;
+var _blockLabel = /(?!\s*\])(?:\\.|[^\[\]\\])+/;
+var def = edit(/^ {0,3}\[(label)\]: *(?:\n *)?([^<\s][^\s]*|<.*?>)(?:(?: +(?:\n *)?| *\n *)(title))? *(?:\n+|$)/).replace("label", _blockLabel).replace("title", /(?:"(?:\\"?|[^"\\])*"|'[^'\n]*(?:\n[^'\n]+)*\n?'|\([^()]*\))/).getRegex();
+var list = edit(/^( {0,3}bull)([ \t][^\n]+?)?(?:\n|$)/).replace(/bull/g, bullet).getRegex();
+var _tag = "address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|meta|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul";
+var _comment = /<!--(?:-?>|[\s\S]*?(?:-->|$))/;
+var html = edit("^ {0,3}(?:<(script|pre|style|textarea)[\\s>][\\s\\S]*?(?:</\\1>[^\\n]*\\n+|$)|comment[^\\n]*(\\n+|$)|<\\?[\\s\\S]*?(?:\\?>\\n*|$)|<![A-Z][\\s\\S]*?(?:>\\n*|$)|<!\\[CDATA\\[[\\s\\S]*?(?:\\]\\]>\\n*|$)|</?(tag)(?: +|\\n|/?>)[\\s\\S]*?(?:(?:\\n *)+\\n|$)|<(?!script|pre|style|textarea)([a-z][\\w-]*)(?:attribute)*? */?>(?=[ \\t]*(?:\\n|$))[\\s\\S]*?(?:(?:\\n *)+\\n|$)|</(?!script|pre|style|textarea)[a-z][\\w-]*\\s*>(?=[ \\t]*(?:\\n|$))[\\s\\S]*?(?:(?:\\n *)+\\n|$))", "i").replace("comment", _comment).replace("tag", _tag).replace("attribute", / +[a-zA-Z:_][\w.:-]*(?: *= *"[^"\n]*"| *= *'[^'\n]*'| *= *[^\s"'=<>`]+)?/).getRegex();
+var paragraph = edit(_paragraph).replace("hr", hr).replace("heading", " {0,3}#{1,6}(?:\\s|$)").replace("|lheading", "").replace("|table", "").replace("blockquote", " {0,3}>").replace("fences", " {0,3}(?:`{3,}(?=[^`\\n]*\\n)|~{3,})[^\\n]*\\n").replace("list", " {0,3}(?:[*+-]|1[.)]) ").replace("html", "</?(?:tag)(?: +|\\n|/?>)|<(?:script|pre|style|textarea|!--)").replace("tag", _tag).getRegex();
+var blockquote = edit(/^( {0,3}> ?(paragraph|[^\n]*)(?:\n|$))+/).replace("paragraph", paragraph).getRegex();
+var blockNormal = {
+  blockquote,
+  code: blockCode,
+  def,
+  fences,
+  heading,
+  hr,
+  html,
+  lheading,
+  list,
+  newline,
+  paragraph,
+  table: noopTest,
+  text: blockText
+};
+var gfmTable = edit("^ *([^\\n ].*)\\n {0,3}((?:\\| *)?:?-+:? *(?:\\| *:?-+:? *)*(?:\\| *)?)(?:\\n((?:(?! *\\n|hr|heading|blockquote|code|fences|list|html).*(?:\\n|$))*)\\n*|$)").replace("hr", hr).replace("heading", " {0,3}#{1,6}(?:\\s|$)").replace("blockquote", " {0,3}>").replace("code", " {4}[^\\n]").replace("fences", " {0,3}(?:`{3,}(?=[^`\\n]*\\n)|~{3,})[^\\n]*\\n").replace("list", " {0,3}(?:[*+-]|1[.)]) ").replace("html", "</?(?:tag)(?: +|\\n|/?>)|<(?:script|pre|style|textarea|!--)").replace("tag", _tag).getRegex();
+var blockGfm = __spreadProps(__spreadValues({}, blockNormal), {
+  table: gfmTable,
+  paragraph: edit(_paragraph).replace("hr", hr).replace("heading", " {0,3}#{1,6}(?:\\s|$)").replace("|lheading", "").replace("table", gfmTable).replace("blockquote", " {0,3}>").replace("fences", " {0,3}(?:`{3,}(?=[^`\\n]*\\n)|~{3,})[^\\n]*\\n").replace("list", " {0,3}(?:[*+-]|1[.)]) ").replace("html", "</?(?:tag)(?: +|\\n|/?>)|<(?:script|pre|style|textarea|!--)").replace("tag", _tag).getRegex()
+});
+var blockPedantic = __spreadProps(__spreadValues({}, blockNormal), {
+  html: edit(`^ *(?:comment *(?:\\n|\\s*$)|<(tag)[\\s\\S]+?</\\1> *(?:\\n{2,}|\\s*$)|<tag(?:"[^"]*"|'[^']*'|\\s[^'"/>\\s]*)*?/?> *(?:\\n{2,}|\\s*$))`).replace("comment", _comment).replace(/tag/g, "(?!(?:a|em|strong|small|s|cite|q|dfn|abbr|data|time|code|var|samp|kbd|sub|sup|i|b|u|mark|ruby|rt|rp|bdi|bdo|span|br|wbr|ins|del|img)\\b)\\w+(?!:|[^\\w\\s@]*@)\\b").getRegex(),
+  def: /^ *\[([^\]]+)\]: *<?([^\s>]+)>?(?: +(["(][^\n]+[")]))? *(?:\n+|$)/,
+  heading: /^(#{1,6})(.*)(?:\n+|$)/,
+  fences: noopTest,
+  // fences not supported
+  lheading: /^(.+?)\n {0,3}(=+|-+) *(?:\n+|$)/,
+  paragraph: edit(_paragraph).replace("hr", hr).replace("heading", " *#{1,6} *[^\n]").replace("lheading", lheading).replace("|table", "").replace("blockquote", " {0,3}>").replace("|fences", "").replace("|list", "").replace("|html", "").replace("|tag", "").getRegex()
+});
+var escape = /^\\([!"#$%&'()*+,\-./:;<=>?@\[\]\\^_`{|}~])/;
+var inlineCode = /^(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)/;
+var br = /^( {2,}|\\)\n(?!\s*$)/;
+var inlineText = /^(`+|[^`])(?:(?= {2,}\n)|[\s\S]*?(?:(?=[\\<!\[`*_]|\b_|$)|[^ ](?= {2,}\n)))/;
+var _punctuation = "\\p{P}\\p{S}";
+var punctuation = edit(/^((?![*_])[\spunctuation])/, "u").replace(/punctuation/g, _punctuation).getRegex();
+var blockSkip = /\[[^[\]]*?\]\([^\(\)]*?\)|`[^`]*?`|<[^<>]*?>/g;
+var emStrongLDelim = edit(/^(?:\*+(?:((?!\*)[punct])|[^\s*]))|^_+(?:((?!_)[punct])|([^\s_]))/, "u").replace(/punct/g, _punctuation).getRegex();
+var emStrongRDelimAst = edit("^[^_*]*?__[^_*]*?\\*[^_*]*?(?=__)|[^*]+(?=[^*])|(?!\\*)[punct](\\*+)(?=[\\s]|$)|[^punct\\s](\\*+)(?!\\*)(?=[punct\\s]|$)|(?!\\*)[punct\\s](\\*+)(?=[^punct\\s])|[\\s](\\*+)(?!\\*)(?=[punct])|(?!\\*)[punct](\\*+)(?!\\*)(?=[punct])|[^punct\\s](\\*+)(?=[^punct\\s])", "gu").replace(/punct/g, _punctuation).getRegex();
+var emStrongRDelimUnd = edit("^[^_*]*?\\*\\*[^_*]*?_[^_*]*?(?=\\*\\*)|[^_]+(?=[^_])|(?!_)[punct](_+)(?=[\\s]|$)|[^punct\\s](_+)(?!_)(?=[punct\\s]|$)|(?!_)[punct\\s](_+)(?=[^punct\\s])|[\\s](_+)(?!_)(?=[punct])|(?!_)[punct](_+)(?!_)(?=[punct])", "gu").replace(/punct/g, _punctuation).getRegex();
+var anyPunctuation = edit(/\\([punct])/, "gu").replace(/punct/g, _punctuation).getRegex();
+var autolink = edit(/^<(scheme:[^\s\x00-\x1f<>]*|email)>/).replace("scheme", /[a-zA-Z][a-zA-Z0-9+.-]{1,31}/).replace("email", /[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+(@)[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+(?![-_])/).getRegex();
+var _inlineComment = edit(_comment).replace("(?:-->|$)", "-->").getRegex();
+var tag = edit("^comment|^</[a-zA-Z][\\w:-]*\\s*>|^<[a-zA-Z][\\w-]*(?:attribute)*?\\s*/?>|^<\\?[\\s\\S]*?\\?>|^<![a-zA-Z]+\\s[\\s\\S]*?>|^<!\\[CDATA\\[[\\s\\S]*?\\]\\]>").replace("comment", _inlineComment).replace("attribute", /\s+[a-zA-Z:_][\w.:-]*(?:\s*=\s*"[^"]*"|\s*=\s*'[^']*'|\s*=\s*[^\s"'=<>`]+)?/).getRegex();
+var _inlineLabel = /(?:\[(?:\\.|[^\[\]\\])*\]|\\.|`[^`]*`|[^\[\]\\`])*?/;
+var link = edit(/^!?\[(label)\]\(\s*(href)(?:\s+(title))?\s*\)/).replace("label", _inlineLabel).replace("href", /<(?:\\.|[^\n<>\\])+>|[^\s\x00-\x1f]*/).replace("title", /"(?:\\"?|[^"\\])*"|'(?:\\'?|[^'\\])*'|\((?:\\\)?|[^)\\])*\)/).getRegex();
+var reflink = edit(/^!?\[(label)\]\[(ref)\]/).replace("label", _inlineLabel).replace("ref", _blockLabel).getRegex();
+var nolink = edit(/^!?\[(ref)\](?:\[\])?/).replace("ref", _blockLabel).getRegex();
+var reflinkSearch = edit("reflink|nolink(?!\\()", "g").replace("reflink", reflink).replace("nolink", nolink).getRegex();
+var inlineNormal = {
+  _backpedal: noopTest,
+  // only used for GFM url
+  anyPunctuation,
+  autolink,
+  blockSkip,
+  br,
+  code: inlineCode,
+  del: noopTest,
+  emStrongLDelim,
+  emStrongRDelimAst,
+  emStrongRDelimUnd,
+  escape,
+  link,
+  nolink,
+  punctuation,
+  reflink,
+  reflinkSearch,
+  tag,
+  text: inlineText,
+  url: noopTest
+};
+var inlinePedantic = __spreadProps(__spreadValues({}, inlineNormal), {
+  link: edit(/^!?\[(label)\]\((.*?)\)/).replace("label", _inlineLabel).getRegex(),
+  reflink: edit(/^!?\[(label)\]\s*\[([^\]]*)\]/).replace("label", _inlineLabel).getRegex()
+});
+var inlineGfm = __spreadProps(__spreadValues({}, inlineNormal), {
+  escape: edit(escape).replace("])", "~|])").getRegex(),
+  url: edit(/^((?:ftp|https?):\/\/|www\.)(?:[a-zA-Z0-9\-]+\.?)+[^\s<]*|^email/, "i").replace("email", /[A-Za-z0-9._+-]+(@)[a-zA-Z0-9-_]+(?:\.[a-zA-Z0-9-_]*[a-zA-Z0-9])+(?![-_])/).getRegex(),
+  _backpedal: /(?:[^?!.,:;*_'"~()&]+|\([^)]*\)|&(?![a-zA-Z0-9]+;$)|[?!.,:;*_'"~)]+(?!$))+/,
+  del: /^(~~?)(?=[^\s~])([\s\S]*?[^\s~])\1(?=[^~]|$)/,
+  text: /^([`~]+|[^`~])(?:(?= {2,}\n)|(?=[a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-]+@)|[\s\S]*?(?:(?=[\\<!\[`*~_]|\b_|https?:\/\/|ftp:\/\/|www\.|$)|[^ ](?= {2,}\n)|[^a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-](?=[a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-]+@)))/
+});
+var inlineBreaks = __spreadProps(__spreadValues({}, inlineGfm), {
+  br: edit(br).replace("{2,}", "*").getRegex(),
+  text: edit(inlineGfm.text).replace("\\b_", "\\b_| {2,}\\n").replace(/\{2,\}/g, "*").getRegex()
+});
+var block = {
+  normal: blockNormal,
+  gfm: blockGfm,
+  pedantic: blockPedantic
+};
+var inline = {
+  normal: inlineNormal,
+  gfm: inlineGfm,
+  breaks: inlineBreaks,
+  pedantic: inlinePedantic
+};
+var _Lexer = class __Lexer {
+  tokens;
+  options;
+  state;
+  tokenizer;
+  inlineQueue;
+  constructor(options2) {
+    this.tokens = [];
+    this.tokens.links = /* @__PURE__ */ Object.create(null);
+    this.options = options2 || _defaults;
+    this.options.tokenizer = this.options.tokenizer || new _Tokenizer();
+    this.tokenizer = this.options.tokenizer;
+    this.tokenizer.options = this.options;
+    this.tokenizer.lexer = this;
+    this.inlineQueue = [];
+    this.state = {
+      inLink: false,
+      inRawBlock: false,
+      top: true
+    };
+    const rules = {
+      block: block.normal,
+      inline: inline.normal
+    };
+    if (this.options.pedantic) {
+      rules.block = block.pedantic;
+      rules.inline = inline.pedantic;
+    } else if (this.options.gfm) {
+      rules.block = block.gfm;
+      if (this.options.breaks) {
+        rules.inline = inline.breaks;
+      } else {
+        rules.inline = inline.gfm;
+      }
+    }
+    this.tokenizer.rules = rules;
+  }
+  /**
+   * Expose Rules
+   */
+  static get rules() {
+    return {
+      block,
+      inline
+    };
+  }
+  /**
+   * Static Lex Method
+   */
+  static lex(src, options2) {
+    const lexer2 = new __Lexer(options2);
+    return lexer2.lex(src);
+  }
+  /**
+   * Static Lex Inline Method
+   */
+  static lexInline(src, options2) {
+    const lexer2 = new __Lexer(options2);
+    return lexer2.inlineTokens(src);
+  }
+  /**
+   * Preprocessing
+   */
+  lex(src) {
+    src = src.replace(/\r\n|\r/g, "\n");
+    this.blockTokens(src, this.tokens);
+    for (let i = 0; i < this.inlineQueue.length; i++) {
+      const next = this.inlineQueue[i];
+      this.inlineTokens(next.src, next.tokens);
+    }
+    this.inlineQueue = [];
+    return this.tokens;
+  }
+  blockTokens(src, tokens = [], lastParagraphClipped = false) {
+    if (this.options.pedantic) {
+      src = src.replace(/\t/g, "    ").replace(/^ +$/gm, "");
+    } else {
+      src = src.replace(/^( *)(\t+)/gm, (_, leading, tabs) => {
+        return leading + "    ".repeat(tabs.length);
+      });
+    }
+    let token;
+    let lastToken;
+    let cutSrc;
+    while (src) {
+      if (this.options.extensions && this.options.extensions.block && this.options.extensions.block.some((extTokenizer) => {
+        if (token = extTokenizer.call({ lexer: this }, src, tokens)) {
+          src = src.substring(token.raw.length);
+          tokens.push(token);
+          return true;
+        }
+        return false;
+      })) {
+        continue;
+      }
+      if (token = this.tokenizer.space(src)) {
+        src = src.substring(token.raw.length);
+        if (token.raw.length === 1 && tokens.length > 0) {
+          tokens[tokens.length - 1].raw += "\n";
+        } else {
+          tokens.push(token);
+        }
+        continue;
+      }
+      if (token = this.tokenizer.code(src)) {
+        src = src.substring(token.raw.length);
+        lastToken = tokens[tokens.length - 1];
+        if (lastToken && (lastToken.type === "paragraph" || lastToken.type === "text")) {
+          lastToken.raw += "\n" + token.raw;
+          lastToken.text += "\n" + token.text;
+          this.inlineQueue[this.inlineQueue.length - 1].src = lastToken.text;
+        } else {
+          tokens.push(token);
+        }
+        continue;
+      }
+      if (token = this.tokenizer.fences(src)) {
+        src = src.substring(token.raw.length);
+        tokens.push(token);
+        continue;
+      }
+      if (token = this.tokenizer.heading(src)) {
+        src = src.substring(token.raw.length);
+        tokens.push(token);
+        continue;
+      }
+      if (token = this.tokenizer.hr(src)) {
+        src = src.substring(token.raw.length);
+        tokens.push(token);
+        continue;
+      }
+      if (token = this.tokenizer.blockquote(src)) {
+        src = src.substring(token.raw.length);
+        tokens.push(token);
+        continue;
+      }
+      if (token = this.tokenizer.list(src)) {
+        src = src.substring(token.raw.length);
+        tokens.push(token);
+        continue;
+      }
+      if (token = this.tokenizer.html(src)) {
+        src = src.substring(token.raw.length);
+        tokens.push(token);
+        continue;
+      }
+      if (token = this.tokenizer.def(src)) {
+        src = src.substring(token.raw.length);
+        lastToken = tokens[tokens.length - 1];
+        if (lastToken && (lastToken.type === "paragraph" || lastToken.type === "text")) {
+          lastToken.raw += "\n" + token.raw;
+          lastToken.text += "\n" + token.raw;
+          this.inlineQueue[this.inlineQueue.length - 1].src = lastToken.text;
+        } else if (!this.tokens.links[token.tag]) {
+          this.tokens.links[token.tag] = {
+            href: token.href,
+            title: token.title
+          };
+        }
+        continue;
+      }
+      if (token = this.tokenizer.table(src)) {
+        src = src.substring(token.raw.length);
+        tokens.push(token);
+        continue;
+      }
+      if (token = this.tokenizer.lheading(src)) {
+        src = src.substring(token.raw.length);
+        tokens.push(token);
+        continue;
+      }
+      cutSrc = src;
+      if (this.options.extensions && this.options.extensions.startBlock) {
+        let startIndex = Infinity;
+        const tempSrc = src.slice(1);
+        let tempStart;
+        this.options.extensions.startBlock.forEach((getStartIndex) => {
+          tempStart = getStartIndex.call({ lexer: this }, tempSrc);
+          if (typeof tempStart === "number" && tempStart >= 0) {
+            startIndex = Math.min(startIndex, tempStart);
+          }
+        });
+        if (startIndex < Infinity && startIndex >= 0) {
+          cutSrc = src.substring(0, startIndex + 1);
+        }
+      }
+      if (this.state.top && (token = this.tokenizer.paragraph(cutSrc))) {
+        lastToken = tokens[tokens.length - 1];
+        if (lastParagraphClipped && (lastToken == null ? void 0 : lastToken.type) === "paragraph") {
+          lastToken.raw += "\n" + token.raw;
+          lastToken.text += "\n" + token.text;
+          this.inlineQueue.pop();
+          this.inlineQueue[this.inlineQueue.length - 1].src = lastToken.text;
+        } else {
+          tokens.push(token);
+        }
+        lastParagraphClipped = cutSrc.length !== src.length;
+        src = src.substring(token.raw.length);
+        continue;
+      }
+      if (token = this.tokenizer.text(src)) {
+        src = src.substring(token.raw.length);
+        lastToken = tokens[tokens.length - 1];
+        if (lastToken && lastToken.type === "text") {
+          lastToken.raw += "\n" + token.raw;
+          lastToken.text += "\n" + token.text;
+          this.inlineQueue.pop();
+          this.inlineQueue[this.inlineQueue.length - 1].src = lastToken.text;
+        } else {
+          tokens.push(token);
+        }
+        continue;
+      }
+      if (src) {
+        const errMsg = "Infinite loop on byte: " + src.charCodeAt(0);
+        if (this.options.silent) {
+          console.error(errMsg);
+          break;
+        } else {
+          throw new Error(errMsg);
+        }
+      }
+    }
+    this.state.top = true;
+    return tokens;
+  }
+  inline(src, tokens = []) {
+    this.inlineQueue.push({ src, tokens });
+    return tokens;
+  }
+  /**
+   * Lexing/Compiling
+   */
+  inlineTokens(src, tokens = []) {
+    let token, lastToken, cutSrc;
+    let maskedSrc = src;
+    let match;
+    let keepPrevChar, prevChar;
+    if (this.tokens.links) {
+      const links = Object.keys(this.tokens.links);
+      if (links.length > 0) {
+        while ((match = this.tokenizer.rules.inline.reflinkSearch.exec(maskedSrc)) != null) {
+          if (links.includes(match[0].slice(match[0].lastIndexOf("[") + 1, -1))) {
+            maskedSrc = maskedSrc.slice(0, match.index) + "[" + "a".repeat(match[0].length - 2) + "]" + maskedSrc.slice(this.tokenizer.rules.inline.reflinkSearch.lastIndex);
+          }
+        }
+      }
+    }
+    while ((match = this.tokenizer.rules.inline.blockSkip.exec(maskedSrc)) != null) {
+      maskedSrc = maskedSrc.slice(0, match.index) + "[" + "a".repeat(match[0].length - 2) + "]" + maskedSrc.slice(this.tokenizer.rules.inline.blockSkip.lastIndex);
+    }
+    while ((match = this.tokenizer.rules.inline.anyPunctuation.exec(maskedSrc)) != null) {
+      maskedSrc = maskedSrc.slice(0, match.index) + "++" + maskedSrc.slice(this.tokenizer.rules.inline.anyPunctuation.lastIndex);
+    }
+    while (src) {
+      if (!keepPrevChar) {
+        prevChar = "";
+      }
+      keepPrevChar = false;
+      if (this.options.extensions && this.options.extensions.inline && this.options.extensions.inline.some((extTokenizer) => {
+        if (token = extTokenizer.call({ lexer: this }, src, tokens)) {
+          src = src.substring(token.raw.length);
+          tokens.push(token);
+          return true;
+        }
+        return false;
+      })) {
+        continue;
+      }
+      if (token = this.tokenizer.escape(src)) {
+        src = src.substring(token.raw.length);
+        tokens.push(token);
+        continue;
+      }
+      if (token = this.tokenizer.tag(src)) {
+        src = src.substring(token.raw.length);
+        lastToken = tokens[tokens.length - 1];
+        if (lastToken && token.type === "text" && lastToken.type === "text") {
+          lastToken.raw += token.raw;
+          lastToken.text += token.text;
+        } else {
+          tokens.push(token);
+        }
+        continue;
+      }
+      if (token = this.tokenizer.link(src)) {
+        src = src.substring(token.raw.length);
+        tokens.push(token);
+        continue;
+      }
+      if (token = this.tokenizer.reflink(src, this.tokens.links)) {
+        src = src.substring(token.raw.length);
+        lastToken = tokens[tokens.length - 1];
+        if (lastToken && token.type === "text" && lastToken.type === "text") {
+          lastToken.raw += token.raw;
+          lastToken.text += token.text;
+        } else {
+          tokens.push(token);
+        }
+        continue;
+      }
+      if (token = this.tokenizer.emStrong(src, maskedSrc, prevChar)) {
+        src = src.substring(token.raw.length);
+        tokens.push(token);
+        continue;
+      }
+      if (token = this.tokenizer.codespan(src)) {
+        src = src.substring(token.raw.length);
+        tokens.push(token);
+        continue;
+      }
+      if (token = this.tokenizer.br(src)) {
+        src = src.substring(token.raw.length);
+        tokens.push(token);
+        continue;
+      }
+      if (token = this.tokenizer.del(src)) {
+        src = src.substring(token.raw.length);
+        tokens.push(token);
+        continue;
+      }
+      if (token = this.tokenizer.autolink(src)) {
+        src = src.substring(token.raw.length);
+        tokens.push(token);
+        continue;
+      }
+      if (!this.state.inLink && (token = this.tokenizer.url(src))) {
+        src = src.substring(token.raw.length);
+        tokens.push(token);
+        continue;
+      }
+      cutSrc = src;
+      if (this.options.extensions && this.options.extensions.startInline) {
+        let startIndex = Infinity;
+        const tempSrc = src.slice(1);
+        let tempStart;
+        this.options.extensions.startInline.forEach((getStartIndex) => {
+          tempStart = getStartIndex.call({ lexer: this }, tempSrc);
+          if (typeof tempStart === "number" && tempStart >= 0) {
+            startIndex = Math.min(startIndex, tempStart);
+          }
+        });
+        if (startIndex < Infinity && startIndex >= 0) {
+          cutSrc = src.substring(0, startIndex + 1);
+        }
+      }
+      if (token = this.tokenizer.inlineText(cutSrc)) {
+        src = src.substring(token.raw.length);
+        if (token.raw.slice(-1) !== "_") {
+          prevChar = token.raw.slice(-1);
+        }
+        keepPrevChar = true;
+        lastToken = tokens[tokens.length - 1];
+        if (lastToken && lastToken.type === "text") {
+          lastToken.raw += token.raw;
+          lastToken.text += token.text;
+        } else {
+          tokens.push(token);
+        }
+        continue;
+      }
+      if (src) {
+        const errMsg = "Infinite loop on byte: " + src.charCodeAt(0);
+        if (this.options.silent) {
+          console.error(errMsg);
+          break;
+        } else {
+          throw new Error(errMsg);
+        }
+      }
+    }
+    return tokens;
+  }
+};
+var _Renderer = class {
+  options;
+  parser;
+  // set by the parser
+  constructor(options2) {
+    this.options = options2 || _defaults;
+  }
+  space(token) {
+    return "";
+  }
+  code({ text, lang, escaped }) {
+    var _a;
+    const langString = (_a = (lang || "").match(/^\S*/)) == null ? void 0 : _a[0];
+    const code = text.replace(/\n$/, "") + "\n";
+    if (!langString) {
+      return "<pre><code>" + (escaped ? code : escape$1(code, true)) + "</code></pre>\n";
+    }
+    return '<pre><code class="language-' + escape$1(langString) + '">' + (escaped ? code : escape$1(code, true)) + "</code></pre>\n";
+  }
+  blockquote({ tokens }) {
+    const body = this.parser.parse(tokens);
+    return `<blockquote>
+${body}</blockquote>
+`;
+  }
+  html({ text }) {
+    return text;
+  }
+  heading({ tokens, depth }) {
+    return `<h${depth}>${this.parser.parseInline(tokens)}</h${depth}>
+`;
+  }
+  hr(token) {
+    return "<hr>\n";
+  }
+  list(token) {
+    const ordered = token.ordered;
+    const start = token.start;
+    let body = "";
+    for (let j = 0; j < token.items.length; j++) {
+      const item = token.items[j];
+      body += this.listitem(item);
+    }
+    const type = ordered ? "ol" : "ul";
+    const startAttr = ordered && start !== 1 ? ' start="' + start + '"' : "";
+    return "<" + type + startAttr + ">\n" + body + "</" + type + ">\n";
+  }
+  listitem(item) {
+    let itemBody = "";
+    if (item.task) {
+      const checkbox = this.checkbox({ checked: !!item.checked });
+      if (item.loose) {
+        if (item.tokens.length > 0 && item.tokens[0].type === "paragraph") {
+          item.tokens[0].text = checkbox + " " + item.tokens[0].text;
+          if (item.tokens[0].tokens && item.tokens[0].tokens.length > 0 && item.tokens[0].tokens[0].type === "text") {
+            item.tokens[0].tokens[0].text = checkbox + " " + item.tokens[0].tokens[0].text;
+          }
+        } else {
+          item.tokens.unshift({
+            type: "text",
+            raw: checkbox + " ",
+            text: checkbox + " "
+          });
+        }
+      } else {
+        itemBody += checkbox + " ";
+      }
+    }
+    itemBody += this.parser.parse(item.tokens, !!item.loose);
+    return `<li>${itemBody}</li>
+`;
+  }
+  checkbox({ checked }) {
+    return "<input " + (checked ? 'checked="" ' : "") + 'disabled="" type="checkbox">';
+  }
+  paragraph({ tokens }) {
+    return `<p>${this.parser.parseInline(tokens)}</p>
+`;
+  }
+  table(token) {
+    let header = "";
+    let cell = "";
+    for (let j = 0; j < token.header.length; j++) {
+      cell += this.tablecell(token.header[j]);
+    }
+    header += this.tablerow({ text: cell });
+    let body = "";
+    for (let j = 0; j < token.rows.length; j++) {
+      const row = token.rows[j];
+      cell = "";
+      for (let k2 = 0; k2 < row.length; k2++) {
+        cell += this.tablecell(row[k2]);
+      }
+      body += this.tablerow({ text: cell });
+    }
+    if (body)
+      body = `<tbody>${body}</tbody>`;
+    return "<table>\n<thead>\n" + header + "</thead>\n" + body + "</table>\n";
+  }
+  tablerow({ text }) {
+    return `<tr>
+${text}</tr>
+`;
+  }
+  tablecell(token) {
+    const content = this.parser.parseInline(token.tokens);
+    const type = token.header ? "th" : "td";
+    const tag2 = token.align ? `<${type} align="${token.align}">` : `<${type}>`;
+    return tag2 + content + `</${type}>
+`;
+  }
+  /**
+   * span level renderer
+   */
+  strong({ tokens }) {
+    return `<strong>${this.parser.parseInline(tokens)}</strong>`;
+  }
+  em({ tokens }) {
+    return `<em>${this.parser.parseInline(tokens)}</em>`;
+  }
+  codespan({ text }) {
+    return `<code>${text}</code>`;
+  }
+  br(token) {
+    return "<br>";
+  }
+  del({ tokens }) {
+    return `<del>${this.parser.parseInline(tokens)}</del>`;
+  }
+  link({ href, title, tokens }) {
+    const text = this.parser.parseInline(tokens);
+    const cleanHref = cleanUrl(href);
+    if (cleanHref === null) {
+      return text;
+    }
+    href = cleanHref;
+    let out = '<a href="' + href + '"';
+    if (title) {
+      out += ' title="' + title + '"';
+    }
+    out += ">" + text + "</a>";
+    return out;
+  }
+  image({ href, title, text }) {
+    const cleanHref = cleanUrl(href);
+    if (cleanHref === null) {
+      return text;
+    }
+    href = cleanHref;
+    let out = `<img src="${href}" alt="${text}"`;
+    if (title) {
+      out += ` title="${title}"`;
+    }
+    out += ">";
+    return out;
+  }
+  text(token) {
+    return "tokens" in token && token.tokens ? this.parser.parseInline(token.tokens) : token.text;
+  }
+};
+var _TextRenderer = class {
+  // no need for block level renderers
+  strong({ text }) {
+    return text;
+  }
+  em({ text }) {
+    return text;
+  }
+  codespan({ text }) {
+    return text;
+  }
+  del({ text }) {
+    return text;
+  }
+  html({ text }) {
+    return text;
+  }
+  text({ text }) {
+    return text;
+  }
+  link({ text }) {
+    return "" + text;
+  }
+  image({ text }) {
+    return "" + text;
+  }
+  br() {
+    return "";
+  }
+};
+var _Parser = class __Parser {
+  options;
+  renderer;
+  textRenderer;
+  constructor(options2) {
+    this.options = options2 || _defaults;
+    this.options.renderer = this.options.renderer || new _Renderer();
+    this.renderer = this.options.renderer;
+    this.renderer.options = this.options;
+    this.renderer.parser = this;
+    this.textRenderer = new _TextRenderer();
+  }
+  /**
+   * Static Parse Method
+   */
+  static parse(tokens, options2) {
+    const parser2 = new __Parser(options2);
+    return parser2.parse(tokens);
+  }
+  /**
+   * Static Parse Inline Method
+   */
+  static parseInline(tokens, options2) {
+    const parser2 = new __Parser(options2);
+    return parser2.parseInline(tokens);
+  }
+  /**
+   * Parse Loop
+   */
+  parse(tokens, top = true) {
+    let out = "";
+    for (let i = 0; i < tokens.length; i++) {
+      const anyToken = tokens[i];
+      if (this.options.extensions && this.options.extensions.renderers && this.options.extensions.renderers[anyToken.type]) {
+        const genericToken = anyToken;
+        const ret = this.options.extensions.renderers[genericToken.type].call({ parser: this }, genericToken);
+        if (ret !== false || !["space", "hr", "heading", "code", "table", "blockquote", "list", "html", "paragraph", "text"].includes(genericToken.type)) {
+          out += ret || "";
+          continue;
+        }
+      }
+      const token = anyToken;
+      switch (token.type) {
+        case "space": {
+          out += this.renderer.space(token);
+          continue;
+        }
+        case "hr": {
+          out += this.renderer.hr(token);
+          continue;
+        }
+        case "heading": {
+          out += this.renderer.heading(token);
+          continue;
+        }
+        case "code": {
+          out += this.renderer.code(token);
+          continue;
+        }
+        case "table": {
+          out += this.renderer.table(token);
+          continue;
+        }
+        case "blockquote": {
+          out += this.renderer.blockquote(token);
+          continue;
+        }
+        case "list": {
+          out += this.renderer.list(token);
+          continue;
+        }
+        case "html": {
+          out += this.renderer.html(token);
+          continue;
+        }
+        case "paragraph": {
+          out += this.renderer.paragraph(token);
+          continue;
+        }
+        case "text": {
+          let textToken = token;
+          let body = this.renderer.text(textToken);
+          while (i + 1 < tokens.length && tokens[i + 1].type === "text") {
+            textToken = tokens[++i];
+            body += "\n" + this.renderer.text(textToken);
+          }
+          if (top) {
+            out += this.renderer.paragraph({
+              type: "paragraph",
+              raw: body,
+              text: body,
+              tokens: [{ type: "text", raw: body, text: body }]
+            });
+          } else {
+            out += body;
+          }
+          continue;
+        }
+        default: {
+          const errMsg = 'Token with "' + token.type + '" type was not found.';
+          if (this.options.silent) {
+            console.error(errMsg);
+            return "";
+          } else {
+            throw new Error(errMsg);
+          }
+        }
+      }
+    }
+    return out;
+  }
+  /**
+   * Parse Inline Tokens
+   */
+  parseInline(tokens, renderer) {
+    renderer = renderer || this.renderer;
+    let out = "";
+    for (let i = 0; i < tokens.length; i++) {
+      const anyToken = tokens[i];
+      if (this.options.extensions && this.options.extensions.renderers && this.options.extensions.renderers[anyToken.type]) {
+        const ret = this.options.extensions.renderers[anyToken.type].call({ parser: this }, anyToken);
+        if (ret !== false || !["escape", "html", "link", "image", "strong", "em", "codespan", "br", "del", "text"].includes(anyToken.type)) {
+          out += ret || "";
+          continue;
+        }
+      }
+      const token = anyToken;
+      switch (token.type) {
+        case "escape": {
+          out += renderer.text(token);
+          break;
+        }
+        case "html": {
+          out += renderer.html(token);
+          break;
+        }
+        case "link": {
+          out += renderer.link(token);
+          break;
+        }
+        case "image": {
+          out += renderer.image(token);
+          break;
+        }
+        case "strong": {
+          out += renderer.strong(token);
+          break;
+        }
+        case "em": {
+          out += renderer.em(token);
+          break;
+        }
+        case "codespan": {
+          out += renderer.codespan(token);
+          break;
+        }
+        case "br": {
+          out += renderer.br(token);
+          break;
+        }
+        case "del": {
+          out += renderer.del(token);
+          break;
+        }
+        case "text": {
+          out += renderer.text(token);
+          break;
+        }
+        default: {
+          const errMsg = 'Token with "' + token.type + '" type was not found.';
+          if (this.options.silent) {
+            console.error(errMsg);
+            return "";
+          } else {
+            throw new Error(errMsg);
+          }
+        }
+      }
+    }
+    return out;
+  }
+};
+var _Hooks = class {
+  options;
+  constructor(options2) {
+    this.options = options2 || _defaults;
+  }
+  static passThroughHooks = /* @__PURE__ */ new Set([
+    "preprocess",
+    "postprocess",
+    "processAllTokens"
+  ]);
+  /**
+   * Process markdown before marked
+   */
+  preprocess(markdown) {
+    return markdown;
+  }
+  /**
+   * Process HTML after marked is finished
+   */
+  postprocess(html2) {
+    return html2;
+  }
+  /**
+   * Process all tokens before walk tokens
+   */
+  processAllTokens(tokens) {
+    return tokens;
+  }
+};
+var Marked = class {
+  defaults = _getDefaults();
+  options = this.setOptions;
+  parse = this.#parseMarkdown(_Lexer.lex, _Parser.parse);
+  parseInline = this.#parseMarkdown(_Lexer.lexInline, _Parser.parseInline);
+  Parser = _Parser;
+  Renderer = _Renderer;
+  TextRenderer = _TextRenderer;
+  Lexer = _Lexer;
+  Tokenizer = _Tokenizer;
+  Hooks = _Hooks;
+  constructor(...args) {
+    this.use(...args);
+  }
+  /**
+   * Run callback for every token
+   */
+  walkTokens(tokens, callback) {
+    var _a, _b;
+    let values = [];
+    for (const token of tokens) {
+      values = values.concat(callback.call(this, token));
+      switch (token.type) {
+        case "table": {
+          const tableToken = token;
+          for (const cell of tableToken.header) {
+            values = values.concat(this.walkTokens(cell.tokens, callback));
+          }
+          for (const row of tableToken.rows) {
+            for (const cell of row) {
+              values = values.concat(this.walkTokens(cell.tokens, callback));
+            }
+          }
+          break;
+        }
+        case "list": {
+          const listToken = token;
+          values = values.concat(this.walkTokens(listToken.items, callback));
+          break;
+        }
+        default: {
+          const genericToken = token;
+          if ((_b = (_a = this.defaults.extensions) == null ? void 0 : _a.childTokens) == null ? void 0 : _b[genericToken.type]) {
+            this.defaults.extensions.childTokens[genericToken.type].forEach((childTokens) => {
+              const tokens2 = genericToken[childTokens].flat(Infinity);
+              values = values.concat(this.walkTokens(tokens2, callback));
+            });
+          } else if (genericToken.tokens) {
+            values = values.concat(this.walkTokens(genericToken.tokens, callback));
+          }
+        }
+      }
+    }
+    return values;
+  }
+  use(...args) {
+    const extensions = this.defaults.extensions || { renderers: {}, childTokens: {} };
+    args.forEach((pack) => {
+      const opts = __spreadValues({}, pack);
+      opts.async = this.defaults.async || opts.async || false;
+      if (pack.extensions) {
+        pack.extensions.forEach((ext) => {
+          if (!ext.name) {
+            throw new Error("extension name required");
+          }
+          if ("renderer" in ext) {
+            const prevRenderer = extensions.renderers[ext.name];
+            if (prevRenderer) {
+              extensions.renderers[ext.name] = function(...args2) {
+                let ret = ext.renderer.apply(this, args2);
+                if (ret === false) {
+                  ret = prevRenderer.apply(this, args2);
+                }
+                return ret;
+              };
+            } else {
+              extensions.renderers[ext.name] = ext.renderer;
+            }
+          }
+          if ("tokenizer" in ext) {
+            if (!ext.level || ext.level !== "block" && ext.level !== "inline") {
+              throw new Error("extension level must be 'block' or 'inline'");
+            }
+            const extLevel = extensions[ext.level];
+            if (extLevel) {
+              extLevel.unshift(ext.tokenizer);
+            } else {
+              extensions[ext.level] = [ext.tokenizer];
+            }
+            if (ext.start) {
+              if (ext.level === "block") {
+                if (extensions.startBlock) {
+                  extensions.startBlock.push(ext.start);
+                } else {
+                  extensions.startBlock = [ext.start];
+                }
+              } else if (ext.level === "inline") {
+                if (extensions.startInline) {
+                  extensions.startInline.push(ext.start);
+                } else {
+                  extensions.startInline = [ext.start];
+                }
+              }
+            }
+          }
+          if ("childTokens" in ext && ext.childTokens) {
+            extensions.childTokens[ext.name] = ext.childTokens;
+          }
+        });
+        opts.extensions = extensions;
+      }
+      if (pack.renderer) {
+        const renderer = this.defaults.renderer || new _Renderer(this.defaults);
+        for (const prop in pack.renderer) {
+          if (!(prop in renderer)) {
+            throw new Error(`renderer '${prop}' does not exist`);
+          }
+          if (["options", "parser"].includes(prop)) {
+            continue;
+          }
+          const rendererProp = prop;
+          let rendererFunc = pack.renderer[rendererProp];
+          if (!pack.useNewRenderer) {
+            rendererFunc = this.#convertRendererFunction(rendererFunc, rendererProp, renderer);
+          }
+          const prevRenderer = renderer[rendererProp];
+          renderer[rendererProp] = (...args2) => {
+            let ret = rendererFunc.apply(renderer, args2);
+            if (ret === false) {
+              ret = prevRenderer.apply(renderer, args2);
+            }
+            return ret || "";
+          };
+        }
+        opts.renderer = renderer;
+      }
+      if (pack.tokenizer) {
+        const tokenizer = this.defaults.tokenizer || new _Tokenizer(this.defaults);
+        for (const prop in pack.tokenizer) {
+          if (!(prop in tokenizer)) {
+            throw new Error(`tokenizer '${prop}' does not exist`);
+          }
+          if (["options", "rules", "lexer"].includes(prop)) {
+            continue;
+          }
+          const tokenizerProp = prop;
+          const tokenizerFunc = pack.tokenizer[tokenizerProp];
+          const prevTokenizer = tokenizer[tokenizerProp];
+          tokenizer[tokenizerProp] = (...args2) => {
+            let ret = tokenizerFunc.apply(tokenizer, args2);
+            if (ret === false) {
+              ret = prevTokenizer.apply(tokenizer, args2);
+            }
+            return ret;
+          };
+        }
+        opts.tokenizer = tokenizer;
+      }
+      if (pack.hooks) {
+        const hooks = this.defaults.hooks || new _Hooks();
+        for (const prop in pack.hooks) {
+          if (!(prop in hooks)) {
+            throw new Error(`hook '${prop}' does not exist`);
+          }
+          if (prop === "options") {
+            continue;
+          }
+          const hooksProp = prop;
+          const hooksFunc = pack.hooks[hooksProp];
+          const prevHook = hooks[hooksProp];
+          if (_Hooks.passThroughHooks.has(prop)) {
+            hooks[hooksProp] = (arg) => {
+              if (this.defaults.async) {
+                return Promise.resolve(hooksFunc.call(hooks, arg)).then((ret2) => {
+                  return prevHook.call(hooks, ret2);
+                });
+              }
+              const ret = hooksFunc.call(hooks, arg);
+              return prevHook.call(hooks, ret);
+            };
+          } else {
+            hooks[hooksProp] = (...args2) => {
+              let ret = hooksFunc.apply(hooks, args2);
+              if (ret === false) {
+                ret = prevHook.apply(hooks, args2);
+              }
+              return ret;
+            };
+          }
+        }
+        opts.hooks = hooks;
+      }
+      if (pack.walkTokens) {
+        const walkTokens2 = this.defaults.walkTokens;
+        const packWalktokens = pack.walkTokens;
+        opts.walkTokens = function(token) {
+          let values = [];
+          values.push(packWalktokens.call(this, token));
+          if (walkTokens2) {
+            values = values.concat(walkTokens2.call(this, token));
+          }
+          return values;
+        };
+      }
+      this.defaults = __spreadValues(__spreadValues({}, this.defaults), opts);
+    });
+    return this;
+  }
+  // TODO: Remove this in next major release
+  #convertRendererFunction(func, prop, renderer) {
+    switch (prop) {
+      case "heading":
+        return function(token) {
+          if (!token.type || token.type !== prop) {
+            return func.apply(this, arguments);
+          }
+          return func.call(this, renderer.parser.parseInline(token.tokens), token.depth, unescape(renderer.parser.parseInline(token.tokens, renderer.parser.textRenderer)));
+        };
+      case "code":
+        return function(token) {
+          if (!token.type || token.type !== prop) {
+            return func.apply(this, arguments);
+          }
+          return func.call(this, token.text, token.lang, !!token.escaped);
+        };
+      case "table":
+        return function(token) {
+          if (!token.type || token.type !== prop) {
+            return func.apply(this, arguments);
+          }
+          let header = "";
+          let cell = "";
+          for (let j = 0; j < token.header.length; j++) {
+            cell += this.tablecell({
+              text: token.header[j].text,
+              tokens: token.header[j].tokens,
+              header: true,
+              align: token.align[j]
+            });
+          }
+          header += this.tablerow({ text: cell });
+          let body = "";
+          for (let j = 0; j < token.rows.length; j++) {
+            const row = token.rows[j];
+            cell = "";
+            for (let k2 = 0; k2 < row.length; k2++) {
+              cell += this.tablecell({
+                text: row[k2].text,
+                tokens: row[k2].tokens,
+                header: false,
+                align: token.align[k2]
+              });
+            }
+            body += this.tablerow({ text: cell });
+          }
+          return func.call(this, header, body);
+        };
+      case "blockquote":
+        return function(token) {
+          if (!token.type || token.type !== prop) {
+            return func.apply(this, arguments);
+          }
+          const body = this.parser.parse(token.tokens);
+          return func.call(this, body);
+        };
+      case "list":
+        return function(token) {
+          if (!token.type || token.type !== prop) {
+            return func.apply(this, arguments);
+          }
+          const ordered = token.ordered;
+          const start = token.start;
+          const loose = token.loose;
+          let body = "";
+          for (let j = 0; j < token.items.length; j++) {
+            const item = token.items[j];
+            const checked = item.checked;
+            const task = item.task;
+            let itemBody = "";
+            if (item.task) {
+              const checkbox = this.checkbox({ checked: !!checked });
+              if (loose) {
+                if (item.tokens.length > 0 && item.tokens[0].type === "paragraph") {
+                  item.tokens[0].text = checkbox + " " + item.tokens[0].text;
+                  if (item.tokens[0].tokens && item.tokens[0].tokens.length > 0 && item.tokens[0].tokens[0].type === "text") {
+                    item.tokens[0].tokens[0].text = checkbox + " " + item.tokens[0].tokens[0].text;
+                  }
+                } else {
+                  item.tokens.unshift({
+                    type: "text",
+                    text: checkbox + " "
+                  });
+                }
+              } else {
+                itemBody += checkbox + " ";
+              }
+            }
+            itemBody += this.parser.parse(item.tokens, loose);
+            body += this.listitem({
+              type: "list_item",
+              raw: itemBody,
+              text: itemBody,
+              task,
+              checked: !!checked,
+              loose,
+              tokens: item.tokens
+            });
+          }
+          return func.call(this, body, ordered, start);
+        };
+      case "html":
+        return function(token) {
+          if (!token.type || token.type !== prop) {
+            return func.apply(this, arguments);
+          }
+          return func.call(this, token.text, token.block);
+        };
+      case "paragraph":
+        return function(token) {
+          if (!token.type || token.type !== prop) {
+            return func.apply(this, arguments);
+          }
+          return func.call(this, this.parser.parseInline(token.tokens));
+        };
+      case "escape":
+        return function(token) {
+          if (!token.type || token.type !== prop) {
+            return func.apply(this, arguments);
+          }
+          return func.call(this, token.text);
+        };
+      case "link":
+        return function(token) {
+          if (!token.type || token.type !== prop) {
+            return func.apply(this, arguments);
+          }
+          return func.call(this, token.href, token.title, this.parser.parseInline(token.tokens));
+        };
+      case "image":
+        return function(token) {
+          if (!token.type || token.type !== prop) {
+            return func.apply(this, arguments);
+          }
+          return func.call(this, token.href, token.title, token.text);
+        };
+      case "strong":
+        return function(token) {
+          if (!token.type || token.type !== prop) {
+            return func.apply(this, arguments);
+          }
+          return func.call(this, this.parser.parseInline(token.tokens));
+        };
+      case "em":
+        return function(token) {
+          if (!token.type || token.type !== prop) {
+            return func.apply(this, arguments);
+          }
+          return func.call(this, this.parser.parseInline(token.tokens));
+        };
+      case "codespan":
+        return function(token) {
+          if (!token.type || token.type !== prop) {
+            return func.apply(this, arguments);
+          }
+          return func.call(this, token.text);
+        };
+      case "del":
+        return function(token) {
+          if (!token.type || token.type !== prop) {
+            return func.apply(this, arguments);
+          }
+          return func.call(this, this.parser.parseInline(token.tokens));
+        };
+      case "text":
+        return function(token) {
+          if (!token.type || token.type !== prop) {
+            return func.apply(this, arguments);
+          }
+          return func.call(this, token.text);
+        };
+    }
+    return func;
+  }
+  setOptions(opt) {
+    this.defaults = __spreadValues(__spreadValues({}, this.defaults), opt);
+    return this;
+  }
+  lexer(src, options2) {
+    return _Lexer.lex(src, options2 ?? this.defaults);
+  }
+  parser(tokens, options2) {
+    return _Parser.parse(tokens, options2 ?? this.defaults);
+  }
+  #parseMarkdown(lexer2, parser2) {
+    return (src, options2) => {
+      const origOpt = __spreadValues({}, options2);
+      const opt = __spreadValues(__spreadValues({}, this.defaults), origOpt);
+      if (this.defaults.async === true && origOpt.async === false) {
+        if (!opt.silent) {
+          console.warn("marked(): The async option was set to true by an extension. The async: false option sent to parse will be ignored.");
+        }
+        opt.async = true;
+      }
+      const throwError = this.#onError(!!opt.silent, !!opt.async);
+      if (typeof src === "undefined" || src === null) {
+        return throwError(new Error("marked(): input parameter is undefined or null"));
+      }
+      if (typeof src !== "string") {
+        return throwError(new Error("marked(): input parameter is of type " + Object.prototype.toString.call(src) + ", string expected"));
+      }
+      if (opt.hooks) {
+        opt.hooks.options = opt;
+      }
+      if (opt.async) {
+        return Promise.resolve(opt.hooks ? opt.hooks.preprocess(src) : src).then((src2) => lexer2(src2, opt)).then((tokens) => opt.hooks ? opt.hooks.processAllTokens(tokens) : tokens).then((tokens) => opt.walkTokens ? Promise.all(this.walkTokens(tokens, opt.walkTokens)).then(() => tokens) : tokens).then((tokens) => parser2(tokens, opt)).then((html2) => opt.hooks ? opt.hooks.postprocess(html2) : html2).catch(throwError);
+      }
+      try {
+        if (opt.hooks) {
+          src = opt.hooks.preprocess(src);
+        }
+        let tokens = lexer2(src, opt);
+        if (opt.hooks) {
+          tokens = opt.hooks.processAllTokens(tokens);
+        }
+        if (opt.walkTokens) {
+          this.walkTokens(tokens, opt.walkTokens);
+        }
+        let html2 = parser2(tokens, opt);
+        if (opt.hooks) {
+          html2 = opt.hooks.postprocess(html2);
+        }
+        return html2;
+      } catch (e) {
+        return throwError(e);
+      }
+    };
+  }
+  #onError(silent, async) {
+    return (e) => {
+      e.message += "\nPlease report this to https://github.com/markedjs/marked.";
+      if (silent) {
+        const msg = "<p>An error occurred:</p><pre>" + escape$1(e.message + "", true) + "</pre>";
+        if (async) {
+          return Promise.resolve(msg);
+        }
+        return msg;
+      }
+      if (async) {
+        return Promise.reject(e);
+      }
+      throw e;
+    };
+  }
+};
+var markedInstance = new Marked();
+function marked(src, opt) {
+  return markedInstance.parse(src, opt);
+}
+marked.options = marked.setOptions = function(options2) {
+  markedInstance.setOptions(options2);
+  marked.defaults = markedInstance.defaults;
+  changeDefaults(marked.defaults);
+  return marked;
+};
+marked.getDefaults = _getDefaults;
+marked.defaults = _defaults;
+marked.use = function(...args) {
+  markedInstance.use(...args);
+  marked.defaults = markedInstance.defaults;
+  changeDefaults(marked.defaults);
+  return marked;
+};
+marked.walkTokens = function(tokens, callback) {
+  return markedInstance.walkTokens(tokens, callback);
+};
+marked.parseInline = markedInstance.parseInline;
+marked.Parser = _Parser;
+marked.parser = _Parser.parse;
+marked.Renderer = _Renderer;
+marked.TextRenderer = _TextRenderer;
+marked.Lexer = _Lexer;
+marked.lexer = _Lexer.lex;
+marked.Tokenizer = _Tokenizer;
+marked.Hooks = _Hooks;
+marked.parse = marked;
+var options = marked.options;
+var setOptions = marked.setOptions;
+var use = marked.use;
+var walkTokens = marked.walkTokens;
+var parseInline = marked.parseInline;
+var parser = _Parser.parse;
+var lexer = _Lexer.lex;
+
+// libs/components/src/lib/fullscreen-modal-shell.component.ts
+var _c04 = ["*"];
+function FullscreenModalShellComponent_Conditional_4_Conditional_0_Conditional_0_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "button", 7);
+    \u0275\u0275pipe(1, "translate");
+    \u0275\u0275elementStart(2, "icon");
+    \u0275\u0275text(3, "close");
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    \u0275\u0275ariaProperty("aria-label", \u0275\u0275pipeBind1(1, 1, "COMMON.CLOSE"));
+  }
+}
+function FullscreenModalShellComponent_Conditional_4_Conditional_0_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275conditionalCreate(0, FullscreenModalShellComponent_Conditional_4_Conditional_0_Conditional_0_Template, 4, 3, "button", 7);
+  }
+  if (rf & 2) {
+    const ctx_r0 = \u0275\u0275nextContext(2);
+    \u0275\u0275conditional(!ctx_r0.loading() ? 0 : -1);
+  }
+}
+function FullscreenModalShellComponent_Conditional_4_Conditional_1_Conditional_0_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "a", 8);
+    \u0275\u0275pipe(1, "translate");
+    \u0275\u0275elementStart(2, "icon");
+    \u0275\u0275text(3, "close");
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    const ctx_r0 = \u0275\u0275nextContext(3);
+    \u0275\u0275property("routerLink", ctx_r0.close());
+    \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(1, 2, "COMMON.CLOSE"));
+  }
+}
+function FullscreenModalShellComponent_Conditional_4_Conditional_1_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275conditionalCreate(0, FullscreenModalShellComponent_Conditional_4_Conditional_1_Conditional_0_Template, 4, 4, "a", 8);
+  }
+  if (rf & 2) {
+    const ctx_r0 = \u0275\u0275nextContext(2);
+    \u0275\u0275conditional(!ctx_r0.loading() ? 0 : -1);
+  }
+}
+function FullscreenModalShellComponent_Conditional_4_Template(rf, ctx) {
+  var _a;
+  if (rf & 1) {
+    \u0275\u0275conditionalCreate(0, FullscreenModalShellComponent_Conditional_4_Conditional_0_Template, 1, 1)(1, FullscreenModalShellComponent_Conditional_4_Conditional_1_Template, 1, 1);
+  }
+  if (rf & 2) {
+    const ctx_r0 = \u0275\u0275nextContext();
+    \u0275\u0275conditional(!((_a = ctx_r0.close()) == null ? void 0 : _a.length) ? 0 : 1);
+  }
+}
+function FullscreenModalShellComponent_Conditional_6_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275projection(0);
+    \u0275\u0275element(1, "div", 9);
+  }
+}
+function FullscreenModalShellComponent_Conditional_7_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 5);
+    \u0275\u0275animateEnter("motion-fade-in");
+    \u0275\u0275element(1, "app-spinner", 10);
+    \u0275\u0275elementStart(2, "p", 11);
+    \u0275\u0275text(3);
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    const ctx_r0 = \u0275\u0275nextContext();
+    \u0275\u0275advance();
+    \u0275\u0275property("diameter", 32);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(ctx_r0.loading());
+  }
+}
+function FullscreenModalShellComponent_Conditional_8_Conditional_4_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "kbd", 14);
+    \u0275\u0275text(1);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r0 = \u0275\u0275nextContext(2);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate(ctx_r0.confirm_hotkey());
+  }
+}
+function FullscreenModalShellComponent_Conditional_8_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r2 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "footer", 12)(1, "button", 13);
+    \u0275\u0275listener("click", function FullscreenModalShellComponent_Conditional_8_Template_button_click_1_listener() {
+      \u0275\u0275restoreView(_r2);
+      const ctx_r0 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r0.confirm.emit());
+    });
+    \u0275\u0275text(2);
+    \u0275\u0275pipe(3, "translate");
+    \u0275\u0275conditionalCreate(4, FullscreenModalShellComponent_Conditional_8_Conditional_4_Template, 2, 1, "kbd", 14);
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    const ctx_r0 = \u0275\u0275nextContext();
+    \u0275\u0275classProp("max-w-156", !ctx_r0.full_width());
+    \u0275\u0275advance();
+    \u0275\u0275property("disabled", ctx_r0.confirm_disabled());
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" ", ctx_r0.confirm_text() || \u0275\u0275pipeBind1(3, 5, "COMMON.SAVE"), " ");
+    \u0275\u0275advance(2);
+    \u0275\u0275conditional(ctx_r0.confirm_hotkey() ? 4 : -1);
+  }
+}
+var _FullscreenModalShellComponent = class _FullscreenModalShellComponent {
+  constructor() {
+    this.loading = input(
+      "",
+      ...ngDevMode ? [{ debugName: "loading" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.heading = input(
+      "Fullscreen Modal",
+      ...ngDevMode ? [{ debugName: "heading" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.confirm_text = input(
+      "",
+      ...ngDevMode ? [{ debugName: "confirm_text" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.confirm_hotkey = input(
+      "",
+      ...ngDevMode ? [{ debugName: "confirm_hotkey" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.confirm_disabled = input(
+      false,
+      ...ngDevMode ? [{ debugName: "confirm_disabled" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.close = input(
+      [],
+      ...ngDevMode ? [{ debugName: "close" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.hide_confirm = input(
+      false,
+      ...ngDevMode ? [{ debugName: "hide_confirm" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.hide_close = input(
+      false,
+      ...ngDevMode ? [{ debugName: "hide_close" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.full_width = input(
+      false,
+      ...ngDevMode ? [{ debugName: "full_width" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.confirm = output();
+  }
+};
+_FullscreenModalShellComponent.\u0275fac = function FullscreenModalShellComponent_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _FullscreenModalShellComponent)();
+};
+_FullscreenModalShellComponent.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _FullscreenModalShellComponent, selectors: [["fullscreen-modal-shell"], ["", "fs-modal-shell", ""]], inputs: { loading: [1, "loading"], heading: [1, "heading"], confirm_text: [1, "confirm_text"], confirm_hotkey: [1, "confirm_hotkey"], confirm_disabled: [1, "confirm_disabled"], close: [1, "close"], hide_confirm: [1, "hide_confirm"], hide_close: [1, "hide_close"], full_width: [1, "full_width"] }, outputs: { confirm: "confirm" }, ngContentSelectors: _c04, decls: 9, vars: 12, consts: [["cdkScrollable", "", 1, "bg-base-200", "fixed", "inset-0", "flex", "flex-col", "items-center", "overflow-auto", "px-2"], [1, "border-base-300", "bg-base-100", "fixed", "top-0", "mx-auto", "h-screen", "max-w-full", "border-x"], [1, "bg-base-200", "sticky", "top-0", "z-10", "mx-auto", "my-2", "flex", "h-14", "w-full", "items-center", "justify-between", "rounded-sm", "border-none", "px-4", "py-2"], ["appDialogTitle", "", 1, "flex", "items-center", "text-xl", "font-medium", "capitalize", 3, "innerHTML"], [1, "z-0", "mx-auto", "h-1/2", "w-full", "flex-1", "space-y-8", "p-2"], [1, "flex", "h-1/2", "w-full", "flex-1", "flex-col", "items-center", "justify-center", "space-y-4", "p-12"], [1, "bg-base-200", "fixed", "bottom-0", "left-1/2", "z-10", "mx-auto", "my-2", "flex", "w-full", "-translate-x-1/2", "items-center", "justify-end", "rounded-sm", "border-none", "px-4", "py-2", 3, "max-w-156"], ["icon", "", "ripple", "", "appDialogClose", "", 3, "aria-label"], ["icon", "", "ripple", "", 3, "routerLink"], [1, "h-24", "w-full"], [3, "diameter"], [1, "text-center", "opacity-70"], [1, "bg-base-200", "fixed", "bottom-0", "left-1/2", "z-10", "mx-auto", "my-2", "flex", "w-full", "-translate-x-1/2", "items-center", "justify-end", "rounded-sm", "border-none", "px-4", "py-2"], ["btn", "", "ripple", "", 1, "flex", "min-w-32", "items-center", "justify-center", "gap-2", 3, "click", "disabled"], [1, "border-base-300", "bg-base-100", "text-base-content", "rounded", "border", "px-2", "py-1", "text-xs", "leading-none", "shadow-sm"]], template: function FullscreenModalShellComponent_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275projectionDef();
+    \u0275\u0275elementStart(0, "div", 0);
+    \u0275\u0275element(1, "div", 1);
+    \u0275\u0275elementStart(2, "header", 2);
+    \u0275\u0275element(3, "h2", 3);
+    \u0275\u0275conditionalCreate(4, FullscreenModalShellComponent_Conditional_4_Template, 2, 1);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(5, "main", 4);
+    \u0275\u0275conditionalCreate(6, FullscreenModalShellComponent_Conditional_6_Template, 2, 0)(7, FullscreenModalShellComponent_Conditional_7_Template, 4, 2, "div", 5);
+    \u0275\u0275elementEnd();
+    \u0275\u0275conditionalCreate(8, FullscreenModalShellComponent_Conditional_8_Template, 5, 7, "footer", 6);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance();
+    \u0275\u0275classProp("w-160", !ctx.full_width())("w-full", ctx.full_width());
+    \u0275\u0275advance();
+    \u0275\u0275classProp("max-w-156", !ctx.full_width());
+    \u0275\u0275advance();
+    \u0275\u0275property("innerHTML", ctx.heading(), \u0275\u0275sanitizeHtml);
+    \u0275\u0275advance();
+    \u0275\u0275conditional(!ctx.hide_close() ? 4 : -1);
+    \u0275\u0275advance();
+    \u0275\u0275classProp("max-w-156", !ctx.full_width());
+    \u0275\u0275advance();
+    \u0275\u0275conditional(!ctx.loading() ? 6 : 7);
+    \u0275\u0275advance(2);
+    \u0275\u0275conditional(!ctx.loading() && !ctx.hide_confirm() ? 8 : -1);
+  }
+}, dependencies: [
+  CdkScrollable,
+  SpinnerComponent,
+  IconComponent,
+  DialogCloseDirective,
+  DialogTitleDirective,
+  RouterModule,
+  RouterLink,
+  TranslatePipe
+], styles: ["\nmain[_ngcontent-%COMP%] {\n  scroll-margin-top: 60px;\n}\n/*# sourceMappingURL=fullscreen-modal-shell.component.css.map */"] });
+var FullscreenModalShellComponent = _FullscreenModalShellComponent;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(FullscreenModalShellComponent, [{
+    type: Component,
+    args: [{ selector: "fullscreen-modal-shell,[fs-modal-shell]", template: `
+        <div
+            cdkScrollable
+            class="bg-base-200 fixed inset-0 flex flex-col items-center overflow-auto px-2"
+        >
+            <div
+                class="border-base-300 bg-base-100 fixed top-0 mx-auto h-screen max-w-full border-x"
+                [class.w-160]="!full_width()"
+                [class.w-full]="full_width()"
+            ></div>
+            <header
+                class="bg-base-200 sticky top-0 z-10 mx-auto my-2 flex h-14 w-full items-center justify-between rounded-sm border-none px-4 py-2"
+                [class.max-w-156]="!full_width()"
+            >
+                <h2
+                    appDialogTitle
+                    class="flex items-center text-xl font-medium capitalize"
+                    [innerHTML]="heading()"
+                ></h2>
+                @if (!hide_close()) {
+                    @if (!close()?.length) {
+                        @if (!loading()) {
+                            <button
+                                icon
+                                ripple
+                                appDialogClose
+                                [aria-label]="'COMMON.CLOSE' | translate"
+                            >
+                                <icon>close</icon>
+                            </button>
+                        }
+                    } @else {
+                        @if (!loading()) {
+                            <a
+                                icon
+                                ripple
+                                [routerLink]="close()"
+                                [attr.aria-label]="'COMMON.CLOSE' | translate"
+                            >
+                                <icon>close</icon>
+                            </a>
+                        }
+                    }
+                }
+            </header>
+            <main
+                class="z-0 mx-auto h-1/2 w-full flex-1 space-y-8 p-2"
+                [class.max-w-156]="!full_width()"
+            >
+                @if (!loading()) {
+                    <ng-content></ng-content>
+                    <div class="h-24 w-full"></div>
+                } @else {
+                    <div
+                        class="flex h-1/2 w-full flex-1 flex-col items-center justify-center space-y-4 p-12"
+                        animate.enter="motion-fade-in"
+                    >
+                        <app-spinner [diameter]="32"></app-spinner>
+                        <p class="text-center opacity-70">{{ loading() }}</p>
+                    </div>
+                }
+            </main>
+            @if (!loading() && !hide_confirm()) {
+                <footer
+                    class="bg-base-200 fixed bottom-0 left-1/2 z-10 mx-auto my-2 flex w-full -translate-x-1/2 items-center justify-end rounded-sm border-none px-4 py-2"
+                    [class.max-w-156]="!full_width()"
+                >
+                    <button
+                        btn
+                        ripple
+                        class="flex min-w-32 items-center justify-center gap-2"
+                        [disabled]="confirm_disabled()"
+                        (click)="confirm.emit()"
+                    >
+                        {{ confirm_text() || ('COMMON.SAVE' | translate) }}
+                        @if (confirm_hotkey()) {
+                            <kbd
+                                class="border-base-300 bg-base-100 text-base-content rounded border px-2 py-1 text-xs leading-none shadow-sm"
+                                >{{ confirm_hotkey() }}</kbd
+                            >
+                        }
+                    </button>
+                </footer>
+            }
+        </div>
+    `, imports: [
+      CdkScrollable,
+      TranslatePipe,
+      SpinnerComponent,
+      IconComponent,
+      DialogCloseDirective,
+      DialogTitleDirective,
+      RouterModule
+    ], styles: ["/* angular:styles/component:css;9cba738a8b61f6e8c0fc50691e933d058b687b91fec8fff6415921963f4014b6;/home/runner/work/user-interfaces/user-interfaces/libs/components/src/lib/fullscreen-modal-shell.component.ts */\nmain {\n  scroll-margin-top: 60px;\n}\n/*# sourceMappingURL=fullscreen-modal-shell.component.css.map */\n"] }]
+  }], null, { loading: [{ type: Input, args: [{ isSignal: true, alias: "loading", required: false }] }], heading: [{ type: Input, args: [{ isSignal: true, alias: "heading", required: false }] }], confirm_text: [{ type: Input, args: [{ isSignal: true, alias: "confirm_text", required: false }] }], confirm_hotkey: [{ type: Input, args: [{ isSignal: true, alias: "confirm_hotkey", required: false }] }], confirm_disabled: [{ type: Input, args: [{ isSignal: true, alias: "confirm_disabled", required: false }] }], close: [{ type: Input, args: [{ isSignal: true, alias: "close", required: false }] }], hide_confirm: [{ type: Input, args: [{ isSignal: true, alias: "hide_confirm", required: false }] }], hide_close: [{ type: Input, args: [{ isSignal: true, alias: "hide_close", required: false }] }], full_width: [{ type: Input, args: [{ isSignal: true, alias: "full_width", required: false }] }], confirm: [{ type: Output, args: ["confirm"] }] });
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(FullscreenModalShellComponent, { className: "FullscreenModalShellComponent", filePath: "libs/components/src/lib/fullscreen-modal-shell.component.ts", lineNumber: 114 });
+})();
+
+// libs/components/src/lib/changelog-modal.component.ts
+function ChangelogModalComponent_Conditional_1_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275element(0, "div", 1);
+  }
+  if (rf & 2) {
+    const ctx_r0 = \u0275\u0275nextContext();
+    \u0275\u0275property("innerHTML", ctx_r0.changelog(), \u0275\u0275sanitizeHtml);
+  }
+}
+function ChangelogModalComponent_Conditional_2_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 2)(1, "icon", 3);
+    \u0275\u0275text(2, "close");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(3, "div", 4);
+    \u0275\u0275text(4, "No changelog");
+    \u0275\u0275elementEnd()();
+  }
+}
+var _ChangelogModalComponent = class _ChangelogModalComponent {
+  constructor() {
+    this._data = inject(DIALOG_DATA);
+    this.loading = signal(
+      false,
+      ...ngDevMode ? [{ debugName: "loading" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.changelog = computed(
+      () => marked(this._data.changelog || "", { async: false }),
+      ...ngDevMode ? [{ debugName: "changelog" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+  }
+};
+_ChangelogModalComponent.\u0275fac = function ChangelogModalComponent_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _ChangelogModalComponent)();
+};
+_ChangelogModalComponent.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _ChangelogModalComponent, selectors: [["changelog-modal"]], decls: 3, vars: 3, consts: [[3, "heading", "hide_confirm"], [1, "markdown", 3, "innerHTML"], [1, "flex", "flex-col", "items-center", "justify-center", "space-y-2"], [1, "text-3xl"], [1, "text"]], template: function ChangelogModalComponent_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "fullscreen-modal-shell", 0);
+    \u0275\u0275conditionalCreate(1, ChangelogModalComponent_Conditional_1_Template, 1, 1, "div", 1)(2, ChangelogModalComponent_Conditional_2_Template, 5, 0, "div", 2);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    \u0275\u0275property("heading", "Changelog")("hide_confirm", true);
+    \u0275\u0275advance();
+    \u0275\u0275conditional(ctx.changelog() ? 1 : 2);
+  }
+}, dependencies: [FullscreenModalShellComponent, IconComponent], encapsulation: 2 });
+var ChangelogModalComponent = _ChangelogModalComponent;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(ChangelogModalComponent, [{
+    type: Component,
+    args: [{ selector: "changelog-modal", template: `
+        <fullscreen-modal-shell [heading]="'Changelog'" [hide_confirm]="true">
+            @if (changelog()) {
+                <div class="markdown" [innerHTML]="changelog()"></div>
+            } @else {
+                <div
+                    class="flex flex-col items-center justify-center space-y-2"
+                >
+                    <icon class="text-3xl">close</icon>
+                    <div class="text">No changelog</div>
+                </div>
+            }
+        </fullscreen-modal-shell>
+    `, imports: [FullscreenModalShellComponent, IconComponent] }]
+  }], null, null);
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(ChangelogModalComponent, { className: "ChangelogModalComponent", filePath: "libs/components/src/lib/changelog-modal.component.ts", lineNumber: 31 });
+})();
+
+// libs/components/src/lib/changelog.service.ts
+var _ChangelogService = class _ChangelogService {
+  constructor() {
+    this._document = inject(DOCUMENT);
+    this._dialog = inject(Dialog);
+    this._changelog = signal(
+      null,
+      ...ngDevMode ? [{ debugName: "_changelog" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.available = computed(
+      () => this._changelog() !== null,
+      ...ngDevMode ? [{ debugName: "available" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    void this._load();
+  }
+  view() {
+    const changelog = this._changelog();
+    if (changelog === null)
+      return;
+    this._dialog.open(ChangelogModalComponent, { data: { changelog } });
+  }
+  async _load() {
+    try {
+      const url = new URL("CHANGELOG.md", this._document.baseURI);
+      const response = await fetch(url);
+      if (!response.ok)
+        return;
+      this._changelog.set(await response.text());
+    } catch {
+    }
+  }
+};
+_ChangelogService.\u0275fac = function ChangelogService_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _ChangelogService)();
+};
+_ChangelogService.\u0275prov = /* @__PURE__ */ \u0275\u0275defineInjectable({ token: _ChangelogService, factory: _ChangelogService.\u0275fac, providedIn: "root" });
+var ChangelogService = _ChangelogService;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(ChangelogService, [{
+    type: Injectable,
+    args: [{ providedIn: "root" }]
+  }], () => [], null);
+})();
+
+// libs/components/src/lib/media-duration.pipe.ts
+var _MediaDurationPipe = class _MediaDurationPipe {
+  transform(period_length, show_ms = false) {
+    const total_ms = Math.round(period_length * 1e3);
+    const hours = Math.floor(total_ms / 36e5);
+    const minutes = Math.floor(total_ms / 6e4) % 60;
+    const seconds = Math.floor(total_ms / 1e3) % 60;
+    const milliseconds = total_ms % 1e3;
+    let str = `${padLength(minutes)}:${padLength(seconds)}`;
+    if (show_ms) {
+      str += `.${padLength(milliseconds, 3)}`;
+    }
+    if (hours > 0)
+      str = `${padLength(hours)}:${str}`;
+    return str;
+  }
+};
+_MediaDurationPipe.\u0275fac = function MediaDurationPipe_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _MediaDurationPipe)();
+};
+_MediaDurationPipe.\u0275pipe = /* @__PURE__ */ \u0275\u0275definePipe({ name: "mediaDuration", type: _MediaDurationPipe, pure: true });
+var MediaDurationPipe = _MediaDurationPipe;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(MediaDurationPipe, [{
+    type: Pipe,
+    args: [{
+      name: "mediaDuration"
+    }]
+  }], null, null);
+})();
+
+// libs/components/src/lib/binding.directive.ts
+var _BindingDirective = class _BindingDirective extends AsyncHandler {
+  constructor() {
+    super(...arguments);
+    this._element = inject(ElementRef);
+    this._renderer = inject(Renderer2);
+    this.sys = input(
+      "",
+      ...ngDevMode ? [{ debugName: "sys" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.mod = input(
+      "",
+      ...ngDevMode ? [{ debugName: "mod" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.index = input(
+      1,
+      ...ngDevMode ? [{ debugName: "index" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.bind = input(
+      "",
+      ...ngDevMode ? [{ debugName: "bind" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.exec = input(
+      "",
+      ...ngDevMode ? [{ debugName: "exec" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.delay = input(
+      100,
+      ...ngDevMode ? [{ debugName: "delay" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.on_event = input("", __spreadProps(__spreadValues({}, ngDevMode ? { debugName: "on_event" } : (
+      /* istanbul ignore next */
+      {}
+    )), { alias: "onEvent" }));
+    this.params = input(
+      null,
+      ...ngDevMode ? [{ debugName: "params" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.ignore = input(
+      false,
+      ...ngDevMode ? [{ debugName: "ignore" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.modelInput = input(null, __spreadProps(__spreadValues({}, ngDevMode ? { debugName: "modelInput" } : (
+      /* istanbul ignore next */
+      {}
+    )), { alias: "model" }));
+    this.model = linkedSignal(
+      this.modelInput,
+      ...ngDevMode ? [{ debugName: "model" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.modelChange = output();
+    this._old_model = null;
+    this._destroyed = false;
+  }
+  ngOnInit() {
+    eo(oo(), (_) => _).then(() => {
+      if (!this._destroyed)
+        this.bindVariable();
+    });
+  }
+  ngOnDestroy() {
+    this._destroyed = true;
+    super.ngOnDestroy();
+  }
+  ngOnChanges(changes) {
+    if (changes.sys || changes.mod || changes.bind) {
+      this.bindVariable();
+    }
+    const model2 = this.model();
+    if ((changes.model || changes.modelInput) && this._old_model !== model2 && model2 != null) {
+      this._old_model = model2;
+      this.execute();
+    }
+    const on_event = this.on_event();
+    if (changes.on_event && on_event) {
+      this.subscription("on_event", this._renderer.listen(this._element.nativeElement, on_event, () => this.execute()));
+    }
+  }
+  /**
+   * Bind to the set status variable. Replaces any previous binding, and
+   * removes it when the system, module or variable is cleared.
+   */
+  bindVariable() {
+    if (!Mt() || !this.bind() || !this.sys() || !this.mod()) {
+      this.clearTimeout("bind");
+      this.clearTimeout("on_value");
+      this.unsub("on_changes");
+      return;
+    }
+    this.timeout("bind", () => {
+      const module = Jp(this.sys(), this.mod(), this.index());
+      const binding = module.variable(this.bind());
+      this.subscription("on_changes", binding.bindThenSubscribe((value) => {
+        this.timeout("on_value", () => {
+          if (this.ignore())
+            return;
+          this._old_model = value;
+          this.model.set(value);
+          this.modelChange.emit(value);
+        }, 10);
+      }));
+    }, 20);
+  }
+  /** Excute the set method on the module */
+  execute() {
+    if (Mt() && this.exec() && this.sys() && this.mod() && !this._timers["execute"]) {
+      this.timeout("execute", () => {
+        const module = Jp(this.sys(), this.mod(), this.index());
+        let params = this.params();
+        if (this.bind())
+          params = this.params() || [this.model()];
+        module.execute(this.exec(), params || []).then((result) => {
+          if (!this.bind()) {
+            this.model.set(result);
+            this._old_model = this.model();
+            this.modelChange.emit(this.model());
+          }
+        }).catch((e) => log("Binding", `Failed to execute ${this.exec()}`, e, "warn"));
+      }, this.delay());
+    }
+  }
+};
+_BindingDirective.\u0275fac = /* @__PURE__ */ (() => {
+  let \u0275BindingDirective_BaseFactory;
+  return function BindingDirective_Factory(__ngFactoryType__) {
+    return (\u0275BindingDirective_BaseFactory || (\u0275BindingDirective_BaseFactory = \u0275\u0275getInheritedFactory(_BindingDirective)))(__ngFactoryType__ || _BindingDirective);
+  };
+})();
+_BindingDirective.\u0275dir = /* @__PURE__ */ \u0275\u0275defineDirective({ type: _BindingDirective, selectors: [["i", "bind", ""], ["", "binding", ""], ["co-bind"]], inputs: { sys: [1, "sys"], mod: [1, "mod"], index: [1, "index"], bind: [1, "bind"], exec: [1, "exec"], delay: [1, "delay"], on_event: [1, "onEvent", "on_event"], params: [1, "params"], ignore: [1, "ignore"], modelInput: [1, "model", "modelInput"] }, outputs: { modelChange: "modelChange" }, features: [\u0275\u0275InheritDefinitionFeature, \u0275\u0275NgOnChangesFeature] });
+var BindingDirective = _BindingDirective;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(BindingDirective, [{
+    type: Directive,
+    args: [{
+      selector: "i[bind], [binding], co-bind"
+    }]
+  }], null, { sys: [{ type: Input, args: [{ isSignal: true, alias: "sys", required: false }] }], mod: [{ type: Input, args: [{ isSignal: true, alias: "mod", required: false }] }], index: [{ type: Input, args: [{ isSignal: true, alias: "index", required: false }] }], bind: [{ type: Input, args: [{ isSignal: true, alias: "bind", required: false }] }], exec: [{ type: Input, args: [{ isSignal: true, alias: "exec", required: false }] }], delay: [{ type: Input, args: [{ isSignal: true, alias: "delay", required: false }] }], on_event: [{ type: Input, args: [{ isSignal: true, alias: "onEvent", required: false }] }], params: [{ type: Input, args: [{ isSignal: true, alias: "params", required: false }] }], ignore: [{ type: Input, args: [{ isSignal: true, alias: "ignore", required: false }] }], modelInput: [{ type: Input, args: [{ isSignal: true, alias: "model", required: false }] }], modelChange: [{ type: Output, args: ["modelChange"] }] });
+})();
+
+// libs/events/src/lib/calendar.fn.ts
+var CALENDAR_ENDPOINT = "/api/staff/v1/calendars";
+async function queryCalendars() {
+  const list2 = await d(CALENDAR_ENDPOINT);
+  return list2.map((c) => new Calendar(c));
+}
+async function queryCalendarAvailability(q) {
+  const query = toQueryString(q);
+  const list2 = await d(`${CALENDAR_ENDPOINT}/availability${query ? "?" + query : ""}`);
+  return list2.map((c) => new Calendar(c));
+}
+var calendarsToSpaces = (list2, org) => list2.filter((cal) => !!cal.resource).map((cal) => new Space(__spreadProps(__spreadValues({}, cal.resource), {
+  level: org == null ? void 0 : org.levelWithID(cal.resource.zones),
+  availability: cal.availability
+}))).filter((space) => space.bookable);
+async function querySpaceFreeBusy(q, org) {
+  const query = toQueryString(q);
+  const list2 = await d(`${CALENDAR_ENDPOINT}/free_busy${query ? "?" + query : ""}`);
+  return calendarsToSpaces(list2.map((c) => new Calendar(c)), org);
+}
+
+// libs/events/src/lib/events.fn.ts
+var EVENTS_ENDPOINT = `/api/staff/v1/events`;
+async function queryEvents(q) {
+  return queryEventsOrThrow(q).catch(() => []);
+}
+async function queryEventsOrThrow(q) {
+  return (await queryEventListOrThrow(q)).events;
+}
+async function queryEventListOrThrow(q) {
+  const query = toQueryString(q);
+  const url = `${EVENTS_ENDPOINT}${query ? "?" + query : ""}`;
+  const list2 = await d(url);
+  const issues = Wi(new URL(url, document.baseURI).href)["x-calendar-issue"] || "";
+  return {
+    events: list2.map((e) => new CalendarEvent(e)),
+    failed_calendars: issues.split(",").map((id) => id.trim().toLowerCase()).filter(Boolean)
+  };
+}
+
+// libs/events/src/lib/calendar.service.ts
+var _CalendarService = class _CalendarService extends AsyncHandler {
+  constructor() {
+    super();
+    this._org = inject(OrganisationService);
+    this._settings = inject(SettingsService);
+    this._calendars = signal(
+      [],
+      ...ngDevMode ? [{ debugName: "_calendars" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._calendars_request = null;
+    this.calendar_list = this._calendars.asReadonly();
+    this.query = () => queryCalendars();
+    this.freeBusy = (q) => querySpaceFreeBusy(q, this._org);
+    this.availability = (q) => queryCalendarAvailability(q);
+    this._waitForOrg();
+  }
+  async init() {
+    if (this._settings.get("app.events.use_bookings"))
+      return;
+    this._initialised.next(true);
+  }
+  get calendars() {
+    return this._calendars();
+  }
+  async loadCalendars() {
+    if (this._calendars().length)
+      return;
+    this._calendars_request = this._calendars_request || queryCalendars().then((list2) => this._calendars.set(list2)).catch((error) => {
+      log("CalendarService", "Failed to load calendars", error, "warn");
+    }).finally(() => this._calendars_request = null);
+    await this._calendars_request;
+  }
+  _waitForOrg() {
+    const check = () => {
+      if (this._org.initialised())
+        return this.init();
+      this.timeout("init", check, 100);
+    };
+    check();
+  }
+};
+_CalendarService.\u0275fac = function CalendarService_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _CalendarService)();
+};
+_CalendarService.\u0275prov = /* @__PURE__ */ \u0275\u0275defineInjectable({ token: _CalendarService, factory: _CalendarService.\u0275fac, providedIn: "root" });
+var CalendarService = _CalendarService;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(CalendarService, [{
+    type: Injectable,
+    args: [{
+      providedIn: "root"
+    }]
+  }], () => [], null);
+})();
+
+// libs/events/src/lib/spaces.service.ts
+var SPACE_PIPE;
+var _SpacesService = class _SpacesService {
+  /** List of available spaces */
+  get space_list() {
+    return this.list();
+  }
+  constructor() {
+    this._org = inject(OrganisationService);
+    this._settings = inject(SettingsService);
+    this._all_spaces = signal(
+      [],
+      ...ngDevMode ? [{ debugName: "_all_spaces" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._initialised = signal(
+      false,
+      ...ngDevMode ? [{ debugName: "_initialised" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.initialised = this._initialised.asReadonly();
+    this.all_spaces = this._all_spaces.asReadonly();
+    this.list = computed(
+      () => this._all_spaces().filter((space) => space.map_id),
+      ...ngDevMode ? [{ debugName: "list" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._spaces_by_id = computed(
+      () => new Map(this.list().map((space) => [space.id, space])),
+      ...ngDevMode ? [{ debugName: "_spaces_by_id" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._spaces_by_email = computed(
+      () => new Map(this.list().filter(({ email }) => !!email).map((space) => [space.email, space])),
+      ...ngDevMode ? [{ debugName: "_spaces_by_email" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.features = computed(
+      () => unique(flatten(this.list().map((i) => i.features.filter((_) => _.trim())))),
+      ...ngDevMode ? [{ debugName: "features" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._compare = (space) => space.zones.includes(this._org.building.id);
+    SPACE_PIPE = new SpacePipe();
+    if (!SPACE_PIPE.org)
+      SPACE_PIPE.org = this._org;
+    effect(() => {
+      if (!this._org.initialised())
+        return;
+      this._init();
+    });
+  }
+  _init() {
+    if (!this._settings.get("app.prevent_space_init"))
+      this.loadSpaces();
+    else
+      this._initialised.set(true);
+  }
+  /**
+   * Get a filtered list of the available spaces
+   * @param predicate Predicate for filtering spaces
+   */
+  filter(predicate = this._compare) {
+    return this.space_list.filter((_) => predicate(_));
+  }
+  async loadSpace(space_id) {
+    const system = await Ua(space_id);
+    const space = new Space(__spreadProps(__spreadValues({}, system), {
+      level: this._org.levelWithID([...system.zones])
+    }));
+    SPACE_PIPE.updateSpaceList([space]);
+  }
+  /**
+   * Find space with given id/email
+   * @param space_id ID/Email address associated with the space
+   */
+  find(space_id) {
+    return this._spaces_by_id().get(space_id) || this._spaces_by_email().get(space_id);
+  }
+  /**
+   * Load all spaces in the organisation. Runs from an effect, so a failed
+   * request is logged here. The previous space list stays in use.
+   */
+  async loadSpaces() {
+    var _a;
+    const response = await Ra({
+      zone_id: (_a = this._org.organisation) == null ? void 0 : _a.id,
+      limit: 5e3
+    }).catch((error) => {
+      console.warn("Failed to load spaces.", error);
+      return null;
+    });
+    if (!response)
+      return;
+    const systems = response.data;
+    const space_list = systems.map((sys) => new Space(__spreadProps(__spreadValues({}, sys), {
+      level: this._org.levelWithID([...sys.zones])
+    })));
+    this._all_spaces.set(space_list);
+    SPACE_PIPE.updateSpaceList(this.space_list);
+    this._initialised.set(true);
+  }
+};
+_SpacesService.\u0275fac = function SpacesService_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _SpacesService)();
+};
+_SpacesService.\u0275prov = /* @__PURE__ */ \u0275\u0275defineInjectable({ token: _SpacesService, factory: _SpacesService.\u0275fac, providedIn: "root" });
+var SpacesService = _SpacesService;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(SpacesService, [{
+    type: Injectable,
+    args: [{
+      providedIn: "root"
+    }]
+  }], () => [], null);
+})();
+
+// apps/control/src/app/mobile-layout.ts
+var PHONE_MEDIA = "(width < 40rem), (height < 30rem)";
+var FULLSCREEN_DIALOG = {
+  panelClass: "fullscreen-dialog",
+  width: "100vw",
+  height: "100dvh",
+  maxWidth: "100vw",
+  maxHeight: "100dvh",
+  // Focus the dialog, not its first button, so a tap does not show a focus ring
+  autoFocus: "dialog"
+};
+var BOTTOM_SHEET_DIALOG = {
+  panelClass: "bottom-sheet-dialog",
+  width: "100vw",
+  maxWidth: "100vw",
+  maxHeight: "85dvh",
+  autoFocus: "dialog"
+};
+var _MobileLayoutService = class _MobileLayoutService {
+  constructor() {
+    var _a, _b, _c, _d;
+    this._query = typeof window !== "undefined" ? (_a = window.matchMedia) == null ? void 0 : _a.call(window, PHONE_MEDIA) : null;
+    this._mobile = signal(
+      !!((_b = this._query) == null ? void 0 : _b.matches),
+      ...ngDevMode ? [{ debugName: "_mobile" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.mobile = this._mobile.asReadonly();
+    (_d = (_c = this._query) == null ? void 0 : _c.addEventListener) == null ? void 0 : _d.call(_c, "change", (e) => this._mobile.set(e.matches));
+  }
+};
+_MobileLayoutService.\u0275fac = function MobileLayoutService_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _MobileLayoutService)();
+};
+_MobileLayoutService.\u0275prov = /* @__PURE__ */ \u0275\u0275defineInjectable({ token: _MobileLayoutService, factory: _MobileLayoutService.\u0275fac, providedIn: "root" });
+var MobileLayoutService = _MobileLayoutService;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(MobileLayoutService, [{
+    type: Injectable,
+    args: [{ providedIn: "root" }]
+  }], () => [], null);
+})();
+
+// apps/control/src/app/system-binding.ts
+function systemBinding(system_id, mod, name, initial) {
+  const value = signal(
+    initial,
+    ...ngDevMode ? [{ debugName: "value" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  effect((onCleanup) => {
+    const id = system_id();
+    if (!id) {
+      value.set(initial);
+      return;
+    }
+    const binding = Jp(id, mod).variable(name);
+    const unbind = binding.bind();
+    const listener = binding.listen();
+    const update = () => value.set(listener() ?? initial);
+    update();
+    const unsubscribe = listener.subscribe(() => update());
+    onCleanup(() => {
+      unsubscribe();
+      unbind();
+    });
+  });
+  return value.asReadonly();
+}
+
+// apps/control/src/app/error-text.ts
+function errorText(error) {
+  const message = errorMessage(error);
+  if (message)
+    return message;
+  const { msg, code, status } = error ?? {};
+  if (typeof msg === "string" && msg)
+    return msg;
+  return `${code ?? status ?? "unknown"}`;
+}
+
+// apps/control/src/app/ui/display-select-modal.component.ts
+var _c05 = (a0) => ({ name: a0 });
+var _forTrack0 = ($index, $item) => $item.id;
+function DisplaySelectModalComponent_Conditional_10_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r1 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "button", 9);
+    \u0275\u0275listener("click", function DisplaySelectModalComponent_Conditional_10_Template_button_click_0_listener() {
+      \u0275\u0275restoreView(_r1);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.presentToAll());
+    });
+    \u0275\u0275elementStart(1, "icon", 10);
+    \u0275\u0275text(2, "output");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(3, "span", 11);
+    \u0275\u0275text(4);
+    \u0275\u0275pipe(5, "translate");
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext();
+    \u0275\u0275property("disabled", ctx_r1.loading());
+    \u0275\u0275advance(4);
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(5, 2, "APP.CONTROL.PRESENT_ALL"), " ");
+  }
+}
+function DisplaySelectModalComponent_For_12_Conditional_9_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "icon", 10);
+    \u0275\u0275text(1, " check_circle ");
+    \u0275\u0275elementEnd();
+  }
+}
+function DisplaySelectModalComponent_For_12_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r3 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "button", 12);
+    \u0275\u0275listener("click", function DisplaySelectModalComponent_For_12_Template_button_click_0_listener() {
+      const output_r4 = \u0275\u0275restoreView(_r3).$implicit;
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.select(output_r4));
+    });
+    \u0275\u0275elementStart(1, "icon", 13);
+    \u0275\u0275text(2, "tv");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(3, "div", 14)(4, "div", 15);
+    \u0275\u0275text(5);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(6, "div", 16);
+    \u0275\u0275text(7);
+    \u0275\u0275pipe(8, "translate");
+    \u0275\u0275elementEnd()();
+    \u0275\u0275conditionalCreate(9, DisplaySelectModalComponent_For_12_Conditional_9_Template, 2, 0, "icon", 10);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const output_r4 = ctx.$implicit;
+    const ctx_r1 = \u0275\u0275nextContext();
+    const showing_r5 = ctx_r1.isShowing(output_r4);
+    \u0275\u0275property("disabled", ctx_r1.loading());
+    \u0275\u0275attribute("aria-pressed", showing_r5);
+    \u0275\u0275advance(5);
+    \u0275\u0275textInterpolate1(" ", output_r4.name, " ");
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate1(" ", ctx_r1.sourceName(output_r4) || \u0275\u0275pipeBind1(8, 5, "APP.CONTROL.INPUT_EMPTY"), " ");
+    \u0275\u0275advance(2);
+    \u0275\u0275conditional(showing_r5 ? 9 : -1);
+  }
+}
+function DisplaySelectModalComponent_ForEmpty_13_Template(rf, ctx) {
+  var _a;
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "p", 8);
+    \u0275\u0275text(1);
+    \u0275\u0275pipe(2, "translate");
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext();
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind2(2, 1, "APP.CONTROL.DISPLAYS_EMPTY", \u0275\u0275pureFunction1(4, _c05, ((_a = ctx_r1.input()) == null ? void 0 : _a.name) || "")), " ");
+  }
+}
+var DISPLAY_SELECT_TITLE_ID = "display-select-title";
+var _DisplaySelectModalComponent = class _DisplaySelectModalComponent {
+  constructor() {
+    this._state = inject(ControlStateService);
+    this._data = inject(DIALOG_DATA);
+    this._dialog_ref = inject(DialogRef);
+    this._inputs = this._state.available_inputs;
+    this._outputs = this._state.output_list;
+    this._hide_present_all = this._state.hide_present_all;
+    this.title_id = DISPLAY_SELECT_TITLE_ID;
+    this.loading = signal(
+      false,
+      ...ngDevMode ? [{ debugName: "loading" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.input = computed(
+      () => this._inputs().find((_) => _.id === this._data.input),
+      ...ngDevMode ? [{ debugName: "input" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.outputs = computed(
+      () => {
+        const input2 = this.input();
+        return this._outputs().filter((_) => !(input2 == null ? void 0 : input2.outputs) || input2.outputs.includes(_.id));
+      },
+      ...ngDevMode ? [{ debugName: "outputs" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.show_present_all = computed(
+      () => this._outputs().length > 1 && !this._hide_present_all(),
+      ...ngDevMode ? [{ debugName: "show_present_all" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+  }
+  /** Whether the display shows the input now */
+  isShowing(output2) {
+    const input2 = this.input();
+    return !!output2.source && (output2.source === (input2 == null ? void 0 : input2.id) || output2.source === (input2 == null ? void 0 : input2.ref));
+  }
+  /** Name of the source that the display shows now */
+  sourceName(output2) {
+    var _a;
+    if (!output2.source)
+      return "";
+    return (_a = this._inputs().find((_) => _.id === output2.source || _.ref === output2.source)) == null ? void 0 : _a.name;
+  }
+  /** Show the input on the display. Selecting the display again clears it. */
+  select(output2) {
+    return this._run(() => this.isShowing(output2) ? this._state.unroute(output2.id) : this._state.setRoute(this._data.input, output2.id));
+  }
+  presentToAll() {
+    return this._run(() => this._state.routeToAll(this._data.input));
+  }
+  /** Run a routing request, then close. Stays open with an error notice on failure. */
+  async _run(request) {
+    this.loading.set(true);
+    try {
+      await request();
+    } catch (error) {
+      notifyError(i18n("APP.CONTROL.ROUTE_ERROR", { error: errorText(error) }));
+      return;
+    } finally {
+      this.loading.set(false);
+    }
+    this._dialog_ref.close();
+  }
+};
+_DisplaySelectModalComponent.\u0275fac = function DisplaySelectModalComponent_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _DisplaySelectModalComponent)();
+};
+_DisplaySelectModalComponent.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _DisplaySelectModalComponent, selectors: [["display-select-modal"]], decls: 14, vars: 12, consts: [[1, "bg-base-100", "text-base-content", "flex", "max-h-[85dvh]", "w-full", "flex-col", "pb-[env(safe-area-inset-bottom)]"], [1, "border-base-200", "flex", "items-center", "gap-2", "border-b", "py-2", "pr-2", "pl-4"], [1, "min-w-0", "flex-1", "truncate", "text-lg", "font-medium", 3, "id"], ["icon", "", "ripple", "", "appDialogClose", ""], ["aria-hidden", "true"], [1, "min-h-0", "flex-1", "overflow-auto"], ["present-all", "", "ripple", "", 1, "border-base-200", "flex", "w-full", "items-center", "gap-4", "border-b", "px-4", "py-3", "text-left", 3, "disabled"], ["display", "", "ripple", "", 1, "border-base-200", "flex", "w-full", "items-center", "gap-4", "border-b", "px-4", "py-3", "text-left", 3, "disabled"], [1, "p-8", "text-center", "opacity-60"], ["present-all", "", "ripple", "", 1, "border-base-200", "flex", "w-full", "items-center", "gap-4", "border-b", "px-4", "py-3", "text-left", 3, "click", "disabled"], ["aria-hidden", "true", 1, "text-secondary", "text-2xl"], [1, "flex-1", "font-medium"], ["display", "", "ripple", "", 1, "border-base-200", "flex", "w-full", "items-center", "gap-4", "border-b", "px-4", "py-3", "text-left", 3, "click", "disabled"], ["aria-hidden", "true", 1, "text-2xl", "opacity-60"], [1, "min-w-0", "flex-1"], [1, "truncate", "font-medium"], [1, "truncate", "text-sm", "opacity-60"]], template: function DisplaySelectModalComponent_Template(rf, ctx) {
+  var _a;
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 0)(1, "div", 1)(2, "h2", 2);
+    \u0275\u0275text(3);
+    \u0275\u0275pipe(4, "translate");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(5, "button", 3);
+    \u0275\u0275pipe(6, "translate");
+    \u0275\u0275elementStart(7, "icon", 4);
+    \u0275\u0275text(8, "close");
+    \u0275\u0275elementEnd()()();
+    \u0275\u0275elementStart(9, "div", 5);
+    \u0275\u0275conditionalCreate(10, DisplaySelectModalComponent_Conditional_10_Template, 6, 4, "button", 6);
+    \u0275\u0275repeaterCreate(11, DisplaySelectModalComponent_For_12_Template, 10, 7, "button", 7, _forTrack0, false, DisplaySelectModalComponent_ForEmpty_13_Template, 3, 6, "p", 8);
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance(2);
+    \u0275\u0275property("id", ctx.title_id);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind2(4, 5, "APP.CONTROL.DISPLAY_SELECT", \u0275\u0275pureFunction1(10, _c05, ((_a = ctx.input()) == null ? void 0 : _a.name) || "")), " ");
+    \u0275\u0275advance(2);
+    \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(6, 8, "COMMON.CLOSE"));
+    \u0275\u0275advance(5);
+    \u0275\u0275conditional(ctx.show_present_all() ? 10 : -1);
+    \u0275\u0275advance();
+    \u0275\u0275repeater(ctx.outputs());
+  }
+}, dependencies: [DialogCloseDirective, IconComponent, TranslatePipe], encapsulation: 2 });
+var DisplaySelectModalComponent = _DisplaySelectModalComponent;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(DisplaySelectModalComponent, [{
+    type: Component,
+    args: [{
+      selector: "display-select-modal",
+      template: `
+        <div
+            class="bg-base-100 text-base-content flex max-h-[85dvh] w-full flex-col pb-[env(safe-area-inset-bottom)]"
+        >
+            <div
+                class="border-base-200 flex items-center gap-2 border-b py-2 pr-2 pl-4"
+            >
+                <h2
+                    class="min-w-0 flex-1 truncate text-lg font-medium"
+                    [id]="title_id"
+                >
+                    {{
+                        'APP.CONTROL.DISPLAY_SELECT'
+                            | translate: { name: input()?.name || '' }
+                    }}
+                </h2>
+                <button
+                    icon
+                    ripple
+                    appDialogClose
+                    [attr.aria-label]="'COMMON.CLOSE' | translate"
+                >
+                    <icon aria-hidden="true">close</icon>
+                </button>
+            </div>
+            <div class="min-h-0 flex-1 overflow-auto">
+                @if (show_present_all()) {
+                    <button
+                        present-all
+                        ripple
+                        class="border-base-200 flex w-full items-center gap-4 border-b px-4 py-3 text-left"
+                        [disabled]="loading()"
+                        (click)="presentToAll()"
+                    >
+                        <icon aria-hidden="true" class="text-secondary text-2xl"
+                            >output</icon
+                        >
+                        <span class="flex-1 font-medium">
+                            {{ 'APP.CONTROL.PRESENT_ALL' | translate }}
+                        </span>
+                    </button>
+                }
+                @for (output of outputs(); track output.id) {
+                    @let showing = isShowing(output);
+                    <button
+                        display
+                        ripple
+                        class="border-base-200 flex w-full items-center gap-4 border-b px-4 py-3 text-left"
+                        [attr.aria-pressed]="showing"
+                        [disabled]="loading()"
+                        (click)="select(output)"
+                    >
+                        <icon aria-hidden="true" class="text-2xl opacity-60"
+                            >tv</icon
+                        >
+                        <div class="min-w-0 flex-1">
+                            <div class="truncate font-medium">
+                                {{ output.name }}
+                            </div>
+                            <div class="truncate text-sm opacity-60">
+                                {{
+                                    sourceName(output) ||
+                                        ('APP.CONTROL.INPUT_EMPTY' | translate)
+                                }}
+                            </div>
+                        </div>
+                        @if (showing) {
+                            <icon
+                                aria-hidden="true"
+                                class="text-secondary text-2xl"
+                            >
+                                check_circle
+                            </icon>
+                        }
+                    </button>
+                } @empty {
+                    <p class="p-8 text-center opacity-60">
+                        {{
+                            'APP.CONTROL.DISPLAYS_EMPTY'
+                                | translate: { name: input()?.name || '' }
+                        }}
+                    </p>
+                }
+            </div>
+        </div>
+    `,
+      imports: [DialogCloseDirective, IconComponent, TranslatePipe]
+    }]
+  }], null, null);
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(DisplaySelectModalComponent, { className: "DisplaySelectModalComponent", filePath: "apps/control/src/app/ui/display-select-modal.component.ts", lineNumber: 115 });
+})();
+
+// apps/control/src/app/ui/markdown.pipe.ts
+var ALLOWED_STYLE = /^(display|float|clear|(min-|max-)?(width|height)|margin(-[a-z-]+)?|padding(-[a-z-]+)?|border(-[a-z-]+)?|text-(align|decoration[a-z-]*)|vertical-align|color|background-color|font-(size|style|weight)|list-style(-[a-z-]+)?|gap|row-gap|column-gap|flex(-[a-z-]+)?|justify-content|align-(items|self))$/;
+var STYLE_MARK = "md-style-";
+function allowedStyle(style) {
+  const kept = [];
+  for (let i = 0; i < style.length; i++) {
+    const name = style.item(i);
+    const value = style.getPropertyValue(name);
+    if (!ALLOWED_STYLE.test(name) || /url\s*\(/i.test(value))
+      continue;
+    kept.push(`${name}: ${value}`);
+  }
+  return kept.join("; ");
+}
+function renderMarkdown(value, sanitizer) {
+  if (!value)
+    return "";
+  const html2 = marked(value, { async: false });
+  const parser2 = new DOMParser();
+  const doc = parser2.parseFromString(html2, "text/html");
+  const styles = [];
+  for (const el of doc.body.querySelectorAll("[style]")) {
+    const style = allowedStyle(el.style);
+    el.removeAttribute("style");
+    if (!style)
+      continue;
+    el.classList.add(`${STYLE_MARK}${styles.length}`);
+    styles.push(style);
+  }
+  const clean = sanitizer.sanitize(SecurityContext.HTML, doc.body.innerHTML) || "";
+  if (!styles.length)
+    return clean;
+  const out = parser2.parseFromString(clean, "text/html");
+  for (const el of out.body.querySelectorAll(`[class*="${STYLE_MARK}"]`)) {
+    for (const name of [...el.classList]) {
+      if (!name.startsWith(STYLE_MARK))
+        continue;
+      el.classList.remove(name);
+      const style = styles[+name.slice(STYLE_MARK.length)];
+      if (style)
+        el.setAttribute("style", style);
+    }
+    if (!el.classList.length)
+      el.removeAttribute("class");
+  }
+  return out.body.innerHTML;
+}
+var _MarkdownPipe = class _MarkdownPipe {
+  constructor() {
+    this._sanitizer = inject(DomSanitizer);
+  }
+  transform(value) {
+    return this._sanitizer.bypassSecurityTrustHtml(renderMarkdown(value, this._sanitizer));
+  }
+};
+_MarkdownPipe.\u0275fac = function MarkdownPipe_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _MarkdownPipe)();
+};
+_MarkdownPipe.\u0275pipe = /* @__PURE__ */ \u0275\u0275definePipe({ name: "markdown", type: _MarkdownPipe, pure: true });
+var MarkdownPipe = _MarkdownPipe;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(MarkdownPipe, [{
+    type: Pipe,
+    args: [{
+      name: "markdown"
+    }]
+  }], null, null);
+})();
+
+// apps/control/src/app/ui/help-modal.component.ts
+function HelpModalComponent_For_5_Conditional_1_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 13);
+    \u0275\u0275element(1, "div", 16)(2, "div", 17);
+    \u0275\u0275elementEnd();
+  }
+}
+function HelpModalComponent_For_5_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r1 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "li", 12);
+    \u0275\u0275listener("click", function HelpModalComponent_For_5_Template_li_click_0_listener() {
+      const item_r2 = \u0275\u0275restoreView(_r1).$implicit;
+      const ctx_r2 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r2.active_item.set(item_r2));
+    });
+    \u0275\u0275conditionalCreate(1, HelpModalComponent_For_5_Conditional_1_Template, 3, 0, "div", 13);
+    \u0275\u0275elementStart(2, "icon", 11);
+    \u0275\u0275text(3);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(4, "div", 14);
+    \u0275\u0275text(5);
+    \u0275\u0275elementEnd();
+    \u0275\u0275element(6, "div", 15);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const item_r2 = ctx.$implicit;
+    const ctx_r2 = \u0275\u0275nextContext();
+    \u0275\u0275classProp("active", item_r2.id === ctx_r2.active_item().id);
+    \u0275\u0275advance();
+    \u0275\u0275conditional(item_r2.id === ctx_r2.active_item().id ? 1 : -1);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(item_r2.icon || "help");
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(item_r2.title);
+  }
+}
+function HelpModalComponent_For_10_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "app-option", 8);
+    \u0275\u0275text(1);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const item_r4 = ctx.$implicit;
+    \u0275\u0275property("value", item_r4);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" ", item_r4.title, " ");
+  }
+}
+var _HelpModalComponent = class _HelpModalComponent {
+  constructor() {
+    var _a, _b;
+    this._data = inject(DIALOG_DATA);
+    this.items = this._data.items;
+    this.active_item = signal(
+      ((_a = this.items) == null ? void 0 : _a.find((_) => _.id === this._data.active_id)) || ((_b = this.items) == null ? void 0 : _b[0]) || { id: "", content: `` },
+      ...ngDevMode ? [{ debugName: "active_item" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.logo = themedLogo();
+  }
+};
+_HelpModalComponent.\u0275fac = function HelpModalComponent_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _HelpModalComponent)();
+};
+_HelpModalComponent.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _HelpModalComponent, selectors: [["help-modal"]], decls: 17, vars: 8, consts: [[1, "bg-base-100", "flex", "h-screen", "w-screen", "flex-col", "items-center", "overflow-hidden", "rounded-sm", "sm:h-[80vh]", "sm:w-[80vw]", "sm:flex-row"], ["sidebar", "", 1, "bg-base-300", "w-full", "sm:h-full", "sm:w-64"], ["auth", "", 1, "mx-auto", "my-2", "w-48", "sm:mt-6", "sm:mb-8", "sm:w-32", 3, "source"], [1, "hidden", "list-none", "space-y-2", "p-0", "pl-4", "sm:block"], [1, "relative", "flex", "items-center", "rounded-l-3xl", "py-2", "pl-4", 3, "active"], [1, "dark", "w-full", "px-2", "pb-2"], [1, "block", "h-12", "w-full", "sm:hidden"], [3, "ngModelChange", "ngModel"], [3, "value"], ["content", "", 1, "bg-base-100", "h-1/2", "w-full", "flex-1", "overflow-auto", "p-4", "sm:h-full", "sm:w-1/2", "sm:p-8", 3, "innerHTML"], ["icon", "", "ripple", "", "appDialogClose", "", 1, "absolute", "top-2", "right-2"], ["aria-hidden", "true"], [1, "relative", "flex", "items-center", "rounded-l-3xl", "py-2", "pl-4", 3, "click"], [1, "bg-base-100", "absolute", "top-1/2", "right-0", "h-22", "w-6", "-translate-y-1/2", "overflow-hidden"], [1, "ml-4"], ["ripple", "", 1, "absolute", "inset-0", "overflow-hidden", "rounded-3xl"], [1, "bg-base-300", "absolute", "top-0", "right-0", "h-12", "w-12", "-translate-y-1/2", "rounded-full"], [1, "bg-base-300", "absolute", "right-0", "bottom-0", "h-12", "w-12", "translate-y-1/2", "rounded-full"]], template: function HelpModalComponent_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 0)(1, "div", 1);
+    \u0275\u0275element(2, "img", 2);
+    \u0275\u0275elementStart(3, "ul", 3);
+    \u0275\u0275repeaterCreate(4, HelpModalComponent_For_5_Template, 7, 5, "li", 4, \u0275\u0275repeaterTrackByIdentity);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(6, "div", 5)(7, "app-form-field", 6)(8, "app-select", 7);
+    \u0275\u0275listener("ngModelChange", function HelpModalComponent_Template_app_select_ngModelChange_8_listener($event) {
+      return ctx.active_item.set($event);
+    });
+    \u0275\u0275repeaterCreate(9, HelpModalComponent_For_10_Template, 2, 2, "app-option", 8, \u0275\u0275repeaterTrackByIdentity);
+    \u0275\u0275elementEnd();
+    \u0275\u0275controlCreate();
+    \u0275\u0275elementEnd()()();
+    \u0275\u0275element(11, "div", 9);
+    \u0275\u0275pipe(12, "markdown");
+    \u0275\u0275elementStart(13, "button", 10);
+    \u0275\u0275pipe(14, "translate");
+    \u0275\u0275elementStart(15, "icon", 11);
+    \u0275\u0275text(16, "close");
+    \u0275\u0275elementEnd()()();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance(2);
+    \u0275\u0275property("source", ctx.logo());
+    \u0275\u0275advance(2);
+    \u0275\u0275repeater(ctx.items);
+    \u0275\u0275advance(4);
+    \u0275\u0275property("ngModel", ctx.active_item());
+    \u0275\u0275control();
+    \u0275\u0275advance();
+    \u0275\u0275repeater(ctx.items);
+    \u0275\u0275advance(2);
+    \u0275\u0275property("innerHTML", \u0275\u0275pipeBind1(12, 4, ctx.active_item().content), \u0275\u0275sanitizeHtml);
+    \u0275\u0275advance(2);
+    \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(14, 6, "COMMON.CLOSE"));
+  }
+}, dependencies: [
+  DialogCloseDirective,
+  FormFieldComponent,
+  SelectComponent,
+  OptionComponent,
+  FormsModule,
+  NgControlStatus,
+  NgModel,
+  IconComponent,
+  AuthenticatedImageDirective,
+  TranslatePipe,
+  MarkdownPipe
+], styles: ["\nli.active[_ngcontent-%COMP%] {\n  background-color: var(--%NS%base-100);\n  color: var(--%NS%base-content);\n  overflow: visible !important;\n}\n/*# sourceMappingURL=help-modal.component.css.map */"] });
+var HelpModalComponent = _HelpModalComponent;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(HelpModalComponent, [{
+    type: Component,
+    args: [{ selector: "help-modal", template: `
+        <div
+            class="bg-base-100 flex h-screen w-screen flex-col items-center overflow-hidden rounded-sm sm:h-[80vh] sm:w-[80vw] sm:flex-row"
+        >
+            <div sidebar class="bg-base-300 w-full sm:h-full sm:w-64">
+                <img
+                    auth
+                    class="mx-auto my-2 w-48 sm:mt-6 sm:mb-8 sm:w-32"
+                    [source]="logo()"
+                />
+                <ul class="hidden list-none space-y-2 p-0 pl-4 sm:block">
+                    @for (item of items; track item) {
+                        <li
+                            class="relative flex items-center rounded-l-3xl py-2 pl-4"
+                            [class.active]="item.id === active_item().id"
+                            (click)="active_item.set(item)"
+                        >
+                            @if (item.id === active_item().id) {
+                                <div
+                                    class="bg-base-100 absolute top-1/2 right-0 h-22 w-6 -translate-y-1/2 overflow-hidden"
+                                >
+                                    <div
+                                        class="bg-base-300 absolute top-0 right-0 h-12 w-12 -translate-y-1/2 rounded-full"
+                                    ></div>
+                                    <div
+                                        class="bg-base-300 absolute right-0 bottom-0 h-12 w-12 translate-y-1/2 rounded-full"
+                                    ></div>
+                                </div>
+                            }
+                            <icon aria-hidden="true">{{
+                                item.icon || 'help'
+                            }}</icon>
+                            <div class="ml-4">{{ item.title }}</div>
+                            <div
+                                class="absolute inset-0 overflow-hidden rounded-3xl"
+                                ripple
+                            ></div>
+                        </li>
+                    }
+                </ul>
+                <div class="dark w-full px-2 pb-2">
+                    <app-form-field class="block h-12 w-full sm:hidden">
+                        <app-select
+                            [ngModel]="active_item()"
+                            (ngModelChange)="active_item.set($event)"
+                        >
+                            @for (item of items; track item) {
+                                <app-option [value]="item">
+                                    {{ item.title }}
+                                </app-option>
+                            }
+                        </app-select>
+                    </app-form-field>
+                </div>
+            </div>
+            <div
+                content
+                class="bg-base-100 h-1/2 w-full flex-1 overflow-auto p-4 sm:h-full sm:w-1/2 sm:p-8"
+                [innerHTML]="active_item().content | markdown"
+            ></div>
+            <button
+                icon
+                ripple
+                class="absolute top-2 right-2"
+                appDialogClose
+                [attr.aria-label]="'COMMON.CLOSE' | translate"
+            >
+                <icon aria-hidden="true">close</icon>
+            </button>
+        </div>
+    `, imports: [
+      TranslatePipe,
+      DialogCloseDirective,
+      FormFieldComponent,
+      SelectComponent,
+      OptionComponent,
+      FormsModule,
+      IconComponent,
+      AuthenticatedImageDirective,
+      MarkdownPipe
+    ], styles: ["/* angular:styles/component:css;9937b39ee753ab75243902992fd3d159674860b56da24ae473743700a5153f7e;/home/runner/work/user-interfaces/user-interfaces/apps/control/src/app/ui/help-modal.component.ts */\nli.active {\n  background-color: var(--base-100);\n  color: var(--base-content);\n  overflow: visible !important;\n}\n/*# sourceMappingURL=help-modal.component.css.map */\n"] }]
+  }], null, null);
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(HelpModalComponent, { className: "HelpModalComponent", filePath: "apps/control/src/app/ui/help-modal.component.ts", lineNumber: 110 });
+})();
+
+// apps/control/src/app/ui/select-meeting-modal.component.ts
+var _c06 = (a0) => ({ count: a0 });
+function SelectMeetingModalComponent_For_15_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "app-option", 8);
+    \u0275\u0275text(1);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const cal_r1 = ctx.$implicit;
+    \u0275\u0275property("value", cal_r1);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" ", cal_r1.name || cal_r1.summary, " ");
+  }
+}
+function SelectMeetingModalComponent_Conditional_22_Conditional_0_For_2_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r2 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "button", 14);
+    \u0275\u0275listener("click", function SelectMeetingModalComponent_Conditional_22_Conditional_0_For_2_Template_button_click_0_listener() {
+      const event_r3 = \u0275\u0275restoreView(_r2).$implicit;
+      const ctx_r3 = \u0275\u0275nextContext(3);
+      return \u0275\u0275resetView(ctx_r3.select(event_r3));
+    });
+    \u0275\u0275elementStart(1, "div", 15);
+    \u0275\u0275text(2);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(3, "div", 16);
+    \u0275\u0275text(4);
+    \u0275\u0275pipe(5, "date");
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    const event_r3 = ctx.$implicit;
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate1(" ", event_r3 == null ? void 0 : event_r3.title, " ");
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind2(5, 2, event_r3 == null ? void 0 : event_r3.date, "shortTime"), " ");
+  }
+}
+function SelectMeetingModalComponent_Conditional_22_Conditional_0_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 12);
+    \u0275\u0275repeaterCreate(1, SelectMeetingModalComponent_Conditional_22_Conditional_0_For_2_Template, 6, 5, "button", 13, \u0275\u0275repeaterTrackByIdentity);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r3 = \u0275\u0275nextContext(2);
+    \u0275\u0275advance();
+    \u0275\u0275repeater(ctx_r3.events());
+  }
+}
+function SelectMeetingModalComponent_Conditional_22_Conditional_1_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 11);
+    \u0275\u0275text(1);
+    \u0275\u0275pipe(2, "translate");
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(2, 1, "APP.CONTROL.MEETINGS_EMPTY"), " ");
+  }
+}
+function SelectMeetingModalComponent_Conditional_22_Template(rf, ctx) {
+  var _a;
+  if (rf & 1) {
+    \u0275\u0275conditionalCreate(0, SelectMeetingModalComponent_Conditional_22_Conditional_0_Template, 3, 0, "div", 12)(1, SelectMeetingModalComponent_Conditional_22_Conditional_1_Template, 3, 3, "div", 11);
+  }
+  if (rf & 2) {
+    const ctx_r3 = \u0275\u0275nextContext();
+    \u0275\u0275conditional(((_a = ctx_r3.events()) == null ? void 0 : _a.length) ? 0 : 1);
+  }
+}
+function SelectMeetingModalComponent_Conditional_23_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 11);
+    \u0275\u0275element(1, "app-spinner", 17);
+    \u0275\u0275elementStart(2, "p");
+    \u0275\u0275text(3);
+    \u0275\u0275pipe(4, "translate");
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance();
+    \u0275\u0275property("diameter", 32);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(4, 2, "APP.CONTROL.MEETINGS_LOADING"));
+  }
+}
+var _SelectMeetingModalComponent = class _SelectMeetingModalComponent {
+  constructor() {
+    this._service = inject(ControlStateService);
+    this._dialog = inject(Dialog);
+    this._dialog_ref = inject(DialogRef);
+    this.calendars = this._service.calendars;
+    this.calendar = this._service.calendar;
+    this._events = resource(__spreadProps(__spreadValues({}, ngDevMode ? { debugName: "_events" } : (
+      /* istanbul ignore next */
+      {}
+    )), {
+      params: () => ({
+        url: this._service.meeting_url(),
+        calendar: this.calendar()
+      }),
+      loader: async ({ params: { url, calendar } }) => {
+        if (!calendar || !url)
+          return [];
+        const list2 = await queryEvents({
+          period_start: getUnixTime(Date.now()),
+          period_end: getUnixTime(endOfDay(Date.now())),
+          calendars: calendar.id
+        });
+        return list2.filter((_) => {
+          var _a;
+          return (_a = _.meeting_url) == null ? void 0 : _a.startsWith(url);
+        });
+      }
+    }));
+    this.events = computed(
+      () => this._events.hasValue() ? this._events.value() : [],
+      ...ngDevMode ? [{ debugName: "events" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.loading = this._events.isLoading;
+    this.setCalendar = (c) => this._service.setCalendar(c);
+    this.select = async (e) => {
+      var _a;
+      const details = await openConfirmModal({
+        title: i18n("APP.CONTROL.MEETING_JOIN_TITLE"),
+        content: i18n("APP.CONTROL.MEETING_JOIN_MSG", {
+          name: (_a = e.organiser) == null ? void 0 : _a.name,
+          time: format(e.date, "h:mm a")
+        }),
+        icon: { content: "login" }
+      }, this._dialog);
+      if (details.reason !== "done")
+        return;
+      details.loading(i18n("APP.CONTROL.MEETING_JOIN_LOADING"));
+      try {
+        await this._service.setEvent(e);
+      } catch (error) {
+        notifyError(i18n("APP.CONTROL.MEETING_JOIN_ERROR", {
+          error: errorText(error)
+        }));
+        return;
+      } finally {
+        details.close();
+      }
+      notifySuccess(i18n("APP.CONTROL.MEETING_JOIN_SUCCESS"));
+      this._dialog_ref.close();
+    };
+  }
+};
+_SelectMeetingModalComponent.\u0275fac = function SelectMeetingModalComponent_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _SelectMeetingModalComponent)();
+};
+_SelectMeetingModalComponent.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _SelectMeetingModalComponent, selectors: [["select-meeting-modal"]], decls: 24, vars: 17, consts: [[1, "bg-base-100", "fixed", "inset-0"], ["icon", "", "ripple", "", "appDialogClose", "", 1, "absolute", "top-2", "right-2"], ["aria-hidden", "true"], [1, "mx-auto", "w-160", "max-w-full", "p-2"], [1, "my-4", "w-full", "text-center", "text-2xl", "font-medium"], [1, "w-full"], ["for", "calendar"], [3, "ngModelChange", "ngModel"], [3, "value"], ["hint", ""], [1, "my-4", "w-full", "font-medium"], [1, "flex", "h-32", "w-full", "items-center", "justify-center", "opacity-40"], [1, "space-y-2", "overflow-auto"], ["btn", "", "ripple", "", 1, "border-base-200", "flex", "w-full", "items-center", "rounded-sm", "border", "p-4"], ["btn", "", "ripple", "", 1, "border-base-200", "flex", "w-full", "items-center", "rounded-sm", "border", "p-4", 3, "click"], [1, "w-1/2", "flex-1", "truncate", "text-left"], [1, "text-sm", "opacity-60"], [3, "diameter"]], template: function SelectMeetingModalComponent_Template(rf, ctx) {
+  var _a;
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 0)(1, "button", 1);
+    \u0275\u0275pipe(2, "translate");
+    \u0275\u0275elementStart(3, "icon", 2);
+    \u0275\u0275text(4, "close");
+    \u0275\u0275elementEnd()();
+    \u0275\u0275elementStart(5, "div", 3)(6, "h2", 4);
+    \u0275\u0275text(7);
+    \u0275\u0275pipe(8, "translate");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(9, "div", 5)(10, "label", 6);
+    \u0275\u0275text(11, "User calendar:");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(12, "app-form-field", 5)(13, "app-select", 7);
+    \u0275\u0275listener("ngModelChange", function SelectMeetingModalComponent_Template_app_select_ngModelChange_13_listener($event) {
+      return ctx.setCalendar($event);
+    });
+    \u0275\u0275repeaterCreate(14, SelectMeetingModalComponent_For_15_Template, 2, 2, "app-option", 8, \u0275\u0275repeaterTrackByIdentity);
+    \u0275\u0275elementEnd();
+    \u0275\u0275controlCreate();
+    \u0275\u0275elementStart(16, "div", 9);
+    \u0275\u0275text(17);
+    \u0275\u0275pipe(18, "translate");
+    \u0275\u0275elementEnd()()();
+    \u0275\u0275elementStart(19, "h3", 10);
+    \u0275\u0275text(20);
+    \u0275\u0275pipe(21, "translate");
+    \u0275\u0275elementEnd();
+    \u0275\u0275conditionalCreate(22, SelectMeetingModalComponent_Conditional_22_Template, 2, 1)(23, SelectMeetingModalComponent_Conditional_23_Template, 5, 4, "div", 11);
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance();
+    \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(2, 6, "COMMON.CLOSE"));
+    \u0275\u0275advance(6);
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(8, 8, "APP.CONTROL.MEETING_SELECT"), " ");
+    \u0275\u0275advance(6);
+    \u0275\u0275property("ngModel", ctx.calendar());
+    \u0275\u0275control();
+    \u0275\u0275advance();
+    \u0275\u0275repeater(ctx.calendars());
+    \u0275\u0275advance(3);
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(18, 10, "APP.CONTROL.MEETING_JOIN_INFO"), " ");
+    \u0275\u0275advance(3);
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind2(21, 12, "APP.CONTROL.MEETING_COUNT", \u0275\u0275pureFunction1(15, _c06, ((_a = ctx.events()) == null ? void 0 : _a.length) || "0")), " ");
+    \u0275\u0275advance(2);
+    \u0275\u0275conditional(!ctx.loading() ? 22 : 23);
+  }
+}, dependencies: [
+  SpinnerComponent,
+  FormFieldComponent,
+  SelectComponent,
+  OptionComponent,
+  FormsModule,
+  NgControlStatus,
+  NgModel,
+  IconComponent,
+  TranslatePipe,
+  DatePipe
+], encapsulation: 2 });
+var SelectMeetingModalComponent = _SelectMeetingModalComponent;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(SelectMeetingModalComponent, [{
+    type: Component,
+    args: [{ selector: "select-meeting-modal", template: `
+        <div class="bg-base-100 fixed inset-0">
+            <button
+                icon
+                ripple
+                appDialogClose
+                [attr.aria-label]="'COMMON.CLOSE' | translate"
+                class="absolute top-2 right-2"
+            >
+                <icon aria-hidden="true">close</icon>
+            </button>
+            <div class="mx-auto w-160 max-w-full p-2">
+                <h2 class="my-4 w-full text-center text-2xl font-medium">
+                    {{ 'APP.CONTROL.MEETING_SELECT' | translate }}
+                </h2>
+                <div class="w-full">
+                    <label for="calendar">User calendar:</label>
+                    <app-form-field class="w-full">
+                        <app-select
+                            [ngModel]="calendar()"
+                            (ngModelChange)="setCalendar($event)"
+                        >
+                            @for (cal of calendars(); track cal) {
+                                <app-option [value]="cal">
+                                    {{ cal.name || cal.summary }}
+                                </app-option>
+                            }
+                        </app-select>
+                        <div hint>
+                            {{ 'APP.CONTROL.MEETING_JOIN_INFO' | translate }}
+                        </div>
+                    </app-form-field>
+                </div>
+                <h3 class="my-4 w-full font-medium">
+                    {{
+                        'APP.CONTROL.MEETING_COUNT'
+                            | translate: { count: events()?.length || '0' }
+                    }}
+                </h3>
+                @if (!loading()) {
+                    @if (events()?.length) {
+                        <div class="space-y-2 overflow-auto">
+                            @for (event of events(); track event) {
+                                <button
+                                    btn
+                                    ripple
+                                    class="border-base-200 flex w-full items-center rounded-sm border p-4"
+                                    (click)="select(event)"
+                                >
+                                    <div
+                                        class="w-1/2 flex-1 truncate text-left"
+                                    >
+                                        {{ event?.title }}
+                                    </div>
+                                    <div class="text-sm opacity-60">
+                                        {{ event?.date | date: 'shortTime' }}
+                                    </div>
+                                </button>
+                            }
+                        </div>
+                    } @else {
+                        <div
+                            class="flex h-32 w-full items-center justify-center opacity-40"
+                        >
+                            {{ 'APP.CONTROL.MEETINGS_EMPTY' | translate }}
+                        </div>
+                    }
+                } @else {
+                    <div
+                        class="flex h-32 w-full items-center justify-center opacity-40"
+                    >
+                        <app-spinner [diameter]="32"></app-spinner>
+                        <p>{{ 'APP.CONTROL.MEETINGS_LOADING' | translate }}</p>
+                    </div>
+                }
+            </div>
+        </div>
+    `, imports: [
+      TranslatePipe,
+      SpinnerComponent,
+      FormFieldComponent,
+      SelectComponent,
+      OptionComponent,
+      FormsModule,
+      IconComponent,
+      DatePipe
+    ] }]
+  }], null, null);
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(SelectMeetingModalComponent, { className: "SelectMeetingModalComponent", filePath: "apps/control/src/app/ui/select-meeting-modal.component.ts", lineNumber: 117 });
+})();
+
+// apps/control/src/app/ui/source-select.component.ts
+var _c07 = (a0) => ({ name: a0 });
+var _forTrack02 = ($index, $item) => $item.id || $item.name;
+function SourceSelectComponent_Conditional_5_Conditional_0_For_2_For_4_Template(rf, ctx) {
+  var _a;
+  if (rf & 1) {
+    const _r1 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "button", 8);
+    \u0275\u0275listener("click", function SourceSelectComponent_Conditional_5_Conditional_0_For_2_For_4_Template_button_click_0_listener() {
+      const input_r2 = \u0275\u0275restoreView(_r1).$implicit;
+      const ctx_r2 = \u0275\u0275nextContext(4);
+      return \u0275\u0275resetView(ctx_r2.selectSource(input_r2));
+    });
+    \u0275\u0275elementStart(1, "div", 9);
+    \u0275\u0275text(2);
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    const input_r2 = ctx.$implicit;
+    const ctx_r2 = \u0275\u0275nextContext(4);
+    \u0275\u0275classProp("inverse", input_r2.id !== ((_a = ctx_r2.details()) == null ? void 0 : _a.source));
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate1(" ", input_r2.name, " ");
+  }
+}
+function SourceSelectComponent_Conditional_5_Conditional_0_For_2_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 5)(1, "h4", 6);
+    \u0275\u0275text(2);
+    \u0275\u0275elementEnd();
+    \u0275\u0275repeaterCreate(3, SourceSelectComponent_Conditional_5_Conditional_0_For_2_For_4_Template, 3, 3, "button", 7, _forTrack02);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const type_r4 = ctx.$implicit;
+    const ctx_r2 = \u0275\u0275nextContext(3);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate1(" ", type_r4, " ");
+    \u0275\u0275advance();
+    \u0275\u0275repeater(ctx_r2.input_map()[type_r4]);
+  }
+}
+function SourceSelectComponent_Conditional_5_Conditional_0_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 3);
+    \u0275\u0275repeaterCreate(1, SourceSelectComponent_Conditional_5_Conditional_0_For_2_Template, 5, 1, "div", 5, \u0275\u0275repeaterTrackByIdentity);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r2 = \u0275\u0275nextContext(2);
+    \u0275\u0275advance();
+    \u0275\u0275repeater(ctx_r2.input_types());
+  }
+}
+function SourceSelectComponent_Conditional_5_Conditional_1_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 4)(1, "p");
+    \u0275\u0275text(2);
+    \u0275\u0275pipe(3, "translate");
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    \u0275\u0275nextContext(2);
+    const source_r5 = \u0275\u0275readContextLet(1);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind2(3, 1, "APP.CONTROL.SOURCE_INPUTS_EMPTY", \u0275\u0275pureFunction1(4, _c07, (source_r5 == null ? void 0 : source_r5.name) || "Unknown")), " ");
+  }
+}
+function SourceSelectComponent_Conditional_5_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275conditionalCreate(0, SourceSelectComponent_Conditional_5_Conditional_0_Template, 3, 0, "div", 3)(1, SourceSelectComponent_Conditional_5_Conditional_1_Template, 4, 6, "div", 4);
+  }
+  if (rf & 2) {
+    const ctx_r2 = \u0275\u0275nextContext();
+    \u0275\u0275conditional(ctx_r2.input_types().length ? 0 : 1);
+  }
+}
+function SourceSelectComponent_Conditional_6_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 2);
+    \u0275\u0275element(1, "app-spinner", 10);
+    \u0275\u0275elementStart(2, "p");
+    \u0275\u0275text(3);
+    \u0275\u0275pipe(4, "translate");
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance();
+    \u0275\u0275property("diameter", 32);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(4, 2, "APP.CONTROL.SOURCE_SWITCHING"));
+  }
+}
+var _SourceSelectComponent = class _SourceSelectComponent {
+  constructor() {
+    this._state = inject(ControlStateService);
+    this.output = input(
+      void 0,
+      ...ngDevMode ? [{ debugName: "output" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.source = output();
+    this.loading = signal(
+      false,
+      ...ngDevMode ? [{ debugName: "loading" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._outputs = this._state.output_list;
+    this._available_inputs = this._state.available_inputs;
+    this.output_id = computed(
+      () => this.output() || "",
+      ...ngDevMode ? [{ debugName: "output_id" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.details = computed(
+      () => {
+        const id = this.output_id();
+        return this._outputs().find((_) => _.id === id);
+      },
+      ...ngDevMode ? [{ debugName: "details" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.input_list = computed(
+      () => {
+        const id = this.output_id();
+        return this._available_inputs().filter((_) => !_.outputs || _.outputs.includes(id));
+      },
+      ...ngDevMode ? [{ debugName: "input_list" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.input_types = computed(
+      () => unique(this.input_list().map((_) => _.type)),
+      ...ngDevMode ? [{ debugName: "input_types" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.input_map = computed(
+      () => {
+        const list2 = this.input_list();
+        return this.input_types().reduce((map2, type) => {
+          map2[type] = list2.filter((_) => _.type === type);
+          return map2;
+        }, {});
+      },
+      ...ngDevMode ? [{ debugName: "input_map" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+  }
+  async selectSource(input2) {
+    this.loading.set(true);
+    try {
+      await this._state.setRoute(input2.id, this.output());
+    } catch (error) {
+      notifyError(i18n("APP.CONTROL.ROUTE_ERROR", { error: errorText(error) }));
+      return;
+    } finally {
+      this.loading.set(false);
+    }
+    this.source.emit(input2);
+  }
+};
+_SourceSelectComponent.\u0275fac = function SourceSelectComponent_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _SourceSelectComponent)();
+};
+_SourceSelectComponent.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _SourceSelectComponent, selectors: [["source-select"]], inputs: { output: [1, "output"] }, outputs: { source: "source" }, decls: 7, vars: 8, consts: [[1, "flex", "flex-col", "items-center", "p-4", "text-black"], [1, "mb-2", "text-xl", "font-medium"], [1, "m-auto", "flex", "flex-col", "items-center", "justify-center", "space-y-2", "p-8"], [1, "divide", "flex", "flex-wrap"], [1, "m-auto", "flex", "flex-col", "items-center", "justify-center", "p-8"], ["group", "", 1, "flex", "flex-col", "space-y-2", "p-2"], [1, "text-center", "underline"], ["btn", "", "ripple", "", "source", "", 1, "w-48", 3, "inverse"], ["btn", "", "ripple", "", "source", "", 1, "w-48", 3, "click"], [1, "truncate"], [3, "diameter"]], template: function SourceSelectComponent_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 0);
+    \u0275\u0275declareLet(1);
+    \u0275\u0275elementStart(2, "h3", 1);
+    \u0275\u0275text(3);
+    \u0275\u0275pipe(4, "translate");
+    \u0275\u0275elementEnd();
+    \u0275\u0275conditionalCreate(5, SourceSelectComponent_Conditional_5_Template, 2, 1)(6, SourceSelectComponent_Conditional_6_Template, 5, 4, "div", 2);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance();
+    const source_r6 = \u0275\u0275storeLet(ctx.details());
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind2(4, 3, "APP.CONTROL.SOURCE_INPUT_SELECT", \u0275\u0275pureFunction1(6, _c07, (source_r6 == null ? void 0 : source_r6.name) || "= No Name =")), " ");
+    \u0275\u0275advance(2);
+    \u0275\u0275conditional(!ctx.loading() ? 5 : 6);
+  }
+}, dependencies: [SpinnerComponent, TranslatePipe], encapsulation: 2 });
+var SourceSelectComponent = _SourceSelectComponent;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(SourceSelectComponent, [{
+    type: Component,
+    args: [{
+      selector: "source-select",
+      template: `
+        <div class="flex flex-col items-center p-4 text-black">
+            @let source = details();
+            <h3 class="mb-2 text-xl font-medium">
+                {{
+                    'APP.CONTROL.SOURCE_INPUT_SELECT'
+                        | translate: { name: source?.name || '= No Name =' }
+                }}
+            </h3>
+            @if (!loading()) {
+                @if (input_types().length) {
+                    <div class="divide flex flex-wrap">
+                        @for (type of input_types(); track type) {
+                            <div group class="flex flex-col space-y-2 p-2">
+                                <h4 class="text-center underline">
+                                    {{ type }}
+                                </h4>
+                                @for (
+                                    input of input_map()[type];
+                                    track input.id || input.name
+                                ) {
+                                    <button
+                                        btn
+                                        ripple
+                                        source
+                                        class="w-48"
+                                        [class.inverse]="
+                                            input.id !== details()?.source
+                                        "
+                                        (click)="selectSource(input)"
+                                    >
+                                        <div class="truncate">
+                                            {{ input.name }}
+                                        </div>
+                                    </button>
+                                }
+                            </div>
+                        }
+                    </div>
+                } @else {
+                    <div
+                        class="m-auto flex flex-col items-center justify-center p-8"
+                    >
+                        <p>
+                            {{
+                                'APP.CONTROL.SOURCE_INPUTS_EMPTY'
+                                    | translate
+                                        : { name: source?.name || 'Unknown' }
+                            }}
+                        </p>
+                    </div>
+                }
+            } @else {
+                <div
+                    class="m-auto flex flex-col items-center justify-center space-y-2 p-8"
+                >
+                    <app-spinner [diameter]="32"></app-spinner>
+                    <p>{{ 'APP.CONTROL.SOURCE_SWITCHING' | translate }}</p>
+                </div>
+            }
+        </div>
+    `,
+      imports: [TranslatePipe, SpinnerComponent]
+    }]
+  }], null, { output: [{ type: Input, args: [{ isSignal: true, alias: "output", required: false }] }], source: [{ type: Output, args: ["source"] }] });
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(SourceSelectComponent, { className: "SourceSelectComponent", filePath: "apps/control/src/app/ui/source-select.component.ts", lineNumber: 80 });
+})();
+
+// apps/control/src/app/ui/source-select-modal.component.ts
+var _SourceSelectModalComponent = class _SourceSelectModalComponent {
+  constructor() {
+    this._data = inject(DIALOG_DATA);
+    this._dialog_ref = inject(DialogRef);
+    this.output = this._data.output;
+  }
+  close() {
+    this._dialog_ref.close();
+  }
+};
+_SourceSelectModalComponent.\u0275fac = function SourceSelectModalComponent_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _SourceSelectModalComponent)();
+};
+_SourceSelectModalComponent.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _SourceSelectModalComponent, selectors: [["source-select-modal"]], decls: 6, vars: 4, consts: [[1, "bg-base-100", "fixed", "inset-0", "flex", "flex-col", "items-center", "overflow-auto", "px-8", "py-16"], [3, "source", "output"], ["icon", "", "ripple", "", "appDialogClose", "", 1, "absolute", "top-8", "right-8"], ["aria-hidden", "true"]], template: function SourceSelectModalComponent_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 0)(1, "source-select", 1);
+    \u0275\u0275listener("source", function SourceSelectModalComponent_Template_source_select_source_1_listener() {
+      return ctx.close();
+    });
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(2, "button", 2);
+    \u0275\u0275pipe(3, "translate");
+    \u0275\u0275elementStart(4, "icon", 3);
+    \u0275\u0275text(5, "close");
+    \u0275\u0275elementEnd()()();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance();
+    \u0275\u0275property("output", ctx.output);
+    \u0275\u0275advance();
+    \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(3, 2, "COMMON.CLOSE"));
+  }
+}, dependencies: [
+  DialogCloseDirective,
+  IconComponent,
+  SourceSelectComponent,
+  TranslatePipe
+], encapsulation: 2 });
+var SourceSelectModalComponent = _SourceSelectModalComponent;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(SourceSelectModalComponent, [{
+    type: Component,
+    args: [{
+      selector: "source-select-modal",
+      template: `
+        <div
+            class="bg-base-100 fixed inset-0 flex flex-col items-center overflow-auto px-8 py-16"
+        >
+            <source-select [output]="output" (source)="close()"></source-select>
+            <button
+                icon
+                ripple
+                appDialogClose
+                [attr.aria-label]="'COMMON.CLOSE' | translate"
+                class="absolute top-8 right-8"
+            >
+                <icon aria-hidden="true">close</icon>
+            </button>
+        </div>
+    `,
+      imports: [
+        TranslatePipe,
+        DialogCloseDirective,
+        IconComponent,
+        SourceSelectComponent
+      ]
+    }]
+  }], null, null);
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(SourceSelectModalComponent, { className: "SourceSelectModalComponent", filePath: "apps/control/src/app/ui/source-select-modal.component.ts", lineNumber: 39 });
+})();
+
+// apps/control/src/app/control-state.service.ts
+function sameAliases(a, b) {
+  if (!a || !b)
+    return a === b;
+  return a.length === b.length && a.every((alias, i) => alias === b[i]);
+}
+var _ControlStateService = class _ControlStateService extends AsyncHandler {
+  get id() {
+    return this._id();
+  }
+  constructor() {
+    super();
+    this._dialog = inject(Dialog);
+    this._bottom_sheet = inject(BottomSheet);
+    this._cal = inject(CalendarService);
+    this._spaces = inject(SpacesService);
+    this._router = inject(Router);
+    this._injector = inject(Injector);
+    this._id = signal(
+      "",
+      ...ngDevMode ? [{ debugName: "_id" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._system = signal(
+      {},
+      ...ngDevMode ? [{ debugName: "_system" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._inputs = signal([], __spreadProps(__spreadValues({}, ngDevMode ? { debugName: "_inputs" } : (
+      /* istanbul ignore next */
+      {}
+    )), { equal: sameAliases }));
+    this._available_inputs = signal(
+      [],
+      ...ngDevMode ? [{ debugName: "_available_inputs" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._outputs = signal([], __spreadProps(__spreadValues({}, ngDevMode ? { debugName: "_outputs" } : (
+      /* istanbul ignore next */
+      {}
+    )), { equal: sameAliases }));
+    this._input_data = signal(
+      [],
+      ...ngDevMode ? [{ debugName: "_input_data" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._output_data = signal(
+      [],
+      ...ngDevMode ? [{ debugName: "_output_data" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._lights = signal(
+      [],
+      ...ngDevMode ? [{ debugName: "_lights" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._url = signal(
+      "",
+      ...ngDevMode ? [{ debugName: "_url" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._active_output = signal(
+      "",
+      ...ngDevMode ? [{ debugName: "_active_output" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._calendar = signal(
+      null,
+      ...ngDevMode ? [{ debugName: "_calendar" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._ignore_changes = [];
+    this.system_id = this._id.asReadonly();
+    this.system = this._system.asReadonly();
+    this.calendar = this._calendar.asReadonly();
+    this.meeting_url = this._url.asReadonly();
+    this.lights = this._lights.asReadonly();
+    this.active_output = this._active_output.asReadonly();
+    this.input_list = computed(
+      () => this._input_data().filter((_) => !_.hidden),
+      ...ngDevMode ? [{ debugName: "input_list" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.available_inputs = computed(
+      () => {
+        const ids = this._available_inputs();
+        return this.input_list().filter((_) => ids.includes(_.id));
+      },
+      ...ngDevMode ? [{ debugName: "available_inputs" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.presentables = computed(
+      () => this._input_data().filter((_) => _.presentable !== false),
+      ...ngDevMode ? [{ debugName: "presentables" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.capture_list = computed(
+      () => this._output_data().filter((_) => {
+        var _a;
+        return _.type === "recording" || ((_a = _.mod) == null ? void 0 : _a.includes("Capture"));
+      }),
+      ...ngDevMode ? [{ debugName: "capture_list" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.mic_list = computed(
+      () => this._input_data().filter((_) => {
+        var _a;
+        return _.type === "mic" || ((_a = _.mod) == null ? void 0 : _a.includes("Microphone"));
+      }),
+      ...ngDevMode ? [{ debugName: "mic_list" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.camera_list = computed(
+      () => this._input_data().filter((_) => {
+        var _a;
+        return _.type === "cam" || ((_a = _.mod) == null ? void 0 : _a.includes("Camera"));
+      }),
+      ...ngDevMode ? [{ debugName: "camera_list" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.available_camera_list = this._systemBinding("available_cameras", "System", []);
+    this.available_cameras = computed(
+      () => {
+        const camera_list = this.camera_list();
+        const available_cameras = this.available_camera_list();
+        if (!(available_cameras == null ? void 0 : available_cameras.length))
+          return camera_list;
+        return camera_list.filter((camera) => available_cameras.includes(camera.id));
+      },
+      ...ngDevMode ? [{ debugName: "available_cameras" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.selected_camera = this._systemBinding("selected_camera");
+    this.microphones = this._systemBinding("microphones", "System", []);
+    this.join_modes = this._systemBinding("join_modes");
+    this.joined_id = this._systemBinding("joined");
+    this.lighting_scenes = this._systemBinding("lighting_scenes", "System", []);
+    this.lighting_scene = this._systemBinding("lighting_scene");
+    this.lighting_levels = this._systemBinding("lighting_levels");
+    this.room_accessories = this._systemBinding("room_accessories", "System", []);
+    this.joined = computed(
+      () => {
+        const modes = this.join_modes();
+        const id = this.joined_id();
+        return modes ? modes[id] : null;
+      },
+      ...ngDevMode ? [{ debugName: "joined" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.output_list = computed(
+      () => {
+        const list2 = this._output_data();
+        const available = this._outputs();
+        const joined = this.joined();
+        return list2.filter((_) => {
+          var _a;
+          return !_.hidden && (!_.hide_on_join || !((_a = joined == null ? void 0 : joined.room_ids) == null ? void 0 : _a.length)) && (!_.id || (available || []).includes(_.id));
+        });
+      },
+      ...ngDevMode ? [{ debugName: "output_list" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._help = this._systemBinding("help");
+    this.help_items = computed(
+      () => {
+        const help = this._help();
+        return !help ? null : Object.keys(help).map((key) => __spreadValues({ id: key }, help[key]));
+      },
+      ...ngDevMode ? [{ debugName: "help_items" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._preview_outputs = this._systemBinding("preview_outputs");
+    this.preview_outputs = computed(
+      () => {
+        var _a;
+        return ((_a = this._preview_outputs()) == null ? void 0 : _a.length) > 0;
+      },
+      ...ngDevMode ? [{ debugName: "preview_outputs" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.tabs = this._systemBinding("tabs", "System", []);
+    this._hide_join_button = this._systemBinding("join_hide_button");
+    this.hide_join_button = computed(
+      () => !!this._hide_join_button(),
+      ...ngDevMode ? [{ debugName: "hide_join_button" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._hide_present_all = this._systemBinding("hide_present_all");
+    this.hide_present_all = computed(
+      () => !!this._hide_present_all(),
+      ...ngDevMode ? [{ debugName: "hide_present_all" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.has_master_audio = this._systemBinding("has_master_audio");
+    this._join_master = this._systemBinding("join_master");
+    this._join_lockout = this._systemBinding("join_lockout_secondary");
+    this.join_status = computed(
+      () => [
+        this._join_master(),
+        this._join_lockout()
+      ],
+      ...ngDevMode ? [{ debugName: "join_status" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.calendars = this._cal.calendar_list;
+    effect(() => {
+      const id = this._id();
+      untracked(() => this.bindToState(id));
+    });
+    effect(() => {
+      const id = this._id();
+      const inputs = this._inputs() || [];
+      untracked(() => this.bindSources("input", id, inputs));
+    });
+    effect(() => {
+      const id = this._id();
+      const outputs = this._outputs() || [];
+      untracked(() => this.bindSources("output", id, outputs));
+    });
+  }
+  setID(id) {
+    if (id !== this._id()) {
+      this._id.set(id);
+      this._spaces.loadSpace(id).catch((error) => this._onSystemLoadError(id, error));
+    }
+  }
+  /**
+   * Send the panel back to bootstrap when the system does not exist.
+   * Clears the stored ID first so bootstrap does not open it again.
+   */
+  _onSystemLoadError(id, error) {
+    const status = error == null ? void 0 : error.status;
+    log("Control", "Error loading system details:", [id, status], "error");
+    if (status !== 404 || id !== this._id())
+      return;
+    if (localStorage.getItem(CONTROL_STORE_KEY) === id) {
+      localStorage.removeItem(CONTROL_STORE_KEY);
+    }
+    this._router.navigate(["/bootstrap"]);
+  }
+  /** Power on the active system */
+  join(id) {
+    return this._execute("join_mode", [id]);
+  }
+  /** Power on the active system */
+  powerOn() {
+    return this._execute("power", [true]);
+  }
+  /** Power off the active system */
+  powerOff(unlink = false) {
+    return this._execute("power", [false, unlink]);
+  }
+  /** Set the active calendar */
+  setCalendar(cal) {
+    this._calendar.set(cal);
+  }
+  /** Set the active calendar */
+  setOutput(id) {
+    var _a, _b;
+    this._active_output.set(id);
+    if ((_a = this._system()) == null ? void 0 : _a.selected_input) {
+      this.setOutputSource((_b = this._system()) == null ? void 0 : _b.selected_input);
+      this._active_output.set("");
+    }
+  }
+  /** Route input source to output */
+  setRoute(input2, output2, set_input = true) {
+    if (set_input)
+      this.setSelectedInput(input2);
+    return this._execute("route", [input2, output2]);
+  }
+  /** Clear the route on the output source */
+  unroute(output2) {
+    return this._execute("unroute", [output2]);
+  }
+  /** Clear the route on every visible output that has a source */
+  unrouteAll() {
+    return Promise.all(this.output_list().filter((_) => _.source).map((_) => this.unroute(_.id)));
+  }
+  routeToAll(input2 = "") {
+    if (!input2)
+      input2 = this._system().selected_input;
+    return this._execute("route_all", [input2]);
+  }
+  /** Set the route of the active output */
+  async setOutputSource(input2, clear = true) {
+    const output2 = this._active_output();
+    const data = (this._output_data() || []).find((_) => _.id === output2);
+    this.setSelectedInput(input2);
+    if (!output2 || (data == null ? void 0 : data.source) === input2)
+      return;
+    await this.setRoute(input2, output2);
+    if (clear)
+      this._active_output.set("");
+  }
+  setSelectedInput(input2) {
+    if (this._system().selected_input === input2)
+      return;
+    return this.timeout(`selected`, () => this._execute("selected_input", [input2]), 50);
+  }
+  /** Update the econtrol meeting */
+  setEvent(event) {
+    return this._execute("econtrol", [
+      currentUser().name,
+      event.meeting_url,
+      event.meeting_id,
+      event.meeting_provider,
+      event.event_start,
+      event.event_end
+    ], "MeetingPush");
+  }
+  setMute(state = true, source = "") {
+    var _a;
+    const outputs = this._output_data();
+    if (!source)
+      source = ((_a = outputs[0]) == null ? void 0 : _a.id) || "";
+    if (source) {
+      const data = outputs.find((_) => _.id === source);
+      if (data) {
+        this.updateSourceData("output", data.id, __spreadProps(__spreadValues({}, data), {
+          mute: state
+        }));
+      }
+    }
+    return this._execute("mute", source ? [state, source] : [state]);
+  }
+  setVolume(value = 0, source = "") {
+    this.timeout(`set:volume:${source}`, () => {
+      var _a;
+      value = Math.floor(value);
+      const outputs = this._output_data();
+      if (!source) {
+        this._system.update((s) => __spreadProps(__spreadValues({}, s), { volume: value }));
+        source = ((_a = outputs[0]) == null ? void 0 : _a.id) || "";
+      }
+      if (source) {
+        const data = outputs.find((_) => _.id === source);
+        if (data) {
+          this.updateSourceData("output", data.id, __spreadProps(__spreadValues({}, data), {
+            volume: value
+          }));
+        }
+      }
+      this._execute("volume", source ? [value, source] : [value]).then();
+      this._ignore_changes.push("volume");
+      this.timeout(`set-volume`, () => this._ignore_changes = this._ignore_changes.filter((_) => _ !== "volume"), 500);
+    }, 100);
+  }
+  /** Execute driver method */
+  _execute(name, params = [], mod_name = "System") {
+    const mod = Jp(this._id(), mod_name);
+    if (!mod)
+      return;
+    return mod.execute(name, params);
+  }
+  /**
+   * Whether this device may change its room. Fixed devices (wall panels set
+   * up through bootstrap or an API key) keep their room.
+   */
+  canChangeRoom() {
+    return !ys();
+  }
+  /**
+   * Ask for confirmation, then forget the saved system and go back to room
+   * setup. Used from the topbar logo long-press and the connecting screen.
+   */
+  async changeRoom() {
+    if (!this.canChangeRoom())
+      return;
+    const result = await openConfirmModal({
+      title: i18n("APP.CONTROL.CHANGE_ROOM"),
+      content: i18n("APP.CONTROL.CHANGE_ROOM_MSG"),
+      confirm_text: i18n("APP.CONTROL.CHANGE_ROOM_CONFIRM"),
+      icon: { content: "swap_horiz" }
+    }, this._dialog);
+    if (result.reason !== "done")
+      return;
+    result.close();
+    localStorage.removeItem(CONTROL_STORE_KEY);
+    this._router.navigate(["/bootstrap"]);
+  }
+  /** Open switch source modal */
+  switchSource(output2) {
+    this._dialog.open(SourceSelectModalComponent, {
+      data: { output: output2 }
+    });
+  }
+  /** Open the display list for an input as a bottom sheet. The phone layout uses it to route a source. */
+  selectDisplay(input2) {
+    return this._bottom_sheet.open(DisplaySelectModalComponent, __spreadProps(__spreadValues({}, BOTTOM_SHEET_DIALOG), {
+      ariaLabelledBy: DISPLAY_SELECT_TITLE_ID,
+      data: { input: input2 }
+    }));
+  }
+  /** Open select meeting modal */
+  async selectMeeting(input2) {
+    this._dialog.open(SelectMeetingModalComponent, {
+      data: { input: input2 }
+    });
+    await untracked(() => this._cal.loadCalendars());
+    const first2 = untracked(this.calendars)[0];
+    if (!untracked(this._calendar) && first2)
+      this.setCalendar(first2);
+  }
+  /** Open view help modal */
+  async viewHelp(id) {
+    this._dialog.open(HelpModalComponent, {
+      data: {
+        items: await firstValueWhere(this.help_items, (_) => !!_, this._injector),
+        active_id: id
+      }
+    });
+  }
+  bindToState(id) {
+    if (!id)
+      return;
+    this.bindTo(id, "supported_meeting_url", "MeetingPush", (u) => {
+      this.updateProperty("meeting_url", u);
+      this._url.set(u);
+    });
+    this.bindTo(id, "name");
+    this.bindTo(id, "voice_control");
+    this.bindTo(id, "active");
+    this.bindTo(id, "connected");
+    this.bindTo(id, "recording");
+    this.bindTo(id, "has_zoom");
+    this.bindTo(id, "selected_tab");
+    this.bindTo(id, "selected_input");
+    this.bindTo(id, "mute");
+    this.bindTo(id, "volume");
+    this.bindTo(id, "inputs", void 0, (l) => this._inputs.set(l));
+    this.bindTo(id, "available_inputs", void 0, (l) => this._available_inputs.set(l || []));
+    this.bindTo(id, "available_outputs", void 0, (l) => this._outputs.set(l));
+    this.bindTo(id, "lights", void 0, (l) => this._lights.set(l));
+    this.bindTo(id, "qsc_dial_number", void 0, (v) => this.updateProperty("phone", v));
+    this.bindTo(id, "qsc_dial_bindings", void 0, (v) => {
+      if (v) {
+        this.bindTo(id, v.offhook_id, "Mixer", (l) => this.updateProperty("offhook", l));
+        this.bindTo(id, v.ringing_id, "Mixer", (l) => this.updateProperty("ringing", l));
+      }
+      this.updateProperty("dial_bindings", v);
+    });
+  }
+  /** Bind to changes on input or output sources */
+  bindSources(type, id, alias_list) {
+    if (!id)
+      return;
+    this.unsubWith(`listen:${type}/`);
+    if (type === "input")
+      this._input_data.set([]);
+    else
+      this._output_data.set([]);
+    for (const alias of alias_list) {
+      this.bindTo(id, `${type}/${alias}`, void 0, (d2) => this.updateSourceData(type, alias, d2));
+    }
+  }
+  /** Update listed data for given source */
+  updateSourceData(type, id, data) {
+    const list_signal = type === "input" ? this._input_data : this._output_data;
+    let list2 = [...list_signal()];
+    const index = list2.findIndex((item) => item.id === id);
+    if (index >= 0) {
+      list2.splice(index, 1, __spreadValues({ id }, data));
+    } else {
+      list2.push(__spreadValues({ id }, data));
+    }
+    list_signal.set(list2);
+  }
+  /** List to binding */
+  bindTo(id, name, mod = "System", on_change = (v) => this.updateProperty(name, v)) {
+    const module = Jp(id, mod).variable(name);
+    this.subscription(`listen:${name}`, module.bindThenSubscribe(on_change));
+  }
+  /** Update properties of the system data */
+  updateProperty(name, value) {
+    if (this._ignore_changes.includes(name))
+      return;
+    this._system.update((item) => __spreadProps(__spreadValues({}, item), { [name]: value }));
+  }
+  /** Signal that mirrors a status variable on the active system */
+  _systemBinding(name, mod = "System", initial = void 0) {
+    return systemBinding(this._id, mod, name, initial);
+  }
+};
+_ControlStateService.\u0275fac = function ControlStateService_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _ControlStateService)();
+};
+_ControlStateService.\u0275prov = /* @__PURE__ */ \u0275\u0275defineInjectable({ token: _ControlStateService, factory: _ControlStateService.\u0275fac, providedIn: "root" });
+var ControlStateService = _ControlStateService;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(ControlStateService, [{
+    type: Injectable,
+    args: [{
+      providedIn: "root"
+    }]
+  }], () => [], null);
+})();
+
+// apps/control/src/app/ui/pulse-on-change.directive.ts
+var _PulseOnChangeDirective = class _PulseOnChangeDirective {
+  constructor() {
+    this.pulseOnChange = input.required(
+      ...ngDevMode ? [{ debugName: "pulseOnChange" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._element = inject(ElementRef);
+    let first2 = true;
+    effect(() => {
+      this.pulseOnChange();
+      if (first2) {
+        first2 = false;
+        return;
+      }
+      const element = this._element.nativeElement;
+      element.classList.remove("motion-pulse");
+      void element.offsetWidth;
+      element.classList.add("motion-pulse");
+    });
+  }
+};
+_PulseOnChangeDirective.\u0275fac = function PulseOnChangeDirective_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _PulseOnChangeDirective)();
+};
+_PulseOnChangeDirective.\u0275dir = /* @__PURE__ */ \u0275\u0275defineDirective({ type: _PulseOnChangeDirective, selectors: [["", "pulseOnChange", ""]], inputs: { pulseOnChange: [1, "pulseOnChange"] } });
+var PulseOnChangeDirective = _PulseOnChangeDirective;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(PulseOnChangeDirective, [{
+    type: Directive,
+    args: [{ selector: "[pulseOnChange]" }]
+  }], () => [], { pulseOnChange: [{ type: Input, args: [{ isSignal: true, alias: "pulseOnChange", required: true }] }] });
+})();
+
+// apps/control/src/app/status-bar.component.ts
+function ControlStatusBarComponent_Conditional_0_Template(rf, ctx) {
+  var _a, _b, _c, _d, _e, _f;
+  if (rf & 1) {
+    const _r1 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 0);
+    \u0275\u0275animateEnter("motion-fade-in");
+    \u0275\u0275elementStart(1, "div", 3)(2, "i", 4);
+    \u0275\u0275twoWayListener("modelChange", function ControlStatusBarComponent_Conditional_0_Template_i_modelChange_2_listener($event) {
+      \u0275\u0275restoreView(_r1);
+      const ctx_r1 = \u0275\u0275nextContext();
+      \u0275\u0275twoWayBindingSet(ctx_r1.rec_status, $event) || (ctx_r1.rec_status = $event);
+      return \u0275\u0275resetView($event);
+    });
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(3, "i", 5);
+    \u0275\u0275twoWayListener("modelChange", function ControlStatusBarComponent_Conditional_0_Template_i_modelChange_3_listener($event) {
+      \u0275\u0275restoreView(_r1);
+      const ctx_r1 = \u0275\u0275nextContext();
+      \u0275\u0275twoWayBindingSet(ctx_r1.rec_title, $event) || (ctx_r1.rec_title = $event);
+      return \u0275\u0275resetView($event);
+    });
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(4, "i", 6);
+    \u0275\u0275twoWayListener("modelChange", function ControlStatusBarComponent_Conditional_0_Template_i_modelChange_4_listener($event) {
+      \u0275\u0275restoreView(_r1);
+      const ctx_r1 = \u0275\u0275nextContext();
+      \u0275\u0275twoWayBindingSet(ctx_r1.rec_remaining, $event) || (ctx_r1.rec_remaining = $event);
+      return \u0275\u0275resetView($event);
+    });
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(5, "i", 7);
+    \u0275\u0275twoWayListener("modelChange", function ControlStatusBarComponent_Conditional_0_Template_i_modelChange_5_listener($event) {
+      \u0275\u0275restoreView(_r1);
+      const ctx_r1 = \u0275\u0275nextContext();
+      \u0275\u0275twoWayBindingSet(ctx_r1.rec_next, $event) || (ctx_r1.rec_next = $event);
+      return \u0275\u0275resetView($event);
+    });
+    \u0275\u0275elementEnd()();
+    \u0275\u0275elementStart(6, "div", 8);
+    \u0275\u0275text(7);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(8, "div", 9)(9, "button", 10);
+    \u0275\u0275pipe(10, "translate");
+    \u0275\u0275elementStart(11, "icon", 11);
+    \u0275\u0275text(12, "stop");
+    \u0275\u0275elementEnd()()();
+    \u0275\u0275elementStart(13, "div", 9)(14, "button", 12);
+    \u0275\u0275pipe(15, "translate");
+    \u0275\u0275elementStart(16, "icon", 11);
+    \u0275\u0275text(17);
+    \u0275\u0275elementEnd()()();
+    \u0275\u0275elementStart(18, "div", 13)(19, "div", 14);
+    \u0275\u0275text(20);
+    \u0275\u0275pipe(21, "translate");
+    \u0275\u0275elementEnd()();
+    \u0275\u0275elementStart(22, "div", 15)(23, "label");
+    \u0275\u0275text(24);
+    \u0275\u0275pipe(25, "translate");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(26, "div", 16);
+    \u0275\u0275text(27);
+    \u0275\u0275pipe(28, "mediaDuration");
+    \u0275\u0275elementEnd()();
+    \u0275\u0275elementStart(29, "div", 15)(30, "label");
+    \u0275\u0275text(31);
+    \u0275\u0275pipe(32, "translate");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(33, "div", 16);
+    \u0275\u0275text(34);
+    \u0275\u0275pipe(35, "mediaDuration");
+    \u0275\u0275elementEnd()()();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext();
+    \u0275\u0275advance(2);
+    \u0275\u0275twoWayProperty("model", ctx_r1.rec_status);
+    \u0275\u0275property("sys", ctx_r1.id)("mod", (_a = ctx_r1.capture_mod()) == null ? void 0 : _a.mod);
+    \u0275\u0275advance();
+    \u0275\u0275twoWayProperty("model", ctx_r1.rec_title);
+    \u0275\u0275property("sys", ctx_r1.id)("mod", (_b = ctx_r1.capture_mod()) == null ? void 0 : _b.mod);
+    \u0275\u0275advance();
+    \u0275\u0275twoWayProperty("model", ctx_r1.rec_remaining);
+    \u0275\u0275property("sys", ctx_r1.id)("mod", (_c = ctx_r1.capture_mod()) == null ? void 0 : _c.mod);
+    \u0275\u0275advance();
+    \u0275\u0275twoWayProperty("model", ctx_r1.rec_next);
+    \u0275\u0275property("sys", ctx_r1.id)("mod", (_d = ctx_r1.capture_mod()) == null ? void 0 : _d.mod);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate1(" ", ctx_r1.rec_title || "~Unnamed Recording~", " ");
+    \u0275\u0275advance(2);
+    \u0275\u0275property("disabled", !ctx_r1.rec_status || ctx_r1.rec_status === "stopped")("sys", ctx_r1.id)("mod", (_e = ctx_r1.capture_mod()) == null ? void 0 : _e.mod);
+    \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(10, 39, "APP.CONTROL.RECORDING_STOP"));
+    \u0275\u0275advance(5);
+    \u0275\u0275property("sys", ctx_r1.id)("mod", (_f = ctx_r1.capture_mod()) == null ? void 0 : _f.mod)("exec", ctx_r1.rec_status === "playing" ? "pause" : "start");
+    \u0275\u0275attribute("place-action", ctx_r1.rec_status === "playing" ? "pause" : "start")("aria-label", \u0275\u0275pipeBind1(15, 41, ctx_r1.rec_status === "playing" ? "APP.CONTROL.RECORDING_PAUSE" : "APP.CONTROL.RECORDING_START"));
+    \u0275\u0275advance(3);
+    \u0275\u0275textInterpolate(ctx_r1.rec_status === "playing" ? "pause" : "play_arrow");
+    \u0275\u0275advance(2);
+    \u0275\u0275classProp("bg-error", ctx_r1.rec_status === "playing")("text-error-content", ctx_r1.rec_status === "playing")("bg-warning", ctx_r1.rec_status === "paused")("text-warning-content", ctx_r1.rec_status === "paused")("bg-base-300", ctx_r1.rec_status === "stopped");
+    \u0275\u0275property("pulseOnChange", ctx_r1.rec_status);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(21, 43, ctx_r1.rec_status === "playing" ? "APP.CONTROL.STATE_RECORDING" : ctx_r1.rec_status === "paused" ? "APP.CONTROL.STATE_PAUSED" : "APP.CONTROL.STATE_IDLE"), " ");
+    \u0275\u0275advance(4);
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(25, 45, "APP.CONTROL.REMAINING"));
+    \u0275\u0275advance(3);
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(28, 47, ctx_r1.rec_remaining));
+    \u0275\u0275advance(4);
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(32, 49, "APP.CONTROL.NEXT_RECORDING"));
+    \u0275\u0275advance(3);
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(35, 51, ctx_r1.rec_next));
+  }
+}
+function ControlStatusBarComponent_Conditional_2_Template(rf, ctx) {
+  var _a, _b, _c;
+  if (rf & 1) {
+    const _r3 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 2)(1, "button", 17);
+    \u0275\u0275pipe(2, "translate");
+    \u0275\u0275listener("click", function ControlStatusBarComponent_Conditional_2_Template_button_click_1_listener() {
+      \u0275\u0275restoreView(_r3);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.toggleMute());
+    });
+    \u0275\u0275elementStart(3, "icon", 11);
+    \u0275\u0275text(4);
+    \u0275\u0275elementEnd()();
+    \u0275\u0275elementStart(5, "input", 18);
+    \u0275\u0275pipe(6, "translate");
+    \u0275\u0275listener("ngModelChange", function ControlStatusBarComponent_Conditional_2_Template_input_ngModelChange_5_listener($event) {
+      \u0275\u0275restoreView(_r3);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.setVolume($event));
+    });
+    \u0275\u0275elementEnd();
+    \u0275\u0275controlCreate();
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext();
+    \u0275\u0275advance();
+    \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(2, 7, "APP.CONTROL.MUTE"))("aria-pressed", !!((_a = ctx_r1.system()) == null ? void 0 : _a.mute));
+    \u0275\u0275advance(3);
+    \u0275\u0275textInterpolate(ctx_r1.volume_icon());
+    \u0275\u0275advance();
+    \u0275\u0275classProp("opacity-50", (_b = ctx_r1.system()) == null ? void 0 : _b.mute);
+    \u0275\u0275property("ngModel", ((_c = ctx_r1.system()) == null ? void 0 : _c.volume) || 0);
+    \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(6, 9, "APP.CONTROL.VOLUME"));
+    \u0275\u0275control();
+  }
+}
+var _ControlStatusBarComponent = class _ControlStatusBarComponent {
+  constructor() {
+    this._state = inject(ControlStateService);
+    this.system = this._state.system;
+    this.has_master_audio = this._state.has_master_audio;
+    this.capture_mod = computed(
+      () => this._state.capture_list()[0],
+      ...ngDevMode ? [{ debugName: "capture_mod" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.volume_icon = computed(
+      () => {
+        const sys = this.system();
+        if (sys == null ? void 0 : sys.mute)
+          return "volume_off";
+        return (sys == null ? void 0 : sys.volume) > 0 ? "volume_up" : "volume_mute";
+      },
+      ...ngDevMode ? [{ debugName: "volume_icon" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.setVolume = (v) => {
+      var _a;
+      if ((_a = this.system()) == null ? void 0 : _a.mute)
+        this._state.setMute(false);
+      this._state.setVolume(v);
+    };
+    this.toggleMute = () => {
+      const sys = this.system();
+      this._state.setMute(!(sys == null ? void 0 : sys.mute));
+    };
+  }
+  get id() {
+    return this._state.id;
+  }
+};
+_ControlStatusBarComponent.\u0275fac = function ControlStatusBarComponent_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _ControlStatusBarComponent)();
+};
+_ControlStatusBarComponent.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _ControlStatusBarComponent, selectors: [["control-status-bar"]], decls: 3, vars: 2, consts: [["recording", "", 1, "divide-base-200", "text-base-content", "flex", "items-center", "divide-x", "overflow-x-auto", "text-xs", "max-sm:w-full"], [1, "flex-1"], [1, "text-base-content", "flex", "w-full", "items-center", "space-x-2", "px-4", "py-2", "sm:w-lg", "sm:max-w-[50%]"], ["hidden", ""], ["binding", "", "bind", "status", 3, "modelChange", "model", "sys", "mod"], ["binding", "", "bind", "title", 3, "modelChange", "model", "sys", "mod"], ["binding", "", "bind", "remaining", 3, "modelChange", "model", "sys", "mod"], ["binding", "", "bind", "next", 3, "modelChange", "model", "sys", "mod"], [1, "flex", "h-12", "w-24", "items-center", "justify-center", "p-2", "text-center"], [1, "flex", "h-12", "w-12", "items-center", "justify-center"], ["place-action", "stop", "icon", "", "ripple", "", "binding", "", "onEvent", "click", "exec", "stop", 1, "rounded-none", 3, "disabled", "sys", "mod"], ["aria-hidden", "true"], ["icon", "", "ripple", "", "binding", "", "onEvent", "click", 1, "rounded-none", 3, "sys", "mod", "exec"], [1, "flex", "h-12", "w-32", "flex-col", "p-2"], [1, "rounded-sm", "p-2", "text-center", "uppercase", "transition-colors", "duration-(--motion-fast)", 3, "pulseOnChange"], [1, "h-12", "p-2"], [1, ""], ["icon", "", "ripple", "", "mute", "", 3, "click"], ["type", "range", "min", "0", "max", "100", "step", "1", 1, "flex-1", "transition-opacity", "duration-(--motion-fast)", 3, "ngModelChange", "ngModel"]], template: function ControlStatusBarComponent_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275conditionalCreate(0, ControlStatusBarComponent_Conditional_0_Template, 36, 53, "div", 0);
+    \u0275\u0275element(1, "div", 1);
+    \u0275\u0275conditionalCreate(2, ControlStatusBarComponent_Conditional_2_Template, 7, 11, "div", 2);
+  }
+  if (rf & 2) {
+    \u0275\u0275conditional(ctx.capture_mod() ? 0 : -1);
+    \u0275\u0275advance(2);
+    \u0275\u0275conditional(ctx.has_master_audio() !== false ? 2 : -1);
+  }
+}, dependencies: [
+  BindingDirective,
+  PulseOnChangeDirective,
+  FormsModule,
+  DefaultValueAccessor,
+  RangeValueAccessor,
+  NgControlStatus,
+  NgModel,
+  IconComponent,
+  MediaDurationPipe,
+  TranslatePipe
+], styles: ["\n[_nghost-%COMP%] {\n  display: flex;\n  align-items: center;\n  height: 3.5rem;\n  overflow: hidden;\n}\n@media not (min-width: 40rem), not (min-height: 30rem) {\n  [_nghost-%COMP%] {\n    flex-wrap: wrap;\n    height: auto;\n    min-height: 3.5rem;\n  }\n}\n/*# sourceMappingURL=status-bar.component.css.map */"] });
+var ControlStatusBarComponent = _ControlStatusBarComponent;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(ControlStatusBarComponent, [{
+    type: Component,
+    args: [{ selector: "control-status-bar", template: `
+        @if (capture_mod()) {
+            <div
+                recording
+                animate.enter="motion-fade-in"
+                class="divide-base-200 text-base-content flex items-center divide-x overflow-x-auto text-xs max-sm:w-full"
+            >
+                <div hidden>
+                    <i
+                        binding
+                        [(model)]="rec_status"
+                        [sys]="id"
+                        [mod]="capture_mod()?.mod"
+                        bind="status"
+                    ></i>
+                    <i
+                        binding
+                        [(model)]="rec_title"
+                        [sys]="id"
+                        [mod]="capture_mod()?.mod"
+                        bind="title"
+                    ></i>
+                    <i
+                        binding
+                        [(model)]="rec_remaining"
+                        [sys]="id"
+                        [mod]="capture_mod()?.mod"
+                        bind="remaining"
+                    ></i>
+                    <i
+                        binding
+                        [(model)]="rec_next"
+                        [sys]="id"
+                        [mod]="capture_mod()?.mod"
+                        bind="next"
+                    ></i>
+                </div>
+                <div
+                    class="flex h-12 w-24 items-center justify-center p-2 text-center"
+                >
+                    {{ rec_title || '~Unnamed Recording~' }}
+                </div>
+                <div class="flex h-12 w-12 items-center justify-center">
+                    <button
+                        place-action="stop"
+                        icon
+                        [attr.aria-label]="
+                            'APP.CONTROL.RECORDING_STOP' | translate
+                        "
+                        ripple
+                        class="rounded-none"
+                        [disabled]="!rec_status || rec_status === 'stopped'"
+                        binding
+                        [sys]="id"
+                        [mod]="capture_mod()?.mod"
+                        onEvent="click"
+                        exec="stop"
+                    >
+                        <icon aria-hidden="true">stop</icon>
+                    </button>
+                </div>
+                <div class="flex h-12 w-12 items-center justify-center">
+                    <button
+                        [attr.place-action]="
+                            rec_status === 'playing' ? 'pause' : 'start'
+                        "
+                        icon
+                        [attr.aria-label]="
+                            (rec_status === 'playing'
+                                ? 'APP.CONTROL.RECORDING_PAUSE'
+                                : 'APP.CONTROL.RECORDING_START'
+                            ) | translate
+                        "
+                        ripple
+                        class="rounded-none"
+                        binding
+                        [sys]="id"
+                        [mod]="capture_mod()?.mod"
+                        onEvent="click"
+                        [exec]="rec_status === 'playing' ? 'pause' : 'start'"
+                    >
+                        <icon aria-hidden="true">{{
+                            rec_status === 'playing' ? 'pause' : 'play_arrow'
+                        }}</icon>
+                    </button>
+                </div>
+                <div class="flex h-12 w-32 flex-col p-2">
+                    <div
+                        class="rounded-sm p-2 text-center uppercase transition-colors duration-(--motion-fast)"
+                        [pulseOnChange]="rec_status"
+                        [class.bg-error]="rec_status === 'playing'"
+                        [class.text-error-content]="rec_status === 'playing'"
+                        [class.bg-warning]="rec_status === 'paused'"
+                        [class.text-warning-content]="rec_status === 'paused'"
+                        [class.bg-base-300]="rec_status === 'stopped'"
+                    >
+                        {{
+                            (rec_status === 'playing'
+                                ? 'APP.CONTROL.STATE_RECORDING'
+                                : rec_status === 'paused'
+                                  ? 'APP.CONTROL.STATE_PAUSED'
+                                  : 'APP.CONTROL.STATE_IDLE'
+                            ) | translate
+                        }}
+                    </div>
+                </div>
+                <div class="h-12 p-2">
+                    <label>{{ 'APP.CONTROL.REMAINING' | translate }}</label>
+                    <div class="">{{ rec_remaining | mediaDuration }}</div>
+                </div>
+                <div class="h-12 p-2">
+                    <label>{{
+                        'APP.CONTROL.NEXT_RECORDING' | translate
+                    }}</label>
+                    <div class="">{{ rec_next | mediaDuration }}</div>
+                </div>
+            </div>
+        }
+        <div class="flex-1"></div>
+        @if (has_master_audio() !== false) {
+            <div
+                class="text-base-content flex w-full items-center space-x-2 px-4 py-2 sm:w-lg sm:max-w-[50%]"
+            >
+                <button
+                    icon
+                    ripple
+                    mute
+                    [attr.aria-label]="'APP.CONTROL.MUTE' | translate"
+                    [attr.aria-pressed]="!!system()?.mute"
+                    (click)="toggleMute()"
+                >
+                    <icon aria-hidden="true">{{ volume_icon() }}</icon>
+                </button>
+                <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="1"
+                    class="flex-1 transition-opacity duration-(--motion-fast)"
+                    [class.opacity-50]="system()?.mute"
+                    [attr.aria-label]="'APP.CONTROL.VOLUME' | translate"
+                    [ngModel]="system()?.volume || 0"
+                    (ngModelChange)="setVolume($event)"
+                />
+            </div>
+        }
+    `, imports: [
+      BindingDirective,
+      PulseOnChangeDirective,
+      FormsModule,
+      IconComponent,
+      MediaDurationPipe,
+      TranslatePipe
+    ], styles: ["/* angular:styles/component:css;8c9baf9ff52f2e1947164b6f4c7220646f021b358208269c247a310a52fd5d21;/home/runner/work/user-interfaces/user-interfaces/apps/control/src/app/status-bar.component.ts */\n:host {\n  display: flex;\n  align-items: center;\n  height: 3.5rem;\n  overflow: hidden;\n}\n@media not (min-width: 40rem), not (min-height: 30rem) {\n  :host {\n    flex-wrap: wrap;\n    height: auto;\n    min-height: 3.5rem;\n  }\n}\n/*# sourceMappingURL=status-bar.component.css.map */\n"] }]
+  }], null, null);
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(ControlStatusBarComponent, { className: "ControlStatusBarComponent", filePath: "apps/control/src/app/status-bar.component.ts", lineNumber: 189 });
+})();
+
+// apps/control/src/app/ui/action-modal.component.ts
+function ActionModalComponent_ng_container_9_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementContainer(0);
+  }
+}
+var ACTION_MODAL_TITLE_ID = "action-modal-title";
+var _ActionModalComponent = class _ActionModalComponent {
+  constructor() {
+    this._data = inject(DIALOG_DATA);
+    this._dialog_ref = inject(DialogRef);
+    this.title_id = ACTION_MODAL_TITLE_ID;
+    this.title = this._data.title;
+    this.component = this._data.component;
+    this.injector = Injector.create({
+      providers: [
+        {
+          provide: CustomTooltipData,
+          useValue: {
+            data: void 0,
+            close: () => this._dialog_ref.close()
+          }
+        }
+      ],
+      parent: inject(Injector)
+    });
+  }
+};
+_ActionModalComponent.\u0275fac = function ActionModalComponent_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _ActionModalComponent)();
+};
+_ActionModalComponent.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _ActionModalComponent, selectors: [["action-modal"]], decls: 10, vars: 7, consts: [[1, "bg-base-100", "text-base-content", "flex", "h-full", "w-full", "flex-col", "pt-[env(safe-area-inset-top)]", "pb-[env(safe-area-inset-bottom)]"], [1, "border-base-200", "flex", "items-center", "gap-2", "border-b", "py-2", "pr-2", "pl-4"], [1, "min-w-0", "flex-1", "truncate", "text-lg", "font-medium", 3, "id"], ["icon", "", "ripple", "", "appDialogClose", ""], ["aria-hidden", "true"], ["action-content", "", 1, "flex", "flex-1", "flex-col", "overflow-auto", "*:flex", "*:flex-1", "*:flex-col"], [4, "ngComponentOutlet", "ngComponentOutletInjector"]], template: function ActionModalComponent_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 0)(1, "div", 1)(2, "h2", 2);
+    \u0275\u0275text(3);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(4, "button", 3);
+    \u0275\u0275pipe(5, "translate");
+    \u0275\u0275elementStart(6, "icon", 4);
+    \u0275\u0275text(7, "close");
+    \u0275\u0275elementEnd()()();
+    \u0275\u0275elementStart(8, "div", 5);
+    \u0275\u0275template(9, ActionModalComponent_ng_container_9_Template, 1, 0, "ng-container", 6);
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance(2);
+    \u0275\u0275property("id", ctx.title_id);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" ", ctx.title, " ");
+    \u0275\u0275advance();
+    \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(5, 5, "COMMON.CLOSE"));
+    \u0275\u0275advance(5);
+    \u0275\u0275property("ngComponentOutlet", ctx.component)("ngComponentOutletInjector", ctx.injector);
+  }
+}, dependencies: [
+  NgComponentOutlet,
+  DialogCloseDirective,
+  IconComponent,
+  TranslatePipe
+], encapsulation: 2 });
+var ActionModalComponent = _ActionModalComponent;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(ActionModalComponent, [{
+    type: Component,
+    args: [{
+      selector: "action-modal",
+      template: `
+        <div
+            class="bg-base-100 text-base-content flex h-full w-full flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+        >
+            <div
+                class="border-base-200 flex items-center gap-2 border-b py-2 pr-2 pl-4"
+            >
+                <h2
+                    class="min-w-0 flex-1 truncate text-lg font-medium"
+                    [id]="title_id"
+                >
+                    {{ title }}
+                </h2>
+                <button
+                    icon
+                    ripple
+                    appDialogClose
+                    [attr.aria-label]="'COMMON.CLOSE' | translate"
+                >
+                    <icon aria-hidden="true">close</icon>
+                </button>
+            </div>
+            <div
+                action-content
+                class="flex flex-1 flex-col overflow-auto *:flex *:flex-1 *:flex-col"
+            >
+                <ng-container
+                    *ngComponentOutlet="component; injector: injector"
+                />
+            </div>
+        </div>
+    `,
+      imports: [
+        NgComponentOutlet,
+        DialogCloseDirective,
+        IconComponent,
+        TranslatePipe
+      ]
+    }]
+  }], null, null);
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(ActionModalComponent, { className: "ActionModalComponent", filePath: "apps/control/src/app/ui/action-modal.component.ts", lineNumber: 66 });
+})();
+
+// apps/control/src/app/ui/joystick.component.ts
+var _c08 = ["panning_control"];
+var DEAD_ZONE = 0.25;
+var JoystickTilt;
+(function(JoystickTilt2) {
+  JoystickTilt2["Down"] = "down";
+  JoystickTilt2["Up"] = "up";
+  JoystickTilt2["Stop"] = "stop";
+})(JoystickTilt || (JoystickTilt = {}));
+var JoystickPan;
+(function(JoystickPan2) {
+  JoystickPan2["Left"] = "left";
+  JoystickPan2["Right"] = "right";
+  JoystickPan2["Stop"] = "stop";
+})(JoystickPan || (JoystickPan = {}));
+var _JoystickComponent = class _JoystickComponent {
+  constructor() {
+    this.panInput = input(JoystickPan.Stop, __spreadProps(__spreadValues({}, ngDevMode ? { debugName: "panInput" } : (
+      /* istanbul ignore next */
+      {}
+    )), { alias: "pan" }));
+    this.pan = linkedSignal(
+      this.panInput,
+      ...ngDevMode ? [{ debugName: "pan" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.tiltInput = input(JoystickTilt.Stop, __spreadProps(__spreadValues({}, ngDevMode ? { debugName: "tiltInput" } : (
+      /* istanbul ignore next */
+      {}
+    )), { alias: "tilt" }));
+    this.tilt = linkedSignal(
+      this.tiltInput,
+      ...ngDevMode ? [{ debugName: "tilt" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.panChange = output();
+    this.tiltChange = output();
+    this._panning_el = viewChild(
+      "panning_control",
+      ...ngDevMode ? [{ debugName: "_panning_el" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.thumb_transform = computed(
+      () => {
+        const pan = this.pan();
+        const tilt = this.tilt();
+        return `translate(${pan === JoystickPan.Stop ? "0" : pan === JoystickPan.Left ? "-50" : "50"}%, ${tilt === JoystickTilt.Stop ? "0" : tilt === JoystickTilt.Up ? "-50" : "50"}%)`;
+      },
+      ...ngDevMode ? [{ debugName: "thumb_transform" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+  }
+  /** Start a pan gesture. Pointer capture keeps move and end events on this element. */
+  startPan(event) {
+    var _a;
+    const el = this._panning_el().nativeElement;
+    (_a = el.setPointerCapture) == null ? void 0 : _a.call(el, event.pointerId);
+    this._box = el.getBoundingClientRect();
+    this.handlePan(event);
+  }
+  /** Update the direction while a pan gesture is active */
+  movePan(event) {
+    if (this._box)
+      this.handlePan(event);
+  }
+  handlePan(event) {
+    if (!this._box)
+      return;
+    const dx = event.clientX - (this._box.left + this._box.width / 2);
+    const dy = event.clientY - (this._box.top + this._box.height / 2);
+    const tilt = this.tilt();
+    const pan = this.pan();
+    if (Math.hypot(dx, dy) < this._box.width / 2 * DEAD_ZONE) {
+      this.tilt.set(JoystickTilt.Stop);
+      this.pan.set(JoystickPan.Stop);
+    } else {
+      this._setDirection(Math.atan2(dy, dx) * 180 / Math.PI);
+    }
+    const tiltValue = this.tilt();
+    if (tilt !== tiltValue)
+      this.tiltChange.emit(tiltValue);
+    const panValue = this.pan();
+    if (pan !== panValue)
+      this.panChange.emit(panValue);
+  }
+  /** Set pan and tilt from an angle in degrees, where 0 is right and 90 is down */
+  _setDirection(angle) {
+    this.tilt.set(angle >= 150 || angle <= -150 || angle > -30 && angle < 30 ? JoystickTilt.Stop : angle > 0 ? JoystickTilt.Down : JoystickTilt.Up);
+    this.pan.set(angle >= 60 && angle <= 120 || angle <= -60 && angle >= -120 ? JoystickPan.Stop : angle > 90 || angle < -90 ? JoystickPan.Left : JoystickPan.Right);
+  }
+  /** Never leave a camera moving when the joystick is removed mid-gesture */
+  ngOnDestroy() {
+    this.stopPan();
+  }
+  /** End the pan gesture and emit a stop. Does nothing when no gesture is active. */
+  stopPan() {
+    if (!this._box)
+      return;
+    this._box = void 0;
+    this.tilt.set(JoystickTilt.Stop);
+    this.pan.set(JoystickPan.Stop);
+    this.tiltChange.emit(JoystickTilt.Stop);
+    this.panChange.emit(JoystickPan.Stop);
+  }
+};
+_JoystickComponent.\u0275fac = function JoystickComponent_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _JoystickComponent)();
+};
+_JoystickComponent.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _JoystickComponent, selectors: [["joystick"]], viewQuery: function JoystickComponent_Query(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275viewQuerySignal(ctx._panning_el, _c08, 5);
+  }
+  if (rf & 2) {
+    \u0275\u0275queryAdvance();
+  }
+}, inputs: { panInput: [1, "pan", "panInput"], tiltInput: [1, "tilt", "tiltInput"] }, outputs: { panChange: "panChange", tiltChange: "tiltChange" }, decls: 16, vars: 2, consts: [["panning_control", ""], ["joystick", "", 1, "bg-base-300", "relative", "h-48", "w-48", "touch-none", "rounded-full", "text-white", "select-none", 3, "pointerdown", "pointermove", "pointerup", "pointercancel", "lostpointercapture", "contextmenu"], [1, "absolute", "inset-0", "flex", "items-center", "text-5xl"], ["aria-hidden", "true", 2, "transform", "translateX(-.5rem)"], [1, "absolute", "inset-0", "flex", "items-center", "justify-end", "text-5xl"], ["aria-hidden", "true", 2, "transform", "translateX(.5rem)"], [1, "absolute", "inset-0", "flex", "justify-center", "text-5xl"], ["aria-hidden", "true", 2, "transform", "translateY(-.5rem)"], [1, "absolute", "inset-0", "flex", "items-end", "justify-center", "text-5xl"], ["aria-hidden", "true", 2, "transform", "translateY(.5rem)"], [1, "bg-base-100", "absolute", "top-12", "right-12", "bottom-12", "left-12", "flex", "items-center", "justify-center", "rounded-full"], ["thumb", "", 1, "bg-neutral", "h-12", "w-12", "rounded-full"]], template: function JoystickComponent_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 1, 0);
+    \u0275\u0275listener("pointerdown", function JoystickComponent_Template_div_pointerdown_0_listener($event) {
+      return ctx.startPan($event);
+    })("pointermove", function JoystickComponent_Template_div_pointermove_0_listener($event) {
+      return ctx.movePan($event);
+    })("pointerup", function JoystickComponent_Template_div_pointerup_0_listener() {
+      return ctx.stopPan();
+    })("pointercancel", function JoystickComponent_Template_div_pointercancel_0_listener() {
+      return ctx.stopPan();
+    })("lostpointercapture", function JoystickComponent_Template_div_lostpointercapture_0_listener() {
+      return ctx.stopPan();
+    })("contextmenu", function JoystickComponent_Template_div_contextmenu_0_listener($event) {
+      return $event.preventDefault();
+    });
+    \u0275\u0275elementStart(2, "div", 2)(3, "icon", 3);
+    \u0275\u0275text(4, " chevron_left ");
+    \u0275\u0275elementEnd()();
+    \u0275\u0275elementStart(5, "div", 4)(6, "icon", 5);
+    \u0275\u0275text(7, "chevron_right");
+    \u0275\u0275elementEnd()();
+    \u0275\u0275elementStart(8, "div", 6)(9, "icon", 7);
+    \u0275\u0275text(10, "expand_less");
+    \u0275\u0275elementEnd()();
+    \u0275\u0275elementStart(11, "div", 8)(12, "icon", 9);
+    \u0275\u0275text(13, "expand_more");
+    \u0275\u0275elementEnd()();
+    \u0275\u0275elementStart(14, "div", 10);
+    \u0275\u0275element(15, "div", 11);
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance(15);
+    \u0275\u0275styleProp("transform", ctx.thumb_transform());
+  }
+}, dependencies: [IconComponent], encapsulation: 2 });
+var JoystickComponent = _JoystickComponent;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(JoystickComponent, [{
+    type: Component,
+    args: [{ selector: "joystick", template: `
+        <div
+            #panning_control
+            joystick
+            (pointerdown)="startPan($event)"
+            (pointermove)="movePan($event)"
+            (pointerup)="stopPan()"
+            (pointercancel)="stopPan()"
+            (lostpointercapture)="stopPan()"
+            (contextmenu)="$event.preventDefault()"
+            class="bg-base-300 relative h-48 w-48 touch-none rounded-full text-white select-none"
+        >
+            <div class="absolute inset-0 flex items-center text-5xl">
+                <icon aria-hidden="true" style="transform: translateX(-.5rem)">
+                    chevron_left
+                </icon>
+            </div>
+            <div
+                class="absolute inset-0 flex items-center justify-end text-5xl"
+            >
+                <icon aria-hidden="true" style="transform: translateX(.5rem)"
+                    >chevron_right</icon
+                >
+            </div>
+            <div class="absolute inset-0 flex justify-center text-5xl">
+                <icon aria-hidden="true" style="transform: translateY(-.5rem)"
+                    >expand_less</icon
+                >
+            </div>
+            <div
+                class="absolute inset-0 flex items-end justify-center text-5xl"
+            >
+                <icon aria-hidden="true" style="transform: translateY(.5rem)"
+                    >expand_more</icon
+                >
+            </div>
+            <div
+                class="bg-base-100 absolute top-12 right-12 bottom-12 left-12 flex items-center justify-center rounded-full"
+            >
+                <div
+                    thumb
+                    [style.transform]="thumb_transform()"
+                    class="bg-neutral h-12 w-12 rounded-full"
+                ></div>
+            </div>
+        </div>
+    `, imports: [IconComponent] }]
+  }], null, { panInput: [{ type: Input, args: [{ isSignal: true, alias: "pan", required: false }] }], tiltInput: [{ type: Input, args: [{ isSignal: true, alias: "tilt", required: false }] }], panChange: [{ type: Output, args: ["panChange"] }], tiltChange: [{ type: Output, args: ["tiltChange"] }], _panning_el: [{ type: ViewChild, args: ["panning_control", { isSignal: true }] }] });
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(JoystickComponent, { className: "JoystickComponent", filePath: "apps/control/src/app/ui/joystick.component.ts", lineNumber: 80 });
+})();
+
+// apps/control/src/app/ui/camera-commands.ts
+var ZoomDirection;
+(function(ZoomDirection2) {
+  ZoomDirection2["In"] = "in";
+  ZoomDirection2["Out"] = "out";
+  ZoomDirection2["Stop"] = "stop";
+})(ZoomDirection || (ZoomDirection = {}));
+function withIndex(camera, args) {
+  return camera.index ? [...args, camera.index] : args;
+}
+async function execCamera(system_id, mod, method, args = []) {
+  try {
+    await Jp(system_id, mod).execute(method, args);
+    return true;
+  } catch (error) {
+    notifyError(i18n("APP.CONTROL.CAMERA_COMMAND_ERROR", {
+      error: errorText(error)
+    }));
+    return false;
+  }
+}
+function selectCamera(system_id, camera_id) {
+  return execCamera(system_id, "System", "selected_camera", [camera_id]);
+}
+var latest_move = 0;
+var move_queue = Promise.resolve();
+function moveCamera(system_id, camera, pan, tilt) {
+  const id = ++latest_move;
+  const run = async (method, args) => id === latest_move && execCamera(system_id, camera.mod, method, withIndex(camera, args));
+  move_queue = move_queue.then(async () => {
+    if (!await run("stop", []))
+      return;
+    if (tilt !== JoystickTilt.Stop && !await run("tilt", [tilt]))
+      return;
+    if (pan !== JoystickPan.Stop)
+      await run("pan", [pan]);
+  });
+  return move_queue;
+}
+function zoomCamera(system_id, camera, zoom) {
+  return execCamera(system_id, camera.mod, "zoom", withIndex(camera, [zoom]));
+}
+
+// apps/control/src/app/ui/camera-tooltip.component.ts
+var _c09 = (a0) => ({ name: a0 });
+function CameraTooltipComponent_Conditional_0_For_5_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "app-option", 7);
+    \u0275\u0275text(1);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const cam_r3 = ctx.$implicit;
+    \u0275\u0275property("value", cam_r3);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" ", cam_r3.name, " ");
+  }
+}
+function CameraTooltipComponent_Conditional_0_Conditional_11_For_1_Conditional_3_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r6 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "button", 26);
+    \u0275\u0275pipe(1, "translate");
+    \u0275\u0275listener("click", function CameraTooltipComponent_Conditional_0_Conditional_11_For_1_Conditional_3_Template_button_click_0_listener() {
+      \u0275\u0275restoreView(_r6);
+      const name_r5 = \u0275\u0275nextContext().$implicit;
+      const ctx_r1 = \u0275\u0275nextContext(3);
+      return \u0275\u0275resetView(ctx_r1.removePreset(name_r5));
+    });
+    \u0275\u0275elementStart(2, "icon", 13);
+    \u0275\u0275text(3, "delete");
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    const name_r5 = \u0275\u0275nextContext().$implicit;
+    \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind2(1, 1, "APP.CONTROL.CAMERA_PRESET_DELETE", \u0275\u0275pureFunction1(4, _c09, name_r5)));
+  }
+}
+function CameraTooltipComponent_Conditional_0_Conditional_11_For_1_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r4 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 23)(1, "button", 24);
+    \u0275\u0275listener("click", function CameraTooltipComponent_Conditional_0_Conditional_11_For_1_Template_button_click_1_listener() {
+      const name_r5 = \u0275\u0275restoreView(_r4).$implicit;
+      const ctx_r1 = \u0275\u0275nextContext(3);
+      return \u0275\u0275resetView(ctx_r1.recallPreset(name_r5));
+    });
+    \u0275\u0275text(2);
+    \u0275\u0275elementEnd();
+    \u0275\u0275conditionalCreate(3, CameraTooltipComponent_Conditional_0_Conditional_11_For_1_Conditional_3_Template, 4, 6, "button", 25);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const name_r5 = ctx.$implicit;
+    const ctx_r1 = \u0275\u0275nextContext(3);
+    \u0275\u0275advance();
+    \u0275\u0275classProp("inverse", ctx_r1.preset() !== name_r5);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" ", name_r5, " ");
+    \u0275\u0275advance();
+    \u0275\u0275conditional(ctx_r1.presets().length > 1 ? 3 : -1);
+  }
+}
+function CameraTooltipComponent_Conditional_0_Conditional_11_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275repeaterCreate(0, CameraTooltipComponent_Conditional_0_Conditional_11_For_1_Template, 4, 4, "div", 23, \u0275\u0275repeaterTrackByIdentity);
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext(2);
+    \u0275\u0275repeater(ctx_r1.presets());
+  }
+}
+function CameraTooltipComponent_Conditional_0_Conditional_12_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "p", 11);
+    \u0275\u0275text(1);
+    \u0275\u0275pipe(2, "translate");
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(2, 1, "APP.CONTROL.CAMERA_PRESETS_EMPTY"), " ");
+  }
+}
+function CameraTooltipComponent_Conditional_0_ng_template_18_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r7 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 27)(1, "div", 28)(2, "app-form-field", 29)(3, "input", 6);
+    \u0275\u0275pipe(4, "translate");
+    \u0275\u0275listener("ngModelChange", function CameraTooltipComponent_Conditional_0_ng_template_18_Template_input_ngModelChange_3_listener($event) {
+      \u0275\u0275restoreView(_r7);
+      const ctx_r1 = \u0275\u0275nextContext(2);
+      return \u0275\u0275resetView(ctx_r1.new_preset.set($event));
+    });
+    \u0275\u0275elementEnd();
+    \u0275\u0275controlCreate();
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(5, "button", 30);
+    \u0275\u0275listener("click", function CameraTooltipComponent_Conditional_0_ng_template_18_Template_button_click_5_listener() {
+      \u0275\u0275restoreView(_r7);
+      \u0275\u0275nextContext();
+      const preset_menu_r8 = \u0275\u0275reference(14);
+      const ctx_r1 = \u0275\u0275nextContext();
+      ctx_r1.addPreset(ctx_r1.new_preset());
+      ctx_r1.new_preset.set("");
+      return \u0275\u0275resetView(preset_menu_r8.close());
+    });
+    \u0275\u0275text(6);
+    \u0275\u0275pipe(7, "translate");
+    \u0275\u0275elementEnd()()();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext(2);
+    \u0275\u0275property("cdkTrapFocusAutoCapture", true);
+    \u0275\u0275advance(3);
+    \u0275\u0275property("ngModel", ctx_r1.new_preset())("placeholder", \u0275\u0275pipeBind1(4, 5, "APP.CONTROL.CAMERA_PRESETS_NEW"));
+    \u0275\u0275control();
+    \u0275\u0275advance(2);
+    \u0275\u0275property("disabled", !ctx_r1.new_preset());
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(7, 7, "APP.CONTROL.CAMERA_PRESETS_SAVE"), " ");
+  }
+}
+function CameraTooltipComponent_Conditional_0_Conditional_38_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 22)(1, "p");
+    \u0275\u0275text(2);
+    \u0275\u0275pipe(3, "translate");
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(3, 1, "APP.CONTROL.CAMERA_SELECT_MSG"), " ");
+  }
+}
+function CameraTooltipComponent_Conditional_0_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r1 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 2)(1, "app-form-field", 5)(2, "app-select", 6);
+    \u0275\u0275pipe(3, "translate");
+    \u0275\u0275listener("ngModelChange", function CameraTooltipComponent_Conditional_0_Template_app_select_ngModelChange_2_listener($event) {
+      \u0275\u0275restoreView(_r1);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.selectCamera($event));
+    });
+    \u0275\u0275repeaterCreate(4, CameraTooltipComponent_Conditional_0_For_5_Template, 2, 2, "app-option", 7, \u0275\u0275repeaterTrackByIdentity);
+    \u0275\u0275elementEnd();
+    \u0275\u0275controlCreate();
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(6, "div", 8)(7, "div", 9)(8, "h3", 10);
+    \u0275\u0275text(9);
+    \u0275\u0275pipe(10, "translate");
+    \u0275\u0275elementEnd();
+    \u0275\u0275conditionalCreate(11, CameraTooltipComponent_Conditional_0_Conditional_11_Template, 2, 0)(12, CameraTooltipComponent_Conditional_0_Conditional_12_Template, 3, 3, "p", 11);
+    \u0275\u0275elementStart(13, "button", 12, 0);
+    \u0275\u0275pipe(15, "translate");
+    \u0275\u0275elementStart(16, "icon", 13);
+    \u0275\u0275text(17, "add");
+    \u0275\u0275elementEnd()();
+    \u0275\u0275template(18, CameraTooltipComponent_Conditional_0_ng_template_18_Template, 8, 9, "ng-template", null, 1, \u0275\u0275templateRefExtractor);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(20, "div", 14)(21, "h3", 15);
+    \u0275\u0275text(22);
+    \u0275\u0275pipe(23, "translate");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(24, "div", 16)(25, "joystick", 17);
+    \u0275\u0275twoWayListener("panChange", function CameraTooltipComponent_Conditional_0_Template_joystick_panChange_25_listener($event) {
+      \u0275\u0275restoreView(_r1);
+      const ctx_r1 = \u0275\u0275nextContext();
+      \u0275\u0275twoWayBindingSet(ctx_r1.pan, $event) || (ctx_r1.pan = $event);
+      return \u0275\u0275resetView($event);
+    })("tiltChange", function CameraTooltipComponent_Conditional_0_Template_joystick_tiltChange_25_listener($event) {
+      \u0275\u0275restoreView(_r1);
+      const ctx_r1 = \u0275\u0275nextContext();
+      \u0275\u0275twoWayBindingSet(ctx_r1.tilt, $event) || (ctx_r1.tilt = $event);
+      return \u0275\u0275resetView($event);
+    });
+    \u0275\u0275listener("panChange", function CameraTooltipComponent_Conditional_0_Template_joystick_panChange_25_listener() {
+      \u0275\u0275restoreView(_r1);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.moveCamera());
+    })("tiltChange", function CameraTooltipComponent_Conditional_0_Template_joystick_tiltChange_25_listener() {
+      \u0275\u0275restoreView(_r1);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.moveCamera());
+    });
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(26, "div", 18)(27, "button", 19);
+    \u0275\u0275pipe(28, "translate");
+    \u0275\u0275listener("pointerdown", function CameraTooltipComponent_Conditional_0_Template_button_pointerdown_27_listener($event) {
+      \u0275\u0275restoreView(_r1);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.startZoom("in", $event));
+    })("pointerup", function CameraTooltipComponent_Conditional_0_Template_button_pointerup_27_listener() {
+      \u0275\u0275restoreView(_r1);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.stopZoom());
+    })("pointercancel", function CameraTooltipComponent_Conditional_0_Template_button_pointercancel_27_listener() {
+      \u0275\u0275restoreView(_r1);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.stopZoom());
+    })("lostpointercapture", function CameraTooltipComponent_Conditional_0_Template_button_lostpointercapture_27_listener() {
+      \u0275\u0275restoreView(_r1);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.stopZoom());
+    })("contextmenu", function CameraTooltipComponent_Conditional_0_Template_button_contextmenu_27_listener($event) {
+      return $event.preventDefault();
+    });
+    \u0275\u0275elementStart(29, "icon", 13);
+    \u0275\u0275text(30, "add");
+    \u0275\u0275elementEnd()();
+    \u0275\u0275elementStart(31, "div", 20);
+    \u0275\u0275text(32);
+    \u0275\u0275pipe(33, "translate");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(34, "button", 21);
+    \u0275\u0275pipe(35, "translate");
+    \u0275\u0275listener("pointerdown", function CameraTooltipComponent_Conditional_0_Template_button_pointerdown_34_listener($event) {
+      \u0275\u0275restoreView(_r1);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.startZoom("out", $event));
+    })("pointerup", function CameraTooltipComponent_Conditional_0_Template_button_pointerup_34_listener() {
+      \u0275\u0275restoreView(_r1);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.stopZoom());
+    })("pointercancel", function CameraTooltipComponent_Conditional_0_Template_button_pointercancel_34_listener() {
+      \u0275\u0275restoreView(_r1);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.stopZoom());
+    })("lostpointercapture", function CameraTooltipComponent_Conditional_0_Template_button_lostpointercapture_34_listener() {
+      \u0275\u0275restoreView(_r1);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.stopZoom());
+    })("contextmenu", function CameraTooltipComponent_Conditional_0_Template_button_contextmenu_34_listener($event) {
+      return $event.preventDefault();
+    });
+    \u0275\u0275elementStart(36, "icon", 13);
+    \u0275\u0275text(37, "remove");
+    \u0275\u0275elementEnd()()()()();
+    \u0275\u0275conditionalCreate(38, CameraTooltipComponent_Conditional_0_Conditional_38_Template, 4, 3, "div", 22);
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    const menu_r9 = \u0275\u0275reference(19);
+    const ctx_r1 = \u0275\u0275nextContext();
+    \u0275\u0275advance(2);
+    \u0275\u0275property("ngModel", ctx_r1.active_camera())("placeholder", \u0275\u0275pipeBind1(3, 13, "APP.CONTROL.CAMERA_SELECT"));
+    \u0275\u0275control();
+    \u0275\u0275advance(2);
+    \u0275\u0275repeater(ctx_r1.camera_list());
+    \u0275\u0275advance(5);
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(10, 15, "APP.CONTROL.CAMERA_PRESETS"), " ");
+    \u0275\u0275advance(2);
+    \u0275\u0275conditional(ctx_r1.presets().length ? 11 : 12);
+    \u0275\u0275advance(2);
+    \u0275\u0275property("cdkMenuTriggerFor", menu_r9);
+    \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(15, 17, "APP.CONTROL.CAMERA_PRESET_ADD"));
+    \u0275\u0275advance(9);
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(23, 19, "APP.CONTROL.CONTROLS"), " ");
+    \u0275\u0275advance(3);
+    \u0275\u0275twoWayProperty("pan", ctx_r1.pan)("tilt", ctx_r1.tilt);
+    \u0275\u0275advance(2);
+    \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(28, 21, "APP.CONTROL.ZOOM_IN"));
+    \u0275\u0275advance(5);
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(33, 23, "APP.CONTROL.ZOOM"), " ");
+    \u0275\u0275advance(2);
+    \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(35, 25, "APP.CONTROL.ZOOM_OUT"));
+    \u0275\u0275advance(4);
+    \u0275\u0275conditional(!ctx_r1.active_camera() ? 38 : -1);
+  }
+}
+function CameraTooltipComponent_Conditional_1_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 3)(1, "p");
+    \u0275\u0275text(2);
+    \u0275\u0275pipe(3, "translate");
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(3, 1, "APP.CONTROL.CAMERAS_EMPTY"));
+  }
+}
+function CameraTooltipComponent_Conditional_2_Template(rf, ctx) {
+  var _a, _b;
+  if (rf & 1) {
+    const _r10 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 4)(1, "i", 31);
+    \u0275\u0275listener("modelChange", function CameraTooltipComponent_Conditional_2_Template_i_modelChange_1_listener($event) {
+      \u0275\u0275restoreView(_r10);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.updatePresets($event));
+    });
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext();
+    \u0275\u0275advance();
+    \u0275\u0275property("sys", ctx_r1.id)("mod", (_a = ctx_r1.active_camera()) == null ? void 0 : _a.mod)("bind", ((_b = ctx_r1.active_camera()) == null ? void 0 : _b.index) ? "camera_presets" : "presets");
+  }
+}
+var _CameraTooltipComponent = class _CameraTooltipComponent {
+  get id() {
+    return this._state.id;
+  }
+  constructor() {
+    this._state = inject(ControlStateService);
+    this._tooltip = inject(CustomTooltipData);
+    this.active_camera = signal(
+      void 0,
+      ...ngDevMode ? [{ debugName: "active_camera" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.presets = signal(
+      [],
+      ...ngDevMode ? [{ debugName: "presets" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.preset = signal(
+      "",
+      ...ngDevMode ? [{ debugName: "preset" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.zoom = ZoomDirection.Stop;
+    this.pan = JoystickPan.Stop;
+    this.tilt = JoystickTilt.Stop;
+    this.new_preset = signal(
+      "",
+      ...ngDevMode ? [{ debugName: "new_preset" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.camera_list = this._state.available_cameras;
+    this._selected_camera = this._state.selected_camera;
+    this.close = () => this._tooltip.close();
+    inject(DestroyRef).onDestroy(() => this.stopZoom());
+    effect(() => {
+      var _a, _b;
+      const id = this._selected_camera();
+      const camera = (_a = this.camera_list()) == null ? void 0 : _a.find((_) => _.id === id);
+      if ((camera == null ? void 0 : camera.id) !== ((_b = untracked(this.active_camera)) == null ? void 0 : _b.id)) {
+        this.preset.set("");
+      }
+      this.active_camera.set(camera);
+    });
+  }
+  selectCamera(camera) {
+    this.active_camera.set(camera);
+    this.preset.set("");
+    selectCamera(this.id, camera.id);
+  }
+  /**
+   * Store presets from the camera binding. An indexed camera reads its list
+   * from the `camera_presets` map. The map can have no entry for the index.
+   */
+  updatePresets(value) {
+    var _a;
+    const index = (_a = this.active_camera()) == null ? void 0 : _a.index;
+    const list2 = index ? value == null ? void 0 : value[index] : value;
+    this.presets.set(Array.isArray(list2) ? list2.filter((_) => typeof _ === "string") : []);
+  }
+  recallPreset(preset) {
+    const camera = this.active_camera();
+    if (!(camera == null ? void 0 : camera.mod))
+      return;
+    this.preset.set(preset);
+    execCamera(this.id, camera.mod, "recall", [preset]);
+  }
+  addPreset(preset) {
+    const camera = this.active_camera();
+    if (!camera)
+      return;
+    execCamera(this.id, "System", "add_preset", [preset, camera.id]);
+  }
+  removePreset(preset) {
+    const camera = this.active_camera();
+    if (!camera)
+      return;
+    execCamera(this.id, "System", "remove_preset", [preset, camera.id]);
+  }
+  moveCamera() {
+    const camera = this.active_camera();
+    if (!camera)
+      return;
+    clearTimeout(this._move_timeout);
+    this._move_timeout = setTimeout(() => moveCamera(this.id, camera, this.pan, this.tilt), 50);
+  }
+  /** Start zooming. Pointer capture makes sure the button receives the release. */
+  async startZoom(dir, e) {
+    var _a, _b;
+    (_b = (_a = e.currentTarget) == null ? void 0 : _a.setPointerCapture) == null ? void 0 : _b.call(_a, e.pointerId);
+    const camera = this.active_camera();
+    if (!(camera == null ? void 0 : camera.mod))
+      return;
+    this.zoom = dir === "in" ? ZoomDirection.In : ZoomDirection.Out;
+    await zoomCamera(this.id, camera, this.zoom);
+  }
+  stopZoom() {
+    clearTimeout(this._stop_zoom_timeout);
+    this._stop_zoom_timeout = setTimeout(() => {
+      if (this.zoom === ZoomDirection.Stop)
+        return;
+      const camera = this.active_camera();
+      if (!(camera == null ? void 0 : camera.mod))
+        return;
+      this.zoom = ZoomDirection.Stop;
+      zoomCamera(this.id, camera, ZoomDirection.Stop);
+    }, 50);
+  }
+};
+_CameraTooltipComponent.\u0275fac = function CameraTooltipComponent_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _CameraTooltipComponent)();
+};
+_CameraTooltipComponent.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _CameraTooltipComponent, selectors: [["camera-tooltip"]], decls: 3, vars: 2, consts: [["preset_menu", "cdkMenuTriggerFor"], ["menu", ""], [1, "bg-base-100", "my-2", "flex", "flex-col", "rounded-sm", "shadow-sm", "max-sm:my-0", "max-sm:flex-1", "max-sm:rounded-none", "max-sm:shadow-none"], [1, "bg-base-100", "my-2", "flex", "flex-col", "rounded-sm", "p-8", "text-center", "shadow-sm", "max-sm:my-0", "max-sm:flex-1", "max-sm:rounded-none", "max-sm:shadow-none"], ["hidden", ""], [1, "no-subscript", "m-2"], [3, "ngModelChange", "ngModel", "placeholder"], [3, "value"], [1, "border-base-200", "relative", "mt-1", "flex", "flex-col", "border-t", "sm:flex-row"], [1, "border-base-200", "relative", "flex", "flex-col", "items-center", "space-y-2", "border-b", "p-4", "sm:border-r", "sm:border-b-0"], [1, "mb-2", "w-full", "pr-12", "text-xl", "font-medium"], [1, "bg-base-300", "w-full", "rounded-sm", "p-8", "opacity-30"], ["icon", "", "ripple", "", 1, "absolute", "top-1", "right-4", 3, "cdkMenuTriggerFor"], ["aria-hidden", "true"], [1, "p-4"], [1, "mb-2", "text-xl", "font-medium"], [1, "flex", "items-center", "space-x-2"], [3, "panChange", "tiltChange", "pan", "tilt"], ["zoom", "", 1, "border-base-200", "flex", "flex-col", "items-center", "rounded-sm", "border"], ["zoom-in", "", "icon", "", "ripple", "", 1, "touch-none", "rounded-sm", "select-none", 3, "pointerdown", "pointerup", "pointercancel", "lostpointercapture", "contextmenu"], [1, "border-base-200", "flex", "h-10", "w-10", "items-center", "justify-center", "border-t", "border-b", "text-xs"], ["zoom-out", "", "icon", "", "ripple", "", 1, "touch-none", "rounded-sm", "select-none", 3, "pointerdown", "pointerup", "pointercancel", "lostpointercapture", "contextmenu"], ["no-camera", "", 1, "bg-base-100/75", "absolute", "inset-0", "flex", "items-center", "justify-center"], [1, "flex", "items-center", "space-x-2", "max-sm:w-full"], ["preset", "", "btn", "", "ripple", "", 1, "w-48", "max-sm:w-auto", "max-sm:flex-1", 3, "click"], ["icon", "", "ripple", "", 1, "border-error", "bg-base-100", "text-error", "h-12", "w-12", "rounded-sm", "border"], ["icon", "", "ripple", "", 1, "border-error", "bg-base-100", "text-error", "h-12", "w-12", "rounded-sm", "border", 3, "click"], ["cdkMenu", "", "cdkTrapFocus", "", 3, "cdkTrapFocusAutoCapture"], [1, "flex", "w-full", "flex-col", "px-2"], [1, "h-14", "w-full"], ["btn", "", "ripple", "", 1, "w-full", 3, "click", "disabled"], ["binding", "", 3, "modelChange", "sys", "mod", "bind"]], template: function CameraTooltipComponent_Template(rf, ctx) {
+  var _a, _b;
+  if (rf & 1) {
+    \u0275\u0275conditionalCreate(0, CameraTooltipComponent_Conditional_0_Template, 39, 27, "div", 2)(1, CameraTooltipComponent_Conditional_1_Template, 4, 3, "div", 3);
+    \u0275\u0275conditionalCreate(2, CameraTooltipComponent_Conditional_2_Template, 2, 3, "div", 4);
+  }
+  if (rf & 2) {
+    \u0275\u0275conditional(((_a = ctx.camera_list()) == null ? void 0 : _a.length) ? 0 : 1);
+    \u0275\u0275advance(2);
+    \u0275\u0275conditional(((_b = ctx.active_camera()) == null ? void 0 : _b.mod) ? 2 : -1);
+  }
+}, dependencies: [
+  CdkTrapFocus,
+  BindingDirective,
+  FormsModule,
+  DefaultValueAccessor,
+  NgControlStatus,
+  NgModel,
+  IconComponent,
+  JoystickComponent,
+  CdkMenu,
+  CdkMenuTrigger,
+  FormFieldComponent,
+  SelectComponent,
+  OptionComponent,
+  TranslatePipe
+], encapsulation: 2 });
+var CameraTooltipComponent = _CameraTooltipComponent;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(CameraTooltipComponent, [{
+    type: Component,
+    args: [{ selector: "camera-tooltip", template: `
+        @if (camera_list()?.length) {
+            <div
+                class="bg-base-100 my-2 flex flex-col rounded-sm shadow-sm max-sm:my-0 max-sm:flex-1 max-sm:rounded-none max-sm:shadow-none"
+            >
+                <app-form-field class="no-subscript m-2">
+                    <app-select
+                        [ngModel]="active_camera()"
+                        (ngModelChange)="selectCamera($event)"
+                        [placeholder]="'APP.CONTROL.CAMERA_SELECT' | translate"
+                    >
+                        @for (cam of camera_list(); track cam) {
+                            <app-option [value]="cam">
+                                {{ cam.name }}
+                            </app-option>
+                        }
+                    </app-select>
+                </app-form-field>
+                <div
+                    class="border-base-200 relative mt-1 flex flex-col border-t sm:flex-row"
+                >
+                    <div
+                        class="border-base-200 relative flex flex-col items-center space-y-2 border-b p-4 sm:border-r sm:border-b-0"
+                    >
+                        <h3 class="mb-2 w-full pr-12 text-xl font-medium">
+                            {{ 'APP.CONTROL.CAMERA_PRESETS' | translate }}
+                        </h3>
+                        @if (presets().length) {
+                            @for (name of presets(); track name) {
+                                <div
+                                    class="flex items-center space-x-2 max-sm:w-full"
+                                >
+                                    <button
+                                        preset
+                                        btn
+                                        ripple
+                                        class="w-48 max-sm:w-auto max-sm:flex-1"
+                                        [class.inverse]="preset() !== name"
+                                        (click)="recallPreset(name)"
+                                    >
+                                        {{ name }}
+                                    </button>
+                                    @if (presets().length > 1) {
+                                        <button
+                                            icon
+                                            ripple
+                                            [attr.aria-label]="
+                                                'APP.CONTROL.CAMERA_PRESET_DELETE'
+                                                    | translate: { name }
+                                            "
+                                            class="border-error bg-base-100 text-error h-12 w-12 rounded-sm border"
+                                            (click)="removePreset(name)"
+                                        >
+                                            <icon aria-hidden="true"
+                                                >delete</icon
+                                            >
+                                        </button>
+                                    }
+                                </div>
+                            }
+                        } @else {
+                            <p
+                                class="bg-base-300 w-full rounded-sm p-8 opacity-30"
+                            >
+                                {{
+                                    'APP.CONTROL.CAMERA_PRESETS_EMPTY'
+                                        | translate
+                                }}
+                            </p>
+                        }
+                        <button
+                            icon
+                            ripple
+                            class="absolute top-1 right-4"
+                            [attr.aria-label]="
+                                'APP.CONTROL.CAMERA_PRESET_ADD' | translate
+                            "
+                            [cdkMenuTriggerFor]="menu"
+                            #preset_menu="cdkMenuTriggerFor"
+                        >
+                            <icon aria-hidden="true">add</icon>
+                        </button>
+                        <ng-template #menu
+                            ><div
+                                cdkMenu
+                                cdkTrapFocus
+                                [cdkTrapFocusAutoCapture]="true"
+                            >
+                                <div class="flex w-full flex-col px-2">
+                                    <app-form-field class="h-14 w-full">
+                                        <input
+                                            [ngModel]="new_preset()"
+                                            (ngModelChange)="
+                                                new_preset.set($event)
+                                            "
+                                            [placeholder]="
+                                                'APP.CONTROL.CAMERA_PRESETS_NEW'
+                                                    | translate
+                                            "
+                                        />
+                                    </app-form-field>
+                                    <button
+                                        btn
+                                        ripple
+                                        [disabled]="!new_preset()"
+                                        class="w-full"
+                                        (click)="
+                                            addPreset(new_preset());
+                                            new_preset.set('');
+                                            preset_menu.close()
+                                        "
+                                    >
+                                        {{
+                                            'APP.CONTROL.CAMERA_PRESETS_SAVE'
+                                                | translate
+                                        }}
+                                    </button>
+                                </div>
+                            </div></ng-template
+                        >
+                    </div>
+                    <div class="p-4">
+                        <h3 class="mb-2 text-xl font-medium">
+                            {{ 'APP.CONTROL.CONTROLS' | translate }}
+                        </h3>
+                        <div class="flex items-center space-x-2">
+                            <joystick
+                                [(pan)]="pan"
+                                [(tilt)]="tilt"
+                                (panChange)="moveCamera()"
+                                (tiltChange)="moveCamera()"
+                            ></joystick>
+                            <div
+                                zoom
+                                class="border-base-200 flex flex-col items-center rounded-sm border"
+                            >
+                                <button
+                                    zoom-in
+                                    icon
+                                    [attr.aria-label]="
+                                        'APP.CONTROL.ZOOM_IN' | translate
+                                    "
+                                    ripple
+                                    class="touch-none rounded-sm select-none"
+                                    (pointerdown)="startZoom('in', $event)"
+                                    (pointerup)="stopZoom()"
+                                    (pointercancel)="stopZoom()"
+                                    (lostpointercapture)="stopZoom()"
+                                    (contextmenu)="$event.preventDefault()"
+                                >
+                                    <icon aria-hidden="true">add</icon>
+                                </button>
+                                <div
+                                    class="border-base-200 flex h-10 w-10 items-center justify-center border-t border-b text-xs"
+                                >
+                                    {{ 'APP.CONTROL.ZOOM' | translate }}
+                                </div>
+                                <button
+                                    zoom-out
+                                    icon
+                                    [attr.aria-label]="
+                                        'APP.CONTROL.ZOOM_OUT' | translate
+                                    "
+                                    ripple
+                                    class="touch-none rounded-sm select-none"
+                                    (pointerdown)="startZoom('out', $event)"
+                                    (pointerup)="stopZoom()"
+                                    (pointercancel)="stopZoom()"
+                                    (lostpointercapture)="stopZoom()"
+                                    (contextmenu)="$event.preventDefault()"
+                                >
+                                    <icon aria-hidden="true">remove</icon>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    @if (!active_camera()) {
+                        <div
+                            no-camera
+                            class="bg-base-100/75 absolute inset-0 flex items-center justify-center"
+                        >
+                            <p>
+                                {{
+                                    'APP.CONTROL.CAMERA_SELECT_MSG' | translate
+                                }}
+                            </p>
+                        </div>
+                    }
+                </div>
+            </div>
+        } @else {
+            <div
+                class="bg-base-100 my-2 flex flex-col rounded-sm p-8 text-center shadow-sm max-sm:my-0 max-sm:flex-1 max-sm:rounded-none max-sm:shadow-none"
+            >
+                <p>{{ 'APP.CONTROL.CAMERAS_EMPTY' | translate }}</p>
+            </div>
+        }
+        @if (active_camera()?.mod) {
+            <div hidden>
+                <i
+                    binding
+                    (modelChange)="updatePresets($event)"
+                    [sys]="id"
+                    [mod]="active_camera()?.mod"
+                    [bind]="
+                        active_camera()?.index ? 'camera_presets' : 'presets'
+                    "
+                ></i>
+            </div>
+        }
+    `, imports: [
+      CdkTrapFocus,
+      BindingDirective,
+      FormsModule,
+      TranslatePipe,
+      IconComponent,
+      JoystickComponent,
+      CdkMenu,
+      CdkMenuTrigger,
+      FormFieldComponent,
+      SelectComponent,
+      OptionComponent
+    ] }]
+  }], () => [], null);
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(CameraTooltipComponent, { className: "CameraTooltipComponent", filePath: "apps/control/src/app/ui/camera-tooltip.component.ts", lineNumber: 264 });
+})();
+
+// apps/control/src/app/ui/join-room-tooltip.component.ts
+function JoinRoomTooltipComponent_For_5_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r1 = \u0275\u0275getCurrentView();
+    \u0275\u0275domElementStart(0, "button", 3);
+    \u0275\u0275domListener("click", function JoinRoomTooltipComponent_For_5_Template_button_click_0_listener() {
+      const mode_r2 = \u0275\u0275restoreView(_r1).$implicit;
+      const ctx_r2 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r2.join(mode_r2.id));
+    });
+    \u0275\u0275text(1);
+    \u0275\u0275domElementEnd();
+  }
+  if (rf & 2) {
+    const mode_r2 = ctx.$implicit;
+    const ctx_r2 = \u0275\u0275nextContext();
+    \u0275\u0275classProp("inverse", mode_r2.id !== ctx_r2.active());
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" ", mode_r2.name, " ");
+  }
+}
+var _JoinRoomTooltipComponent = class _JoinRoomTooltipComponent {
+  constructor() {
+    this._state = inject(ControlStateService);
+    this._join_modes = this._state.join_modes;
+    this.modes = computed(
+      () => {
+        const mapping = this._join_modes();
+        const list2 = [];
+        for (const id in mapping) {
+          list2.push(__spreadProps(__spreadValues({}, mapping[id]), {
+            id
+          }));
+        }
+        return list2;
+      },
+      ...ngDevMode ? [{ debugName: "modes" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.active = this._state.joined_id;
+    this.join = (id) => this._state.join(id);
+  }
+};
+_JoinRoomTooltipComponent.\u0275fac = function JoinRoomTooltipComponent_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _JoinRoomTooltipComponent)();
+};
+_JoinRoomTooltipComponent.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _JoinRoomTooltipComponent, selectors: [["join-room-tooltip"]], decls: 6, vars: 3, consts: [[1, "bg-base-100", "my-2", "flex", "flex-col", "items-center", "space-y-2", "rounded-sm", "p-2", "shadow-sm", "max-sm:my-0", "max-sm:flex-1", "max-sm:rounded-none", "max-sm:shadow-none"], [1, "bg-base-200", "w-full", "rounded-sm", "px-4", "py-2", "text-xl", "font-medium", "max-sm:hidden"], ["btn", "", "ripple", "", 1, "w-64", "max-sm:w-full", 3, "inverse"], ["btn", "", "ripple", "", 1, "w-64", "max-sm:w-full", 3, "click"]], template: function JoinRoomTooltipComponent_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275domElementStart(0, "div", 0)(1, "h3", 1);
+    \u0275\u0275text(2);
+    \u0275\u0275pipe(3, "translate");
+    \u0275\u0275domElementEnd();
+    \u0275\u0275repeaterCreate(4, JoinRoomTooltipComponent_For_5_Template, 2, 3, "button", 2, \u0275\u0275repeaterTrackByIdentity);
+    \u0275\u0275domElementEnd();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(3, 1, "APP.CONTROL.ACTION_JOIN_ROOMS"), " ");
+    \u0275\u0275advance(2);
+    \u0275\u0275repeater(ctx.modes());
+  }
+}, dependencies: [TranslatePipe], encapsulation: 2 });
+var JoinRoomTooltipComponent = _JoinRoomTooltipComponent;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(JoinRoomTooltipComponent, [{
+    type: Component,
+    args: [{ selector: "join-room-tooltip", template: `
+        <div
+            class="bg-base-100 my-2 flex flex-col items-center space-y-2 rounded-sm p-2 shadow-sm max-sm:my-0 max-sm:flex-1 max-sm:rounded-none max-sm:shadow-none"
+        >
+            <h3
+                class="bg-base-200 w-full rounded-sm px-4 py-2 text-xl font-medium max-sm:hidden"
+            >
+                {{ 'APP.CONTROL.ACTION_JOIN_ROOMS' | translate }}
+            </h3>
+            @for (mode of modes(); track mode) {
+                <button
+                    btn
+                    ripple
+                    (click)="join(mode.id)"
+                    [class.inverse]="mode.id !== active()"
+                    class="w-64 max-sm:w-full"
+                >
+                    {{ mode.name }}
+                </button>
+            }
+        </div>
+    `, imports: [TranslatePipe] }]
+  }], null, null);
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(JoinRoomTooltipComponent, { className: "JoinRoomTooltipComponent", filePath: "apps/control/src/app/ui/join-room-tooltip.component.ts", lineNumber: 32 });
+})();
+
+// apps/control/src/app/ui/lighting-commands.ts
+async function execLighting(system_id, mod, method, args) {
+  const module = Jp(system_id, mod);
+  if (!module)
+    return;
+  try {
+    await module.execute(method, args);
+  } catch (error) {
+    notifyError(i18n("APP.CONTROL.LIGHTING_COMMAND_ERROR", {
+      error: errorText(error)
+    }));
+  }
+}
+
+// apps/control/src/app/ui/lighting-levels-tooltip.component.ts
+var _forTrack03 = ($index, $item) => $item.binding;
+function LightingLevelsTooltipComponent_Conditional_4_For_1_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r1 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 3)(1, "div", 4);
+    \u0275\u0275text(2);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(3, "i", 5);
+    \u0275\u0275twoWayListener("modelChange", function LightingLevelsTooltipComponent_Conditional_4_For_1_Template_i_modelChange_3_listener($event) {
+      const light_r2 = \u0275\u0275restoreView(_r1).$implicit;
+      \u0275\u0275twoWayBindingSet(light_r2.value, $event) || (light_r2.value = $event);
+      return \u0275\u0275resetView($event);
+    });
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(4, "input", 6);
+    \u0275\u0275listener("ngModelChange", function LightingLevelsTooltipComponent_Conditional_4_For_1_Template_input_ngModelChange_4_listener($event) {
+      const light_r2 = \u0275\u0275restoreView(_r1).$implicit;
+      const ctx_r2 = \u0275\u0275nextContext(2);
+      return \u0275\u0275resetView(ctx_r2.setLevel(light_r2, $event));
+    });
+    \u0275\u0275elementEnd();
+    \u0275\u0275controlCreate();
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const light_r2 = ctx.$implicit;
+    const ctx_r2 = \u0275\u0275nextContext(2);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate1(" ", light_r2 == null ? void 0 : light_r2.name, " ");
+    \u0275\u0275advance();
+    \u0275\u0275twoWayProperty("model", light_r2.value);
+    \u0275\u0275property("sys", ctx_r2.id)("bind", light_r2 == null ? void 0 : light_r2.binding);
+    \u0275\u0275advance();
+    \u0275\u0275property("ngModel", light_r2 == null ? void 0 : light_r2.value);
+    \u0275\u0275attribute("aria-label", light_r2 == null ? void 0 : light_r2.name);
+    \u0275\u0275control();
+  }
+}
+function LightingLevelsTooltipComponent_Conditional_4_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275repeaterCreate(0, LightingLevelsTooltipComponent_Conditional_4_For_1_Template, 5, 6, "div", 3, _forTrack03);
+  }
+  if (rf & 2) {
+    const ctx_r2 = \u0275\u0275nextContext();
+    \u0275\u0275repeater(ctx_r2.lights());
+  }
+}
+function LightingLevelsTooltipComponent_Conditional_5_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 2)(1, "p");
+    \u0275\u0275text(2);
+    \u0275\u0275pipe(3, "translate");
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(3, 1, "APP.CONTROL.LIGHTING_EMPTY"));
+  }
+}
+var _LightingLevelsTooltipComponent = class _LightingLevelsTooltipComponent {
+  constructor() {
+    this._state = inject(ControlStateService);
+    this._tooltip = inject(CustomTooltipData);
+    this.system = this._state.system_id;
+    this.lights = this._state.lighting_levels;
+    this.close = () => this._tooltip.close();
+  }
+  get id() {
+    return this._state.id;
+  }
+  setLevel(level, value) {
+    clearTimeout(this._level_timeout);
+    this._level_timeout = setTimeout(() => {
+      const sys_id = this.system();
+      if (!sys_id)
+        return;
+      execLighting(sys_id, "Lighting", "set_lighting_level", [
+        value,
+        level == null ? void 0 : level.area
+      ]);
+    }, 50);
+  }
+};
+_LightingLevelsTooltipComponent.\u0275fac = function LightingLevelsTooltipComponent_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _LightingLevelsTooltipComponent)();
+};
+_LightingLevelsTooltipComponent.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _LightingLevelsTooltipComponent, selectors: [["lighting-levels-tooltip"]], decls: 6, vars: 4, consts: [[1, "bg-base-100", "my-2", "flex", "flex-col", "items-center", "space-y-4", "rounded-sm", "p-2", "shadow-sm", "max-sm:my-0", "max-sm:flex-1", "max-sm:rounded-none", "max-sm:shadow-none"], [1, "bg-base-200", "w-full", "rounded-sm", "px-4", "py-2", "text-xl", "font-medium", "max-sm:hidden"], [1, "flex", "items-center", "justify-center", "p-8"], [1, "border-base-300", "relative", "min-w-[20rem]", "rounded-sm", "border", "px-4", "max-sm:w-full", "max-sm:min-w-0"], [1, "bg-base-100", "absolute", "top-0", "left-2", "-translate-y-1/2", "rounded-sm", "px-2", "py-1", "text-sm", "font-medium"], ["binding", "", "mod", "Lighting", 1, "hidden", 3, "modelChange", "model", "sys", "bind"], ["type", "range", "min", "0", "max", "100", "step", "1", 1, "mt-2", "w-[calc(100%-1rem)]", 3, "ngModelChange", "ngModel"]], template: function LightingLevelsTooltipComponent_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 0)(1, "h3", 1);
+    \u0275\u0275text(2);
+    \u0275\u0275pipe(3, "translate");
+    \u0275\u0275elementEnd();
+    \u0275\u0275conditionalCreate(4, LightingLevelsTooltipComponent_Conditional_4_Template, 2, 0)(5, LightingLevelsTooltipComponent_Conditional_5_Template, 4, 3, "div", 2);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(3, 2, "APP.CONTROL.LIGHTING_LEVELS"), " ");
+    \u0275\u0275advance(2);
+    \u0275\u0275conditional(ctx.lights().length > 0 ? 4 : 5);
+  }
+}, dependencies: [FormsModule, DefaultValueAccessor, RangeValueAccessor, NgControlStatus, NgModel, BindingDirective, TranslatePipe], encapsulation: 2 });
+var LightingLevelsTooltipComponent = _LightingLevelsTooltipComponent;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(LightingLevelsTooltipComponent, [{
+    type: Component,
+    args: [{ selector: "lighting-levels-tooltip", template: `
+        <div
+            class="bg-base-100 my-2 flex flex-col items-center space-y-4 rounded-sm p-2 shadow-sm max-sm:my-0 max-sm:flex-1 max-sm:rounded-none max-sm:shadow-none"
+        >
+            <h3
+                class="bg-base-200 w-full rounded-sm px-4 py-2 text-xl font-medium max-sm:hidden"
+            >
+                {{ 'APP.CONTROL.LIGHTING_LEVELS' | translate }}
+            </h3>
+            @if (lights().length > 0) {
+                @for (light of lights(); track light.binding) {
+                    <div
+                        class="border-base-300 relative min-w-[20rem] rounded-sm border px-4 max-sm:w-full max-sm:min-w-0"
+                    >
+                        <div
+                            class="bg-base-100 absolute top-0 left-2 -translate-y-1/2 rounded-sm px-2 py-1 text-sm font-medium"
+                        >
+                            {{ light?.name }}
+                        </div>
+                        <i
+                            class="hidden"
+                            binding
+                            [(model)]="light.value"
+                            [sys]="id"
+                            mod="Lighting"
+                            [bind]="light?.binding"
+                        ></i>
+                        <input
+                            type="range"
+                            min="0"
+                            max="100"
+                            step="1"
+                            class="mt-2 w-[calc(100%-1rem)]"
+                            [attr.aria-label]="light?.name"
+                            [ngModel]="light?.value"
+                            (ngModelChange)="setLevel(light, $event)"
+                        />
+                    </div>
+                }
+            } @else {
+                <div class="flex items-center justify-center p-8">
+                    <p>{{ 'APP.CONTROL.LIGHTING_EMPTY' | translate }}</p>
+                </div>
+            }
+        </div>
+    `, imports: [TranslatePipe, FormsModule, BindingDirective] }]
+  }], null, null);
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(LightingLevelsTooltipComponent, { className: "LightingLevelsTooltipComponent", filePath: "apps/control/src/app/ui/lighting-levels-tooltip.component.ts", lineNumber: 63 });
+})();
+
+// apps/control/src/app/ui/lighting-scene-tooltip.component.ts
+function LightingSceneTooltipComponent_Conditional_4_For_1_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r1 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "button", 4);
+    \u0275\u0275listener("click", function LightingSceneTooltipComponent_Conditional_4_For_1_Template_button_click_0_listener() {
+      const item_r2 = \u0275\u0275restoreView(_r1).$implicit;
+      const ctx_r2 = \u0275\u0275nextContext(2);
+      return \u0275\u0275resetView(ctx_r2.setScene(item_r2.name));
+    });
+    \u0275\u0275elementStart(1, "div", 5)(2, "icon", 6);
+    \u0275\u0275text(3);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(4, "div", 7);
+    \u0275\u0275text(5);
+    \u0275\u0275elementEnd()()();
+  }
+  if (rf & 2) {
+    const item_r2 = ctx.$implicit;
+    const ctx_r2 = \u0275\u0275nextContext(2);
+    \u0275\u0275classProp("inverse", ctx_r2.scene() !== item_r2.id);
+    \u0275\u0275advance(2);
+    \u0275\u0275styleProp("opacity", item_r2.opacity || 1);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate(item_r2.icon);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(item_r2.name);
+  }
+}
+function LightingSceneTooltipComponent_Conditional_4_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275repeaterCreate(0, LightingSceneTooltipComponent_Conditional_4_For_1_Template, 6, 6, "button", 3, \u0275\u0275repeaterTrackByIdentity);
+  }
+  if (rf & 2) {
+    const ctx_r2 = \u0275\u0275nextContext();
+    \u0275\u0275repeater(ctx_r2.scenes());
+  }
+}
+function LightingSceneTooltipComponent_Conditional_5_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 2)(1, "p");
+    \u0275\u0275text(2);
+    \u0275\u0275pipe(3, "translate");
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(3, 1, "APP.CONTROL.LIGHT_SCENES_EMPTY"));
+  }
+}
+var _LightingSceneTooltipComponent = class _LightingSceneTooltipComponent {
+  constructor() {
+    this._state = inject(ControlStateService);
+    this._tooltip = inject(CustomTooltipData);
+    this.scene = this._state.lighting_scene;
+    this.scenes = this._state.lighting_scenes;
+    this.close = () => this._tooltip.close();
+  }
+  get id() {
+    return this._state.id;
+  }
+  setScene(name) {
+    execLighting(this.id, "System", "select_lighting_scene", [name]);
+  }
+};
+_LightingSceneTooltipComponent.\u0275fac = function LightingSceneTooltipComponent_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _LightingSceneTooltipComponent)();
+};
+_LightingSceneTooltipComponent.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _LightingSceneTooltipComponent, selectors: [["lighting-scene-tooltip"]], decls: 6, vars: 4, consts: [[1, "bg-base-100", "my-2", "flex", "flex-col", "items-center", "space-y-2", "rounded-sm", "px-2", "pt-2", "pb-4", "shadow-sm", "max-sm:my-0", "max-sm:flex-1", "max-sm:rounded-none", "max-sm:shadow-none"], [1, "bg-base-200", "w-full", "rounded-sm", "px-4", "py-2", "text-xl", "font-medium", "max-sm:hidden"], [1, "flex", "items-center", "justify-center", "p-8"], ["state", "", "btn", "", "ripple", "", 1, "mx-2", "w-64", "max-sm:w-[calc(100%-1rem)]", 3, "inverse"], ["state", "", "btn", "", "ripple", "", 1, "mx-2", "w-64", "max-sm:w-[calc(100%-1rem)]", 3, "click"], [1, "flex", "flex-1", "items-center", "space-x-4"], ["aria-hidden", "true"], [1, "flex-1"]], template: function LightingSceneTooltipComponent_Template(rf, ctx) {
+  var _a;
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 0)(1, "h3", 1);
+    \u0275\u0275text(2);
+    \u0275\u0275pipe(3, "translate");
+    \u0275\u0275elementEnd();
+    \u0275\u0275conditionalCreate(4, LightingSceneTooltipComponent_Conditional_4_Template, 2, 0)(5, LightingSceneTooltipComponent_Conditional_5_Template, 4, 3, "div", 2);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(3, 2, "APP.CONTROL.ACTION_LIGHT_SCENES"), " ");
+    \u0275\u0275advance(2);
+    \u0275\u0275conditional(((_a = ctx.scenes()) == null ? void 0 : _a.length) ? 4 : 5);
+  }
+}, dependencies: [IconComponent, TranslatePipe], encapsulation: 2 });
+var LightingSceneTooltipComponent = _LightingSceneTooltipComponent;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(LightingSceneTooltipComponent, [{
+    type: Component,
+    args: [{ selector: "lighting-scene-tooltip", template: `
+        <div
+            class="bg-base-100 my-2 flex flex-col items-center space-y-2 rounded-sm px-2 pt-2 pb-4 shadow-sm max-sm:my-0 max-sm:flex-1 max-sm:rounded-none max-sm:shadow-none"
+        >
+            <h3
+                class="bg-base-200 w-full rounded-sm px-4 py-2 text-xl font-medium max-sm:hidden"
+            >
+                {{ 'APP.CONTROL.ACTION_LIGHT_SCENES' | translate }}
+            </h3>
+            @if (scenes()?.length) {
+                @for (item of scenes(); track item) {
+                    <button
+                        state
+                        btn
+                        ripple
+                        class="mx-2 w-64 max-sm:w-[calc(100%-1rem)]"
+                        [class.inverse]="scene() !== item.id"
+                        (click)="setScene(item.name)"
+                    >
+                        <div class="flex flex-1 items-center space-x-4">
+                            <icon
+                                aria-hidden="true"
+                                [style.opacity]="item.opacity || 1"
+                                >{{ item.icon }}</icon
+                            >
+                            <div class="flex-1">{{ item.name }}</div>
+                        </div>
+                    </button>
+                }
+            } @else {
+                <div class="flex items-center justify-center p-8">
+                    <p>{{ 'APP.CONTROL.LIGHT_SCENES_EMPTY' | translate }}</p>
+                </div>
+            }
+        </div>
+    `, imports: [TranslatePipe, IconComponent] }]
+  }], null, null);
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(LightingSceneTooltipComponent, { className: "LightingSceneTooltipComponent", filePath: "apps/control/src/app/ui/lighting-scene-tooltip.component.ts", lineNumber: 52 });
+})();
+
+// apps/control/src/app/ui/lighting-tooltip.component.ts
+var _c010 = (a0, a1) => [a0, a1];
+function LightingTooltipComponent_Conditional_1_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r1 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 1)(1, "i", 4);
+    \u0275\u0275twoWayListener("modelChange", function LightingTooltipComponent_Conditional_1_Template_i_modelChange_1_listener($event) {
+      \u0275\u0275restoreView(_r1);
+      const ctx_r1 = \u0275\u0275nextContext();
+      \u0275\u0275twoWayBindingSet(ctx_r1.light, $event) || (ctx_r1.light = $event);
+      return \u0275\u0275resetView($event);
+    });
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext();
+    \u0275\u0275advance();
+    \u0275\u0275twoWayProperty("model", ctx_r1.light);
+    \u0275\u0275property("sys", ctx_r1.id)("bind", "lights/" + ctx_r1.lights()[0]);
+  }
+}
+function LightingTooltipComponent_Conditional_5_For_1_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "button", 6);
+    \u0275\u0275text(1);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const state_r3 = ctx.$implicit;
+    const ctx_r1 = \u0275\u0275nextContext(2);
+    \u0275\u0275classProp("inverse", state_r3 !== ctx_r1.light.state);
+    \u0275\u0275property("sys", ctx_r1.id)("params", \u0275\u0275pureFunction2(5, _c010, ctx_r1.lights()[0], state_r3));
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" ", state_r3, " ");
+  }
+}
+function LightingTooltipComponent_Conditional_5_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275repeaterCreate(0, LightingTooltipComponent_Conditional_5_For_1_Template, 2, 8, "button", 5, \u0275\u0275repeaterTrackByIdentity);
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext();
+    \u0275\u0275repeater(ctx_r1.light.states);
+  }
+}
+function LightingTooltipComponent_Conditional_6_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 3)(1, "p");
+    \u0275\u0275text(2);
+    \u0275\u0275pipe(3, "translate");
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(3, 1, "APP.CONTROL.LIGHTING_EMPTY"));
+  }
+}
+var _LightingTooltipComponent = class _LightingTooltipComponent {
+  constructor() {
+    this._state = inject(ControlStateService);
+    this._tooltip = inject(CustomTooltipData);
+    this.lights = this._state.lights;
+    this.close = () => this._tooltip.close();
+  }
+  get id() {
+    return this._state.id;
+  }
+};
+_LightingTooltipComponent.\u0275fac = function LightingTooltipComponent_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _LightingTooltipComponent)();
+};
+_LightingTooltipComponent.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _LightingTooltipComponent, selectors: [["lighting-tooltip"]], decls: 7, vars: 5, consts: [[1, "bg-base-100", "my-2", "flex", "flex-col", "items-center", "space-y-2", "rounded-sm", "p-4", "shadow-sm", "max-sm:my-0", "max-sm:flex-1", "max-sm:rounded-none", "max-sm:shadow-none"], ["hidden", ""], [1, "mb-2", "text-xl", "font-medium", "max-sm:hidden"], [1, "flex", "items-center", "justify-center", "p-8"], ["binding", "", "mod", "System", 3, "modelChange", "model", "sys", "bind"], ["state", "", "btn", "", "ripple", "", "binding", "", "onEvent", "click", "mod", "System", "exec", "environment", 1, "w-64", "max-sm:w-full", 3, "inverse", "sys", "params"], ["state", "", "btn", "", "ripple", "", "binding", "", "onEvent", "click", "mod", "System", "exec", "environment", 1, "w-64", "max-sm:w-full", 3, "sys", "params"]], template: function LightingTooltipComponent_Template(rf, ctx) {
+  var _a, _b;
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 0);
+    \u0275\u0275conditionalCreate(1, LightingTooltipComponent_Conditional_1_Template, 2, 3, "div", 1);
+    \u0275\u0275elementStart(2, "h3", 2);
+    \u0275\u0275text(3);
+    \u0275\u0275pipe(4, "translate");
+    \u0275\u0275elementEnd();
+    \u0275\u0275conditionalCreate(5, LightingTooltipComponent_Conditional_5_Template, 2, 0)(6, LightingTooltipComponent_Conditional_6_Template, 4, 3, "div", 3);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance();
+    \u0275\u0275conditional(ctx.lights()[0] ? 1 : -1);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(4, 3, "APP.CONTROL.LIGHTING"), " ");
+    \u0275\u0275advance(2);
+    \u0275\u0275conditional(((_b = (_a = ctx.light) == null ? void 0 : _a.states) == null ? void 0 : _b.length) ? 5 : 6);
+  }
+}, dependencies: [BindingDirective, TranslatePipe], encapsulation: 2 });
+var LightingTooltipComponent = _LightingTooltipComponent;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(LightingTooltipComponent, [{
+    type: Component,
+    args: [{ selector: "lighting-tooltip", template: `
+        <div
+            class="bg-base-100 my-2 flex flex-col items-center space-y-2 rounded-sm p-4 shadow-sm max-sm:my-0 max-sm:flex-1 max-sm:rounded-none max-sm:shadow-none"
+        >
+            @if (lights()[0]) {
+                <div hidden>
+                    <i
+                        binding
+                        [(model)]="light"
+                        [sys]="id"
+                        mod="System"
+                        [bind]="'lights/' + lights()[0]"
+                    ></i>
+                </div>
+            }
+            <h3 class="mb-2 text-xl font-medium max-sm:hidden">
+                {{ 'APP.CONTROL.LIGHTING' | translate }}
+            </h3>
+            @if (light?.states?.length) {
+                @for (state of light.states; track state) {
+                    <button
+                        state
+                        btn
+                        ripple
+                        class="w-64 max-sm:w-full"
+                        [class.inverse]="state !== light.state"
+                        binding
+                        onEvent="click"
+                        [sys]="id"
+                        mod="System"
+                        exec="environment"
+                        [params]="[lights()[0], state]"
+                    >
+                        {{ state }}
+                    </button>
+                }
+            } @else {
+                <div class="flex items-center justify-center p-8">
+                    <p>{{ 'APP.CONTROL.LIGHTING_EMPTY' | translate }}</p>
+                </div>
+            }
+        </div>
+    `, imports: [BindingDirective, TranslatePipe] }]
+  }], null, null);
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(LightingTooltipComponent, { className: "LightingTooltipComponent", filePath: "apps/control/src/app/ui/lighting-tooltip.component.ts", lineNumber: 61 });
+})();
+
+// apps/control/src/app/ui/microphone-tooltip.component.ts
+var _c011 = (a0) => ({ name: a0 });
+var _c12 = (a0, a1) => [a0, a1];
+var _forTrack04 = ($index, $item) => $item.name;
+function MicrophoneTooltipComponent_Conditional_4_For_1_Conditional_3_For_2_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r2 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 10)(1, "i", 11);
+    \u0275\u0275twoWayListener("modelChange", function MicrophoneTooltipComponent_Conditional_4_For_1_Conditional_3_For_2_Template_i_modelChange_1_listener($event) {
+      const room_r3 = \u0275\u0275restoreView(_r2).$implicit;
+      \u0275\u0275twoWayBindingSet(room_r3.state, $event) || (room_r3.state = $event);
+      return \u0275\u0275resetView($event);
+    });
+    \u0275\u0275elementEnd()();
+    \u0275\u0275elementStart(2, "settings-toggle", 12);
+    \u0275\u0275listener("ngModelChange", function MicrophoneTooltipComponent_Conditional_4_For_1_Conditional_3_For_2_Template_settings_toggle_ngModelChange_2_listener($event) {
+      const room_r3 = \u0275\u0275restoreView(_r2).$implicit;
+      const mic_r4 = \u0275\u0275nextContext(2).$implicit;
+      const ctx_r4 = \u0275\u0275nextContext(2);
+      return \u0275\u0275resetView(ctx_r4.setRoomMute(mic_r4.name, room_r3.name, !$event));
+    });
+    \u0275\u0275text(3);
+    \u0275\u0275elementEnd();
+    \u0275\u0275controlCreate();
+  }
+  if (rf & 2) {
+    const room_r3 = ctx.$implicit;
+    const mic_r4 = \u0275\u0275nextContext(2).$implicit;
+    const ctx_r4 = \u0275\u0275nextContext(2);
+    \u0275\u0275advance();
+    \u0275\u0275property("sys", ctx_r4.id)("mod", mic_r4.module_id || mic_r4.mod)("bind", mic_r4.binding);
+    \u0275\u0275twoWayProperty("model", room_r3.state);
+    \u0275\u0275advance();
+    \u0275\u0275property("toggle", true)("ngModel", room_r3.state !== mic_r4.falsy_value);
+    \u0275\u0275control();
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" ", room_r3.name, " ");
+  }
+}
+function MicrophoneTooltipComponent_Conditional_4_For_1_Conditional_3_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 5);
+    \u0275\u0275repeaterCreate(1, MicrophoneTooltipComponent_Conditional_4_For_1_Conditional_3_For_2_Template, 4, 7, null, null, _forTrack04);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const mic_r4 = \u0275\u0275nextContext().$implicit;
+    \u0275\u0275advance();
+    \u0275\u0275repeater(mic_r4.rooms);
+  }
+}
+function MicrophoneTooltipComponent_Conditional_4_For_1_Conditional_11_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r6 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 10)(1, "i", 13);
+    \u0275\u0275twoWayListener("modelChange", function MicrophoneTooltipComponent_Conditional_4_For_1_Conditional_11_Template_i_modelChange_1_listener($event) {
+      \u0275\u0275restoreView(_r6);
+      const mic_r4 = \u0275\u0275nextContext().$implicit;
+      const ctx_r4 = \u0275\u0275nextContext(2);
+      \u0275\u0275twoWayBindingSet(ctx_r4.volume[mic_r4.id], $event) || (ctx_r4.volume[mic_r4.id] = $event);
+      return \u0275\u0275resetView($event);
+    });
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(2, "i", 14);
+    \u0275\u0275twoWayListener("modelChange", function MicrophoneTooltipComponent_Conditional_4_For_1_Conditional_11_Template_i_modelChange_2_listener($event) {
+      \u0275\u0275restoreView(_r6);
+      const mic_r4 = \u0275\u0275nextContext().$implicit;
+      const ctx_r4 = \u0275\u0275nextContext(2);
+      \u0275\u0275twoWayBindingSet(ctx_r4.mute[mic_r4.id], $event) || (ctx_r4.mute[mic_r4.id] = $event);
+      return \u0275\u0275resetView($event);
+    });
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    const mic_r4 = \u0275\u0275nextContext().$implicit;
+    const ctx_r4 = \u0275\u0275nextContext(2);
+    \u0275\u0275advance();
+    \u0275\u0275property("sys", ctx_r4.id)("mod", mic_r4.mod)("ignore", ctx_r4.changing());
+    \u0275\u0275twoWayProperty("model", ctx_r4.volume[mic_r4.id]);
+    \u0275\u0275advance();
+    \u0275\u0275property("sys", ctx_r4.id)("mod", mic_r4.mod);
+    \u0275\u0275twoWayProperty("model", ctx_r4.mute[mic_r4.id]);
+  }
+}
+function MicrophoneTooltipComponent_Conditional_4_For_1_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r1 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 3)(1, "div", 4);
+    \u0275\u0275text(2);
+    \u0275\u0275elementEnd();
+    \u0275\u0275conditionalCreate(3, MicrophoneTooltipComponent_Conditional_4_For_1_Conditional_3_Template, 3, 0, "div", 5);
+    \u0275\u0275elementStart(4, "div", 6)(5, "button", 7);
+    \u0275\u0275pipe(6, "translate");
+    \u0275\u0275listener("click", function MicrophoneTooltipComponent_Conditional_4_For_1_Template_button_click_5_listener() {
+      const mic_r4 = \u0275\u0275restoreView(_r1).$implicit;
+      const ctx_r4 = \u0275\u0275nextContext(2);
+      return \u0275\u0275resetView(ctx_r4.mute[mic_r4.id] = !ctx_r4.mute[mic_r4.id]);
+    });
+    \u0275\u0275elementStart(7, "icon", 8);
+    \u0275\u0275text(8);
+    \u0275\u0275elementEnd()();
+    \u0275\u0275elementStart(9, "input", 9);
+    \u0275\u0275pipe(10, "translate");
+    \u0275\u0275listener("ngModelChange", function MicrophoneTooltipComponent_Conditional_4_For_1_Template_input_ngModelChange_9_listener($event) {
+      const mic_r4 = \u0275\u0275restoreView(_r1).$implicit;
+      const ctx_r4 = \u0275\u0275nextContext(2);
+      ctx_r4.setVolume(mic_r4.id, $event);
+      return \u0275\u0275resetView(ctx_r4.onChange());
+    });
+    \u0275\u0275elementEnd();
+    \u0275\u0275controlCreate();
+    \u0275\u0275elementEnd();
+    \u0275\u0275conditionalCreate(11, MicrophoneTooltipComponent_Conditional_4_For_1_Conditional_11_Template, 3, 7, "div", 10);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const mic_r4 = ctx.$implicit;
+    const ctx_r4 = \u0275\u0275nextContext(2);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate1(" ", mic_r4.name, " ");
+    \u0275\u0275advance();
+    \u0275\u0275conditional(mic_r4.rooms ? 3 : -1);
+    \u0275\u0275advance();
+    \u0275\u0275attribute("name", mic_r4.id);
+    \u0275\u0275advance();
+    \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind2(6, 9, "APP.CONTROL.MUTE_NAME", \u0275\u0275pureFunction1(15, _c011, mic_r4.name)))("aria-pressed", !!ctx_r4.mute[mic_r4.id]);
+    \u0275\u0275advance(3);
+    \u0275\u0275textInterpolate(ctx_r4.mute[mic_r4.id] ? "volume_off" : ctx_r4.volume[mic_r4.id] > 0 ? "volume_up" : "volume_mute");
+    \u0275\u0275advance();
+    \u0275\u0275property("ngModel", !ctx_r4.mute[mic_r4.id] ? ctx_r4.volume[mic_r4.id] : 0);
+    \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind2(10, 12, "APP.CONTROL.VOLUME_NAME", \u0275\u0275pureFunction1(17, _c011, mic_r4.name)));
+    \u0275\u0275control();
+    \u0275\u0275advance(2);
+    \u0275\u0275conditional((mic_r4 == null ? void 0 : mic_r4.mod) ? 11 : -1);
+  }
+}
+function MicrophoneTooltipComponent_Conditional_4_For_3_Conditional_3_For_2_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r8 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 10)(1, "i", 11);
+    \u0275\u0275twoWayListener("modelChange", function MicrophoneTooltipComponent_Conditional_4_For_3_Conditional_3_For_2_Template_i_modelChange_1_listener($event) {
+      const room_r9 = \u0275\u0275restoreView(_r8).$implicit;
+      \u0275\u0275twoWayBindingSet(room_r9.state, $event) || (room_r9.state = $event);
+      return \u0275\u0275resetView($event);
+    });
+    \u0275\u0275elementEnd()();
+    \u0275\u0275elementStart(2, "settings-toggle", 19);
+    \u0275\u0275listener("ngModelChange", function MicrophoneTooltipComponent_Conditional_4_For_3_Conditional_3_For_2_Template_settings_toggle_ngModelChange_2_listener($event) {
+      const room_r9 = \u0275\u0275restoreView(_r8).$implicit;
+      const mic_r10 = \u0275\u0275nextContext(2).$implicit;
+      const ctx_r4 = \u0275\u0275nextContext(2);
+      return \u0275\u0275resetView(ctx_r4.setRoomMute(mic_r10.name, room_r9.name, !$event));
+    });
+    \u0275\u0275text(3);
+    \u0275\u0275elementEnd();
+    \u0275\u0275controlCreate();
+  }
+  if (rf & 2) {
+    const room_r9 = ctx.$implicit;
+    const mic_r10 = \u0275\u0275nextContext(2).$implicit;
+    const ctx_r4 = \u0275\u0275nextContext(2);
+    \u0275\u0275advance();
+    \u0275\u0275property("sys", ctx_r4.id)("mod", mic_r10.module_id || mic_r10.mod)("bind", mic_r10.binding);
+    \u0275\u0275twoWayProperty("model", room_r9.state);
+    \u0275\u0275advance();
+    \u0275\u0275property("toggle", true)("ngModel", room_r9.state !== mic_r10.falsy_value);
+    \u0275\u0275control();
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" ", room_r9.name, " ");
+  }
+}
+function MicrophoneTooltipComponent_Conditional_4_For_3_Conditional_3_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 15);
+    \u0275\u0275repeaterCreate(1, MicrophoneTooltipComponent_Conditional_4_For_3_Conditional_3_For_2_Template, 4, 7, null, null, _forTrack04);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const mic_r10 = \u0275\u0275nextContext().$implicit;
+    \u0275\u0275advance();
+    \u0275\u0275repeater(mic_r10.rooms);
+  }
+}
+function MicrophoneTooltipComponent_Conditional_4_For_3_Conditional_11_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r12 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 10)(1, "i", 20);
+    \u0275\u0275twoWayListener("modelChange", function MicrophoneTooltipComponent_Conditional_4_For_3_Conditional_11_Template_i_modelChange_1_listener($event) {
+      \u0275\u0275restoreView(_r12);
+      const \u0275$index_43_r11 = \u0275\u0275nextContext().$index;
+      const ctx_r4 = \u0275\u0275nextContext(2);
+      \u0275\u0275twoWayBindingSet(ctx_r4.volume[\u0275$index_43_r11], $event) || (ctx_r4.volume[\u0275$index_43_r11] = $event);
+      return \u0275\u0275resetView($event);
+    });
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(2, "i", 21);
+    \u0275\u0275twoWayListener("modelChange", function MicrophoneTooltipComponent_Conditional_4_For_3_Conditional_11_Template_i_modelChange_2_listener($event) {
+      \u0275\u0275restoreView(_r12);
+      const \u0275$index_43_r11 = \u0275\u0275nextContext().$index;
+      const ctx_r4 = \u0275\u0275nextContext(2);
+      \u0275\u0275twoWayBindingSet(ctx_r4.mute[\u0275$index_43_r11], $event) || (ctx_r4.mute[\u0275$index_43_r11] = $event);
+      return \u0275\u0275resetView($event);
+    });
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    const ctx_r12 = \u0275\u0275nextContext();
+    const mic_r10 = ctx_r12.$implicit;
+    const \u0275$index_43_r11 = ctx_r12.$index;
+    const ctx_r4 = \u0275\u0275nextContext(2);
+    \u0275\u0275advance();
+    \u0275\u0275property("sys", ctx_r4.id)("mod", mic_r10.module_id)("bind", mic_r10.level_feedback)("ignore", ctx_r4.changing())("params", \u0275\u0275pureFunction2(11, _c12, mic_r10.level_id, ctx_r4.volume[\u0275$index_43_r11]));
+    \u0275\u0275twoWayProperty("model", ctx_r4.volume[\u0275$index_43_r11]);
+    \u0275\u0275advance();
+    \u0275\u0275property("sys", ctx_r4.id)("mod", mic_r10.module_id)("bind", mic_r10.mute_feedback)("params", \u0275\u0275pureFunction2(14, _c12, mic_r10.mute_id, ctx_r4.mute[\u0275$index_43_r11]));
+    \u0275\u0275twoWayProperty("model", ctx_r4.mute[\u0275$index_43_r11]);
+  }
+}
+function MicrophoneTooltipComponent_Conditional_4_For_3_Template(rf, ctx) {
+  var _a, _b;
+  if (rf & 1) {
+    const _r7 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 3)(1, "div", 4);
+    \u0275\u0275text(2);
+    \u0275\u0275elementEnd();
+    \u0275\u0275conditionalCreate(3, MicrophoneTooltipComponent_Conditional_4_For_3_Conditional_3_Template, 3, 0, "div", 15);
+    \u0275\u0275elementStart(4, "div", 16)(5, "button", 17);
+    \u0275\u0275pipe(6, "translate");
+    \u0275\u0275listener("click", function MicrophoneTooltipComponent_Conditional_4_For_3_Template_button_click_5_listener() {
+      const \u0275$index_43_r11 = \u0275\u0275restoreView(_r7).$index;
+      const ctx_r4 = \u0275\u0275nextContext(2);
+      return \u0275\u0275resetView(ctx_r4.mute[\u0275$index_43_r11] = !ctx_r4.mute[\u0275$index_43_r11]);
+    });
+    \u0275\u0275elementStart(7, "icon", 8);
+    \u0275\u0275text(8);
+    \u0275\u0275elementEnd()();
+    \u0275\u0275elementStart(9, "input", 18);
+    \u0275\u0275pipe(10, "translate");
+    \u0275\u0275listener("ngModelChange", function MicrophoneTooltipComponent_Conditional_4_For_3_Template_input_ngModelChange_9_listener($event) {
+      const \u0275$index_43_r11 = \u0275\u0275restoreView(_r7).$index;
+      const ctx_r4 = \u0275\u0275nextContext(2);
+      ctx_r4.setVolume(\u0275$index_43_r11, $event);
+      return \u0275\u0275resetView(ctx_r4.onChange());
+    });
+    \u0275\u0275elementEnd();
+    \u0275\u0275controlCreate();
+    \u0275\u0275elementEnd();
+    \u0275\u0275conditionalCreate(11, MicrophoneTooltipComponent_Conditional_4_For_3_Conditional_11_Template, 3, 17, "div", 10);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const mic_r10 = ctx.$implicit;
+    const \u0275$index_43_r11 = ctx.$index;
+    const ctx_r4 = \u0275\u0275nextContext(2);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate1(" ", mic_r10.name, " ");
+    \u0275\u0275advance();
+    \u0275\u0275conditional(mic_r10.rooms ? 3 : -1);
+    \u0275\u0275advance();
+    \u0275\u0275attribute("name", mic_r10.name);
+    \u0275\u0275advance();
+    \u0275\u0275property("disabled", !((_a = mic_r10.mute_id) == null ? void 0 : _a.length));
+    \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind2(6, 13, "APP.CONTROL.MUTE_NAME", \u0275\u0275pureFunction1(19, _c011, mic_r10.name)))("aria-pressed", !!ctx_r4.mute[\u0275$index_43_r11]);
+    \u0275\u0275advance(3);
+    \u0275\u0275textInterpolate(ctx_r4.mute[\u0275$index_43_r11] ? "volume_off" : ctx_r4.volume[\u0275$index_43_r11] > 0 ? "volume_up" : "volume_mute");
+    \u0275\u0275advance();
+    \u0275\u0275property("min", mic_r10.min_level || 0)("max", mic_r10.max_level || 100)("disabled", !((_b = mic_r10.level_id) == null ? void 0 : _b.length))("ngModel", !ctx_r4.mute[\u0275$index_43_r11] ? ctx_r4.volume[\u0275$index_43_r11] : 0);
+    \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind2(10, 16, "APP.CONTROL.VOLUME_NAME", \u0275\u0275pureFunction1(21, _c011, mic_r10.name)));
+    \u0275\u0275control();
+    \u0275\u0275advance(2);
+    \u0275\u0275conditional(mic_r10.module_id ? 11 : -1);
+  }
+}
+function MicrophoneTooltipComponent_Conditional_4_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275repeaterCreate(0, MicrophoneTooltipComponent_Conditional_4_For_1_Template, 12, 19, "div", 3, \u0275\u0275repeaterTrackByIdentity);
+    \u0275\u0275repeaterCreate(2, MicrophoneTooltipComponent_Conditional_4_For_3_Template, 12, 23, "div", 3, \u0275\u0275repeaterTrackByIdentity);
+  }
+  if (rf & 2) {
+    const ctx_r4 = \u0275\u0275nextContext();
+    \u0275\u0275repeater(ctx_r4.mic_list());
+    \u0275\u0275advance(2);
+    \u0275\u0275repeater(ctx_r4.microphones());
+  }
+}
+function MicrophoneTooltipComponent_Conditional_5_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 2)(1, "p");
+    \u0275\u0275text(2);
+    \u0275\u0275pipe(3, "translate");
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(3, 1, "APP.CONTROL.MICS_EMPTY"));
+  }
+}
+var _MicrophoneTooltipComponent = class _MicrophoneTooltipComponent {
+  constructor() {
+    this._state = inject(ControlStateService);
+    this._tooltip = inject(CustomTooltipData);
+    this.mic_list = computed(
+      () => this._state.mic_list(),
+      ...ngDevMode ? [{ debugName: "mic_list" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.microphones = this._state.microphones;
+    this.volume = {};
+    this.mute = {};
+    this.close = () => this._tooltip.close();
+    this.changing = signal(
+      false,
+      ...ngDevMode ? [{ debugName: "changing" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+  }
+  get id() {
+    return this._state.id;
+  }
+  setRoomMute(mic_name, room_name, state) {
+    const mod = Jp(this.id, "System");
+    if (!mod)
+      return;
+    mod.execute("mic_room_selection", [mic_name, room_name, state]);
+  }
+  setVolume(idx, value) {
+    this.volume[idx] = value;
+    this.mute[idx] = false;
+  }
+  onChange() {
+    this.changing.set(true);
+    clearTimeout(this._change_timeout);
+    this._change_timeout = setTimeout(() => this.changing.set(false), 1e3);
+  }
+};
+_MicrophoneTooltipComponent.\u0275fac = function MicrophoneTooltipComponent_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _MicrophoneTooltipComponent)();
+};
+_MicrophoneTooltipComponent.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _MicrophoneTooltipComponent, selectors: [["microphone-tooltip"]], decls: 6, vars: 4, consts: [[1, "bg-base-100", "my-2", "flex", "max-w-md", "flex-col", "items-center", "space-y-5", "overflow-x-hidden", "overflow-y-auto", "rounded-sm", "p-2", "shadow-sm", "max-sm:my-0", "max-sm:max-w-none", "max-sm:flex-1", "max-sm:rounded-none", "max-sm:shadow-none", "sm:max-h-[65vh]"], [1, "bg-base-200", "sticky", "top-0", "z-20", "w-full", "rounded-sm", "px-4", "py-2", "text-xl", "font-medium", "max-sm:hidden"], [1, "flex", "items-center", "justify-center", "p-8"], [1, "border-base-300", "relative", "min-w-[20rem]", "rounded-sm", "border", "p-2", "max-sm:w-full", "max-sm:min-w-0"], [1, "bg-base-100", "absolute", "top-0", "left-2", "-translate-y-1/2", "rounded-full", "rounded-sm", "px-2", "py-1", "text-sm", "font-medium"], [1, "flex", "flex-wrap"], [1, "mt-1", "flex", "w-64", "items-center", "space-x-2", "p-4", "max-sm:w-full"], ["mute", "", "icon", "", "ripple", "", 3, "click"], ["aria-hidden", "true"], ["type", "range", "min", "0", "max", "100", "step", "1", 1, "flex-1", 3, "ngModelChange", "ngModel"], ["hidden", ""], ["binding", "", 3, "modelChange", "sys", "mod", "bind", "model"], [1, "m-1", "flex-1", 3, "ngModelChange", "toggle", "ngModel"], ["binding", "", "bind", "volume", "exec", "volume", 3, "modelChange", "sys", "mod", "ignore", "model"], ["binding", "", "bind", "mute", "exec", "mute", 3, "modelChange", "sys", "mod", "model"], [1, "mt-2", "flex", "flex-wrap"], [1, "mt-1", "flex", "min-w-64", "items-center", "space-x-2", "pr-4"], ["mute", "", "icon", "", "ripple", "", 3, "click", "disabled"], ["type", "range", "step", "1", 1, "flex-1", 3, "ngModelChange", "min", "max", "disabled", "ngModel"], [1, "m-1", "min-w-[40%]", "flex-1", 3, "ngModelChange", "toggle", "ngModel"], ["binding", "", "exec", "fader", 3, "modelChange", "sys", "mod", "bind", "ignore", "params", "model"], ["binding", "", "exec", "mute", 3, "modelChange", "sys", "mod", "bind", "params", "model"]], template: function MicrophoneTooltipComponent_Template(rf, ctx) {
+  var _a, _b;
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 0)(1, "h3", 1);
+    \u0275\u0275text(2);
+    \u0275\u0275pipe(3, "translate");
+    \u0275\u0275elementEnd();
+    \u0275\u0275conditionalCreate(4, MicrophoneTooltipComponent_Conditional_4_Template, 4, 0)(5, MicrophoneTooltipComponent_Conditional_5_Template, 4, 3, "div", 2);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(3, 2, "APP.CONTROL.ACTION_MICS"), " ");
+    \u0275\u0275advance(2);
+    \u0275\u0275conditional(((_a = ctx.mic_list()) == null ? void 0 : _a.length) || ((_b = ctx.microphones()) == null ? void 0 : _b.length) ? 4 : 5);
+  }
+}, dependencies: [
+  BindingDirective,
+  FormsModule,
+  DefaultValueAccessor,
+  RangeValueAccessor,
+  NgControlStatus,
+  NgModel,
+  SettingsToggleComponent,
+  IconComponent,
+  TranslatePipe
+], encapsulation: 2 });
+var MicrophoneTooltipComponent = _MicrophoneTooltipComponent;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(MicrophoneTooltipComponent, [{
+    type: Component,
+    args: [{ selector: "microphone-tooltip", template: `
+        <div
+            class="bg-base-100 my-2 flex max-w-md flex-col items-center space-y-5 overflow-x-hidden overflow-y-auto rounded-sm p-2 shadow-sm max-sm:my-0 max-sm:max-w-none max-sm:flex-1 max-sm:rounded-none max-sm:shadow-none sm:max-h-[65vh]"
+        >
+            <h3
+                class="bg-base-200 sticky top-0 z-20 w-full rounded-sm px-4 py-2 text-xl font-medium max-sm:hidden"
+            >
+                {{ 'APP.CONTROL.ACTION_MICS' | translate }}
+            </h3>
+            @if (mic_list()?.length || microphones()?.length) {
+                @for (mic of mic_list(); track mic) {
+                    <div
+                        class="border-base-300 relative min-w-[20rem] rounded-sm border p-2 max-sm:w-full max-sm:min-w-0"
+                    >
+                        <div
+                            class="bg-base-100 absolute top-0 left-2 -translate-y-1/2 rounded-full rounded-sm px-2 py-1 text-sm font-medium"
+                        >
+                            {{ mic.name }}
+                        </div>
+                        @if (mic.rooms) {
+                            <div class="flex flex-wrap">
+                                @for (room of mic.rooms; track room.name) {
+                                    <div hidden>
+                                        <i
+                                            binding
+                                            [sys]="id"
+                                            [mod]="mic.module_id || mic.mod"
+                                            [bind]="mic.binding"
+                                            [(model)]="room.state"
+                                        ></i>
+                                    </div>
+                                    <settings-toggle
+                                        class="m-1 flex-1"
+                                        [toggle]="true"
+                                        [ngModel]="
+                                            room.state !== mic.falsy_value
+                                        "
+                                        (ngModelChange)="
+                                            setRoomMute(
+                                                mic.name,
+                                                room.name,
+                                                !$event
+                                            )
+                                        "
+                                    >
+                                        {{ room.name }}
+                                    </settings-toggle>
+                                }
+                            </div>
+                        }
+                        <div
+                            class="mt-1 flex w-64 items-center space-x-2 p-4 max-sm:w-full"
+                            [attr.name]="mic.id"
+                        >
+                            <button
+                                mute
+                                icon
+                                ripple
+                                [attr.aria-label]="
+                                    'APP.CONTROL.MUTE_NAME'
+                                        | translate: { name: mic.name }
+                                "
+                                [attr.aria-pressed]="!!mute[mic.id]"
+                                (click)="mute[mic.id] = !mute[mic.id]"
+                            >
+                                <icon aria-hidden="true">{{
+                                    mute[mic.id]
+                                        ? 'volume_off'
+                                        : volume[mic.id] > 0
+                                          ? 'volume_up'
+                                          : 'volume_mute'
+                                }}</icon>
+                            </button>
+                            <input
+                                type="range"
+                                min="0"
+                                max="100"
+                                step="1"
+                                class="flex-1"
+                                [attr.aria-label]="
+                                    'APP.CONTROL.VOLUME_NAME'
+                                        | translate: { name: mic.name }
+                                "
+                                [ngModel]="!mute[mic.id] ? volume[mic.id] : 0"
+                                (ngModelChange)="
+                                    setVolume(mic.id, $event); onChange()
+                                "
+                            />
+                        </div>
+                        @if (mic?.mod) {
+                            <div hidden>
+                                <i
+                                    binding
+                                    [sys]="id"
+                                    [mod]="mic.mod"
+                                    bind="volume"
+                                    exec="volume"
+                                    [ignore]="changing()"
+                                    [(model)]="volume[mic.id]"
+                                ></i>
+                                <i
+                                    binding
+                                    [sys]="id"
+                                    [mod]="mic.mod"
+                                    bind="mute"
+                                    exec="mute"
+                                    [(model)]="mute[mic.id]"
+                                ></i>
+                            </div>
+                        }
+                    </div>
+                }
+                @for (mic of microphones(); track mic; let i = $index) {
+                    <div
+                        class="border-base-300 relative min-w-[20rem] rounded-sm border p-2 max-sm:w-full max-sm:min-w-0"
+                    >
+                        <div
+                            class="bg-base-100 absolute top-0 left-2 -translate-y-1/2 rounded-full rounded-sm px-2 py-1 text-sm font-medium"
+                        >
+                            {{ mic.name }}
+                        </div>
+                        @if (mic.rooms) {
+                            <div class="mt-2 flex flex-wrap">
+                                @for (room of mic.rooms; track room.name) {
+                                    <div hidden>
+                                        <i
+                                            binding
+                                            [sys]="id"
+                                            [mod]="mic.module_id || mic.mod"
+                                            [bind]="mic.binding"
+                                            [(model)]="room.state"
+                                        ></i>
+                                    </div>
+                                    <settings-toggle
+                                        class="m-1 min-w-[40%] flex-1"
+                                        [toggle]="true"
+                                        [ngModel]="
+                                            room.state !== mic.falsy_value
+                                        "
+                                        (ngModelChange)="
+                                            setRoomMute(
+                                                mic.name,
+                                                room.name,
+                                                !$event
+                                            )
+                                        "
+                                    >
+                                        {{ room.name }}
+                                    </settings-toggle>
+                                }
+                            </div>
+                        }
+                        <div
+                            class="mt-1 flex min-w-64 items-center space-x-2 pr-4"
+                            [attr.name]="mic.name"
+                        >
+                            <button
+                                mute
+                                icon
+                                ripple
+                                [disabled]="!mic.mute_id?.length"
+                                [attr.aria-label]="
+                                    'APP.CONTROL.MUTE_NAME'
+                                        | translate: { name: mic.name }
+                                "
+                                [attr.aria-pressed]="!!mute[i]"
+                                (click)="mute[i] = !mute[i]"
+                            >
+                                <icon aria-hidden="true">{{
+                                    mute[i]
+                                        ? 'volume_off'
+                                        : volume[i] > 0
+                                          ? 'volume_up'
+                                          : 'volume_mute'
+                                }}</icon>
+                            </button>
+                            <input
+                                type="range"
+                                step="1"
+                                [min]="mic.min_level || 0"
+                                [max]="mic.max_level || 100"
+                                [disabled]="!mic.level_id?.length"
+                                class="flex-1"
+                                [attr.aria-label]="
+                                    'APP.CONTROL.VOLUME_NAME'
+                                        | translate: { name: mic.name }
+                                "
+                                [ngModel]="!mute[i] ? volume[i] : 0"
+                                (ngModelChange)="
+                                    setVolume(i, $event); onChange()
+                                "
+                            />
+                        </div>
+                        @if (mic.module_id) {
+                            <div hidden>
+                                <i
+                                    binding
+                                    [sys]="id"
+                                    [mod]="mic.module_id"
+                                    [bind]="mic.level_feedback"
+                                    exec="fader"
+                                    [ignore]="changing()"
+                                    [params]="[mic.level_id, volume[i]]"
+                                    [(model)]="volume[i]"
+                                ></i>
+                                <i
+                                    binding
+                                    [sys]="id"
+                                    [mod]="mic.module_id"
+                                    [bind]="mic.mute_feedback"
+                                    exec="mute"
+                                    [params]="[mic.mute_id, mute[i]]"
+                                    [(model)]="mute[i]"
+                                ></i>
+                            </div>
+                        }
+                    </div>
+                }
+            } @else {
+                <div class="flex items-center justify-center p-8">
+                    <p>{{ 'APP.CONTROL.MICS_EMPTY' | translate }}</p>
+                </div>
+            }
+        </div>
+    `, imports: [
+      TranslatePipe,
+      BindingDirective,
+      FormsModule,
+      SettingsToggleComponent,
+      IconComponent
+    ] }]
+  }], null, null);
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(MicrophoneTooltipComponent, { className: "MicrophoneTooltipComponent", filePath: "apps/control/src/app/ui/microphone-tooltip.component.ts", lineNumber: 250 });
+})();
+
+// apps/control/src/app/ui/dialpad.component.ts
+function DialpadComponent_For_2_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r1 = \u0275\u0275getCurrentView();
+    \u0275\u0275domElementStart(0, "button", 3);
+    \u0275\u0275domListener("click", function DialpadComponent_For_2_Template_button_click_0_listener() {
+      const digit_r2 = \u0275\u0275restoreView(_r1).$implicit;
+      const ctx_r2 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r2.pressed.emit(digit_r2));
+    });
+    \u0275\u0275text(1);
+    \u0275\u0275domElementEnd();
+  }
+  if (rf & 2) {
+    const digit_r2 = ctx.$implicit;
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" ", digit_r2, " ");
+  }
+}
+function DialpadComponent_Conditional_3_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r4 = \u0275\u0275getCurrentView();
+    \u0275\u0275domElementStart(0, "button", 4);
+    \u0275\u0275domListener("click", function DialpadComponent_Conditional_3_Template_button_click_0_listener() {
+      \u0275\u0275restoreView(_r4);
+      const ctx_r2 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r2.pressed.emit("\b"));
+    });
+    \u0275\u0275text(1);
+    \u0275\u0275pipe(2, "translate");
+    \u0275\u0275domElementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r2 = \u0275\u0275nextContext();
+    \u0275\u0275classMap(ctx_r2.inline() ? "" : "sm:absolute sm:-right-4 sm:bottom-0 sm:translate-x-full");
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(2, 3, "APP.CONTROL.BACKSPACE"), " ");
+  }
+}
+var _DialpadComponent = class _DialpadComponent {
+  constructor() {
+    this.backspace = input(
+      true,
+      ...ngDevMode ? [{ debugName: "backspace" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.inline = input(
+      false,
+      ...ngDevMode ? [{ debugName: "inline" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.pressed = output();
+    this.digits = [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "*",
+      "0",
+      "#"
+    ];
+  }
+};
+_DialpadComponent.\u0275fac = function DialpadComponent_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _DialpadComponent)();
+};
+_DialpadComponent.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _DialpadComponent, selectors: [["dialpad"]], inputs: { backspace: [1, "backspace"], inline: [1, "inline"] }, outputs: { pressed: "pressed" }, decls: 4, vars: 1, consts: [["dialpad", "", 1, "text-base-content!", "relative", "flex", "w-60", "flex-wrap", "items-center", "justify-center"], ["digit", "", "ripple", "", 1, "bg-base-100", "relative", "m-2", "flex", "h-16", "w-16", "items-center", "justify-center", "rounded-lg", "active:top-1"], ["digit", "", "ripple", "", 1, "bg-base-100", "m-2", "flex", "h-16", "w-60", "flex-1", "items-center", "justify-center", "rounded-lg", "active:-bottom-1", 3, "class"], ["digit", "", "ripple", "", 1, "bg-base-100", "relative", "m-2", "flex", "h-16", "w-16", "items-center", "justify-center", "rounded-lg", "active:top-1", 3, "click"], ["digit", "", "ripple", "", 1, "bg-base-100", "m-2", "flex", "h-16", "w-60", "flex-1", "items-center", "justify-center", "rounded-lg", "active:-bottom-1", 3, "click"]], template: function DialpadComponent_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275domElementStart(0, "div", 0);
+    \u0275\u0275repeaterCreate(1, DialpadComponent_For_2_Template, 2, 1, "button", 1, \u0275\u0275repeaterTrackByIdentity);
+    \u0275\u0275conditionalCreate(3, DialpadComponent_Conditional_3_Template, 3, 5, "button", 2);
+    \u0275\u0275domElementEnd();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance();
+    \u0275\u0275repeater(ctx.digits);
+    \u0275\u0275advance(2);
+    \u0275\u0275conditional(ctx.backspace() ? 3 : -1);
+  }
+}, dependencies: [TranslatePipe], styles: ["\n[digit][_ngcontent-%COMP%] {\n  box-shadow: 0px 4px 0px 0px var(--%NS%base-300);\n  border: 2px solid var(--%NS%base-300);\n  transition:\n    top 200ms,\n    bottom 200ms,\n    box-shadow 200ms;\n}\n[digit][_ngcontent-%COMP%]:active {\n  box-shadow: none;\n}\n/*# sourceMappingURL=dialpad.component.css.map */"] });
+var DialpadComponent = _DialpadComponent;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(DialpadComponent, [{
+    type: Component,
+    args: [{ selector: "dialpad", template: `
+        <div
+            dialpad
+            class="text-base-content! relative flex w-60 flex-wrap items-center justify-center"
+        >
+            @for (digit of digits; track digit) {
+                <button
+                    digit
+                    ripple
+                    class="bg-base-100 relative m-2 flex h-16 w-16 items-center justify-center rounded-lg active:top-1"
+                    (click)="pressed.emit(digit)"
+                >
+                    {{ digit }}
+                </button>
+            }
+            @if (backspace()) {
+                <button
+                    digit
+                    ripple
+                    class="bg-base-100 m-2 flex h-16 w-60 flex-1 items-center justify-center rounded-lg active:-bottom-1"
+                    [class]="
+                        inline()
+                            ? ''
+                            : 'sm:absolute sm:-right-4 sm:bottom-0 sm:translate-x-full'
+                    "
+                    (click)="pressed.emit('\b')"
+                >
+                    {{ 'APP.CONTROL.BACKSPACE' | translate }}
+                </button>
+            }
+        </div>
+    `, imports: [TranslatePipe], styles: ["/* angular:styles/component:css;65c7246e07d7ea0a30ce2bf10f7738a8a79d8555934b311bea6e2498a484c2e9;/home/runner/work/user-interfaces/user-interfaces/apps/control/src/app/ui/dialpad.component.ts */\n[digit] {\n  box-shadow: 0px 4px 0px 0px var(--base-300);\n  border: 2px solid var(--base-300);\n  transition:\n    top 200ms,\n    bottom 200ms,\n    box-shadow 200ms;\n}\n[digit]:active {\n  box-shadow: none;\n}\n/*# sourceMappingURL=dialpad.component.css.map */\n"] }]
+  }], null, { backspace: [{ type: Input, args: [{ isSignal: true, alias: "backspace", required: false }] }], inline: [{ type: Input, args: [{ isSignal: true, alias: "inline", required: false }] }], pressed: [{ type: Output, args: ["pressed"] }] });
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(DialpadComponent, { className: "DialpadComponent", filePath: "apps/control/src/app/ui/dialpad.component.ts", lineNumber: 56 });
+})();
+
+// apps/control/src/app/ui/phone-dialling-tooltip.component.ts
+function PhoneDiallingTooltipComponent_Conditional_4_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r1 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "button", 7);
+    \u0275\u0275pipe(1, "translate");
+    \u0275\u0275listener("click", function PhoneDiallingTooltipComponent_Conditional_4_Template_button_click_0_listener() {
+      \u0275\u0275restoreView(_r1);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.clear());
+    });
+    \u0275\u0275elementStart(2, "icon", 8);
+    \u0275\u0275text(3, "close");
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(1, 1, "COMMON.CLEAR"));
+  }
+}
+function PhoneDiallingTooltipComponent_Conditional_6_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r3 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "button", 9);
+    \u0275\u0275listener("click", function PhoneDiallingTooltipComponent_Conditional_6_Template_button_click_0_listener() {
+      \u0275\u0275restoreView(_r3);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.dialPhone());
+    });
+    \u0275\u0275text(1);
+    \u0275\u0275pipe(2, "translate");
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(2, 1, "APP.CONTROL.PHONE_DIAL"), " ");
+  }
+}
+function PhoneDiallingTooltipComponent_Conditional_7_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r4 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "button", 10);
+    \u0275\u0275listener("click", function PhoneDiallingTooltipComponent_Conditional_7_Template_button_click_0_listener() {
+      \u0275\u0275restoreView(_r4);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.hangup());
+    });
+    \u0275\u0275text(1);
+    \u0275\u0275pipe(2, "translate");
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(2, 1, "APP.CONTROL.PHONE_HANGUP"), " ");
+  }
+}
+var _PhoneDiallingTooltipComponent = class _PhoneDiallingTooltipComponent {
+  constructor() {
+    this._state = inject(ControlStateService);
+    this.system = this._state.system;
+    this.dialPhone = () => this.action("qsc_dial_makecall");
+    this.hangup = () => this.action("qsc_dial_hangup");
+    this.clear = () => this.action("qsc_dial_pad_clear");
+  }
+  async handleInput(char) {
+    const mod = Jp(this._state.id, "System");
+    await mod.execute("qsc_dial_pad", [char]);
+  }
+  async action(method) {
+    const mod = Jp(this._state.id, "System");
+    await mod.execute(method);
+  }
+};
+_PhoneDiallingTooltipComponent.\u0275fac = function PhoneDiallingTooltipComponent_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _PhoneDiallingTooltipComponent)();
+};
+_PhoneDiallingTooltipComponent.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _PhoneDiallingTooltipComponent, selectors: [["phone-dialling-tooltip"]], decls: 8, vars: 8, consts: [[1, "bg-base-100", "my-2", "flex", "flex-col", "items-center", "space-y-2", "rounded-sm", "p-4", "shadow-sm", "max-sm:my-0", "max-sm:flex-1", "max-sm:rounded-none", "max-sm:shadow-none"], [1, "h-13", "w-full"], ["readonly", "", 3, "ngModel", "placeholder"], ["icon", "", "ripple", "", "suffix", ""], [3, "pressed", "inline"], ["btn", "", "ripple", "", 1, "w-full"], ["btn", "", "ripple", "", 1, "inverse", "w-full"], ["icon", "", "ripple", "", "suffix", "", 3, "click"], ["aria-hidden", "true"], ["btn", "", "ripple", "", 1, "w-full", 3, "click"], ["btn", "", "ripple", "", 1, "inverse", "w-full", 3, "click"]], template: function PhoneDiallingTooltipComponent_Template(rf, ctx) {
+  var _a, _b, _c, _d, _e, _f;
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 0)(1, "app-form-field", 1);
+    \u0275\u0275element(2, "input", 2);
+    \u0275\u0275pipe(3, "translate");
+    \u0275\u0275controlCreate();
+    \u0275\u0275conditionalCreate(4, PhoneDiallingTooltipComponent_Conditional_4_Template, 4, 3, "button", 3);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(5, "dialpad", 4);
+    \u0275\u0275listener("pressed", function PhoneDiallingTooltipComponent_Template_dialpad_pressed_5_listener($event) {
+      return ctx.handleInput($event);
+    });
+    \u0275\u0275elementEnd();
+    \u0275\u0275conditionalCreate(6, PhoneDiallingTooltipComponent_Conditional_6_Template, 3, 3, "button", 5);
+    \u0275\u0275conditionalCreate(7, PhoneDiallingTooltipComponent_Conditional_7_Template, 3, 3, "button", 6);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance(2);
+    \u0275\u0275property("ngModel", (_a = ctx.system()) == null ? void 0 : _a.phone)("placeholder", \u0275\u0275pipeBind1(3, 6, "FORM.PHONE"));
+    \u0275\u0275control();
+    \u0275\u0275advance(2);
+    \u0275\u0275conditional(((_b = ctx.system()) == null ? void 0 : _b.phone) ? 4 : -1);
+    \u0275\u0275advance();
+    \u0275\u0275property("inline", true);
+    \u0275\u0275advance();
+    \u0275\u0275conditional(!(((_c = ctx.system()) == null ? void 0 : _c.offhook) || ((_d = ctx.system()) == null ? void 0 : _d.ringing)) ? 6 : -1);
+    \u0275\u0275advance();
+    \u0275\u0275conditional(((_e = ctx.system()) == null ? void 0 : _e.offhook) || ((_f = ctx.system()) == null ? void 0 : _f.ringing) ? 7 : -1);
+  }
+}, dependencies: [
+  FormFieldComponent,
+  IconComponent,
+  DialpadComponent,
+  FormsModule,
+  DefaultValueAccessor,
+  NgControlStatus,
+  NgModel,
+  TranslatePipe
+], encapsulation: 2 });
+var PhoneDiallingTooltipComponent = _PhoneDiallingTooltipComponent;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(PhoneDiallingTooltipComponent, [{
+    type: Component,
+    args: [{ selector: "phone-dialling-tooltip", template: `
+        <div
+            class="bg-base-100 my-2 flex flex-col items-center space-y-2 rounded-sm p-4 shadow-sm max-sm:my-0 max-sm:flex-1 max-sm:rounded-none max-sm:shadow-none"
+        >
+            <app-form-field class="h-13 w-full">
+                <input
+                    readonly
+                    [ngModel]="system()?.phone"
+                    [placeholder]="'FORM.PHONE' | translate"
+                />
+                @if (system()?.phone) {
+                    <button
+                        icon
+                        ripple
+                        suffix
+                        [attr.aria-label]="'COMMON.CLEAR' | translate"
+                        (click)="clear()"
+                    >
+                        <icon aria-hidden="true">close</icon>
+                    </button>
+                }
+            </app-form-field>
+            <dialpad [inline]="true" (pressed)="handleInput($event)"></dialpad>
+            @if (!(system()?.offhook || system()?.ringing)) {
+                <button btn ripple class="w-full" (click)="dialPhone()">
+                    {{ 'APP.CONTROL.PHONE_DIAL' | translate }}
+                </button>
+            }
+            @if (system()?.offhook || system()?.ringing) {
+                <button btn ripple class="inverse w-full" (click)="hangup()">
+                    {{ 'APP.CONTROL.PHONE_HANGUP' | translate }}
+                </button>
+            }
+        </div>
+    `, imports: [
+      FormFieldComponent,
+      IconComponent,
+      TranslatePipe,
+      DialpadComponent,
+      FormsModule
+    ] }]
+  }], null, null);
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(PhoneDiallingTooltipComponent, { className: "PhoneDiallingTooltipComponent", filePath: "apps/control/src/app/ui/phone-dialling-tooltip.component.ts", lineNumber: 58 });
+})();
+
+// apps/control/src/app/ui/power-tooltip.component.ts
+var _PowerTooltipComponent = class _PowerTooltipComponent {
+  constructor() {
+    this._state = inject(ControlStateService);
+    this._tooltip = inject(CustomTooltipData);
+    this.shutdown = (t = false) => this._state.powerOff(t);
+    this.close = () => this._tooltip.close();
+  }
+};
+_PowerTooltipComponent.\u0275fac = function PowerTooltipComponent_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _PowerTooltipComponent)();
+};
+_PowerTooltipComponent.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _PowerTooltipComponent, selectors: [["power-tooltip"]], decls: 9, vars: 9, consts: [[1, "bg-base-100", "my-2", "flex", "flex-col", "items-center", "space-y-2", "rounded-sm", "p-4", "shadow-sm", "max-sm:my-0", "max-sm:flex-1", "max-sm:rounded-none", "max-sm:shadow-none"], [1, "mb-2", "text-center", "font-medium", 3, "innerHTML"], ["btn", "", "ripple", "", 1, "w-64", "max-sm:w-full", 3, "click"], ["btn", "", "ripple", "", 1, "inverse", "w-64", "max-sm:w-full", 3, "click"]], template: function PowerTooltipComponent_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275domElementStart(0, "div", 0);
+    \u0275\u0275domElement(1, "h3", 1);
+    \u0275\u0275pipe(2, "translate");
+    \u0275\u0275domElementStart(3, "button", 2);
+    \u0275\u0275domListener("click", function PowerTooltipComponent_Template_button_click_3_listener() {
+      return ctx.shutdown(true);
+    });
+    \u0275\u0275text(4);
+    \u0275\u0275pipe(5, "translate");
+    \u0275\u0275domElementEnd();
+    \u0275\u0275domElementStart(6, "button", 3);
+    \u0275\u0275domListener("click", function PowerTooltipComponent_Template_button_click_6_listener() {
+      return ctx.close();
+    });
+    \u0275\u0275text(7);
+    \u0275\u0275pipe(8, "translate");
+    \u0275\u0275domElementEnd()();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance();
+    \u0275\u0275domProperty("innerHTML", \u0275\u0275pipeBind1(2, 3, "APP.CONTROL.POWER_MSG"), \u0275\u0275sanitizeHtml);
+    \u0275\u0275advance(3);
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(5, 5, "APP.CONTROL.POWER_CONFIRM"), " ");
+    \u0275\u0275advance(3);
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(8, 7, "APP.CONTROL.POWER_CANCEL"), " ");
+  }
+}, dependencies: [TranslatePipe], encapsulation: 2 });
+var PowerTooltipComponent = _PowerTooltipComponent;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(PowerTooltipComponent, [{
+    type: Component,
+    args: [{ selector: "power-tooltip", template: `
+        <div
+            class="bg-base-100 my-2 flex flex-col items-center space-y-2 rounded-sm p-4 shadow-sm max-sm:my-0 max-sm:flex-1 max-sm:rounded-none max-sm:shadow-none"
+        >
+            <h3
+                class="mb-2 text-center font-medium"
+                [innerHTML]="'APP.CONTROL.POWER_MSG' | translate"
+            ></h3>
+            <button
+                btn
+                ripple
+                class="w-64 max-sm:w-full"
+                (click)="shutdown(true)"
+            >
+                {{ 'APP.CONTROL.POWER_CONFIRM' | translate }}
+            </button>
+            <button
+                btn
+                ripple
+                class="inverse w-64 max-sm:w-full"
+                (click)="close()"
+            >
+                {{ 'APP.CONTROL.POWER_CANCEL' | translate }}
+            </button>
+        </div>
+    `, imports: [TranslatePipe] }]
+  }], null, null);
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(PowerTooltipComponent, { className: "PowerTooltipComponent", filePath: "apps/control/src/app/ui/power-tooltip.component.ts", lineNumber: 37 });
+})();
+
+// apps/control/src/app/ui/room-accessory-tooltip.component.ts
+function RoomAccessoryTooltipComponent_Conditional_4_For_1_For_4_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r1 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "button", 6);
+    \u0275\u0275listener("click", function RoomAccessoryTooltipComponent_Conditional_4_For_1_For_4_Template_button_click_0_listener() {
+      const ctrl_r2 = \u0275\u0275restoreView(_r1).$implicit;
+      const item_r3 = \u0275\u0275nextContext().$implicit;
+      const ctx_r3 = \u0275\u0275nextContext(2);
+      return \u0275\u0275resetView(ctx_r3.performAction(item_r3.name, ctrl_r2.name));
+    });
+    \u0275\u0275elementStart(1, "icon", 7);
+    \u0275\u0275text(2);
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    const ctrl_r2 = ctx.$implicit;
+    \u0275\u0275property("appTooltip", ctrl_r2.name);
+    \u0275\u0275attribute("aria-label", ctrl_r2.name);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(ctrl_r2.icon);
+  }
+}
+function RoomAccessoryTooltipComponent_Conditional_4_For_1_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 3)(1, "div", 4);
+    \u0275\u0275text(2);
+    \u0275\u0275elementEnd();
+    \u0275\u0275repeaterCreate(3, RoomAccessoryTooltipComponent_Conditional_4_For_1_For_4_Template, 3, 3, "button", 5, \u0275\u0275repeaterTrackByIdentity);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const item_r3 = ctx.$implicit;
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate1(" ", item_r3.name, " ");
+    \u0275\u0275advance();
+    \u0275\u0275repeater(item_r3.controls);
+  }
+}
+function RoomAccessoryTooltipComponent_Conditional_4_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275repeaterCreate(0, RoomAccessoryTooltipComponent_Conditional_4_For_1_Template, 5, 1, "div", 3, \u0275\u0275repeaterTrackByIdentity);
+  }
+  if (rf & 2) {
+    const ctx_r3 = \u0275\u0275nextContext();
+    \u0275\u0275repeater(ctx_r3.list());
+  }
+}
+function RoomAccessoryTooltipComponent_Conditional_5_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 2)(1, "p");
+    \u0275\u0275text(2);
+    \u0275\u0275pipe(3, "translate");
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(3, 1, "APP.CONTROL.ACCESSORIES_EMPTY"));
+  }
+}
+var _RoomAccessoryTooltipComponent = class _RoomAccessoryTooltipComponent {
+  constructor() {
+    this._state = inject(ControlStateService);
+    this._tooltip = inject(CustomTooltipData);
+    this.list = this._state.room_accessories;
+    this.close = () => this._tooltip.close();
+  }
+  get id() {
+    return this._state.id;
+  }
+  performAction(name, method) {
+    const mod = Jp(this.id, "System");
+    if (!mod)
+      return;
+    mod.execute("accessory_exec", [name, method]);
+  }
+};
+_RoomAccessoryTooltipComponent.\u0275fac = function RoomAccessoryTooltipComponent_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _RoomAccessoryTooltipComponent)();
+};
+_RoomAccessoryTooltipComponent.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _RoomAccessoryTooltipComponent, selectors: [["room-accessory-tooltip"]], decls: 6, vars: 4, consts: [[1, "bg-base-100", "my-2", "flex", "flex-col", "items-center", "space-y-2", "rounded-sm", "p-2", "shadow-sm", "max-sm:my-0", "max-sm:flex-1", "max-sm:rounded-none", "max-sm:shadow-none"], [1, "bg-base-200", "w-full", "rounded-sm", "px-4", "py-2", "text-xl", "font-medium", "max-sm:hidden"], [1, "flex", "items-center", "justify-center", "p-8"], [1, "border-base-300", "flex", "w-full", "min-w-[20rem]", "items-center", "space-x-2", "rounded-sm", "border", "p-2", "max-sm:min-w-0"], [1, "flex-1", "pr-8", "pl-2", "font-medium"], ["state", "", "icon", "", "ripple", "", 1, "border-primary", "text-primary", "rounded-sm", "border", "border-solid", 3, "appTooltip"], ["state", "", "icon", "", "ripple", "", 1, "border-primary", "text-primary", "rounded-sm", "border", "border-solid", 3, "click", "appTooltip"], ["aria-hidden", "true"]], template: function RoomAccessoryTooltipComponent_Template(rf, ctx) {
+  var _a;
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 0)(1, "h3", 1);
+    \u0275\u0275text(2);
+    \u0275\u0275pipe(3, "translate");
+    \u0275\u0275elementEnd();
+    \u0275\u0275conditionalCreate(4, RoomAccessoryTooltipComponent_Conditional_4_Template, 2, 0)(5, RoomAccessoryTooltipComponent_Conditional_5_Template, 4, 3, "div", 2);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(3, 2, "APP.CONTROL.ACCESSORIES"), " ");
+    \u0275\u0275advance(2);
+    \u0275\u0275conditional(((_a = ctx.list()) == null ? void 0 : _a.length) ? 4 : 5);
+  }
+}, dependencies: [IconComponent, TooltipDirective, TranslatePipe], encapsulation: 2 });
+var RoomAccessoryTooltipComponent = _RoomAccessoryTooltipComponent;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(RoomAccessoryTooltipComponent, [{
+    type: Component,
+    args: [{ selector: "room-accessory-tooltip", template: `
+        <div
+            class="bg-base-100 my-2 flex flex-col items-center space-y-2 rounded-sm p-2 shadow-sm max-sm:my-0 max-sm:flex-1 max-sm:rounded-none max-sm:shadow-none"
+        >
+            <h3
+                class="bg-base-200 w-full rounded-sm px-4 py-2 text-xl font-medium max-sm:hidden"
+            >
+                {{ 'APP.CONTROL.ACCESSORIES' | translate }}
+            </h3>
+            @if (list()?.length) {
+                @for (item of list(); track item) {
+                    <div
+                        class="border-base-300 flex w-full min-w-[20rem] items-center space-x-2 rounded-sm border p-2 max-sm:min-w-0"
+                    >
+                        <div class="flex-1 pr-8 pl-2 font-medium">
+                            {{ item.name }}
+                        </div>
+                        @for (ctrl of item.controls; track ctrl) {
+                            <button
+                                state
+                                icon
+                                ripple
+                                class="border-primary text-primary rounded-sm border border-solid"
+                                (click)="performAction(item.name, ctrl.name)"
+                                [attr.aria-label]="ctrl.name"
+                                [appTooltip]="ctrl.name"
+                            >
+                                <icon aria-hidden="true">{{ ctrl.icon }}</icon>
+                            </button>
+                        }
+                    </div>
+                }
+            } @else {
+                <div class="flex items-center justify-center p-8">
+                    <p>{{ 'APP.CONTROL.ACCESSORIES_EMPTY' | translate }}</p>
+                </div>
+            }
+        </div>
+    `, imports: [TranslatePipe, IconComponent, TooltipDirective] }]
+  }], null, null);
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(RoomAccessoryTooltipComponent, { className: "RoomAccessoryTooltipComponent", filePath: "apps/control/src/app/ui/room-accessory-tooltip.component.ts", lineNumber: 56 });
+})();
+
+// apps/control/src/app/video-call/video-call-state.service.ts
+var INACTIVE_STATUSES = ["Idle", "Disconnecting"];
+var _VideoCallStateService = class _VideoCallStateService {
+  constructor() {
+    this._control = inject(ControlStateService);
+    this.connected = this._bindTo("connected");
+    this._calls = this._bindTo("calls");
+    this.call = computed(
+      () => {
+        var _a;
+        const calls = this._calls();
+        for (const key in calls) {
+          const status = (_a = calls[key]) == null ? void 0 : _a.Status;
+          if (status && !INACTIVE_STATUSES.includes(status))
+            return calls[key];
+        }
+        return null;
+      },
+      ...ngDevMode ? [{ debugName: "call" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.mic_mute = this._bindTo("mic_mute");
+    this.presentation_mode = this._bindTo("presentation_mode");
+    this.video_layout = this._bindTo("video_layout");
+    this.show_camera_pip = this._bindTo("selfview");
+    this._speaker_track = this._bindTo("speaker_track");
+    this.speaker_track = computed(
+      () => (this._speaker_track() || {})["Status/Cameras/SpeakerTrack/Availability"],
+      ...ngDevMode ? [{ debugName: "speaker_track" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+  }
+  showCameraPIP(state) {
+    return this._exec("show_camera_pip", [state]);
+  }
+  muteMicrophone(state) {
+    return this._exec("mic_mute", [state]);
+  }
+  setVideoLayout(layout) {
+    return this._exec("video_layout", [layout]);
+  }
+  setPresentationMode(mode) {
+    return this._exec("presentation_mode", [mode]);
+  }
+  /** Dial a number. Rejects when the codec fails to dial. */
+  async dial(number) {
+    const id = this._control.id;
+    if (!id)
+      return;
+    return Jp(id, "VidConf").execute("dial", [number]);
+  }
+  async hangup() {
+    const id = this._control.id;
+    if (!id)
+      return;
+    return Jp(id, "VidConf").execute("hangup", []);
+  }
+  sendDTMF(digit) {
+    return this._exec("dtmf_send", [digit]);
+  }
+  async toggleCallOnHold() {
+    const call = this.call();
+    if (!call)
+      return false;
+    return this._exec(call.Status === "OnHold" ? "call_resume" : "call_place_on_hold");
+  }
+  /** Run a VidConf method. Shows an error when it fails. Resolves `true` on success. */
+  async _exec(method, args = []) {
+    const id = this._control.id;
+    if (!id)
+      return false;
+    try {
+      await Jp(id, "VidConf").execute(method, args);
+      return true;
+    } catch (error) {
+      notifyError(i18n("APP.CONTROL.VC_COMMAND_ERROR", {
+        error: errorText(error)
+      }));
+      return false;
+    }
+  }
+  /** Signal that mirrors a VidConf status variable on the active system */
+  _bindTo(name) {
+    return systemBinding(this._control.system_id, "VidConf", name, null);
+  }
+};
+_VideoCallStateService.\u0275fac = function VideoCallStateService_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _VideoCallStateService)();
+};
+_VideoCallStateService.\u0275prov = /* @__PURE__ */ \u0275\u0275defineInjectable({ token: _VideoCallStateService, factory: _VideoCallStateService.\u0275fac, providedIn: "root" });
+var VideoCallStateService = _VideoCallStateService;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(VideoCallStateService, [{
+    type: Injectable,
+    args: [{
+      providedIn: "root"
+    }]
+  }], null, null);
+})();
+
+// apps/control/src/app/topbar-header.component.ts
+var _forTrack05 = ($index, $item) => $item.id;
+function TopbarHeaderComponent_For_6_Conditional_0_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r1 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 8)(1, "button", 9);
+    \u0275\u0275listener("click", function TopbarHeaderComponent_For_6_Conditional_0_Template_button_click_1_listener() {
+      \u0275\u0275restoreView(_r1);
+      const item_r2 = \u0275\u0275nextContext().$implicit;
+      return \u0275\u0275resetView(item_r2.action ? item_r2.action() : "");
+    });
+    \u0275\u0275elementStart(2, "icon", 6);
+    \u0275\u0275text(3);
+    \u0275\u0275elementEnd()()();
+  }
+  if (rf & 2) {
+    const item_r2 = \u0275\u0275nextContext().$implicit;
+    const ctx_r2 = \u0275\u0275nextContext();
+    \u0275\u0275styleProp("z-index", (item_r2.id === "join" || item_r2.id === "power") && ctx_r2.locked() ? "99" : "");
+    \u0275\u0275property("content", ctx_r2.cmp[item_r2.id]);
+    \u0275\u0275advance();
+    \u0275\u0275classProp("bg-success!", item_r2.enabled);
+    \u0275\u0275attribute("type", item_r2.id)("aria-label", item_r2.name);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(item_r2.icon);
+  }
+}
+function TopbarHeaderComponent_For_6_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275conditionalCreate(0, TopbarHeaderComponent_For_6_Conditional_0_Template, 4, 8, "div", 7);
+  }
+  if (rf & 2) {
+    const item_r2 = ctx.$implicit;
+    \u0275\u0275conditional(item_r2.show ? 0 : -1);
+  }
+}
+function TopbarHeaderComponent_ng_template_11_For_2_Conditional_0_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r4 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "button", 12);
+    \u0275\u0275listener("click", function TopbarHeaderComponent_ng_template_11_For_2_Conditional_0_Template_button_click_0_listener() {
+      \u0275\u0275restoreView(_r4);
+      const item_r5 = \u0275\u0275nextContext().$implicit;
+      const ctx_r2 = \u0275\u0275nextContext(2);
+      return \u0275\u0275resetView(ctx_r2.openAction(item_r5));
+    });
+    \u0275\u0275elementStart(1, "div", 13)(2, "icon", 14);
+    \u0275\u0275text(3);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(4, "span");
+    \u0275\u0275text(5);
+    \u0275\u0275elementEnd()()();
+  }
+  if (rf & 2) {
+    const item_r5 = \u0275\u0275nextContext().$implicit;
+    \u0275\u0275attribute("type", item_r5.id);
+    \u0275\u0275advance(3);
+    \u0275\u0275textInterpolate(item_r5.icon);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(item_r5.name);
+  }
+}
+function TopbarHeaderComponent_ng_template_11_For_2_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275conditionalCreate(0, TopbarHeaderComponent_ng_template_11_For_2_Conditional_0_Template, 6, 3, "button", 11);
+  }
+  if (rf & 2) {
+    const item_r5 = ctx.$implicit;
+    const ctx_r2 = \u0275\u0275nextContext(2);
+    \u0275\u0275conditional(item_r5.show && (!ctx_r2.locked() || item_r5.id === "join" || item_r5.id === "power") ? 0 : -1);
+  }
+}
+function TopbarHeaderComponent_ng_template_11_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 10);
+    \u0275\u0275repeaterCreate(1, TopbarHeaderComponent_ng_template_11_For_2_Template, 1, 1, null, null, _forTrack05);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r2 = \u0275\u0275nextContext();
+    \u0275\u0275advance();
+    \u0275\u0275repeater(ctx_r2.action_list());
+  }
+}
+var CHANGE_ROOM_HOLD_MS = 3e3;
+var TOOLTIP;
+(function(TOOLTIP2) {
+  TOOLTIP2[TOOLTIP2["PHONE"] = 0] = "PHONE";
+  TOOLTIP2[TOOLTIP2["LIGHT_SCENES"] = 1] = "LIGHT_SCENES";
+  TOOLTIP2[TOOLTIP2["LIGHTS"] = 2] = "LIGHTS";
+  TOOLTIP2[TOOLTIP2["LIGHT_LEVELS"] = 3] = "LIGHT_LEVELS";
+  TOOLTIP2[TOOLTIP2["ACCESSORIES"] = 4] = "ACCESSORIES";
+  TOOLTIP2[TOOLTIP2["MICS"] = 5] = "MICS";
+  TOOLTIP2[TOOLTIP2["CAMERA"] = 6] = "CAMERA";
+  TOOLTIP2[TOOLTIP2["HELP"] = 7] = "HELP";
+  TOOLTIP2[TOOLTIP2["JOIN"] = 8] = "JOIN";
+  TOOLTIP2[TOOLTIP2["POWER"] = 9] = "POWER";
+})(TOOLTIP || (TOOLTIP = {}));
+var _TopbarHeaderComponent = class _TopbarHeaderComponent extends AsyncHandler {
+  constructor() {
+    super(...arguments);
+    this._state = inject(ControlStateService);
+    this._call = inject(VideoCallStateService);
+    this._dialog = inject(Dialog);
+    this._action_ref = null;
+    this.system = this._state.system;
+    this.join_status = this._state.join_status;
+    this.locked = computed(
+      () => !this.join_status()[0] && !!this.join_status()[1],
+      ...ngDevMode ? [{ debugName: "locked" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._mic_list = this._state.mic_list;
+    this._camera_list = this._state.camera_list;
+    this._lights_list = this._state.lights;
+    this._room_accessories = this._state.room_accessories;
+    this._microphones = this._state.microphones;
+    this._join_modes = this._state.join_modes;
+    this._joined = this._state.joined;
+    this._speaker_track = this._call.speaker_track;
+    this._lighting_scenes = this._state.lighting_scenes;
+    this._help_items = this._state.help_items;
+    this._hide_join_button = this._state.hide_join_button;
+    this._lighting_levels = this._state.lighting_levels;
+    this.cmp = {
+      phone: PhoneDiallingTooltipComponent,
+      lighting: LightingTooltipComponent,
+      lighting_levels: LightingLevelsTooltipComponent,
+      lighting_scenes: LightingSceneTooltipComponent,
+      power: PowerTooltipComponent,
+      blinds: RoomAccessoryTooltipComponent,
+      camera: CameraTooltipComponent,
+      mics: MicrophoneTooltipComponent,
+      join: JoinRoomTooltipComponent
+    };
+    this._base_actions = [
+      {
+        id: "phone",
+        name: i18n("APP.CONTROL.ACTION_PHONE"),
+        icon: "call",
+        show: true,
+        enabled: false
+      },
+      {
+        id: "lighting_scenes",
+        name: i18n("APP.CONTROL.ACTION_LIGHT_SCENES"),
+        icon: "emoji_objects",
+        show: true,
+        enabled: false
+      },
+      {
+        id: "lighting",
+        name: i18n("APP.CONTROL.ACTION_LIGHTING"),
+        icon: "brightness_high",
+        show: true,
+        enabled: false
+      },
+      {
+        id: "lighting_levels",
+        name: i18n("APP.CONTROL.ACTION_LIGHTING_LEVELS"),
+        icon: "light",
+        show: true,
+        enabled: false
+      },
+      {
+        id: "blinds",
+        name: i18n("APP.CONTROL.ACTION_ACCESSORIES"),
+        icon: "unfold_more",
+        show: true,
+        enabled: false
+      },
+      {
+        id: "mics",
+        name: i18n("APP.CONTROL.ACTION_MICS"),
+        icon: "mic",
+        show: true,
+        enabled: false
+      },
+      {
+        id: "camera",
+        name: i18n("APP.CONTROL.ACTION_CAMERAS"),
+        icon: "photo_camera",
+        show: true,
+        enabled: false
+      },
+      {
+        id: "help",
+        name: i18n("APP.CONTROL.ACTION_HELP"),
+        icon: "help",
+        show: true,
+        enabled: false,
+        action: () => this.viewHelp()
+      },
+      {
+        id: "join",
+        name: i18n("APP.CONTROL.ACTION_JOIN_ROOMS"),
+        icon: "link",
+        show: true,
+        enabled: false
+      },
+      {
+        id: "power",
+        name: i18n("APP.CONTROL.ACTION_POWER"),
+        icon: "power_settings_new",
+        show: true,
+        enabled: false
+      }
+    ];
+    this.action_list = computed(
+      () => {
+        var _a;
+        const system = this.system();
+        const mics = this._mic_list();
+        const cams = this._camera_list();
+        const lights = this._lights_list();
+        const accessories = this._room_accessories();
+        const microphones = this._microphones();
+        const join_modes = this._join_modes();
+        const joined = this._joined();
+        const speaker_track = this._speaker_track();
+        const l_scenes = this._lighting_scenes();
+        const help_items = this._help_items();
+        const hide_join_button = this._hide_join_button();
+        const light_levels = this._lighting_levels();
+        const actions = this._base_actions.map((action) => __spreadValues({}, action));
+        actions[TOOLTIP.PHONE].show = !!(system == null ? void 0 : system.dial_bindings);
+        actions[TOOLTIP.PHONE].enabled = (system == null ? void 0 : system.offhook) || (system == null ? void 0 : system.ringing);
+        actions[TOOLTIP.LIGHTS].show = (lights == null ? void 0 : lights.length) > 0;
+        actions[TOOLTIP.ACCESSORIES].show = (accessories == null ? void 0 : accessories.length) > 0;
+        actions[TOOLTIP.MICS].show = (mics == null ? void 0 : mics.length) > 0 || (microphones == null ? void 0 : microphones.length) > 0;
+        actions[TOOLTIP.JOIN].show = !hide_join_button && Object.keys(join_modes || {}).length > 1;
+        actions[TOOLTIP.JOIN].enabled = ((_a = joined == null ? void 0 : joined.room_ids) == null ? void 0 : _a.length) > 1;
+        actions[TOOLTIP.CAMERA].show = (cams == null ? void 0 : cams.length) > 0 && !speaker_track;
+        actions[TOOLTIP.HELP].show = (help_items == null ? void 0 : help_items.length) > 0;
+        actions[TOOLTIP.LIGHT_LEVELS].show = light_levels != null;
+        actions[TOOLTIP.LIGHT_SCENES].show = (l_scenes == null ? void 0 : l_scenes.length) > 0;
+        return actions;
+      },
+      ...ngDevMode ? [{ debugName: "action_list" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.viewHelp = () => this._state.viewHelp();
+    this.logo = themedLogo();
+    this._can_change_room = this._state.canChangeRoom();
+  }
+  /** Run a menu action on phones. Popup actions open in a fullscreen dialog. */
+  openAction(item) {
+    var _a;
+    if (item.action)
+      return item.action();
+    const component = this.cmp[item.id];
+    if (!component)
+      return;
+    (_a = this._action_ref) == null ? void 0 : _a.close();
+    this._action_ref = this._dialog.open(ActionModalComponent, __spreadProps(__spreadValues({}, FULLSCREEN_DIALOG), {
+      ariaLabelledBy: ACTION_MODAL_TITLE_ID,
+      data: { title: item.name, component }
+    }));
+  }
+  /** Close the action dialog with the topbar, as the tooltip does. For example, after power off. */
+  ngOnDestroy() {
+    var _a;
+    (_a = this._action_ref) == null ? void 0 : _a.close();
+    super.ngOnDestroy();
+  }
+  /** Start the logo hold that opens the change room prompt */
+  startHold() {
+    if (!this._can_change_room)
+      return;
+    this.timeout("change_room", () => this._state.changeRoom(), CHANGE_ROOM_HOLD_MS);
+  }
+  cancelHold() {
+    this.clearTimeout("change_room");
+  }
+};
+_TopbarHeaderComponent.\u0275fac = /* @__PURE__ */ (() => {
+  let \u0275TopbarHeaderComponent_BaseFactory;
+  return function TopbarHeaderComponent_Factory(__ngFactoryType__) {
+    return (\u0275TopbarHeaderComponent_BaseFactory || (\u0275TopbarHeaderComponent_BaseFactory = \u0275\u0275getInheritedFactory(_TopbarHeaderComponent)))(__ngFactoryType__ || _TopbarHeaderComponent);
+  };
+})();
+_TopbarHeaderComponent.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _TopbarHeaderComponent, selectors: [["topbar-header"]], features: [\u0275\u0275InheritDefinitionFeature], decls: 13, vars: 8, consts: [["menu", ""], [1, "shrink-0", "px-3", "sm:flex-1", "sm:px-4"], ["auth", "", "alt", "Logo", "draggable", "false", 1, "h-8", "select-none", "sm:h-12", 3, "pointerdown", "pointerup", "pointerleave", "pointercancel", "contextmenu", "source"], [1, "text-base-content", "min-w-0", "flex-1", "truncate", "px-2", "py-4", "text-lg", "sm:flex-none", "sm:px-4"], [1, "hidden", "flex-1", "items-center", "justify-end", "space-x-2", "p-4", "sm:flex"], ["icon", "", "default", "", "ripple", "", 1, "sm:hidden", 3, "cdkMenuTriggerFor"], ["aria-hidden", "true"], ["customTooltip", "", 3, "content", "z-index"], ["customTooltip", "", 3, "content"], ["icon", "", "default", "", "ripple", "", 3, "click"], ["cdkMenu", ""], ["cdkMenuItem", ""], ["cdkMenuItem", "", 3, "click"], [1, "flex", "items-center", "text-base"], ["aria-hidden", "true", 1, "mr-2"]], template: function TopbarHeaderComponent_Template(rf, ctx) {
+  var _a;
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 1)(1, "img", 2);
+    \u0275\u0275listener("pointerdown", function TopbarHeaderComponent_Template_img_pointerdown_1_listener() {
+      return ctx.startHold();
+    })("pointerup", function TopbarHeaderComponent_Template_img_pointerup_1_listener() {
+      return ctx.cancelHold();
+    })("pointerleave", function TopbarHeaderComponent_Template_img_pointerleave_1_listener() {
+      return ctx.cancelHold();
+    })("pointercancel", function TopbarHeaderComponent_Template_img_pointercancel_1_listener() {
+      return ctx.cancelHold();
+    })("contextmenu", function TopbarHeaderComponent_Template_img_contextmenu_1_listener($event) {
+      return $event.preventDefault();
+    });
+    \u0275\u0275elementEnd()();
+    \u0275\u0275elementStart(2, "div", 3);
+    \u0275\u0275text(3);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(4, "div", 4);
+    \u0275\u0275repeaterCreate(5, TopbarHeaderComponent_For_6_Template, 1, 1, null, null, _forTrack05);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(7, "button", 5);
+    \u0275\u0275pipe(8, "translate");
+    \u0275\u0275elementStart(9, "icon", 6);
+    \u0275\u0275text(10, "more_vert");
+    \u0275\u0275elementEnd()();
+    \u0275\u0275template(11, TopbarHeaderComponent_ng_template_11_Template, 3, 0, "ng-template", null, 0, \u0275\u0275templateRefExtractor);
+  }
+  if (rf & 2) {
+    const menu_r6 = \u0275\u0275reference(12);
+    \u0275\u0275advance();
+    \u0275\u0275property("source", ctx.logo());
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate1(" ", (_a = ctx.system()) == null ? void 0 : _a.name, " ");
+    \u0275\u0275advance(2);
+    \u0275\u0275repeater(ctx.action_list());
+    \u0275\u0275advance(2);
+    \u0275\u0275styleProp("z-index", ctx.locked() ? "99" : "");
+    \u0275\u0275property("cdkMenuTriggerFor", menu_r6);
+    \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(8, 6, "APP.CONTROL.ACTIONS"));
+  }
+}, dependencies: [
+  CdkMenu,
+  CdkMenuItem,
+  CdkMenuTrigger,
+  CustomTooltipComponent,
+  IconComponent,
+  AuthenticatedImageDirective,
+  TranslatePipe
+], styles: ["\n[_nghost-%COMP%] {\n  display: flex;\n  align-items: center;\n}\nimg[_ngcontent-%COMP%] {\n  max-height: calc(100% - 1rem);\n}\nbutton[_ngcontent-%COMP%] {\n  border-radius: 0.25rem;\n  background-color: rgba(255, 255, 255, 0.15);\n}\n/*# sourceMappingURL=topbar-header.component.css.map */"] });
+var TopbarHeaderComponent = _TopbarHeaderComponent;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(TopbarHeaderComponent, [{
+    type: Component,
+    args: [{ selector: "topbar-header", template: `
+        <div class="shrink-0 px-3 sm:flex-1 sm:px-4">
+            <img
+                auth
+                class="h-8 select-none sm:h-12"
+                alt="Logo"
+                draggable="false"
+                [source]="logo()"
+                (pointerdown)="startHold()"
+                (pointerup)="cancelHold()"
+                (pointerleave)="cancelHold()"
+                (pointercancel)="cancelHold()"
+                (contextmenu)="$event.preventDefault()"
+            />
+        </div>
+        <div
+            class="text-base-content min-w-0 flex-1 truncate px-2 py-4 text-lg sm:flex-none sm:px-4"
+        >
+            {{ system()?.name }}
+        </div>
+        <div
+            class="hidden flex-1 items-center justify-end space-x-2 p-4 sm:flex"
+        >
+            @for (item of action_list(); track item.id) {
+                @if (item.show) {
+                    <div
+                        customTooltip
+                        [content]="cmp[item.id]"
+                        [style.z-index]="
+                            (item.id === 'join' || item.id === 'power') &&
+                            locked()
+                                ? '99'
+                                : ''
+                        "
+                    >
+                        <button
+                            icon
+                            default
+                            ripple
+                            [attr.type]="item.id"
+                            [attr.aria-label]="item.name"
+                            [class.bg-success!]="item.enabled"
+                            (click)="item.action ? item.action() : ''"
+                        >
+                            <icon aria-hidden="true">{{ item.icon }}</icon>
+                        </button>
+                    </div>
+                }
+            }
+        </div>
+        <button
+            icon
+            default
+            ripple
+            [cdkMenuTriggerFor]="menu"
+            class="sm:hidden"
+            [style.z-index]="locked() ? '99' : ''"
+            [attr.aria-label]="'APP.CONTROL.ACTIONS' | translate"
+        >
+            <icon aria-hidden="true">more_vert</icon>
+        </button>
+        <ng-template #menu
+            ><div cdkMenu>
+                @for (item of action_list(); track item.id) {
+                    @if (
+                        item.show &&
+                        (!locked() || item.id === 'join' || item.id === 'power')
+                    ) {
+                        <button
+                            cdkMenuItem
+                            [attr.type]="item.id"
+                            (click)="openAction(item)"
+                        >
+                            <div class="flex items-center text-base">
+                                <icon aria-hidden="true" class="mr-2">{{
+                                    item.icon
+                                }}</icon>
+                                <span>{{ item.name }}</span>
+                            </div>
+                        </button>
+                    }
+                }
+            </div></ng-template
+        >
+    `, imports: [
+      CdkMenu,
+      CdkMenuItem,
+      CdkMenuTrigger,
+      CustomTooltipComponent,
+      IconComponent,
+      AuthenticatedImageDirective,
+      TranslatePipe
+    ], styles: ["/* angular:styles/component:css;899ccc7ed5132c6d2908ee18e4342c82da91e820bd29409075a9a47d83d2f412;/home/runner/work/user-interfaces/user-interfaces/apps/control/src/app/topbar-header.component.ts */\n:host {\n  display: flex;\n  align-items: center;\n}\nimg {\n  max-height: calc(100% - 1rem);\n}\nbutton {\n  border-radius: 0.25rem;\n  background-color: rgba(255, 255, 255, 0.15);\n}\n/*# sourceMappingURL=topbar-header.component.css.map */\n"] }]
+  }], null, null);
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(TopbarHeaderComponent, { className: "TopbarHeaderComponent", filePath: "apps/control/src/app/topbar-header.component.ts", lineNumber: 158 });
+})();
+
+// apps/control/src/app/ui/connecting.component.ts
+var _c012 = (a0) => ({ id: a0 });
+function ControlConnectingComponent_Conditional_5_Conditional_7_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r3 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "button", 7);
+    \u0275\u0275listener("click", function ControlConnectingComponent_Conditional_5_Conditional_7_Template_button_click_0_listener() {
+      \u0275\u0275restoreView(_r3);
+      const ctx_r1 = \u0275\u0275nextContext(2);
+      return \u0275\u0275resetView(ctx_r1.changeRoom());
+    });
+    \u0275\u0275text(1);
+    \u0275\u0275pipe(2, "translate");
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(2, 1, "APP.CONTROL.CHANGE_ROOM"), " ");
+  }
+}
+function ControlConnectingComponent_Conditional_5_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r1 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "p", 3);
+    \u0275\u0275animateEnter("motion-fade-in");
+    \u0275\u0275text(1);
+    \u0275\u0275pipe(2, "translate");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(3, "div", 4);
+    \u0275\u0275animateEnter("motion-fade-in");
+    \u0275\u0275elementStart(4, "button", 5);
+    \u0275\u0275listener("click", function ControlConnectingComponent_Conditional_5_Template_button_click_4_listener() {
+      \u0275\u0275restoreView(_r1);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.retry());
+    });
+    \u0275\u0275text(5);
+    \u0275\u0275pipe(6, "translate");
+    \u0275\u0275elementEnd();
+    \u0275\u0275conditionalCreate(7, ControlConnectingComponent_Conditional_5_Conditional_7_Template, 3, 3, "button", 6);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext();
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(2, 3, "APP.CONTROL.CONNECTING_SLOW"), " ");
+    \u0275\u0275advance(4);
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(6, 5, "COMMON.RETRY"), " ");
+    \u0275\u0275advance(2);
+    \u0275\u0275conditional(ctx_r1.can_change_room ? 7 : -1);
+  }
+}
+var SLOW_CONNECT_MS = 30 * 1e3;
+var _ControlConnectingComponent = class _ControlConnectingComponent extends AsyncHandler {
+  constructor() {
+    super();
+    this._state = inject(ControlStateService);
+    this.id = this._state.system_id;
+    this.can_change_room = this._state.canChangeRoom();
+    this.slow = signal(
+      false,
+      ...ngDevMode ? [{ debugName: "slow" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.retry = () => window.location.reload();
+    this.changeRoom = () => this._state.changeRoom();
+    this.timeout("slow", () => this.slow.set(true), SLOW_CONNECT_MS);
+  }
+};
+_ControlConnectingComponent.\u0275fac = function ControlConnectingComponent_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _ControlConnectingComponent)();
+};
+_ControlConnectingComponent.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _ControlConnectingComponent, selectors: [["control-connecting"]], features: [\u0275\u0275InheritDefinitionFeature], decls: 6, vars: 8, consts: [["name", "loader", 1, "bg-base-100", "text-base-content", "absolute", "inset-0", "flex", "flex-col", "items-center", "justify-center"], [1, "mb-4", 3, "diameter"], [1, "my-4", "text-2xl"], [1, "mb-4", "text-base", "opacity-60"], [1, "flex", "space-x-2"], ["btn", "", "ripple", "", 1, "w-40", 3, "click"], ["btn", "", "ripple", "", "change-room", "", 1, "inverse", "w-40"], ["btn", "", "ripple", "", "change-room", "", 1, "inverse", "w-40", 3, "click"]], template: function ControlConnectingComponent_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 0);
+    \u0275\u0275element(1, "app-spinner", 1);
+    \u0275\u0275elementStart(2, "div", 2);
+    \u0275\u0275text(3);
+    \u0275\u0275pipe(4, "translate");
+    \u0275\u0275elementEnd();
+    \u0275\u0275conditionalCreate(5, ControlConnectingComponent_Conditional_5_Template, 8, 7);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance();
+    \u0275\u0275property("diameter", 64);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind2(4, 3, "APP.CONTROL.CONNECTING", \u0275\u0275pureFunction1(6, _c012, ctx.id())), " ");
+    \u0275\u0275advance(2);
+    \u0275\u0275conditional(ctx.slow() ? 5 : -1);
+  }
+}, dependencies: [SpinnerComponent, TranslatePipe], styles: [`
+[name=loader][_ngcontent-%COMP%] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 304 304' width='304' height='304'%3E%3Cpath fill='%23000' fill-opacity='0.05' d='M44.1 224a5 5 0 1 1 0 2H0v-2h44.1zm160 48a5 5 0 1 1 0 2H82v-2h122.1zm57.8-46a5 5 0 1 1 0-2H304v2h-42.1zm0 16a5 5 0 1 1 0-2H304v2h-42.1zm6.2-114a5 5 0 1 1 0 2h-86.2a5 5 0 1 1 0-2h86.2zm-256-48a5 5 0 1 1 0 2H0v-2h12.1zm185.8 34a5 5 0 1 1 0-2h86.2a5 5 0 1 1 0 2h-86.2zM258 12.1a5 5 0 1 1-2 0V0h2v12.1zm-64 208a5 5 0 1 1-2 0v-54.2a5 5 0 1 1 2 0v54.2zm48-198.2V80h62v2h-64V21.9a5 5 0 1 1 2 0zm16 16V64h46v2h-48V37.9a5 5 0 1 1 2 0zm-128 96V208h16v12.1a5 5 0 1 1-2 0V210h-16v-76.1a5 5 0 1 1 2 0zm-5.9-21.9a5 5 0 1 1 0 2H114v48H85.9a5 5 0 1 1 0-2H112v-48h12.1zm-6.2 130a5 5 0 1 1 0-2H176v-74.1a5 5 0 1 1 2 0V242h-60.1zm-16-64a5 5 0 1 1 0-2H114v48h10.1a5 5 0 1 1 0 2H112v-48h-10.1zM66 284.1a5 5 0 1 1-2 0V274H50v30h-2v-32h18v12.1zM236.1 176a5 5 0 1 1 0 2H226v94h48v32h-2v-30h-48v-98h12.1zm25.8-30a5 5 0 1 1 0-2H274v44.1a5 5 0 1 1-2 0V146h-10.1zm-64 96a5 5 0 1 1 0-2H208v-80h16v-14h-42.1a5 5 0 1 1 0-2H226v18h-16v80h-12.1zm86.2-210a5 5 0 1 1 0 2H272V0h2v32h10.1zM98 101.9V146H53.9a5 5 0 1 1 0-2H96v-42.1a5 5 0 1 1 2 0zM53.9 34a5 5 0 1 1 0-2H80V0h2v34H53.9zm60.1 3.9V66H82v64H69.9a5 5 0 1 1 0-2H80V64h32V37.9a5 5 0 1 1 2 0zM101.9 82a5 5 0 1 1 0-2H128V37.9a5 5 0 1 1 2 0V82h-28.1zm16-64a5 5 0 1 1 0-2H146v44.1a5 5 0 1 1-2 0V18h-26.1zm102.2 270a5 5 0 1 1 0 2H98v14h-2v-16h124.1zM242 149.9V160h16v34h-16v62h48v48h-2v-46h-48v-66h16v-30h-16v-12.1a5 5 0 1 1 2 0zM53.9 18a5 5 0 1 1 0-2H64V2H48V0h18v18H53.9zm112 32a5 5 0 1 1 0-2H192V0h50v2h-48v48h-28.1zm-48-48a5 5 0 0 1-9.8-2h2.07a3 3 0 1 0 5.66 0H178v34h-18V21.9a5 5 0 1 1 2 0V32h14V2h-58.1zm0 96a5 5 0 1 1 0-2H137l32-32h39V21.9a5 5 0 1 1 2 0V66h-40.17l-32 32H117.9zm28.1 90.1a5 5 0 1 1-2 0v-76.51L175.59 80H224V21.9a5 5 0 1 1 2 0V82h-49.59L146 112.41v75.69zm16 32a5 5 0 1 1-2 0v-99.51L184.59 96H300.1a5 5 0 0 1 3.9-3.9v2.07a3 3 0 0 0 0 5.66v2.07a5 5 0 0 1-3.9-3.9H185.41L162 121.41v98.69zm-144-64a5 5 0 1 1-2 0v-3.51l48-48V48h32V0h2v50H66v55.41l-48 48v2.69zM50 53.9v43.51l-48 48V208h26.1a5 5 0 1 1 0 2H0v-65.41l48-48V53.9a5 5 0 1 1 2 0zm-16 16V89.41l-34 34v-2.82l32-32V69.9a5 5 0 1 1 2 0zM12.1 32a5 5 0 1 1 0 2H9.41L0 43.41V40.6L8.59 32h3.51zm265.8 18a5 5 0 1 1 0-2h18.69l7.41-7.41v2.82L297.41 50H277.9zm-16 160a5 5 0 1 1 0-2H288v-71.41l16-16v2.82l-14 14V210h-28.1zm-208 32a5 5 0 1 1 0-2H64v-22.59L40.59 194H21.9a5 5 0 1 1 0-2H41.41L66 216.59V242H53.9zm150.2 14a5 5 0 1 1 0 2H96v-56.6L56.6 162H37.9a5 5 0 1 1 0-2h19.5L98 200.6V256h106.1zm-150.2 2a5 5 0 1 1 0-2H80v-46.59L48.59 178H21.9a5 5 0 1 1 0-2H49.41L82 208.59V258H53.9zM34 39.8v1.61L9.41 66H0v-2h8.59L32 40.59V0h2v39.8zM2 300.1a5 5 0 0 1 3.9 3.9H3.83A3 3 0 0 0 0 302.17V256h18v48h-2v-46H2v42.1zM34 241v63h-2v-62H0v-2h34v1zM17 18H0v-2h16V0h2v18h-1zm273-2h14v2h-16V0h2v16zm-32 273v15h-2v-14h-14v14h-2v-16h18v1zM0 92.1A5.02 5.02 0 0 1 6 97a5 5 0 0 1-6 4.9v-2.07a3 3 0 1 0 0-5.66V92.1zM80 272h2v32h-2v-32zm37.9 32h-2.07a3 3 0 0 0-5.66 0h-2.07a5 5 0 0 1 9.8 0zM5.9 0A5.02 5.02 0 0 1 0 5.9V3.83A3 3 0 0 0 3.83 0H5.9zm294.2 0h2.07A3 3 0 0 0 304 3.83V5.9a5 5 0 0 1-3.9-5.9zm3.9 300.1v2.07a3 3 0 0 0-1.83 1.83h-2.07a5 5 0 0 1 3.9-3.9zM97 100a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0-16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-48 32a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm32 48a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-16 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm32-16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0-32a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16 32a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm32 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0-16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-16-64a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16 96a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16-144a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 32a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16-32a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16-16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-96 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16-32a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm96 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-16-64a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16-16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-32 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0-16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-16 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-16 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-16 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM49 36a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-32 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm32 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM33 68a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16-48a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 240a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16 32a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-16-64a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-16-32a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm80-176a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-16-16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm32 48a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16-16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0-32a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm112 176a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-16 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM17 180a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0-32a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM17 84a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm32 64a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16-16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'%3E%3C/path%3E%3C/svg%3E");
+}
+/*# sourceMappingURL=connecting.component.css.map */`] });
+var ControlConnectingComponent = _ControlConnectingComponent;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(ControlConnectingComponent, [{
+    type: Component,
+    args: [{ selector: "control-connecting", template: `
+        <div
+            name="loader"
+            class="bg-base-100 text-base-content absolute inset-0 flex flex-col items-center justify-center"
+        >
+            <app-spinner class="mb-4" [diameter]="64"></app-spinner>
+            <div class="my-4 text-2xl">
+                {{ 'APP.CONTROL.CONNECTING' | translate: { id: id() } }}
+            </div>
+            @if (slow()) {
+                <p
+                    animate.enter="motion-fade-in"
+                    class="mb-4 text-base opacity-60"
+                >
+                    {{ 'APP.CONTROL.CONNECTING_SLOW' | translate }}
+                </p>
+                <div animate.enter="motion-fade-in" class="flex space-x-2">
+                    <button btn ripple class="w-40" (click)="retry()">
+                        {{ 'COMMON.RETRY' | translate }}
+                    </button>
+                    @if (can_change_room) {
+                        <button
+                            btn
+                            ripple
+                            change-room
+                            class="inverse w-40"
+                            (click)="changeRoom()"
+                        >
+                            {{ 'APP.CONTROL.CHANGE_ROOM' | translate }}
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+    `, imports: [SpinnerComponent, TranslatePipe], styles: [`/* angular:styles/component:css;754df31f511b02eb97f1a68b04c4447bf4e083500e2275f0555f7f3724af6914;/home/runner/work/user-interfaces/user-interfaces/apps/control/src/app/ui/connecting.component.ts */
+[name=loader] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 304 304' width='304' height='304'%3E%3Cpath fill='%23000' fill-opacity='0.05' d='M44.1 224a5 5 0 1 1 0 2H0v-2h44.1zm160 48a5 5 0 1 1 0 2H82v-2h122.1zm57.8-46a5 5 0 1 1 0-2H304v2h-42.1zm0 16a5 5 0 1 1 0-2H304v2h-42.1zm6.2-114a5 5 0 1 1 0 2h-86.2a5 5 0 1 1 0-2h86.2zm-256-48a5 5 0 1 1 0 2H0v-2h12.1zm185.8 34a5 5 0 1 1 0-2h86.2a5 5 0 1 1 0 2h-86.2zM258 12.1a5 5 0 1 1-2 0V0h2v12.1zm-64 208a5 5 0 1 1-2 0v-54.2a5 5 0 1 1 2 0v54.2zm48-198.2V80h62v2h-64V21.9a5 5 0 1 1 2 0zm16 16V64h46v2h-48V37.9a5 5 0 1 1 2 0zm-128 96V208h16v12.1a5 5 0 1 1-2 0V210h-16v-76.1a5 5 0 1 1 2 0zm-5.9-21.9a5 5 0 1 1 0 2H114v48H85.9a5 5 0 1 1 0-2H112v-48h12.1zm-6.2 130a5 5 0 1 1 0-2H176v-74.1a5 5 0 1 1 2 0V242h-60.1zm-16-64a5 5 0 1 1 0-2H114v48h10.1a5 5 0 1 1 0 2H112v-48h-10.1zM66 284.1a5 5 0 1 1-2 0V274H50v30h-2v-32h18v12.1zM236.1 176a5 5 0 1 1 0 2H226v94h48v32h-2v-30h-48v-98h12.1zm25.8-30a5 5 0 1 1 0-2H274v44.1a5 5 0 1 1-2 0V146h-10.1zm-64 96a5 5 0 1 1 0-2H208v-80h16v-14h-42.1a5 5 0 1 1 0-2H226v18h-16v80h-12.1zm86.2-210a5 5 0 1 1 0 2H272V0h2v32h10.1zM98 101.9V146H53.9a5 5 0 1 1 0-2H96v-42.1a5 5 0 1 1 2 0zM53.9 34a5 5 0 1 1 0-2H80V0h2v34H53.9zm60.1 3.9V66H82v64H69.9a5 5 0 1 1 0-2H80V64h32V37.9a5 5 0 1 1 2 0zM101.9 82a5 5 0 1 1 0-2H128V37.9a5 5 0 1 1 2 0V82h-28.1zm16-64a5 5 0 1 1 0-2H146v44.1a5 5 0 1 1-2 0V18h-26.1zm102.2 270a5 5 0 1 1 0 2H98v14h-2v-16h124.1zM242 149.9V160h16v34h-16v62h48v48h-2v-46h-48v-66h16v-30h-16v-12.1a5 5 0 1 1 2 0zM53.9 18a5 5 0 1 1 0-2H64V2H48V0h18v18H53.9zm112 32a5 5 0 1 1 0-2H192V0h50v2h-48v48h-28.1zm-48-48a5 5 0 0 1-9.8-2h2.07a3 3 0 1 0 5.66 0H178v34h-18V21.9a5 5 0 1 1 2 0V32h14V2h-58.1zm0 96a5 5 0 1 1 0-2H137l32-32h39V21.9a5 5 0 1 1 2 0V66h-40.17l-32 32H117.9zm28.1 90.1a5 5 0 1 1-2 0v-76.51L175.59 80H224V21.9a5 5 0 1 1 2 0V82h-49.59L146 112.41v75.69zm16 32a5 5 0 1 1-2 0v-99.51L184.59 96H300.1a5 5 0 0 1 3.9-3.9v2.07a3 3 0 0 0 0 5.66v2.07a5 5 0 0 1-3.9-3.9H185.41L162 121.41v98.69zm-144-64a5 5 0 1 1-2 0v-3.51l48-48V48h32V0h2v50H66v55.41l-48 48v2.69zM50 53.9v43.51l-48 48V208h26.1a5 5 0 1 1 0 2H0v-65.41l48-48V53.9a5 5 0 1 1 2 0zm-16 16V89.41l-34 34v-2.82l32-32V69.9a5 5 0 1 1 2 0zM12.1 32a5 5 0 1 1 0 2H9.41L0 43.41V40.6L8.59 32h3.51zm265.8 18a5 5 0 1 1 0-2h18.69l7.41-7.41v2.82L297.41 50H277.9zm-16 160a5 5 0 1 1 0-2H288v-71.41l16-16v2.82l-14 14V210h-28.1zm-208 32a5 5 0 1 1 0-2H64v-22.59L40.59 194H21.9a5 5 0 1 1 0-2H41.41L66 216.59V242H53.9zm150.2 14a5 5 0 1 1 0 2H96v-56.6L56.6 162H37.9a5 5 0 1 1 0-2h19.5L98 200.6V256h106.1zm-150.2 2a5 5 0 1 1 0-2H80v-46.59L48.59 178H21.9a5 5 0 1 1 0-2H49.41L82 208.59V258H53.9zM34 39.8v1.61L9.41 66H0v-2h8.59L32 40.59V0h2v39.8zM2 300.1a5 5 0 0 1 3.9 3.9H3.83A3 3 0 0 0 0 302.17V256h18v48h-2v-46H2v42.1zM34 241v63h-2v-62H0v-2h34v1zM17 18H0v-2h16V0h2v18h-1zm273-2h14v2h-16V0h2v16zm-32 273v15h-2v-14h-14v14h-2v-16h18v1zM0 92.1A5.02 5.02 0 0 1 6 97a5 5 0 0 1-6 4.9v-2.07a3 3 0 1 0 0-5.66V92.1zM80 272h2v32h-2v-32zm37.9 32h-2.07a3 3 0 0 0-5.66 0h-2.07a5 5 0 0 1 9.8 0zM5.9 0A5.02 5.02 0 0 1 0 5.9V3.83A3 3 0 0 0 3.83 0H5.9zm294.2 0h2.07A3 3 0 0 0 304 3.83V5.9a5 5 0 0 1-3.9-5.9zm3.9 300.1v2.07a3 3 0 0 0-1.83 1.83h-2.07a5 5 0 0 1 3.9-3.9zM97 100a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0-16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-48 32a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm32 48a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-16 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm32-16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0-32a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16 32a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm32 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0-16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-16-64a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16 96a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16-144a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 32a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16-32a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16-16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-96 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16-32a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm96 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-16-64a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16-16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-32 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0-16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-16 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-16 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-16 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM49 36a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-32 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm32 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM33 68a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16-48a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 240a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16 32a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-16-64a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-16-32a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm80-176a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-16-16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm32 48a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16-16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0-32a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm112 176a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-16 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM17 180a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0-32a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM17 84a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm32 64a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm16-16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'%3E%3C/path%3E%3C/svg%3E");
+}
+/*# sourceMappingURL=connecting.component.css.map */
+`] }]
+  }], () => [], null);
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(ControlConnectingComponent, { className: "ControlConnectingComponent", filePath: "apps/control/src/app/ui/connecting.component.ts", lineNumber: 60 });
+})();
+
+// apps/control/src/app/ui/splash.component.ts
+var _c013 = ["*"];
+var _SplashComponent = class _SplashComponent {
+  constructor() {
+    this._state = inject(ControlStateService);
+    this._changelog = inject(ChangelogService);
+    this.system = this._state.system;
+    this.version = VERSION;
+    this.changelog_available = this._changelog.available;
+    this.viewChangelog = () => this._changelog.view();
+    this.powerOn = () => this._state.powerOn();
+  }
+};
+_SplashComponent.\u0275fac = function SplashComponent_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _SplashComponent)();
+};
+_SplashComponent.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _SplashComponent, selectors: [["control-splash"]], hostAttrs: ["name", "splash", 1, "absolute", "inset-0", "flex", "flex-col", "items-center", "justify-center", "text-white"], hostBindings: function SplashComponent_HostBindings(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275listener("click", function SplashComponent_click_HostBindingHandler() {
+      return ctx.powerOn();
+    });
+  }
+}, ngContentSelectors: _c013, decls: 16, vars: 17, consts: [[1, "mb-4", "text-4xl", "font-light"], [1, "text-lg"], [1, "absolute", "bottom-0", "left-0", "p-2"], [1, "w-full", "text-xs", "opacity-60"], [1, "m-0", "border-none", "bg-none", "p-0", "text-xs", "underline", 3, "click", "disabled"]], template: function SplashComponent_Template(rf, ctx) {
+  var _a;
+  if (rf & 1) {
+    \u0275\u0275projectionDef();
+    \u0275\u0275domElementStart(0, "h2", 0);
+    \u0275\u0275text(1);
+    \u0275\u0275pipe(2, "translate");
+    \u0275\u0275domElementEnd();
+    \u0275\u0275domElementStart(3, "p", 1);
+    \u0275\u0275text(4);
+    \u0275\u0275domElementEnd();
+    \u0275\u0275projection(5);
+    \u0275\u0275domElementStart(6, "div", 2)(7, "div", 3);
+    \u0275\u0275text(8);
+    \u0275\u0275pipe(9, "translate");
+    \u0275\u0275domElementStart(10, "button", 4);
+    \u0275\u0275domListener("click", function SplashComponent_Template_button_click_10_listener($event) {
+      $event.stopPropagation();
+      return ctx.viewChangelog();
+    });
+    \u0275\u0275text(11);
+    \u0275\u0275domElementEnd()();
+    \u0275\u0275domElementStart(12, "div", 3);
+    \u0275\u0275text(13);
+    \u0275\u0275pipe(14, "date");
+    \u0275\u0275pipe(15, "date");
+    \u0275\u0275domElementEnd()();
+  }
+  if (rf & 2) {
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(2, 7, "APP.CONTROL.TOUCH_TO_START"), " ");
+    \u0275\u0275advance(3);
+    \u0275\u0275textInterpolate((_a = ctx.system()) == null ? void 0 : _a.name);
+    \u0275\u0275advance(4);
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(9, 9, "COMMON.CONTROLS_VERSION"), ": ");
+    \u0275\u0275advance(2);
+    \u0275\u0275domProperty("disabled", !ctx.changelog_available());
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" ", ctx.version.hash, " ");
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate2(" ", \u0275\u0275pipeBind2(14, 11, ctx.version.time, "longDate"), " (", \u0275\u0275pipeBind2(15, 14, ctx.version.time, "shortTime"), ") ");
+  }
+}, dependencies: [TranslatePipe, DatePipe], styles: ["\n[_nghost-%COMP%] {\n  background-color: #1976d2;\n}\n@media (prefers-reduced-motion: no-preference) {\n  [_nghost-%COMP%] {\n    animation: motion-fade-in var(--%NS%motion-fast) var(--%NS%motion-ease), crossfade 10s linear infinite;\n  }\n}\n/*# sourceMappingURL=splash.component.css.map */"] });
+var SplashComponent = _SplashComponent;
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(SplashComponent, [{
+    type: Component,
+    args: [{ selector: "control-splash", template: `
+        <h2 class="mb-4 text-4xl font-light">
+            {{ 'APP.CONTROL.TOUCH_TO_START' | translate }}
+        </h2>
+        <p class="text-lg">{{ system()?.name }}</p>
+        <ng-content />
+        <div class="absolute bottom-0 left-0 p-2">
+            <div class="w-full text-xs opacity-60">
+                {{ 'COMMON.CONTROLS_VERSION' | translate }}:
+                <button
+                    class="m-0 border-none bg-none p-0 text-xs underline"
+                    [disabled]="!changelog_available()"
+                    (click)="$event.stopPropagation(); viewChangelog()"
+                >
+                    {{ version.hash }}
+                </button>
+            </div>
+            <div class="w-full text-xs opacity-60">
+                {{ version.time | date: 'longDate' }}
+                ({{ version.time | date: 'shortTime' }})
+            </div>
+        </div>
+    `, host: {
+      name: "splash",
+      class: "absolute inset-0 flex flex-col items-center justify-center text-white",
+      "(click)": "powerOn()"
+    }, imports: [TranslatePipe, DatePipe], styles: ["/* angular:styles/component:css;62ff180f5e027f1f8e0b635c34ed4a460aae009f6b10657260e9b627b4e632ce;/home/runner/work/user-interfaces/user-interfaces/apps/control/src/app/ui/splash.component.ts */\n:host {\n  background-color: #1976d2;\n}\n@media (prefers-reduced-motion: no-preference) {\n  :host {\n    animation: motion-fade-in var(--motion-fast) var(--motion-ease), crossfade 10s linear infinite;\n  }\n}\n/*# sourceMappingURL=splash.component.css.map */\n"] }]
+  }], null, null);
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(SplashComponent, { className: "SplashComponent", filePath: "apps/control/src/app/ui/splash.component.ts", lineNumber: 60 });
+})();
+
+export {
+  SelectComponent,
+  AuthenticatedImageDirective,
+  _Renderer,
+  Marked,
+  BindingDirective,
+  MobileLayoutService,
+  systemBinding,
+  errorText,
+  MarkdownPipe,
+  ControlStateService,
+  PulseOnChangeDirective,
+  ControlStatusBarComponent,
+  JoystickTilt,
+  JoystickPan,
+  JoystickComponent,
+  ZoomDirection,
+  selectCamera,
+  moveCamera,
+  zoomCamera,
+  DialpadComponent,
+  VideoCallStateService,
+  TopbarHeaderComponent,
+  ControlConnectingComponent,
+  SplashComponent
+};
+//# debugId=04b5c645-6a4c-58cc-b1ed-2c9f53d1d167
+//# sourceMappingURL=chunk-HCQRJVVZ.js.map
