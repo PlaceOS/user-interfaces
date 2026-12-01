@@ -232,6 +232,7 @@ describe('initSentryFromSettings', () => {
         );
         expect(Sentry.replayIntegration).toHaveBeenCalledWith({
             useCompression: false,
+            block: ['.map-overlay'],
         });
         const handler = vi.mocked(Sentry.createErrorHandler).mock.results[0]
             .value as ErrorHandler;

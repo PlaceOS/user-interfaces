@@ -1,6 +1,7 @@
 import { setAnnotation } from '../lib/annotations';
 import {
     cellGroups,
+    convexHull,
     coveredRuns,
     multisampled,
     nearestDrawn,
@@ -141,6 +142,41 @@ describe('cellGroups', () => {
             [5, 1, 5, 1],
         ]);
         expect(cellGroups(pixels, 20, 4, 4).boxes).toEqual([[1, 1, 5, 1]]);
+    });
+});
+
+describe('convexHull', () => {
+    it('keeps the corners of a shape and drops points inside it', () => {
+        const hull = convexHull([
+            [0, 0],
+            [4, 0],
+            [2, 1],
+            [4, 3],
+            [0, 3],
+        ]);
+        expect(hull).toHaveLength(4);
+        expect(hull).toEqual(
+            expect.arrayContaining([
+                [0, 0],
+                [4, 0],
+                [4, 3],
+                [0, 3],
+            ]),
+        );
+    });
+
+    it('outlines a raised box seen from an angle as one shape', () => {
+        // The floor and top faces of a box, the top seen higher up the screen
+        const floor: [number, number][] = [
+            [10, 20],
+            [20, 15],
+            [30, 20],
+            [20, 25],
+        ];
+        const top = floor.map(([x, y]): [number, number] => [x, y - 8]);
+        const hull = convexHull([...floor, ...top]);
+        expect(hull).toHaveLength(6);
+        expect(hull).not.toContainEqual([20, 17]);
     });
 });
 
