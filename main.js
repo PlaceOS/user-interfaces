@@ -3,11 +3,11 @@ import {
   generateMockSpace,
   setHours,
   subDays
-} from "./chunk-RMG4FNWF.js";
+} from "./chunk-KCPF7TNU.js";
 import {
   TranslatePipe
-} from "./chunk-XMITZJRO.js";
-import "./chunk-CGACBKFC.js";
+} from "./chunk-2ILKLCHK.js";
+import "./chunk-ZJOAMILG.js";
 import "./chunk-3ALOY7BJ.js";
 import "./chunk-4DQ42DOM.js";
 import {
@@ -37,7 +37,7 @@ import {
   serviceWorkerUpdate,
   setMocks,
   toQueryString
-} from "./chunk-GSWFKWAS.js";
+} from "./chunk-Y7FP37IP.js";
 import {
   AsyncHandler,
   Bp,
@@ -72,7 +72,7 @@ import {
   unique,
   user_groups_failed,
   user_groups_loaded
-} from "./chunk-HHGX75S4.js";
+} from "./chunk-53NNVUJ3.js";
 import {
   IconComponent,
   toasts
@@ -548,7 +548,7 @@ var ServiceWorkerUpdateCardComponent = class _ServiceWorkerUpdateCardComponent {
 // libs/components/src/lib/global-loading.component.ts
 var NativeDomainOverlayLoaderComponent_Conditional_0_Defer_1_DepsFn = () => [
   /* @ts-ignore */
-  import("./native-domain-overlay.component-VLIXPAVZ.js").then((m) => m.NativeDomainOverlayComponent)
+  import("./native-domain-overlay.component-YGONVE5Z.js").then((m) => m.NativeDomainOverlayComponent)
 ];
 function NativeDomainOverlayLoaderComponent_Conditional_0_Defer_0_Template(rf, ctx) {
   if (rf & 1) {
@@ -676,7 +676,7 @@ var NativeDomainOverlayLoaderComponent = class _NativeDomainOverlayLoaderCompone
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(NativeDomainOverlayLoaderComponent, () => [
     /* @ts-ignore */
-    import("./native-domain-overlay.component-VLIXPAVZ.js").then((m) => m.NativeDomainOverlayComponent)
+    import("./native-domain-overlay.component-YGONVE5Z.js").then((m) => m.NativeDomainOverlayComponent)
   ], (NativeDomainOverlayComponent) => {
     setClassMetadata(NativeDomainOverlayLoaderComponent, [{
       type: Component,
@@ -1107,6 +1107,7 @@ var AuthorisedUserGuard = class _AuthorisedUserGuard {
 // libs/components/src/lib/controls/ripple.ts
 var RIPPLE_MS = 500;
 var _installed = /* @__PURE__ */ new WeakSet();
+var _timers = /* @__PURE__ */ new WeakMap();
 function installRipple(doc) {
   if (_installed.has(doc))
     return;
@@ -1120,13 +1121,14 @@ function installRipple(doc) {
     }
     const rect = host.getBoundingClientRect();
     const size = Math.hypot(rect.width, rect.height) * 2;
-    const wave = doc.createElement("span");
-    wave.className = "ripple-wave";
-    wave.style.width = wave.style.height = `${size}px`;
-    wave.style.left = `${event.clientX - rect.left - size / 2}px`;
-    wave.style.top = `${event.clientY - rect.top - size / 2}px`;
-    host.appendChild(wave);
-    setTimeout(() => wave.remove(), RIPPLE_MS);
+    host.style.setProperty("--ripple-size", `${size}px`);
+    host.style.setProperty("--ripple-x", `${event.clientX - rect.left - size / 2}px`);
+    host.style.setProperty("--ripple-y", `${event.clientY - rect.top - size / 2}px`);
+    host.classList.remove("rippling");
+    void host.offsetWidth;
+    host.classList.add("rippling");
+    clearTimeout(_timers.get(host));
+    _timers.set(host, setTimeout(() => host.classList.remove("rippling"), RIPPLE_MS));
   }, { passive: true });
 }
 
@@ -10718,11 +10720,11 @@ function mocksInit() {
 // apps/map-kiosk/src/app/app.component.ts
 var AppComponent_Defer_5_DepsFn = () => [
   /* @ts-ignore */
-  import("./chat.component-4YDTQCYQ.js").then((m) => m.ChatComponent)
+  import("./chat.component-PXEQBXIN.js").then((m) => m.ChatComponent)
 ];
 var AppComponent_Defer_10_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-OZE4TJI7.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-3TIZPIPI.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
 function AppComponent_Defer_3_Template(rf, ctx) {
   if (rf & 1) {
@@ -10785,9 +10787,9 @@ var AppComponent = class _AppComponent {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./chat.component-4YDTQCYQ.js").then((m) => m.ChatComponent),
+    import("./chat.component-PXEQBXIN.js").then((m) => m.ChatComponent),
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-OZE4TJI7.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-3TIZPIPI.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (ChatComponent, SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -10840,22 +10842,22 @@ var routes = [
   },
   {
     path: "bootstrap",
-    loadComponent: () => import("./bootstrap.component-YCQ7JGTU.js").then((m) => m.BootstrapComponent),
+    loadComponent: () => import("./bootstrap.component-XH2U3TSG.js").then((m) => m.BootstrapComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "explore",
-    loadComponent: () => import("./explore.route-WDMKPDNW.js").then((m) => m.ExploreComponent),
+    loadComponent: () => import("./explore.route-K6NTORF2.js").then((m) => m.ExploreComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "desks",
-    loadComponent: () => import("./desk-booking.component-3O2BVOYO.js").then((m) => m.DeskBookingComponent),
+    loadComponent: () => import("./desk-booking.component-CIOTDBKZ.js").then((m) => m.DeskBookingComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "parking",
-    loadComponent: () => import("./parking.component-NUJQ33BJ.js").then((m) => m.ParkingComponent),
+    loadComponent: () => import("./parking.component-5H6EODAX.js").then((m) => m.ParkingComponent),
     canActivate: [AuthorisedUserGuard]
   },
   { path: "**", redirectTo: "bootstrap" }
@@ -10882,5 +10884,5 @@ if (environment.production) {
   enableProdMode();
 }
 bootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err));
-//# debugId=74a7b48c-9d41-56ef-bd70-4f6611bf08d7
+//# debugId=039c0e74-f7d6-5554-b12d-15d0941be24f
 //# sourceMappingURL=main.js.map
