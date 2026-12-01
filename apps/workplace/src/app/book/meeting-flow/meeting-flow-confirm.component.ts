@@ -214,10 +214,13 @@ export class MeetingFlowConfirmComponent
             );
             if (result.reason !== 'done') return;
         }
-        await this._event_form.postForm().catch((_) => {
-            notifyError(_);
-            throw _;
-        });
+        // The template calls this without a handler, so it must not reject.
+        try {
+            await this._event_form.postForm();
+        } catch (e) {
+            notifyError(e);
+            return;
+        }
         this.dismiss(true);
     };
     public readonly cancelPost = () => this._event_form.cancelPostForm();

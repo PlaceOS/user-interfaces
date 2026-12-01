@@ -6,7 +6,7 @@ import {
     SpectatorRouting,
 } from '@ngneat/spectator/vitest';
 import { CateringOrderStateService } from '@placeos/catering';
-import { SettingsService } from '@placeos/common';
+import { setNotifyOutlet, SettingsService } from '@placeos/common';
 import { EventFormService, generateEventForm } from '@placeos/events';
 import { MockComponent, MockProvider } from 'ng-mocks';
 
@@ -76,6 +76,8 @@ describe('EventBookModalComponent', () => {
         spectator = createComponent();
     });
 
+    afterEach(() => setNotifyOutlet(null, true));
+
     it('should initialise the form on load', () => {
         spectator.component.ngOnInit();
         expect(new_form).toHaveBeenCalled();
@@ -121,6 +123,31 @@ describe('EventBookModalComponent', () => {
             expect.objectContaining({ reason: 'done' }),
         );
         expect(spectator.inject(MatDialogRef).close).toHaveBeenCalled();
+        expect(spectator.component.loading()).toBe(false);
+    });
+
+    it('should show a save error and keep the dialog open', async () => {
+        const snackbar = {
+            open: vi.fn(() => ({
+                dismiss: vi.fn(),
+                onAction: () => ({ subscribe: vi.fn() }),
+            })),
+        };
+        setNotifyOutlet(snackbar as any, true);
+        // The service rejects validation failures with a string
+        const error = 'External attendees require a space to be booked';
+        (post_form as any).mockRejectedValueOnce(error);
+        const close = vi.mocked(spectator.inject(MatDialogRef).close);
+        close.mockClear();
+        const emit = vi.spyOn(spectator.component.event, 'emit');
+        await expect(spectator.component.save()).resolves.toBeUndefined();
+        expect(snackbar.open).toHaveBeenCalledWith(
+            error,
+            'OK',
+            expect.objectContaining({ panelClass: ['error'] }),
+        );
+        expect(emit).not.toHaveBeenCalled();
+        expect(close).not.toHaveBeenCalled();
         expect(spectator.component.loading()).toBe(false);
     });
 });

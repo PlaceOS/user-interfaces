@@ -542,6 +542,10 @@ export class EventBookModalComponent implements OnInit {
         this._event_form.newForm(this._data.event);
     }
 
+    /**
+     * Save the booking. On failure, show the error and keep the modal open.
+     * The template calls this without a handler, so it must not reject.
+     */
     public async save() {
         this.loading.set(true);
         if (!this.model().host) {
@@ -550,11 +554,14 @@ export class EventBookModalComponent implements OnInit {
                 host: currentUser().email,
             }));
         }
-        const event = await this._event_form.postForm().catch((_) => {
-            notifyError(_);
+        let event: CalendarEvent;
+        try {
+            event = await this._event_form.postForm();
+        } catch (e) {
+            notifyError(e);
             this.loading.set(false);
-            throw _;
-        });
+            return;
+        }
         this.event.emit({ reason: 'done', metadata: event });
         notifySuccess(i18n('CALENDAR_EVENT.SUCCESS'));
         this._dialog_ref.close();
