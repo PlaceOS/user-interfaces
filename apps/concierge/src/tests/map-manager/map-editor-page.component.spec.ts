@@ -5,7 +5,10 @@ import {
 } from '@angular/router';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { BuildingLevel, OrganisationService } from '@placeos/common';
-import { MapEditorAiPanelComponent } from '@placeos/map-editor';
+import {
+    MapEditorAiPanelComponent,
+    MapEditorSession,
+} from '@placeos/map-editor';
 
 import {
     mapEditorAiStrings,
@@ -125,6 +128,69 @@ describe('MapEditorPageComponent', () => {
         await spectator.component.save();
         expect(manager['saveLevelMap']).not.toHaveBeenCalled();
         expect(spectator.component.saving()).toBe('');
+    });
+
+    it('asks before a save that removes the 3D view of the map', async () => {
+        manager['loadMapText'].mockResolvedValue(
+            MAP.replace('<svg ', '<svg data-3d-unit="20" '),
+        );
+        await mount(async () => CAPABILITIES);
+        const session = spectator.component.session()!;
+        vi.spyOn(session, 'dirty').mockReturnValue(true);
+        vi.spyOn(session.render_check, 'check').mockResolvedValue({ ok: true });
+        manager['saveLevelMap'].mockResolvedValue({ map_id: '/maps/l1-2.svg' });
+        const confirm = vi
+            .spyOn(spectator.component as any, '_confirm')
+            .mockResolvedValue(false);
+
+        // The 3D view is still on the map: nothing to ask
+        await spectator.component.save();
+        expect(confirm).not.toHaveBeenCalled();
+        expect(manager['saveLevelMap']).toHaveBeenCalledTimes(1);
+
+        manager['currentMapId'].mockResolvedValue('/maps/l1-2.svg');
+        session.doc.root.removeAttribute('data-3d-unit');
+        await spectator.component.save();
+        expect(confirm).toHaveBeenCalledTimes(1);
+        expect(manager['saveLevelMap']).toHaveBeenCalledTimes(1);
+
+        confirm.mockResolvedValue(true);
+        await spectator.component.save();
+        expect(manager['saveLevelMap']).toHaveBeenCalledTimes(2);
+    });
+
+    describe('with an old draft', () => {
+        let confirm: ReturnType<typeof vi.spyOn>;
+
+        beforeEach(() => {
+            vi.spyOn(MapEditorSession.prototype, 'loadDraft').mockResolvedValue(
+                MAP.replace('<rect ', '<rect fill="red" '),
+            );
+            vi.spyOn(
+                MapEditorSession.prototype,
+                'clearDraft',
+            ).mockResolvedValue();
+            confirm = vi
+                .spyOn(MapEditorPageComponent.prototype as any, '_confirm')
+                .mockResolvedValue(false);
+        });
+
+        afterEach(() => vi.restoreAllMocks());
+
+        it('offers to restore it', async () => {
+            await mount(async () => CAPABILITIES);
+            expect(confirm).toHaveBeenCalledTimes(1);
+            expect(confirm.mock.calls[0][1]).not.toContain('MAPS_DRAFT_3D_MSG');
+        });
+
+        it('warns that restoring it removes the 3D view of the map', async () => {
+            manager['loadMapText'].mockResolvedValue(
+                MAP.replace('<svg ', '<svg data-3d-unit="20" '),
+            );
+            await mount(async () => CAPABILITIES);
+            expect(confirm).toHaveBeenCalledTimes(1);
+            expect(confirm.mock.calls[0][1]).toContain('MAPS_DRAFT_3D_MSG');
+        });
     });
 
     it('mounts the AI panel in the editor on the level session', async () => {

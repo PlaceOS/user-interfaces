@@ -43,6 +43,8 @@ import {
     NotifyKind,
     UploadPort,
 } from '@placeos/map-editor';
+import { hasMap3D } from 'libs/map-3d/src/lib/annotations';
+
 import { HasUnsavedChanges } from '../ui/unsaved-changes.guard';
 import { MapManagementService } from './map-management.service';
 
@@ -285,6 +287,8 @@ export class MapEditorPageComponent implements OnInit, HasUnsavedChanges {
 
     private readonly _ai_panel = viewChild(MapEditorAiPanelComponent);
     private _loaded_map_id = '';
+    /** Whether the map as opened or last saved has a 3D view */
+    private _loaded_has_3d = false;
 
     constructor() {
         this._destroy.onDestroy(() => this.session()?.dispose());
@@ -359,6 +363,14 @@ export class MapEditorPageComponent implements OnInit, HasUnsavedChanges {
                 if (!ok) return;
             }
             const markup = session.doc.serialise();
+            if (this._loaded_has_3d && !hasMap3D(markup)) {
+                const ok = await this._confirm(
+                    i18n('APP.CONCIERGE.MAPS_3D_LOSS_TITLE'),
+                    i18n('APP.CONCIERGE.MAPS_3D_LOSS_MSG'),
+                    i18n('APP.CONCIERGE.MAPS_3D_LOSS_CONFIRM'),
+                );
+                if (!ok) return;
+            }
             const render = await session.render_check.check(markup);
             if (!render.ok) {
                 notifyError(
@@ -372,6 +384,7 @@ export class MapEditorPageComponent implements OnInit, HasUnsavedChanges {
                 session.undo_label() || i18n('APP.CONCIERGE.MAPS_SUMMARY'),
             );
             this._loaded_map_id = saved.map_id;
+            this._loaded_has_3d = hasMap3D(markup);
             this.level.set(this._manager.level(level.id) || level);
             this.changed_elsewhere.set(false);
             session.markSaved();
@@ -392,6 +405,7 @@ export class MapEditorPageComponent implements OnInit, HasUnsavedChanges {
             collectProtectedIds(this._manager.protectedIdSources(level)),
         ]);
         this.failed_sources.set(protected_ids.failed_sources);
+        this._loaded_has_3d = hasMap3D(text);
         let doc: MapDocument | null = null;
         const geometry = new LiveGeometryProvider(
             () => (doc as MapDocument).root,
@@ -410,9 +424,12 @@ export class MapEditorPageComponent implements OnInit, HasUnsavedChanges {
         this.session.set(session);
         const draft = await session.loadDraft().catch(() => null);
         if (draft && draft !== session.doc.serialise()) {
+            const message = i18n('APP.CONCIERGE.MAPS_DRAFT_MSG');
             const ok = await this._confirm(
                 i18n('APP.CONCIERGE.MAPS_DRAFT_TITLE'),
-                i18n('APP.CONCIERGE.MAPS_DRAFT_MSG'),
+                this._loaded_has_3d && !hasMap3D(draft)
+                    ? `${message} ${i18n('APP.CONCIERGE.MAPS_DRAFT_3D_MSG')}`
+                    : message,
                 i18n('APP.CONCIERGE.MAPS_DRAFT_RESTORE'),
             );
             if (ok) {

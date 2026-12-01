@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 import { errorMessage } from '@placeos/common';
 import { IconComponent } from '@placeos/components';
+import { hasMap3D } from 'libs/map-3d/src/lib/annotations';
 
 import {
     PlaceOSService,
@@ -209,6 +210,17 @@ function without(record: Record<string, string>, key: string) {
                                 This level has no map yet.
                             }
                         </p>
+                        @if (level_has_3d()) {
+                            <p
+                                level-3d-warning
+                                class="bg-warning-light border-warning text-warning-content mb-2 rounded border p-2 text-xs"
+                            >
+                                The current map has a 3D view. Publishing
+                                replaces the map, so the 3D view is lost.
+                                Convert the new map to 3D again in Concierge,
+                                under Map Management.
+                            </p>
+                        }
 
                         @switch (systems().state) {
                             @case ('loading') {
@@ -380,6 +392,11 @@ function without(record: Record<string, string>, key: string) {
                                         : 'This adds the first map to this level.'
                                 }}
                             </p>
+                            @if (level_has_3d()) {
+                                <p class="text-warning font-semibold">
+                                    The 3D view of the current map will be lost.
+                                </p>
+                            }
                             <p>
                                 {{ link_changes() }} system link
                                 {{
@@ -468,6 +485,8 @@ export class PublishPanelComponent {
     public readonly level = signal('');
     public readonly publishing = signal(false);
     public readonly confirming = signal(false);
+    /** Whether the map the picked level has now has a 3D view */
+    public readonly level_has_3d = signal(false);
     public readonly status = signal('');
     /** System id to the room id it will link to on publish */
     public readonly pending = signal<Record<string, string>>({});
@@ -565,7 +584,9 @@ export class PublishPanelComponent {
         this.systems.set(idle());
         this.pending.set({});
         this.confirming.set(false);
+        this.level_has_3d.set(false);
         if (!id) return;
+        this._check3D(id);
         return this._load(
             this.systems,
             () => this.placeos.getSystems(id),
@@ -574,6 +595,18 @@ export class PublishPanelComponent {
     }
 
     /** Stages a link change locally; PlaceOS is only written on publish */
+    /** Find out whether the map a level has now has a 3D view. A map that cannot be read counts as having none. */
+    private async _check3D(level_id: string) {
+        let map: { svg: string } | null = null;
+        try {
+            map = await this.placeos.getLevelMap(level_id);
+        } catch {
+            // Left as no 3D view
+        }
+        if (this.level() !== level_id) return;
+        this.level_has_3d.set(!!map && hasMap3D(map.svg));
+    }
+
     public setLink(system: PlaceOSSystem, map_id: string) {
         this.pending.update((pending) =>
             map_id === (system.map_id ?? '')
@@ -660,6 +693,7 @@ export class PublishPanelComponent {
                     z.id === zone.id ? { ...z, map_id: upload.file_url } : z,
                 ),
             }));
+            this.level_has_3d.set(false);
             this.status.set('Linking systems...');
             const failed_links = await this._applyLinks();
             this._result.set({
