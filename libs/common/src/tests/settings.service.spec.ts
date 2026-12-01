@@ -57,6 +57,19 @@ describe('SettingsService', () => {
         expect(title()).toBe('PlaceOS');
     });
 
+    it('should reset a setting signal to its default when no layer sets it', async () => {
+        const service = spectator.service;
+        await whenInitialised(service);
+        // No default settings have this key, like `allow_dark_mode` in Workplace
+        const flag = service.signal('building_only_flag', false);
+
+        service.setOverrides([{ building_only_flag: true }]);
+        expect(flag()).toBe(true);
+        // A building switch removes the layer of the old building
+        service.setOverrides([{}]);
+        expect(flag()).toBe(false);
+    });
+
     describe('title', () => {
         async function setTitle(analytics_enabled: boolean) {
             const service = spectator.service;

@@ -12,6 +12,7 @@ import {
     withHashLocation,
     withNavigationErrorHandler,
     withRouterConfig,
+    withViewTransitions,
 } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 
@@ -27,6 +28,7 @@ import { PAYMENT_CHECKOUT } from '@placeos/payments';
 import { provideControls } from '@placeos/components';
 import { environment } from '../environments/environment';
 import { routes } from './app.routes';
+import { onPageTransitionCreated } from './page-transitions';
 
 export const appConfig: ApplicationConfig = {
     providers: [
@@ -40,6 +42,11 @@ export const appConfig: ApplicationConfig = {
             withHashLocation(),
             withRouterConfig({ paramsInheritanceStrategy: 'always' }),
             withNavigationErrorHandler((e) => reloadOnChunkLoadError(e.error)),
+            // Page change animations are in styles.css
+            withViewTransitions({
+                skipInitialTransition: true,
+                onViewTransitionCreated: onPageTransitionCreated,
+            }),
         ),
         // Wraps ngsw-worker.js so video and audio skip it, see the script
         provideServiceWorker('service-worker.js', {

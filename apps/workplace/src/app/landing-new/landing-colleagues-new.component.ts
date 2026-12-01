@@ -87,7 +87,7 @@ import { landingFeatures } from './landing-features';
                 <div class="mt-2 flex w-full flex-col space-y-2">
                     @for (user of contact_list; track user) {
                         <div
-                            class="border-base-300 relative flex items-center space-x-2 overflow-hidden rounded border p-2"
+                            class="border-base-300 relative flex items-center gap-2 overflow-hidden rounded border p-2"
                             [class.border-secondary]="isSelected(user)"
                         >
                             <input
@@ -210,8 +210,10 @@ import { landingFeatures } from './landing-features';
                                 </div></ng-template
                             >
                             @if (isSelected(user)) {
+                                <!-- Tint only. It covers the row, so it must
+                                     let clicks through to the checkbox -->
                                 <div
-                                    class="bg-secondary absolute inset-0 !m-0 opacity-10"
+                                    class="bg-secondary pointer-events-none absolute inset-0 opacity-10"
                                 ></div>
                             }
                         </div>

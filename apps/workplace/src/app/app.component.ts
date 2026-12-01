@@ -38,7 +38,8 @@ import { SidebarComponent } from './components/sidebar.component';
             @if (show_sidebar()) {
                 <workplace-sidebar />
             }
-            <div class="relative h-full w-1/2 flex-1">
+            <!-- Cross-fades on page changes (styles.css) -->
+            <div page-transition class="relative h-full w-1/2 flex-1">
                 <router-outlet></router-outlet>
             </div>
         </div>

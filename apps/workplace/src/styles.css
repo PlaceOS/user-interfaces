@@ -13,3 +13,39 @@ body {
     margin: 0;
     font-family: Roboto, 'Helvetica Neue', sans-serif;
 }
+
+/*
+ * Page changes (`withViewTransitions` in app.config.ts). Only the routed
+ * page cross-fades. The sidebar and the topbar change at once, so they stay
+ * still. The sidebar is part of the root, which shows its live new state, so
+ * its highlight can slide.
+ */
+[page-transition] {
+    view-transition-name: page;
+}
+
+::view-transition-old(root),
+::view-transition-old(workplace-topbar) {
+    display: none;
+}
+
+::view-transition-group(root),
+::view-transition-new(root),
+::view-transition-new(workplace-topbar),
+::view-transition-group(page) {
+    animation: none;
+}
+
+::view-transition-old(page),
+::view-transition-new(page) {
+    animation-duration: 200ms;
+    animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+}

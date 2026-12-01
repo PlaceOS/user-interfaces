@@ -15,8 +15,10 @@ const EMPTY = [];
 @Component({
     selector: 'topbar',
     template: `
+        <!-- Stays still on page changes (styles.css) -->
         <div
             topbar
+            style="view-transition-name: workplace-topbar"
             [class.sm:hidden]="sidebar_enabled()"
             class="border-base-200 bg-base-100 relative z-50 flex min-h-14 items-center justify-between border-b pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] shadow-sm"
         >

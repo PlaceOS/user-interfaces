@@ -1190,11 +1190,17 @@ app-form-field:is(.field-invalid, :has(.ng-invalid.ng-touched))
 }
 
 /* Form fields on a coloured or image background */
-app-form-field:is(.white, .map, [overlay]) .field-box,
+app-form-field:is(.white, .map) .field-box,
 .white .field-box,
 [bg='white'] .field-box {
     background-color: #fff;
     color: #000;
+}
+
+/* Form fields that float over a map or other content. They follow the theme */
+app-form-field[overlay] .field-box {
+    background-color: var(--base-100);
+    color: var(--base-content);
 }
 
 app-form-field.white-faded .field-box {
@@ -1379,52 +1385,160 @@ app-chip-list {
 
 /* Checkboxes, radios, switches and sliders are native inputs */
 input:is([type='checkbox'], [type='radio']) {
+    --toggle-color: var(--info);
+    position: relative;
     flex-shrink: 0;
     width: 1.125rem;
     height: 1.125rem;
     margin: 0;
-    accent-color: var(--info);
+    accent-color: var(--toggle-color);
     cursor: pointer;
 
     &:disabled {
         cursor: default;
         opacity: 0.5;
     }
+
+    /*
+     * Touch area around the box. It does not change the layout. A circle
+     * shows on it for hover and keyboard focus. Firefox does not show
+     * pseudo-elements on native inputs, so there the area is the box only.
+     */
+    &:not([role='switch'])::after {
+        content: '';
+        position: absolute;
+        inset: -0.5rem;
+        border-radius: 50%;
+        transition: background-color 150ms;
+    }
+
+    &:not([role='switch']):not(:disabled):hover::after {
+        background-color: color-mix(
+            in srgb,
+            var(--toggle-color) 12%,
+            transparent
+        );
+    }
+
+    &:not([role='switch']):focus-visible::after {
+        background-color: color-mix(
+            in srgb,
+            var(--toggle-color) 20%,
+            transparent
+        );
+    }
 }
 
+/*
+ * Radios are drawn here. The native checked radio shows a white ring in the
+ * dark theme, and accent-color cannot change it.
+ */
 input[type='radio'] {
-    accent-color: var(--secondary);
+    --toggle-color: var(--secondary);
+    appearance: none;
+    border: 2px solid color-mix(in srgb, var(--base-content) 55%, transparent);
+    border-radius: 50%;
+    background-color: var(--base-100);
+    transition: border-color 150ms;
+
+    &:checked {
+        border-color: var(--toggle-color);
+        background-image: radial-gradient(
+            circle closest-side,
+            var(--toggle-color) 0 55%,
+            transparent 65%
+        );
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--toggle-color);
+        outline-offset: 2px;
+    }
 }
 
-/* Add `role="switch"` to a checkbox to show it as an on/off switch */
+/*
+ * Add `role="switch"` to a checkbox to show it as an on/off switch. Matches
+ * Backoffice: a sunken track with a raised square thumb. `::before` is the
+ * thumb. `::after` is the cross or tick icon on the thumb.
+ */
 input[type='checkbox'][role='switch'] {
+    /* Spring with stiffness 1000 and damping 50, sampled to 12 steps */
+    --switch-motion: 230ms
+        linear(
+            0,
+            0.131,
+            0.378,
+            0.614,
+            0.793,
+            0.909,
+            0.974,
+            1.005,
+            1.016,
+            1.017,
+            1.013,
+            1.009,
+            1
+        );
+    --switch-chonk: var(--base-300);
+    --switch-thumb-x: 0;
+    --switch-thumb-y: -1px;
+    --switch-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 4l8 8M12 4l-8 8' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+    --switch-icon-color: color-mix(
+        in srgb,
+        var(--base-content) 50%,
+        transparent
+    );
+
     appearance: none;
     position: relative;
     width: 2.25rem;
     height: 1.25rem;
-    border-radius: 1rem;
-    background-color: var(--base-300);
-    transition: background-color 150ms;
+    border: 1px solid var(--switch-chonk);
+    border-top-width: 2px;
+    border-radius: 0.25rem;
+    background-color: color-mix(in srgb, var(--base-content) 6%, transparent);
+    transition:
+        background-color var(--switch-motion),
+        border-color var(--switch-motion);
 
-    &::before {
+    &::before,
+    &::after {
         content: '';
         position: absolute;
-        top: 0.125rem;
-        left: 0.125rem;
-        width: 1rem;
-        height: 1rem;
-        border-radius: 50%;
+        top: -1px;
+        left: 0;
+        width: 1.25rem;
+        height: 1.25rem;
+        transform: translate(var(--switch-thumb-x), var(--switch-thumb-y));
+        transition: transform var(--switch-motion);
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
+    }
+
+    &::before {
+        border: 1px solid var(--switch-chonk);
+        border-radius: 0.25rem;
         background-color: var(--base-100);
-        box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
-        transition: transform 150ms;
+    }
+
+    &::after {
+        background-color: var(--switch-icon-color);
+        mask: var(--switch-icon) center / 0.75rem no-repeat;
     }
 
     &:checked {
+        --switch-chonk: var(--secondary-focus);
+        --switch-thumb-x: calc(1rem - 2px);
+        --switch-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.5 3.5L13 4.5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        --switch-icon-color: var(--secondary);
         background-color: var(--secondary);
+    }
 
-        &::before {
-            transform: translateX(1rem);
-        }
+    &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
     }
 
     &:focus-visible {

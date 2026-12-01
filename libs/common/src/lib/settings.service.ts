@@ -30,6 +30,8 @@ declare global {
 
 let _service: SettingsService;
 const _setting_signals: Record<string, WritableSignal<any>> = {};
+/** Default value of each setting signal. It shows when no layer sets the key */
+const _setting_defaults: Record<string, unknown> = {};
 
 /**
  * Debug overrides for all apps on this origin. Each app also has its own key,
@@ -112,6 +114,7 @@ export function settingSignal<T = any>(
 ): WritableSignal<T | undefined> {
     const full_key = root ? key : `app.${key}`;
     if (!_setting_signals[full_key]) {
+        _setting_defaults[full_key] = default_value;
         _setting_signals[full_key] = signal<T>(
             setting(full_key) ?? default_value,
         );
@@ -459,9 +462,14 @@ export class SettingsService extends AsyncHandler {
         this.setTheme(os_dark ? 'dark' : '');
     }
 
+    /**
+     * Set each setting signal to the current value of its key. A key that no
+     * layer sets goes back to the default of the signal. For example, after a
+     * building switch, a setting that only the old building had is removed.
+     */
     private _updateSignals() {
         for (const key in _setting_signals) {
-            _setting_signals[key].update((old) => this.get(key) ?? old);
+            _setting_signals[key].set(this.get(key) ?? _setting_defaults[key]);
         }
     }
 
