@@ -18,6 +18,8 @@ import {
 } from '@placeos/components';
 import { ChatComponent } from '@placeos/components/chat';
 import { SettingsDebugPanelLauncherComponent } from '@placeos/components/settings-debug';
+import { NavLayoutService } from './components/nav-layout.service';
+import { SidebarComponent } from './components/sidebar.component';
 
 @Component({
     selector: 'app-root',
@@ -28,11 +30,17 @@ import { SettingsDebugPanelLauncherComponent } from '@placeos/components/setting
         SettingsDebugPanelLauncherComponent,
         ChatComponent,
         TranslatePipe,
+        SidebarComponent,
     ],
     template: `
         <global-banner />
-        <div class="relative h-1/2 w-full flex-1">
-            <router-outlet></router-outlet>
+        <div class="relative flex h-1/2 w-full flex-1">
+            @if (show_sidebar()) {
+                <workplace-sidebar />
+            }
+            <div class="relative h-full w-1/2 flex-1">
+                <router-outlet></router-outlet>
+            </div>
         </div>
         @defer (when has_chat()) {
             <global-chat />
@@ -87,6 +95,8 @@ export class AppComponent implements OnInit {
     private _uploads = inject(UploadsService);
 
     public readonly has_chat = settingSignal('chat.enabled', false);
+    /** The sidebar replaces the topbar with the `sidebar_nav` setting */
+    public readonly show_sidebar = inject(NavLayoutService).show_sidebar;
     /** Set when a Teams or Microsoft 365 host needs a click to open sign in */
     public readonly teams_sign_in_required = teamsSignInRequired();
     public readonly load_settings_schema = () =>

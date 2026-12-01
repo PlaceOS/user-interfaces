@@ -9,7 +9,7 @@ import { IconComponent, TranslatePipe } from '@placeos/components';
 import { PaymentsService } from '@placeos/payments';
 import { landingFeatures } from '../landing-new/landing-features';
 import { FEATURE_MENU_ITEMS } from './menu-items';
-import type { TopMenuEmbedItem } from './top-menu.component';
+import type { TopMenuEmbedItem } from './nav-routes';
 
 /** Feature order in the book panel. Explore has its own link in the bar. */
 const FOOTER_MENU_ORDER = [
