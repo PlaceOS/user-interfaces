@@ -1,1 +1,0 @@
-import{t as Io}from"./main-D3BOSGD3.js";function n(){Io(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};

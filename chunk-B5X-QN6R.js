@@ -1,0 +1,1 @@
+import{t as Io}from"./main-OQY2RYS3.js";function n(){Io(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
