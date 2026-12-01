@@ -1,6 +1,6 @@
 import {
   SpinnerComponent
-} from "./chunk-RB66VVOH.js";
+} from "./chunk-TM5IZ26J.js";
 import {
   FormFieldComponent
 } from "./chunk-T3HBUZQF.js";
@@ -9,11 +9,11 @@ import {
   PANEL_POSITIONS,
   VIEWPORT_MARGIN
 } from "./chunk-U5NH3S5F.js";
-import "./chunk-L4GN5YLY.js";
+import "./chunk-UC67RWSJ.js";
 import {
   CdkConnectedOverlay,
   Overlay
-} from "./chunk-RUPSL5GO.js";
+} from "./chunk-ABYHDR4K.js";
 import {
   FormsModule,
   NG_VALUE_ACCESSOR,
@@ -26,18 +26,18 @@ import {
 } from "./chunk-OQDJRCPY.js";
 import {
   RemoteSetupService
-} from "./chunk-OCZYHTCP.js";
+} from "./chunk-4MQBZZQZ.js";
 import {
   TranslatePipe
-} from "./chunk-BZ2C5OCE.js";
+} from "./chunk-JEMPDLFI.js";
 import "./chunk-3ONMCSGM.js";
 import {
   ActiveDescendantKeyManager
-} from "./chunk-7Q7BAGXB.js";
+} from "./chunk-5V55Q2HM.js";
 import "./chunk-EZTJM5HE.js";
 import {
   OrganisationService
-} from "./chunk-MOM3KX6P.js";
+} from "./chunk-NQOXUBOW.js";
 import {
   AsyncHandler,
   Ra,
@@ -46,7 +46,7 @@ import {
   i18n,
   log,
   vl
-} from "./chunk-SX4OMUAW.js";
+} from "./chunk-FTUOHBNS.js";
 import "./chunk-EFB7UJYX.js";
 import {
   IconComponent
@@ -1215,6 +1215,13 @@ var OptionComponent = class _OptionComponent {
     if (!this.disabled)
       this._host.pick(this);
   }
+  /**
+   * Pick the option from the keyboard. It clicks the option, so a
+   * `(click)` handler on the `app-option` runs as it does for the mouse.
+   */
+  click() {
+    this._element.nativeElement.click();
+  }
   setActiveStyles() {
     this.active.set(true);
     this._element.nativeElement.scrollIntoView?.({ block: "nearest" });
@@ -1471,22 +1478,39 @@ var SelectComponent = class _SelectComponent {
         []
       )
     );
+    this._placeholder_label = null;
     this.display = this._display.asReadonly();
     afterEveryRender(() => {
       const text = this.selected().map((option) => option.getLabel()).join(", ");
       if (text !== this._display())
         this._display.set(text);
-      const host = this._element.nativeElement;
-      const placeholder = this.placeholder();
-      const own = host.hasAttribute("data-placeholder-label");
-      const labelled = host.hasAttribute("aria-label") || host.hasAttribute("aria-labelledby");
-      if (!placeholder || labelled && !own)
-        return;
-      if (host.getAttribute("aria-label") === placeholder)
-        return;
-      host.setAttribute("aria-label", placeholder);
-      host.setAttribute("data-placeholder-label", "");
+      this._labelFromPlaceholder();
     });
+  }
+  /**
+   * A combobox does not take its name from its text, so use the
+   * placeholder when the page gives the select no label. A label that the
+   * page sets later replaces it.
+   */
+  _labelFromPlaceholder() {
+    const host = this._element.nativeElement;
+    const current = host.getAttribute("aria-label");
+    const own = this._placeholder_label !== null && current === this._placeholder_label;
+    if (!own) {
+      this._placeholder_label = null;
+      if (current !== null || host.hasAttribute("aria-labelledby")) {
+        return;
+      }
+    }
+    const placeholder = host.hasAttribute("aria-labelledby") ? "" : this.placeholder();
+    if (!placeholder) {
+      if (own)
+        host.removeAttribute("aria-label");
+      this._placeholder_label = null;
+    } else if (placeholder !== current) {
+      host.setAttribute("aria-label", placeholder);
+      this._placeholder_label = placeholder;
+    }
   }
   isSelected(option) {
     const value = this.value();
@@ -1581,7 +1605,7 @@ var SelectComponent = class _SelectComponent {
       this.close();
     } else if (key === "Enter" || key === " " && !this._typing()) {
       event.preventDefault();
-      this._key_manager?.activeItem?.pickOption();
+      this._key_manager?.activeItem?.click();
     } else {
       this._key_manager?.onKeydown(event);
     }
@@ -2816,5 +2840,5 @@ var BootstrapComponent = class _BootstrapComponent extends AsyncHandler {
 export {
   BootstrapComponent
 };
-//# debugId=4e3547c1-1415-501c-bed4-cf4bd4687a3d
-//# sourceMappingURL=bootstrap.component-3QWV7U7R.js.map
+//# debugId=8152e74f-1716-56a1-a8d4-ab53976b83c9
+//# sourceMappingURL=bootstrap.component-37XCPQZ3.js.map

@@ -5,21 +5,21 @@ import {
   resetBootRetries,
   scheduleBootRetry,
   startWatchdog
-} from "./chunk-JD4LUYLI.js";
+} from "./chunk-R6Y6JJZA.js";
 import {
   STORE_DISPLAY_KEY,
   hasBootstrappedDisplay
 } from "./chunk-OQDJRCPY.js";
 import {
   RemoteSetupService
-} from "./chunk-OCZYHTCP.js";
+} from "./chunk-4MQBZZQZ.js";
 import {
   TranslatePipe
-} from "./chunk-BZ2C5OCE.js";
+} from "./chunk-JEMPDLFI.js";
 import "./chunk-3ONMCSGM.js";
 import {
   LiveAnnouncer
-} from "./chunk-7Q7BAGXB.js";
+} from "./chunk-5V55Q2HM.js";
 import "./chunk-EZTJM5HE.js";
 import {
   LazySentryErrorHandler,
@@ -37,7 +37,7 @@ import {
   serviceWorkerUpdate,
   setInitReloadHandler,
   setMocks
-} from "./chunk-MOM3KX6P.js";
+} from "./chunk-NQOXUBOW.js";
 import {
   AsyncHandler,
   GroupPermission,
@@ -56,7 +56,7 @@ import {
   settingSignal,
   user_groups_failed,
   user_groups_loaded
-} from "./chunk-SX4OMUAW.js";
+} from "./chunk-FTUOHBNS.js";
 import {
   setNotifyFilter,
   toasts
@@ -1238,7 +1238,7 @@ function provideControls() {
         if (!toasts().length)
           return;
         watcher.destroy();
-        import("./toast-outlet-Q4SXOHJN.js").then(({ attachToastOutlet }) => attachToastOutlet(injector), (error) => console.error("Failed to load the toasts", error));
+        import("./toast-outlet-CYX3MH6Q.js").then(({ attachToastOutlet }) => attachToastOutlet(injector), (error) => console.error("Failed to load the toasts", error));
       }, __spreadProps(__spreadValues({}, ngDevMode ? { debugName: "watcher" } : (
         /* istanbul ignore next */
         {}
@@ -1281,7 +1281,7 @@ function signageRemoteSetup(router) {
 // apps/signage/src/app/app.component.ts
 var AppComponent_Defer_6_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-YSFCJCSB.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-CDQ4JXMS.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
 function AppComponent_Conditional_3_Template(rf, ctx) {
   if (rf & 1) {
@@ -1311,7 +1311,7 @@ var AppComponent = class _AppComponent {
     startWatchdog({ isExpectedToRun: hasBootstrappedDisplay });
     setNotifyFilter(() => isDebugMode());
     setInitReloadHandler(() => requestRecovery("init-error"));
-    setMocks(() => import("./src-OYNRV33Y.js").then(({ mocksInit }) => mocksInit()));
+    setMocks(() => import("./src-PC3BJLHQ.js").then(({ mocksInit }) => mocksInit()));
     this._placeos.init();
     this._remote_setup.start(signageRemoteSetup(this._router));
   }
@@ -1346,7 +1346,7 @@ var AppComponent = class _AppComponent {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-YSFCJCSB.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-CDQ4JXMS.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -1386,7 +1386,7 @@ var environment = {
 };
 
 // apps/signage/src/app/app.routes.ts
-var loadSignageTemplate = () => import("./template.component-4HSUA2BG.js").then((m) => m.SignageTemplateComponent);
+var loadSignageTemplate = () => import("./template.component-A35A4CDM.js").then((m) => m.SignageTemplateComponent);
 var routes = [
   {
     path: "unauthorised",
@@ -1394,7 +1394,7 @@ var routes = [
   },
   {
     path: "bootstrap",
-    loadComponent: () => import("./bootstrap.component-3QWV7U7R.js").then((m) => m.BootstrapComponent),
+    loadComponent: () => import("./bootstrap.component-37XCPQZ3.js").then((m) => m.BootstrapComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
