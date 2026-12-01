@@ -231,6 +231,24 @@ describe('buildMesh', () => {
         expect(Math.min(...shades)).toBeLessThan(0.75);
     });
 
+    it('carries the tone of each kind in the green channel', () => {
+        const tones = (kind: 'wall' | 'desk' | 'glass') => {
+            const { map, set } = setup();
+            set('block', { kind, height: 0.7 });
+            const meshes = buildMesh(footprintsOf(map, 10), options);
+            const { colors } = kind === 'glass' ? meshes.glass : meshes.solid;
+            const values = new Set<number>();
+            for (let i = 0; i < colors.length; i += 3) {
+                values.add(Math.round(colors[i + 1] * 100) / 100);
+            }
+            return [...values];
+        };
+        expect(tones('wall')).toEqual([0.55]);
+        expect(tones('desk')).toEqual([0]);
+        // Glass keeps a plain grey shade for a material that multiplies by it
+        expect(Math.max(...tones('glass'))).toBe(1);
+    });
+
     it('puts glass in its own mesh', () => {
         const { map, set } = setup();
         set('pane', { kind: 'glass' });

@@ -55,6 +55,17 @@ export interface MeshOptions {
     texel: number;
 }
 
+/**
+ * How far each kind is lightened from the colour it is drawn in, 0 to 1.
+ * Kinds left out keep their colour, as a desk does for its booking status.
+ */
+export const KIND_TONE: Readonly<Partial<Record<Map3DKind, number>>> = {
+    wall: 0.55,
+    partition: 0.55,
+    seat: 0.5,
+    furniture: 0.2,
+};
+
 /** Narrowest a line drawn wall is made, in metres */
 const MIN_LINE_WIDTH = 0.06;
 /** Shade of a top face, and of a side before the direction it faces is added */
@@ -129,6 +140,12 @@ class MeshBuilder {
     private _uvs = new Float32Array(2 * 1024);
     private _colors = new Float32Array(3 * 1024);
     private _indices = new Uint32Array(3 * 1024);
+    /**
+     * Tone of the vertices added next, kept in the green channel of their
+     * colour. `null` writes the shade there, for a material that multiplies
+     * by the whole colour.
+     */
+    public tone: number | null = null;
 
     constructor(private _options: MeshOptions) {}
 
@@ -153,7 +170,7 @@ class MeshBuilder {
         this._uvs[index * 2] = u / this._options.width;
         this._uvs[index * 2 + 1] = 1 - v / this._options.depth;
         this._colors[index * 3] = shade;
-        this._colors[index * 3 + 1] = shade;
+        this._colors[index * 3 + 1] = this.tone ?? shade;
         this._colors[index * 3 + 2] = shade;
         this.vertex_count++;
         return index;
@@ -616,6 +633,7 @@ export function buildMesh(
     const simplified = new Map<number, readonly Polygon[]>();
     footprints.forEach((footprint, index) => {
         const builder = footprint.kind === 'glass' ? glass : solid;
+        if (builder === solid) solid.tone = KIND_TONE[footprint.kind] ?? 0;
         const vertex_start = builder.vertex_count;
         const index_start = builder.index_count;
         let polygons: readonly Polygon[] = footprint.polygons;
