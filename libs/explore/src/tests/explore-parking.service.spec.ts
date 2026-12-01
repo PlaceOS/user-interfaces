@@ -529,17 +529,34 @@ describe('ExploreParkingService', () => {
         ]);
     });
 
-    it('should show a failed booking and pass the error on', async () => {
+    it('should show a failed booking without rejecting', async () => {
         clearToasts();
-        const error = { message: 'Conflicting booking' };
+        // The booking form rejects its own checks with a string
+        const error =
+            'You have an assigned parking and cannot book another parking.';
         vi.mocked(
             spectator.inject(BookingFormService).confirmPost,
         ).mockRejectedValueOnce(error);
         const space = { id: 'p1', name: 'Bay 1', zone_id: 'lvl-1' };
 
-        await expect(internals()._bookSpace(space, 'free')).rejects.toBe(error);
+        await expect(
+            internals()._bookSpace(space, 'free'),
+        ).resolves.toBeUndefined();
         expect(toasts().map(({ message }) => message)).toEqual([
             'EXPLORE.PARKING_BOOKING_ERROR',
         ]);
+    });
+
+    it('should not reject or show an error when the user cancels', async () => {
+        clearToasts();
+        vi.mocked(
+            spectator.inject(BookingFormService).confirmPost,
+        ).mockRejectedValueOnce('User cancelled');
+        const space = { id: 'p1', name: 'Bay 1', zone_id: 'lvl-1' };
+
+        await expect(
+            internals()._bookSpace(space, 'free'),
+        ).resolves.toBeUndefined();
+        expect(toasts()).toEqual([]);
     });
 });
