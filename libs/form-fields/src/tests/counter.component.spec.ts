@@ -2,6 +2,7 @@ import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockComponent, MockPipe } from 'ng-mocks';
 
 import { FormsModule } from '@angular/forms';
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { SafePipe } from 'libs/components/src/lib/safe.pipe';
 import { CounterComponent } from '../lib/counter.component';
@@ -40,6 +41,20 @@ describe('CounterComponent', () => {
         expect(spectator.component.value()).toBe(9);
         spectator.detectChanges();
         expect('[value]').toHaveExactText(' 9 ');
+    });
+
+    it('should show the step change in the tooltips of the step buttons', () => {
+        spectator.setInput({ step: 0.5, render_fn: (v: number) => `${v} m` });
+        spectator.detectChanges();
+        const increase = spectator.query('button[increase]')!;
+        const decrease = spectator.query('button[decrease]')!;
+        const tooltip = (button: Element) =>
+            spectator.debugElement
+                .queryAll((node) => node.nativeElement === button)[0]
+                .injector.get(TooltipDirective)
+                .text();
+        expect(tooltip(increase)).toBe('+0.5 m');
+        expect(tooltip(decrease)).toBe('−0.5 m');
     });
 
     it('should not allow value to go out of range', () => {

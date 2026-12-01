@@ -1,6 +1,7 @@
 import { Component, computed, input, model, signal } from '@angular/core';
 import { ControlValueAccessor, FormsModule } from '@angular/forms';
 import { provideValueAccessor } from '@placeos/common';
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 
@@ -28,6 +29,7 @@ type StepEvent =
                     [disabled]="disabled() || at_min()"
                     (click)="remove($event)"
                     [attr.aria-label]="'COMMON.DECREASE' | translate"
+                    [appTooltip]="'−' + step_text()"
                 >
                     <icon>remove</icon>
                 </button>
@@ -72,6 +74,8 @@ type StepEvent =
                         [disabled]="disabled() || at_max()"
                         (click)="add($event)"
                         [attr.aria-label]="'COMMON.INCREASE' | translate"
+                        [appTooltip]="'+' + step_text()"
+                        appTooltipPosition="above"
                     >
                         <icon>add</icon>
                     </button>
@@ -84,6 +88,7 @@ type StepEvent =
                         [disabled]="disabled() || at_min()"
                         (click)="remove($event)"
                         [attr.aria-label]="'COMMON.DECREASE' | translate"
+                        [appTooltip]="'−' + step_text()"
                     >
                         <icon>remove</icon>
                     </button>
@@ -98,6 +103,7 @@ type StepEvent =
                     [disabled]="disabled() || at_max()"
                     (click)="add($event)"
                     [attr.aria-label]="'COMMON.INCREASE' | translate"
+                    [appTooltip]="'+' + step_text()"
                 >
                     <icon>add</icon>
                 </button>
@@ -112,7 +118,7 @@ type StepEvent =
         `,
     ],
     providers: [provideValueAccessor(() => CounterComponent)],
-    imports: [FormsModule, IconComponent, TranslatePipe],
+    imports: [FormsModule, IconComponent, TooltipDirective, TranslatePipe],
 })
 export class CounterComponent implements ControlValueAccessor {
     /** Size of a single step */
@@ -132,6 +138,15 @@ export class CounterComponent implements ControlValueAccessor {
     /** Current value of the counter */
     public readonly value = signal<number | undefined>(undefined);
     public readonly focused = signal(false);
+    /**
+     * Size of one step in the format of the value, e.g. `0.01 m`. The
+     * tooltips of the step buttons show it after a `+` or `−`.
+     */
+    public readonly step_text = computed(() => {
+        const step = this.step() || 1;
+        const render = this.render_fn();
+        return render ? render(step) : `${step}`;
+    });
     /** Whether the value cannot go lower */
     public readonly at_min = computed(
         () => (this.value() ?? this.min()) <= this.min(),
