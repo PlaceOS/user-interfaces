@@ -118,7 +118,10 @@ describe('installRipple', () => {
 });
 
 @Component({
-    template: `<button [appTooltip]="text()">Add</button>`,
+    template: `
+        <button add [appTooltip]="text()">Add</button>
+        <button menu aria-haspopup="menu" appTooltip="More">Menu</button>
+    `,
     imports: [TooltipDirective],
 })
 class TooltipHostComponent {
@@ -130,12 +133,28 @@ describe('TooltipDirective', () => {
         const fixture = TestBed.createComponent(TooltipHostComponent);
         await fixture.whenStable();
         fixture.nativeElement
-            .querySelector('button')
+            .querySelector('[add]')
             .dispatchEvent(new MouseEvent('mouseenter'));
         const panel = () => document.querySelector('.tooltip-panel');
         expect(panel()?.textContent).toBe('+1');
         fixture.componentInstance.text.set('+10');
         await fixture.whenStable();
         expect(panel()?.textContent).toBe('+10');
+    });
+
+    it('should stay after a press, unless the press opens a popup', async () => {
+        const fixture = TestBed.createComponent(TooltipHostComponent);
+        await fixture.whenStable();
+        const press = (selector: string) => {
+            const button = fixture.nativeElement.querySelector(selector);
+            button.dispatchEvent(new MouseEvent('mouseenter'));
+            button.dispatchEvent(new MouseEvent('pointerdown'));
+            return document.querySelector('.tooltip-panel')?.textContent;
+        };
+        expect(press('[add]')).toBe('+1');
+        fixture.nativeElement
+            .querySelector('[add]')
+            .dispatchEvent(new MouseEvent('mouseleave'));
+        expect(press('[menu]')).toBeUndefined();
     });
 });

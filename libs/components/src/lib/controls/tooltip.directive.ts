@@ -102,7 +102,7 @@ export class TooltipPanelComponent {
     host: {
         '(mouseenter)': 'show()',
         '(mouseleave)': 'hide()',
-        '(pointerdown)': 'hide()',
+        '(pointerdown)': 'onPress()',
         '(keydown.escape)': 'hide()',
     },
 })
@@ -179,6 +179,17 @@ export class TooltipDirective implements OnDestroy {
             new ComponentPortal(TooltipPanelComponent),
         );
         this._setText(text);
+    }
+
+    /**
+     * A press that opens a popup, e.g. a menu, hides the tooltip so that it
+     * does not cover the popup. Other presses keep it, e.g. to show a value
+     * that the press changes.
+     */
+    public onPress() {
+        if (this._element.nativeElement.hasAttribute('aria-haspopup')) {
+            this.hide();
+        }
     }
 
     public hide() {
