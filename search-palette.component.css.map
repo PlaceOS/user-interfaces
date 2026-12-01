@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["search-palette.component.ts"],
+  "sourcesContent": ["\n            :host {\n                display: flex;\n                flex-direction: column;\n            }\n\n            a {\n                display: flex;\n                align-items: center;\n                gap: 0.75rem;\n                min-height: 3rem;\n                padding: 0.375rem 0.75rem;\n                border-radius: 0.5rem;\n            }\n\n            a.selected {\n                background-color: var(--base-200);\n            }\n\n            kbd {\n                min-width: 1.5rem;\n                padding: 0.125rem 0.375rem;\n                border: 1px solid var(--base-300);\n                border-radius: 0.25rem;\n                font-family: inherit;\n                font-size: 0.75rem;\n                text-align: center;\n                opacity: 0.8;\n            }\n        "],
+  "mappings": "AACY,MACI,QAAA,KACA,eAAA,MACJ,CAEA,EACI,QAAA,KACA,YAAA,OACA,IAAA,OACA,WAAA,aACA,QAAA,qBACA,KACJ,CAEA,CAAA,CAAA,SACI,iBAAA,IAAA,WACJ,CAEA,IACI,UAAA,eACA,QAAA,QACA,OAAA,IAAA,MAAA,IAAA,0BACA,OACA,YAAA,QACA,UAAA,OACA,WAAA,OACA,QAAA,EACJ",
+  "names": []
+}
