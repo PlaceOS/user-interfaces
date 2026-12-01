@@ -82,3 +82,19 @@ then starts to record console logs, bindings, and driver commands, so the
 panels also show what happened before they opened. Closing the driver panel
 does not clear local value overrides. The launcher shows the number of active
 setting overrides.
+
+## Map debugging
+
+Press `Ctrl + Alt + Shift + G` on a map to show debug info over it. This works
+in the 2D and in the 3D view. Press it again to remove the info.
+
+- The map border and the bounds of each element show on the map. The 3D view
+  shows the bounds at the top of each raised element.
+- A red cross marks the centre of the view.
+- The element under the pointer is highlighted. Hover over an entry in the
+  features, labels or actions list to highlight its element.
+- Each click writes its map position and element to the console.
+
+The 3D view also shows the camera angles, the map scale, the number of raised
+elements of each kind, what the pointer is over (kind and heights), and the
+WebGL draw calls and triangles of the last frame.
