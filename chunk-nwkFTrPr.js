@@ -1,0 +1,1 @@
+import{t as Io}from"./main-3NNIBN7F.js";function n(){Io(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
