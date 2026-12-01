@@ -344,6 +344,7 @@ export class ExploreParkingService extends AsyncHandler {
      * Book a space that the user clicked on the map.
      * Uses `on_book` when it is set. Otherwise checks that the user can book
      * the space, then opens the booking form for it.
+     * Shows booking errors itself and does not reject for them.
      */
     private async _bookSpace(space: ParkingSpace, status: ParkingStatus) {
         if (this.on_book) {
@@ -398,16 +399,20 @@ export class ExploreParkingService extends AsyncHandler {
                 zone?.id,
             ],
         }));
-        await this._bookings.confirmPost().catch((e) => {
-            if (e === 'User cancelled') throw e;
+        try {
+            await this._bookings.confirmPost();
+        } catch (e) {
+            // The map does not await this callback, so a rejection here goes
+            // to the global handler. Show the error and stop here.
+            if (e === 'User cancelled') return;
             notifyError(
                 i18n('EXPLORE.PARKING_BOOKING_ERROR', {
                     name: spaceName(space) || space.id,
                     error: e.message || e.error || e,
                 }),
             );
-            throw e;
-        });
+            return;
+        }
         notifySuccess(
             i18n('EXPLORE.PARKING_BOOKING_SUCCESS', {
                 name: spaceName(space) || space.id,
