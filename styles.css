@@ -4938,8 +4938,13 @@ app-progress-bar .progress-loop {
   position: relative;
   overflow: hidden;
 }
-.ripple-wave {
+:where([ripple]).rippling::after {
+  content: "";
   position: absolute;
+  top: var(--ripple-y);
+  left: var(--ripple-x);
+  width: var(--ripple-size);
+  height: var(--ripple-size);
   border-radius: 50%;
   background-color: currentColor;
   opacity: 0.12;

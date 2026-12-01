@@ -12,10 +12,10 @@ import {
 import {
   AnnounceDirective,
   RemoteSetupService
-} from "./chunk-IKLDOS22.js";
+} from "./chunk-N7QYN2GZ.js";
 import {
   TranslatePipe
-} from "./chunk-T2SMVQ5T.js";
+} from "./chunk-OKRT62IQ.js";
 import "./chunk-XSWNKVYV.js";
 import {
   ActiveDescendantKeyManager
@@ -23,13 +23,13 @@ import {
 import "./chunk-B7HXGUPO.js";
 import {
   OrganisationService
-} from "./chunk-HGPEGNSJ.js";
+} from "./chunk-MHFWTOZQ.js";
 import {
   Ra,
   Space,
   VERSION,
   i18n
-} from "./chunk-7Y72S7Z3.js";
+} from "./chunk-UNGUZ5ZF.js";
 import "./chunk-HFRLFUTY.js";
 import {
   DefaultValueAccessor,
@@ -2416,4 +2416,4 @@ export {
   BootstrapComponent
 };
 //# debugId=1d02a215-bb24-595f-99d1-a74acf289075
-//# sourceMappingURL=bootstrap.component-D6FLF5D6.js.map
+//# sourceMappingURL=bootstrap.component-PEP4AKSL.js.map
