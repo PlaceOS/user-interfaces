@@ -1,21 +1,22 @@
 import {
   ChatService,
   DateFromPipe
-} from "./chunk-MR5WGKD3.js";
+} from "./chunk-S6HL4D75.js";
 import {
   TranslatePipe
-} from "./chunk-FAZ4UF7P.js";
+} from "./chunk-3DHHBZJU.js";
 import {
   OrganisationService
-} from "./chunk-MXZEEC6G.js";
+} from "./chunk-MBD7QBJA.js";
 import {
   AsyncHandler,
   J,
   Mt,
   currentUser,
   et
-} from "./chunk-I77QS6WF.js";
+} from "./chunk-ACTDMUMO.js";
 import "./chunk-HFRLFUTY.js";
+import "./chunk-5IEOQCCI.js";
 import {
   IconComponent
 } from "./chunk-OF43EQYY.js";
@@ -2938,5 +2939,5 @@ var PanelViewComponent = class _PanelViewComponent extends AsyncHandler {
 export {
   PanelViewComponent
 };
-//# debugId=7e6da376-5012-5262-af93-67c11d730370
-//# sourceMappingURL=panel-view.component-HBWR4SVR.js.map
+//# debugId=4c3ef148-9efb-5fb4-8903-a7df98d5be1b
+//# sourceMappingURL=panel-view.component-UKY66ZK3.js.map

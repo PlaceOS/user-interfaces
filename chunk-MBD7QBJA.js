@@ -52,11 +52,14 @@ import {
   wi,
   withTimeout,
   ys
-} from "./chunk-I77QS6WF.js";
+} from "./chunk-ACTDMUMO.js";
 import {
   notifyError,
   notifySuccess
 } from "./chunk-HFRLFUTY.js";
+import {
+  MAP_OVERLAY_CLASS
+} from "./chunk-5IEOQCCI.js";
 import {
   bindNativeAuthRedirects,
   clearNativeApiKey,
@@ -2236,8 +2239,15 @@ async function initSentry(dsn, router, rates = {}) {
         Sentry.browserTracingIntegration(),
         // Replay masks all text and inputs, and blocks media, by
         // default. Without compression, `scrubEnvelope` can read the
-        // recordings.
-        ...use_replay ? [Sentry.replayIntegration({ useCompression: false })] : []
+        // recordings. Map overlays move on each frame of a pan or a
+        // turn, and recording each of those style changes used most
+        // of a core, so Replay shows them as blocked boxes.
+        ...use_replay ? [
+          Sentry.replayIntegration({
+            useCompression: false,
+            block: [`.${MAP_OVERLAY_CLASS}`]
+          })
+        ] : []
       ],
       tracesSampleRate: sampleRate(rates.traces, DEFAULT_SENTRY_RATES.traces),
       replaysSessionSampleRate: replays_session,
@@ -3888,5 +3898,5 @@ export {
   OrganisationService,
   toQueryString
 };
-//# debugId=692457aa-ba4d-5d75-9318-917b09ca63b0
-//# sourceMappingURL=chunk-MXZEEC6G.js.map
+//# debugId=fd225953-dca3-510f-a32c-3972ef27bbf3
+//# sourceMappingURL=chunk-MBD7QBJA.js.map

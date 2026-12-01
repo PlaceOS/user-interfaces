@@ -12,10 +12,10 @@ import {
 import {
   AnnounceDirective,
   RemoteSetupService
-} from "./chunk-5V7IKDKI.js";
+} from "./chunk-V464H7NR.js";
 import {
   TranslatePipe
-} from "./chunk-FAZ4UF7P.js";
+} from "./chunk-3DHHBZJU.js";
 import "./chunk-XSWNKVYV.js";
 import {
   ActiveDescendantKeyManager
@@ -23,14 +23,15 @@ import {
 import "./chunk-B7HXGUPO.js";
 import {
   OrganisationService
-} from "./chunk-MXZEEC6G.js";
+} from "./chunk-MBD7QBJA.js";
 import {
   Ra,
   Space,
   VERSION,
   i18n
-} from "./chunk-I77QS6WF.js";
+} from "./chunk-ACTDMUMO.js";
 import "./chunk-HFRLFUTY.js";
+import "./chunk-5IEOQCCI.js";
 import {
   DefaultValueAccessor,
   FormsModule,
@@ -2415,5 +2416,5 @@ var BootstrapComponent = class _BootstrapComponent {
 export {
   BootstrapComponent
 };
-//# debugId=1d02a215-bb24-595f-99d1-a74acf289075
-//# sourceMappingURL=bootstrap.component-U3BE4DKP.js.map
+//# debugId=2d4a6332-4970-5d16-839a-fc9864c32322
+//# sourceMappingURL=bootstrap.component-FHF2I5UG.js.map
