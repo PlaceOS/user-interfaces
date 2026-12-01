@@ -4527,21 +4527,27 @@ var OverlayModule = class _OverlayModule {
 export {
   ComponentPortal,
   TemplatePortal,
+  BasePortalOutlet,
+  CdkPortalOutlet,
+  PortalModule,
   Directionality,
   CdkFixedSizeVirtualScroll,
   CdkVirtualScrollViewport,
   CdkVirtualForOf,
   ScrollingModule,
+  createBlockScrollStrategy,
   createRepositionScrollStrategy,
   OverlayConfig,
   OverlayContainer,
+  OverlayRef,
   createFlexibleConnectedPositionStrategy,
   STANDARD_DROPDOWN_BELOW_POSITIONS,
   STANDARD_DROPDOWN_ADJACENT_POSITIONS,
+  createGlobalPositionStrategy,
   createOverlayRef,
   Overlay,
   CdkConnectedOverlay,
   OverlayModule
 };
 //# debugId=2aefd4c0-0fd0-5701-9079-71d4334e8706
-//# sourceMappingURL=chunk-HDNJWKDW.js.map
+//# sourceMappingURL=chunk-VEQ7P2NB.js.map

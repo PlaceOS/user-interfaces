@@ -1491,10 +1491,12 @@ var ConfigurableFocusTrapFactory = class _ConfigurableFocusTrapFactory {
 })();
 
 export {
+  InteractivityChecker,
   FocusTrapFactory,
   LiveAnnouncer,
+  A11yModule,
   ActiveDescendantKeyManager,
   AriaDescriber
 };
 //# debugId=8ab1f51a-9058-52ac-b69b-be7eaaa7bac0
-//# sourceMappingURL=chunk-HAIKK2Z7.js.map
+//# sourceMappingURL=chunk-JGSF6AH6.js.map

@@ -5,31 +5,31 @@ import {
   PANEL_POSITIONS,
   VIEWPORT_MARGIN
 } from "./chunk-U5NH3S5F.js";
-import "./chunk-HSCPASKK.js";
+import "./chunk-3TEJ5L6V.js";
 import {
   CdkConnectedOverlay
-} from "./chunk-HDNJWKDW.js";
+} from "./chunk-VEQ7P2NB.js";
 import {
   AnnounceDirective,
   RemoteSetupService
-} from "./chunk-4E2L3AMG.js";
+} from "./chunk-IKLDOS22.js";
 import {
   TranslatePipe
-} from "./chunk-WWCER5HE.js";
+} from "./chunk-T2SMVQ5T.js";
 import "./chunk-XSWNKVYV.js";
 import {
   ActiveDescendantKeyManager
-} from "./chunk-HAIKK2Z7.js";
+} from "./chunk-JGSF6AH6.js";
 import "./chunk-B7HXGUPO.js";
 import {
   OrganisationService
-} from "./chunk-4R74C2OY.js";
+} from "./chunk-HGPEGNSJ.js";
 import {
   Ra,
   Space,
   VERSION,
   i18n
-} from "./chunk-LAJY5G33.js";
+} from "./chunk-7Y72S7Z3.js";
 import "./chunk-HFRLFUTY.js";
 import {
   DefaultValueAccessor,
@@ -1304,6 +1304,13 @@ var OptionComponent = class _OptionComponent {
     if (!this.disabled)
       this._host.pick(this);
   }
+  /**
+   * Pick the option from the keyboard. It clicks the option, so a
+   * `(click)` handler on the `app-option` runs as it does for the mouse.
+   */
+  click() {
+    this._element.nativeElement.click();
+  }
   setActiveStyles() {
     this.active.set(true);
     this._element.nativeElement.scrollIntoView?.({ block: "nearest" });
@@ -1666,7 +1673,7 @@ var AutocompleteTriggerDirective = class _AutocompleteTriggerDirective {
       this.close();
     } else if (event.key === "Enter" && this._key_manager?.activeItem) {
       event.preventDefault();
-      this._key_manager.activeItem.pickOption();
+      this._key_manager.activeItem.click();
     } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       this.open();
       this._key_manager?.onKeydown(event);
@@ -2408,5 +2415,5 @@ var BootstrapComponent = class _BootstrapComponent {
 export {
   BootstrapComponent
 };
-//# debugId=8c2022cd-00c0-552a-98b9-a39585773611
-//# sourceMappingURL=bootstrap.component-BZ33SCYH.js.map
+//# debugId=1d02a215-bb24-595f-99d1-a74acf289075
+//# sourceMappingURL=bootstrap.component-D6FLF5D6.js.map
