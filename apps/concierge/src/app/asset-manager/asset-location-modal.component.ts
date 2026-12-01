@@ -1,6 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { Booking, OrganisationService } from '@placeos/common';
 import {
+    DialogCloseDirective,
+    FormFieldComponent,
     IconComponent,
     InteractiveMapComponent,
     MapPinComponent,
@@ -8,10 +10,7 @@ import {
     TranslatePipe,
 } from '@placeos/components';
 
-import { MatDialogModule } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatMenuModule } from '@angular/material/menu';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { SpacePipe } from '@placeos/events';
 import { AssetManagerStateService } from './asset-manager-state.service';
 import { SplitJoinPipe } from './split-join.pipe';
@@ -22,8 +21,8 @@ import { SplitJoinPipe } from './split-join.pipe';
         <div class="relative p-6">
             <button
                 icon
-                matRipple
-                mat-dialog-close
+                ripple
+                appDialogClose
                 class="absolute top-4 right-4"
                 [aria-label]="'COMMON.CLOSE' | translate"
             >
@@ -33,10 +32,10 @@ import { SplitJoinPipe } from './split-join.pipe';
                 {{ asset()?.name }} in use location:
                 {{ requests().length }}
             </h2>
-            <mat-form-field appearance="outline" class="mb-2 h-14">
-                <icon matPrefix>search</icon>
-                <input matInput placeholder="Search..." />
-            </mat-form-field>
+            <app-form-field class="mb-2 h-14">
+                <icon prefix>search</icon>
+                <input placeholder="Search..." />
+            </app-form-field>
             <div class="flex w-[90vw] items-center space-x-4 text-sm">
                 <div
                     class="border-base-200 bg-base-200 h-[60vh] w-1/2 flex-1 overflow-auto border"
@@ -101,9 +100,9 @@ import { SplitJoinPipe } from './split-join.pipe';
         <ng-template #tracking_template let-row="row">
             <div class="px-4 py-2">
                 <button
-                    matRipple
+                    ripple
                     class="flex w-full items-center rounded-sm bg-none px-2 py-1 text-left"
-                    [matMenuTriggerFor]="tracking_menu"
+                    [cdkMenuTriggerFor]="tracking_menu"
                     (click)="$event.stopPropagation()"
                     [disabled]="loading()[row.id]"
                 >
@@ -116,38 +115,50 @@ import { SplitJoinPipe } from './split-join.pipe';
                     <icon class="text-2xl">expand_more</icon>
                 </button>
             </div>
-            <mat-menu #tracking_menu="matMenu">
-                <button mat-menu-item (click)="setTracking(row, 'in_storage')">
-                    <div class="flex items-center space-x-2">
-                        <icon class="text-2xl">inventory</icon>
-                        <div class="pr-2">In Storage</div>
-                    </div>
-                </button>
-                <button mat-menu-item (click)="setTracking(row, 'in_transit')">
-                    <div class="flex items-center space-x-2">
-                        <icon class="text-2xl">trolley</icon>
-                        <div class="pr-2">In Transit</div>
-                    </div>
-                </button>
-                <button mat-menu-item (click)="setTracking(row, 'at_location')">
-                    <div class="flex items-center space-x-2">
-                        <icon class="text-2xl">place</icon>
-                        <div class="pr-2">At Location</div>
-                    </div>
-                </button>
-            </mat-menu>
+            <ng-template #tracking_menu
+                ><div cdkMenu>
+                    <button
+                        cdkMenuItem
+                        (click)="setTracking(row, 'in_storage')"
+                    >
+                        <div class="flex items-center space-x-2">
+                            <icon class="text-2xl">inventory</icon>
+                            <div class="pr-2">In Storage</div>
+                        </div>
+                    </button>
+                    <button
+                        cdkMenuItem
+                        (click)="setTracking(row, 'in_transit')"
+                    >
+                        <div class="flex items-center space-x-2">
+                            <icon class="text-2xl">trolley</icon>
+                            <div class="pr-2">In Transit</div>
+                        </div>
+                    </button>
+                    <button
+                        cdkMenuItem
+                        (click)="setTracking(row, 'at_location')"
+                    >
+                        <div class="flex items-center space-x-2">
+                            <icon class="text-2xl">place</icon>
+                            <div class="pr-2">At Location</div>
+                        </div>
+                    </button>
+                </div></ng-template
+            >
         </ng-template>
     `,
     styles: [``],
     imports: [
-        MatDialogModule,
-        MatMenuModule,
+        DialogCloseDirective,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
         IconComponent,
         SplitJoinPipe,
         InteractiveMapComponent,
         SimpleTableComponent,
-        MatFormFieldModule,
-        MatInputModule,
+        FormFieldComponent,
         TranslatePipe,
     ],
 })

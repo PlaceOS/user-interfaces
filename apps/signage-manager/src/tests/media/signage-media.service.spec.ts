@@ -1,10 +1,11 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import {
+    clearToasts,
     OrganisationService,
-    setNotifyOutlet,
     SettingsService,
+    toasts,
     UploadsService,
 } from '@placeos/common';
 import {
@@ -43,11 +44,6 @@ type SignageMediaServiceTestAccess = SignageMediaService & Record<string, any>;
 
 vi.mock('@placeos/ts-client', { spy: true });
 
-const notify_open = vi.fn(() => ({
-    onAction: () => ({ subscribe: () => ({ unsubscribe: () => {} }) }),
-    dismiss: vi.fn(),
-}));
-
 describe('SignageMediaService', () => {
     const uploads = {
         uploadFileToCompletion: vi.fn(),
@@ -67,7 +63,7 @@ describe('SignageMediaService', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         uploads.uploadFileToCompletion.mockResolvedValue('thumbnail-upload-1');
         settings.get.mockReturnValue(false);
         (addSignageMedia as any).mockImplementation((data) =>
@@ -85,19 +81,19 @@ describe('SignageMediaService', () => {
             data: [],
         } as Awaited<ReturnType<typeof querySignagePlugins>>);
         dialog.open.mockReturnValue({
-            afterClosed: () => ({
+            closed: {
                 subscribe: (handler: (value?: unknown) => void) => {
                     Promise.resolve().then(() => handler(undefined));
                     return { unsubscribe: vi.fn() };
                 },
-            }),
+            },
         });
         TestBed.configureTestingModule({
             providers: [
                 { provide: UploadsService, useValue: uploads },
                 { provide: SettingsService, useValue: settings },
                 { provide: OrganisationService, useValue: org },
-                { provide: MatDialog, useValue: dialog },
+                { provide: Dialog, useValue: dialog },
             ],
         });
     });
@@ -120,19 +116,19 @@ describe('SignageMediaService', () => {
                 event: of({ reason: 'done' }),
                 loading: { set: vi.fn() },
             },
-            afterClosed: () => NEVER,
+            closed: NEVER,
             close: vi.fn(),
         });
     }
 
     function closeNextDialogWith(value: unknown) {
         dialog.open.mockReturnValue({
-            afterClosed: () => ({
+            closed: {
                 subscribe: (handler: (result: unknown) => void) => {
                     Promise.resolve().then(() => handler(value));
                     return { unsubscribe: vi.fn() };
                 },
-            }),
+            },
         });
     }
 
@@ -231,10 +227,12 @@ describe('SignageMediaService', () => {
             },
         );
 
-        expect(notify_open).toHaveBeenCalledWith(
-            'Media uploaded, but its thumbnail could not be saved.',
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['warn'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'warn',
+                message:
+                    'Media uploaded, but its thumbnail could not be saved.',
+            }),
         );
         expect(addSignageMedia).toHaveBeenCalledWith(
             expect.not.objectContaining({ thumbnail_id: expect.anything() }),
@@ -282,10 +280,12 @@ describe('SignageMediaService', () => {
 
             await service.addMediaFromUpload('upload-9');
 
-            expect(notify_open).toHaveBeenCalledWith(
-                'Could not generate a thumbnail from the selected image.',
-                expect.anything(),
-                expect.objectContaining({ panelClass: ['warn'] }),
+            expect(toasts()).toContainEqual(
+                expect.objectContaining({
+                    type: 'warn',
+                    message:
+                        'Could not generate a thumbnail from the selected image.',
+                }),
             );
             expect(addSignageMedia).toHaveBeenCalledWith(
                 expect.objectContaining({ media_id: 'upload-9' }),
@@ -316,12 +316,12 @@ describe('SignageMediaService', () => {
 
     it('adds tags to media without replacing existing tags', async () => {
         dialog.open.mockReturnValue({
-            afterClosed: () => ({
+            closed: {
                 subscribe: (handler: (value: string[]) => void) => {
                     Promise.resolve().then(() => handler(['news', 'lobby']));
                     return { unsubscribe: vi.fn() };
                 },
-            }),
+            },
         });
         (updateSignageMedia as any).mockResolvedValue({});
         const service = createService();
@@ -409,10 +409,11 @@ describe('SignageMediaService', () => {
             group_id: 'group-1',
             include_child_data: 'true',
         });
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.stringContaining(message),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: expect.stringContaining(message),
+            }),
         );
     });
 
@@ -839,14 +840,14 @@ describe('SignageMediaService', () => {
         });
         (updateSignageMedia as any).mockResolvedValue(updated_media);
         dialog.open.mockImplementation((_component, config) => ({
-            afterClosed: () => ({
+            closed: {
                 subscribe: (handler: (value?: unknown) => void) => {
                     Promise.resolve()
                         .then(() => config.data.onEdit(media.id, updated_media))
                         .then(() => handler(undefined));
                     return { unsubscribe: vi.fn() };
                 },
-            }),
+            },
         }));
         const service = createService();
         const test_service =
@@ -1154,10 +1155,11 @@ describe('SignageMediaService', () => {
             'Removing media...',
         );
         expect(confirm_ref.close).toHaveBeenCalled();
-        expect(notify_open).toHaveBeenCalledWith(
-            'Error removing media',
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: 'Error removing media',
+            }),
         );
         expect(remove_from_playlists).not.toHaveBeenCalled();
         expect(changed).not.toHaveBeenCalled();
@@ -1185,10 +1187,11 @@ describe('SignageMediaService', () => {
         expect(saved).toBe(false);
         expect(tagsOf('media-1')).toEqual(['lobby']);
         expect(tagsOf('media-2')).toEqual([]);
-        expect(notify_open).toHaveBeenCalledWith(
-            'Could not add tags to 1 media item.',
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: 'Could not add tags to 1 media item.',
+            }),
         );
     });
 
@@ -1226,7 +1229,7 @@ describe('SignageMediaService', () => {
         // The search index lags new records, so a refetch would drop them
         it('keeps the uploaded items in the list after the modal closes', async () => {
             dialog.open.mockImplementation((_component, config) => ({
-                afterClosed: () => ({
+                closed: {
                     subscribe: (handler: (value?: unknown) => void) => {
                         const data: BulkMediaUploadModalData = config.data;
                         (async () => {
@@ -1237,7 +1240,7 @@ describe('SignageMediaService', () => {
                         })();
                         return { unsubscribe: vi.fn() };
                     },
-                }),
+                },
             }));
             const service = createBulkService();
             const test_service =
@@ -1267,7 +1270,7 @@ describe('SignageMediaService', () => {
             let data: BulkMediaUploadModalData | undefined;
             dialog.open.mockImplementation((_component, config) => {
                 data = config.data;
-                return { afterClosed: () => NEVER };
+                return { closed: NEVER };
             });
             void service.bulkUploadMedia(files);
             await vi.waitFor(() => expect(data).toBeDefined());
@@ -1286,10 +1289,11 @@ describe('SignageMediaService', () => {
             const items = await bulkItems(service, pickedFiles());
 
             expect(items.map(({ file }) => file.name)).toEqual(['two.png']);
-            expect(notify_open).toHaveBeenCalledWith(
-                expect.stringContaining('Could not read one.png'),
-                expect.anything(),
-                expect.objectContaining({ panelClass: ['error'] }),
+            expect(toasts()).toContainEqual(
+                expect.objectContaining({
+                    type: 'error',
+                    message: expect.stringContaining('Could not read one.png'),
+                }),
             );
         });
 
@@ -1307,12 +1311,12 @@ describe('SignageMediaService', () => {
             const items = await bulkItems(service, pickedFiles());
 
             expect(items).toHaveLength(2);
-            expect(notify_open).toHaveBeenCalledWith(
-                expect.stringMatching(
-                    /^one\.png, two\.png: Maximum supported resolution/,
-                ),
-                expect.anything(),
-                expect.anything(),
+            expect(toasts()).toContainEqual(
+                expect.objectContaining({
+                    message: expect.stringMatching(
+                        /^one\.png, two\.png: Maximum supported resolution/,
+                    ),
+                }),
             );
         });
 
@@ -1322,7 +1326,7 @@ describe('SignageMediaService', () => {
             let data: BulkMediaUploadModalData | undefined;
             dialog.open.mockImplementation((_component, config) => {
                 data = config.data;
-                return { afterClosed: () => NEVER };
+                return { closed: NEVER };
             });
             const service = createBulkService();
 
@@ -1346,7 +1350,7 @@ describe('SignageMediaService', () => {
             /** Close the next upload modal once it has added `count` files */
             function uploadInModal(count = Infinity) {
                 dialog.open.mockImplementation((_component, config) => ({
-                    afterClosed: () => ({
+                    closed: {
                         subscribe: (handler: (value?: unknown) => void) => {
                             (async () => {
                                 // Closes after the caller subscribes
@@ -1371,7 +1375,7 @@ describe('SignageMediaService', () => {
                             })();
                             return { unsubscribe: vi.fn() };
                         },
-                    }),
+                    },
                 }));
             }
 
@@ -1522,12 +1526,12 @@ describe('SignageMediaService', () => {
         /** A dialog that closes with `result` once the caller subscribes */
         function closesWith(result: unknown) {
             return {
-                afterClosed: () => ({
+                closed: {
                     subscribe: (handler: (value: unknown) => void) => {
                         Promise.resolve().then(() => handler(result));
                         return { unsubscribe: vi.fn() };
                     },
-                }),
+                },
             };
         }
 
@@ -1555,7 +1559,7 @@ describe('SignageMediaService', () => {
                     return closesWith(document_results.shift());
                 }
                 opened.bulk = config.data;
-                return { afterClosed: () => NEVER };
+                return { closed: NEVER };
             });
             return opened;
         }
@@ -1774,7 +1778,7 @@ describe('SignageMediaService', () => {
             let close_bulk: (value: unknown) => void = () => {};
             const document_results = [[pageItem('deck', 1)]];
             dialog.open.mockImplementation((component) => ({
-                afterClosed: () => ({
+                closed: {
                     subscribe: (handler: (value: unknown) => void) => {
                         if (component === DocumentImportModalComponent) {
                             Promise.resolve().then(() =>
@@ -1785,7 +1789,7 @@ describe('SignageMediaService', () => {
                         }
                         return { unsubscribe: vi.fn() };
                     },
-                }),
+                },
             }));
             const service = createDocumentService(
                 vi.fn().mockResolvedValue(pdf),
@@ -1879,10 +1883,11 @@ describe('SignageMediaService', () => {
                 await vi.waitFor(() => expect(opened.bulk).toBeDefined());
 
                 await expect(opened.documents[0].document).rejects.toBe(error);
-                expect(notify_open).toHaveBeenCalledWith(
-                    expect.stringContaining(message),
-                    expect.anything(),
-                    expect.objectContaining({ panelClass: ['error'] }),
+                expect(toasts()).toContainEqual(
+                    expect.objectContaining({
+                        type: 'error',
+                        message: expect.stringContaining(message),
+                    }),
                 );
                 expect(
                     opened.bulk.items.map((item) => item.file?.name),
@@ -1907,12 +1912,13 @@ describe('SignageMediaService', () => {
                 reason: 'too_many_pages',
             });
             expect(pdf.destroy).toHaveBeenCalledOnce();
-            expect(notify_open).toHaveBeenCalledWith(
-                expect.stringContaining(
-                    `deck.pdf has more than ${MAX_DOCUMENT_PAGES} pages.`,
-                ),
-                expect.anything(),
-                expect.objectContaining({ panelClass: ['error'] }),
+            expect(toasts()).toContainEqual(
+                expect.objectContaining({
+                    type: 'error',
+                    message: expect.stringContaining(
+                        `deck.pdf has more than ${MAX_DOCUMENT_PAGES} pages.`,
+                    ),
+                }),
             );
             expect(opened.bulk.items.map((item) => item.file?.name)).toEqual([
                 'photo.png',
@@ -1941,7 +1947,7 @@ describe('SignageMediaService', () => {
                 const is_import = component === DocumentImportModalComponent;
                 if (!is_import) bulk = config.data;
                 return {
-                    afterClosed: () => ({
+                    closed: {
                         subscribe: (handler: (value: unknown) => void) => {
                             if (is_import) {
                                 Promise.resolve().then(() =>
@@ -1952,7 +1958,7 @@ describe('SignageMediaService', () => {
                             }
                             return { unsubscribe: vi.fn() };
                         },
-                    }),
+                    },
                 };
             });
             const service = createDocumentService(

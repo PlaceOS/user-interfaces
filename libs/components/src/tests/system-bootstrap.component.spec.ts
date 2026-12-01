@@ -1,18 +1,21 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router } from '@angular/router';
 import {
     createRoutingFactory,
     SpectatorRouting,
 } from '@ngneat/spectator/vitest';
-import { MockModule, MockProvider } from 'ng-mocks';
+import { MockComponent, MockDirective, MockProvider } from 'ng-mocks';
 
 import { OrganisationService, SettingsService } from '@placeos/common';
 import * as client from '@placeos/ts-client';
+import {
+    AutocompleteComponent,
+    AutocompleteTriggerDirective,
+} from '../lib/controls/autocomplete.component';
+import { FormFieldComponent } from '../lib/controls/form-field.component';
+import { OptionComponent } from '../lib/controls/option.component';
+import { SpinnerComponent } from '../lib/controls/spinner.component';
 import { SystemBootstrapComponent } from '../lib/system-bootstrap.component';
 
 vi.mock('@placeos/ts-client', { spy: true });
@@ -32,10 +35,11 @@ describe('SystemBootstrapComponent', () => {
         ],
         imports: [
             FormsModule,
-            MockModule(MatAutocompleteModule),
-            MockModule(MatFormFieldModule),
-            MockModule(MatInputModule),
-            MockModule(MatProgressSpinnerModule),
+            MockComponent(AutocompleteComponent),
+            MockDirective(AutocompleteTriggerDirective),
+            MockComponent(OptionComponent),
+            MockComponent(FormFieldComponent),
+            MockComponent(SpinnerComponent),
         ],
     });
 

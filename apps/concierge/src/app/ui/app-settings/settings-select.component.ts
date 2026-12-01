@@ -1,7 +1,10 @@
 import { booleanAttribute, Component, input } from '@angular/core';
 import { Field, FormField } from '@angular/forms/signals';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
+import {
+    FormFieldComponent,
+    OptionComponent,
+    SelectComponent,
+} from '@placeos/components';
 import { SelectOption } from './settings-option.constants';
 
 /**
@@ -24,24 +27,24 @@ import { SelectOption } from './settings-option.constants';
         <label [attr.for]="field_id()" [id]="field_id() + '-label'">
             {{ label() }}
         </label>
-        <mat-form-field appearance="outline" class="w-full">
-            <mat-select
+        <app-form-field class="w-full">
+            <app-select
                 [aria-labelledby]="field_id() + '-label'"
                 [formField]="field()"
                 [placeholder]="placeholder()"
                 [multiple]="multiple()"
             >
                 @if (null_option()) {
-                    <mat-option [value]="null">{{ null_option() }}</mat-option>
+                    <app-option [value]="null">{{ null_option() }}</app-option>
                 }
                 @for (opt of options(); track opt.value) {
-                    <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+                    <app-option [value]="opt.value">{{ opt.label }}</app-option>
                 }
-            </mat-select>
+            </app-select>
             @if (hint()) {
-                <mat-hint>{{ hint() }}</mat-hint>
+                <div hint>{{ hint() }}</div>
             }
-        </mat-form-field>
+        </app-form-field>
     `,
     styles: [
         `
@@ -50,7 +53,7 @@ import { SelectOption } from './settings-option.constants';
             }
         `,
     ],
-    imports: [FormField, MatFormFieldModule, MatSelectModule],
+    imports: [FormField, FormFieldComponent, SelectComponent, OptionComponent],
 })
 export class SettingsSelectComponent {
     /** Base id. The label gets `<field_id>-label`. */
@@ -63,6 +66,6 @@ export class SettingsSelectComponent {
     public readonly placeholder = input('');
     /** Label of a first option with the value `null`. No option when empty. */
     public readonly null_option = input('');
-    /** Select many values. Set it once; Material cannot change it later. */
+    /** Select many values. The value is then an array. */
     public readonly multiple = input(false, { transform: booleanAttribute });
 }

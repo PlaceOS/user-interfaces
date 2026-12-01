@@ -2,11 +2,13 @@ import { Component, OnInit, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { AsyncHandler, OrganisationService } from '@placeos/common';
-import { TranslatePipe } from '@placeos/components';
+import {
+    FormFieldComponent,
+    OptionComponent,
+    SelectComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import { levelSelection } from '../ui/level-selection';
 import { SearchbarComponent } from '../ui/searchbar.component';
 import { StaffStateService } from './staff-state.service';
@@ -17,28 +19,29 @@ import { StaffStateService } from './staff-state.service';
         <div
             class="border-base-200 bg-base-100 flex items-center space-x-4 border-b p-4"
         >
-            <mat-form-field appearance="outline" class="no-subscript w-48">
-                <mat-select
+            <app-form-field class="no-subscript w-48">
+                <app-select
                     multiple
                     [(ngModel)]="zones"
                     (ngModelChange)="updateZones($event)"
                     [placeholder]="'COMMON.LEVEL_ALL' | translate"
                 >
                     @for (level of levels(); track level.id) {
-                        <mat-option [value]="level.id">
+                        <app-option [value]="level.id">
                             {{ level.display_name || level.name }}
-                        </mat-option>
+                        </app-option>
                     }
-                </mat-select>
-            </mat-form-field>
-            <mat-slide-toggle
-                class="m-2"
-                [ngModel]="filters()?.only_onsite"
-                (ngModelChange)="setFilters({ only_onsite: $event })"
-                ><div class="text-xs">
-                    {{ 'APP.CONCIERGE.DIRECTORY_ONSITE_ONLY' | translate }}
-                </div></mat-slide-toggle
-            >
+                </app-select>
+            </app-form-field>
+            <label class="m-2 flex items-center gap-2 text-xs">
+                <input
+                    type="checkbox"
+                    role="switch"
+                    [ngModel]="filters()?.only_onsite"
+                    (ngModelChange)="setFilters({ only_onsite: $event })"
+                />
+                {{ 'APP.CONCIERGE.DIRECTORY_ONSITE_ONLY' | translate }}
+            </label>
             <div class="w-2 flex-1"></div>
             <searchbar
                 class="mr-2"
@@ -46,19 +49,11 @@ import { StaffStateService } from './staff-state.service';
             ></searchbar>
         </div>
     `,
-    styles: [
-        `
-            mat-form-field {
-                height: 3.25em;
-                width: 8em;
-            }
-        `,
-    ],
     imports: [
-        MatSlideToggleModule,
         SearchbarComponent,
-        MatFormFieldModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         FormsModule,
         TranslatePipe,
     ],

@@ -11,10 +11,6 @@ import {
     signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { AsyncHandler, SettingsService } from '@placeos/common';
 import {
     addDays,
@@ -23,6 +19,10 @@ import {
     endOfDay,
     startOfDay,
 } from 'date-fns';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { SettingsToggleComponent } from 'libs/components/src/lib/settings-toggle.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
@@ -40,15 +40,14 @@ import { AssetStateService } from '../asset-state.service';
             </h3>
         </div>
         <div class="mt-3 mb-2 px-2" [class.sm:hidden]="!search()">
-            <mat-form-field appearance="outline" class="h-14 w-full">
-                <icon matPrefix class="text-xl">search</icon>
+            <app-form-field class="h-14 w-full">
+                <icon prefix class="text-xl">search</icon>
                 <input
-                    matInput
                     [ngModel]="search_value()"
                     (ngModelChange)="setSearch($event)"
                     [placeholder]="'BOOKINGS.ASSETS_SEARCH' | translate"
                 />
-            </mat-form-field>
+            </app-form-field>
         </div>
         @if (!search()) {
             <h3 class="hidden px-2 py-2 font-medium sm:block">
@@ -61,27 +60,24 @@ import { AssetStateService } from '../asset-state.service';
                     [label]="'BOOKINGS.ASSETS_DELIVER_TOGGLE' | translate"
                     [ngModel]="at_time()"
                     (ngModelChange)="at_time.set($event)"
-                    [matTooltip]="exact_tooltip()"
+                    [appTooltip]="exact_tooltip()"
                 ></settings-toggle>
                 @if (day_options().length > 1) {
                     <label>{{
                         'BOOKINGS.ASSETS_DELIVER_DATE' | translate
                     }}</label>
-                    <mat-form-field
-                        appearance="outline"
-                        class="no-subscript mb-4 w-full"
-                    >
-                        <mat-select
+                    <app-form-field class="no-subscript mb-4 w-full">
+                        <app-select
                             [ngModel]="offset_day()"
                             (ngModelChange)="offset_day.set($event)"
                         >
                             @for (day of day_options(); track day) {
-                                <mat-option [value]="day.id">
+                                <app-option [value]="day.id">
                                     {{ day.value | date: 'mediumDate' }}
-                                </mat-option>
+                                </app-option>
                             }
-                        </mat-select>
-                    </mat-form-field>
+                        </app-select>
+                    </app-form-field>
                 }
                 <label>{{ 'BOOKINGS.ASSETS_DELIVER_TIME' | translate }}</label>
                 <a-duration-field
@@ -121,12 +117,12 @@ import { AssetStateService } from '../asset-state.service';
     ],
     imports: [
         CommonModule,
-        MatFormFieldModule,
-        MatInputModule,
+        FormFieldComponent,
         SettingsToggleComponent,
         FormsModule,
-        MatSelectModule,
-        MatTooltipModule,
+        SelectComponent,
+        OptionComponent,
+        TooltipDirective,
         TranslatePipe,
         DurationFieldComponent,
         IconComponent,

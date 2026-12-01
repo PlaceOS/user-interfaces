@@ -1,10 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { FormField } from '@angular/forms/signals';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { SettingsService } from '@placeos/common';
-import { TranslatePipe } from '@placeos/components';
+import { FormFieldComponent, TranslatePipe } from '@placeos/components';
 import {
     UploadFileFieldComponent,
     UploadListFieldComponent,
@@ -22,36 +19,27 @@ import { EnrolmentStateService } from './enrolment-state.service';
             </h3>
             <div class="flex flex-col">
                 <label>Name:</label>
-                <mat-form-field appearance="outline">
-                    <input
-                        matInput
-                        [formField]="form.name"
-                        placeholder="Name"
-                    />
-                    <mat-error>Name is required</mat-error>
-                </mat-form-field>
+                <app-form-field>
+                    <input [formField]="form.name" placeholder="Name" />
+                    <div error>Name is required</div>
+                </app-form-field>
             </div>
             <div class="flex flex-col">
                 <label>Email:</label>
-                <mat-form-field appearance="outline">
-                    <input
-                        matInput
-                        [formField]="form.email"
-                        placeholder="Email"
-                    />
-                    <mat-error>Email Address is required</mat-error>
-                </mat-form-field>
+                <app-form-field>
+                    <input [formField]="form.email" placeholder="Email" />
+                    <div error>Email Address is required</div>
+                </app-form-field>
             </div>
             <div class="flex flex-col">
                 <label>Organisation:</label>
-                <mat-form-field appearance="outline">
+                <app-form-field>
                     <input
-                        matInput
                         [formField]="form.organisation"
                         placeholder="Organisation"
                     />
-                    <mat-error>Organisation is required</mat-error>
-                </mat-form-field>
+                    <div error>Organisation is required</div>
+                </app-form-field>
             </div>
             <div class="flex min-h-12 flex-col">
                 <label>Identification:</label>
@@ -67,16 +55,17 @@ import { EnrolmentStateService } from './enrolment-state.service';
                     ></upload-file>
                 </div>
             }
-            <mat-checkbox
-                [formField]="form.accepted_terms_conditions"
-                class="mb-4"
-            >
+            <label class="mb-4 flex items-center gap-2">
+                <input
+                    type="checkbox"
+                    [formField]="form.accepted_terms_conditions"
+                />
                 Accept Terms and Conditions
-            </mat-checkbox>
+            </label>
             <div class="flex items-center justify-center space-x-4">
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="inverse w-32"
                     [disabled]="!form().valid()"
                     (click)="updateGuest()"
@@ -85,7 +74,7 @@ import { EnrolmentStateService } from './enrolment-state.service';
                 </button>
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="w-32"
                     [disabled]="!form().valid()"
                     (click)="checkin()"
@@ -99,11 +88,9 @@ import { EnrolmentStateService } from './enrolment-state.service';
     imports: [
         FormField,
         TranslatePipe,
-        MatCheckboxModule,
         UploadFileFieldComponent,
         UploadListFieldComponent,
-        MatFormFieldModule,
-        MatInputModule,
+        FormFieldComponent,
     ],
 })
 export class EnrolmentGuestConfirmComponent {

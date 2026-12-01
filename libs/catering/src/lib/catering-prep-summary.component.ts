@@ -1,6 +1,5 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import {
     CateringOrder,
     i18n,
@@ -70,7 +69,7 @@ import { CateringOrdersService } from './catering-orders.service';
                         </div>
                         <button
                             btn
-                            matRipple
+                            ripple
                             class="clear text-sm"
                             (click)="markDelivered(run.orders)"
                         >
@@ -103,7 +102,7 @@ import { CateringOrdersService } from './catering-orders.service';
             }
         `,
     ],
-    imports: [DatePipe, MatRippleModule, TranslatePipe],
+    imports: [DatePipe, TranslatePipe],
 })
 export class CateringPrepSummaryComponent {
     private _orders = inject(CateringOrdersService);

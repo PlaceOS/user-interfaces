@@ -1,5 +1,5 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { TestBed } from '@angular/core/testing';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import {
     MediaTagModalComponent,
     type MediaTagModalData,
@@ -11,8 +11,8 @@ describe('MediaTagModalComponent', () => {
     function make(data: MediaTagModalData) {
         TestBed.configureTestingModule({
             providers: [
-                { provide: MatDialogRef, useValue: dialog_ref },
-                { provide: MAT_DIALOG_DATA, useValue: data },
+                { provide: DialogRef, useValue: dialog_ref },
+                { provide: DIALOG_DATA, useValue: data },
             ],
         }).overrideComponent(MediaTagModalComponent, {
             set: { template: '', imports: [] },

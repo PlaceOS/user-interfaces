@@ -1,9 +1,11 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
 import { settingSignal } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import { SignagePlaylistService } from '../playlists/signage-playlist.service';
 import { routedTab } from '../shared/routed-tab.util';
 import {
@@ -55,7 +57,7 @@ function parseDisplayTab(value: string | null): DisplayTab {
                                 <button
                                     icon
                                     type="button"
-                                    matRipple
+                                    ripple
                                     class="desktop-hidden"
                                     (click)="deselectDisplay()"
                                     [attr.aria-label]="
@@ -93,8 +95,8 @@ function parseDisplayTab(value: string | null): DisplayTab {
                                         icon
                                         default
                                         type="button"
-                                        matRipple
-                                        [matTooltip]="
+                                        ripple
+                                        [appTooltip]="
                                             'SIGNAGE_MANAGER.EDIT_DISPLAY_TOOLTIP'
                                                 | translate
                                         "
@@ -113,8 +115,8 @@ function parseDisplayTab(value: string | null): DisplayTab {
                                         default
                                         error
                                         type="button"
-                                        matRipple
-                                        [matTooltip]="
+                                        ripple
+                                        [appTooltip]="
                                             'SIGNAGE_MANAGER.DELETE_DISPLAY_TOOLTIP'
                                                 | translate
                                         "
@@ -130,8 +132,8 @@ function parseDisplayTab(value: string | null): DisplayTab {
                                 <a
                                     icon
                                     default
-                                    matRipple
-                                    [matTooltip]="
+                                    ripple
+                                    [appTooltip]="
                                         'SIGNAGE_MANAGER.OPEN_PANEL' | translate
                                     "
                                     [href]="panel_link()"
@@ -171,8 +173,7 @@ function parseDisplayTab(value: string | null): DisplayTab {
         DisplayListComponent,
         DisplayContentComponent,
         SectionTabsComponent,
-        MatRippleModule,
-        MatTooltipModule,
+        TooltipDirective,
         IconComponent,
         TranslatePipe,
     ],

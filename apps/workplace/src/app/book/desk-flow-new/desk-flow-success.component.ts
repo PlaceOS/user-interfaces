@@ -7,7 +7,6 @@ import {
     OnInit,
     signal,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { RouterModule } from '@angular/router';
 import {
     BookingFormService,
@@ -239,7 +238,7 @@ interface GroupBookingListItem {
                 <a
                     btn
                     name="desk-confirm-continue"
-                    matRipple
+                    ripple
                     class="mx-auto w-full max-w-lg"
                     [routerLink]="['/']"
                 >
@@ -253,7 +252,6 @@ interface GroupBookingListItem {
         CommonModule,
         TranslatePipe,
         IconComponent,
-        MatRippleModule,
         RouterModule,
         BookingCalendarLinksComponent,
         UserAvatarComponent,

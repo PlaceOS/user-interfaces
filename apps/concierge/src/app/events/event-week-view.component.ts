@@ -2,7 +2,6 @@ import { Component, computed, inject } from '@angular/core';
 import { addDays, format, startOfMinute } from 'date-fns';
 
 import { CommonModule } from '@angular/common';
-import { MatRippleModule } from '@angular/material/core';
 import { CustomTooltipComponent } from '@placeos/components';
 import { GroupEventCardComponent } from '@placeos/events';
 import { EventStateService } from './event-state.service';
@@ -69,7 +68,7 @@ import { EventStateService } from './event-state.service';
                     >
                         @for (event of column.events; track event.id) {
                             <button
-                                matRipple
+                                ripple
                                 class="border-base-200 bg-base-100 hover:border-info pointer-events-auto absolute inset-x-1 overflow-hidden rounded-sm border py-1 pr-2 pl-3 shadow-sm"
                                 [style.top]="event.offset * 100 + '%'"
                                 [style.height]="event.length * 100 + '%'"
@@ -121,12 +120,7 @@ import { EventStateService } from './event-state.service';
         </div>
     `,
     styles: [``],
-    imports: [
-        CommonModule,
-        MatRippleModule,
-        GroupEventCardComponent,
-        CustomTooltipComponent,
-    ],
+    imports: [CommonModule, GroupEventCardComponent, CustomTooltipComponent],
 })
 export class EventWeekViewComponent {
     private _state = inject(EventStateService);

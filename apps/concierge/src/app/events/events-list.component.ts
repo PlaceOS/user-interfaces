@@ -8,9 +8,6 @@ import {
     untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import {
     AsyncHandler,
@@ -19,7 +16,10 @@ import {
 } from '@placeos/common';
 import {
     BuildingPipe,
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
     TranslatePipe,
 } from '@placeos/components';
 import {
@@ -104,7 +104,7 @@ function periodOptions(
                 </h2>
                 <a
                     btn
-                    matRipple
+                    ripple
                     data-shortcut="new"
                     [routerLink]="['/entertainment', 'events', 'manage']"
                 >
@@ -117,7 +117,7 @@ function periodOptions(
             <div filters class="flex items-center space-x-2 px-8 pb-4">
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="rounded-3xl"
                     [class.inverse]="view() !== 'list'"
                     [attr.aria-pressed]="view() === 'list'"
@@ -130,7 +130,7 @@ function periodOptions(
                 </button>
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="rounded-3xl"
                     [class.inverse]="view() !== 'calendar'"
                     [attr.aria-pressed]="view() === 'calendar'"
@@ -146,35 +146,35 @@ function periodOptions(
                 <div class="h-full px-2">
                     <div class="bg-base-300 h-full w-px"></div>
                 </div>
-                <mat-form-field appearance="outline" class="no-subscript w-32">
-                    <mat-select
+                <app-form-field class="no-subscript w-32">
+                    <app-select
                         [aria-label]="'FORM.PERIOD' | translate"
                         [ngModel]="period()"
                         (ngModelChange)="setPeriodType($event)"
                     >
-                        <mat-option value="week">{{
+                        <app-option value="week">{{
                             'COMMON.WEEK' | translate
-                        }}</mat-option>
-                        <mat-option value="month">{{
+                        }}</app-option>
+                        <app-option value="month">{{
                             'COMMON.MONTH' | translate
-                        }}</mat-option>
-                    </mat-select>
-                </mat-form-field>
-                <mat-form-field appearance="outline" class="no-subscript w-64">
-                    <mat-select
+                        }}</app-option>
+                    </app-select>
+                </app-form-field>
+                <app-form-field class="no-subscript w-64">
+                    <app-select
                         [aria-label]="'FORM.DATE' | translate"
                         [ngModel]="selected_range()"
                         (ngModelChange)="setPeriod($event)"
                     >
                         @for (range of period_list(); track range.id) {
-                            <mat-option [value]="range.id">
+                            <app-option [value]="range.id">
                                 {{ range.display }}
-                            </mat-option>
+                            </app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
-                <mat-form-field appearance="outline" class="no-subscript w-56">
-                    <mat-select
+                    </app-select>
+                </app-form-field>
+                <app-form-field class="no-subscript w-56">
+                    <app-select
                         [aria-label]="
                             'APP.CONCIERGE.BUILDINGS_LEVELS' | translate
                         "
@@ -184,7 +184,7 @@ function periodOptions(
                         multiple
                     >
                         @for (level of levels(); track level.id) {
-                            <mat-option [value]="level.id">
+                            <app-option [value]="level.id">
                                 <div class="flex flex-col-reverse">
                                     @if (use_region) {
                                         <div class="text-xs opacity-70">
@@ -199,10 +199,10 @@ function periodOptions(
                                         {{ level.display_name || level.name }}
                                     </div>
                                 </div>
-                            </mat-option>
+                            </app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
+                    </app-select>
+                </app-form-field>
             </div>
             <div class="relative h-1/2 w-full flex-1 overflow-y-auto px-8">
                 @if (view() === 'list') {
@@ -239,11 +239,11 @@ function periodOptions(
     imports: [
         IconComponent,
         TranslatePipe,
-        MatFormFieldModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         EventCalendarComponent,
         EventListingComponent,
-        MatRippleModule,
         RouterModule,
         FormsModule,
         BuildingPipe,

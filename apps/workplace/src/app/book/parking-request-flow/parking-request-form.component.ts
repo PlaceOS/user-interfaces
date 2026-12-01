@@ -1,8 +1,7 @@
 import { CdkScrollable } from '@angular/cdk/scrolling';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { Router } from '@angular/router';
 import {
     BookingFormService,
@@ -122,7 +121,7 @@ import { notifyInvalidBookingFields } from '../booking-invalid-fields';
                 >
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="inverse flex items-center gap-2"
                         (click)="clearForm()"
                     >
@@ -133,7 +132,7 @@ import { notifyInvalidBookingFields } from '../booking-invalid-fields';
                     </button>
                     <button
                         btn
-                        matRipple
+                        ripple
                         (click)="submitRequest()"
                         [disabled]="loading() || details.uploading()"
                     >
@@ -181,7 +180,6 @@ import { notifyInvalidBookingFields } from '../booking-invalid-fields';
     ],
     imports: [
         CdkScrollable,
-        MatRippleModule,
         TranslatePipe,
         IconComponent,
         ParkingRequestFormDetailsComponent,
@@ -196,7 +194,7 @@ export class ParkingRequestFormComponent
     private _settings = inject(SettingsService);
     private _router = inject(Router);
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
 
     public readonly loading = signal(false);
     /** Whether the parking record of the user has the special needs flag */

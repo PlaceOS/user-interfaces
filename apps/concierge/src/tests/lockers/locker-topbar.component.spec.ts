@@ -1,8 +1,5 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import {
     createRoutingFactory,
     SpectatorRouting,
@@ -10,6 +7,12 @@ import {
 import { OrganisationService, SettingsService } from '@placeos/common';
 import { MockComponent, MockProvider } from 'ng-mocks';
 
+import { Dialog } from '@angular/cdk/dialog';
+import {
+    FormFieldComponent,
+    OptionComponent,
+    SelectComponent,
+} from '@placeos/components';
 import { DateOptionsComponent } from '@placeos/form-fields';
 import { LockerStateService } from '../../app/lockers/locker-state.service';
 import { LockersTopbarComponent } from '../../app/lockers/locker-topbar.component';
@@ -48,11 +51,16 @@ describe('LockersTopbarComponent', () => {
             MockProvider(SettingsService, {
                 get: vi.fn(() => false),
             } as any),
-            MockProvider(MatDialog, {
+            MockProvider(Dialog, {
                 open: vi.fn(),
             }),
         ],
-        imports: [MatFormFieldModule, MatSelectModule, FormsModule],
+        imports: [
+            FormFieldComponent,
+            SelectComponent,
+            OptionComponent,
+            FormsModule,
+        ],
     });
 
     beforeEach(() => {

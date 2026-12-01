@@ -1,9 +1,7 @@
+import { DialogRef } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, model } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatBottomSheetRef } from '@angular/material/bottom-sheet';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
 import { Booking, BOOKING_TYPE_COLORS, CalendarEvent } from '@placeos/common';
 import {
     IconComponent,
@@ -24,7 +22,7 @@ import {
         >
             <button
                 icon
-                matRipple
+                ripple
                 [attr.aria-label]="'COMMON.CLOSE' | translate"
                 (click)="dismiss()"
             >
@@ -83,7 +81,7 @@ import {
         <div class="px-4 pb-4">
             <button
                 btn
-                matRipple
+                ripple
                 name="schedule-apply-filter"
                 class="w-full"
                 (click)="dismiss()"
@@ -92,29 +90,18 @@ import {
             </button>
         </div>
     `,
-    styles: [
-        `
-            mat-checkbox {
-                pointer-events: none;
-            }
-        `,
-    ],
     imports: [
         CommonModule,
         TranslatePipe,
         IconComponent,
-        MatCheckboxModule,
         FormsModule,
-        MatRippleModule,
         SettingsToggleComponent,
     ],
 })
 export class ScheduleFilterCardComponent {
     private _state = inject(ScheduleStateService);
     private _sheet_ref =
-        inject<MatBottomSheetRef<ScheduleFilterCardComponent>>(
-            MatBottomSheetRef,
-        );
+        inject<DialogRef<unknown, ScheduleFilterCardComponent>>(DialogRef);
 
     public readonly filters = this._state.filters;
     public readonly colors = BOOKING_TYPE_COLORS;
@@ -132,5 +119,5 @@ export class ScheduleFilterCardComponent {
         this._state.toggleBookingsForOthers();
     public readonly hasFeature = (feature: string[]) =>
         this._state.hasFeature(feature);
-    public readonly dismiss = () => this._sheet_ref.dismiss();
+    public readonly dismiss = () => this._sheet_ref.close();
 }

@@ -373,20 +373,9 @@ describe('General Methods', () => {
             injector = TestBed.inject(Injector);
         });
 
-        /**
-         * Install a mock snackbar as the notification outlet and return its
-         * `open` spy. `notifyWarn` (an ESM export that can't be spied on with
-         * the native builder) routes through this outlet, so asserting on
-         * `open` verifies the same behaviour.
-         */
-        function mockNotifyOutlet() {
-            const open = vi.fn(() => ({
-                onAction: () => ({ subscribe: () => ({}) }),
-                dismiss: vi.fn(),
-            }));
-            notifications.setNotifyOutlet({ open } as any, true);
-            return open;
-        }
+        // `notifyWarn` is an ESM export that can't be spied on with the
+        // native builder, so the tests assert on the toasts it adds.
+        beforeEach(() => notifications.clearToasts());
 
         /** Helper to build a minimal model signal with the time fields. */
         function createForm(
@@ -1133,7 +1122,6 @@ describe('General Methods', () => {
         it('should keep the selected calendar day when a date change preserves an after-hours time', () => {
             vi.useFakeTimers();
             vi.setSystemTime(new Date(2028, 5, 15, 19, 0, 0, 0));
-            const notify_open = mockNotifyOutlet();
             try {
                 const initial = new Date(2028, 5, 15, 19, 0, 0, 0).valueOf();
                 const selected = new Date(2028, 5, 16, 19, 0, 0, 0).valueOf();
@@ -1150,9 +1138,9 @@ describe('General Methods', () => {
                 expect(form().date).toBe(
                     new Date(2028, 5, 16, 9, 0, 0, 0).valueOf(),
                 );
-                expect(notify_open).not.toHaveBeenCalled();
+                expect(notifications.toasts()).toHaveLength(0);
             } finally {
-                notifications.setNotifyOutlet(null, true);
+                notifications.clearToasts();
                 vi.useRealTimers();
             }
         });
@@ -1309,7 +1297,6 @@ describe('General Methods', () => {
         });
 
         it('should show notification when markUserDateChange is called before setValue', () => {
-            const notify_open = mockNotifyOutlet();
             try {
                 // 06:00 is before the 09:00-17:00 window
                 const early = new Date(2028, 5, 15, 6, 0, 0, 0).valueOf();
@@ -1328,17 +1315,15 @@ describe('General Methods', () => {
                 expect(form().date).toBe(
                     new Date(2028, 5, 15, 9, 0, 0, 0).valueOf(),
                 );
-                expect(notify_open).toHaveBeenCalledTimes(1);
-                expect((notify_open.mock.calls[0] as unknown[])[2]).toEqual(
-                    expect.objectContaining({ panelClass: ['warn'] }),
-                );
+                expect(notifications.toasts()).toEqual([
+                    expect.objectContaining({ type: 'warn' }),
+                ]);
             } finally {
-                notifications.setNotifyOutlet(null, true);
+                notifications.clearToasts();
             }
         });
 
         it('should not show notification without markUserDateChange', () => {
-            const notify_open = mockNotifyOutlet();
             try {
                 // 06:00 is before the 09:00-17:00 window
                 const early = new Date(2028, 5, 15, 6, 0, 0, 0).valueOf();
@@ -1356,9 +1341,9 @@ describe('General Methods', () => {
                 expect(form().date).toBe(
                     new Date(2028, 5, 15, 9, 0, 0, 0).valueOf(),
                 );
-                expect(notify_open).not.toHaveBeenCalled();
+                expect(notifications.toasts()).toHaveLength(0);
             } finally {
-                notifications.setNotifyOutlet(null, true);
+                notifications.clearToasts();
             }
         });
 

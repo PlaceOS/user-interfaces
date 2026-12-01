@@ -10,9 +10,6 @@ import {
     untracked,
 } from '@angular/core';
 import { ControlValueAccessor } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     AssetItem,
     AssetRequest,
@@ -27,6 +24,8 @@ import {
 } from '@placeos/common';
 import { endOfDay, startOfDay } from 'date-fns';
 
+import { Dialog } from '@angular/cdk/dialog';
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { AssetSelectModalComponent } from './asset-select-modal/asset-select-modal.component';
@@ -74,7 +73,7 @@ const EMPTY_FAVS: string[] = [];
                                     ) {
                                         <div
                                             class="bg-error text-error-content flex h-6 w-6 items-center justify-center rounded-full"
-                                            [matTooltip]="err_tooltip(request)"
+                                            [appTooltip]="err_tooltip(request)"
                                         >
                                             <icon [label]="err_tooltip(request)"
                                                 >priority_high</icon
@@ -88,9 +87,9 @@ const EMPTY_FAVS: string[] = [];
                                     'FORM.ASSETS_DUPLICATE' | translate
                                 "
                                 icon
-                                matRipple
+                                ripple
                                 [disabled]="disabled()"
-                                [matTooltip]="
+                                [appTooltip]="
                                     'FORM.ASSETS_DUPLICATE' | translate
                                 "
                                 (click)="duplicateRequest(request)"
@@ -102,9 +101,9 @@ const EMPTY_FAVS: string[] = [];
                                     'FORM.ASSETS_EDIT' | translate
                                 "
                                 icon
-                                matRipple
+                                ripple
                                 [disabled]="disabled()"
-                                [matTooltip]="'FORM.ASSETS_EDIT' | translate"
+                                [appTooltip]="'FORM.ASSETS_EDIT' | translate"
                                 (click)="editRequest(request)"
                             >
                                 <icon>edit</icon>
@@ -114,10 +113,10 @@ const EMPTY_FAVS: string[] = [];
                                     'FORM.ASSETS_REMOVE' | translate
                                 "
                                 icon
-                                matRipple
+                                ripple
                                 name="remove-asset-request"
                                 [disabled]="disabled()"
-                                [matTooltip]="'FORM.ASSETS_REMOVE' | translate"
+                                [appTooltip]="'FORM.ASSETS_REMOVE' | translate"
                                 class="text-error"
                                 (click)="removeRequest(request)"
                             >
@@ -131,8 +130,8 @@ const EMPTY_FAVS: string[] = [];
                                     ) | translate
                                 "
                                 icon
-                                matRipple
-                                [matTooltip]="
+                                ripple
+                                [appTooltip]="
                                     (show_request()[request.id]
                                         ? 'FORM.ASSETS_HIDE'
                                         : 'FORM.ASSETS_SHOW'
@@ -173,10 +172,10 @@ const EMPTY_FAVS: string[] = [];
                                                 | translate
                                         "
                                         icon
-                                        matRipple
+                                        ripple
                                         name="remove-asset-request-item"
                                         [disabled]="disabled()"
-                                        [matTooltip]="
+                                        [appTooltip]="
                                             'FORM.ASSETS_REMOVE_ITEM'
                                                 | translate
                                         "
@@ -195,9 +194,9 @@ const EMPTY_FAVS: string[] = [];
                                             ) | translate
                                         "
                                         icon
-                                        matRipple
+                                        ripple
                                         name="toggle-catering-item-favourite"
-                                        [matTooltip]="
+                                        [appTooltip]="
                                             (favorites().includes(item.id)
                                                 ? 'COMMON.FAVOURITES_REMOVE'
                                                 : 'COMMON.FAVOURITES_ADD'
@@ -225,7 +224,7 @@ const EMPTY_FAVS: string[] = [];
             </div>
             <button
                 btn
-                matRipple
+                ripple
                 add-space
                 class="inverse mt-2 w-full"
                 [disabled]="disabled()"
@@ -254,7 +253,7 @@ const EMPTY_FAVS: string[] = [];
                     <p>No asset requests for this booking</p>
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="inverse space-x-2"
                         (click)="editRequest()"
                     >
@@ -269,18 +268,11 @@ const EMPTY_FAVS: string[] = [];
     `,
     styles: [``],
     providers: [provideValueAccessor(() => AssetListFieldComponent)],
-    imports: [
-        CommonModule,
-        IconComponent,
-        TranslatePipe,
-        MatRippleModule,
-        MatTooltipModule,
-        MatDialogModule,
-    ],
+    imports: [CommonModule, IconComponent, TranslatePipe, TooltipDirective],
 })
 export class AssetListFieldComponent implements ControlValueAccessor {
     private _settings = inject(SettingsService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _state = inject(AssetStateService);
 
     public readonly options = input<{
@@ -418,7 +410,7 @@ export class AssetListFieldComponent implements ControlValueAccessor {
                 requested,
             },
         });
-        ref.afterClosed().subscribe((items?: AssetItem[]) => {
+        ref.closed.subscribe((items?: AssetItem[]) => {
             const orders = this.asset_requests().filter(
                 (_) => _.id !== order.id,
             );

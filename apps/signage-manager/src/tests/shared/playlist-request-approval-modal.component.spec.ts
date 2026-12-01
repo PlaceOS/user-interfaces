@@ -1,7 +1,7 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { setNotifyOutlet } from '@placeos/common';
+import { clearToasts } from '@placeos/common';
 import { listSignagePlaylistMediaRevisions } from '@placeos/ts-client';
 import { MediaPreviewService } from '../../app/media/media-preview.service';
 import { SignagePlaylistService } from '../../app/playlists/signage-playlist.service';
@@ -9,11 +9,6 @@ import { PlaylistRequestApprovalModalComponent } from '../../app/shared/playlist
 import { SignageContextService } from '../../app/signage-context.service';
 
 vi.mock('@placeos/ts-client', { spy: true });
-
-const notify_open = vi.fn(() => ({
-    onAction: () => ({ subscribe: () => ({ unsubscribe: () => {} }) }),
-    dismiss: vi.fn(),
-}));
 
 /** Let the versions request, which Angular does not track, settle */
 async function flushVersions(fixture: { whenStable: () => Promise<unknown> }) {
@@ -35,7 +30,7 @@ describe('PlaylistRequestApprovalModalComponent', () => {
 
     beforeEach(async () => {
         vi.clearAllMocks();
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         dialog_ref.disableClose = false;
         context.can_update.set(true);
         (listSignagePlaylistMediaRevisions as any).mockResolvedValue([
@@ -67,7 +62,7 @@ describe('PlaylistRequestApprovalModalComponent', () => {
             imports: [PlaylistRequestApprovalModalComponent],
             providers: [
                 {
-                    provide: MAT_DIALOG_DATA,
+                    provide: DIALOG_DATA,
                     useValue: {
                         playlist: { id: 'playlist-1', name: 'Lobby Loop' },
                         approvers: [
@@ -76,7 +71,7 @@ describe('PlaylistRequestApprovalModalComponent', () => {
                         ],
                     },
                 },
-                { provide: MatDialogRef, useValue: dialog_ref },
+                { provide: DialogRef, useValue: dialog_ref },
                 { provide: SignageContextService, useValue: context },
                 { provide: MediaPreviewService, useValue: media_service },
                 { provide: SignagePlaylistService, useValue: playlist_service },

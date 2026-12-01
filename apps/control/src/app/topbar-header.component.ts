@@ -1,6 +1,6 @@
+import { Dialog, DialogRef } from '@angular/cdk/dialog';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { Component, computed, inject } from '@angular/core';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { MatMenuModule } from '@angular/material/menu';
 import { AsyncHandler, i18n, themedLogo } from '@placeos/common';
 import {
     AuthenticatedImageDirective,
@@ -81,7 +81,7 @@ enum TOOLTIP {
                         <button
                             icon
                             default
-                            matRipple
+                            ripple
                             [attr.type]="item.id"
                             [attr.aria-label]="item.name"
                             [class.bg-success!]="item.enabled"
@@ -96,35 +96,37 @@ enum TOOLTIP {
         <button
             icon
             default
-            matRipple
-            [matMenuTriggerFor]="menu"
+            ripple
+            [cdkMenuTriggerFor]="menu"
             class="sm:hidden"
             [style.z-index]="locked() ? '99' : ''"
             [attr.aria-label]="'APP.CONTROL.ACTIONS' | translate"
         >
             <icon aria-hidden="true">more_vert</icon>
         </button>
-        <mat-menu #menu="matMenu">
-            @for (item of action_list(); track item.id) {
-                @if (
-                    item.show &&
-                    (!locked() || item.id === 'join' || item.id === 'power')
-                ) {
-                    <button
-                        mat-menu-item
-                        [attr.type]="item.id"
-                        (click)="openAction(item)"
-                    >
-                        <div class="flex items-center text-base">
-                            <icon aria-hidden="true" class="mr-2">{{
-                                item.icon
-                            }}</icon>
-                            <span>{{ item.name }}</span>
-                        </div>
-                    </button>
+        <ng-template #menu
+            ><div cdkMenu>
+                @for (item of action_list(); track item.id) {
+                    @if (
+                        item.show &&
+                        (!locked() || item.id === 'join' || item.id === 'power')
+                    ) {
+                        <button
+                            cdkMenuItem
+                            [attr.type]="item.id"
+                            (click)="openAction(item)"
+                        >
+                            <div class="flex items-center text-base">
+                                <icon aria-hidden="true" class="mr-2">{{
+                                    item.icon
+                                }}</icon>
+                                <span>{{ item.name }}</span>
+                            </div>
+                        </button>
+                    }
                 }
-            }
-        </mat-menu>
+            </div></ng-template
+        >
     `,
     styles: [
         `
@@ -144,7 +146,9 @@ enum TOOLTIP {
         `,
     ],
     imports: [
-        MatMenuModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
         CustomTooltipComponent,
         IconComponent,
         AuthenticatedImageDirective,
@@ -154,8 +158,8 @@ enum TOOLTIP {
 export class TopbarHeaderComponent extends AsyncHandler {
     private _state = inject(ControlStateService);
     private _call = inject(VideoCallStateService);
-    private _dialog = inject(MatDialog);
-    private _action_ref: MatDialogRef<ActionModalComponent> | null = null;
+    private _dialog = inject(Dialog);
+    private _action_ref: DialogRef<unknown, ActionModalComponent> | null = null;
 
     public readonly system = this._state.system;
     public readonly join_status = this._state.join_status;

@@ -5,7 +5,7 @@ import { notifySuccess } from '@placeos/common';
 import { AppSettingsMenuComponent } from '../ui/app-settings/app-settings-menu.component';
 import { RegionManagementService } from './region-management.service';
 
-import { MatMenuModule } from '@angular/material/menu';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import {
     IconComponent,
     SimpleTableComponent,
@@ -59,42 +59,53 @@ import {
                 <button
                     icon
                     default
-                    matRipple
-                    [matMenuTriggerFor]="menu"
+                    ripple
+                    [cdkMenuTriggerFor]="menu"
                     [attr.aria-label]="'COMMON.MORE_OPTIONS' | translate"
                 >
                     <icon>more_vert</icon>
                 </button>
-                <mat-menu #menu="matMenu">
-                    <button
-                        mat-menu-item
-                        [matMenuTriggerFor]="app_settings_menu.menu()"
-                    >
-                        <div class="flex items-center space-x-2">
-                            <icon class="text-xl">edit_square</icon>
-                            <div>
-                                {{ 'APP.CONCIERGE.APP_SETTINGS' | translate }}
+                <ng-template #menu
+                    ><div cdkMenu>
+                        <button
+                            cdkMenuItem
+                            [cdkMenuTriggerFor]="app_settings_menu.menu()"
+                        >
+                            <div class="flex items-center space-x-2">
+                                <icon class="text-xl">edit_square</icon>
+                                <div>
+                                    {{
+                                        'APP.CONCIERGE.APP_SETTINGS' | translate
+                                    }}
+                                </div>
                             </div>
-                        </div>
-                    </button>
-                    <app-settings-menu #app_settings_menu [zone]="row" />
-                    <button mat-menu-item (click)="editRegion(row)">
-                        <div class="flex items-center space-x-2">
-                            <icon class="text-xl">edit</icon>
-                            <div>
-                                {{ 'APP.CONCIERGE.REGIONS_EDIT' | translate }}
+                        </button>
+                        <app-settings-menu #app_settings_menu [zone]="row" />
+                        <button cdkMenuItem (click)="editRegion(row)">
+                            <div class="flex items-center space-x-2">
+                                <icon class="text-xl">edit</icon>
+                                <div>
+                                    {{
+                                        'APP.CONCIERGE.REGIONS_EDIT' | translate
+                                    }}
+                                </div>
                             </div>
-                        </div>
-                    </button>
-                    <button mat-menu-item (click)="removeRegion(row)">
-                        <div class="flex items-center space-x-2 text-red-500">
-                            <icon class="text-error text-xl"> delete </icon>
-                            <div>
-                                {{ 'APP.CONCIERGE.REGIONS_REMOVE' | translate }}
+                        </button>
+                        <button cdkMenuItem (click)="removeRegion(row)">
+                            <div
+                                class="flex items-center space-x-2 text-red-500"
+                            >
+                                <icon class="text-error text-xl"> delete </icon>
+                                <div>
+                                    {{
+                                        'APP.CONCIERGE.REGIONS_REMOVE'
+                                            | translate
+                                    }}
+                                </div>
                             </div>
-                        </div>
-                    </button>
-                </mat-menu>
+                        </button>
+                    </div></ng-template
+                >
             </div>
         </ng-template>
     `,
@@ -103,7 +114,9 @@ import {
         SimpleTableComponent,
         TranslatePipe,
         IconComponent,
-        MatMenuModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
         AppSettingsMenuComponent,
     ],
 })

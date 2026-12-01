@@ -1,9 +1,7 @@
 import { Component, computed, inject, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { SettingsService } from '@placeos/common';
-import { IconComponent } from '@placeos/components';
+import { IconComponent, TooltipDirective } from '@placeos/components';
 import {
     DateRangeFieldComponent,
     UserSearchFieldComponent,
@@ -40,8 +38,8 @@ import { ContactTracingStateService } from './contact-tracing-state.service';
             <button
                 icon
                 default
-                matRipple
-                matTooltip="Download Report"
+                ripple
+                appTooltip="Download Report"
                 class="bg-secondary text-secondary-content h-12 w-12 rounded-sm"
                 [disabled]="!can_download()"
                 (click)="download.emit()"
@@ -51,10 +49,10 @@ import { ContactTracingStateService } from './contact-tracing-state.service';
             </button>
             <button
                 icon
-                matRipple
+                ripple
                 class="bg-secondary text-secondary-content h-12 w-12 rounded-sm"
                 [disabled]="!can_download()"
-                matTooltip="Print Report"
+                appTooltip="Print Report"
                 (click)="print()"
                 aria-label="Print Report"
             >
@@ -64,10 +62,6 @@ import { ContactTracingStateService } from './contact-tracing-state.service';
     `,
     styles: [
         `
-            mat-form-field {
-                height: 3.25rem;
-            }
-
             button[icon][disabled] {
                 background-color: var(--neutral) !important;
             }
@@ -75,8 +69,7 @@ import { ContactTracingStateService } from './contact-tracing-state.service';
     ],
     imports: [
         DateRangeFieldComponent,
-        MatRippleModule,
-        MatTooltipModule,
+        TooltipDirective,
         IconComponent,
         UserSearchFieldComponent,
         FormsModule,

@@ -1,23 +1,11 @@
-import { of } from 'rxjs';
-
-import { setNotifyOutlet } from 'libs/common/src/lib/notifications';
+import { clearToasts, toasts } from 'libs/common/src/lib/notifications';
 import { checkFile, matchesAccept } from '../lib/file-checks';
 
 const file = (name: string, type: string, size = 10) =>
     new File([new Uint8Array(size)], name, { type });
 
 describe('file checks', () => {
-    const notify_open = vi.fn(() => ({
-        onAction: () => of(),
-        dismiss: vi.fn(),
-    }));
-
-    beforeEach(() => {
-        notify_open.mockClear();
-        setNotifyOutlet({ open: notify_open } as any, true);
-    });
-
-    afterEach(() => setNotifyOutlet(null, true));
+    beforeEach(() => clearToasts());
 
     it('should match accept rules by extension, type group and exact type', () => {
         expect(matchesAccept(file('a.PDF', ''), '.pdf')).toBe(true);
@@ -36,6 +24,6 @@ describe('file checks', () => {
         );
         expect(checkFile(png, { accept: '.pdf' })).toBe(false);
         expect(checkFile(png, { max_size: 1024 })).toBe(false);
-        expect(notify_open).toHaveBeenCalledTimes(2);
+        expect(toasts()).toHaveLength(2);
     });
 });

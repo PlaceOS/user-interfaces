@@ -1,14 +1,10 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
 import { Component, inject, output } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
 import { RouterModule } from '@angular/router';
 import {
     AuthenticatedImageDirective,
+    DialogCloseDirective,
     IconComponent,
     TranslatePipe,
 } from '@placeos/components';
@@ -41,7 +37,7 @@ import {
                 <div class="flex-1"></div>
                 <a
                     btn
-                    matRipple
+                    ripple
                     class="space-x-2"
                     [routerLink]="['/deals-n-offers', 'manage', deal.id]"
                     (click)="close()"
@@ -51,7 +47,7 @@ import {
                 </a>
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="inverse error space-x-2"
                     (click)="remove.emit()"
                 >
@@ -73,8 +69,8 @@ import {
             </div>
             <button
                 icon
-                matRipple
-                mat-dialog-close
+                ripple
+                appDialogClose
                 class="bg-base-100 absolute top-2 right-2"
                 [aria-label]="'COMMON.CLOSE' | translate"
             >
@@ -85,17 +81,16 @@ import {
     styles: [``],
     imports: [
         CommonModule,
-        MatDialogModule,
+        DialogCloseDirective,
         AuthenticatedImageDirective,
         TranslatePipe,
         IconComponent,
         RouterModule,
-        MatRippleModule,
     ],
 })
 export class DealModalComponent {
-    public readonly deal = inject(MAT_DIALOG_DATA);
-    private _dialog_ref = inject(MatDialogRef<DealModalComponent>);
+    public readonly deal = inject(DIALOG_DATA);
+    private _dialog_ref = inject(DialogRef<unknown, DealModalComponent>);
 
     public readonly remove = output();
 

@@ -1,11 +1,10 @@
 import { Component, input, output } from '@angular/core';
 
-import { MatRippleModule } from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     CustomTooltipComponent,
     IconComponent,
     MediaDurationPipe,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { validateMedia } from './media-helpers';
@@ -118,12 +117,13 @@ import { MediaPlayerItem } from './types';
                     ) {
                         @let is_valid = isValidMedia(item);
                         <button
-                            matRipple
                             class="hover:bg-base-200 w-[20rem] shrink-0 rounded-lg text-left"
                             [class.overflow-visible]="i === index()"
                             (click)="setPlaylistItem(i)"
                             [attr.aria-disabled]="!is_valid || i === index()"
-                            [matRippleDisabled]="!is_valid || i === index()"
+                            [attr.ripple]="
+                                !is_valid || i === index() ? 'false' : ''
+                            "
                         >
                             <div
                                 class="relative flex w-full items-center gap-2 p-2"
@@ -179,8 +179,8 @@ import { MediaPlayerItem } from './types';
                                     <icon
                                         data-testid="cached-media-icon"
                                         class="text-success absolute top-1/2 right-0 -translate-y-1/2 text-xl"
-                                        matTooltip="Cached"
-                                        matTooltipPosition="right"
+                                        appTooltip="Cached"
+                                        appTooltipPosition="right"
                                         >offline_pin</icon
                                     >
                                 }
@@ -210,9 +210,8 @@ import { MediaPlayerItem } from './types';
     imports: [
         IconComponent,
         TranslatePipe,
-        MatTooltipModule,
+        TooltipDirective,
         MediaDurationPipe,
-        MatRippleModule,
         CustomTooltipComponent,
     ],
 })

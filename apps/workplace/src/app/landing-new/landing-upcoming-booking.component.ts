@@ -1,3 +1,4 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { ComponentType } from '@angular/cdk/portal';
 import { CommonModule } from '@angular/common';
 import {
@@ -10,9 +11,6 @@ import {
     untracked,
 } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router, RouterLink } from '@angular/router';
 import {
     BookingDetailsModalComponent,
@@ -37,6 +35,7 @@ import {
     BindingDirective,
     IconComponent,
     MapLocateModalComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import {
@@ -170,7 +169,7 @@ interface MapLocateTarget {
                             @if (showCheckin()) {
                                 <button
                                     btn
-                                    matRipple
+                                    ripple
                                     [disabled]="
                                         checkinDisabled() || checking_in()
                                     "
@@ -195,15 +194,15 @@ interface MapLocateTarget {
                             }
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 name="edit-booking"
-                                [matTooltip]="
+                                [appTooltip]="
                                     'BOOKINGS.ACTION_EDIT' | translate
                                 "
                                 [attr.aria-label]="
                                     'BOOKINGS.ACTION_EDIT' | translate
                                 "
-                                matTooltipPosition="left"
+                                appTooltipPosition="left"
                                 [disabled]="!canEdit()"
                                 class="white inverse h-12 px-0"
                                 [class.w-12]="showCheckin()"
@@ -222,7 +221,7 @@ interface MapLocateTarget {
                         <div class="flex w-full items-center space-x-2 sm:w-56">
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 class="inverse white flex flex-1 space-x-2"
                                 (click)="viewDetails()"
                             >
@@ -233,14 +232,14 @@ interface MapLocateTarget {
                             </button>
                             <button
                                 btn
-                                matRipple
-                                [matTooltip]="
+                                ripple
+                                [appTooltip]="
                                     'BOOKINGS.ACTION_DELETE' | translate
                                 "
                                 [attr.aria-label]="
                                     'BOOKINGS.ACTION_DELETE' | translate
                                 "
-                                matTooltipPosition="left"
+                                appTooltipPosition="left"
                                 [disabled]="deleteDisabled()"
                                 class="white inverse h-12 w-12 px-0"
                                 (click)="remove()"
@@ -250,7 +249,7 @@ interface MapLocateTarget {
                         </div>
                         <a
                             btn
-                            matRipple
+                            ripple
                             class="inverse white w-full space-x-2 sm:w-56"
                             [routerLink]="['/your-bookings']"
                         >
@@ -295,7 +294,7 @@ interface MapLocateTarget {
                         @if (features().includes('spaces')) {
                             <a
                                 btn
-                                matRipple
+                                ripple
                                 class="white min-w-48 flex-1 space-x-2 sm:w-48 sm:flex-0"
                                 [routerLink]="['/book', 'meeting']"
                             >
@@ -310,7 +309,7 @@ interface MapLocateTarget {
                         @if (features().includes('desks')) {
                             <a
                                 btn
-                                matRipple
+                                ripple
                                 class="inverse white min-w-48 flex-1 space-x-2 sm:w-48 sm:flex-0"
                                 [routerLink]="['/book', 'desk']"
                             >
@@ -326,7 +325,7 @@ interface MapLocateTarget {
                     <div class="hidden w-px flex-1 sm:block"></div>
                     <a
                         btn
-                        matRipple
+                        ripple
                         class="inverse white w-full space-x-2 sm:w-52"
                         [routerLink]="['/your-bookings']"
                     >
@@ -355,18 +354,17 @@ interface MapLocateTarget {
     ],
     imports: [
         CommonModule,
-        MatRippleModule,
         BindingDirective,
         IconComponent,
         TranslatePipe,
         RouterLink,
-        MatTooltipModule,
+        TooltipDirective,
     ],
 })
 export class LandingUpcomingBookingComponent extends AsyncHandler {
     private _state = inject(LandingStateService);
     private _schedule = inject(ScheduleStateService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _org = inject(OrganisationService);
     private _router = inject(Router);
     private _space_pipe = new SpacePipe(this._org);

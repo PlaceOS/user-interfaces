@@ -9,7 +9,6 @@ import {
     Signal,
     untracked,
 } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
     deleteLockerAsset,
     deleteLockerBankAsset,
@@ -120,13 +119,14 @@ function lockerToAsset(
     } as unknown as Partial<PlaceAsset>;
 }
 
+import { Dialog } from '@angular/cdk/dialog';
 import { confirmAction, errorText, saveFromModal } from '../ui/modal-actions';
 @Injectable({
     providedIn: 'root',
 })
 export class LockerStateService extends AsyncHandler {
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _settings = inject(SettingsService);
 
     private _search = signal('');
@@ -488,8 +488,8 @@ export class LockerStateService extends AsyncHandler {
         const mod = this._org.module('lockers', 'Lockers');
         if (!mod) return notifyError(i18n('APP.CONCIERGE.LOCKERS_NO_DRIVER'));
         if (!user) {
-            const ref = this._dialog.open(SelectUserModalComponent, {});
-            const value = await nextValueFrom(ref.afterClosed());
+            const ref = this._dialog.open<StaffUser>(SelectUserModalComponent);
+            const value = await nextValueFrom(ref.closed);
             if (!value) return;
             user = value;
         }
@@ -906,7 +906,7 @@ export class LockerStateService extends AsyncHandler {
                 external_user,
             },
         });
-        const id = await nextValueFrom(ref.afterClosed());
+        const id = await nextValueFrom(ref.closed);
         if (id) this._change.set(Date.now());
         return id;
     }

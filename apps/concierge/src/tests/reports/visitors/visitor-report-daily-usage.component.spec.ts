@@ -1,9 +1,12 @@
 import { signal } from '@angular/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockComponent } from 'ng-mocks';
 
-import { IconComponent, SimpleTableComponent } from '@placeos/components';
+import {
+    IconComponent,
+    SimpleTableComponent,
+    TooltipDirective,
+} from '@placeos/components';
 import { VisitorReportDailyUsageComponent } from 'apps/concierge/src/app/reports/visitors/visitor-report-daily-usage.component';
 import { VisitorsReportService } from 'apps/concierge/src/app/reports/visitors/visitors-report.service';
 import { captureDownloads } from '../download-capture.helper';
@@ -21,7 +24,7 @@ describe('VisitorReportDailyUsageComponent', () => {
             MockComponent(SimpleTableComponent),
             MockComponent(IconComponent),
         ],
-        imports: [MatTooltipModule],
+        imports: [TooltipDirective],
         providers: [
             {
                 provide: VisitorsReportService,

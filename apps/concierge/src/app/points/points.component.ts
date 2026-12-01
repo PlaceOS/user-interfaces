@@ -1,6 +1,4 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatTabsModule } from '@angular/material/tabs';
 import { Router, RouterModule } from '@angular/router';
 import { AsyncHandler } from '@placeos/common';
 import { TranslatePipe } from '@placeos/components';
@@ -18,7 +16,7 @@ import { PointsTopbarComponent } from './points-topbar.component';
                     @if (page() === 'assets') {
                         <button
                             btn
-                            matRipple
+                            ripple
                             class="w-40"
                             data-shortcut="new"
                             (click)="newAsset()"
@@ -29,14 +27,18 @@ import { PointsTopbarComponent } from './points-topbar.component';
                 </points-topbar>
                 <div class="mb-4 px-8">
                     <div class="bg-base-200 overflow-hidden rounded-sm">
-                        <nav mat-tab-nav-bar [tabPanel]="tabPanel">
+                        <nav class="tabs">
                             <a
-                                mat-tab-link
+                                class="tab"
+                                ripple
                                 [routerLink]="[
                                     '/points-management',
                                     'overview',
                                 ]"
-                                [active]="page() === 'overview'"
+                                [class.active]="page() === 'overview'"
+                                [attr.aria-current]="
+                                    page() === 'overview' ? 'page' : null
+                                "
                             >
                                 {{
                                     'APP.CONCIERGE.POINTS_TAB_OVERVIEW'
@@ -44,9 +46,13 @@ import { PointsTopbarComponent } from './points-topbar.component';
                                 }}
                             </a>
                             <a
-                                mat-tab-link
+                                class="tab"
+                                ripple
                                 [routerLink]="['/points-management', 'assets']"
-                                [active]="page() === 'assets'"
+                                [class.active]="page() === 'assets'"
+                                [attr.aria-current]="
+                                    page() === 'assets' ? 'page' : null
+                                "
                             >
                                 {{
                                     'APP.CONCIERGE.POINTS_TAB_ASSETS'
@@ -56,12 +62,9 @@ import { PointsTopbarComponent } from './points-topbar.component';
                         </nav>
                     </div>
                 </div>
-                <mat-tab-nav-panel
-                    class="h-1/2 w-full flex-1 overflow-auto px-8"
-                    #tabPanel
-                >
+                <div class="h-1/2 w-full flex-1 overflow-auto px-8">
                     <router-outlet></router-outlet>
-                </mat-tab-nav-panel>
+                </div>
             </main>
         </div>
     `,
@@ -77,11 +80,9 @@ import { PointsTopbarComponent } from './points-topbar.component';
         `,
     ],
     imports: [
-        MatTabsModule,
         RouterModule,
         ApplicationSidebarComponent,
         PointsTopbarComponent,
-        MatRippleModule,
         TranslatePipe,
     ],
 })

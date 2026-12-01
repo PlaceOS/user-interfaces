@@ -12,10 +12,6 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FieldTree, FormField, schema, validate } from '@angular/forms/signals';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelect, MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     cronDaySlots,
     cronParts,
@@ -36,8 +32,13 @@ import {
 } from '@placeos/common';
 import { TIMEZONES_IANA } from '@placeos/common/timezones';
 import {
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
+    SelectTriggerDirective,
     SettingsToggleComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import {
@@ -478,8 +479,8 @@ export function playlistSchedulePayload(
                     class="flex min-w-0 flex-1 items-center gap-3 text-left"
                     [attr.aria-expanded]="open()"
                     (click)="toggle.emit()"
-                    [matTooltip]="scheduleExpiryTooltip()"
-                    [matTooltipDisabled]="!value().has_valid_until"
+                    [appTooltip]="scheduleExpiryTooltip()"
+                    [appTooltipDisabled]="!value().has_valid_until"
                 >
                     <div class="min-w-24 text-sm font-medium">
                         {{
@@ -530,24 +531,21 @@ export function playlistSchedulePayload(
             </div>
             @if (open()) {
                 <div class="border-base-300 space-y-2 border-t px-2 pt-4 pb-2">
-                    <mat-form-field
-                        appearance="outline"
-                        class="no-subscript w-full"
-                    >
-                        <mat-select
+                    <app-form-field class="no-subscript w-full">
+                        <app-select
                             [formField]="schedule().schedule_type"
                             [aria-label]="
                                 'SIGNAGE_MANAGER.SCHEDULE_TYPE_ARIA' | translate
                             "
                         >
-                            <mat-option value="play_at">{{
+                            <app-option value="play_at">{{
                                 'SIGNAGE_MANAGER.PLAY_ONCE' | translate
-                            }}</mat-option>
-                            <mat-option value="play_cron">{{
+                            }}</app-option>
+                            <app-option value="play_cron">{{
                                 'SIGNAGE_MANAGER.RECURRING_SCHEDULE' | translate
-                            }}</mat-option>
-                        </mat-select>
-                    </mat-form-field>
+                            }}</app-option>
+                        </app-select>
+                    </app-form-field>
                     @if (value().schedule_type === 'play_at') {
                         <settings-toggle
                             play-at-exact
@@ -641,11 +639,8 @@ export function playlistSchedulePayload(
                                     <label>{{
                                         'SIGNAGE_MANAGER.REPEAT' | translate
                                     }}</label>
-                                    <mat-form-field
-                                        appearance="outline"
-                                        class="no-subscript w-full"
-                                    >
-                                        <mat-select
+                                    <app-form-field class="no-subscript w-full">
+                                        <app-select
                                             [formField]="
                                                 schedule().recurrence_type
                                             "
@@ -654,44 +649,44 @@ export function playlistSchedulePayload(
                                                     | translate
                                             "
                                         >
-                                            <mat-option value="hours">{{
+                                            <app-option value="hours">{{
                                                 'SIGNAGE_MANAGER.EVERY_FEW_HOURS'
                                                     | translate
-                                            }}</mat-option>
-                                            <mat-option value="daily">{{
+                                            }}</app-option>
+                                            <app-option value="daily">{{
                                                 'SIGNAGE_MANAGER.EVERY_DAY'
                                                     | translate
-                                            }}</mat-option>
-                                            <mat-option value="weekdays">{{
+                                            }}</app-option>
+                                            <app-option value="weekdays">{{
                                                 'SIGNAGE_MANAGER.WEEKDAYS'
                                                     | translate
-                                            }}</mat-option>
-                                            <mat-option value="weekly">{{
+                                            }}</app-option>
+                                            <app-option value="weekly">{{
                                                 'SIGNAGE_MANAGER.WEEKLY'
                                                     | translate
-                                            }}</mat-option>
-                                            <mat-option value="monthly">{{
+                                            }}</app-option>
+                                            <app-option value="monthly">{{
                                                 'SIGNAGE_MANAGER.MONTHLY'
                                                     | translate
-                                            }}</mat-option>
-                                            <mat-option
+                                            }}</app-option>
+                                            <app-option
                                                 value="monthly_weekday"
                                                 >{{
                                                     'SIGNAGE_MANAGER.MONTHLY_BY_WEEKDAY'
                                                         | translate
-                                                }}</mat-option
+                                                }}</app-option
                                             >
                                             @if (
                                                 value().recurrence_type ===
                                                 'custom'
                                             ) {
-                                                <mat-option value="custom">{{
+                                                <app-option value="custom">{{
                                                     'SIGNAGE_MANAGER.CUSTOM_SCHEDULE'
                                                         | translate
-                                                }}</mat-option>
+                                                }}</app-option>
                                             }
-                                        </mat-select>
-                                    </mat-form-field>
+                                        </app-select>
+                                    </app-form-field>
                                 </div>
                                 @if (isIntervalRecurrence()) {
                                     <label
@@ -778,11 +773,8 @@ export function playlistSchedulePayload(
                                         'SIGNAGE_MANAGER.PLAY_EACH_MONTH_ON'
                                             | translate
                                     }}</label>
-                                    <mat-form-field
-                                        appearance="outline"
-                                        class="no-subscript w-full"
-                                    >
-                                        <mat-select
+                                    <app-form-field class="no-subscript w-full">
+                                        <app-select
                                             [formField]="
                                                 schedule()
                                                     .recurrence_day_of_month
@@ -797,12 +789,12 @@ export function playlistSchedulePayload(
                                                 day of month_days;
                                                 track day
                                             ) {
-                                                <mat-option [value]="day">{{
+                                                <app-option [value]="day">{{
                                                     ordinal(day)
-                                                }}</mat-option>
+                                                }}</app-option>
                                             }
-                                        </mat-select>
-                                    </mat-form-field>
+                                        </app-select>
+                                    </app-form-field>
                                 </div>
                             } @else if (
                                 value().recurrence_type === 'monthly_weekday'
@@ -813,11 +805,10 @@ export function playlistSchedulePayload(
                                             | translate
                                     }}</label>
                                     <div class="grid grid-cols-2 gap-3">
-                                        <mat-form-field
-                                            appearance="outline"
+                                        <app-form-field
                                             class="no-subscript w-full"
                                         >
-                                            <mat-select
+                                            <app-select
                                                 [formField]="
                                                     schedule()
                                                         .recurrence_week_of_month
@@ -832,20 +823,19 @@ export function playlistSchedulePayload(
                                                     week of week_of_month_options;
                                                     track week
                                                 ) {
-                                                    <mat-option
+                                                    <app-option
                                                         [value]="week"
                                                         >{{
                                                             ordinal(week)
-                                                        }}</mat-option
+                                                        }}</app-option
                                                     >
                                                 }
-                                            </mat-select>
-                                        </mat-form-field>
-                                        <mat-form-field
-                                            appearance="outline"
+                                            </app-select>
+                                        </app-form-field>
+                                        <app-form-field
                                             class="no-subscript w-full"
                                         >
-                                            <mat-select
+                                            <app-select
                                                 [formField]="
                                                     schedule()
                                                         .recurrence_weekdays
@@ -860,18 +850,18 @@ export function playlistSchedulePayload(
                                                     day of weekday_options;
                                                     track day.value
                                                 ) {
-                                                    <mat-option
+                                                    <app-option
                                                         [value]="day.value"
                                                         >{{
                                                             weekdayLabel(
                                                                 day.value,
                                                                 'EEEE'
                                                             )
-                                                        }}</mat-option
+                                                        }}</app-option
                                                     >
                                                 }
-                                            </mat-select>
-                                        </mat-form-field>
+                                            </app-select>
+                                        </app-form-field>
                                     </div>
                                 </div>
                             } @else if (value().recurrence_type === 'custom') {
@@ -890,13 +880,9 @@ export function playlistSchedulePayload(
                                         <label>{{
                                             'SIGNAGE_MANAGER.START' | translate
                                         }}</label>
-                                        <mat-form-field
-                                            appearance="outline"
-                                            class="no-subscript"
-                                        >
+                                        <app-form-field class="no-subscript">
                                             <input
                                                 #start_input
-                                                matInput
                                                 type="time"
                                                 step="60"
                                                 [value]="
@@ -916,7 +902,7 @@ export function playlistSchedulePayload(
                                                         recurringStartInputTime()
                                                 "
                                             />
-                                        </mat-form-field>
+                                        </app-form-field>
                                         @if (start_timezone_offset()) {
                                             <div
                                                 start-timezone
@@ -1117,10 +1103,10 @@ export function playlistSchedulePayload(
                                     <button
                                         type="button"
                                         mask-instance
-                                        [matTooltip]="
+                                        [appTooltip]="
                                             mask_occurrence_labels()[$index]
                                         "
-                                        [matTooltipDisabled]="
+                                        [appTooltipDisabled]="
                                             mask_view() !== 'grid'
                                         "
                                         class="focus-visible:ring-primary flex items-center gap-1 rounded-lg border text-xs focus-visible:ring-2 focus-visible:ring-offset-2"
@@ -1288,8 +1274,8 @@ export function playlistSchedulePayload(
         </div>
         <ng-template #timezone_field>
             <label for="timezone">{{ 'COMMON.TIMEZONE' | translate }}</label>
-            <mat-form-field appearance="outline" class="no-subscript w-full">
-                <mat-select
+            <app-form-field class="no-subscript w-full">
+                <app-select
                     #timezone_select
                     name="timezone"
                     [aria-label]="'COMMON.TIMEZONE' | translate"
@@ -1304,11 +1290,11 @@ export function playlistSchedulePayload(
                             )
                     "
                 >
-                    <mat-select-trigger>{{ timezone() }}</mat-select-trigger>
-                    <div class="bg-base-100 sticky -top-1.5 z-10">
+                    <app-select-trigger>{{ timezone() }}</app-select-trigger>
+                    <div select-search>
                         <input
                             #timezone_filter
-                            class="border-base-300 h-full w-full border-b px-4 py-3"
+                            class="w-full px-2 py-1"
                             [placeholder]="'COMMON.SEARCH' | translate"
                             [attr.aria-label]="
                                 'SIGNAGE_MANAGER.SEARCH_TIMEZONES' | translate
@@ -1319,15 +1305,15 @@ export function playlistSchedulePayload(
                         />
                     </div>
                     @for (zone of timezone_options(); track zone) {
-                        <mat-option [value]="zone">{{ zone }}</mat-option>
+                        <app-option [value]="zone">{{ zone }}</app-option>
                     }
                     @if (!filtered_timezones().length) {
-                        <mat-option disabled>{{
+                        <app-option disabled>{{
                             'COMMON.TIMEZONE_EMPTY' | translate
-                        }}</mat-option>
+                        }}</app-option>
                     }
-                </mat-select>
-            </mat-form-field>
+                </app-select>
+            </app-form-field>
         </ng-template>
     `,
     styles: [``],
@@ -1339,10 +1325,11 @@ export function playlistSchedulePayload(
         DateFieldComponent,
         TimeFieldComponent,
         DurationFieldComponent,
-        MatFormFieldModule,
-        MatInputModule,
-        MatSelectModule,
-        MatTooltipModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
+        SelectTriggerDirective,
+        TooltipDirective,
         IconComponent,
         CounterComponent,
         SettingsToggleComponent,
@@ -1380,7 +1367,7 @@ export class PlaylistScheduleFormComponent {
         );
     });
 
-    // Material needs the selected option to remain in the list to display its trigger.
+    // The select needs the selected option in the list to show it as its value.
     public readonly timezone_options = computed(() => {
         const matches = this.filtered_timezones();
         const selected = this.timezone();
@@ -1506,15 +1493,22 @@ export class PlaylistScheduleFormComponent {
         this.schedule().play_at_exact().value.set(exact);
     }
 
-    public focusTimezoneSearch(select: MatSelect, input: HTMLInputElement) {
+    public focusTimezoneSearch(
+        select: SelectComponent,
+        input: HTMLInputElement,
+    ) {
         afterNextRender(
             () => {
-                if (select.panelOpen) input.focus({ preventScroll: true });
+                if (select.opened()) input.focus({ preventScroll: true });
             },
             { injector: this._injector },
         );
     }
 
+    /**
+     * Keep typed keys in the timezone search. The keys that move through the
+     * options go on to the select panel.
+     */
     public onTimezoneSearchKeydown(event: KeyboardEvent) {
         const navigation_keys = [
             'Escape',

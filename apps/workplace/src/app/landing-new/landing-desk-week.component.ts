@@ -1,3 +1,4 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
 import {
     Component,
@@ -8,10 +9,6 @@ import {
     resource,
     signal,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
 import {
     BookingDetailsModalComponent,
@@ -26,7 +23,12 @@ import {
     settingSignal,
     SettingsService,
 } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    SpinnerComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import {
     addDays,
     addWeeks,
@@ -72,7 +74,7 @@ type WeekdayIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6;
                 <div class="flex items-center space-x-2">
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="h-8 text-sm"
                         [class.inverse]="!is_current_week()"
                         [disabled]="is_current_week()"
@@ -82,7 +84,7 @@ type WeekdayIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6;
                     </button>
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="inverse h-8 text-sm"
                         [disabled]="!is_current_week() || !can_go_next_monday()"
                         (click)="goToNextMonday()"
@@ -92,9 +94,9 @@ type WeekdayIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6;
                     <div class="flex items-center">
                         <button
                             icon
-                            matRipple
+                            ripple
                             class="hover:bg-base-200 h-12 w-12 rounded-lg"
-                            [matTooltip]="'COMMON.PREVIOUS_WEEK' | translate"
+                            [appTooltip]="'COMMON.PREVIOUS_WEEK' | translate"
                             [attr.aria-label]="
                                 'COMMON.PREVIOUS_WEEK' | translate
                             "
@@ -105,9 +107,9 @@ type WeekdayIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6;
                         </button>
                         <button
                             icon
-                            matRipple
+                            ripple
                             class="hover:bg-base-200 h-12 w-12 rounded-lg"
-                            [matTooltip]="'COMMON.NEXT_WEEK' | translate"
+                            [appTooltip]="'COMMON.NEXT_WEEK' | translate"
                             [attr.aria-label]="'COMMON.NEXT_WEEK' | translate"
                             [disabled]="!can_go_next_week()"
                             (click)="nextWeek()"
@@ -126,7 +128,7 @@ type WeekdayIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6;
                     <p class="text-sm opacity-60">
                         {{ 'COMMON.LOAD_ERROR' | translate }}
                     </p>
-                    <button btn matRipple class="inverse" (click)="reload()">
+                    <button btn ripple class="inverse" (click)="reload()">
                         {{ 'COMMON.RETRY' | translate }}
                     </button>
                 </div>
@@ -136,7 +138,7 @@ type WeekdayIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6;
                     role="status"
                     class="bg-base-200 flex min-h-40 items-center justify-center rounded-xl p-8"
                 >
-                    <mat-spinner [diameter]="32"></mat-spinner>
+                    <app-spinner [diameter]="32"></app-spinner>
                 </div>
             } @else {
                 <!-- Mobile: All days stacked -->
@@ -186,10 +188,10 @@ type WeekdayIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6;
                                         track booking.id
                                     ) {
                                         <button
-                                            matRipple
+                                            ripple
                                             class="bg-secondary text-secondary-content mb-2 w-full rounded-lg p-2 text-left last:mb-0"
                                             (click)="viewBooking(booking)"
-                                            [matTooltip]="
+                                            [appTooltip]="
                                                 bookingTooltip(booking)
                                             "
                                         >
@@ -224,7 +226,7 @@ type WeekdayIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6;
                                 } @else if (day.is_bookable) {
                                     <button
                                         btn
-                                        matRipple
+                                        ripple
                                         class="inverse border-base-300 h-full w-full space-x-2 border-2 border-dashed"
                                         (click)="bookDesk(day.date)"
                                     >
@@ -311,12 +313,12 @@ type WeekdayIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6;
                                                 track booking.id
                                             ) {
                                                 <button
-                                                    matRipple
+                                                    ripple
                                                     class="bg-secondary text-secondary-content mb-2 w-full rounded-lg p-2 text-left last:mb-0"
                                                     (click)="
                                                         viewBooking(booking)
                                                     "
-                                                    [matTooltip]="
+                                                    [appTooltip]="
                                                         bookingTooltip(booking)
                                                     "
                                                 >
@@ -355,7 +357,7 @@ type WeekdayIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6;
                                         } @else if (day.is_bookable) {
                                             <button
                                                 btn
-                                                matRipple
+                                                ripple
                                                 class="inverse border-base-300 h-full w-full border-2 border-dashed"
                                                 [class.flex-col]="
                                                     !day.is_weekend
@@ -399,9 +401,8 @@ type WeekdayIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6;
     styles: [``],
     imports: [
         CommonModule,
-        MatRippleModule,
-        MatProgressSpinnerModule,
-        MatTooltipModule,
+        SpinnerComponent,
+        TooltipDirective,
         IconComponent,
         TranslatePipe,
     ],
@@ -410,7 +411,7 @@ export class LandingDeskWeekComponent
     extends AsyncHandler
     implements OnInit, OnDestroy
 {
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _org = inject(OrganisationService);
     private _settings = inject(SettingsService);
     private _router = inject(Router);

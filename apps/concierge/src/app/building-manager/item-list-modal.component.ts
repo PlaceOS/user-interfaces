@@ -1,14 +1,13 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { SettingsService, notifyError } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    DialogCloseDirective,
+    IconComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import { showMetadata, updateMetadata } from '@placeos/ts-client';
 import { appMetadataKey } from '../ui/app-settings/app-settings.utilities';
 
@@ -19,15 +18,15 @@ import { appMetadataKey } from '../ui/app-settings/app-settings.utilities';
             <h2>{{ 'APP.CONCIERGE.SUPPORT_TYPES_HEADER' | translate }}</h2>
             <button
                 icon
-                matRipple
-                mat-dialog-close=""
+                ripple
+                appDialogClose=""
                 [aria-label]="'COMMON.CLOSE' | translate"
             >
                 <icon>close</icon>
             </button>
         </header>
         <main class="h-[50vh] w-xl space-y-2 overflow-auto p-2">
-            <button btn matRipple class="w-full" (click)="addItem()">
+            <button btn ripple class="w-full" (click)="addItem()">
                 {{ 'APP.CONCIERGE.SUPPORT_TYPES_ADD' | translate }}
             </button>
             @for (
@@ -56,8 +55,8 @@ import { appMetadataKey } from '../ui/app-settings/app-settings.utilities';
                     />
                     <button
                         icon
-                        matRipple
-                        [matTooltip]="
+                        ripple
+                        [appTooltip]="
                             'APP.CONCIERGE.SUPPORT_TYPES_REMOVE' | translate
                         "
                         class="border-error text-error h-12 w-12 rounded-sm border"
@@ -74,24 +73,23 @@ import { appMetadataKey } from '../ui/app-settings/app-settings.utilities';
         <footer
             class="border-base-200 flex items-center justify-end border-t p-2"
         >
-            <button btn matRipple class="w-32" (click)="save()">Save</button>
+            <button btn ripple class="w-32" (click)="save()">Save</button>
         </footer>
     `,
     styles: [``],
     imports: [
-        MatDialogModule,
-        MatRippleModule,
+        DialogCloseDirective,
         IconComponent,
         FormsModule,
         TranslatePipe,
-        MatTooltipModule,
+        TooltipDirective,
     ],
 })
 export class ItemListModalComponent implements OnInit {
-    private _bld_id = inject(MAT_DIALOG_DATA);
+    private _bld_id = inject(DIALOG_DATA);
     private _settings = inject(SettingsService);
     private _dialog_ref =
-        inject<MatDialogRef<ItemListModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, ItemListModalComponent>>(DialogRef);
 
     public readonly item_list = signal<{ name: string; email: string }[]>([]);
     public readonly loading = signal(false);

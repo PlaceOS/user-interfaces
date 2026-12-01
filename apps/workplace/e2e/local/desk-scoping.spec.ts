@@ -55,7 +55,7 @@ test.describe('desk level scoping', () => {
                 ).toContain(ordinary_desk.name);
             }).toPass({ timeout: 30_000 });
 
-            // Switch the level. The selector is the `mat-select` named
+            // Switch the level. The selector is the `app-select` named
             // `location-multi` in the filters of the desk list; its options are
             // the levels of the building that have desks. This spec creates a
             // second one, so if the option is missing check createSecondLevel

@@ -1,5 +1,5 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
     createRoutingFactory,
     SpectatorRouting,
@@ -33,7 +33,7 @@ describe('EventCardComponent', () => {
                 buildings: [],
                 active_building: signal(null),
             }),
-            MockProvider(MatDialog, { open: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn() }),
             MockProvider(SettingsService, { time_format: 'h:mm a' }),
         ],
         componentProviders: [MockProvider(SpacePipe)],
@@ -71,7 +71,7 @@ describe('EventCardComponent', () => {
             });
             spectator.setInput({ event });
             spectator.component.viewDetails();
-            const dialog = spectator.inject(MatDialog);
+            const dialog = spectator.inject(Dialog);
             await vi.waitFor(() =>
                 expect(dialog.open).toHaveBeenCalledWith(modal, {
                     data: expect.objectContaining({ event }),
@@ -109,8 +109,7 @@ describe('EventCardComponent', () => {
                 vi.runAllTimers();
 
                 expect(
-                    vi.mocked(spectator.inject(MatDialog).open).mock.calls
-                        .length,
+                    vi.mocked(spectator.inject(Dialog).open).mock.calls.length,
                 ).toBe(opened ? 1 : 0);
             } finally {
                 vi.useRealTimers();

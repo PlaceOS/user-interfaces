@@ -40,7 +40,7 @@ test.describe('US-CONFIG-001 & US-CONFIG-002: Configure Event Types and Booking 
         await rules_button.click();
 
         // Should open dialog
-        const dialog = page.locator('mat-dialog-container');
+        const dialog = page.locator('.cdk-dialog-container');
         await expect(dialog).toBeVisible({ timeout: ACTION_TIMEOUT });
     });
 
@@ -59,13 +59,11 @@ test.describe('US-CONFIG-001 & US-CONFIG-002: Configure Event Types and Booking 
         await rules_button.click();
 
         // Should show dialog with form elements
-        const dialog = page.locator('mat-dialog-container');
+        const dialog = page.locator('.cdk-dialog-container');
         await expect(dialog).toBeVisible({ timeout: ACTION_TIMEOUT });
 
         // Should have interactive elements
-        const elements = dialog.locator(
-            'button, input, mat-select, mat-checkbox',
-        );
+        const elements = dialog.locator('button, input, app-select');
         const count = await elements.count();
         expect(count).toBeGreaterThan(0);
     });
@@ -102,7 +100,7 @@ test.describe('US-CONFIG-003 & US-CONFIG-004: Room Management', () => {
         await room_button.click();
 
         // Should open dialog
-        const dialog = page.locator('mat-dialog-container');
+        const dialog = page.locator('.cdk-dialog-container');
         await expect(dialog).toBeVisible({ timeout: ACTION_TIMEOUT });
     });
 
@@ -119,7 +117,7 @@ test.describe('US-CONFIG-003 & US-CONFIG-004: Room Management', () => {
         await room_button.click();
 
         // Should show dialog
-        const dialog = page.locator('mat-dialog-container');
+        const dialog = page.locator('.cdk-dialog-container');
         await expect(dialog).toBeVisible({ timeout: ACTION_TIMEOUT });
     });
 });
@@ -155,7 +153,7 @@ test.describe('US-CONFIG-005 to US-CONFIG-008: Charge Codes Management', () => {
         await codes_button.click();
 
         // Should open dialog
-        const dialog = page.locator('mat-dialog-container');
+        const dialog = page.locator('.cdk-dialog-container');
         await expect(dialog).toBeVisible({ timeout: ACTION_TIMEOUT });
     });
 
@@ -172,7 +170,7 @@ test.describe('US-CONFIG-005 to US-CONFIG-008: Charge Codes Management', () => {
         await codes_button.click();
 
         // Should show dialog with content
-        const dialog = page.locator('mat-dialog-container');
+        const dialog = page.locator('.cdk-dialog-container');
         await expect(dialog).toBeVisible({ timeout: ACTION_TIMEOUT });
 
         // Wait for content to load
@@ -194,7 +192,7 @@ test.describe('US-CONFIG-005 to US-CONFIG-008: Charge Codes Management', () => {
         await codes_button.click();
 
         // Should show dialog
-        const dialog = page.locator('mat-dialog-container');
+        const dialog = page.locator('.cdk-dialog-container');
         await expect(dialog).toBeVisible({ timeout: ACTION_TIMEOUT });
     });
 });
@@ -215,11 +213,11 @@ test.describe('US-CONFIG-009: Require Order Notes', () => {
         await rules_button.click();
 
         // Should show dialog
-        const dialog = page.locator('mat-dialog-container');
+        const dialog = page.locator('.cdk-dialog-container');
         await expect(dialog).toBeVisible({ timeout: ACTION_TIMEOUT });
 
         // Should have checkbox or toggle for notes requirement
-        const toggles = dialog.locator('mat-checkbox, mat-slide-toggle');
+        const toggles = dialog.locator('input[type="checkbox"]');
         const count = await toggles.count();
         expect(count).toBeGreaterThanOrEqual(0);
     });
@@ -241,7 +239,7 @@ test.describe('Configuration - Modal Interactions', () => {
         await rules_button.click();
 
         // Should show dialog
-        const dialog = page.locator('mat-dialog-container');
+        const dialog = page.locator('.cdk-dialog-container');
         await expect(dialog).toBeVisible({ timeout: ACTION_TIMEOUT });
 
         // Find and click close button
@@ -270,7 +268,7 @@ test.describe('Configuration - Modal Interactions', () => {
         await room_button.click();
 
         // Should show dialog
-        const dialog = page.locator('mat-dialog-container');
+        const dialog = page.locator('.cdk-dialog-container');
         await expect(dialog).toBeVisible({ timeout: ACTION_TIMEOUT });
 
         // Find and click close button
@@ -299,7 +297,7 @@ test.describe('Configuration - Modal Interactions', () => {
         await codes_button.click();
 
         // Should show dialog
-        const dialog = page.locator('mat-dialog-container');
+        const dialog = page.locator('.cdk-dialog-container');
         await expect(dialog).toBeVisible({ timeout: ACTION_TIMEOUT });
 
         // Find and click close button
@@ -330,7 +328,7 @@ test.describe('Configuration - Button Tooltips', () => {
         // Hover over button
         await add_button.hover();
 
-        // Wait for tooltip (matTooltip)
+        // Wait for tooltip (appTooltip)
         await page.waitForTimeout(500);
     });
 

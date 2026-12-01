@@ -253,8 +253,8 @@ test.describe('Lighting Control - Responsive', () => {
             await menuButton.click();
             await page.waitForTimeout(500);
 
-            // Menu panel should appear (mat-menu element stays hidden, the panel is visible)
-            const menuPanel = page.locator('.mat-mdc-menu-panel');
+            // Menu panel should appear
+            const menuPanel = page.locator('.cdk-menu');
             await expect(menuPanel).toBeVisible({ timeout: ACTION_TIMEOUT });
         }
     });

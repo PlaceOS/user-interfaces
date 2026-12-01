@@ -1,8 +1,10 @@
 import { Component, computed, input, output } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    SpinnerComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import { SignageGroupPermissionLabelsComponent } from './signage-group-permission-labels.component';
 
 /** One user or zone of a signage group, as `<signage-group-members>` shows it */
@@ -75,8 +77,8 @@ const MEMBER_TEXT = {
                     icon
                     default
                     type="button"
-                    matRipple
-                    [matTooltip]="t.add_tooltip | translate"
+                    ripple
+                    [appTooltip]="t.add_tooltip | translate"
                     [attr.aria-label]="t.add_label | translate"
                     [disabled]="loading() || failed()"
                     (click)="add.emit()"
@@ -133,8 +135,8 @@ const MEMBER_TEXT = {
                                 icon
                                 default
                                 type="button"
-                                matRipple
-                                [matTooltip]="t.edit | translate"
+                                ripple
+                                [appTooltip]="t.edit | translate"
                                 [attr.aria-label]="
                                     'SIGNAGE_MANAGER.EDIT_NAMED'
                                         | translate: { name: member.name }
@@ -148,8 +150,8 @@ const MEMBER_TEXT = {
                                 default
                                 error
                                 type="button"
-                                matRipple
-                                [matTooltip]="t.remove | translate"
+                                ripple
+                                [appTooltip]="t.remove | translate"
                                 [attr.aria-label]="
                                     'COMMON.REMOVE_ITEM'
                                         | translate: { item: member.name }
@@ -162,7 +164,7 @@ const MEMBER_TEXT = {
                     }
                 } @else if (loading()) {
                     <div class="flex justify-center p-6" role="status">
-                        <mat-spinner diameter="32" aria-hidden="true" />
+                        <app-spinner diameter="32" aria-hidden="true" />
                         <span class="sr-only">{{
                             'COMMON.LOADING' | translate
                         }}</span>
@@ -192,9 +194,8 @@ const MEMBER_TEXT = {
     `,
     host: { class: 'flex min-h-0 flex-1 flex-col' },
     imports: [
-        MatProgressSpinnerModule,
-        MatRippleModule,
-        MatTooltipModule,
+        SpinnerComponent,
+        TooltipDirective,
         IconComponent,
         TranslatePipe,
         SignageGroupPermissionLabelsComponent,

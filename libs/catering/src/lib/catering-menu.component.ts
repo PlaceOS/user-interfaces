@@ -1,12 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { CateringItem, unique } from '@placeos/common';
 
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { SimpleTableComponent } from 'libs/components/src/lib/simple-table.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
@@ -24,7 +22,7 @@ import { CateringStateService } from './catering-state.service';
             </div>
             <button
                 btn
-                matRipple
+                ripple
                 allow-all
                 class="inverse"
                 [disabled]="!menu().length"
@@ -34,7 +32,7 @@ import { CateringStateService } from './catering-state.service';
             </button>
             <button
                 btn
-                matRipple
+                ripple
                 stop-all
                 class="inverse"
                 [disabled]="!menu().length"
@@ -81,10 +79,12 @@ import { CateringStateService } from './catering-state.service';
             [empty_message]="'CATERING.ITEM_LIST_EMPTY' | translate"
         />
         <ng-template #active_template let-row="row">
-            <mat-checkbox
+            <input
+                type="checkbox"
                 class="mx-auto"
-                [matTooltip]="'CATERING.ORDER_ALLOW' | translate"
-                matTooltipPosition="right"
+                [attr.aria-label]="'CATERING.ORDER_ALLOW' | translate"
+                [appTooltip]="'CATERING.ORDER_ALLOW' | translate"
+                appTooltipPosition="right"
                 [ngModel]="isEnabled(row)"
                 (ngModelChange)="setEnabled(row, $event)"
             />
@@ -101,57 +101,63 @@ import { CateringStateService } from './catering-state.service';
                 <button
                     [attr.aria-label]="'COMMON.MORE_OPTIONS' | translate"
                     icon
-                    matRipple
+                    ripple
                     [disabled]="!can_edit()"
                     [class.opacity-0]="!can_edit()"
-                    [matMenuTriggerFor]="menu"
+                    [cdkMenuTriggerFor]="menu"
                 >
                     <icon>more_vert</icon>
                 </button>
-                <mat-menu #menu="matMenu">
-                    <button
-                        mat-menu-item
-                        class="flex items-center"
-                        (click)="addOption(row)"
-                    >
-                        <div class="flex items-center space-x-2 pr-2">
-                            <icon>add</icon>
-                            <div>
-                                {{ 'CATERING.ITEM_OPTION_ADD' | translate }}
+                <ng-template #menu
+                    ><div cdkMenu>
+                        <button
+                            cdkMenuItem
+                            class="flex items-center"
+                            (click)="addOption(row)"
+                        >
+                            <div class="flex items-center space-x-2 pr-2">
+                                <icon>add</icon>
+                                <div>
+                                    {{ 'CATERING.ITEM_OPTION_ADD' | translate }}
+                                </div>
                             </div>
-                        </div>
-                    </button>
-                    <button
-                        mat-menu-item
-                        class="flex items-center"
-                        (click)="editItem(row)"
-                    >
-                        <div class="flex items-center space-x-2 pr-2">
-                            <icon>edit</icon>
-                            <div>{{ 'CATERING.ITEM_EDIT' | translate }}</div>
-                        </div>
-                    </button>
-                    <button
-                        mat-menu-item
-                        class="flex items-center"
-                        (click)="duplicateItem(row)"
-                    >
-                        <div class="flex items-center space-x-2 pr-2">
-                            <icon>content_copy</icon>
-                            <div>{{ 'COMMON.DUPLICATE' | translate }}</div>
-                        </div>
-                    </button>
-                    <button
-                        mat-menu-item
-                        class="flex items-center"
-                        (click)="removeItem(row)"
-                    >
-                        <div class="flex items-center space-x-2 pr-2">
-                            <icon class="text-error">delete</icon>
-                            <div>{{ 'CATERING.ITEM_REMOVE' | translate }}</div>
-                        </div>
-                    </button>
-                </mat-menu>
+                        </button>
+                        <button
+                            cdkMenuItem
+                            class="flex items-center"
+                            (click)="editItem(row)"
+                        >
+                            <div class="flex items-center space-x-2 pr-2">
+                                <icon>edit</icon>
+                                <div>
+                                    {{ 'CATERING.ITEM_EDIT' | translate }}
+                                </div>
+                            </div>
+                        </button>
+                        <button
+                            cdkMenuItem
+                            class="flex items-center"
+                            (click)="duplicateItem(row)"
+                        >
+                            <div class="flex items-center space-x-2 pr-2">
+                                <icon>content_copy</icon>
+                                <div>{{ 'COMMON.DUPLICATE' | translate }}</div>
+                            </div>
+                        </button>
+                        <button
+                            cdkMenuItem
+                            class="flex items-center"
+                            (click)="removeItem(row)"
+                        >
+                            <div class="flex items-center space-x-2 pr-2">
+                                <icon class="text-error">delete</icon>
+                                <div>
+                                    {{ 'CATERING.ITEM_REMOVE' | translate }}
+                                </div>
+                            </div>
+                        </button>
+                    </div></ng-template
+                >
                 <button
                     [attr.aria-label]="
                         (isExpanded(row.id)
@@ -160,9 +166,9 @@ import { CateringStateService } from './catering-state.service';
                         ) | translate
                     "
                     icon
-                    matRipple
+                    ripple
                     [disabled]="!row.options?.length"
-                    [matTooltip]="
+                    [appTooltip]="
                         row.options?.length
                             ? ((isExpanded(row.id)
                                   ? 'CATERING.ITEM_OPTION_HIDE'
@@ -202,8 +208,8 @@ import { CateringStateService } from './catering-state.service';
                                 'CATERING.ITEM_OPTION_EDIT' | translate
                             "
                             icon
-                            matRipple
-                            [matTooltip]="
+                            ripple
+                            [appTooltip]="
                                 'CATERING.ITEM_OPTION_EDIT' | translate
                             "
                             (click)="editOption(row, option)"
@@ -217,9 +223,9 @@ import { CateringStateService } from './catering-state.service';
                                 'CATERING.ITEM_OPTION_REMOVE' | translate
                             "
                             icon
-                            matRipple
+                            ripple
                             class="mr-1!"
-                            [matTooltip]="
+                            [appTooltip]="
                                 'CATERING.ITEM_OPTION_REMOVE' | translate
                             "
                             (click)="removeOption(row, option)"
@@ -244,11 +250,11 @@ import { CateringStateService } from './catering-state.service';
     imports: [
         CommonModule,
         TranslatePipe,
-        MatRippleModule,
         IconComponent,
-        MatMenuModule,
-        MatCheckboxModule,
-        MatTooltipModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
+        TooltipDirective,
         SimpleTableComponent,
         FormsModule,
     ],

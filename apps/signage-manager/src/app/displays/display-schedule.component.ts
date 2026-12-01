@@ -1,9 +1,11 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import { addDays, format, isSameDay, startOfWeek } from 'date-fns';
 import { SignagePlaylistService } from '../playlists/signage-playlist.service';
 import {
@@ -25,8 +27,8 @@ import { SignageDisplayService } from './signage-display.service';
                 <button
                     icon
                     type="button"
-                    matRipple
-                    [matTooltip]="'COMMON.PREVIOUS_WEEK' | translate"
+                    ripple
+                    [appTooltip]="'COMMON.PREVIOUS_WEEK' | translate"
                     (click)="previousWeek()"
                     [attr.aria-label]="
                         'SIGNAGE_MANAGER.PREV_WEEK_ARIA' | translate
@@ -37,8 +39,8 @@ import { SignageDisplayService } from './signage-display.service';
                 <button
                     icon
                     type="button"
-                    matRipple
-                    [matTooltip]="'COMMON.WEEK_THIS' | translate"
+                    ripple
+                    [appTooltip]="'COMMON.WEEK_THIS' | translate"
                     (click)="goToToday()"
                     [attr.aria-label]="
                         'SIGNAGE_MANAGER.THIS_WEEK_ARIA' | translate
@@ -52,8 +54,8 @@ import { SignageDisplayService } from './signage-display.service';
                 <button
                     icon
                     type="button"
-                    matRipple
-                    [matTooltip]="'COMMON.NEXT_WEEK' | translate"
+                    ripple
+                    [appTooltip]="'COMMON.NEXT_WEEK' | translate"
                     (click)="nextWeek()"
                     [attr.aria-label]="
                         'SIGNAGE_MANAGER.NEXT_WEEK_ARIA' | translate
@@ -162,7 +164,7 @@ import { SignageDisplayService } from './signage-display.service';
                                                           ]
                                                 "
                                                 class="hover:bg-base-content/[0.04] flex items-start gap-2 rounded-md px-2 py-1.5 no-underline"
-                                                [matTooltip]="
+                                                [appTooltip]="
                                                     block_tooltip(block)
                                                 "
                                             >
@@ -239,7 +241,7 @@ import { SignageDisplayService } from './signage-display.service';
                                                                         .id,
                                                                 ]"
                                                                 class="hover:bg-base-content/[0.04] flex gap-2 rounded-md px-2 py-1 no-underline"
-                                                                [matTooltip]="
+                                                                [appTooltip]="
                                                                     block_tooltip(
                                                                         child
                                                                     )
@@ -347,8 +349,7 @@ import { SignageDisplayService } from './signage-display.service';
     ],
     imports: [
         DatePipe,
-        MatRippleModule,
-        MatTooltipModule,
+        TooltipDirective,
         RouterLink,
         IconComponent,
         TranslatePipe,

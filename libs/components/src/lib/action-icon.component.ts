@@ -1,7 +1,6 @@
 import { Component, input } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ApplicationIcon } from 'libs/common/src/lib/types';
+import { SpinnerComponent } from './controls/spinner.component';
 import { IconComponent } from './icon.component';
 
 @Component({
@@ -9,7 +8,7 @@ import { IconComponent } from './icon.component';
     template: `
         <button
             icon
-            matRipple
+            ripple
             class="relative"
             [class.success]="state() === 'success'"
             [disabled]="loading() || disabled()"
@@ -29,7 +28,7 @@ import { IconComponent } from './icon.component';
             }
             @if (loading()) {
                 <div class="loader center">
-                    <mat-spinner [diameter]="16"></mat-spinner>
+                    <app-spinner [diameter]="16"></app-spinner>
                 </div>
             }
         </button>
@@ -57,7 +56,7 @@ import { IconComponent } from './icon.component';
             }
         `,
     ],
-    imports: [MatRippleModule, MatProgressSpinnerModule, IconComponent],
+    imports: [SpinnerComponent, IconComponent],
 })
 export class ActionIconComponent {
     /** Icon to display */

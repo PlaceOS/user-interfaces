@@ -1,13 +1,16 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { MockComponent, MockModule } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
 
 vi.mock('@placeos/ts-client', { spy: true });
 
-import { IconComponent } from '@placeos/components';
+import {
+    FormFieldComponent,
+    IconComponent,
+    OptionComponent,
+    SelectComponent,
+} from '@placeos/components';
 import * as client from '@placeos/ts-client';
 import { ControlStateService } from '../../app/control-state.service';
 import { ZoomDirection } from '../../app/ui/camera-commands';
@@ -30,8 +33,9 @@ describe('CameraControlsComponent', () => {
             MockComponent(JoystickComponent),
         ],
         imports: [
-            MockModule(MatSelectModule),
-            MockModule(MatFormFieldModule),
+            MockComponent(SelectComponent),
+            MockComponent(OptionComponent),
+            MockComponent(FormFieldComponent),
             FormsModule,
         ],
         providers: [
@@ -170,7 +174,7 @@ describe('CameraControlsComponent', () => {
         expect(overlay).toExist();
         expect(overlay.parentElement.querySelector('joystick')).toExist();
         expect(
-            overlay.parentElement.querySelector('mat-form-field'),
+            overlay.parentElement.querySelector('app-form-field'),
         ).toBeNull();
     });
 

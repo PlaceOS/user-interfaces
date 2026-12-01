@@ -1,8 +1,5 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import {
     createRoutingFactory,
     SpectatorRouting,
@@ -11,6 +8,12 @@ import { OrganisationService, SettingsService } from '@placeos/common';
 import { MockComponent, MockProvider } from 'ng-mocks';
 import { of, timer } from 'rxjs';
 
+import { Dialog } from '@angular/cdk/dialog';
+import {
+    FormFieldComponent,
+    OptionComponent,
+    SelectComponent,
+} from '@placeos/components';
 import { RoomManagementService } from '../../app/room-manager/room-management.service';
 import { RoomManagerTopbarComponent } from '../../app/room-manager/room-manager-topbar.component';
 import { BookingRulesModalComponent } from '../../app/ui/booking-rules-modal.component';
@@ -42,11 +45,16 @@ describe('RoomManagerTopbarComponent', () => {
             MockProvider(SettingsService, {
                 get: (name: string) => settings_map[name],
             }),
-            MockProvider(MatDialog, {
-                open: vi.fn(() => ({ afterClosed: () => of() }) as any),
+            MockProvider(Dialog, {
+                open: vi.fn(() => ({ closed: of() }) as any),
             }),
         ],
-        imports: [MatFormFieldModule, MatSelectModule, FormsModule],
+        imports: [
+            FormFieldComponent,
+            SelectComponent,
+            OptionComponent,
+            FormsModule,
+        ],
     });
 
     beforeEach(() => {
@@ -72,7 +80,7 @@ describe('RoomManagerTopbarComponent', () => {
 
     it('should open the booking rules modal for rooms', () => {
         spectator.component.manageRestrictions();
-        expect(spectator.inject(MatDialog).open).toHaveBeenCalledWith(
+        expect(spectator.inject(Dialog).open).toHaveBeenCalledWith(
             BookingRulesModalComponent,
             { data: { type: 'room' } },
         );

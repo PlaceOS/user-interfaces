@@ -6,7 +6,6 @@ import {
 } from '@placeos/components';
 
 import { FormsModule } from '@angular/forms';
-import { MatSliderModule } from '@angular/material/slider';
 import { ControlStateService } from '../control-state.service';
 import { execLighting } from './lighting-commands';
 
@@ -39,14 +38,16 @@ import { execLighting } from './lighting-commands';
                             mod="Lighting"
                             [bind]="light?.binding"
                         ></i>
-                        <mat-slider class="mt-2 w-[calc(100%-1rem)]">
-                            <input
-                                matSliderThumb
-                                [attr.aria-label]="light?.name"
-                                [ngModel]="light?.value"
-                                (ngModelChange)="setLevel(light, $event)"
-                            />
-                        </mat-slider>
+                        <input
+                            type="range"
+                            min="0"
+                            max="100"
+                            step="1"
+                            class="mt-2 w-[calc(100%-1rem)]"
+                            [attr.aria-label]="light?.name"
+                            [ngModel]="light?.value"
+                            (ngModelChange)="setLevel(light, $event)"
+                        />
                     </div>
                 }
             } @else {
@@ -57,7 +58,7 @@ import { execLighting } from './lighting-commands';
         </div>
     `,
     styles: [``],
-    imports: [TranslatePipe, MatSliderModule, FormsModule, BindingDirective],
+    imports: [TranslatePipe, FormsModule, BindingDirective],
 })
 export class LightingLevelsTooltipComponent {
     private _state = inject(ControlStateService);

@@ -77,7 +77,7 @@ describe('ParkingRequestFormDetailsComponent', () => {
         // runs the test-setup-patched `detectChanges`) and drive the component's
         // reactive logic with `TestBed.flushEffects()`. Combined with the empty
         // template override (see `beforeEach`), this exercises the component's
-        // effects/computeds without rendering the signal-forms + mat-select
+        // effects/computeds without rendering the signal-forms + app-select
         // template.
         spectator.fixture.componentRef.setInput('form', form);
         spectator.fixture.componentRef.setInput('model_input', model);
@@ -88,8 +88,8 @@ describe('ParkingRequestFormDetailsComponent', () => {
         component: ParkingRequestFormDetailsComponent,
         providers: [
             // Manual-CD harness: this spec renders experimental signal-forms
-            // `[formField]` + mat-select, which under auto-detect emit benign
-            // async material errors that vitest reports as unhandled.
+            // `[formField]` + app-select, which under auto-detect emit benign
+            // async errors that vitest reports as unhandled.
             { provide: ComponentFixtureAutoDetect, useValue: false },
             MockProvider(ParkingService, {
                 spaces: signal([]),
@@ -136,7 +136,7 @@ describe('ParkingRequestFormDetailsComponent', () => {
         setNow(new Date('2026-04-08T07:00:00.000Z').valueOf());
         // Render the component with an empty template. Every assertion in this
         // spec reads component signals / signal-forms field state directly and
-        // never touches the DOM, so the real signal-forms + mat-select template
+        // never touches the DOM, so the real signal-forms + app-select template
         // is unnecessary — and rendering it is what lets a few tests that mutate
         // shift state and then flush trip checkNoChanges (NG0100). With no
         // template, the component's effects still run (driving the logic under
@@ -1088,7 +1088,7 @@ describe('ParkingRequestFormDetailsComponent', () => {
         vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:preview');
         const open = vi
             .spyOn(spectator.component['_dialog'], 'open')
-            .mockReturnValue({ afterClosed: () => of(undefined) } as never);
+            .mockReturnValue({ closed: of(undefined) } as never);
         for (const i of [0, 1, 2]) {
             await spectator.component.previewSupportingDoc(i);
         }

@@ -13,7 +13,6 @@ import {
     SimpleChanges,
     viewChild,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { AsyncHandler, log, shuffleArrayWithFirstItem } from '@placeos/common';
 import {
     IconComponent,
@@ -247,7 +246,7 @@ function settleWithin(promise: Promise<unknown>, timeout_ms: number) {
                             <button
                                 icon
                                 default
-                                matRipple
+                                ripple
                                 (click)="closed.emit()"
                                 aria-label="Close"
                             >
@@ -291,7 +290,6 @@ function settleWithin(promise: Promise<unknown>, timeout_ms: number) {
         `,
     ],
     imports: [
-        MatRippleModule,
         DebugOverlayComponent,
         PlaylistDisplayComponent,
         IconComponent,

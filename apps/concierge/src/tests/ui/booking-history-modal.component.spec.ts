@@ -1,7 +1,7 @@
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { Booking } from '@placeos/common';
 
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 import { BookingHistoryModalComponent } from '../../app/ui/booking-history-modal.component';
 
@@ -19,7 +19,7 @@ describe('BookingHistoryModalComponent', () => {
 
     const createComponent = createComponentFactory({
         component: BookingHistoryModalComponent,
-        providers: [{ provide: MAT_DIALOG_DATA, useValue: { booking } }],
+        providers: [{ provide: DIALOG_DATA, useValue: { booking } }],
     });
 
     beforeEach(() => {

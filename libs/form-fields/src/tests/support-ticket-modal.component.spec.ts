@@ -1,8 +1,8 @@
 import { signal } from '@angular/core';
-import { MatDialogRef } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockProvider } from 'ng-mocks';
 
+import { DialogRef } from '@angular/cdk/dialog';
 import { OrganisationService, SettingsService } from '@placeos/common';
 import type { Mock } from 'vitest';
 import { SupportTicketModalComponent } from '../lib/support-ticket-modal.component';
@@ -18,7 +18,7 @@ describe('SupportTicketModalComponent', () => {
         component: SupportTicketModalComponent,
         shallow: true,
         providers: [
-            MockProvider(MatDialogRef, { close: vi.fn() }),
+            MockProvider(DialogRef, { close: vi.fn() }),
             MockProvider(SettingsService, {
                 signal: (key: string, def: any) =>
                     signal(key in settings ? settings[key] : def),
@@ -40,7 +40,7 @@ describe('SupportTicketModalComponent', () => {
     beforeEach(() => {
         settings = {};
         spectator = createComponent();
-        close_spy = spectator.inject(MatDialogRef).close as unknown as Mock;
+        close_spy = spectator.inject(DialogRef).close as unknown as Mock;
         execute_spy = vi.fn(() => Promise.resolve());
         vi.mocked(spectator.inject(OrganisationService).module).mockReturnValue(
             { execute: execute_spy } as any,

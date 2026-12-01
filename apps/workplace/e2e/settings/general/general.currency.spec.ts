@@ -120,7 +120,7 @@ for (const [code, price] of [
             expect(
                 audit.fixtures['prepared catering item'] ?? 0,
             ).toBeGreaterThan(0);
-            await modal.locator('header button[mat-dialog-close]').click();
+            await modal.locator('header button[appDialogClose]').click();
             await expect(modal).toHaveCount(0);
             await expect(
                 root.locator('catering-list-field div[order]'),

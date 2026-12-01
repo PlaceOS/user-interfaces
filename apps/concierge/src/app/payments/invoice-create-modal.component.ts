@@ -1,13 +1,7 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
 
+import { DialogRef } from '@angular/cdk/dialog';
 import {
     AsyncHandler,
     errorMessage,
@@ -17,8 +11,13 @@ import {
     User,
 } from '@placeos/common';
 import {
-    DIALOG_TITLE_STYLES,
+    DialogCloseDirective,
+    DialogTitleDirective,
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
+    SpinnerComponent,
     TranslatePipe,
 } from '@placeos/components';
 import { UserSearchFieldComponent } from '@placeos/form-fields';
@@ -49,13 +48,13 @@ const MAX_ROWS = 50;
         <header
             class="bg-base-200 sticky top-0 z-10 m-2 flex h-14 w-[calc(100%-1rem)] min-w-[20rem] items-center rounded-sm p-2"
         >
-            <h2 mat-dialog-title class="flex-1 px-2 text-xl font-medium">
+            <h2 appDialogTitle class="flex-1 px-2 text-xl font-medium">
                 {{ 'PAYMENTS.NEW_INVOICE' | translate }}
             </h2>
             <button
                 icon
-                matRipple
-                mat-dialog-close
+                ripple
+                appDialogClose
                 [attr.aria-label]="'COMMON.CLOSE' | translate"
             >
                 <icon>close</icon>
@@ -65,7 +64,7 @@ const MAX_ROWS = 50;
             <main
                 class="flex h-48 w-lg max-w-[85vw] items-center justify-center"
             >
-                <mat-spinner diameter="32"></mat-spinner>
+                <app-spinner diameter="32"></app-spinner>
             </main>
         } @else {
             <main class="w-lg max-w-[85vw] space-y-2 p-4">
@@ -81,37 +80,30 @@ const MAX_ROWS = 50;
                 </div>
                 @for (row of rows(); track $index; let i = $index) {
                     <div class="flex items-center gap-2">
-                        <mat-form-field
-                            appearance="outline"
-                            class="no-subscript flex-1"
-                        >
-                            <mat-label>{{
-                                'PAYMENTS.SELECT_PRODUCT' | translate
-                            }}</mat-label>
-                            <mat-select
+                        <app-form-field class="no-subscript flex-1">
+                            <app-select
+                                [placeholder]="
+                                    'PAYMENTS.SELECT_PRODUCT' | translate
+                                "
                                 [ngModel]="row.product_id"
                                 (ngModelChange)="
                                     updateRow(i, { product_id: $event })
                                 "
                             >
                                 @for (product of products(); track product.id) {
-                                    <mat-option [value]="product.id">
+                                    <app-option [value]="product.id">
                                         {{ product.name }} ·
                                         {{
                                             product.unit_amount
                                                 | amount: product.currency
                                         }}
                                         {{ unit_key(product.unit) | translate }}
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                        </mat-form-field>
-                        <mat-form-field
-                            appearance="outline"
-                            class="no-subscript w-24"
-                        >
+                            </app-select>
+                        </app-form-field>
+                        <app-form-field class="no-subscript w-24">
                             <input
-                                matInput
                                 type="number"
                                 min="1"
                                 [attr.aria-label]="
@@ -122,10 +114,10 @@ const MAX_ROWS = 50;
                                     updateRow(i, { quantity: $event })
                                 "
                             />
-                        </mat-form-field>
+                        </app-form-field>
                         <button
                             icon
-                            matRipple
+                            ripple
                             [attr.aria-label]="'COMMON.REMOVE' | translate"
                             (click)="removeRow(i)"
                         >
@@ -135,7 +127,7 @@ const MAX_ROWS = 50;
                 }
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="inverse w-full"
                     [disabled]="rows().length >= max_rows"
                     (click)="addRow()"
@@ -143,26 +135,37 @@ const MAX_ROWS = 50;
                     <icon class="mr-2 text-xl">add</icon>
                     {{ 'PAYMENTS.ADD_ITEM' | translate }}
                 </button>
-                <mat-form-field appearance="outline" class="w-full">
-                    <mat-label>{{ 'PAYMENTS.MEMO' | translate }}</mat-label>
-                    <textarea matInput rows="2" [(ngModel)]="memo"></textarea>
-                </mat-form-field>
+                <div>
+                    <label for="invoice-memo">{{
+                        'PAYMENTS.MEMO' | translate
+                    }}</label>
+                    <app-form-field class="w-full">
+                        <textarea
+                            id="invoice-memo"
+                            rows="2"
+                            [(ngModel)]="memo"
+                        ></textarea>
+                    </app-form-field>
+                </div>
                 <div class="flex items-center gap-4">
-                    <mat-form-field appearance="outline" class="w-36">
-                        <mat-label>{{
+                    <div class="w-36">
+                        <label for="invoice-due-days">{{
                             'PAYMENTS.DUE_DAYS' | translate
-                        }}</mat-label>
-                        <input
-                            matInput
-                            type="number"
-                            min="0"
-                            max="365"
-                            [(ngModel)]="due_days"
-                        />
-                    </mat-form-field>
-                    <mat-checkbox [(ngModel)]="send">
+                        }}</label>
+                        <app-form-field class="w-full">
+                            <input
+                                id="invoice-due-days"
+                                type="number"
+                                min="0"
+                                max="365"
+                                [(ngModel)]="due_days"
+                            />
+                        </app-form-field>
+                    </div>
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" [(ngModel)]="send" />
                         {{ 'PAYMENTS.SEND_NOW' | translate }}
-                    </mat-checkbox>
+                    </label>
                 </div>
                 <div
                     class="bg-base-200 flex justify-between rounded-sm p-2 font-medium"
@@ -182,15 +185,15 @@ const MAX_ROWS = 50;
             >
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="inverse bg-base-100 flex-1"
-                    mat-dialog-close
+                    appDialogClose
                 >
                     {{ 'COMMON.CANCEL' | translate }}
                 </button>
                 <button
                     btn
-                    matRipple
+                    ripple
                     name="save-invoice"
                     class="flex-1"
                     [disabled]="!valid()"
@@ -206,17 +209,15 @@ const MAX_ROWS = 50;
             </footer>
         }
     `,
-    styles: [DIALOG_TITLE_STYLES],
     imports: [
         FormsModule,
         IconComponent,
-        MatCheckboxModule,
-        MatDialogModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatProgressSpinnerModule,
-        MatRippleModule,
-        MatSelectModule,
+        DialogCloseDirective,
+        DialogTitleDirective,
+        FormFieldComponent,
+        SpinnerComponent,
+        SelectComponent,
+        OptionComponent,
         PaymentAmountPipe,
         TranslatePipe,
         UserSearchFieldComponent,
@@ -227,7 +228,7 @@ export class InvoiceCreateModalComponent
     implements OnInit
 {
     private _payments = inject(PaymentsService);
-    private _ref = inject(MatDialogRef<InvoiceCreateModalComponent, boolean>);
+    private _ref = inject(DialogRef<boolean, InvoiceCreateModalComponent>);
 
     public readonly max_rows = MAX_ROWS;
     public readonly unit_key = unitKey;

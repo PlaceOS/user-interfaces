@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { RouterModule } from '@angular/router';
 import { BookingFormService } from '@placeos/bookings';
 import {
@@ -56,7 +55,7 @@ import { BookingCalendarLinksComponent } from '../booking-calendar-links.compone
             <footer
                 class="border-base-200 bg-base-100 sticky bottom-0 mt-4 flex w-full items-center justify-center border-t p-2"
             >
-                <a btn matRipple class="w-full max-w-lg" [routerLink]="['/']">
+                <a btn ripple class="w-full max-w-lg" [routerLink]="['/']">
                     {{ 'APP.WORKPLACE.BOOKING_FINISHED' | translate }}
                 </a>
             </footer>
@@ -67,7 +66,6 @@ import { BookingCalendarLinksComponent } from '../booking-calendar-links.compone
         CommonModule,
         RouterModule,
         TranslatePipe,
-        MatRippleModule,
         BookingCalendarLinksComponent,
     ],
 })

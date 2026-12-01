@@ -1,7 +1,5 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
     SpectatorRouting,
@@ -9,6 +7,9 @@ import {
 } from '@ngneat/spectator/vitest';
 import { OrganisationService } from '@placeos/common';
 
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
 import { MockProvider } from 'ng-mocks';
 import { ExploreMapControlComponent } from '../lib/explore-map-control.component';
 import { ExploreStateService } from '../lib/explore-state.service';
@@ -31,7 +32,12 @@ describe('ExploreMapControlComponent', () => {
             }),
             MockProvider(Router, { navigate: vi.fn() }),
         ],
-        imports: [MatFormFieldModule, MatSelectModule, FormsModule],
+        imports: [
+            FormFieldComponent,
+            SelectComponent,
+            OptionComponent,
+            FormsModule,
+        ],
     });
 
     beforeEach(() => (spectator = createComponent()));
@@ -68,9 +74,9 @@ describe('ExploreMapControlComponent', () => {
         spectator.detectChanges();
         expect('[buildings]').toExist();
         const spy = vi.spyOn(spectator.component, 'setBuilding');
-        spectator.click('[buildings] mat-select');
+        spectator.click('[buildings] app-select');
         spectator.detectChanges();
-        spectator.click(document.querySelector('mat-option'));
+        spectator.click(document.querySelector('app-option'));
         expect(spy).toHaveBeenCalledWith({ id: 'bld-1', name: 'Building 1' });
     });
 
@@ -83,9 +89,9 @@ describe('ExploreMapControlComponent', () => {
         spectator.detectChanges();
         expect('[levels]').toExist();
         const spy = vi.spyOn(spectator.component, 'setLevel');
-        spectator.click('[levels] mat-select');
+        spectator.click('[levels] app-select');
         spectator.detectChanges();
-        spectator.click(document.querySelector('mat-option'));
+        spectator.click(document.querySelector('app-option'));
         expect(spy).toHaveBeenCalledWith({ id: 'lvl-1', name: 'Level 1' });
         await new Promise((resolve) => setTimeout(resolve, 300));
         expect(spectator.inject(Router).navigate).toHaveBeenCalledWith([], {

@@ -1,6 +1,16 @@
-import { Component, computed, input, model, signal } from '@angular/core';
+import {
+    Component,
+    computed,
+    DestroyRef,
+    DOCUMENT,
+    inject,
+    input,
+    model,
+    signal,
+} from '@angular/core';
 import { ControlValueAccessor, FormsModule } from '@angular/forms';
 import { provideValueAccessor } from '@placeos/common';
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 
@@ -8,6 +18,14 @@ import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 type StepEvent =
     | Event
     | Partial<Pick<MouseEvent, 'shiftKey' | 'ctrlKey' | 'metaKey'>>;
+
+/** Steps in one change for the modifier keys of the event: shift 10, ctrl or cmd 100 */
+function stepsFor(event?: StepEvent) {
+    const keys = event as MouseEvent | undefined;
+    if (keys?.ctrlKey || keys?.metaKey) return 100;
+    if (keys?.shiftKey) return 10;
+    return 1;
+}
 
 @Component({
     selector: 'a-counter',
@@ -22,12 +40,14 @@ type StepEvent =
                 <button
                     decrease
                     icon
-                    matRipple
+                    ripple
                     type="button"
                     class="border-secondary text-secondary z-10 h-12 w-12 rounded-l rounded-r-none border"
                     [disabled]="disabled() || at_min()"
                     (click)="remove($event)"
                     [attr.aria-label]="'COMMON.DECREASE' | translate"
+                    [appTooltip]="decrease_text()"
+                    [appTooltipDisabled]="disabled() || at_min()"
                 >
                     <icon>remove</icon>
                 </button>
@@ -66,24 +86,29 @@ type StepEvent =
                     <button
                         increase
                         icon
-                        matRipple
+                        ripple
                         type="button"
                         class="border-secondary text-secondary z-10 h-5.5 w-5.5 min-w-0 rounded-sm border text-sm"
                         [disabled]="disabled() || at_max()"
                         (click)="add($event)"
                         [attr.aria-label]="'COMMON.INCREASE' | translate"
+                        [appTooltip]="increase_text()"
+                        [appTooltipDisabled]="disabled() || at_max()"
+                        appTooltipPosition="above"
                     >
                         <icon>add</icon>
                     </button>
                     <button
                         decrease
                         icon
-                        matRipple
+                        ripple
                         type="button"
                         class="border-secondary text-secondary z-10 h-5.5 w-5.5 min-w-0 rounded-sm border text-sm"
                         [disabled]="disabled() || at_min()"
                         (click)="remove($event)"
                         [attr.aria-label]="'COMMON.DECREASE' | translate"
+                        [appTooltip]="decrease_text()"
+                        [appTooltipDisabled]="disabled() || at_min()"
                     >
                         <icon>remove</icon>
                     </button>
@@ -92,12 +117,14 @@ type StepEvent =
                 <button
                     increase
                     icon
-                    matRipple
+                    ripple
                     type="button"
                     class="border-secondary text-secondary z-10 h-12 w-12 rounded-l-none rounded-r border"
                     [disabled]="disabled() || at_max()"
                     (click)="add($event)"
                     [attr.aria-label]="'COMMON.INCREASE' | translate"
+                    [appTooltip]="increase_text()"
+                    [appTooltipDisabled]="disabled() || at_max()"
                 >
                     <icon>add</icon>
                 </button>
@@ -112,7 +139,7 @@ type StepEvent =
         `,
     ],
     providers: [provideValueAccessor(() => CounterComponent)],
-    imports: [FormsModule, IconComponent, TranslatePipe],
+    imports: [FormsModule, IconComponent, TooltipDirective, TranslatePipe],
 })
 export class CounterComponent implements ControlValueAccessor {
     /** Size of a single step */
@@ -132,6 +159,12 @@ export class CounterComponent implements ControlValueAccessor {
     /** Current value of the counter */
     public readonly value = signal<number | undefined>(undefined);
     public readonly focused = signal(false);
+    /** Steps in one change for the modifier keys held now */
+    private readonly _held_steps = signal(1);
+    /** Change that the increase button makes now, e.g. `+10` with shift held */
+    public readonly increase_text = computed(() => this._changeText(1));
+    /** Change that the decrease button makes now, e.g. `−0.01 m` */
+    public readonly decrease_text = computed(() => this._changeText(-1));
     /** Whether the value cannot go lower */
     public readonly at_min = computed(
         () => (this.value() ?? this.min()) <= this.min(),
@@ -140,6 +173,17 @@ export class CounterComponent implements ControlValueAccessor {
     public readonly at_max = computed(
         () => (this.value() ?? this.min()) >= this.max(),
     );
+
+    constructor() {
+        // Follow the modifier keys, so the tooltips show the change of a press
+        const view = inject(DOCUMENT).defaultView;
+        const track = (event: Event) => this._held_steps.set(stepsFor(event));
+        const events = ['keydown', 'keyup', 'blur'] as const;
+        for (const name of events) view?.addEventListener(name, track);
+        inject(DestroyRef).onDestroy(() => {
+            for (const name of events) view?.removeEventListener(name, track);
+        });
+    }
 
     /** Form control on change handler */
     private _onChange: (_: number) => void;
@@ -178,11 +222,35 @@ export class CounterComponent implements ControlValueAccessor {
 
     /** Size of one change, from the modifier keys held for the event */
     private _stepSize(event?: StepEvent) {
-        const step = this.step() || 1;
-        const keys = event as MouseEvent | undefined;
-        if (keys?.ctrlKey || keys?.metaKey) return 100 * step;
-        if (keys?.shiftKey) return 10 * step;
-        return step;
+        return (this.step() || 1) * stepsFor(event);
+    }
+
+    /**
+     * Text of the change that a step button makes, in the format of the
+     * value. Near the minimum or maximum it is the change that is left.
+     */
+    private _changeText(direction: 1 | -1) {
+        const current = this._current();
+        const size = this._held_steps() * (this.step() || 1);
+        const change = this._bounded(current + direction * size) - current;
+        // Remove floating point noise, e.g. 0.30000000000000004. Typed text
+        // that is not a number has no change to show
+        const amount = Number.isFinite(change)
+            ? Number(Math.abs(change).toPrecision(12))
+            : 0;
+        const render = this.render_fn();
+        return `${direction < 0 ? '−' : '+'}${render ? render(amount) : amount}`;
+    }
+
+    /** Value that `setValue` keeps: in the range and on a step */
+    private _bounded(value: number) {
+        // Text that is not a number resets to the minimum
+        if (!Number.isFinite(value)) value = this.min();
+        value = Math.min(Math.max(value, this.min()), this.max());
+        if ((value / this.step()) % 1 !== 0) {
+            value = Math.round(value * (1 / this.step())) / (1 / this.step());
+        }
+        return value;
     }
 
     /**
@@ -190,14 +258,7 @@ export class CounterComponent implements ControlValueAccessor {
      * @param new_value New value to set on the form field
      */
     public setValue(new_value: number): void {
-        // Text that is not a number resets to the minimum
-        if (!Number.isFinite(new_value)) new_value = this.min();
-        if (new_value < this.min()) new_value = this.min();
-        if (new_value > this.max()) new_value = this.max();
-        if ((new_value / this.step()) % 1 !== 0) {
-            new_value =
-                Math.round(new_value * (1 / this.step())) / (1 / this.step());
-        }
+        new_value = this._bounded(new_value);
         this.value.set(new_value);
         /* istanbul ignore else */
         if (this._onChange) {

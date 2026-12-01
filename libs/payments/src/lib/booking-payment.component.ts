@@ -1,10 +1,9 @@
 import { Component, inject, input, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { errorMessage, i18n, notifyError } from '@placeos/common';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import {
@@ -28,33 +27,27 @@ import { PaymentsService } from './payments.service';
         @if (payment_id() && enabled()) {
             <button
                 icon
-                matRipple
+                ripple
                 name="view-payment"
                 class="text-success"
-                [matTooltip]="'PAYMENTS.VIEW_PAYMENT' | translate"
+                [appTooltip]="'PAYMENTS.VIEW_PAYMENT' | translate"
                 [attr.aria-label]="'PAYMENTS.VIEW_PAYMENT' | translate"
                 [disabled]="loading()"
                 (click)="open(); $event.stopPropagation()"
             >
                 @if (loading()) {
-                    <mat-spinner diameter="20" aria-hidden="true"></mat-spinner>
+                    <app-spinner diameter="20" aria-hidden="true"></app-spinner>
                 } @else {
                     <icon>paid</icon>
                 }
             </button>
         }
     `,
-    imports: [
-        IconComponent,
-        MatProgressSpinnerModule,
-        MatRippleModule,
-        MatTooltipModule,
-        TranslatePipe,
-    ],
+    imports: [IconComponent, SpinnerComponent, TooltipDirective, TranslatePipe],
 })
 export class BookingPaymentComponent {
     private _payments = inject(PaymentsService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
 
     /** `extension_data.payment_id` of the booking or the event */
     public readonly payment_id = input<string | undefined>('');
@@ -74,19 +67,20 @@ export class BookingPaymentComponent {
         this.loading.set(true);
         try {
             const payment = await this._payments.call('get_payment', id);
-            this._dialog.open<PaymentDetailsModalComponent, PaymentDetailsData>(
-                PaymentDetailsModalComponent,
-                {
-                    data: {
+            this._dialog.open<
+                unknown,
+                PaymentDetailsData,
+                PaymentDetailsModalComponent
+            >(PaymentDetailsModalComponent, {
+                data: {
+                    payment,
+                    reference: this.reference(),
+                    exclude_resource_ids: declinedRooms(
                         payment,
-                        reference: this.reference(),
-                        exclude_resource_ids: declinedRooms(
-                            payment,
-                            this.resources(),
-                        ),
-                    },
+                        this.resources(),
+                    ),
                 },
-            );
+            });
         } catch (e) {
             notifyError(
                 i18n('PAYMENTS.LOAD_ERROR', { error: errorMessage(e) || e }),

@@ -1,8 +1,8 @@
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Spectator, createComponentFactory } from '@ngneat/spectator/vitest';
 import { MockComponent } from 'ng-mocks';
 
 import { ActionIconComponent } from '../lib/action-icon.component';
+import { SpinnerComponent } from '../lib/controls/spinner.component';
 import { IconComponent } from '../lib/icon.component';
 import { SafePipe } from '../lib/safe.pipe';
 
@@ -11,7 +11,7 @@ describe('ActionIconComponent', () => {
     const createComponent = createComponentFactory({
         component: ActionIconComponent,
         declarations: [MockComponent(IconComponent), SafePipe],
-        imports: [MatProgressSpinnerModule],
+        imports: [SpinnerComponent],
     });
 
     beforeEach(() => (spectator = createComponent()));
@@ -34,13 +34,13 @@ describe('ActionIconComponent', () => {
     it('should show a spinner in place of the state and block presses while loading', () => {
         spectator.setInput({ state: 'success', loading: true });
         spectator.detectChanges();
-        expect('mat-spinner').toExist();
+        expect('app-spinner').toExist();
         expect('.state icon').not.toExist();
         expect('button').toBeDisabled();
 
         spectator.setInput({ loading: false });
         spectator.detectChanges();
-        expect('mat-spinner').not.toExist();
+        expect('app-spinner').not.toExist();
         expect('.state icon').toExist();
         expect('button').not.toBeDisabled();
     });

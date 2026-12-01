@@ -97,7 +97,7 @@ shared/
 Imports should be organized in the following order:
 
 1. Angular core imports
-2. Angular Material/component libraries
+2. Angular CDK and other component libraries
 3. RxJS imports
 4. PlaceOS libraries (`@placeos/*`)
 5. Local imports (relative paths)
@@ -107,9 +107,9 @@ Imports should be organized in the following order:
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 
-// 2. Angular Material
-import { MatDialogModule } from '@angular/material/dialog';
-import { MatRippleModule } from '@angular/material/core';
+// 2. Angular CDK
+import { Dialog } from '@angular/cdk/dialog';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 
 // 3. RxJS
 import { combineLatest, Observable, BehaviorSubject } from 'rxjs';
@@ -136,11 +136,11 @@ Use standalone components as the primary pattern:
 @Component({
     selector: 'app-feature',
     standalone: true,
-    imports: [CommonModule, MatButtonModule, IconComponent],
+    imports: [CommonModule, SpinnerComponent, IconComponent],
     template: `
         <div class="feature-container">
             @if (loading()) {
-                <mat-spinner></mat-spinner>
+                <app-spinner />
             }
             @for (item of items(); track item.id) {
                 <div class="item">{{ item.name }}</div>
@@ -202,7 +202,7 @@ export class BookingFormService extends AsyncHandler {
     private _router = inject(Router);
     private _settings = inject(SettingsService);
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _payments = inject(PaymentsService, { optional: true });
 }
 ```

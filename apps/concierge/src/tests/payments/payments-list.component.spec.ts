@@ -1,4 +1,3 @@
-import { MatDialog } from '@angular/material/dialog';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { LocaleService, setTranslationService } from '@placeos/common';
@@ -12,6 +11,7 @@ import {
 import { MockProvider } from 'ng-mocks';
 import { of } from 'rxjs';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { PaymentsListComponent } from '../../app/payments/payments-list.component';
 
 const NOW = 1_800_000_000_000;
@@ -43,7 +43,7 @@ describe('PaymentsListComponent', () => {
                 ...args: unknown[]
             ) => Promise<unknown>
         >();
-    const open = vi.fn(() => ({ afterClosed: () => of(undefined) }));
+    const open = vi.fn(() => ({ closed: of(undefined) }));
 
     const createComponent = createComponentFactory({
         component: PaymentsListComponent,
@@ -52,8 +52,8 @@ describe('PaymentsListComponent', () => {
             MockProvider(PaymentsService, {
                 call: call as unknown as PaymentsService['call'],
             }),
-            MockProvider(MatDialog, {
-                open: open as unknown as MatDialog['open'],
+            MockProvider(Dialog, {
+                open: open as unknown as Dialog['open'],
             }),
         ],
         detectChanges: false,

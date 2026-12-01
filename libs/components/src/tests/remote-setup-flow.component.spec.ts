@@ -1,17 +1,10 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
 import {
     createRoutingFactory,
     SpectatorRouting,
 } from '@ngneat/spectator/vitest';
-import { MockModule, MockProvider } from 'ng-mocks';
+import { MockComponent, MockDirective, MockProvider } from 'ng-mocks';
 import { NEVER, of } from 'rxjs';
 
 import {
@@ -22,6 +15,15 @@ import {
 } from '@placeos/common';
 import * as client from '@placeos/ts-client';
 
+import { Dialog } from '@angular/cdk/dialog';
+import {
+    AutocompleteComponent,
+    AutocompleteTriggerDirective,
+} from '../lib/controls/autocomplete.component';
+import { FormFieldComponent } from '../lib/controls/form-field.component';
+import { OptionComponent } from '../lib/controls/option.component';
+import { SelectComponent } from '../lib/controls/select.component';
+import { SpinnerComponent } from '../lib/controls/spinner.component';
 import { RemoteSetupFlowComponent } from '../lib/remote-setup-flow.component';
 
 vi.mock('@placeos/ts-client', { spy: true });
@@ -46,14 +48,14 @@ describe('RemoteSetupFlowComponent', () => {
         component: RemoteSetupFlowComponent,
         providers: [
             MockProvider(SettingsService, { get: vi.fn() }),
-            MockProvider(MatDialog, {
+            MockProvider(Dialog, {
                 // A confirm modal that the user confirms at once
                 open: vi.fn(() => ({
                     componentInstance: {
                         event: of({ reason: 'done' }),
                         loading: signal(''),
                     },
-                    afterClosed: () => NEVER,
+                    closed: NEVER,
                     close: vi.fn(),
                 })) as never,
             }),
@@ -64,12 +66,12 @@ describe('RemoteSetupFlowComponent', () => {
         ],
         imports: [
             FormsModule,
-            MockModule(MatAutocompleteModule),
-            MockModule(MatCheckboxModule),
-            MockModule(MatFormFieldModule),
-            MockModule(MatInputModule),
-            MockModule(MatProgressSpinnerModule),
-            MockModule(MatSelectModule),
+            MockComponent(AutocompleteComponent),
+            MockDirective(AutocompleteTriggerDirective),
+            MockComponent(OptionComponent),
+            MockComponent(FormFieldComponent),
+            MockComponent(SpinnerComponent),
+            MockComponent(SelectComponent),
         ],
     });
 

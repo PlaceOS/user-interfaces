@@ -1,7 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
-import { MatMenuModule } from '@angular/material/menu';
 import {
     createComponentFactory,
     createHostFactory,
@@ -13,14 +12,15 @@ import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { addHours } from 'date-fns';
 import { MockComponent } from 'ng-mocks';
 
-import { MatFormFieldModule } from '@angular/material/form-field';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
 import { DurationFieldComponent } from '../lib/duration-field.component';
 
 describe('DurationFieldComponent', () => {
     let spectator: Spectator<DurationFieldComponent>;
     const createComponent = createComponentFactory({
         component: DurationFieldComponent,
-        imports: [MatMenuModule, MatFormFieldModule],
+        imports: [CdkMenu, CdkMenuItem, CdkMenuTrigger, FormFieldComponent],
         declarations: [MockComponent(IconComponent)],
     });
 
@@ -362,7 +362,13 @@ describe('DurationFieldComponent in a form', () => {
     let spectator: SpectatorHost<DurationFieldComponent, object>;
     const createHost = createHostFactory({
         component: DurationFieldComponent,
-        imports: [MatMenuModule, MatFormFieldModule, ReactiveFormsModule],
+        imports: [
+            CdkMenu,
+            CdkMenuItem,
+            CdkMenuTrigger,
+            FormFieldComponent,
+            ReactiveFormsModule,
+        ],
         declarations: [MockComponent(IconComponent)],
     });
 
@@ -397,7 +403,7 @@ describe('DurationFieldComponent in a signal form', () => {
     const createHost = createHostFactory({
         component: DurationFieldComponent,
         host: SignalFormHostComponent,
-        imports: [MatMenuModule, MatFormFieldModule],
+        imports: [CdkMenu, CdkMenuItem, CdkMenuTrigger, FormFieldComponent],
         declarations: [MockComponent(IconComponent)],
     });
 

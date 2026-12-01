@@ -1,9 +1,6 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject, signal } from '@angular/core';
 import { form, FormField, required } from '@angular/forms/signals';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import {
     BuildingLevel,
     getInvalidSignalFields,
@@ -12,7 +9,10 @@ import {
     OrganisationService,
 } from '@placeos/common';
 import {
+    FormFieldComponent,
     FullscreenModalShellComponent,
+    OptionComponent,
+    SelectComponent,
     SettingsToggleComponent,
     TranslatePipe,
 } from '@placeos/components';
@@ -46,8 +46,8 @@ import { errorText } from '../ui/modal-actions';
                     >
                         {{ 'RESOURCE.BUILDING' | translate }}<span>*</span>
                     </label>
-                    <mat-form-field appearance="outline">
-                        <mat-select
+                    <app-form-field>
+                        <app-select
                             aria-labelledby="level-modal-zone-label"
                             [formField]="form.parent_id"
                             [placeholder]="'COMMON.BUILDING_SELECT' | translate"
@@ -56,28 +56,30 @@ import { errorText } from '../ui/modal-actions';
                                 building of building_list();
                                 track building.id
                             ) {
-                                <mat-option [value]="building.id">
+                                <app-option [value]="building.id">
                                     {{ building.display_name || building.name }}
-                                </mat-option>
+                                </app-option>
                             }
-                        </mat-select>
-                        <mat-error>{{
-                            'APP.CONCIERGE.LEVELS_BUILDING_REQUIRED' | translate
-                        }}</mat-error>
-                    </mat-form-field>
+                        </app-select>
+                        <div error>
+                            {{
+                                'APP.CONCIERGE.LEVELS_BUILDING_REQUIRED'
+                                    | translate
+                            }}
+                        </div>
+                    </app-form-field>
                 </div>
                 <div class="flex flex-col">
                     <label for="level-modal-display-name">{{
                         'FORM.DISPLAY_NAME' | translate
                     }}</label>
-                    <mat-form-field appearance="outline">
+                    <app-form-field>
                         <input
                             id="level-modal-display-name"
-                            matInput
                             [placeholder]="'FORM.DISPLAY_NAME' | translate"
                             [formField]="form.display_name"
                         />
-                    </mat-form-field>
+                    </app-form-field>
                 </div>
                 <div class="flex space-x-4 pb-4">
                     <settings-toggle
@@ -92,17 +94,16 @@ import { errorText } from '../ui/modal-actions';
                     <label for="level-modal-map-id">{{
                         'APP.CONCIERGE.LEVELS_MAP_URL' | translate
                     }}</label>
-                    <mat-form-field appearance="outline">
+                    <app-form-field>
                         <input
                             id="level-modal-map-id"
-                            matInput
                             [placeholder]="
                                 'APP.CONCIERGE.LEVELS_MAP_URL_PLACEHOLDER'
                                     | translate
                             "
                             [formField]="form.map_id"
                         />
-                    </mat-form-field>
+                    </app-form-field>
                 </div>
             </form>
         </fullscreen-modal-shell>
@@ -110,19 +111,19 @@ import { errorText } from '../ui/modal-actions';
     styles: [``],
     imports: [
         FullscreenModalShellComponent,
-        MatFormFieldModule,
-        MatInputModule,
+        FormFieldComponent,
         FormField,
         SettingsToggleComponent,
-        MatSelectModule,
+        SelectComponent,
+        OptionComponent,
         TranslatePipe,
     ],
 })
 export class LevelModalComponent {
     private _org = inject(OrganisationService);
-    private _data = inject<BuildingLevel | undefined>(MAT_DIALOG_DATA);
+    private _data = inject<BuildingLevel | undefined>(DIALOG_DATA);
     private _dialog_ref =
-        inject<MatDialogRef<LevelModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, LevelModalComponent>>(DialogRef);
 
     public readonly loading = signal(false);
     public readonly building_list = this._org.building_list;

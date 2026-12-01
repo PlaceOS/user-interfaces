@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, output } from '@angular/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CateringItem } from '@placeos/common';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { CateringOrderStateService } from '../catering-order-modal/catering-order-state.service';
 import { CateringItemListItemComponent } from './catering-item-list-item.component';
@@ -71,7 +71,7 @@ import { CateringItemListItemComponent } from './catering-item-list-item.compone
                     loading
                     class="flex flex-col items-center justify-center space-y-2 p-16"
                 >
-                    <mat-spinner [diameter]="32"></mat-spinner>
+                    <app-spinner [diameter]="32"></app-spinner>
                     <p class="opacity-30">
                         {{ 'CATERING.ORDER_ITEMS_LOADING' | translate }}
                     </p>
@@ -80,11 +80,7 @@ import { CateringItemListItemComponent } from './catering-item-list-item.compone
         </div>
     `,
     styles: [``],
-    imports: [
-        TranslatePipe,
-        MatProgressSpinnerModule,
-        CateringItemListItemComponent,
-    ],
+    imports: [TranslatePipe, SpinnerComponent, CateringItemListItemComponent],
 })
 export class CateringItemListComponent {
     private _state = inject(CateringOrderStateService);

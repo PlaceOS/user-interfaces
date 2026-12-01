@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import {
     OrganisationService,
     setCurrentUser,
@@ -9,6 +8,7 @@ import {
 } from '@placeos/common';
 import { querySignagePlaylists, SignagePlaylist } from '@placeos/ts-client';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { SignagePlaylistService } from '../app/playlists/signage-playlist.service';
 
 vi.mock('@placeos/ts-client', { spy: true });
@@ -52,7 +52,7 @@ describe('SignagePlaylistService playlist search', () => {
                         organisation: { id: 'org-1' },
                     },
                 },
-                { provide: MatDialog, useValue: { open: vi.fn() } },
+                { provide: Dialog, useValue: { open: vi.fn() } },
             ],
         });
     });

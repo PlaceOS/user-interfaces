@@ -1,5 +1,4 @@
 import { signal } from '@angular/core';
-import { MatMenuModule } from '@angular/material/menu';
 import {
     createRoutingFactory,
     SpectatorRouting,
@@ -12,6 +11,7 @@ import {
 import { mockComponent, mockDirective } from '@placeos/common/tests';
 import { MockProvider } from 'ng-mocks';
 
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import {
     AuthenticatedImageDirective,
     CustomTooltipComponent,
@@ -39,7 +39,7 @@ describe('TopbarComponent', () => {
                 building: new Building(),
             }),
         ],
-        imports: [MatMenuModule],
+        imports: [CdkMenu, CdkMenuItem, CdkMenuTrigger],
         declarations: [
             mockComponent(UserAvatarComponent),
             mockComponent(IconComponent),

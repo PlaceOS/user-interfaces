@@ -1,13 +1,12 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 
 import { Component, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { i18n, notifySuccess } from '@placeos/common';
 import {
     IconComponent,
+    ProgressBarComponent,
     SimpleTableComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { ParkingStateService } from './parking-state.service';
@@ -16,7 +15,7 @@ import { ParkingStateService } from './parking-state.service';
     selector: 'parking-users-list',
     template: `
         <div class="w-fit min-w-full px-8">
-            <mat-progress-bar
+            <app-progress-bar
                 [class.opacity-0]="!loading().includes('users')"
                 class="w-full transition-opacity duration-(--motion-fast)"
             />
@@ -91,9 +90,9 @@ import { ParkingStateService } from './parking-state.service';
                     <button
                         icon
                         default
-                        matRipple
+                        ripple
                         (click)="editUser(row)"
-                        [matTooltip]="
+                        [appTooltip]="
                             'APP.CONCIERGE.PARKING_USER_EDIT' | translate
                         "
                         [attr.aria-label]="
@@ -107,7 +106,7 @@ import { ParkingStateService } from './parking-state.service';
                         default
                         (click)="removeUser(row)"
                         error
-                        [matTooltip]="
+                        [appTooltip]="
                             'APP.CONCIERGE.PARKING_USER_REMOVE' | translate
                         "
                         [attr.aria-label]="
@@ -123,12 +122,11 @@ import { ParkingStateService } from './parking-state.service';
     `,
     styles: [``],
     imports: [
-        MatRippleModule,
-        MatProgressBarModule,
+        ProgressBarComponent,
         IconComponent,
         TranslatePipe,
         SimpleTableComponent,
-        MatTooltipModule,
+        TooltipDirective,
     ],
 })
 export class ParkingUsersListComponent {

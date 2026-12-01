@@ -2,8 +2,6 @@ import { Component, computed, inject, input } from '@angular/core';
 import { AsyncHandler } from '@placeos/common';
 
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatSliderModule } from '@angular/material/slider';
 import { IconComponent, TranslatePipe } from '@placeos/components';
 import { ControlStateService, RoomOutput } from '../control-state.service';
 
@@ -22,7 +20,7 @@ export const ICON_MAP = {
             <div class="bg-base-100 m-2 rounded-sm p-4 text-black shadow-sm">
                 <div
                     view
-                    matRipple
+                    ripple
                     class="border-base-200 relative mb-2 flex h-48 flex-col items-center justify-center space-y-2 rounded-sm border transition duration-(--motion-fast)"
                     [class.opacity-60]="!input()"
                     [class.bg-base-200]="!input()"
@@ -50,7 +48,7 @@ export const ICON_MAP = {
                 <div class="flex w-full items-center space-x-2">
                     <button
                         icon
-                        matRipple
+                        ripple
                         [attr.aria-label]="
                             'APP.CONTROL.MUTE_NAME'
                                 | translate: { name: item().name }
@@ -66,16 +64,19 @@ export const ICON_MAP = {
                                   : 'volume_mute'
                         }}</icon>
                     </button>
-                    <mat-slider class="flex-1"
-                        ><input
-                            matSliderThumb
-                            [attr.aria-label]="
-                                'APP.CONTROL.VOLUME_NAME'
-                                    | translate: { name: item().name }
-                            "
-                            [ngModel]="!item().mute ? item().volume : 0"
-                            (ngModelChange)="setVolume($event)"
-                    /></mat-slider>
+                    <input
+                        type="range"
+                        min="0"
+                        max="100"
+                        step="1"
+                        class="flex-1"
+                        [attr.aria-label]="
+                            'APP.CONTROL.VOLUME_NAME'
+                                | translate: { name: item().name }
+                        "
+                        [ngModel]="!item().mute ? item().volume : 0"
+                        (ngModelChange)="setVolume($event)"
+                    />
                 </div>
             </div>
         }
@@ -94,13 +95,7 @@ export const ICON_MAP = {
             }
         `,
     ],
-    imports: [
-        MatSliderModule,
-        FormsModule,
-        IconComponent,
-        MatRippleModule,
-        TranslatePipe,
-    ],
+    imports: [FormsModule, IconComponent, TranslatePipe],
 })
 export class OutputDisplayComponent extends AsyncHandler {
     private _state = inject(ControlStateService);

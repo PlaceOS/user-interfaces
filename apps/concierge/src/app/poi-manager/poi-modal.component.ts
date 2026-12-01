@@ -1,16 +1,7 @@
+import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { form, FormField, required } from '@angular/forms/signals';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialog,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     AsyncHandler,
     Building,
@@ -23,9 +14,13 @@ import {
     updateShortURL,
 } from '@placeos/common';
 import {
+    FormFieldComponent,
     FullscreenModalShellComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
     SettingsToggleComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { showMetadata, updateMetadata } from '@placeos/ts-client';
@@ -59,14 +54,13 @@ import { PointOfInterest } from './poi-management.service';
                     <label for="poi-modal-name">
                         {{ 'FORM.NAME' | translate }}<span>*</span>
                     </label>
-                    <mat-form-field appearance="outline">
+                    <app-form-field>
                         <input
                             id="poi-modal-name"
-                            matInput
                             [placeholder]="'FORM.NAME' | translate"
                             [formField]="form.name"
                         />
-                    </mat-form-field>
+                    </app-form-field>
                 </div>
                 @if (building_list().length > 1) {
                     <div class="flex flex-col">
@@ -76,39 +70,39 @@ import { PointOfInterest } from './poi-management.service';
                         >
                             {{ 'RESOURCE.BUILDING' | translate }}<span>*</span>
                         </label>
-                        <mat-form-field appearance="outline">
-                            <mat-select
+                        <app-form-field>
+                            <app-select
                                 aria-labelledby="poi-modal-building-label"
                                 [(ngModel)]="building"
                                 [ngModelOptions]="{ standalone: true }"
                                 placeholder="Select Building"
                             >
                                 @for (bld of building_list(); track bld) {
-                                    <mat-option [value]="bld">
+                                    <app-option [value]="bld">
                                         {{ bld.display_name }}
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                        </mat-form-field>
+                            </app-select>
+                        </app-form-field>
                     </div>
                 }
                 <div class="flex flex-col">
                     <label for="poi-modal-level" id="poi-modal-level-label">
                         {{ 'RESOURCE.LEVEL' | translate }}<span>*</span>
                     </label>
-                    <mat-form-field appearance="outline">
-                        <mat-select
+                    <app-form-field>
+                        <app-select
                             aria-labelledby="poi-modal-level-label"
                             [formField]="form.level_id"
                             placeholder="Select Level"
                         >
                             @for (level of level_list(); track level) {
-                                <mat-option [value]="level.id">
+                                <app-option [value]="level.id">
                                     {{ level.display_name }}
-                                </mat-option>
+                                </app-option>
                             }
-                        </mat-select>
-                    </mat-form-field>
+                        </app-select>
+                    </app-form-field>
                 </div>
                 <div class="flex flex-col">
                     <label
@@ -117,29 +111,25 @@ import { PointOfInterest } from './poi-management.service';
                     >
                         {{ 'COMMON.LOCATION' | translate }}<span>*</span>
                     </label>
-                    <mat-form-field appearance="outline">
-                        <mat-select
+                    <app-form-field>
+                        <app-select
                             aria-labelledby="poi-modal-location-label"
                             [(ngModel)]="location_type"
                             [ngModelOptions]="{ standalone: true }"
                             placeholder="Location Type"
                         >
-                            <mat-option value="map_id">{{
+                            <app-option value="map_id">{{
                                 'EXPLORE.MAP_ID' | translate
-                            }}</mat-option>
-                            <mat-option value="coordinates">
+                            }}</app-option>
+                            <app-option value="coordinates">
                                 {{ 'EXPLORE.COORDINATES' | translate }}
-                            </mat-option>
-                        </mat-select>
-                    </mat-form-field>
+                            </app-option>
+                        </app-select>
+                    </app-form-field>
                     @if (location_type() === 'map_id') {
                         <div class="flex items-center space-x-2 pb-2">
-                            <mat-form-field
-                                class="no-subscript"
-                                appearance="outline"
-                            >
+                            <app-form-field class="no-subscript">
                                 <input
-                                    matInput
                                     placeholder="Location"
                                     [ngModel]="model().location"
                                     (ngModelChange)="
@@ -150,12 +140,12 @@ import { PointOfInterest } from './poi-management.service';
                                     "
                                     [ngModelOptions]="{ standalone: true }"
                                 />
-                            </mat-form-field>
+                            </app-form-field>
                             <button
                                 icon
-                                matRipple
+                                ripple
                                 class="border-secondary text-secondary h-12 w-12 rounded-sm border"
-                                [matTooltip]="
+                                [appTooltip]="
                                     'APP.CONCIERGE.POI_MAP_SELECT' | translate
                                 "
                                 (click)="selectPOIfromMap()"
@@ -169,9 +159,8 @@ import { PointOfInterest } from './poi-management.service';
                     }
                     @if (location_type() === 'coordinates') {
                         <div class="flex items-center space-x-2">
-                            <mat-form-field appearance="outline" class="flex-1">
+                            <app-form-field class="flex-1">
                                 <input
-                                    matInput
                                     name="latitude"
                                     [ngModel]="model().location[0]"
                                     (ngModelChange)="
@@ -182,10 +171,9 @@ import { PointOfInterest } from './poi-management.service';
                                     "
                                     [ngModelOptions]="{ standalone: true }"
                                 />
-                            </mat-form-field>
-                            <mat-form-field appearance="outline" class="flex-1">
+                            </app-form-field>
+                            <app-form-field class="flex-1">
                                 <input
-                                    matInput
                                     name="longitude"
                                     [ngModel]="model().location[1]"
                                     (ngModelChange)="
@@ -196,7 +184,7 @@ import { PointOfInterest } from './poi-management.service';
                                     "
                                     [ngModelOptions]="{ standalone: true }"
                                 />
-                            </mat-form-field>
+                            </app-form-field>
                         </div>
                     }
                     <div class="flex items-center space-x-4 pt-2">
@@ -211,19 +199,15 @@ import { PointOfInterest } from './poi-management.service';
                         {{ 'APP.CONCIERGE.POI_MEDIA' | translate }}
                     </label>
                     <div class="flex items-center space-x-2 pt-2">
-                        <mat-form-field
-                            appearance="outline"
-                            class="no-subscript"
-                        >
+                        <app-form-field class="no-subscript">
                             <input
                                 id="poi-modal-media"
-                                matInput
                                 [formField]="form.media_url"
                                 [placeholder]="
                                     'APP.CONCIERGE.POI_MEDIA_URL' | translate
                                 "
                             />
-                        </mat-form-field>
+                        </app-form-field>
                         <upload-button
                             [ngModel]="model().media_url"
                             (ngModelChange)="
@@ -250,34 +234,26 @@ import { PointOfInterest } from './poi-management.service';
                     >
                         @for (value of extra_details(); track $index) {
                             <div class="flex items-center space-x-2">
-                                <mat-form-field
-                                    appearance="outline"
-                                    class="no-subscript"
-                                >
+                                <app-form-field class="no-subscript">
                                     <input
-                                        matInput
                                         [(ngModel)]="value[0]"
                                         [ngModelOptions]="{ standalone: true }"
                                         placeholder="Label"
                                     />
-                                </mat-form-field>
-                                <mat-form-field
-                                    appearance="outline"
-                                    class="no-subscript"
-                                >
+                                </app-form-field>
+                                <app-form-field class="no-subscript">
                                     <input
-                                        matInput
                                         [(ngModel)]="value[1]"
                                         [ngModelOptions]="{ standalone: true }"
                                         placeholder="Content"
                                     />
-                                </mat-form-field>
+                                </app-form-field>
                             </div>
                         }
                     </div>
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="mt-2 mb-4 w-full"
                         (click)="extra_details.update((d) => [...d, ['', '']])"
                     >
@@ -294,26 +270,26 @@ import { PointOfInterest } from './poi-management.service';
         FullscreenModalShellComponent,
         FormField,
         ImageFieldComponent,
-        MatRippleModule,
-        MatFormFieldModule,
-        MatInputModule,
+        FormFieldComponent,
         FormsModule,
         SettingsToggleComponent,
-        MatSelectModule,
+        SelectComponent,
+        OptionComponent,
         UploadButtonComponent,
-        MatTooltipModule,
+        TooltipDirective,
     ],
 })
 export class POIModalComponent extends AsyncHandler implements OnInit {
     private _org = inject(OrganisationService);
-    private _data = inject<PointOfInterest | undefined>(MAT_DIALOG_DATA);
+    private _data = inject<PointOfInterest | undefined>(DIALOG_DATA);
     /** ID for a new point of interest, kept across save retries. */
     private readonly _new_id = `POI-${randomString(8)}`;
     /** Short URL for this point of interest, kept across save retries. */
     private _short_link_id = this._data?.short_link_id;
-    private _dialog_ref = inject<MatDialogRef<POIModalComponent>>(MatDialogRef);
+    private _dialog_ref =
+        inject<DialogRef<unknown, POIModalComponent>>(DialogRef);
     private _settings = inject(SettingsService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
 
     public readonly loading = signal(false);
     public readonly location_type = signal(
@@ -359,13 +335,17 @@ export class POIModalComponent extends AsyncHandler implements OnInit {
     }
 
     public selectPOIfromMap() {
-        const ref = this._dialog.open(SelectMapItemModalComponent, {
+        const ref = this._dialog.open<
+            string,
+            unknown,
+            SelectMapItemModalComponent
+        >(SelectMapItemModalComponent, {
             data: {
                 ...this._data,
                 ...this.model(),
             },
         });
-        ref.afterClosed().subscribe((d) => {
+        ref.closed.subscribe((d) => {
             if (!d) return;
             this.model.update((m) => ({
                 ...m,

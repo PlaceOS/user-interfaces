@@ -56,7 +56,7 @@ import {
     setNativeEmail,
     syncNativeManagedConfig,
 } from './native-app';
-import { lazySnackbar, notifySuccess, setNotifyOutlet } from './notifications';
+import { notifySuccess } from './notifications';
 import { OrganisationService } from './org/organisation.service';
 import { createNativeAuthUrl, mockModeRequested, setupPlace } from './placeos';
 import { RemoteDebugService } from './remote-debug';
@@ -130,7 +130,6 @@ export class PlaceOS_Service extends AsyncHandler {
     private _settings = inject(SettingsService);
     private _org = inject(OrganisationService); // For init
     private _cache = inject(SwUpdate);
-    private _snackbar = lazySnackbar();
     private _hotkey = inject(HotkeysService);
     private _clipboard = inject(Clipboard);
     private _route = inject(ActivatedRoute);
@@ -298,7 +297,6 @@ export class PlaceOS_Service extends AsyncHandler {
             if (this._region || this._zone) this._setZones();
         });
         setLoadingMessage('Initializing settings...');
-        setNotifyOutlet(this._snackbar);
         setTranslationService(this._locale);
         /** Wait for settings to initialise */
         await firstTruthyValueFrom(this._settings.initialised);

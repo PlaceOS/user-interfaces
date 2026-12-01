@@ -96,7 +96,7 @@ import { EventFormService, SpacePipe } from '@placeos/events';
                     @if (space().email && allow_desk_booking) {
                         <button
                             btn
-                            matRipple
+                            ripple
                             class="w-56"
                             [disabled]="desk_loading()"
                             (click)="startDeskBooking()"
@@ -116,7 +116,7 @@ import { EventFormService, SpacePipe } from '@placeos/events';
                     <a
                         btn
                         name="meeting-created-continue"
-                        matRipple
+                        ripple
                         class="w-full max-w-lg"
                         [routerLink]="['/']"
                     >

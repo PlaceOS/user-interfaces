@@ -1,6 +1,5 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { Component, computed, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
 import { RouterModule } from '@angular/router';
 import { settingSignal } from '@placeos/common';
 import { IconComponent, TranslatePipe } from '@placeos/components';
@@ -21,7 +20,7 @@ import { landingFeatures, QUICK_LINKS } from './landing-features';
             @if (can_quick_book()) {
                 <button
                     btn
-                    matRipple
+                    ripple
                     name="auto-assign-desk"
                     class="h-16 w-full"
                     (click)="autoAssignDesk()"
@@ -52,7 +51,7 @@ import { landingFeatures, QUICK_LINKS } from './landing-features';
                 @for (link of links(); track link.feature) {
                     <a
                         btn
-                        matRipple
+                        ripple
                         [routerLink]="link.route"
                         class="inverse w-full space-x-4 text-left"
                     >
@@ -64,10 +63,10 @@ import { landingFeatures, QUICK_LINKS } from './landing-features';
             }
         </div>
     `,
-    imports: [MatRippleModule, RouterModule, IconComponent, TranslatePipe],
+    imports: [RouterModule, IconComponent, TranslatePipe],
 })
 export class LandingQuickActionsComponent {
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
 
     public readonly features = landingFeatures();
     /** Show the one-click desk booking. Set to `false` to hide it */

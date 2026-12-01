@@ -1,3 +1,4 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
     Component,
     computed,
@@ -8,16 +9,6 @@ import {
     signal,
 } from '@angular/core';
 import { form, FormField, required } from '@angular/forms/signals';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     AsyncHandler,
     DialogEvent,
@@ -25,8 +16,12 @@ import {
     User,
 } from '@placeos/common';
 import {
+    DialogCloseDirective,
+    FormFieldComponent,
     IconComponent,
     SettingsToggleComponent,
+    SpinnerComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { UserSearchFieldComponent } from '@placeos/form-fields';
@@ -50,8 +45,8 @@ import { ParkingUser } from './parking-state.service';
                 @if (!loading()) {
                     <button
                         icon
-                        matRipple
-                        mat-dialog-close
+                        ripple
+                        appDialogClose
                         [aria-label]="'COMMON.CLOSE' | translate"
                     >
                         <icon>close</icon>
@@ -67,9 +62,9 @@ import { ParkingUser } from './parking-state.service';
                         ></a-user-search-field>
                         <button
                             icon
-                            matRipple
+                            ripple
                             class="bg-secondary text-secondary-content h-12 w-12 min-w-12 rounded-sm"
-                            matTooltip="Clear Selected User"
+                            appTooltip="Clear Selected User"
                             (click)="clearUser()"
                             aria-label="Clear Selected User"
                         >
@@ -81,76 +76,67 @@ import { ParkingUser } from './parking-state.service';
                     <label for="parking-user-modal-name">{{
                         'FORM.NAME' | translate
                     }}</label>
-                    <mat-form-field appearance="outline">
+                    <app-form-field>
                         <input
                             id="parking-user-modal-name"
-                            matInput
                             [formField]="form.name"
                             placeholder="Name"
                         />
-                        <mat-error>{{
-                            'FORM.NAME_REQUIRED' | translate
-                        }}</mat-error>
-                    </mat-form-field>
+                        <div error>{{ 'FORM.NAME_REQUIRED' | translate }}</div>
+                    </app-form-field>
                     <label for="parking-user-modal-email">{{
                         'FORM.EMAIL' | translate
                     }}</label>
-                    <mat-form-field appearance="outline">
+                    <app-form-field>
                         <input
                             id="parking-user-modal-email"
-                            matInput
                             [formField]="form.email"
                             [placeholder]="'FORM.EMAIL' | translate"
                         />
-                        <mat-error>{{
-                            'FORM.EMAIL_REQUIRED' | translate
-                        }}</mat-error>
-                    </mat-form-field>
+                        <div error>{{ 'FORM.EMAIL_REQUIRED' | translate }}</div>
+                    </app-form-field>
                     <div class="flex items-center space-x-2">
                         <div class="w-1/3 flex-1">
                             <label for="parking-user-modal-plate-number">{{
                                 'BOOKINGS.PARKING_PLATE_NUMBER' | translate
                             }}</label>
-                            <mat-form-field appearance="outline" class="w-full">
+                            <app-form-field class="w-full">
                                 <input
                                     id="parking-user-modal-plate-number"
-                                    matInput
                                     [formField]="form.plate_number"
                                     [placeholder]="
                                         'BOOKINGS.PARKING_PLATE_NUMBER'
                                             | translate
                                     "
                                 />
-                            </mat-form-field>
+                            </app-form-field>
                         </div>
                         <div class="w-1/3 flex-1">
                             <label for="parking-user-modal-car-color">{{
                                 'APP.CONCIERGE.PARKING_CAR_COLOUR' | translate
                             }}</label>
-                            <mat-form-field appearance="outline" class="w-full">
+                            <app-form-field class="w-full">
                                 <input
                                     id="parking-user-modal-car-color"
-                                    matInput
                                     [formField]="form.car_colour"
                                     [placeholder]="
                                         'APP.CONCIERGE.PARKING_CAR_COLOUR'
                                             | translate
                                     "
                                 />
-                            </mat-form-field>
+                            </app-form-field>
                         </div>
                     </div>
                     <label for="parking-user-modal-notes">{{
                         'FORM.NOTES' | translate
                     }}</label>
-                    <mat-form-field appearance="outline">
+                    <app-form-field>
                         <textarea
                             id="parking-user-modal-notes"
-                            matInput
                             [formField]="form.notes"
                             [placeholder]="'FORM.NOTES' | translate"
                         ></textarea>
-                    </mat-form-field>
+                    </app-form-field>
                     <div class="mb-4 flex items-center">
                         <settings-toggle
                             class="flex-1"
@@ -167,7 +153,7 @@ import { ParkingUser } from './parking-state.service';
                 <main
                     class="user-y-2 flex flex-col items-center justify-center p-8"
                 >
-                    <mat-spinner diameter="32"></mat-spinner>
+                    <app-spinner diameter="32"></app-spinner>
                     <p>{{ 'APP.CONCIERGE.PARKING_USER_SAVE' | translate }}</p>
                 </main>
             }
@@ -175,7 +161,7 @@ import { ParkingUser } from './parking-state.service';
                 <footer
                     class="border-base-300 flex items-center justify-end space-x-2 border-t px-4 py-2"
                 >
-                    <button btn matRipple class="w-32" (click)="postForm()">
+                    <button btn ripple class="w-32" (click)="postForm()">
                         {{ 'COMMON.SAVE' | translate }}
                     </button>
                 </footer>
@@ -186,21 +172,19 @@ import { ParkingUser } from './parking-state.service';
     imports: [
         IconComponent,
         TranslatePipe,
-        MatProgressSpinnerModule,
-        MatRippleModule,
+        SpinnerComponent,
         SettingsToggleComponent,
-        MatFormFieldModule,
-        MatInputModule,
+        FormFieldComponent,
         FormField,
-        MatTooltipModule,
+        TooltipDirective,
         UserSearchFieldComponent,
-        MatDialogModule,
+        DialogCloseDirective,
     ],
 })
 export class ParkingUserModalComponent extends AsyncHandler {
-    private _data = inject<ParkingUser>(MAT_DIALOG_DATA);
+    private _data = inject<ParkingUser>(DIALOG_DATA);
     private _dialog_ref =
-        inject<MatDialogRef<ParkingUserModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, ParkingUserModalComponent>>(DialogRef);
 
     @Output() public readonly event = new EventEmitter<DialogEvent>();
     public readonly loading = signal(false);

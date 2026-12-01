@@ -1,9 +1,7 @@
 import { Component, input } from '@angular/core';
 import { FormField } from '@angular/forms/signals';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { UserForm, UserFormValue } from './user.utilities';
 
@@ -17,14 +15,14 @@ import { UserForm, UserFormValue } from './user.utilities';
                         <label for="name" [class.error]="hasError('name')">
                             Name<span>*</span>:
                         </label>
-                        <mat-form-field appearance="outline">
+                        <app-form-field>
                             <input
-                                matInput
+                                id="name"
                                 placeholder="Name"
                                 [formField]="form().name"
                             />
-                            <mat-error>Name is required</mat-error>
-                        </mat-form-field>
+                            <div error>Name is required</div>
+                        </app-form-field>
                     </div>
                 }
                 @if (form().email) {
@@ -32,14 +30,14 @@ import { UserForm, UserFormValue } from './user.utilities';
                         <label for="email" [class.error]="hasError('email')">
                             Email<span>*</span>:
                         </label>
-                        <mat-form-field appearance="outline">
+                        <app-form-field>
                             <input
-                                matInput
+                                id="email"
                                 placeholder="Email Address"
                                 [formField]="form().email"
                             />
-                            <mat-error>A valid email is required</mat-error>
-                        </mat-form-field>
+                            <div error>A valid email is required</div>
+                        </app-form-field>
                     </div>
                 }
                 @if (form().organisation) {
@@ -51,17 +49,17 @@ import { UserForm, UserFormValue } from './user.utilities';
                             {{ 'COMMON.ORGANISATION' | translate
                             }}<span>*</span>:
                         </label>
-                        <mat-form-field appearance="outline">
+                        <app-form-field>
                             <input
-                                matInput
+                                id="org"
                                 placeholder="e.g. Conteso"
                                 [formField]="form().organisation"
                             />
-                            <mat-error>
+                            <div error>
                                 {{ 'COMMON.ORGANISATION' | translate }} is
                                 required
-                            </mat-error>
-                        </mat-form-field>
+                            </div>
+                        </app-form-field>
                     </div>
                 }
                 @if (form().phone) {
@@ -69,36 +67,34 @@ import { UserForm, UserFormValue } from './user.utilities';
                         <label for="phone" [class.error]="hasError('phone')">
                             Phone:
                         </label>
-                        <mat-form-field appearance="outline">
+                        <app-form-field>
                             <input
-                                matInput
+                                id="phone"
                                 type="tel"
                                 placeholder="Phone"
                                 [formField]="form().phone"
                             />
-                            <mat-error>Phone format is invalid</mat-error>
-                        </mat-form-field>
+                            <div error>Phone format is invalid</div>
+                        </app-form-field>
                     </div>
                 }
                 @if (form().assistance_required) {
-                    <div class="flex w-full flex-col">
-                        <mat-checkbox
-                            color="primary"
+                    <label class="flex w-full items-center gap-2 py-2">
+                        <input
+                            type="checkbox"
                             [formField]="form().assistance_required"
-                        >
-                            Assistance required
-                        </mat-checkbox>
-                    </div>
+                        />
+                        Assistance required
+                    </label>
                 }
                 @if (form().visit_expected) {
-                    <div class="flex w-full flex-col">
-                        <mat-checkbox
-                            color="primary"
+                    <label class="flex w-full items-center gap-2 py-2">
+                        <input
+                            type="checkbox"
                             [formField]="form().visit_expected"
-                        >
-                            Visit expected
-                        </mat-checkbox>
-                    </div>
+                        />
+                        Visit expected
+                    </label>
                 }
             </form>
         }
@@ -106,18 +102,12 @@ import { UserForm, UserFormValue } from './user.utilities';
     styles: [
         `
             :host,
-            mat-form-field {
+            app-form-field {
                 width: 100%;
             }
         `,
     ],
-    imports: [
-        MatCheckboxModule,
-        MatFormFieldModule,
-        MatInputModule,
-        FormField,
-        TranslatePipe,
-    ],
+    imports: [FormFieldComponent, FormField, TranslatePipe],
 })
 export class UserFormComponent {
     /** Signal-forms field tree used for editing the user */

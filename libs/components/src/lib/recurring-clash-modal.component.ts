@@ -1,17 +1,12 @@
+import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { DatePipe } from '@angular/common';
 import { Component, EventEmitter, inject, Output } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialog,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
 import { BookingClash, DialogEvent, SettingsService } from '@placeos/common';
-import { DIALOG_TITLE_STYLES } from 'libs/components/src/lib/confirm-modal.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
-import { first } from 'rxjs/operators';
+import { firstValueFrom } from 'rxjs';
+import { first, map } from 'rxjs/operators';
+import { DialogCloseDirective, DialogTitleDirective } from './controls/dialog';
 
 export interface RecurringClashModalData {
     clashes: BookingClash[];
@@ -19,20 +14,25 @@ export interface RecurringClashModalData {
 
 export async function openRecurringClashModal(
     data: RecurringClashModalData,
-    dialog: MatDialog,
+    dialog: Dialog,
 ): Promise<{ reason: 'done' | '' | null }> {
     const ref = dialog.open<
-        RecurringClashModalComponent,
-        RecurringClashModalData
+        { reason: 'done' },
+        RecurringClashModalData,
+        RecurringClashModalComponent
     >(RecurringClashModalComponent, {
         data,
     });
-    return Promise.race([
-        ref.componentInstance.event
-            .pipe(first((_) => _.reason === 'done'))
-            .toPromise(),
-        ref.afterClosed().toPromise(),
+    const confirmed = ref.componentInstance.event.pipe(
+        first((_) => _.reason === 'done'),
+        map(() => ({ reason: 'done' as const })),
+    );
+    // The first of a confirm or a close. A close without a result has no reason
+    const result = await Promise.race([
+        firstValueFrom(confirmed),
+        firstValueFrom(ref.closed),
     ]);
+    return { reason: result?.reason ?? null };
 }
 
 @Component({
@@ -42,7 +42,7 @@ export async function openRecurringClashModal(
             <header
                 class="bg-base-200 sticky top-0 z-10 m-2 h-14 w-[calc(100%-1rem)] min-w-[20rem] rounded-sm border-none p-2"
             >
-                <h2 mat-dialog-title class="px-2 text-xl font-medium">
+                <h2 appDialogTitle class="px-2 text-xl font-medium">
                     {{ 'BOOKINGS.RECURRING_CLASHES_TITLE' | translate }}
                 </h2>
             </header>
@@ -105,23 +105,22 @@ export async function openRecurringClashModal(
             >
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="inverse bg-base-100 flex-1"
-                    mat-dialog-close
+                    appDialogClose
                 >
                     {{ 'COMMON.CANCEL' | translate }}
                 </button>
-                <button btn matRipple class="flex-1" (click)="onConfirm()">
+                <button btn ripple class="flex-1" (click)="onConfirm()">
                     {{ 'BOOKINGS.CONTINUE_BOOKING' | translate }}
                 </button>
             </footer>
         </div>
     `,
-    styles: [DIALOG_TITLE_STYLES],
     imports: [
         IconComponent,
-        MatDialogModule,
-        MatRippleModule,
+        DialogCloseDirective,
+        DialogTitleDirective,
         TranslatePipe,
         DatePipe,
     ],
@@ -129,9 +128,11 @@ export async function openRecurringClashModal(
 export class RecurringClashModalComponent {
     @Output() public event = new EventEmitter<DialogEvent>();
 
-    private _data = inject<RecurringClashModalData>(MAT_DIALOG_DATA);
+    private _data = inject<RecurringClashModalData>(DIALOG_DATA);
     private _dialog_ref =
-        inject<MatDialogRef<RecurringClashModalComponent>>(MatDialogRef);
+        inject<DialogRef<{ reason: 'done' }, RecurringClashModalComponent>>(
+            DialogRef,
+        );
 
     /** Time format from the user's 12 or 24 hour setting */
     public readonly time_format = inject(SettingsService).time_format_signal;

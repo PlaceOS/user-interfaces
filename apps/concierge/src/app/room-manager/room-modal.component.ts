@@ -1,6 +1,4 @@
-import { COMMA, ENTER, SPACE } from '@angular/cdk/keycodes';
 import { Component, Injector, OnInit, inject, signal } from '@angular/core';
-import { MatChipInputEvent, MatChipsModule } from '@angular/material/chips';
 import {
     addSystem,
     showMetadata,
@@ -8,17 +6,9 @@ import {
     updateSystem,
 } from '@placeos/ts-client';
 
+import { DIALOG_DATA, Dialog, DialogRef } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
 import { FormField, form } from '@angular/forms/signals';
-import {
-    MAT_DIALOG_DATA,
-    MatDialog,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     AsyncHandler,
     OrganisationService,
@@ -32,9 +22,14 @@ import {
     unique,
 } from '@placeos/common';
 import {
+    ChipListComponent,
+    FormFieldComponent,
     FullscreenModalShellComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
     SettingsToggleComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { generateSystemsFormFields } from '@placeos/events';
@@ -74,8 +69,8 @@ import { TimezoneFieldComponent } from '../ui/timezone-field.component';
                         >
                             {{ 'RESOURCE.LEVEL' | translate }}<span>*</span>
                         </label>
-                        <mat-form-field appearance="outline">
-                            <mat-select
+                        <app-form-field>
+                            <app-select
                                 aria-labelledby="room-modal-zone-label"
                                 [formField]="form.zone"
                                 [placeholder]="
@@ -84,15 +79,18 @@ import { TimezoneFieldComponent } from '../ui/timezone-field.component';
                                 "
                             >
                                 @for (level of levels(); track level) {
-                                    <mat-option [value]="level.id">
+                                    <app-option [value]="level.id">
                                         {{ level.display_name || level.name }}
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                            <mat-error>{{
-                                'APP.CONCIERGE.ROOMS_LEVEL_REQUIRED' | translate
-                            }}</mat-error>
-                        </mat-form-field>
+                            </app-select>
+                            <div error>
+                                {{
+                                    'APP.CONCIERGE.ROOMS_LEVEL_REQUIRED'
+                                        | translate
+                                }}
+                            </div>
+                        </app-form-field>
                     </div>
                 }
                 <div class="flex space-x-2">
@@ -107,19 +105,18 @@ import { TimezoneFieldComponent } from '../ui/timezone-field.component';
                             >
                                 {{ 'FORM.NAME' | translate }}<span>*</span>
                             </label>
-                            <mat-form-field appearance="outline">
+                            <app-form-field>
                                 <input
                                     id="room-modal-system-name"
-                                    matInput
                                     [placeholder]="'FORM.NAME' | translate"
                                     [formField]="form.name"
                                 />
                                 @if (form.name().invalid()) {
-                                    <mat-error>
+                                    <div error>
                                         {{ 'FORM.NAME_REQUIRED' | translate }}
-                                    </mat-error>
+                                    </div>
                                 }
-                            </mat-form-field>
+                            </app-form-field>
                         </div>
                     }
                     @if (form.email) {
@@ -133,19 +130,18 @@ import { TimezoneFieldComponent } from '../ui/timezone-field.component';
                             >
                                 {{ 'FORM.EMAIL' | translate }}
                             </label>
-                            <mat-form-field appearance="outline">
+                            <app-form-field>
                                 <input
                                     id="room-modal-system-email"
-                                    matInput
                                     [placeholder]="'FORM.EMAIL' | translate"
                                     [formField]="form.email"
                                 />
                                 @if (form.email().invalid()) {
-                                    <mat-error>
+                                    <div error>
                                         {{ 'FORM.EMAIL_REQUIRED' | translate }}
-                                    </mat-error>
+                                    </div>
                                 }
-                            </mat-form-field>
+                            </app-form-field>
                         </div>
                     }
                 </div>
@@ -155,16 +151,15 @@ import { TimezoneFieldComponent } from '../ui/timezone-field.component';
                             <label for="room-modal-display-name">{{
                                 'FORM.DISPLAY_NAME' | translate
                             }}</label>
-                            <mat-form-field appearance="outline">
+                            <app-form-field>
                                 <input
                                     id="room-modal-display-name"
-                                    matInput
                                     [placeholder]="
                                         'FORM.DISPLAY_NAME' | translate
                                     "
                                     [formField]="form.display_name"
                                 />
-                            </mat-form-field>
+                            </app-form-field>
                         </div>
                     }
                     @if (form.display_name) {
@@ -172,14 +167,13 @@ import { TimezoneFieldComponent } from '../ui/timezone-field.component';
                             <label for="room-modal-code-name">{{
                                 'COMMON.CODE' | translate
                             }}</label>
-                            <mat-form-field appearance="outline">
+                            <app-form-field>
                                 <input
                                     id="room-modal-code-name"
-                                    matInput
                                     [placeholder]="'COMMON.CODE' | translate"
                                     [formField]="form.code"
                                 />
-                            </mat-form-field>
+                            </app-form-field>
                         </div>
                     }
                 </div>
@@ -195,7 +189,7 @@ import { TimezoneFieldComponent } from '../ui/timezone-field.component';
                             }}
                             <icon
                                 class="ml-2 text-base"
-                                [matTooltip]="
+                                [appTooltip]="
                                     'APP.CONCIERGE.ROOMS_SETUP_INFO' | translate
                                 "
                             >
@@ -221,7 +215,7 @@ import { TimezoneFieldComponent } from '../ui/timezone-field.component';
                             }}
                             <icon
                                 class="ml-2 text-base"
-                                [matTooltip]="
+                                [appTooltip]="
                                     'APP.CONCIERGE.ROOMS_BREAKDOWN_INFO'
                                         | translate
                                 "
@@ -282,19 +276,19 @@ import { TimezoneFieldComponent } from '../ui/timezone-field.component';
                         <label for="room-modal-description">{{
                             'COMMON.DESCRIPTION' | translate
                         }}</label>
-                        <mat-form-field appearance="outline">
+                        <app-form-field>
                             <textarea
                                 id="room-modal-description"
-                                matInput
                                 [placeholder]="'COMMON.DESCRIPTION' | translate"
                                 [formField]="form.description"
                             ></textarea>
-                        </mat-form-field>
+                        </app-form-field>
                     </div>
                 }
                 @if (form.features) {
                     <div class="flex flex-col">
                         <label
+                            for="room-modal-features"
                             [class.error]="
                                 form.features().invalid() &&
                                 form.features().touched()
@@ -302,43 +296,14 @@ import { TimezoneFieldComponent } from '../ui/timezone-field.component';
                         >
                             {{ 'COMMON.FEATURES' | translate }}
                         </label>
-                        <mat-form-field appearance="outline">
-                            <mat-chip-grid
-                                #chipList
-                                [attr.aria-label]="
-                                    'COMMON.FEATURES' | translate
-                                "
-                            >
-                                @for (feature of feature_list; track feature) {
-                                    <mat-chip-row
-                                        [removable]="true"
-                                        (removed)="removeFeature(feature)"
-                                    >
-                                        {{ feature }}
-                                        <button
-                                            type="button"
-                                            matChipRemove
-                                            [attr.aria-label]="
-                                                'COMMON.REMOVE_ITEM'
-                                                    | translate
-                                                        : { item: feature }
-                                            "
-                                        >
-                                            <icon>close</icon>
-                                        </button>
-                                    </mat-chip-row>
-                                }
-                                <input
-                                    [placeholder]="
-                                        'COMMON.FEATURES' | translate
-                                    "
-                                    [matChipInputFor]="chipList"
-                                    [matChipInputSeparatorKeyCodes]="separators"
-                                    [matChipInputAddOnBlur]="true"
-                                    (matChipInputTokenEnd)="addFeature($event)"
-                                />
-                            </mat-chip-grid>
-                        </mat-form-field>
+                        <app-form-field>
+                            <app-chip-list
+                                inputId="room-modal-features"
+                                [formField]="form.features"
+                                [separators]="separators"
+                                [placeholder]="'COMMON.FEATURES' | translate"
+                            />
+                        </app-form-field>
                     </div>
                 }
                 @if (form.map_id) {
@@ -347,22 +312,21 @@ import { TimezoneFieldComponent } from '../ui/timezone-field.component';
                             'EXPLORE.MAP_ID' | translate
                         }}</label>
                         <div class="flex space-x-2">
-                            <mat-form-field appearance="outline">
+                            <app-form-field>
                                 <input
                                     id="room-modal-map_id"
-                                    matInput
                                     [placeholder]="
                                         'EXPLORE.MAP_ID_PLACEHOLDER' | translate
                                     "
                                     [formField]="form.map_id"
                                 />
-                            </mat-form-field>
+                            </app-form-field>
                             <button
                                 icon
                                 type="button"
-                                matRipple
+                                ripple
                                 class="border-secondary text-secondary h-12 w-12 rounded-sm border"
-                                [matTooltip]="
+                                [appTooltip]="
                                     'APP.CONCIERGE.POI_MAP_SELECT' | translate
                                 "
                                 (click)="selectItemfromMap()"
@@ -404,19 +368,18 @@ import { TimezoneFieldComponent } from '../ui/timezone-field.component';
                         >
                             {{ 'COMMON.TIMETABLE_URL' | translate }}
                         </label>
-                        <mat-form-field appearance="outline">
+                        <app-form-field>
                             <input
                                 id="room-modal-timetable-url"
-                                matInput
                                 [placeholder]="
                                     'COMMON.TIMETABLE_URL' | translate
                                 "
                                 [formField]="form.timetable_url"
                             />
-                            <mat-error>
+                            <div error>
                                 {{ 'SYSTEMS.URL_VALID' | translate }}
-                            </mat-error>
-                        </mat-form-field>
+                            </div>
+                        </app-form-field>
                     </div>
                 }
                 @if (form.room_booking_url) {
@@ -430,38 +393,23 @@ import { TimezoneFieldComponent } from '../ui/timezone-field.component';
                         >
                             {{ 'COMMON.ROOM_BOOKING_URL' | translate }}
                         </label>
-                        <mat-form-field appearance="outline">
+                        <app-form-field>
                             <input
                                 id="room-modal-room-booking-url"
-                                matInput
                                 [placeholder]="
                                     'COMMON.ROOM_BOOKING_URL' | translate
                                 "
                                 [formField]="form.room_booking_url"
                             />
-                            <mat-error>
+                            <div error>
                                 {{ 'COMMON.URL_VALID' | translate }}
-                            </mat-error>
-                        </mat-form-field>
+                            </div>
+                        </app-form-field>
                     </div>
                 }
             </form>
         </fullscreen-modal-shell>
     `,
-    styles: [
-        `
-            mat-checkbox {
-                margin-top: 2.5em;
-                margin-bottom: 1.5em;
-            }
-
-            @media screen and (max-width: 640px) {
-                mat-checkbox {
-                    margin-top: 0;
-                }
-            }
-        `,
-    ],
     imports: [
         CommonModule,
         TranslatePipe,
@@ -470,24 +418,24 @@ import { TimezoneFieldComponent } from '../ui/timezone-field.component';
         ImageListFieldComponent,
         FormField,
         TimezoneFieldComponent,
-        MatFormFieldModule,
-        MatInputModule,
-        MatChipsModule,
+        FormFieldComponent,
+        ChipListComponent,
         CounterComponent,
         SettingsToggleComponent,
-        MatSelectModule,
+        SelectComponent,
+        OptionComponent,
         DurationFieldComponent,
-        MatTooltipModule,
+        TooltipDirective,
     ],
 })
 export class RoomModalComponent extends AsyncHandler implements OnInit {
     private _data = inject<{
         room: Space;
-    }>(MAT_DIALOG_DATA);
+    }>(DIALOG_DATA);
     private _dialog_ref =
-        inject<MatDialogRef<RoomModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, RoomModalComponent>>(DialogRef);
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
 
     private _injector = inject(Injector);
 
@@ -507,12 +455,8 @@ export class RoomModalComponent extends AsyncHandler implements OnInit {
     public settings_form = form(this.settings_model, {
         injector: this._injector,
     });
-    /** List of separator characters for features */
-    public readonly separators: number[] = [ENTER, COMMA, SPACE];
-
-    public get feature_list(): string[] {
-        return this.model().features || [];
-    }
+    /** Keys that add the typed text as a feature */
+    public readonly separators = ['Enter', ',', ' '];
 
     public async ngOnInit() {
         const { details } = await showMetadata(
@@ -523,39 +467,6 @@ export class RoomModalComponent extends AsyncHandler implements OnInit {
         if (this._data.room.id && overflow[this._data.room.id]) {
             patchSignalModel(this.settings_model, overflow[this._data.room.id]);
         }
-    }
-
-    /**
-     * Add a feature to the list of features for the item
-     * @param event Input event
-     */
-    public addFeature(event: MatChipInputEvent): void {
-        const input = event.input;
-        const value = (event.value || '').trim();
-        if (value) {
-            this.model.update((m) => ({
-                ...m,
-                features: [...(m.features || []), value],
-            }));
-        }
-
-        // Reset the input value
-        if (input) {
-            input.value = '';
-        }
-    }
-
-    /**
-     * Remove feature from the list
-     * @param existing_feature Feature to remove
-     */
-    public removeFeature(existing_feature: string): void {
-        this.model.update((m) => ({
-            ...m,
-            features: (m.features || []).filter(
-                (feature) => feature !== existing_feature,
-            ),
-        }));
     }
 
     public async save() {
@@ -626,7 +537,7 @@ export class RoomModalComponent extends AsyncHandler implements OnInit {
                 level_id: level?.id,
             },
         });
-        ref.afterClosed().subscribe((d) => {
+        ref.closed.subscribe((d) => {
             if (!d) return;
             level = ref.componentInstance.level() || level;
             const zones = unique([

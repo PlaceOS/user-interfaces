@@ -169,9 +169,7 @@ test.describe('visitor invite — the new flow', () => {
         await expect(form.visitorEmail).toHaveValue('');
         await form.sendButton.click();
 
-        await expect(
-            staffPage.locator('mat-snack-bar-container'),
-        ).toBeVisible();
+        await expect(staffPage.locator('app-toast-stack .toast')).toBeVisible();
         await expect(staffPage).toHaveURL(/#\/book\/visitor\/form/);
         expect(
             posts,

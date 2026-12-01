@@ -5,7 +5,7 @@ import {
     SpectatorRouting,
 } from '@ngneat/spectator/vitest';
 
-import { OrganisationService, setNotifyOutlet } from '@placeos/common';
+import { clearToasts, OrganisationService, toasts } from '@placeos/common';
 import { mockComponent } from '@placeos/common/tests';
 import { IconComponent } from '@placeos/components';
 import { MockProvider } from 'ng-mocks';
@@ -13,21 +13,8 @@ import { MockProvider } from 'ng-mocks';
 import { CheckinStateService } from '../../app/checkin/checkin-state.service';
 import { CheckoutComponent } from '../../app/checkin/checkout.component';
 
-// Workspace modules cannot be intercepted by the native unit-test builder, so
-// instead of mocking `notifySuccess` we spy on the snackbar outlet it routes to
-// (`panelClass: ['success']`).
-function createSnackbarSpy() {
-    return {
-        open: vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        })),
-    };
-}
-
 describe('CheckoutComponent', () => {
     let spectator: SpectatorRouting<CheckoutComponent>;
-    let snackbar: ReturnType<typeof createSnackbarSpy>;
     const event = signal<unknown>({ id: 'booking-1' });
     const createComponent = createRoutingFactory({
         component: CheckoutComponent,
@@ -50,15 +37,12 @@ describe('CheckoutComponent', () => {
     beforeEach(() => {
         // The state mock is shared, so clear calls from earlier tests
         vi.clearAllMocks();
-        snackbar = createSnackbarSpy();
-        setNotifyOutlet(snackbar as any, true);
+        clearToasts();
         spectator = createComponent();
         event.set({
             id: 'booking-1',
         });
     });
-
-    afterEach(() => setNotifyOutlet(null, true));
 
     describe('ngOnInit', () => {
         it('redirects to checkout when there is no event', async () => {
@@ -84,10 +68,8 @@ describe('CheckoutComponent', () => {
             expect(spectator.inject(Router).navigate).toHaveBeenCalledWith([
                 '/welcome',
             ]);
-            expect(snackbar.open).toHaveBeenCalledWith(
-                expect.anything(),
-                expect.anything(),
-                expect.objectContaining({ panelClass: ['success'] }),
+            expect(toasts()).toContainEqual(
+                expect.objectContaining({ type: 'success' }),
             );
         });
 
@@ -97,7 +79,7 @@ describe('CheckoutComponent', () => {
             await spectator.component.checkout();
             expect(spectator.component.loading()).toBe(false);
             expect(spectator.inject(Router).navigate).not.toHaveBeenCalled();
-            expect(snackbar.open).not.toHaveBeenCalled();
+            expect(toasts()).toHaveLength(0);
         });
     });
 

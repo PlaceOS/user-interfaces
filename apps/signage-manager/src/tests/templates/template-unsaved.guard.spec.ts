@@ -1,14 +1,14 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import { NEVER, of } from 'rxjs';
 import { SignageTemplateService } from '../../app/templates/signage-template.service';
 import { templateUnsavedGuard } from '../../app/templates/template-unsaved.guard';
 
-/** Fake dialog ref shaped for `openConfirmModal` driven via MatDialog. */
+/** Fake dialog ref shaped for `openConfirmModal` driven via Dialog. */
 const makeConfirmRef = (reason: string) => ({
     componentInstance: { event: NEVER, loading: { set: vi.fn() } },
-    afterClosed: () => of({ reason }),
+    closed: of({ reason }),
     close: vi.fn(),
 });
 
@@ -41,7 +41,7 @@ describe('templateUnsavedGuard', () => {
                         discardTemplateLayoutDraft: discard,
                     },
                 },
-                { provide: MatDialog, useValue: { open: dialog_open } },
+                { provide: Dialog, useValue: { open: dialog_open } },
             ],
         });
     });

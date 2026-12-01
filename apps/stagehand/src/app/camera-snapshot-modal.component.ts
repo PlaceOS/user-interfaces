@@ -1,3 +1,4 @@
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { DatePipe } from '@angular/common';
 import {
     Component,
@@ -8,10 +9,8 @@ import {
     signal,
     viewChild,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { AsyncHandler, randomInt, settingSignal } from '@placeos/common';
-import { IconComponent } from '@placeos/components';
+import { DialogCloseDirective, IconComponent } from '@placeos/components';
 import { CameraImageComponent } from './ui/camera-image.component';
 
 export interface CameraSnapshotData {
@@ -56,9 +55,9 @@ export const CAMERA_SNAPSHOT_TITLE_ID = 'camera-snapshot-title';
                 <button
                     icon
                     type="button"
-                    matRipple
+                    ripple
                     aria-label="Close camera feed"
-                    mat-dialog-close
+                    appDialogClose
                 >
                     <icon>close</icon>
                 </button>
@@ -74,7 +73,7 @@ export const CAMERA_SNAPSHOT_TITLE_ID = 'camera-snapshot-title';
                         <button
                             icon
                             type="button"
-                            matRipple
+                            ripple
                             class="absolute left-2 z-10 bg-black/40 text-white hover:bg-black/60"
                             aria-label="Previous camera feed"
                             (click)="previousFeed()"
@@ -84,7 +83,7 @@ export const CAMERA_SNAPSHOT_TITLE_ID = 'camera-snapshot-title';
                         <button
                             icon
                             type="button"
-                            matRipple
+                            ripple
                             class="absolute right-2 z-10 bg-black/40 text-white hover:bg-black/60"
                             aria-label="Next camera feed"
                             (click)="nextFeed()"
@@ -140,7 +139,7 @@ export const CAMERA_SNAPSHOT_TITLE_ID = 'camera-snapshot-title';
                 @if (data.camera_url) {
                     <a
                         btn
-                        matRipple
+                        ripple
                         class="flex items-center justify-center space-x-2"
                         [href]="data.camera_url"
                         target="_blank"
@@ -175,15 +174,14 @@ export const CAMERA_SNAPSHOT_TITLE_ID = 'camera-snapshot-title';
     ],
     imports: [
         DatePipe,
-        MatDialogModule,
+        DialogCloseDirective,
         CameraImageComponent,
         IconComponent,
-        MatRippleModule,
     ],
 })
 export class CameraSnapshotModalComponent extends AsyncHandler {
     public readonly title_id = CAMERA_SNAPSHOT_TITLE_ID;
-    public readonly data = inject<CameraSnapshotData>(MAT_DIALOG_DATA);
+    public readonly data = inject<CameraSnapshotData>(DIALOG_DATA);
 
     public readonly timestamp = signal(Date.now());
     private readonly _stream_video_el =

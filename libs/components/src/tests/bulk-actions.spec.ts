@@ -1,4 +1,4 @@
-import { setNotifyOutlet } from 'libs/common/src/lib/notifications';
+import { clearToasts, toasts } from 'libs/common/src/lib/notifications';
 import { NEVER, of } from 'rxjs';
 
 import { runBulk, runBulkAction } from '../lib/bulk-actions';
@@ -29,17 +29,9 @@ describe('runBulk', () => {
 });
 
 describe('runBulkAction', () => {
-    let notify_open: ReturnType<typeof vi.fn>;
+    beforeEach(() => clearToasts());
 
-    beforeEach(() => {
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
-    });
-
-    afterEach(() => setNotifyOutlet(null, true));
+    afterEach(() => clearToasts());
 
     const dialogWith = (reason: string) =>
         ({
@@ -48,7 +40,7 @@ describe('runBulkAction', () => {
                     event: reason === 'done' ? of({ reason }) : NEVER,
                     loading: { set: vi.fn() },
                 },
-                afterClosed: () => of({ reason }),
+                closed: of({ reason }),
                 close: vi.fn(),
             })),
         }) as any;
@@ -77,12 +69,7 @@ describe('runBulkAction', () => {
         );
 
         expect(failed).toEqual([2]);
-        expect(notify_open).toHaveBeenCalledTimes(1);
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
-        );
+        expect(toasts()).toEqual([expect.objectContaining({ type: 'error' })]);
     });
 
     it('should run without a confirm and show one success notification', async () => {
@@ -91,12 +78,9 @@ describe('runBulkAction', () => {
         await expect(runBulkAction([1, 2, 3], action)).resolves.toEqual([]);
 
         expect(action).toHaveBeenCalledTimes(3);
-        expect(notify_open).toHaveBeenCalledTimes(1);
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['success'] }),
-        );
+        expect(toasts()).toEqual([
+            expect.objectContaining({ type: 'success' }),
+        ]);
     });
 
     it('should do nothing for an empty list', async () => {
@@ -108,6 +92,6 @@ describe('runBulkAction', () => {
         ).resolves.toEqual([]);
 
         expect(dialog.open).not.toHaveBeenCalled();
-        expect(notify_open).not.toHaveBeenCalled();
+        expect(toasts()).toHaveLength(0);
     });
 });

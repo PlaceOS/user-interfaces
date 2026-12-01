@@ -1,5 +1,4 @@
 import { Component, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { ApplicationLink, SettingsService } from '@placeos/common';
 import { CustomTooltipData } from './custom-tooltip.component';
 import { IconComponent } from './icon.component';
@@ -15,7 +14,7 @@ import { TranslatePipe } from './translate.pipe';
             <button
                 back
                 type="button"
-                matRipple
+                ripple
                 class="border-base-300 flex w-full items-center space-x-2 border-b px-2 py-4 text-left"
             >
                 <icon class="text-2xl">arrow_back</icon>
@@ -23,7 +22,7 @@ import { TranslatePipe } from './translate.pipe';
             </button>
             @for (tile of tiles; track tile) {
                 <a
-                    matRipple
+                    ripple
                     class="w-full p-2 text-left"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -40,7 +39,7 @@ import { TranslatePipe } from './translate.pipe';
         </div>
     `,
     styles: [``],
-    imports: [MatRippleModule, TranslatePipe, IconComponent],
+    imports: [TranslatePipe, IconComponent],
 })
 export class HelpTooltipComponent {
     private _data = inject(CustomTooltipData);

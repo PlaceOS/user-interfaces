@@ -1,3 +1,4 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
 import {
     Component,
@@ -9,12 +10,6 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { Router, RouterModule } from '@angular/router';
 import { AssetListFieldComponent } from '@placeos/assets';
 import {
@@ -34,8 +29,11 @@ import {
     SettingsService,
 } from '@placeos/common';
 import {
+    FormFieldComponent,
     IconComponent,
     openConfirmModal,
+    OptionComponent,
+    SelectComponent,
     TranslatePipe,
 } from '@placeos/components';
 import { EventFormService } from '@placeos/events';
@@ -268,7 +266,7 @@ interface SpaceLocation {
                     >
                         <button
                             btn
-                            matRipple
+                            ripple
                             class="inverse min-w-1/4 flex-1 sm:flex-none"
                             (click)="findAvailableTime()"
                         >
@@ -284,18 +282,20 @@ interface SpaceLocation {
                         </button>
                     </a-user-list-field>
                     @if (can_notify_new_attendees_only()) {
-                        <mat-checkbox
-                            name="notify-new-attendees-only"
-                            [(ngModel)]="notify_new_attendees_only"
-                            [ngModelOptions]="{
-                                standalone: true,
-                            }"
-                        >
+                        <label class="flex items-center gap-2">
+                            <input
+                                type="checkbox"
+                                name="notify-new-attendees-only"
+                                [(ngModel)]="notify_new_attendees_only"
+                                [ngModelOptions]="{
+                                    standalone: true,
+                                }"
+                            />
                             {{
                                 'CALENDAR_EVENT.NOTIFY_NEW_ATTENDEES_ONLY'
                                     | translate
                             }}
-                        </mat-checkbox>
+                        </label>
                     }
                 }
                 @if (show_capacity_warning()) {
@@ -323,12 +323,9 @@ interface SpaceLocation {
                         }"
                     ></catering-list-field>
                     @if (form_value().catering?.length && has_codes()) {
-                        <mat-form-field
-                            appearance="outline"
-                            class="mt-2 w-full"
-                            (openedChange)="focusInput()"
-                        >
-                            <mat-select
+                        <app-form-field class="mt-2 w-full">
+                            <app-select
+                                (openedChange)="focusInput()"
                                 [formField]="form.catering_charge_code"
                                 [placeholder]="
                                     'CATERING.CHARGE_CODE' | translate
@@ -336,6 +333,7 @@ interface SpaceLocation {
                             >
                                 <input
                                     #input
+                                    select-search
                                     class="border-base-200 bg-base-100 sticky top-0 z-50 w-full rounded-none border-x-0 border-t-0 border-b px-4 py-3 text-base focus:border-b"
                                     [ngModel]="code_filter()"
                                     (ngModelChange)="code_filter.set($event)"
@@ -347,43 +345,40 @@ interface SpaceLocation {
                                             | translate
                                     "
                                 />
-                                <mat-option class="hidden"></mat-option>
                                 @for (code of filtered_codes(); track code) {
-                                    <mat-option [value]="code">
+                                    <app-option [value]="code">
                                         {{ code }}
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                            <mat-error>
+                            </app-select>
+                            <div error>
                                 {{
                                     'CALENDAR_EVENT.CATERING_CHARGE_CODE_REQUIRED'
                                         | translate
                                 }}
-                            </mat-error>
-                        </mat-form-field>
+                            </div>
+                        </app-form-field>
                     }
                     @if (form_value().catering?.length) {
-                        <mat-form-field
-                            appearance="outline"
+                        <app-form-field
                             class="w-full"
                             [class.mt-2]="
                                 !(form_value().catering?.length && has_codes())
                             "
                         >
                             <textarea
-                                matInput
                                 [formField]="form.catering_notes"
                                 [placeholder]="
                                     'CALENDAR_EVENT.CATERING_NOTES' | translate
                                 "
                             ></textarea>
-                            <mat-error>
+                            <div error>
                                 {{
                                     'CALENDAR_EVENT.CATERING_NOTES_REQUIRED'
                                         | translate
                                 }}
-                            </mat-error>
-                        </mat-form-field>
+                            </div>
+                        </app-form-field>
                     }
                 }
                 @if (has_assets()) {
@@ -419,7 +414,7 @@ interface SpaceLocation {
         >
             <a
                 btn
-                matRipple
+                ripple
                 class="inverse w-40 cursor-pointer"
                 [routerLink]="[]"
                 [queryParams]="{ view: 1 }"
@@ -428,7 +423,7 @@ interface SpaceLocation {
             </a>
             <button
                 btn
-                matRipple
+                ripple
                 class=""
                 (click)="confirmBooking()"
                 [disabled]="loading()"
@@ -474,11 +469,9 @@ interface SpaceLocation {
         UserListFieldComponent,
         FormsModule,
         FormField,
-        MatCheckboxModule,
-        MatRippleModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         CateringListFieldComponent,
         AssetListFieldComponent,
         RichTextInputComponent,
@@ -490,7 +483,7 @@ export class MeetingFlowOptionsComponent {
     private _settings = inject(SettingsService);
     private _org = inject(OrganisationService);
     private _catering = inject(CateringOrderStateService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _router = inject(Router);
 
     @ViewChild('input') private _input: ElementRef<HTMLInputElement>;
@@ -710,7 +703,7 @@ export class MeetingFlowOptionsComponent {
                 duration,
             },
         });
-        ref.afterClosed().subscribe((d) => {
+        ref.closed.subscribe((d) => {
             if (!d) return;
             this.model.update((m) => ({
                 ...m,

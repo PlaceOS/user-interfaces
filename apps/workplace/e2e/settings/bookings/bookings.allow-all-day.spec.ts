@@ -18,7 +18,7 @@ for (const enabled of [false, true]) {
                 'app.desks.allow_all_day': null,
                 'app.bookings.allow_all_day': enabled,
             });
-            const box = details.locator('mat-checkbox input[type="checkbox"]');
+            const box = details.locator('input[type="checkbox"]');
             await expect(box).toHaveCount(enabled ? 1 : 0);
             // Tomorrow at 10:00 (local form only), so start times exist at any hour of the run.
             await futureDesk(staffPage, details);
@@ -48,9 +48,7 @@ test('desks.allow_all_day false overrides bookings.allow_all_day true and remove
         'app.desks.allow_all_day': false,
         'app.bookings.allow_all_day': true,
     });
-    await expect(
-        details.locator('mat-checkbox input[type="checkbox"]'),
-    ).toHaveCount(0);
+    await expect(details.locator('input[type="checkbox"]')).toHaveCount(0);
     await expect(
         details.locator('time-field[name="time"] button[time-field]'),
     ).toBeEnabled();

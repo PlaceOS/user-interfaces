@@ -1,13 +1,14 @@
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import { themedLogo } from '@placeos/common';
 import {
     AuthenticatedImageDirective,
+    DialogCloseDirective,
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
     TranslatePipe,
 } from '@placeos/components';
 import { MarkdownPipe } from './markdown.pipe';
@@ -49,27 +50,24 @@ import { MarkdownPipe } from './markdown.pipe';
                             <div class="ml-4">{{ item.title }}</div>
                             <div
                                 class="absolute inset-0 overflow-hidden rounded-3xl"
-                                matRipple
+                                ripple
                             ></div>
                         </li>
                     }
                 </ul>
                 <div class="dark w-full px-2 pb-2">
-                    <mat-form-field
-                        class="block h-12 w-full sm:hidden"
-                        appearance="outline"
-                    >
-                        <mat-select
+                    <app-form-field class="block h-12 w-full sm:hidden">
+                        <app-select
                             [ngModel]="active_item()"
                             (ngModelChange)="active_item.set($event)"
                         >
                             @for (item of items; track item) {
-                                <mat-option [value]="item">
+                                <app-option [value]="item">
                                     {{ item.title }}
-                                </mat-option>
+                                </app-option>
                             }
-                        </mat-select>
-                    </mat-form-field>
+                        </app-select>
+                    </app-form-field>
                 </div>
             </div>
             <div
@@ -79,9 +77,9 @@ import { MarkdownPipe } from './markdown.pipe';
             ></div>
             <button
                 icon
-                matRipple
+                ripple
                 class="absolute top-2 right-2"
-                mat-dialog-close
+                appDialogClose
                 [attr.aria-label]="'COMMON.CLOSE' | translate"
             >
                 <icon aria-hidden="true">close</icon>
@@ -99,11 +97,11 @@ import { MarkdownPipe } from './markdown.pipe';
     ],
     imports: [
         TranslatePipe,
-        MatDialogModule,
-        MatFormFieldModule,
-        MatSelectModule,
+        DialogCloseDirective,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         FormsModule,
-        MatRippleModule,
         IconComponent,
         AuthenticatedImageDirective,
         MarkdownPipe,
@@ -118,7 +116,7 @@ export class HelpModalComponent {
             icon?: string;
         }[];
         active_id?: string;
-    }>(MAT_DIALOG_DATA);
+    }>(DIALOG_DATA);
 
     public readonly items = this._data.items;
     public readonly active_item = signal(

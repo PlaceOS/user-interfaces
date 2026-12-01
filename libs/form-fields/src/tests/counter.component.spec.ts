@@ -2,6 +2,7 @@ import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockComponent, MockPipe } from 'ng-mocks';
 
 import { FormsModule } from '@angular/forms';
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { SafePipe } from 'libs/components/src/lib/safe.pipe';
 import { CounterComponent } from '../lib/counter.component';
@@ -40,6 +41,55 @@ describe('CounterComponent', () => {
         expect(spectator.component.value()).toBe(9);
         spectator.detectChanges();
         expect('[value]').toHaveExactText(' 9 ');
+    });
+
+    /** Tooltip of a step button, after a render */
+    const tooltip = (selector: string) => {
+        spectator.detectChanges();
+        return spectator.debugElement
+            .query((node) => node.nativeElement.matches?.(selector))
+            .injector.get(TooltipDirective);
+    };
+
+    it('should show the step change in the tooltips of the step buttons', () => {
+        spectator.setInput({ step: 0.5, render_fn: (v: number) => `${v} m` });
+        spectator.component.value.set(5);
+        expect(tooltip('button[increase]').text()).toBe('+0.5 m');
+        expect(tooltip('button[decrease]').text()).toBe('−0.5 m');
+    });
+
+    it('should not show a tooltip for a disabled step button', () => {
+        spectator.setInput({ max: 10 });
+        spectator.component.value.set(10);
+        expect(tooltip('button[increase]').disabled()).toBe(true);
+        expect(tooltip('button[decrease]').disabled()).toBe(false);
+        spectator.component.setDisabledState(true);
+        expect(tooltip('button[decrease]').disabled()).toBe(true);
+    });
+
+    it('should show the change for the modifier keys held', () => {
+        spectator.component.value.set(500);
+        window.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Shift', shiftKey: true }),
+        );
+        expect(tooltip('button[increase]').text()).toBe('+10');
+        window.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Control', ctrlKey: true }),
+        );
+        expect(tooltip('button[decrease]').text()).toBe('−100');
+        window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Control' }));
+        expect(tooltip('button[increase]').text()).toBe('+1');
+    });
+
+    it('should show the change that is left near the limits', () => {
+        spectator.setInput({ max: 10 });
+        spectator.component.value.set(8);
+        window.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Shift', shiftKey: true }),
+        );
+        expect(tooltip('button[increase]').text()).toBe('+2');
+        expect(tooltip('button[decrease]').text()).toBe('−8');
+        window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Shift' }));
     });
 
     it('should not allow value to go out of range', () => {

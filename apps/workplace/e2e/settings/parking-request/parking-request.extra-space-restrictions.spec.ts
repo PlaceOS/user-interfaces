@@ -22,13 +22,13 @@
 //   for these extra options. app.parking.hide_prefer_toggle is true so the
 //   unrelated "prefer booked location" settings-toggle cannot be counted.
 // Expected behaviour: one settings-toggle per normalised option, in setting
-//   order; the settings-toggle renders a mat-checkbox (no `toggle` input here),
+//   order; the settings-toggle renders a checkbox (no `toggle` input here),
 //   so the host button is clicked and the inner checkbox input is asserted.
 //   Clicks only change local form state; nothing is submitted, and the read-only
 //   fixture fails the test on any non-GET /api request.
 //
 // Notes:
-// - settings-toggle renders mat-checkbox with pointer-events-none; click the
+// - settings-toggle renders a checkbox with pointer-events-none; click the
 //   host button, never the checkbox.
 // - The section heading carries a real id (#parking-space-restrictions-label),
 //   the only stable handle in this block.
@@ -92,11 +92,11 @@ async function untouchedForm(page: Page) {
 function extraToggle(root: Locator, name: string) {
     return root.locator('settings-toggle').filter({ hasText: name });
 }
-/** settings-toggle always renders mat-checkbox here (no `toggle` input). */
+/** settings-toggle always renders a checkbox here (no `toggle` input). */
 function toggleBox(toggle: Locator) {
-    return toggle.locator('mat-checkbox input[type="checkbox"]');
+    return toggle.locator('input[type="checkbox"]');
 }
-/** The mat-checkbox ignores pointer events; the host button owns the click. */
+/** The checkbox ignores pointer events; the host button owns the click. */
 function toggleButton(toggle: Locator) {
     return toggle.locator('button').first();
 }

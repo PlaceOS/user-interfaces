@@ -1,11 +1,14 @@
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { showBooking } from '@placeos/bookings';
 import { Booking, BookingHistory, BookingHistoryState } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    DialogCloseDirective,
+    IconComponent,
+    SpinnerComponent,
+    TranslatePipe,
+} from '@placeos/components';
 
 @Component({
     selector: 'booking-history-modal',
@@ -27,8 +30,8 @@ import { IconComponent, TranslatePipe } from '@placeos/components';
             <button
                 icon
                 default
-                matRipple
-                mat-dialog-close
+                ripple
+                appDialogClose
                 [aria-label]="'COMMON.CLOSE' | translate"
             >
                 <icon>close</icon>
@@ -37,7 +40,7 @@ import { IconComponent, TranslatePipe } from '@placeos/components';
         <main class="relative min-h-48 flex-1 overflow-auto p-4">
             @if (loading()) {
                 <div class="absolute inset-0 flex items-center justify-center">
-                    <mat-spinner diameter="32" />
+                    <app-spinner diameter="32" />
                 </div>
             } @else if (!history().length) {
                 <div
@@ -92,15 +95,14 @@ import { IconComponent, TranslatePipe } from '@placeos/components';
     ],
     imports: [
         CommonModule,
-        MatDialogModule,
-        MatProgressSpinnerModule,
-        MatRippleModule,
+        DialogCloseDirective,
+        SpinnerComponent,
         IconComponent,
         TranslatePipe,
     ],
 })
 export class BookingHistoryModalComponent {
-    private _data = inject<{ booking: Booking }>(MAT_DIALOG_DATA);
+    private _data = inject<{ booking: Booking }>(DIALOG_DATA);
 
     public readonly booking = signal(this._data.booking);
     public readonly history = signal<BookingHistory[]>([]);

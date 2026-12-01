@@ -62,7 +62,7 @@ export async function openDeskManagement(page: Page): Promise<void> {
  * Open the dropdown in `field`'s cell on the row holding `needle`, and choose
  * `option`.
  *
- * Both dropdowns on this page are plain `mat-menu`s whose items are identified
+ * Both dropdowns on this page are plain CDK menus whose items are identified
  * by their English label — there are no test ids on them. That is a deliberate
  * exception to the suite's "never assert on a translated string" rule: here the
  * label is the only handle the control offers, and it is used to DRIVE the app,

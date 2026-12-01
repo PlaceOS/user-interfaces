@@ -1,14 +1,6 @@
 import { CommonModule, DatePipe } from '@angular/common';
 import { Component, OnInit, inject, model } from '@angular/core';
 import {
-    MatBottomSheetModule,
-    MatBottomSheetRef,
-} from '@angular/material/bottom-sheet';
-import { MatChipsModule } from '@angular/material/chips';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import {
     AsyncHandler,
     CalendarEvent,
     CateringItem,
@@ -23,8 +15,10 @@ import {
 } from '@placeos/common';
 import { EventFormService, multipleSpacesEnabled } from '@placeos/events';
 
+import { Dialog, DialogRef } from '@angular/cdk/dialog';
 import {
     IconComponent,
+    SpinnerComponent,
     TranslatePipe,
     openConfirmModal,
 } from '@placeos/components';
@@ -40,12 +34,12 @@ import { SpacePipe } from '@placeos/events';
                 {{ 'APP.WORKPLACE.MEETING_CONFIRM' | translate }}
             </h2>
             @if (loading()) {
-                <mat-spinner diameter="32"></mat-spinner>
+                <app-spinner diameter="32"></app-spinner>
             }
             @if (show_close() && !loading()) {
                 <button
                     icon
-                    matRipple
+                    ripple
                     (click)="dismiss()"
                     [attr.aria-label]="'COMMON.CLOSE' | translate"
                 >
@@ -91,18 +85,20 @@ import { SpacePipe } from '@placeos/events';
                         }}
                     </h3>
                     <div attendee-list>
-                        <mat-chip-set aria-label="User selection">
+                        <div
+                            class="flex flex-wrap gap-2"
+                            role="list"
+                            aria-label="User selection"
+                        >
                             @for (user of event.attendees; track user) {
-                                <mat-chip>
-                                    <div class="flex items-center">
-                                        <icon class="mr-2">business</icon>
-                                        <div class="max-w-[50vw] truncate">
-                                            {{ user.name || user.email }}
-                                        </div>
-                                    </div>
-                                </mat-chip>
+                                <span class="chip pr-3" role="listitem">
+                                    <icon class="mr-1">business</icon>
+                                    <span class="chip-text max-w-[50vw]">
+                                        {{ user.name || user.email }}
+                                    </span>
+                                </span>
                             }
-                        </mat-chip-set>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -146,7 +142,7 @@ import { SpacePipe } from '@placeos/events';
             <button
                 btn
                 name="confirm-meeting"
-                matRipple
+                ripple
                 class="w-full"
                 [disabled]="loading()"
                 (click)="postForm()"
@@ -175,25 +171,17 @@ import { SpacePipe } from '@placeos/events';
         `,
     ],
     providers: [SpacePipe],
-    imports: [
-        CommonModule,
-        MatProgressSpinnerModule,
-        MatRippleModule,
-        TranslatePipe,
-        IconComponent,
-        MatChipsModule,
-        MatBottomSheetModule,
-    ],
+    imports: [CommonModule, SpinnerComponent, TranslatePipe, IconComponent],
 })
 export class MeetingFlowConfirmComponent
     extends AsyncHandler
     implements OnInit
 {
-    private _sheet_ref = inject(MatBottomSheetRef, { optional: true });
+    private _sheet_ref = inject(DialogRef, { optional: true });
     private _event_form = inject(EventFormService);
     private _org = inject(OrganisationService);
     private _space_pipe = inject(SpacePipe);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _settings = inject(SettingsService);
 
     public readonly show_close = model(false);
@@ -224,7 +212,7 @@ export class MeetingFlowConfirmComponent
         this.dismiss(true);
     };
     public readonly cancelPost = () => this._event_form.cancelPostForm();
-    public readonly dismiss = (e?) => this._sheet_ref?.dismiss(e);
+    public readonly dismiss = (e?) => this._sheet_ref?.close(e);
 
     public get requires_approval() {
         return this.event.resources.some((s) => s.approval);

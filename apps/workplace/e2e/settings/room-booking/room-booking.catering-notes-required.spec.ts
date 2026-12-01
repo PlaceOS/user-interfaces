@@ -350,7 +350,7 @@ for (const scenario of SCENARIOS) {
         await expect(
             root.locator('catering-list-field div[order]'),
         ).toHaveCount(1);
-        const notes = root.locator('textarea[matInput]');
+        const notes = root.locator('app-form-field textarea');
         await expect(notes).toHaveCount(1);
         await expect(notes).toHaveValue('');
         await expect

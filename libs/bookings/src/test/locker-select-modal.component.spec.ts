@@ -1,14 +1,10 @@
 import { signal } from '@angular/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { SETTING_KEYS, SettingsService } from '@placeos/common';
 import { createSettingsServiceMock } from '@placeos/common/tests';
-import { MockComponent, MockModule } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { BookingFormService } from '../lib/booking-form.service';
 import { LockerGridComponent } from '../lib/locker-grid.component';
@@ -35,9 +31,9 @@ describe('LockerSelectModalComponent', () => {
             MockComponent(LockerFiltersDisplayComponent),
             MockComponent(LockerGridComponent),
         ],
-        imports: [MockModule(MatDialogModule)],
+        imports: [],
         providers: [
-            { provide: MatDialogRef, useValue: dialog_ref },
+            { provide: DialogRef, useValue: dialog_ref },
             {
                 provide: BookingFormService,
                 useValue: { options, setOptions: set_options },
@@ -47,7 +43,7 @@ describe('LockerSelectModalComponent', () => {
                 useValue: createSettingsServiceMock(),
             },
             {
-                provide: MAT_DIALOG_DATA,
+                provide: DIALOG_DATA,
                 useFactory: () => dialog_data,
             },
         ],

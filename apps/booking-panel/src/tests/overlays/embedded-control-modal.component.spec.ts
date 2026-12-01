@@ -1,11 +1,6 @@
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { MockModule } from 'ng-mocks';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { mockComponent } from '@placeos/common/tests';
 import { IconComponent, SafePipe } from '@placeos/components';
 import { EmbeddedControlModalComponent } from '../../app/overlays/embedded-control-modal.component';
@@ -15,11 +10,9 @@ describe('EmbeddedControlModalComponent', () => {
     const createComponent = createComponentFactory({
         component: EmbeddedControlModalComponent,
         declarations: [SafePipe, mockComponent(IconComponent)],
-        imports: [MockModule(MatDialogModule)],
-        providers: [
-            { provide: MAT_DIALOG_DATA, useValue: { control_url: '' } },
-        ],
-        mocks: [MatDialogRef],
+        imports: [],
+        providers: [{ provide: DIALOG_DATA, useValue: { control_url: '' } }],
+        mocks: [DialogRef],
     });
 
     beforeEach(() => {
@@ -52,6 +45,6 @@ describe('EmbeddedControlModalComponent', () => {
         expect(spy).not.toHaveBeenCalled();
         await vi.advanceTimersByTimeAsync(1_000);
         expect(spy).toHaveBeenCalledTimes(1);
-        expect(spectator.inject(MatDialogRef).close).toHaveBeenCalledOnce();
+        expect(spectator.inject(DialogRef).close).toHaveBeenCalledOnce();
     });
 });

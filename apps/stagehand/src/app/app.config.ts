@@ -15,12 +15,14 @@ import {
     LazySentryErrorHandler,
     reloadOnChunkLoadError,
 } from '@placeos/common';
+import { provideControls } from '@placeos/components';
 import { environment } from '../environments/environment';
 import { routes } from './app.routes';
 import { onPageTransitionCreated } from './page-transitions';
 
 export const appConfig: ApplicationConfig = {
     providers: [
+        provideControls(),
         provideZonelessChangeDetection(),
         provideRouter(
             routes,

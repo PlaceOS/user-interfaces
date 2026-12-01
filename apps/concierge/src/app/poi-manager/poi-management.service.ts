@@ -1,5 +1,4 @@
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { OrganisationService, flatten, notifySuccess } from '@placeos/common';
 import { ExplorePointOfInterestModalComponent } from '@placeos/explore';
 import { showMetadata, updateMetadata } from '@placeos/ts-client';
@@ -24,13 +23,14 @@ export interface PointOfInterest {
     extra_details?: [string, string][];
 }
 
+import { Dialog } from '@angular/cdk/dialog';
 import { confirmAction, errorText } from '../ui/modal-actions';
 @Injectable({
     providedIn: 'root',
 })
 export class POIManagementService {
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
 
     private readonly _change = signal(0);
 
@@ -80,9 +80,7 @@ export class POIManagementService {
         const ref = this._dialog.open(POIModalComponent, {
             data: poi,
         });
-        ref.afterClosed().subscribe(() =>
-            this._change.update((value) => value + 1),
-        );
+        ref.closed.subscribe(() => this._change.update((value) => value + 1));
     }
 
     public previewPointOfInterest(poi: PointOfInterest) {

@@ -14,7 +14,7 @@
  * Source:
  * - libs/form-fields/src/lib/user-list-field.component.ts:
  *   show_internal_or_external = flags() && events.allow_attendee_internal_or_external;
- *   per active_list() user a mat-radio-group (internal/external) whose value is
+ *   per active_list() user a radio group (internal/external) whose value is
  *   getAttendeeType() -> toVisitorInternalOrExternal (default 'internal');
  *   setAttendeeType writes extension_data.visitor_internal_or_external.
  * - meeting-flow-new/meeting-flow-options.component.ts passes [flags]="true"
@@ -70,7 +70,7 @@ const typeRow = (page: Page) =>
     page
         .locator('meeting-flow-options a-user-list-field div')
         .filter({ has: page.locator('span', { hasText: GUEST.name }) })
-        .filter({ has: page.locator('mat-radio-group') });
+        .filter({ has: page.locator('[role="radiogroup"]') });
 
 test('events.allow_attendee_internal_or_external=true marks the attendee external in the saved event', async ({
     isolated: { page, audit },
@@ -89,12 +89,12 @@ test('events.allow_attendee_internal_or_external=true marks the attendee externa
     const row = typeRow(page).last();
     await expect(row).toBeVisible();
     const internal = row
-        .locator('mat-radio-button')
+        .locator('label:has(input[type="radio"])')
         .filter({ hasText: 'Internal' });
     const external = row
-        .locator('mat-radio-button')
+        .locator('label:has(input[type="radio"])')
         .filter({ hasText: 'External' });
-    await expect(row.locator('mat-radio-button')).toHaveCount(2);
+    await expect(row.locator('input[type="radio"]')).toHaveCount(2);
     // toVisitorInternalOrExternal defaults an unset type to 'internal'.
     await expect(internal.locator('input[type="radio"]')).toBeChecked();
     await expect(external.locator('input[type="radio"]')).not.toBeChecked();
@@ -129,7 +129,9 @@ test('events.allow_attendee_internal_or_external=false hides the type block and 
         'Internal or external',
     );
     await expect(
-        page.locator('meeting-flow-options a-user-list-field mat-radio-group'),
+        page.locator(
+            'meeting-flow-options a-user-list-field [role="radiogroup"]',
+        ),
     ).toHaveCount(0);
     const ext = await submitGuestMeeting(page, audit, confirm, ORG);
     expect(ext).not.toHaveProperty('attendee_flags');

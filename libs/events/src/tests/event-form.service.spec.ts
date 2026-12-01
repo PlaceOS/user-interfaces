@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import {
     AssetRequest,
@@ -24,6 +23,7 @@ import { AssetStateService } from 'libs/assets/src/lib/asset-state.service';
 import type { Payment } from 'libs/payments/src/lib/payment.types';
 import { PaymentsService } from 'libs/payments/src/lib/payments.service';
 
+import { Dialog } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 import { CalendarService } from '../lib/calendar.service';
 import { EventFormService } from '../lib/event-form.service';
@@ -105,7 +105,7 @@ describe('EventFormService', () => {
                     },
                 },
                 {
-                    provide: MatDialog,
+                    provide: Dialog,
                     useValue: { open: vi.fn() },
                 },
             ],
@@ -2830,7 +2830,7 @@ describe('EventFormService', () => {
                 ]),
             }),
         );
-        expect(TestBed.inject(MatDialog).open).not.toHaveBeenCalled();
+        expect(TestBed.inject(Dialog).open).not.toHaveBeenCalled();
     });
 
     it('should remove the old room from the attendees when the room changes', async () => {

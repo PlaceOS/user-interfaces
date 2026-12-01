@@ -1,12 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { ParkingSpacePipe } from '@placeos/assets';
 import { downloadFile, i18n, jsonToCsv } from '@placeos/common';
 import {
     IconComponent,
     SimpleTableComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { DurationPipe } from 'libs/components/src/lib/duration.pipe';
@@ -59,8 +58,8 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                     <button
                         icon
                         default
-                        matRipple
-                        [matTooltip]="
+                        ripple
+                        [appTooltip]="
                             'APP.CONCIERGE.REPORTS_DOWNLOAD_TABLE' | translate
                         "
                         (click)="download()"
@@ -173,8 +172,7 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
         TranslatePipe,
         ParkingSpacePipe,
         IconComponent,
-        MatRippleModule,
-        MatTooltipModule,
+        TooltipDirective,
         ReportMetricGuideComponent,
     ],
 })

@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
-import { setNotifyOutlet } from '@placeos/common';
+import { clearToasts } from '@placeos/common';
 import {
     apiEndpoint,
     removeSignageMedia,
@@ -9,16 +8,17 @@ import {
 } from '@placeos/ts-client';
 import { NEVER, of } from 'rxjs';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { SignageSharedWithComponent } from '../../app/shared/signage-shared-with.component';
 import { SignageContextService } from '../../app/signage-context.service';
 import { signage_shared_groups_change } from '../../app/signage-shared-groups.util';
 
 vi.mock('@placeos/ts-client', { spy: true });
 
-/** Fake dialog ref shaped for `openConfirmModal` driven via MatDialog. */
+/** Fake dialog ref shaped for `openConfirmModal` driven via Dialog. */
 const makeConfirmRef = (reason: string) => ({
     componentInstance: { event: NEVER, loading: { set: vi.fn() } },
-    afterClosed: () => of({ reason }),
+    closed: of({ reason }),
     close: vi.fn(),
 });
 
@@ -43,7 +43,7 @@ describe('SignageSharedWithComponent', () => {
     ) {
         TestBed.configureTestingModule({
             providers: [
-                { provide: MatDialog, useValue: { open: dialog_open } },
+                { provide: Dialog, useValue: { open: dialog_open } },
                 { provide: SignageContextService, useValue: service_stub },
             ],
         }).overrideComponent(SignageSharedWithComponent, {
@@ -64,18 +64,8 @@ describe('SignageSharedWithComponent', () => {
         (apiEndpoint as any).mockReturnValue('/api/engine/v2');
         (removeSignageMedia as any).mockResolvedValue({});
         serverGroups(two_groups);
-        setNotifyOutlet(
-            {
-                open: () => ({
-                    onAction: () => ({ subscribe: () => undefined }),
-                    dismiss: () => undefined,
-                }),
-            } as any,
-            true,
-        );
+        clearToasts();
     });
-
-    afterEach(() => setNotifyOutlet(null, true));
 
     it('hides the section while the item only lives in the current group', () => {
         const component = make([{ id: 'grp-1', name: 'Facilities' }]);
@@ -125,7 +115,7 @@ describe('SignageSharedWithComponent', () => {
     it('hides unlink actions unless the caller allows them', () => {
         TestBed.configureTestingModule({
             providers: [
-                { provide: MatDialog, useValue: { open: dialog_open } },
+                { provide: Dialog, useValue: { open: dialog_open } },
                 { provide: SignageContextService, useValue: service_stub },
             ],
         }).overrideComponent(SignageSharedWithComponent, {

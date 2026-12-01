@@ -12,7 +12,7 @@
  *
  * Source:
  * - libs/form-fields/src/lib/user-list-field.component.ts: show_international =
- *   flags() && events.allow_international; one mat-checkbox per active_list()
+ *   flags() && events.allow_international; one checkbox per active_list()
  *   user, labelled name || email; setAttendeeInternational writes
  *   extension_data.international on a copied User.
  * - meeting-flow-new/meeting-flow-options.component.ts passes [flags]="true"
@@ -70,7 +70,7 @@ const internationalBlock = (page: Page) =>
         .filter({
             has: page.locator('label', { hasText: 'International visitors:' }),
         })
-        .filter({ has: page.locator('mat-checkbox') });
+        .filter({ has: page.locator('input[type="checkbox"]') });
 
 test('events.allow_international=true flags the attendee as international in the saved event', async ({
     isolated: { page, audit },
@@ -84,9 +84,9 @@ test('events.allow_international=true flags the attendee as international in the
     const block = internationalBlock(page).last();
     await expect(block).toBeVisible();
     const checkbox = block
-        .locator('mat-checkbox')
+        .locator('label:has(input[type="checkbox"])')
         .filter({ hasText: GUEST.name });
-    await expect(block.locator('mat-checkbox')).toHaveCount(1);
+    await expect(block.locator('input[type="checkbox"]')).toHaveCount(1);
     await expect(checkbox.locator('input[type="checkbox"]')).not.toBeChecked();
     await checkbox.locator('input[type="checkbox"]').check();
     await expect(checkbox.locator('input[type="checkbox"]')).toBeChecked();
@@ -117,7 +117,9 @@ test('events.allow_international=false hides the international block and saves n
         'International visitors:',
     );
     await expect(
-        page.locator('meeting-flow-options a-user-list-field mat-checkbox'),
+        page.locator(
+            'meeting-flow-options a-user-list-field input[type="checkbox"]',
+        ),
     ).toHaveCount(0);
     const ext = await submitGuestMeeting(page, audit, confirm, ORG);
     expect(ext).not.toHaveProperty('attendee_flags');

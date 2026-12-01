@@ -1,8 +1,6 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     AsyncHandler,
     CalendarEvent,
@@ -14,7 +12,11 @@ import {
     notifyInfo,
     notifySuccess,
 } from '@placeos/common';
-import { TranslatePipe, openConfirmModal } from '@placeos/components';
+import {
+    TooltipDirective,
+    TranslatePipe,
+    openConfirmModal,
+} from '@placeos/components';
 import { declineEvent } from '@placeos/events';
 import { DateOptionsComponent } from '@placeos/form-fields';
 import { format, isSameDay, startOfMinute } from 'date-fns';
@@ -145,7 +147,7 @@ import {
                         ) {
                             <button
                                 event
-                                matRipple
+                                ripple
                                 class="absolute w-52 text-left hover:opacity-90"
                                 [style.left]="i * block_width + 0.25 + 'rem'"
                                 [style.top]="timeToOffset(event.date) + '%'"
@@ -153,7 +155,7 @@ import {
                                     endToOffset(event.duration) + '%'
                                 "
                                 (click)="viewEvent(event, space.id)"
-                                [matTooltip]="eventTooltip(event)"
+                                [appTooltip]="eventTooltip(event)"
                             >
                                 <div
                                     class="border-base-200 bg-base-100 hover:bg-base-200 relative h-full w-full overflow-hidden rounded-lg border px-3 py-1 text-xs shadow-sm"
@@ -240,8 +242,7 @@ import {
         DateOptionsComponent,
         TranslatePipe,
         RoomBookingSearchComponent,
-        MatRippleModule,
-        MatTooltipModule,
+        TooltipDirective,
     ],
 })
 export class RoomBookingsTimelineComponent
@@ -249,7 +250,7 @@ export class RoomBookingsTimelineComponent
     implements OnInit
 {
     private _state = inject(EventsStateService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _settings = inject(SettingsService);
     private _org = inject(OrganisationService);
     private _building = this._org.active_building;

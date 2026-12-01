@@ -11,10 +11,6 @@ import { queryCateringItems } from '@placeos/assets';
 import { setToken } from '@placeos/ts-client';
 
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
 import {
     CateringItem,
     i18n,
@@ -27,7 +23,11 @@ import {
 } from '@placeos/common';
 import {
     AnnounceDirective,
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
+    SpinnerComponent,
     TranslatePipe,
 } from '@placeos/components';
 import { getGuestCateringItem, setGuestCateringItem } from '@placeos/users';
@@ -52,8 +52,8 @@ import { parseTokenFromUrl } from './token-from-url';
                     {{ 'APP.VISITOR_KIOSK.BEVERAGE_MSG' | translate }}
                 </h1>
                 <div class="w-full">
-                    <mat-form-field appearance="outline" class="w-full">
-                        <mat-select
+                    <app-form-field class="w-full">
+                        <app-select
                             aria-labelledby="checkin-preferences-title"
                             [(ngModel)]="beverage"
                             [placeholder]="
@@ -61,12 +61,12 @@ import { parseTokenFromUrl } from './token-from-url';
                             "
                         >
                             @for (item of menu(); track item) {
-                                <mat-option [value]="item">
+                                <app-option [value]="item">
                                     {{ item.name }}
-                                </mat-option>
+                                </app-option>
                             }
-                        </mat-select>
-                    </mat-form-field>
+                        </app-select>
+                    </app-form-field>
                 </div>
                 @if (has_beverage()) {
                     <div
@@ -79,7 +79,7 @@ import { parseTokenFromUrl } from './token-from-url';
                 <div class="flex w-full items-center justify-end">
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="w-32"
                         [disabled]="has_beverage()"
                         (click)="update()"
@@ -94,7 +94,7 @@ import { parseTokenFromUrl } from './token-from-url';
                 </div>
                 <a
                     icon
-                    matRipple
+                    ripple
                     class="absolute top-2 right-2"
                     [routerLink]="['/welcome']"
                     [attr.aria-label]="'COMMON.CLOSE' | translate"
@@ -108,7 +108,7 @@ import { parseTokenFromUrl } from './token-from-url';
                 animate.enter="motion-fade-in"
                 class="bg-base-100 relative flex h-80 w-md flex-col items-center justify-center space-y-2 overflow-hidden rounded-sm p-8 shadow-sm"
             >
-                <mat-spinner [diameter]="32" aria-hidden="true"></mat-spinner>
+                <app-spinner [diameter]="32" aria-hidden="true"></app-spinner>
                 <div announce>
                     {{
                         (type() === 'menu'
@@ -133,11 +133,11 @@ import { parseTokenFromUrl } from './token-from-url';
         FormsModule,
         TranslatePipe,
         IconComponent,
-        MatProgressSpinnerModule,
-        MatRippleModule,
+        SpinnerComponent,
         RouterModule,
-        MatFormFieldModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
     ],
 })
 export class CheckinPreferencesComponent implements OnInit {

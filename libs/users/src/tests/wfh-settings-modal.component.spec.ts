@@ -1,11 +1,6 @@
 vi.mock('@placeos/ts-client');
 
 import { FormsModule } from '@angular/forms';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import {
     currentUser,
@@ -16,6 +11,11 @@ import {
 import * as ts_client from '@placeos/ts-client';
 import { MockComponent } from 'ng-mocks';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TimeFieldComponent } from 'libs/form-fields/src/lib/time-field.component';
 import { WFHSettingsModalComponent } from '../lib/wfh-settings-modal.component';
@@ -31,18 +31,18 @@ describe('WFHSettingsModalComponent', () => {
     const createComponent = createComponentFactory({
         component: WFHSettingsModalComponent,
         providers: [
-            { provide: MatDialogRef, useValue: { close: close_fn } },
-            { provide: MAT_DIALOG_DATA, useValue: {} },
+            { provide: DialogRef, useValue: { close: close_fn } },
+            { provide: DIALOG_DATA, useValue: {} },
         ],
         declarations: [
             MockComponent(IconComponent),
             MockComponent(TimeFieldComponent),
         ],
         imports: [
-            MatCheckboxModule,
-            MatProgressSpinnerModule,
-            MatFormFieldModule,
-            MatSelectModule,
+            SpinnerComponent,
+            FormFieldComponent,
+            SelectComponent,
+            OptionComponent,
             FormsModule,
         ],
     });
@@ -51,7 +51,7 @@ describe('WFHSettingsModalComponent', () => {
         createComponent({
             providers: [
                 {
-                    provide: MAT_DIALOG_DATA,
+                    provide: DIALOG_DATA,
                     useValue: { local: true, preferences },
                 },
             ],
@@ -110,7 +110,7 @@ describe('WFHSettingsModalComponent', () => {
         spectator = createWithPreferences([]);
         expect('a-time-field').not.toExist();
         // Days start on Sunday, so index 3 is Wednesday
-        spectator.click(spectator.queryAll('mat-checkbox input')[3]);
+        spectator.click(spectator.queryAll('input[type=checkbox]')[3]);
         await spectator.fixture.whenStable();
         spectator.detectChanges();
         expect(spectator.component.weekdays_enabled()).toEqual({ 3: true });
@@ -241,6 +241,6 @@ describe('WFHSettingsModalComponent', () => {
 
         expect(close_fn).not.toHaveBeenCalled();
         expect(spectator.component.loading()).toBe(false);
-        expect(spectator.inject(MatDialogRef).disableClose).toBe(false);
+        expect(spectator.inject(DialogRef).disableClose).toBe(false);
     });
 });

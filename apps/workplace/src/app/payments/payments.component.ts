@@ -8,11 +8,9 @@ import {
     signal,
     untracked,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router } from '@angular/router';
 
+import { Dialog } from '@angular/cdk/dialog';
 import {
     currentUser,
     currentUserLoaded,
@@ -24,6 +22,7 @@ import {
 import {
     IconComponent,
     openConfirmModal,
+    SpinnerComponent,
     TranslatePipe,
 } from '@placeos/components';
 import {
@@ -59,7 +58,7 @@ const PAGE_SIZE = 20;
                     <nav class="bg-base-100 flex rounded-lg p-1">
                         @for (item of tabs(); track item.id) {
                             <button
-                                matRipple
+                                ripple
                                 class="flex-1 rounded-md px-3 py-2 text-sm"
                                 [name]="'tab-' + item.id"
                                 [attr.aria-pressed]="tab() === item.id"
@@ -78,7 +77,7 @@ const PAGE_SIZE = 20;
                             class="bg-base-100 flex flex-col items-center gap-2 rounded-lg p-8 text-center"
                         >
                             <p>{{ error() }}</p>
-                            <button btn matRipple (click)="load()">
+                            <button btn ripple (click)="load()">
                                 {{ 'COMMON.RETRY' | translate }}
                             </button>
                         </div>
@@ -89,7 +88,7 @@ const PAGE_SIZE = 20;
                                     @for (item of payments(); track item.id) {
                                         <li>
                                             <button
-                                                matRipple
+                                                ripple
                                                 class="bg-base-100 flex w-full items-center gap-4 rounded-lg p-4 text-left shadow-sm"
                                                 (click)="view(item)"
                                             >
@@ -186,7 +185,7 @@ const PAGE_SIZE = 20;
                                             @if (item.pdf_url || item.url) {
                                                 <a
                                                     icon
-                                                    matRipple
+                                                    ripple
                                                     target="_blank"
                                                     rel="noopener"
                                                     [href]="
@@ -246,7 +245,7 @@ const PAGE_SIZE = 20;
                                             </div>
                                             <button
                                                 icon
-                                                matRipple
+                                                ripple
                                                 [attr.aria-label]="
                                                     'PAYMENTS.REMOVE_METHOD'
                                                         | translate
@@ -273,7 +272,7 @@ const PAGE_SIZE = 20;
                                 </ul>
                                 <button
                                     btn
-                                    matRipple
+                                    ripple
                                     name="add-method"
                                     class="w-full"
                                     (click)="addMethod()"
@@ -285,12 +284,12 @@ const PAGE_SIZE = 20;
                         }
                         @if (loading()) {
                             <div class="flex justify-center p-4">
-                                <mat-spinner diameter="32"></mat-spinner>
+                                <app-spinner diameter="32"></app-spinner>
                             </div>
                         } @else if (cursor()) {
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 class="inverse w-full"
                                 (click)="load(true)"
                             >
@@ -307,8 +306,7 @@ const PAGE_SIZE = 20;
         DatePipe,
         FooterMenuComponent,
         IconComponent,
-        MatProgressSpinnerModule,
-        MatRippleModule,
+        SpinnerComponent,
         PaymentAmountPipe,
         PaymentStatusComponent,
         TopbarComponent,
@@ -318,7 +316,7 @@ const PAGE_SIZE = 20;
 export class PaymentsComponent implements OnInit {
     private _payments = inject(PaymentsService);
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _router = inject(Router);
 
     public readonly tab = signal<PaymentsTab>('payments');
@@ -416,8 +414,7 @@ export class PaymentsComponent implements OnInit {
     public view(payment: Payment) {
         this._dialog
             .open(PaymentDetailsModalComponent, { data: { payment } })
-            .afterClosed()
-            .subscribe(() => this.load());
+            .closed.subscribe(() => this.load());
     }
 
     public async addMethod() {

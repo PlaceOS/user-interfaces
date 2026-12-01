@@ -130,7 +130,7 @@ describe('SystemSearchFieldComponent', () => {
         spectator.click('input');
         spectator.detectChanges();
 
-        const name = document.querySelector('mat-option [name]');
+        const name = document.querySelector('app-option [name]');
         expect(name?.textContent).toBe('<img src="https://x.test/a">');
         expect(name?.querySelector('img')).toBeNull();
     });

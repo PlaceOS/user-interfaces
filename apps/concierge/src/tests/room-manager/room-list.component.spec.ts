@@ -1,7 +1,7 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 import { signal } from '@angular/core';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { setNotifyOutlet, SettingsService } from '@placeos/common';
+import { clearToasts, SettingsService, toasts } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 
 import { RoomListComponent } from '../../app/room-manager/room-list.component';
@@ -11,7 +11,6 @@ describe('RoomListComponent', () => {
     let spectator: Spectator<RoomListComponent>;
     let manager: any;
     let clipboard: any;
-    let notify_open: ReturnType<typeof vi.fn>;
 
     const createComponent = createComponentFactory({
         component: RoomListComponent,
@@ -32,18 +31,14 @@ describe('RoomListComponent', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         spectator = createComponent({ detectChanges: false });
         manager = spectator.inject(RoomManagementService);
         clipboard = spectator.inject(Clipboard);
     });
 
     afterEach(() => {
-        setNotifyOutlet(null, true);
+        clearToasts();
     });
 
     it('should delegate room row actions to the management service', () => {
@@ -59,16 +54,14 @@ describe('RoomListComponent', () => {
     it('should notify when copying a room id succeeds', () => {
         spectator.component.copyToClipboard('sys-1');
         expect(clipboard.copy).toHaveBeenCalledWith('sys-1');
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['success'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'success' }),
         );
     });
 
     it('should not notify when copying a room id fails', () => {
         clipboard.copy.mockReturnValue(false);
         spectator.component.copyToClipboard('sys-1');
-        expect(notify_open).not.toHaveBeenCalled();
+        expect(toasts()).toEqual([]);
     });
 });

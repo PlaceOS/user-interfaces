@@ -1,18 +1,18 @@
+import { DialogRef } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
-import { MatBottomSheetRef } from '@angular/material/bottom-sheet';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { BookingFormService } from '@placeos/bookings';
 import {
+    clearToasts,
     OrganisationService,
-    setNotifyOutlet,
     SettingsService,
+    toasts,
 } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 import { BookLockerFlowConfirmComponent } from '../../../app/book/locker-flow/locker-flow-confirm.component';
 
 describe('BookLockerFlowConfirmComponent', () => {
     let spectator: Spectator<BookLockerFlowConfirmComponent>;
-    let notify_open: any;
     let model: ReturnType<typeof signal<Record<string, unknown>>>;
     let options: ReturnType<typeof signal<Record<string, unknown>>>;
     let post_form: any;
@@ -59,16 +59,12 @@ describe('BookLockerFlowConfirmComponent', () => {
                     display_name: 'L1',
                 })),
             } as any),
-            MockProvider(MatBottomSheetRef, { dismiss: vi.fn() }),
+            MockProvider(DialogRef, { close: vi.fn() }),
         ],
     });
 
     beforeEach(() => {
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         model = signal(base_model());
         options = signal<Record<string, unknown>>({
             type: 'locker',
@@ -91,11 +87,11 @@ describe('BookLockerFlowConfirmComponent', () => {
                 } as any),
             ],
         });
-        dismiss = spectator.inject(MatBottomSheetRef).dismiss;
+        dismiss = spectator.inject(DialogRef).close;
         dismiss.mockClear();
     });
 
-    afterEach(() => setNotifyOutlet(null, true));
+    afterEach(() => clearToasts());
 
     it('should post a lone booking and dismiss with success', async () => {
         await spectator.component.postForm();
@@ -125,9 +121,9 @@ describe('BookLockerFlowConfirmComponent', () => {
     it('should notify the user with the raw error on failure', async () => {
         post_form.mockRejectedValueOnce('Locker unavailable');
         await spectator.component.postForm();
-        expect(
-            notify_open.mock.calls.some((c) => c[0] === 'Locker unavailable'),
-        ).toBe(true);
+        expect(toasts().some((t) => t.message === 'Locker unavailable')).toBe(
+            true,
+        );
         expect(dismiss).not.toHaveBeenCalledWith(true);
     });
 

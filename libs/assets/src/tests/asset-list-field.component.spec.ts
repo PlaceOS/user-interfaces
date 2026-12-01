@@ -20,7 +20,7 @@ describe('AssetListFieldComponent', () => {
     let exact_time = false;
     const disabled_rooms = signal<string[]>([]);
     const open_dialog = vi.fn(() => ({
-        afterClosed: () => of(dialog_result),
+        closed: of(dialog_result),
         componentInstance: {
             offset: () => 0,
             exact_time: () => exact_time,

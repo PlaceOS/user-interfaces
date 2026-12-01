@@ -1,9 +1,9 @@
 import { Component, inject, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { SettingsService, Space } from '@placeos/common';
 import { generateQRCode } from '@placeos/common/qr-code';
 
+import { DIALOG_DATA } from '@angular/cdk/dialog';
+import { DialogCloseDirective } from 'libs/components/src/lib/controls/dialog';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 
@@ -22,8 +22,8 @@ const DEFAULT_PATH = `workplace/#/explore?space={{id}}`;
             <button
                 [attr.aria-label]="'COMMON.CLOSE' | translate"
                 icon
-                matRipple
-                mat-dialog-close
+                ripple
+                appDialogClose
             >
                 <icon>close</icon>
             </button>
@@ -33,12 +33,12 @@ const DEFAULT_PATH = `workplace/#/explore?space={{id}}`;
         </main>
     `,
     styles: [``],
-    imports: [TranslatePipe, MatRippleModule, IconComponent],
+    imports: [TranslatePipe, IconComponent, DialogCloseDirective],
 })
 export class ExploreBookQrComponent {
     _data = inject<{
         space: Space;
-    }>(MAT_DIALOG_DATA);
+    }>(DIALOG_DATA);
     private _settings = inject(SettingsService);
 
     public readonly space = signal(this._data.space);

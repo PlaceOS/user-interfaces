@@ -1,8 +1,8 @@
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Spectator, createComponentFactory } from '@ngneat/spectator/vitest';
 import { BuildingLevel, OrganisationService } from '@placeos/common';
 import { MockComponent } from 'ng-mocks';
 
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { InteractiveMapComponent } from '../lib/interactive-map.component';
 import {
     Locatable,
@@ -21,7 +21,7 @@ describe('MapLocateModalComponent', () => {
     const createComponent = createComponentFactory({
         component: MapLocateModalComponent,
         providers: [
-            { provide: MAT_DIALOG_DATA, useValue: {} },
+            { provide: DIALOG_DATA, useValue: {} },
             { provide: OrganisationService, useValue: { levelWithID } },
         ],
         overrideComponents: [
@@ -37,7 +37,7 @@ describe('MapLocateModalComponent', () => {
 
     const create = (item: Locatable) =>
         (spectator = createComponent({
-            providers: [{ provide: MAT_DIALOG_DATA, useValue: { item } }],
+            providers: [{ provide: DIALOG_DATA, useValue: { item } }],
         }));
 
     const item = (level: BuildingLevel): Locatable => ({

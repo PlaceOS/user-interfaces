@@ -13,14 +13,6 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
     PlaceModuleBinding,
@@ -46,7 +38,16 @@ import {
     remoteSetupModule,
 } from '@placeos/common';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { openConfirmModal } from './confirm-modal.component';
+import {
+    AutocompleteComponent,
+    AutocompleteTriggerDirective,
+} from './controls/autocomplete.component';
+import { FormFieldComponent } from './controls/form-field.component';
+import { OptionComponent } from './controls/option.component';
+import { SelectComponent } from './controls/select.component';
+import { SpinnerComponent } from './controls/spinner.component';
 import { IconComponent } from './icon.component';
 import { TranslatePipe } from './translate.pipe';
 
@@ -92,7 +93,7 @@ const APP_NAMES: Record<RemoteSetupApp, string> = {
                     @if (device_id()) {
                         <button
                             icon
-                            matRipple
+                            ripple
                             class="-ml-2"
                             [attr.aria-label]="'COMMON.BACK' | translate"
                             (click)="selectDevice('')"
@@ -110,7 +111,7 @@ const APP_NAMES: Record<RemoteSetupApp, string> = {
                             class="flex justify-center p-8"
                             animate.enter="motion-fade-in"
                         >
-                            <mat-spinner [diameter]="32" aria-hidden="true" />
+                            <app-spinner [diameter]="32" aria-hidden="true" />
                         </div>
                     }
                     @case ('unavailable') {
@@ -124,37 +125,35 @@ const APP_NAMES: Record<RemoteSetupApp, string> = {
                     }
                     @case ('list') {
                         <form
-                            class="flex items-start gap-2 px-4 pt-4"
+                            class="flex flex-col px-4 pt-4"
                             animate.enter="motion-fade-in"
                             (ngSubmit)="selectDevice(device_input())"
                         >
-                            <mat-form-field
-                                appearance="outline"
-                                class="min-w-0 flex-1"
-                            >
-                                <mat-label>
-                                    {{
-                                        'COMMON.REMOTE_SETUP_DEVICE_ID'
-                                            | translate
-                                    }}
-                                </mat-label>
-                                <input
-                                    matInput
-                                    name="device"
-                                    autocomplete="off"
-                                    [(ngModel)]="device_input"
-                                    placeholder="DEV-..."
-                                />
-                            </mat-form-field>
-                            <button
-                                btn
-                                matRipple
-                                type="submit"
-                                class="h-14"
-                                [disabled]="!device_input().trim()"
-                            >
-                                {{ 'COMMON.REMOTE_SETUP_OPEN' | translate }}
-                            </button>
+                            <label for="remote-setup-device">
+                                {{
+                                    'COMMON.REMOTE_SETUP_DEVICE_ID' | translate
+                                }}
+                            </label>
+                            <div class="flex items-start gap-2">
+                                <app-form-field class="min-w-0 flex-1">
+                                    <input
+                                        id="remote-setup-device"
+                                        name="device"
+                                        autocomplete="off"
+                                        [(ngModel)]="device_input"
+                                        placeholder="DEV-..."
+                                    />
+                                </app-form-field>
+                                <button
+                                    btn
+                                    ripple
+                                    type="submit"
+                                    class="h-14"
+                                    [disabled]="!device_input().trim()"
+                                >
+                                    {{ 'COMMON.REMOTE_SETUP_OPEN' | translate }}
+                                </button>
+                            </div>
                         </form>
                         <h2
                             class="px-4 pb-2 font-medium"
@@ -170,7 +169,7 @@ const APP_NAMES: Record<RemoteSetupApp, string> = {
                                 <li>
                                     <button
                                         device
-                                        matRipple
+                                        ripple
                                         class="hover:bg-base-200 flex w-full items-center gap-3 px-4 py-3 text-left"
                                         (click)="selectDevice(item.id)"
                                     >
@@ -231,44 +230,42 @@ const APP_NAMES: Record<RemoteSetupApp, string> = {
                                 }}
                             </p>
                             @if (apps().length > 1) {
-                                <mat-form-field appearance="outline">
-                                    <mat-label>
-                                        {{
-                                            'COMMON.REMOTE_SETUP_APP'
-                                                | translate
-                                        }}
-                                    </mat-label>
-                                    <mat-select
+                                <label id="remote-setup-clear-app">
+                                    {{ 'COMMON.REMOTE_SETUP_APP' | translate }}
+                                </label>
+                                <app-form-field>
+                                    <app-select
+                                        aria-labelledby="remote-setup-clear-app"
                                         name="clear_app"
                                         [(ngModel)]="clear_app"
                                     >
                                         @for (app of apps(); track app) {
-                                            <mat-option [value]="app">
+                                            <app-option [value]="app">
                                                 {{ appName(app) | translate }}
-                                            </mat-option>
+                                            </app-option>
                                         }
-                                    </mat-select>
-                                </mat-form-field>
+                                    </app-select>
+                                </app-form-field>
                             }
-                            <mat-form-field appearance="outline">
-                                <mat-label>
-                                    {{ 'COMMON.BOOTSTRAP_LABEL' | translate }}
-                                </mat-label>
+                            <label for="remote-setup-clear-system">
+                                {{ 'COMMON.BOOTSTRAP_LABEL' | translate }}
+                            </label>
+                            <app-form-field>
                                 <input
-                                    matInput
+                                    id="remote-setup-clear-system"
                                     name="clear_system"
                                     autocomplete="off"
                                     [(ngModel)]="clear_system_id"
-                                    [matAutocomplete]="clear_auto"
+                                    [appAutocomplete]="clear_auto"
                                     [placeholder]="
                                         'COMMON.BOOTSTRAP_INPUT_PLACEHOLDER'
                                             | translate
                                     "
                                 />
-                            </mat-form-field>
-                            <mat-autocomplete #clear_auto="matAutocomplete">
+                            </app-form-field>
+                            <app-autocomplete #clear_auto="appAutocomplete">
                                 @for (option of systems(); track option.id) {
-                                    <mat-option [value]="option.id">
+                                    <app-option [value]="option.id">
                                         <div
                                             class="flex w-full items-center gap-4 leading-tight"
                                         >
@@ -286,12 +283,12 @@ const APP_NAMES: Record<RemoteSetupApp, string> = {
                                                 {{ option.id }}
                                             </div>
                                         </div>
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-autocomplete>
+                            </app-autocomplete>
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 type="submit"
                                 class="inverse"
                                 [disabled]="
@@ -310,24 +307,24 @@ const APP_NAMES: Record<RemoteSetupApp, string> = {
                             }}
                         </p>
                         @if (apps().length > 1) {
-                            <mat-form-field
-                                appearance="outline"
-                                class="-mb-4 w-full px-4"
-                            >
-                                <mat-label>
+                            <div class="-mb-4 w-full px-4">
+                                <label id="remote-setup-missing-app">
                                     {{ 'COMMON.REMOTE_SETUP_APP' | translate }}
-                                </mat-label>
-                                <mat-select
-                                    name="missing_app"
-                                    [(ngModel)]="missing_app"
-                                >
-                                    @for (app of apps(); track app) {
-                                        <mat-option [value]="app">
-                                            {{ appName(app) | translate }}
-                                        </mat-option>
-                                    }
-                                </mat-select>
-                            </mat-form-field>
+                                </label>
+                                <app-form-field>
+                                    <app-select
+                                        aria-labelledby="remote-setup-missing-app"
+                                        name="missing_app"
+                                        [(ngModel)]="missing_app"
+                                    >
+                                        @for (app of apps(); track app) {
+                                            <app-option [value]="app">
+                                                {{ appName(app) | translate }}
+                                            </app-option>
+                                        }
+                                    </app-select>
+                                </app-form-field>
+                            </div>
                         }
                         <ng-container [ngTemplateOutlet]="setup_form" />
                     }
@@ -384,24 +381,24 @@ const APP_NAMES: Record<RemoteSetupApp, string> = {
                 animate.enter="motion-fade-in"
                 (ngSubmit)="apply()"
             >
-                <mat-form-field appearance="outline">
-                    <mat-label>
-                        {{ 'COMMON.BOOTSTRAP_LABEL' | translate }}
-                    </mat-label>
+                <label for="remote-setup-system">
+                    {{ 'COMMON.BOOTSTRAP_LABEL' | translate }}
+                </label>
+                <app-form-field>
                     <input
-                        matInput
+                        id="remote-setup-system"
                         name="system"
                         autocomplete="off"
                         [(ngModel)]="system_id"
-                        [matAutocomplete]="auto"
+                        [appAutocomplete]="auto"
                         [placeholder]="
                             'COMMON.BOOTSTRAP_INPUT_PLACEHOLDER' | translate
                         "
                     />
-                </mat-form-field>
-                <mat-autocomplete #auto="matAutocomplete">
+                </app-form-field>
+                <app-autocomplete #auto="appAutocomplete">
                     @for (option of systems(); track option.id) {
-                        <mat-option [value]="option.id">
+                        <app-option [value]="option.id">
                             <div
                                 class="flex w-full items-center gap-4 leading-tight"
                             >
@@ -414,43 +411,48 @@ const APP_NAMES: Record<RemoteSetupApp, string> = {
                                     {{ option.id }}
                                 </div>
                             </div>
-                        </mat-option>
+                        </app-option>
                     }
-                </mat-autocomplete>
+                </app-autocomplete>
                 @if (setup_app() === 'signage') {
-                    <mat-form-field appearance="outline">
-                        <mat-label>
-                            {{ 'APP.SIGNAGE.BOOTSTRAP_TEMPLATE' | translate }}
-                        </mat-label>
-                        <mat-select name="template" [(ngModel)]="template_id">
-                            <mat-option value="">
+                    <label id="remote-setup-template">
+                        {{ 'APP.SIGNAGE.BOOTSTRAP_TEMPLATE' | translate }}
+                    </label>
+                    <app-form-field>
+                        <app-select
+                            name="template"
+                            aria-labelledby="remote-setup-template"
+                            [(ngModel)]="template_id"
+                        >
+                            <app-option value="">
                                 {{
                                     'APP.SIGNAGE.BOOTSTRAP_TEMPLATE_NONE'
                                         | translate
                                 }}
-                            </mat-option>
+                            </app-option>
                             @for (option of templates(); track option.id) {
-                                <mat-option [value]="option.id">
+                                <app-option [value]="option.id">
                                     {{ option.name }}
-                                </mat-option>
+                                </app-option>
                             }
-                        </mat-select>
-                    </mat-form-field>
+                        </app-select>
+                    </app-form-field>
                 }
                 @if (setup_app() === 'booking-panel') {
-                    <mat-checkbox
-                        name="event_view"
-                        class="pb-2"
-                        [(ngModel)]="event_view"
-                    >
+                    <label class="flex items-center gap-2 pb-2">
+                        <input
+                            type="checkbox"
+                            name="event_view"
+                            [(ngModel)]="event_view"
+                        />
                         {{ 'COMMON.REMOTE_SETUP_EVENT_VIEW' | translate }}
-                    </mat-checkbox>
+                    </label>
                 }
                 <ng-container [ngTemplateOutlet]="status" />
                 <div class="flex flex-col-reverse gap-2 sm:flex-row">
                     <button
                         btn
-                        matRipple
+                        ripple
                         clear
                         type="button"
                         class="inverse flex-1"
@@ -461,7 +463,7 @@ const APP_NAMES: Record<RemoteSetupApp, string> = {
                     </button>
                     <button
                         btn
-                        matRipple
+                        ripple
                         apply
                         type="submit"
                         class="flex-1"
@@ -479,7 +481,7 @@ const APP_NAMES: Record<RemoteSetupApp, string> = {
                     role="status"
                     class="bg-base-200 flex items-center gap-2 rounded-sm p-3 text-sm"
                 >
-                    <mat-spinner [diameter]="20" aria-hidden="true" />
+                    <app-spinner [diameter]="20" aria-hidden="true" />
                     {{ 'COMMON.REMOTE_SETUP_PENDING' | translate }}
                 </div>
             } @else if (done()) {
@@ -508,20 +510,19 @@ const APP_NAMES: Record<RemoteSetupApp, string> = {
         FormsModule,
         IconComponent,
         TranslatePipe,
-        MatAutocompleteModule,
-        MatCheckboxModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatProgressSpinnerModule,
-        MatRippleModule,
-        MatSelectModule,
+        AutocompleteComponent,
+        AutocompleteTriggerDirective,
+        OptionComponent,
+        FormFieldComponent,
+        SpinnerComponent,
+        SelectComponent,
     ],
 })
 export class RemoteSetupFlowComponent {
     private _route = inject(ActivatedRoute);
     private _router = inject(Router);
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private readonly _query_params = toSignal(this._route.queryParamMap, {
         initialValue: this._route.snapshot.queryParamMap,
     });

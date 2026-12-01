@@ -1,12 +1,8 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import {
-    DIALOG_TITLE_STYLES,
+    DialogCloseDirective,
+    DialogTitleDirective,
     IconComponent,
     TranslatePipe,
 } from '@placeos/components';
@@ -21,14 +17,14 @@ import { SignageGroupAdminService } from './signage-group-admin.service';
         <header
             class="bg-base-200 sticky top-0 z-10 m-2 w-[calc(100%-1rem)] rounded-sm border-none p-2"
         >
-            <h2 mat-dialog-title class="px-2 text-xl font-medium">
+            <h2 appDialogTitle class="px-2 text-xl font-medium">
                 {{ 'SIGNAGE_MANAGER.ADD_ZONE_TITLE' | translate }}
             </h2>
             <button
                 icon
                 type="button"
-                matRipple
-                mat-dialog-close
+                ripple
+                appDialogClose
                 [attr.aria-label]="'SIGNAGE_MANAGER.CLOSE_ADD_ZONE' | translate"
             >
                 <icon>close</icon>
@@ -44,10 +40,9 @@ import { SignageGroupAdminService } from './signage-group-admin.service';
             />
         </div>
     `,
-    styles: [DIALOG_TITLE_STYLES],
     imports: [
-        MatRippleModule,
-        MatDialogModule,
+        DialogCloseDirective,
+        DialogTitleDirective,
         IconComponent,
         TranslatePipe,
         ZoneSelectTreeComponent,
@@ -55,11 +50,9 @@ import { SignageGroupAdminService } from './signage-group-admin.service';
 })
 export class SignageGroupZoneSelectModalComponent {
     private readonly _group_admin = inject(SignageGroupAdminService);
-    private readonly _data = inject<{ exclude_ids?: string[] }>(
-        MAT_DIALOG_DATA,
-    );
+    private readonly _data = inject<{ exclude_ids?: string[] }>(DIALOG_DATA);
     private readonly _dialog_ref = inject(
-        MatDialogRef<SignageGroupZoneSelectModalComponent>,
+        DialogRef<PlaceZone, SignageGroupZoneSelectModalComponent>,
     );
 
     public readonly list = new PagedSearch<PlaceZone>(

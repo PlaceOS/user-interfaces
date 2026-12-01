@@ -4,7 +4,7 @@ import {
     UnauthorisedComponent,
 } from '@placeos/components';
 
-/** Lazy load the catering views so their Material and catering code stays out of the initial bundle */
+/** Lazy load the catering views so their control and catering code stays out of the initial bundle */
 const loadCatering = () =>
     import('./catering.component').then((m) => m.CateringComponent);
 

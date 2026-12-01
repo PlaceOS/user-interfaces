@@ -1,9 +1,12 @@
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { Component, EventEmitter, Signal, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { AssetCategory } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    DialogCloseDirective,
+    IconComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import { removeAssetCategory } from '@placeos/ts-client';
 
 @Component({
@@ -17,8 +20,8 @@ import { removeAssetCategory } from '@placeos/ts-client';
             </h2>
             <button
                 icon
-                matRipple
-                mat-dialog-close
+                ripple
+                appDialogClose
                 [aria-label]="'COMMON.CLOSE' | translate"
             >
                 <icon>close</icon>
@@ -35,8 +38,8 @@ import { removeAssetCategory } from '@placeos/ts-client';
                         </div>
                         <button
                             icon
-                            matRipple
-                            [matTooltip]="
+                            ripple
+                            [appTooltip]="
                                 'APP.CONCIERGE.ASSETS_CATEGORY_EDIT' | translate
                             "
                             class="border-secondary text-secondary h-12 w-12 rounded-sm border"
@@ -49,8 +52,8 @@ import { removeAssetCategory } from '@placeos/ts-client';
                         </button>
                         <button
                             icon
-                            matRipple
-                            [matTooltip]="
+                            ripple
+                            [appTooltip]="
                                 'APP.CONCIERGE.ASSETS_CATEGORY_REMOVE'
                                     | translate
                             "
@@ -69,7 +72,7 @@ import { removeAssetCategory } from '@placeos/ts-client';
         </main>
         <button
             btn
-            matRipple
+            ripple
             class="m-2 flex w-[calc(100%-1rem)] items-center justify-center space-x-2"
             (click)="edit()"
         >
@@ -81,18 +84,17 @@ import { removeAssetCategory } from '@placeos/ts-client';
     `,
     styles: [``],
     imports: [
-        MatRippleModule,
         TranslatePipe,
         IconComponent,
-        MatTooltipModule,
-        MatDialogModule,
+        TooltipDirective,
+        DialogCloseDirective,
     ],
 })
 export class AssetCategoryManagementModalComponent {
     private _data = inject<{
         list: Signal<AssetCategory[]>;
         edit: (i?) => any;
-    }>(MAT_DIALOG_DATA);
+    }>(DIALOG_DATA);
 
     public readonly changed = new EventEmitter();
     public readonly list = this._data.list;

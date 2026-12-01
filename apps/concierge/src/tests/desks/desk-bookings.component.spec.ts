@@ -1,9 +1,9 @@
 import { signal } from '@angular/core';
-import { MatMenuModule } from '@angular/material/menu';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { ActionIconComponent } from '@placeos/components';
 import { MockComponent, MockProvider } from 'ng-mocks';
 
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { Booking, SettingsService } from '@placeos/common';
 import { IconComponent, SimpleTableComponent } from '@placeos/components';
 import { DeskBookingsComponent } from '../../app/desks/desk-bookings.component';
@@ -37,7 +37,7 @@ describe('DeskBookingsComponent', () => {
             MockComponent(ActionIconComponent),
             MockComponent(IconComponent),
         ],
-        imports: [MatMenuModule],
+        imports: [CdkMenu, CdkMenuItem, CdkMenuTrigger],
     });
 
     beforeEach(() => {
@@ -75,13 +75,13 @@ describe('DeskBookingsComponent', () => {
         scrollIntoView(0);
         spectator.detectChanges();
         expect(state.nextPage).toHaveBeenCalledTimes(1);
-        expect(spectator.query('mat-spinner')).toBeTruthy();
+        expect(spectator.query('app-spinner')).toBeTruthy();
 
         finishPage();
         await page;
         await Promise.resolve();
         spectator.detectChanges();
-        expect(spectator.query('mat-spinner')).toBeFalsy();
+        expect(spectator.query('app-spinner')).toBeFalsy();
 
         // A new sentinel renders after the page loads, so a list that still
         // does not fill the view keeps loading
@@ -119,7 +119,7 @@ describe('DeskBookingsComponent', () => {
             ]);
             await spectator.fixture.whenStable();
             const triggers = spectator.queryAll<HTMLButtonElement>(
-                'button[matRipple][class*="rounded-3xl"]',
+                'button[ripple][class*="rounded-3xl"]',
             );
             expect(triggers).toHaveLength(2);
             expect(triggers.every((button) => button.disabled)).toBe(true);
@@ -136,7 +136,7 @@ describe('DeskBookingsComponent', () => {
         ]);
         await spectator.fixture.whenStable();
         const triggers = spectator.queryAll<HTMLButtonElement>(
-            'button[matRipple][class*="rounded-3xl"]',
+            'button[ripple][class*="rounded-3xl"]',
         );
         expect(triggers).toHaveLength(2);
         expect(triggers.every((button) => !button.disabled)).toBe(true);
@@ -147,7 +147,7 @@ describe('DeskBookingsComponent', () => {
         bookings.set([new Booking({ id: 'booking-1', rejected: true })]);
         await spectator.fixture.whenStable();
         expect(
-            spectator.query('button[icon][matRipple][matMenuTriggerFor]'),
+            spectator.query('button[icon][ripple][cdkMenuTriggerFor]'),
         ).not.toExist();
         expect(
             spectator.query('[data-testid="desk-booking-history"]'),

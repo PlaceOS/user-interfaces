@@ -1,5 +1,4 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { MatTabsModule } from '@angular/material/tabs';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { AsyncHandler, SettingsService } from '@placeos/common';
 import { TranslatePipe } from '@placeos/components';
@@ -17,19 +16,21 @@ import { ParkingTopbarComponent } from './parking-topbar.component';
                 @if (section() === 'manage') {
                     <div class="px-8 pb-2">
                         <nav
-                            mat-tab-nav-bar
-                            class="bg-base-200 overflow-hidden rounded-sm"
-                            [tabPanel]="tabPanel"
+                            class="tabs bg-base-200 overflow-hidden rounded-sm"
                         >
                             <a
-                                mat-tab-link
+                                class="tab"
+                                ripple
                                 [routerLink]="[
                                     '/book',
                                     'parking',
                                     'manage',
                                     'spaces',
                                 ]"
-                                [active]="view() === 'spaces'"
+                                [class.active]="view() === 'spaces'"
+                                [attr.aria-current]="
+                                    view() === 'spaces' ? 'page' : null
+                                "
                             >
                                 {{
                                     'APP.CONCIERGE.PARKING_TAB_SPACES'
@@ -38,14 +39,18 @@ import { ParkingTopbarComponent } from './parking-topbar.component';
                             </a>
                             @if (!hide_users) {
                                 <a
-                                    mat-tab-link
+                                    class="tab"
+                                    ripple
                                     [routerLink]="[
                                         '/book',
                                         'parking',
                                         'manage',
                                         'users',
                                     ]"
-                                    [active]="view() === 'users'"
+                                    [class.active]="view() === 'users'"
+                                    [attr.aria-current]="
+                                        view() === 'users' ? 'page' : null
+                                    "
                                 >
                                     {{
                                         'APP.CONCIERGE.PARKING_TAB_USERS'
@@ -55,14 +60,18 @@ import { ParkingTopbarComponent } from './parking-topbar.component';
                             }
                             @if (!hide_vehicles) {
                                 <a
-                                    mat-tab-link
+                                    class="tab"
+                                    ripple
                                     [routerLink]="[
                                         '/book',
                                         'parking',
                                         'manage',
                                         'fleet',
                                     ]"
-                                    [active]="view() === 'fleet'"
+                                    [class.active]="view() === 'fleet'"
+                                    [attr.aria-current]="
+                                        view() === 'fleet' ? 'page' : null
+                                    "
                                 >
                                     {{
                                         'APP.CONCIERGE.PARKING_TAB_FLEET'
@@ -71,19 +80,22 @@ import { ParkingTopbarComponent } from './parking-topbar.component';
                                 </a>
                             }
                             <a
-                                mat-tab-link
+                                class="tab"
+                                ripple
                                 [routerLink]="[
                                     '/book',
                                     'parking',
                                     'manage',
                                     'map',
                                 ]"
-                                [active]="view() === 'map'"
+                                [class.active]="view() === 'map'"
+                                [attr.aria-current]="
+                                    view() === 'map' ? 'page' : null
+                                "
                             >
                                 {{ 'COMMON.MAP' | translate }}
                             </a>
                         </nav>
-                        <mat-tab-nav-panel #tabPanel></mat-tab-nav-panel>
                     </div>
                 }
                 <div class="relative h-1/2 w-full flex-1 overflow-auto">
@@ -134,7 +146,6 @@ import { ParkingTopbarComponent } from './parking-topbar.component';
     ],
     imports: [
         ApplicationSidebarComponent,
-        MatTabsModule,
         RouterModule,
         ParkingTopbarComponent,
         TranslatePipe,

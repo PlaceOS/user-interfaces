@@ -33,7 +33,7 @@ test.describe('US-BOOTSTRAP-001: Select Building Region', () => {
         await page.waitForTimeout(2000);
 
         // Region selector may or may not be visible depending on mock data
-        const regionSelect = page.locator('mat-select[building]').first();
+        const regionSelect = page.locator('app-select[building]').first();
         const count = await regionSelect.count();
         expect(count).toBeGreaterThanOrEqual(0);
     });
@@ -53,7 +53,7 @@ test.describe('US-BOOTSTRAP-002: Select Building', () => {
         await page.waitForTimeout(2000);
 
         // Building selector should be visible
-        const buildingSelect = page.locator('mat-select[building]');
+        const buildingSelect = page.locator('app-select[building]');
         const count = await buildingSelect.count();
         expect(count).toBeGreaterThanOrEqual(0);
     });
@@ -65,7 +65,7 @@ test.describe('US-BOOTSTRAP-002: Select Building', () => {
         // Wait for org data to load
         await page.waitForTimeout(2000);
 
-        const buildingSelect = page.locator('mat-select[building]').first();
+        const buildingSelect = page.locator('app-select[building]').first();
         const isVisible = await buildingSelect.isVisible().catch(() => false);
 
         if (isVisible) {
@@ -73,7 +73,7 @@ test.describe('US-BOOTSTRAP-002: Select Building', () => {
             await page.waitForTimeout(500);
 
             // Dropdown panel should appear
-            const panel = page.locator('.cdk-overlay-pane mat-option');
+            const panel = page.locator('app-option');
             const count = await panel.count();
             expect(count).toBeGreaterThanOrEqual(0);
         }
@@ -96,7 +96,7 @@ test.describe('US-BOOTSTRAP-003: Select Floor Level', () => {
         await page.waitForTimeout(2000);
 
         // Level selector should appear after building selection
-        const levelSelect = page.locator('mat-select[level]');
+        const levelSelect = page.locator('app-select[level]');
         const count = await levelSelect.count();
         expect(count).toBeGreaterThanOrEqual(0);
     });
@@ -300,7 +300,7 @@ test.describe('Bootstrap - Loading States', () => {
         await page.locator('[bootstrap]').waitFor({ timeout: LOAD_TIMEOUT });
 
         // Loading indicator may or may not be visible depending on timing
-        const spinner = page.locator('mat-spinner, [loader], .loading');
+        const spinner = page.locator('app-spinner, [loader], .loading');
         const count = await spinner.count();
         expect(count).toBeGreaterThanOrEqual(0);
     });

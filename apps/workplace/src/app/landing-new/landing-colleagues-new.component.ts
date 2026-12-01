@@ -1,9 +1,7 @@
+import { Dialog } from '@angular/cdk/dialog';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatMenuModule } from '@angular/material/menu';
 import { Router } from '@angular/router';
 import { BookingFormService } from '@placeos/bookings';
 import {
@@ -58,7 +56,7 @@ import { landingFeatures } from './landing-features';
                     @if (can_book_group_desk()) {
                         <button
                             btn
-                            matRipple
+                            ripple
                             name="book-desk-selected"
                             class="flex-1 space-x-2 text-sm"
                             (click)="bookDeskWithSelected()"
@@ -72,7 +70,7 @@ import { landingFeatures } from './landing-features';
                     @if (features().includes('spaces')) {
                         <button
                             btn
-                            matRipple
+                            ripple
                             name="book-room-selected"
                             class="flex-1 space-x-2 text-sm"
                             (click)="bookMeetingWithSelected()"
@@ -92,13 +90,13 @@ import { landingFeatures } from './landing-features';
                             class="border-base-300 relative flex items-center space-x-2 overflow-hidden rounded border p-2"
                             [class.border-secondary]="isSelected(user)"
                         >
-                            <mat-checkbox
-                                [aria-label]="user.name"
+                            <input
+                                type="checkbox"
+                                [attr.aria-label]="user.name"
                                 [checked]="isSelected(user)"
                                 (change)="toggleSelection(user)"
                                 (click)="$event.stopPropagation()"
-                                class="-mx-1"
-                            ></mat-checkbox>
+                            />
                             <a-user-avatar [user]="user" />
                             <div
                                 class="flex w-16 flex-1 flex-col leading-tight"
@@ -114,8 +112,8 @@ import { landingFeatures } from './landing-features';
                             </div>
                             <button
                                 icon
-                                matRipple
-                                [matMenuTriggerFor]="menu"
+                                ripple
+                                [cdkMenuTriggerFor]="menu"
                                 [attr.aria-label]="
                                     'APP.WORKPLACE.COLLEAGUE_OPTIONS'
                                         | translate: { name: user.name }
@@ -123,88 +121,94 @@ import { landingFeatures } from './landing-features';
                             >
                                 <icon>more_vert</icon>
                             </button>
-                            <mat-menu #menu="matMenu">
-                                @if (features().includes('spaces')) {
+                            <ng-template #menu
+                                ><div cdkMenu>
+                                    @if (features().includes('spaces')) {
+                                        <button
+                                            cdkMenuItem
+                                            (click)="bookMeeting(user)"
+                                        >
+                                            <div
+                                                class="flex items-center space-x-2"
+                                            >
+                                                <icon class="text-2xl"
+                                                    >event</icon
+                                                >
+                                                <div>
+                                                    {{
+                                                        'APP.WORKPLACE.COLLEAGUES_BOOK_MEETING'
+                                                            | translate
+                                                    }}
+                                                </div>
+                                            </div>
+                                        </button>
+                                    }
+                                    @if (has_team_schedule()) {
+                                        <button
+                                            cdkMenuItem
+                                            (click)="toggleFavorite(user)"
+                                        >
+                                            <div
+                                                class="flex items-center space-x-2"
+                                            >
+                                                <icon class="text-2xl">{{
+                                                    isFavorite(user)
+                                                        ? 'star'
+                                                        : 'star_outline'
+                                                }}</icon>
+                                                <div>
+                                                    {{
+                                                        (isFavorite(user)
+                                                            ? 'APP.WORKPLACE.COLLEAGUES_REMOVE_FAVORITE'
+                                                            : 'APP.WORKPLACE.COLLEAGUES_ADD_FAVORITE'
+                                                        ) | translate
+                                                    }}
+                                                </div>
+                                            </div>
+                                        </button>
+                                        <button
+                                            cdkMenuItem
+                                            (click)="toggleTeamMember(user)"
+                                        >
+                                            <div
+                                                class="flex items-center space-x-2"
+                                            >
+                                                <icon class="text-2xl">{{
+                                                    isTeamMember(user)
+                                                        ? 'group_remove'
+                                                        : 'group_add'
+                                                }}</icon>
+                                                <div>
+                                                    {{
+                                                        (isTeamMember(user)
+                                                            ? 'APP.WORKPLACE.COLLEAGUES_REMOVE_TEAM'
+                                                            : 'APP.WORKPLACE.COLLEAGUES_ADD_TEAM'
+                                                        ) | translate
+                                                    }}
+                                                </div>
+                                            </div>
+                                        </button>
+                                    }
                                     <button
-                                        mat-menu-item
-                                        (click)="bookMeeting(user)"
+                                        cdkMenuItem
+                                        (click)="removeColleague(user)"
                                     >
                                         <div
                                             class="flex items-center space-x-2"
                                         >
-                                            <icon class="text-2xl">event</icon>
+                                            <icon class="text-error text-2xl"
+                                                >person_remove</icon
+                                            >
                                             <div>
                                                 {{
-                                                    'APP.WORKPLACE.COLLEAGUES_BOOK_MEETING'
+                                                    'APP.WORKPLACE.COLLEAGUE_REMOVE'
                                                         | translate
                                                 }}
                                             </div>
                                         </div>
                                     </button>
-                                }
-                                @if (has_team_schedule()) {
-                                    <button
-                                        mat-menu-item
-                                        (click)="toggleFavorite(user)"
-                                    >
-                                        <div
-                                            class="flex items-center space-x-2"
-                                        >
-                                            <icon class="text-2xl">{{
-                                                isFavorite(user)
-                                                    ? 'star'
-                                                    : 'star_outline'
-                                            }}</icon>
-                                            <div>
-                                                {{
-                                                    (isFavorite(user)
-                                                        ? 'APP.WORKPLACE.COLLEAGUES_REMOVE_FAVORITE'
-                                                        : 'APP.WORKPLACE.COLLEAGUES_ADD_FAVORITE'
-                                                    ) | translate
-                                                }}
-                                            </div>
-                                        </div>
-                                    </button>
-                                    <button
-                                        mat-menu-item
-                                        (click)="toggleTeamMember(user)"
-                                    >
-                                        <div
-                                            class="flex items-center space-x-2"
-                                        >
-                                            <icon class="text-2xl">{{
-                                                isTeamMember(user)
-                                                    ? 'group_remove'
-                                                    : 'group_add'
-                                            }}</icon>
-                                            <div>
-                                                {{
-                                                    (isTeamMember(user)
-                                                        ? 'APP.WORKPLACE.COLLEAGUES_REMOVE_TEAM'
-                                                        : 'APP.WORKPLACE.COLLEAGUES_ADD_TEAM'
-                                                    ) | translate
-                                                }}
-                                            </div>
-                                        </div>
-                                    </button>
-                                }
-                                <button
-                                    mat-menu-item
-                                    (click)="removeColleague(user)"
-                                >
-                                    <div class="flex items-center space-x-2">
-                                        <icon class="text-error text-2xl"
-                                            >person_remove</icon
-                                        >
-                                        <div>
-                                            {{
-                                                'APP.WORKPLACE.COLLEAGUE_REMOVE'
-                                                    | translate
-                                            }}
-                                        </div>
-                                    </div>
-                                </button>
-                            </mat-menu>
+                                </div></ng-template
+                            >
                             @if (isSelected(user)) {
                                 <div
                                     class="bg-secondary absolute inset-0 !m-0 opacity-10"
@@ -225,7 +229,7 @@ import { landingFeatures } from './landing-features';
             }
             <button
                 btn
-                matRipple
+                ripple
                 class="mt-4 w-full"
                 (click)="openAddColleaguesModal()"
             >
@@ -236,9 +240,9 @@ import { landingFeatures } from './landing-features';
     `,
     imports: [
         CommonModule,
-        MatRippleModule,
-        MatMenuModule,
-        MatCheckboxModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
         IconComponent,
         TranslatePipe,
         UserAvatarComponent,
@@ -246,7 +250,7 @@ import { landingFeatures } from './landing-features';
 })
 export class LandingColleaguesNewComponent {
     private _state = inject(LandingStateService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _event_form = inject(EventFormService);
     private _booking_form = inject(BookingFormService);
     private _router = inject(Router);
@@ -276,7 +280,7 @@ export class LandingColleaguesNewComponent {
             data: {},
         });
         // The team schedule loads the colleagues one time
-        dialog_ref.afterClosed().subscribe((added) => {
+        dialog_ref.closed.subscribe((added) => {
             if (added) this._team_schedule.refresh();
         });
     }

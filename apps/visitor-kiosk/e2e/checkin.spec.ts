@@ -106,7 +106,7 @@ test.describe('US-CHECKIN-004: Enter Email to Check In', () => {
 });
 
 test.describe('US-CHECKIN-005: Validate Email Format', () => {
-    test('should have mat-error element for invalid email', async ({
+    test('should have field error element for invalid email', async ({
         page,
     }) => {
         await navigateWithConfig(page, CHECKIN_SCAN_URL);
@@ -121,9 +121,9 @@ test.describe('US-CHECKIN-005: Validate Email Format', () => {
         await emailInput.blur();
         await page.waitForTimeout(500);
 
-        // Mat-error may or may not be present depending on form implementation
-        const matError = page.locator('mat-error');
-        const count = await matError.count();
+        // Field errors may or may not be present depending on form implementation
+        const fieldError = page.locator('app-form-field [error]');
+        const count = await fieldError.count();
         expect(count).toBeGreaterThanOrEqual(0);
     });
 });
@@ -197,8 +197,8 @@ test.describe('US-CHECKIN-008: Accept Induction Terms', () => {
         await navigateWithConfig(page, CHECKIN_INDUCTION_URL);
         await page.waitForTimeout(2000);
 
-        // Look for checkbox or mat-checkbox
-        const checkbox = page.locator('mat-checkbox, input[type="checkbox"]');
+        // Look for a checkbox
+        const checkbox = page.locator('input[type="checkbox"]');
         const count = await checkbox.count();
         // Checkbox visibility depends on induction being enabled
         expect(count).toBeGreaterThanOrEqual(0);
@@ -234,7 +234,7 @@ test.describe('US-CHECKIN-010: View Pre-filled Visitor Details', () => {
         await page.waitForTimeout(2000);
 
         // Should have input fields
-        const inputs = page.locator('input[matInput]');
+        const inputs = page.locator('app-form-field input');
         const count = await inputs.count();
         expect(count).toBeGreaterThanOrEqual(0);
     });
@@ -344,7 +344,7 @@ test.describe('US-CHECKIN-019: Select Beverage Preference', () => {
         await page.waitForTimeout(2000);
 
         // Look for buttons or radio buttons for beverage selection
-        const beverageOptions = page.locator('button, mat-radio-button');
+        const beverageOptions = page.locator('button, input[type="radio"]');
         const count = await beverageOptions.count();
         expect(count).toBeGreaterThanOrEqual(0);
     });

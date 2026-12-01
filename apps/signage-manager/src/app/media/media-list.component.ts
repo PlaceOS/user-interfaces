@@ -1,6 +1,7 @@
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { NgTemplateOutlet } from '@angular/common';
 
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import {
     afterNextRender,
     Component,
@@ -14,15 +15,11 @@ import {
     signal,
     untracked,
 } from '@angular/core';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTabsModule } from '@angular/material/tabs';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     IconComponent,
     MediaDurationPipe,
+    SpinnerComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { SignageMedia } from '@placeos/ts-client';
@@ -64,7 +61,7 @@ const RENDER_STEP = 200;
             <span
                 class="bg-info-light text-info rounded-full px-2 py-1 font-medium"
                 [class]="chip_class()"
-                [matTooltip]="other_tags().join(', ')"
+                [appTooltip]="other_tags().join(', ')"
             >
                 +{{ other_tags().length }}
                 <span class="sr-only">{{ other_tags().join(', ') }}</span>
@@ -72,7 +69,7 @@ const RENDER_STEP = 200;
         }
     `,
     host: { class: 'contents' },
-    imports: [MatTooltipModule],
+    imports: [TooltipDirective],
 })
 export class MediaTagChipsComponent {
     public readonly tags = input.required<readonly string[] | undefined>();
@@ -90,18 +87,18 @@ export class MediaTagChipsComponent {
     template: `
         @if (can_switch_groups()) {
             <nav
-                mat-tab-nav-bar
-                class="bg-base-100/95 border-base-300 sticky top-2 z-30 mx-2 rounded-xl border"
+                class="tabs bg-base-100/95 border-base-300 sticky top-2 z-30 mx-2 rounded-xl border"
                 [attr.aria-label]="
                     'SIGNAGE_MANAGER.MEDIA_GROUPS_ARIA' | translate
                 "
-                [tabPanel]="group_tabs_panel"
             >
                 @if (can_manage_all_groups()) {
                     <button
-                        mat-tab-link
+                        class="tab"
+                        ripple
                         type="button"
-                        [active]="!selected_group_id()"
+                        [class.active]="!selected_group_id()"
+                        [attr.aria-current]="!selected_group_id() || null"
                         (click)="selectGroup('')"
                     >
                         {{ 'SIGNAGE_MANAGER.ALL_GROUPS' | translate }}
@@ -109,16 +106,19 @@ export class MediaTagChipsComponent {
                 }
                 @for (item of groups(); track item.group.id) {
                     <button
-                        mat-tab-link
+                        class="tab"
+                        ripple
                         type="button"
-                        [active]="selected_group_id() === item.group.id"
+                        [class.active]="selected_group_id() === item.group.id"
+                        [attr.aria-current]="
+                            selected_group_id() === item.group.id || null
+                        "
                         (click)="selectGroup(item.group.id)"
                     >
                         {{ item.group.name }}
                     </button>
                 }
             </nav>
-            <mat-tab-nav-panel #group_tabs_panel />
         }
 
         <!-- Folder view: show tag folders until one is opened -->
@@ -139,7 +139,7 @@ export class MediaTagChipsComponent {
                         >
                             <button
                                 type="button"
-                                matRipple
+                                ripple
                                 class="flex min-w-0 flex-1 flex-col items-center justify-center rounded-lg p-4"
                                 (click)="openFolder(folder.id)"
                             >
@@ -148,7 +148,7 @@ export class MediaTagChipsComponent {
                                 }}</icon>
                                 <div
                                     class="text-base-content w-full truncate text-center font-medium"
-                                    [matTooltip]="
+                                    [appTooltip]="
                                         folder.untagged
                                             ? ('SIGNAGE_MANAGER.UNTAGGED'
                                               | translate)
@@ -178,10 +178,10 @@ export class MediaTagChipsComponent {
                                     icon
                                     default
                                     type="button"
-                                    matRipple
+                                    ripple
                                     class="absolute top-2 right-2 z-10 text-sm"
-                                    [matMenuTriggerFor]="folder_menu"
-                                    [matMenuTriggerData]="{ folder }"
+                                    [cdkMenuTriggerFor]="folder_menu"
+                                    [cdkMenuTriggerData]="{ folder }"
                                     [attr.aria-label]="
                                         'SIGNAGE_MANAGER.MEDIA_TAG_ACTIONS'
                                             | translate: { tag: folder.id }
@@ -197,7 +197,7 @@ export class MediaTagChipsComponent {
                 <div
                     class="mx-auto flex flex-1 flex-col items-center justify-center p-8"
                 >
-                    <mat-spinner diameter="32" />
+                    <app-spinner diameter="32" />
                 </div>
             } @else if (!error()) {
                 <div
@@ -220,7 +220,7 @@ export class MediaTagChipsComponent {
                     >
                         <button
                             type="button"
-                            matRipple
+                            ripple
                             class="hover:text-base-content flex items-center gap-1 rounded-lg px-4 py-2 underline"
                             (click)="closeFolder()"
                         >
@@ -286,7 +286,7 @@ export class MediaTagChipsComponent {
                                         <button
                                             preview
                                             type="button"
-                                            matRipple
+                                            ripple
                                             class="absolute inset-0"
                                             (click)="previewItem(media_item)"
                                             [attr.aria-label]="
@@ -328,23 +328,27 @@ export class MediaTagChipsComponent {
                                                     | translate
                                             }}
                                         </div>
-                                        <mat-checkbox
-                                            class="bg-base-100/80 absolute top-1 right-1 z-20 scale-75 rounded-lg"
-                                            [checked]="
-                                                isSelected(media_item.id)
-                                            "
-                                            [aria-label]="
-                                                'SIGNAGE_MANAGER.SELECT_MEDIA'
-                                                    | translate
-                                                        : {
-                                                              name: media_item.name,
-                                                          }
-                                            "
+                                        <span
+                                            class="bg-base-100/80 absolute top-1 right-1 z-20 flex rounded-lg p-1.5"
                                             (click)="$event.stopPropagation()"
-                                            (change)="
-                                                toggleSelection(media_item.id)
-                                            "
-                                        />
+                                            ><input
+                                                type="checkbox"
+                                                [checked]="
+                                                    isSelected(media_item.id)
+                                                "
+                                                [attr.aria-label]="
+                                                    'SIGNAGE_MANAGER.SELECT_MEDIA'
+                                                        | translate
+                                                            : {
+                                                                  name: media_item.name,
+                                                              }
+                                                "
+                                                (change)="
+                                                    toggleSelection(
+                                                        media_item.id
+                                                    )
+                                                "
+                                        /></span>
                                         <!-- Caption on the image. Clicks outside its controls open the preview. -->
                                         <div
                                             class="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-col gap-1 bg-linear-to-t from-black/80 via-black/50 to-transparent p-2 pt-8 text-white"
@@ -355,7 +359,7 @@ export class MediaTagChipsComponent {
                                                 <button
                                                     type="button"
                                                     class="pointer-events-auto min-w-0 flex-1 truncate text-left font-medium"
-                                                    [matTooltip]="
+                                                    [appTooltip]="
                                                         media_item.name
                                                     "
                                                     (click)="
@@ -380,10 +384,10 @@ export class MediaTagChipsComponent {
                                                 <button
                                                     icon
                                                     type="button"
-                                                    matRipple
+                                                    ripple
                                                     class="pointer-events-auto text-white"
-                                                    [matMenuTriggerFor]="menu"
-                                                    [matMenuTriggerData]="{
+                                                    [cdkMenuTriggerFor]="menu"
+                                                    [cdkMenuTriggerData]="{
                                                         item: media_item,
                                                     }"
                                                     [attr.aria-label]="
@@ -437,9 +441,10 @@ export class MediaTagChipsComponent {
                                             >add</icon
                                         >
                                     </div>
-                                    <mat-checkbox
+                                    <input
+                                        type="checkbox"
                                         [checked]="isSelected(media_item.id)"
-                                        [aria-label]="
+                                        [attr.aria-label]="
                                             'SIGNAGE_MANAGER.SELECT_MEDIA'
                                                 | translate
                                                     : { name: media_item.name }
@@ -452,7 +457,7 @@ export class MediaTagChipsComponent {
                                     <button
                                         preview
                                         type="button"
-                                        matRipple
+                                        ripple
                                         (click)="previewItem(media_item)"
                                         class="bg-base-200 relative h-14 w-20 flex-none overflow-hidden rounded"
                                         [attr.aria-label]="
@@ -469,7 +474,7 @@ export class MediaTagChipsComponent {
                                     <div class="flex w-px flex-1 flex-col">
                                         <button
                                             class="text-base-content w-full truncate text-left"
-                                            [matTooltip]="media_item.name"
+                                            [appTooltip]="media_item.name"
                                             (click)="
                                                 toggleSelection(media_item.id)
                                             "
@@ -527,9 +532,9 @@ export class MediaTagChipsComponent {
                                         icon
                                         default
                                         type="button"
-                                        matRipple
-                                        [matMenuTriggerFor]="menu"
-                                        [matMenuTriggerData]="{
+                                        ripple
+                                        [cdkMenuTriggerFor]="menu"
+                                        [cdkMenuTriggerData]="{
                                             item: media_item,
                                         }"
                                         [attr.aria-label]="
@@ -561,10 +566,11 @@ export class MediaTagChipsComponent {
                                             >add</icon
                                         >
                                     </div>
-                                    <mat-checkbox
-                                        class="absolute top-4 right-4 z-20 rounded"
+                                    <input
+                                        type="checkbox"
+                                        class="absolute top-7 right-7 z-20"
                                         [checked]="isSelected(media_item.id)"
-                                        [aria-label]="
+                                        [attr.aria-label]="
                                             'SIGNAGE_MANAGER.SELECT_MEDIA'
                                                 | translate
                                                     : { name: media_item.name }
@@ -577,7 +583,7 @@ export class MediaTagChipsComponent {
                                     <button
                                         preview
                                         type="button"
-                                        matRipple
+                                        ripple
                                         (click)="previewItem(media_item)"
                                         class="bg-base-200 relative h-36 w-full overflow-hidden rounded-lg"
                                         [attr.aria-label]="
@@ -634,7 +640,7 @@ export class MediaTagChipsComponent {
                                     >
                                         <button
                                             class="text-base-content w-1/2 flex-1 truncate text-left"
-                                            [matTooltip]="media_item.name"
+                                            [appTooltip]="media_item.name"
                                             (click)="
                                                 toggleSelection(media_item.id)
                                             "
@@ -644,9 +650,9 @@ export class MediaTagChipsComponent {
                                         <button
                                             icon
                                             type="button"
-                                            matRipple
-                                            [matMenuTriggerFor]="menu"
-                                            [matMenuTriggerData]="{
+                                            ripple
+                                            [cdkMenuTriggerFor]="menu"
+                                            [cdkMenuTriggerData]="{
                                                 item: media_item,
                                             }"
                                             [attr.aria-label]="
@@ -704,7 +710,7 @@ export class MediaTagChipsComponent {
                 <div
                     class="mx-auto flex flex-1 flex-col items-center justify-center p-8"
                 >
-                    <mat-spinner diameter="32" />
+                    <app-spinner diameter="32" />
                 </div>
             } @else if (error()) {
                 <ng-container [ngTemplateOutlet]="load_error" />
@@ -725,17 +731,17 @@ export class MediaTagChipsComponent {
             >
                 <icon class="text-error text-6xl">cloud_off</icon>
                 <p>{{ 'COMMON.LOAD_ERROR' | translate }}</p>
-                <button btn matRipple type="button" (click)="retry()">
+                <button btn ripple type="button" (click)="retry()">
                     {{ 'COMMON.RETRY' | translate }}
                 </button>
             </div>
         </ng-template>
 
-        <mat-menu #folder_menu="matMenu">
-            <ng-template matMenuContent let-folder="folder">
+        <ng-template #folder_menu let-folder="folder"
+            ><div cdkMenu>
                 <button
                     type="button"
-                    mat-menu-item
+                    cdkMenuItem
                     (click)="renameTag(folder.id, folder.count)"
                 >
                     <div class="flex items-center space-x-2">
@@ -747,7 +753,7 @@ export class MediaTagChipsComponent {
                 </button>
                 <button
                     type="button"
-                    mat-menu-item
+                    cdkMenuItem
                     (click)="removeTag(folder.id, folder.count)"
                 >
                     <div class="flex items-center space-x-2">
@@ -757,16 +763,16 @@ export class MediaTagChipsComponent {
                         </div>
                     </div>
                 </button>
-            </ng-template>
-        </mat-menu>
+            </div></ng-template
+        >
 
         <!-- Shared media actions menu (data passed per item) -->
-        <mat-menu #menu="matMenu">
-            <ng-template matMenuContent let-media_item="item">
+        <ng-template #menu let-media_item="item"
+            ><div cdkMenu>
                 @if (can_update()) {
                     <button
                         type="button"
-                        mat-menu-item
+                        cdkMenuItem
                         (click)="editItem(media_item)"
                     >
                         <div class="flex items-center space-x-2">
@@ -780,7 +786,7 @@ export class MediaTagChipsComponent {
                 @if (can_edit_with_image_gen() && isImage(media_item)) {
                     <button
                         type="button"
-                        mat-menu-item
+                        cdkMenuItem
                         (click)="editItemWithImageGen(media_item)"
                     >
                         <div class="flex items-center space-x-2">
@@ -797,7 +803,7 @@ export class MediaTagChipsComponent {
                 @if (can_update()) {
                     <button
                         type="button"
-                        mat-menu-item
+                        cdkMenuItem
                         (click)="addToPlaylist(media_item.id)"
                     >
                         <div class="flex items-center space-x-2">
@@ -814,7 +820,7 @@ export class MediaTagChipsComponent {
                 @if (can_share()) {
                     <button
                         type="button"
-                        mat-menu-item
+                        cdkMenuItem
                         (click)="shareItem(media_item)"
                     >
                         <div class="flex items-center space-x-2">
@@ -827,7 +833,7 @@ export class MediaTagChipsComponent {
                 }
                 <button
                     type="button"
-                    mat-menu-item
+                    cdkMenuItem
                     (click)="previewItem(media_item)"
                 >
                     <div class="flex items-center space-x-2">
@@ -840,7 +846,7 @@ export class MediaTagChipsComponent {
                 @if (can_delete()) {
                     <button
                         type="button"
-                        mat-menu-item
+                        cdkMenuItem
                         (click)="removeItem(media_item)"
                     >
                         <div class="flex items-center space-x-2">
@@ -851,8 +857,8 @@ export class MediaTagChipsComponent {
                         </div>
                     </button>
                 }
-            </ng-template>
-        </mat-menu>
+            </div></ng-template
+        >
 
         @if (selected_count() > 0) {
             <footer
@@ -864,12 +870,12 @@ export class MediaTagChipsComponent {
                 <div class="flex items-center gap-3">
                     <button
                         icon
-                        matRipple
+                        ripple
                         class="hover:bg-base-200 rounded-xl"
                         [attr.aria-label]="
                             'SIGNAGE_MANAGER.CLEAR_SELECTED' | translate
                         "
-                        [matTooltip]="
+                        [appTooltip]="
                             'SIGNAGE_MANAGER.CLEAR_SELECTED' | translate
                         "
                         (click)="clearSelection()"
@@ -888,9 +894,9 @@ export class MediaTagChipsComponent {
                         <button
                             icon
                             default
-                            matRipple
+                            ripple
                             (click)="addTagsToSelected()"
-                            [matTooltip]="'COMMON.TAGS' | translate"
+                            [appTooltip]="'COMMON.TAGS' | translate"
                             [attr.aria-label]="'COMMON.TAGS' | translate"
                         >
                             <icon>sell</icon>
@@ -900,10 +906,10 @@ export class MediaTagChipsComponent {
                         <button
                             icon
                             default
-                            matRipple
+                            ripple
                             error
                             (click)="deleteSelected()"
-                            [matTooltip]="'COMMON.DELETE' | translate"
+                            [appTooltip]="'COMMON.DELETE' | translate"
                             [attr.aria-label]="'COMMON.DELETE' | translate"
                         >
                             <icon>delete</icon>
@@ -913,9 +919,9 @@ export class MediaTagChipsComponent {
                         <button
                             icon
                             default
-                            matRipple
+                            ripple
                             (click)="addSelectedToPlaylist()"
-                            [matTooltip]="
+                            [appTooltip]="
                                 'SIGNAGE_MANAGER.ADD_TO_PLAYLIST' | translate
                             "
                             [attr.aria-label]="
@@ -929,9 +935,9 @@ export class MediaTagChipsComponent {
                         <button
                             icon
                             default
-                            matRipple
+                            ripple
                             (click)="shareSelected()"
-                            [matTooltip]="'SIGNAGE_MANAGER.SHARE' | translate"
+                            [appTooltip]="'SIGNAGE_MANAGER.SHARE' | translate"
                             [attr.aria-label]="
                                 'SIGNAGE_MANAGER.SHARE' | translate
                             "
@@ -959,12 +965,11 @@ export class MediaTagChipsComponent {
     imports: [
         DragDropModule,
         NgTemplateOutlet,
-        MatCheckboxModule,
-        MatRippleModule,
-        MatMenuModule,
-        MatProgressSpinnerModule,
-        MatTabsModule,
-        MatTooltipModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
+        SpinnerComponent,
+        TooltipDirective,
         IconComponent,
         MediaDurationPipe,
         TranslatePipe,

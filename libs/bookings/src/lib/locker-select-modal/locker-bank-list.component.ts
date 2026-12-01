@@ -6,10 +6,9 @@ import {
     output,
     resource,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { OrganisationService, SettingsService } from '@placeos/common';
 import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticated-image.directive';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { LevelPipe } from 'libs/components/src/lib/level.pipe';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
@@ -44,7 +43,7 @@ import {
                         >
                             <button
                                 name="select-locker_bank"
-                                matRipple
+                                ripple
                                 class="flex h-full w-full p-2"
                                 (click)="selectLockerBank($any(locker_bank))"
                             >
@@ -125,7 +124,7 @@ import {
                             </button>
                             <!-- <button [attr.aria-label]="(isFavourite(locker_bank.id) ? 'COMMON.FAVOURITES_REMOVE' : 'COMMON.FAVOURITES_ADD') | translate"
                 icon
-                matRipple
+                ripple
                 name="toggle-locker_bank-favourite"
                 class="absolute top-1 right-1"
                 [class.text-info]="isFavourite(locker_bank.id)"
@@ -163,7 +162,7 @@ import {
                 loading
                 class="flex flex-col items-center justify-center space-y-2 p-16"
             >
-                <mat-spinner [diameter]="32"></mat-spinner>
+                <app-spinner [diameter]="32"></app-spinner>
                 <p class="opacity-30">
                     {{ 'BOOKINGS.LOCKER_LIST_LOADING' | translate }}
                 </p>
@@ -173,8 +172,7 @@ import {
     imports: [
         TranslatePipe,
         IconComponent,
-        MatRippleModule,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
         AuthenticatedImageDirective,
         LevelPipe,
     ],

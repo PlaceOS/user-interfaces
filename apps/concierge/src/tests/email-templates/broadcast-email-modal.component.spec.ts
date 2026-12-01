@@ -1,18 +1,21 @@
 import { ComponentFixtureAutoDetect, TestBed } from '@angular/core/testing';
-import { MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import {
+    clearToasts,
     OrganisationService,
     setCurrentUser,
-    setNotifyOutlet,
     SettingsService,
+    toasts,
 } from '@placeos/common';
 import { MockComponent, MockProvider } from 'ng-mocks';
 
-import { FullscreenModalShellComponent } from '@placeos/components';
+import { DialogRef } from '@angular/cdk/dialog';
+import {
+    FormFieldComponent,
+    FullscreenModalShellComponent,
+    OptionComponent,
+    SelectComponent,
+} from '@placeos/components';
 import { UserListFieldComponent } from '@placeos/form-fields';
 import * as ts_client from '@placeos/ts-client';
 import { BroadcastEmailModalComponent } from '../../app/email-templates/broadcast-email-modal.component';
@@ -26,7 +29,6 @@ describe('BroadcastEmailModalComponent', () => {
     const dialog_close = vi.fn();
     const module_execute = vi.fn(() => Promise.resolve());
     let smtp_module: any;
-    let notify_open: ReturnType<typeof vi.fn>;
 
     const createComponent = createComponentFactory({
         component: BroadcastEmailModalComponent,
@@ -35,10 +37,10 @@ describe('BroadcastEmailModalComponent', () => {
             MockComponent(FullscreenModalShellComponent),
             MockComponent(UserListFieldComponent),
         ],
-        imports: [MatFormFieldModule, MatInputModule, MatSelectModule],
+        imports: [FormFieldComponent, SelectComponent, OptionComponent],
         providers: [
             { provide: ComponentFixtureAutoDetect, useValue: false },
-            MockProvider(MatDialogRef, { close: dialog_close }),
+            MockProvider(DialogRef, { close: dialog_close }),
             MockProvider(OrganisationService, {
                 module: vi.fn(() => smtp_module),
                 building: { id: 'bld-1', timezone: 'Australia/Sydney' },
@@ -53,17 +55,13 @@ describe('BroadcastEmailModalComponent', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         smtp_module = { execute: module_execute };
         spectator = createComponent();
     });
 
     afterEach(() => {
-        setNotifyOutlet(null, true);
+        clearToasts();
     });
 
     it('should resolve, normalise and de-duplicate custom recipients', async () => {
@@ -163,10 +161,8 @@ describe('BroadcastEmailModalComponent', () => {
 
         await spectator.component.sendEmail();
 
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'error' }),
         );
         expect(module_execute).not.toHaveBeenCalled();
     });
@@ -195,10 +191,8 @@ describe('BroadcastEmailModalComponent', () => {
             [],
             ['user@example.com'],
         ]);
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['success'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'success' }),
         );
         expect(dialog_close).toHaveBeenCalledWith(true);
     });

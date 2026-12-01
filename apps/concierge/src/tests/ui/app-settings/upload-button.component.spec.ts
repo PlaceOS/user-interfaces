@@ -1,16 +1,14 @@
 import { signal } from '@angular/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { setNotifyOutlet, UploadsService } from '@placeos/common';
+import { clearToasts, toasts, UploadsService } from '@placeos/common';
 import { mockComponent } from '@placeos/common/tests';
-import { IconComponent } from '@placeos/components';
+import { IconComponent, SpinnerComponent } from '@placeos/components';
 import { MockProvider } from 'ng-mocks';
 
 import { UploadButtonComponent } from '../../../app/ui/app-settings/upload-button.component';
 
 describe('UploadButtonComponent', () => {
     let spectator: Spectator<UploadButtonComponent>;
-    let notify_open: ReturnType<typeof vi.fn>;
 
     const createComponent = createComponentFactory({
         component: UploadButtonComponent,
@@ -20,20 +18,16 @@ describe('UploadButtonComponent', () => {
                 uploadFileWithProgress: vi.fn(),
             }),
         ],
-        imports: [MatProgressSpinnerModule],
+        imports: [SpinnerComponent],
     });
 
     beforeEach(() => {
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         spectator = createComponent();
     });
 
     afterEach(() => {
-        setNotifyOutlet(null, true);
+        clearToasts();
         vi.restoreAllMocks();
     });
 
@@ -152,10 +146,11 @@ describe('UploadButtonComponent', () => {
         upload_state.set({ progress: 0, error: 'Upload failed' });
         spectator.detectChanges();
 
-        expect(notify_open).toHaveBeenCalledWith(
-            'Failed to upload image. Try again later',
-            'OK',
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: 'Failed to upload image. Try again later',
+            }),
         );
         expect(spectator.component.uploading()).toBe(false);
     });
@@ -167,10 +162,8 @@ describe('UploadButtonComponent', () => {
         } as Event;
 
         spectator.component.uploadImage(event);
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            'OK',
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'error' }),
         );
     });
 
@@ -198,10 +191,11 @@ describe('UploadButtonComponent', () => {
 
         spectator.component.uploadImage(event);
         spectator.component.uploadImage(event);
-        expect(notify_open).toHaveBeenCalledWith(
-            'Already uploading a file...',
-            'OK',
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: 'Already uploading a file...',
+            }),
         );
     });
 
@@ -219,10 +213,11 @@ describe('UploadButtonComponent', () => {
         upload_state.set({ progress: 100 });
         spectator.detectChanges();
 
-        expect(notify_open).toHaveBeenCalledWith(
-            'Failed to get uploaded file ID',
-            'OK',
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: 'Failed to get uploaded file ID',
+            }),
         );
         expect(spectator.component.uploading()).toBe(false);
     });

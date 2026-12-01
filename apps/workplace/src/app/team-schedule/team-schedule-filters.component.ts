@@ -1,11 +1,14 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { AsyncHandler } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    FormFieldComponent,
+    IconComponent,
+    OptionComponent,
+    SelectComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import { USER_LOCATIONS } from './common';
 import {
     TeamScheduleFilters,
@@ -26,7 +29,7 @@ import {
                 >
                     <a
                         btn
-                        matRipple
+                        ripple
                         class="hover:bg-base-300 min-h-10 flex-1 gap-2 whitespace-nowrap"
                         [class.clear]="filters().view !== 'all'"
                         [routerLink]="[]"
@@ -41,7 +44,7 @@ import {
                     </a>
                     <a
                         btn
-                        matRipple
+                        ripple
                         class="hover:bg-base-300 min-h-10 flex-1 gap-2 whitespace-nowrap"
                         [class.clear]="filters().view !== 'favorites'"
                         [routerLink]="[]"
@@ -56,7 +59,7 @@ import {
                     </a>
                     <a
                         btn
-                        matRipple
+                        ripple
                         class="hover:bg-base-300 min-h-10 flex-1 gap-2 whitespace-nowrap"
                         [class.clear]="filters().view !== 'team'"
                         [routerLink]="[]"
@@ -72,23 +75,21 @@ import {
                 </div>
                 <div class="flex flex-wrap gap-2 sm:flex-nowrap">
                     <!-- The search has its own line on small screens -->
-                    <mat-form-field
-                        appearance="outline"
+                    <app-form-field
                         class="no-subscript w-full sm:w-auto sm:min-w-64 sm:flex-0"
                     >
-                        <icon matPrefix class="relative -left-1 text-2xl"
+                        <icon prefix class="relative -left-1 text-2xl"
                             >search</icon
                         >
                         <input
-                            matInput
                             [placeholder]="'COMMON.SEARCH' | translate"
                             [ngModel]="filters().search"
                             (ngModelChange)="setFilters({ search: $event })"
                         />
-                    </mat-form-field>
+                    </app-form-field>
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="inverse min-h-12 w-28"
                         (click)="resetToToday()"
                     >
@@ -96,7 +97,7 @@ import {
                     </button>
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="inverse min-h-12 min-w-12 p-0"
                         [attr.aria-label]="'COMMON.PREVIOUS_WEEK' | translate"
                         (click)="previousWeek()"
@@ -105,7 +106,7 @@ import {
                     </button>
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="inverse min-h-12 min-w-12 p-0"
                         [attr.aria-label]="'COMMON.NEXT_WEEK' | translate"
                         (click)="nextWeek()"
@@ -115,61 +116,52 @@ import {
                 </div>
             </div>
             <div class="flex flex-wrap gap-2">
-                <mat-form-field
-                    appearance="outline"
-                    class="no-subscript min-w-48 flex-1 sm:flex-0"
-                >
-                    <mat-select
+                <app-form-field class="no-subscript min-w-48 flex-1 sm:flex-0">
+                    <app-select
                         [placeholder]="'COMMON.ALL_DEPARTMENTS' | translate"
                         [ngModel]="filters().department"
                         (ngModelChange)="setFilters({ department: $event })"
                     >
-                        <mat-option [value]="null">{{
+                        <app-option [value]="null">{{
                             'COMMON.ALL_DEPARTMENTS' | translate
-                        }}</mat-option>
+                        }}</app-option>
                         @for (dept of departments(); track dept) {
-                            <mat-option [value]="dept">{{ dept }}</mat-option>
+                            <app-option [value]="dept">{{ dept }}</app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
-                <mat-form-field
-                    appearance="outline"
-                    class="no-subscript min-w-48 flex-1 sm:flex-0"
-                >
-                    <mat-select
+                    </app-select>
+                </app-form-field>
+                <app-form-field class="no-subscript min-w-48 flex-1 sm:flex-0">
+                    <app-select
                         [placeholder]="'COMMON.ALL_OFFICES' | translate"
                         [ngModel]="filters().office"
                         (ngModelChange)="setFilters({ office: $event })"
                     >
-                        <mat-option [value]="null">{{
+                        <app-option [value]="null">{{
                             'COMMON.ALL_OFFICES' | translate
-                        }}</mat-option>
+                        }}</app-option>
                         @for (office of offices(); track office) {
-                            <mat-option [value]="office">{{
+                            <app-option [value]="office">{{
                                 office
-                            }}</mat-option>
+                            }}</app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
-                <mat-form-field
-                    appearance="outline"
-                    class="no-subscript min-w-48 flex-1 sm:flex-0"
-                >
-                    <mat-select
+                    </app-select>
+                </app-form-field>
+                <app-form-field class="no-subscript min-w-48 flex-1 sm:flex-0">
+                    <app-select
                         [placeholder]="'COMMON.ALL_STATUSES' | translate"
                         [ngModel]="filters().status"
                         (ngModelChange)="setFilters({ status: $event })"
                     >
-                        <mat-option [value]="null">{{
+                        <app-option [value]="null">{{
                             'COMMON.ALL_STATUSES' | translate
-                        }}</mat-option>
+                        }}</app-option>
                         @for (status of statuses(); track status) {
-                            <mat-option [value]="status">{{
+                            <app-option [value]="status">{{
                                 user_locations[status].name | translate
-                            }}</mat-option>
+                            }}</app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
+                    </app-select>
+                </app-form-field>
             </div>
         </div>
     `,
@@ -184,9 +176,9 @@ import {
         TranslatePipe,
         RouterModule,
         IconComponent,
-        MatFormFieldModule,
-        MatInputModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         FormsModule,
     ],
 })

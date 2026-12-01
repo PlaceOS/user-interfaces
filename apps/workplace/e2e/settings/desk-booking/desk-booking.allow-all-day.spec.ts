@@ -12,9 +12,7 @@ for (const enabled of [false, true]) {
             const { details } = await openDesk(staffPage, audit, {
                 'app.desks.allow_all_day': enabled,
             });
-            const checkbox = details.locator(
-                'mat-checkbox input[type="checkbox"]',
-            );
+            const checkbox = details.locator('input[type="checkbox"]');
             await expect(checkbox).toHaveCount(enabled ? 1 : 0);
             await expect(
                 details.locator('time-field[name="time"] button[time-field]'),

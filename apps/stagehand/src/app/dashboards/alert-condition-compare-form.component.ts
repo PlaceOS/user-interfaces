@@ -18,11 +18,13 @@ import {
 } from '@placeos/ts-client';
 
 import { CommonModule } from '@angular/common';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { Identity, i18n, notifyError } from '@placeos/common';
-import { TranslatePipe } from '@placeos/components';
+import {
+    FormFieldComponent,
+    OptionComponent,
+    SelectComponent,
+    TranslatePipe,
+} from '@placeos/components';
 
 type ComparisonSide = 'left' | 'right';
 
@@ -65,8 +67,8 @@ export function calculateModuleIndex(
                 }
                 @if (form().operator) {
                     <div class="flex flex-1 flex-col">
-                        <mat-form-field appearance="outline">
-                            <mat-select
+                        <app-form-field>
+                            <app-select
                                 [formField]="form().operator"
                                 [aria-label]="'TRIGGERS.COMPARE_OP' | translate"
                                 [placeholder]="
@@ -77,18 +79,18 @@ export function calculateModuleIndex(
                                     operation of compare_types();
                                     track operation
                                 ) {
-                                    <mat-option [value]="operation.id">
+                                    <app-option [value]="operation.id">
                                         {{ operation.name }}
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                        </mat-form-field>
+                            </app-select>
+                        </app-form-field>
                     </div>
                 }
                 @if (form().operator) {
                     <div class="flex flex-1 flex-col">
-                        <mat-form-field appearance="outline">
-                            <mat-select
+                        <app-form-field>
+                            <app-select
                                 name="compared-to"
                                 aria-label="Compare to"
                                 [(ngModel)]="rhs_type"
@@ -96,12 +98,12 @@ export function calculateModuleIndex(
                                 [ngModelOptions]="{ standalone: true }"
                             >
                                 @for (type of right_var_type(); track type) {
-                                    <mat-option [value]="type.id">
+                                    <app-option [value]="type.id">
                                         {{ type.name }}
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                        </mat-form-field>
+                            </app-select>
+                        </app-form-field>
                     </div>
                 }
                 @if (rhs_type() === 'constant' && form().right) {
@@ -109,19 +111,20 @@ export function calculateModuleIndex(
                         class="flex flex-1 flex-col"
                         animate.enter="stagehand-drop-in"
                     >
-                        <mat-form-field appearance="outline">
+                        <app-form-field>
                             <input
-                                matInput
                                 [formField]="form().right"
                                 [attr.aria-label]="
                                     'TRIGGERS.COMPARE_CONSTANT' | translate
                                 "
                                 placeholder="true/false, 'string', 123.456"
                             />
-                            <mat-error>{{
-                                'TRIGGERS.COMPARE_JSON_REQUIRED' | translate
-                            }}</mat-error>
-                        </mat-form-field>
+                            <div error>
+                                {{
+                                    'TRIGGERS.COMPARE_JSON_REQUIRED' | translate
+                                }}
+                            </div>
+                        </app-form-field>
                     </div>
                 } @else {
                     <ng-container
@@ -140,8 +143,8 @@ export function calculateModuleIndex(
                         <label [id]="side + '-module-label'">{{
                             'COMMON.MODULE' | translate
                         }}</label>
-                        <mat-form-field appearance="outline">
-                            <mat-select
+                        <app-form-field>
+                            <app-select
                                 name="type"
                                 [aria-labelledby]="side + '-module-label'"
                                 [ngModel]="sideData(side).mod"
@@ -155,12 +158,12 @@ export function calculateModuleIndex(
                                 "
                             >
                                 @for (mod of module_list(); track mod) {
-                                    <mat-option [value]="mod.name">
+                                    <app-option [value]="mod.name">
                                         {{ mod.name }}
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                        </mat-form-field>
+                            </app-select>
+                        </app-form-field>
                     </div>
                 }
                 <!-- Shows when the module's variables load -->
@@ -172,8 +175,8 @@ export function calculateModuleIndex(
                         <label [id]="side + '-status-var-label'">{{
                             'TRIGGERS.COMPARE_VARIABLE' | translate
                         }}</label>
-                        <mat-form-field appearance="outline">
-                            <mat-select
+                        <app-form-field>
+                            <app-select
                                 [name]="side + '-status-var'"
                                 [aria-labelledby]="side + '-status-var-label'"
                                 [ngModel]="sideData(side).status"
@@ -188,12 +191,12 @@ export function calculateModuleIndex(
                                 "
                             >
                                 @for (mod of statusVars(side); track mod) {
-                                    <mat-option [value]="mod.name">
+                                    <app-option [value]="mod.name">
                                         {{ mod.name }}
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                        </mat-form-field>
+                            </app-select>
+                        </app-form-field>
                     </div>
                 }
             </div>
@@ -202,9 +205,8 @@ export function calculateModuleIndex(
                     <label [for]="side + '-subkeys'">{{
                         'TRIGGERS.COMPARE_SUBKEYS' | translate
                     }}</label>
-                    <mat-form-field appearance="outline">
+                    <app-form-field>
                         <input
-                            matInput
                             [id]="side + '-subkeys'"
                             [ngModel]="keysFor(side)"
                             (ngModelChange)="
@@ -217,19 +219,18 @@ export function calculateModuleIndex(
                                     | translate
                             "
                         />
-                    </mat-form-field>
+                    </app-form-field>
                 </div>
             }
         </ng-template>`,
     styles: [``],
     imports: [
         CommonModule,
-        MatFormFieldModule,
-        MatInputModule,
+        FormFieldComponent,
         TranslatePipe,
         FormsModule,
-        MatSelectModule,
-        MatInputModule,
+        SelectComponent,
+        OptionComponent,
         FormField,
     ],
 })

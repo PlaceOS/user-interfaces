@@ -1,7 +1,7 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { i18n, setNotifyOutlet } from '@placeos/common';
+import { clearToasts, i18n, toasts } from '@placeos/common';
 import { PlaceSystem, PlaceZone } from '@placeos/ts-client';
 import {
     DisplayEditModalComponent,
@@ -22,10 +22,6 @@ describe('DisplayEditModalComponent', () => {
             : null,
     );
     const dialog_ref = { close: vi.fn(), disableClose: false };
-    const notify_open = vi.fn(() => ({
-        onAction: () => ({ subscribe: () => ({ unsubscribe: () => {} }) }),
-        dismiss: vi.fn(),
-    }));
 
     async function make(
         display = new PlaceSystem({}),
@@ -46,8 +42,8 @@ describe('DisplayEditModalComponent', () => {
         await TestBed.configureTestingModule({
             imports: [DisplayEditModalComponent],
             providers: [
-                { provide: MAT_DIALOG_DATA, useValue: data },
-                { provide: MatDialogRef, useValue: dialog_ref },
+                { provide: DIALOG_DATA, useValue: data },
+                { provide: DialogRef, useValue: dialog_ref },
             ],
         })
             .overrideComponent(DisplayEditModalComponent, {
@@ -61,7 +57,7 @@ describe('DisplayEditModalComponent', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         query_zones.mockReturnValue(null);
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         dialog_ref.disableClose = false;
         roots.set([new PlaceZone({ id: 'org', name: 'Organisation' })]);
         zones.set([
@@ -194,10 +190,11 @@ describe('DisplayEditModalComponent', () => {
 
         expect(dialog_ref.close).not.toHaveBeenCalled();
         expect(component.loading()).toBe(false);
-        expect(notify_open).toHaveBeenCalledWith(
-            i18n('SIGNAGE_MANAGER.SVC_DISPLAY_SAVE_ERROR'),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: i18n('SIGNAGE_MANAGER.SVC_DISPLAY_SAVE_ERROR'),
+            }),
         );
     });
 

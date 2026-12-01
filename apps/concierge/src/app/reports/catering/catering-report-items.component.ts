@@ -1,8 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, input } from '@angular/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { CateringOption, OrganisationService } from '@placeos/common';
-import { SimpleTableComponent, TranslatePipe } from '@placeos/components';
+import {
+    SimpleTableComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import {
     ReportMetricGuideComponent,
     ReportMetricGuideItem,
@@ -93,7 +96,7 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                     @if (data.length) {
                         <span
                             class="bg-base-200 rounded-sm px-2 py-1 text-xs"
-                            [matTooltip]="options(data)"
+                            [appTooltip]="options(data)"
                         >
                             {{
                                 'COMMON.OPTIONS'
@@ -113,7 +116,7 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
         CommonModule,
         SimpleTableComponent,
         TranslatePipe,
-        MatTooltipModule,
+        TooltipDirective,
         ReportMetricGuideComponent,
     ],
 })

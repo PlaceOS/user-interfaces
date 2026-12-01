@@ -7,11 +7,10 @@ import {
     OnInit,
     output,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { OrganisationService, Space } from '@placeos/common';
 import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticated-image.directive';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { EventFormService } from 'libs/events/src/lib/event-form.service';
@@ -78,7 +77,7 @@ import { EventFormService } from 'libs/events/src/lib/event-form.service';
                 loading
                 class="flex flex-col items-center justify-center space-y-2 p-16"
             >
-                <mat-spinner [diameter]="32"></mat-spinner>
+                <app-spinner [diameter]="32"></app-spinner>
                 <p class="opacity-30">
                     {{ 'CALENDAR_EVENT.SPACE_SELECT_LOADING' | translate }}
                 </p>
@@ -96,7 +95,7 @@ import { EventFormService } from 'libs/events/src/lib/event-form.service';
                 "
             >
                 <button
-                    matRipple
+                    ripple
                     name="select-space"
                     class="flex h-full w-full items-center rounded-sm"
                     (click)="selectSpace(space)"
@@ -131,7 +130,7 @@ import { EventFormService } from 'libs/events/src/lib/event-form.service';
                         @if (room_alerts()[space.id]) {
                             <div
                                 class="pointer-events-auto absolute bottom-1 left-1 flex h-6 w-6 items-center justify-center rounded-full"
-                                [matTooltip]="room_alerts()[space.id][1]"
+                                [appTooltip]="room_alerts()[space.id][1]"
                                 [class.bg-error]="
                                     room_alerts()[space.id][0] === 'closed'
                                 "
@@ -201,7 +200,7 @@ import { EventFormService } from 'libs/events/src/lib/event-form.service';
                         ) | translate
                     "
                     icon
-                    matRipple
+                    ripple
                     name="toggle-space-favourite"
                     class="absolute top-1 right-1"
                     [class.text-info]="isFavourite(space.id)"
@@ -228,12 +227,11 @@ import { EventFormService } from 'libs/events/src/lib/event-form.service';
     `,
     styles: [``],
     imports: [
-        MatRippleModule,
         TranslatePipe,
         IconComponent,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
         AuthenticatedImageDirective,
-        MatTooltipModule,
+        TooltipDirective,
         NgTemplateOutlet,
     ],
 })

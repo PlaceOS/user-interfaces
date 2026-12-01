@@ -1,14 +1,10 @@
 import { inject, Injector } from '@angular/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialog,
-    MatDialogRef,
-} from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { BookingFormService, generateBookingForm } from '@placeos/bookings';
 import { SettingsService } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 
+import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { LockerBookingModalComponent } from '../../app/lockers/locker-booking-modal.component';
 
 describe('LockerBookingModalComponent', () => {
@@ -24,7 +20,7 @@ describe('LockerBookingModalComponent', () => {
         component: LockerBookingModalComponent,
         shallow: true,
         providers: [
-            { provide: MAT_DIALOG_DATA, useFactory: () => dialog_data },
+            { provide: DIALOG_DATA, useFactory: () => dialog_data },
             {
                 provide: BookingFormService,
                 useFactory: () => {
@@ -42,8 +38,8 @@ describe('LockerBookingModalComponent', () => {
                     };
                 },
             },
-            MockProvider(MatDialogRef, { close: vi.fn() }),
-            MockProvider(MatDialog, { open: vi.fn() }),
+            MockProvider(DialogRef, { close: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn() }),
             MockProvider(SettingsService, {
                 get: vi.fn((key: string) => settings[key]),
             } as any),

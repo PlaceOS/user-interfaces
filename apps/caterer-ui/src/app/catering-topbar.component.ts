@@ -19,15 +19,14 @@ import {
 import { format } from 'date-fns';
 
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { OrganisationService } from '@placeos/common';
 import {
     BuildingPipe,
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { DateOptionsComponent } from '@placeos/form-fields';
@@ -38,9 +37,9 @@ import { DateOptionsComponent } from '@placeos/form-fields';
         <div class="flex w-full items-center space-x-2 px-8 pt-4 pb-2">
             <a
                 icon
-                matRipple
+                ripple
                 class="h-12 w-12"
-                [matTooltip]="'COMMON.BACK_HOME' | translate"
+                [appTooltip]="'COMMON.BACK_HOME' | translate"
                 [routerLink]="['/']"
                 [attr.aria-label]="'COMMON.BACK_HOME' | translate"
             >
@@ -53,27 +52,26 @@ import { DateOptionsComponent } from '@placeos/form-fields';
                 }}
             </h2>
             <div class="w-px flex-1"></div>
-            <mat-form-field appearance="outline" class="no-subscript w-64">
+            <app-form-field class="no-subscript w-64">
                 <input
-                    matInput
                     [placeholder]="'COMMON.SEARCH' | translate"
                     [ngModel]="filters()?.search"
                     (ngModelChange)="setSearch($event)"
                 />
-                <icon class="text-xl" matSuffix>search</icon>
-            </mat-form-field>
+                <icon class="text-xl" suffix>search</icon>
+            </app-form-field>
         </div>
         <div class="bg-base-100 flex items-center space-x-2 px-8 pt-2 pb-4">
             <div class="w-12"></div>
-            <mat-form-field appearance="outline" class="no-subscript w-60">
-                <mat-select
+            <app-form-field class="no-subscript w-60">
+                <app-select
                     [ngModel]="filters()?.zones"
                     (ngModelChange)="updateZones($event)"
                     [placeholder]="'COMMON.LEVEL_ALL' | translate"
                     multiple
                 >
                     @for (level of levels(); track level) {
-                        <mat-option [value]="level.id">
+                        <app-option [value]="level.id">
                             <div class="flex flex-col-reverse">
                                 @if (use_region()) {
                                     <div class="text-xs opacity-30">
@@ -88,38 +86,38 @@ import { DateOptionsComponent } from '@placeos/form-fields';
                                     {{ level.display_name || level.name }}
                                 </div>
                             </div>
-                        </mat-option>
+                        </app-option>
                     }
-                </mat-select>
-            </mat-form-field>
+                </app-select>
+            </app-form-field>
             @if (caterers().length > 1) {
-                <mat-form-field appearance="outline" class="no-subscript w-60">
-                    <mat-select
+                <app-form-field class="no-subscript w-60">
+                    <app-select
                         [ngModel]="filters()?.caterer"
                         (ngModelChange)="setCaterer($event)"
                         [placeholder]="'CATERING.CATERERS_ALL' | translate"
                     >
-                        <mat-option value="">{{
+                        <app-option value="">{{
                             'CATERING.CATERERS_ALL' | translate
-                        }}</mat-option>
+                        }}</app-option>
                         @for (caterer of caterers(); track caterer) {
-                            <mat-option [value]="caterer || '<empty>'">
+                            <app-option [value]="caterer || '<empty>'">
                                 {{
                                     caterer ||
                                         ('CATERING.CATERER_EMPTY' | translate)
                                 }}
-                            </mat-option>
+                            </app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
+                    </app-select>
+                </app-form-field>
             }
             <div class="w-2 flex-1"></div>
             @if (page() === 'menu') {
                 @if (!zones()[0] || zones()[0] === building()?.id) {
                     <button
                         icon
-                        matRipple
-                        [matTooltip]="'CATERING.MENU_ADD' | translate"
+                        ripple
+                        [appTooltip]="'CATERING.MENU_ADD' | translate"
                         class="bg-secondary text-secondary-content h-12 w-12 rounded-sm"
                         (click)="addItem()"
                         [attr.aria-label]="'CATERING.MENU_ADD' | translate"
@@ -129,8 +127,8 @@ import { DateOptionsComponent } from '@placeos/form-fields';
                 }
                 <button
                     icon
-                    matRipple
-                    [matTooltip]="'CATERING.BOOKING_RULES' | translate"
+                    ripple
+                    [appTooltip]="'CATERING.BOOKING_RULES' | translate"
                     class="bg-secondary text-secondary-content h-12 w-12 rounded-sm"
                     (click)="editConfig()"
                     [attr.aria-label]="'CATERING.BOOKING_RULES' | translate"
@@ -139,8 +137,8 @@ import { DateOptionsComponent } from '@placeos/form-fields';
                 </button>
                 <button
                     icon
-                    matRipple
-                    [matTooltip]="'CATERING.MENU_IMPORT' | translate"
+                    ripple
+                    [appTooltip]="'CATERING.MENU_IMPORT' | translate"
                     class="bg-secondary text-secondary-content h-12 w-12 rounded-sm"
                     (click)="importMenu()"
                     [attr.aria-label]="'CATERING.MENU_IMPORT' | translate"
@@ -149,8 +147,8 @@ import { DateOptionsComponent } from '@placeos/form-fields';
                 </button>
                 <button
                     icon
-                    matRipple
-                    [matTooltip]="'CATERING.ROOM_AVAILABILITY' | translate"
+                    ripple
+                    [appTooltip]="'CATERING.ROOM_AVAILABILITY' | translate"
                     class="bg-secondary text-secondary-content h-12 w-12 rounded-sm"
                     (click)="setRoomAvailability()"
                     [attr.aria-label]="'CATERING.ROOM_AVAILABILITY' | translate"
@@ -159,8 +157,8 @@ import { DateOptionsComponent } from '@placeos/form-fields';
                 </button>
                 <button
                     icon
-                    matRipple
-                    [matTooltip]="'CATERING.CHARGE_CODES' | translate"
+                    ripple
+                    [appTooltip]="'CATERING.CHARGE_CODES' | translate"
                     class="bg-secondary text-secondary-content h-12 w-12 rounded-sm"
                     (click)="setChargeCodes()"
                     [attr.aria-label]="'CATERING.CHARGE_CODES' | translate"
@@ -173,12 +171,12 @@ import { DateOptionsComponent } from '@placeos/form-fields';
             @if (page() === 'orders') {
                 <button
                     icon
-                    matRipple
+                    ripple
                     summary-toggle
                     class="h-12 w-12 rounded-sm"
                     [class.bg-secondary]="show_summary()"
                     [class.text-secondary-content]="show_summary()"
-                    [matTooltip]="'CATERING.PREP_SUMMARY' | translate"
+                    [appTooltip]="'CATERING.PREP_SUMMARY' | translate"
                     (click)="toggleSummary()"
                     [attr.aria-label]="'CATERING.PREP_SUMMARY' | translate"
                     [attr.aria-pressed]="show_summary()"
@@ -187,10 +185,10 @@ import { DateOptionsComponent } from '@placeos/form-fields';
                 </button>
                 <button
                     icon
-                    matRipple
+                    ripple
                     class="h-12 w-12"
                     [disabled]="!order_count()"
-                    [matTooltip]="'CATERING.DOCKETS_PRINT' | translate"
+                    [appTooltip]="'CATERING.DOCKETS_PRINT' | translate"
                     (click)="printDockets()"
                     [attr.aria-label]="'CATERING.DOCKETS_PRINT' | translate"
                 >
@@ -198,10 +196,10 @@ import { DateOptionsComponent } from '@placeos/form-fields';
                 </button>
                 <button
                     icon
-                    matRipple
+                    ripple
                     class="h-12 w-12"
                     [disabled]="!order_count()"
-                    [matTooltip]="'CATERING.ORDERS_EXPORT' | translate"
+                    [appTooltip]="'CATERING.ORDERS_EXPORT' | translate"
                     (click)="exportCsv()"
                     [attr.aria-label]="'CATERING.ORDERS_EXPORT' | translate"
                 >
@@ -209,9 +207,9 @@ import { DateOptionsComponent } from '@placeos/form-fields';
                 </button>
                 <button
                     icon
-                    matRipple
+                    ripple
                     class="h-12 w-12"
-                    [matTooltip]="
+                    [appTooltip]="
                         (alerts_on()
                             ? 'CATERING.ALERTS_OFF'
                             : 'CATERING.ALERTS_ON'
@@ -235,9 +233,9 @@ import { DateOptionsComponent } from '@placeos/form-fields';
                 </button>
                 <a
                     icon
-                    matRipple
+                    ripple
                     class="h-12 w-12"
-                    [matTooltip]="'CATERING.KITCHEN' | translate"
+                    [appTooltip]="'CATERING.KITCHEN' | translate"
                     [routerLink]="['/kitchen']"
                     [attr.aria-label]="'CATERING.KITCHEN' | translate"
                 >
@@ -248,7 +246,7 @@ import { DateOptionsComponent } from '@placeos/form-fields';
     `,
     styles: [
         `
-            mat-form-field {
+            app-form-field {
                 height: 3.25em;
                 width: 8em;
             }
@@ -256,16 +254,15 @@ import { DateOptionsComponent } from '@placeos/form-fields';
     ],
     imports: [
         DateOptionsComponent,
-        MatRippleModule,
         IconComponent,
         TranslatePipe,
-        MatFormFieldModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         FormsModule,
-        MatInputModule,
         RouterModule,
         BuildingPipe,
-        MatTooltipModule,
+        TooltipDirective,
     ],
 })
 export class CateringTopbarComponent extends AsyncHandler {

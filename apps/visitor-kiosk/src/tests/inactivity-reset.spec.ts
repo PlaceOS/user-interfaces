@@ -1,10 +1,10 @@
 import { Injector, runInInjectionContext } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import { NavigationEnd, Router } from '@angular/router';
 import { settingSignal } from '@placeos/common';
 import { Subject } from 'rxjs';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { CheckinStateService } from '../app/checkin/checkin-state.service';
 import { IdleReset, returnToWelcomeWhenIdle } from '../app/inactivity-reset';
 import { IDLE_RESET_INFO } from '../app/page-transitions';
@@ -29,7 +29,7 @@ describe('returnToWelcomeWhenIdle', () => {
             providers: [
                 { provide: Router, useValue: router },
                 { provide: CheckinStateService, useValue: checkin },
-                { provide: MatDialog, useValue: dialog },
+                { provide: Dialog, useValue: dialog },
             ],
         });
         idle = runInInjectionContext(TestBed.inject(Injector), () =>

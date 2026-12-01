@@ -1092,7 +1092,7 @@ export function labelledSelect(root: Locator, label: string) {
         .locator('label')
         .filter({ hasText: new RegExp('^\\s*' + label + '\\s*\\*?\\s*$') })
         .locator('..')
-        .locator('mat-select');
+        .locator('app-select');
 }
 
 export async function meetingDurations(page: Page, root: Locator) {
@@ -5292,7 +5292,7 @@ export async function openSyntheticExplore(
     await expect(canvas).toHaveCount(1);
     await expect(canvas).toBeVisible();
     await expect(
-        page.locator('explore-map-view dynamic-map mat-spinner'),
+        page.locator('explore-map-view dynamic-map app-spinner'),
     ).toHaveCount(0);
     await expect
         .poll(() => audit.fixtures[explore.MAP_PATH] ?? 0)
@@ -5918,7 +5918,7 @@ export async function openSubmissionMeeting(
     });
     await expect(confirm).toHaveCount(1);
     await expect(confirm).toBeEnabled();
-    await expect(page.locator('mat-dialog-container')).toHaveCount(0);
+    await expect(page.locator('.cdk-dialog-container')).toHaveCount(0);
     return confirm;
 }
 
@@ -6130,9 +6130,7 @@ export async function openStrictMeeting(
         // The rendered attendee chip proves the attendee list has drawn its rows.
         await expect(
             page
-                .locator(
-                    'meeting-flow-options a-user-list-field mat-chip-row[user]',
-                )
+                .locator('meeting-flow-options a-user-list-field .chip[user]')
                 .filter({ hasText: org.GUEST.name }),
         ).toBeVisible();
     }
@@ -6151,7 +6149,7 @@ export async function openStrictMeeting(
     });
     await expect(confirm).toHaveCount(1);
     await expect(confirm).toBeEnabled();
-    await expect(page.locator('mat-dialog-container')).toHaveCount(0);
+    await expect(page.locator('.cdk-dialog-container')).toHaveCount(0);
     expect(
         audit.fixtures[org.HOST_PATH] ?? 0,
         'delegate lookup has not happened before submission',

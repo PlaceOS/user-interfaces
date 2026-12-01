@@ -141,7 +141,7 @@ for (const scenario of SCENARIOS) {
             );
             if (!scenario.allowed) {
                 await expect(
-                    staffPage.locator('mat-snack-bar-container'),
+                    staffPage.locator('app-toast-stack .toast'),
                 ).toContainText(clashCurrentUser(email));
                 expect(posts, 'no booking POST is sent').toEqual([]);
                 await expect(

@@ -1,3 +1,4 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
     Component,
     computed,
@@ -7,19 +8,17 @@ import {
     signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { i18n, notifyError } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    DialogCloseDirective,
+    FormFieldComponent,
+    IconComponent,
+    OptionComponent,
+    SelectComponent,
+    SpinnerComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import {
     documentBaseName,
     DocumentHandle,
@@ -120,8 +119,8 @@ const BACKGROUND_COLOURS: Record<
                 <button
                     icon
                     type="button"
-                    matRipple
-                    mat-dialog-close
+                    ripple
+                    appDialogClose
                     [attr.aria-label]="
                         'SIGNAGE_MANAGER.DOCUMENT_IMPORT_CLOSE_ARIA' | translate
                     "
@@ -142,16 +141,15 @@ const BACKGROUND_COLOURS: Record<
                 </label>
                 <!-- The example name can wrap, so the hint takes the height
                      it needs rather than overlapping the next field -->
-                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <app-form-field class="no-subscript">
                     <input
-                        matInput
                         id="document-import-name"
                         name="name"
                         [(ngModel)]="name"
                         [disabled]="importing()"
                         aria-describedby="document-import-name-hint"
                     />
-                </mat-form-field>
+                </app-form-field>
                 <div
                     id="document-import-name-hint"
                     class="name-hint p-2 text-[0.625rem]"
@@ -165,34 +163,34 @@ const BACKGROUND_COLOURS: Record<
                 <label id="document-import-fit-label" for="document-import-fit">
                     {{ 'SIGNAGE_MANAGER.DOCUMENT_IMPORT_FIT' | translate }}
                 </label>
-                <mat-form-field appearance="outline" class="no-subscript">
-                    <mat-select
+                <app-form-field class="no-subscript">
+                    <app-select
                         id="document-import-fit"
                         name="fit"
                         aria-labelledby="document-import-fit-label"
                         [(ngModel)]="fit"
                         [disabled]="importing()"
                     >
-                        <mat-option value="page">
+                        <app-option value="page">
                             {{
                                 'SIGNAGE_MANAGER.DOCUMENT_IMPORT_FIT_PAGE'
                                     | translate
                             }}
-                        </mat-option>
-                        <mat-option value="landscape">
+                        </app-option>
+                        <app-option value="landscape">
                             {{
                                 'SIGNAGE_MANAGER.DOCUMENT_IMPORT_FIT_LANDSCAPE'
                                     | translate
                             }}
-                        </mat-option>
-                        <mat-option value="portrait">
+                        </app-option>
+                        <app-option value="portrait">
                             {{
                                 'SIGNAGE_MANAGER.DOCUMENT_IMPORT_FIT_PORTRAIT'
                                     | translate
                             }}
-                        </mat-option>
-                    </mat-select>
-                </mat-form-field>
+                        </app-option>
+                    </app-select>
+                </app-form-field>
 
                 <label
                     id="document-import-background-label"
@@ -204,43 +202,40 @@ const BACKGROUND_COLOURS: Record<
                     }}
                 </label>
                 <div class="flex items-center gap-2">
-                    <mat-form-field
-                        appearance="outline"
-                        class="no-subscript min-w-0 flex-1"
-                    >
-                        <mat-select
+                    <app-form-field class="no-subscript min-w-0 flex-1">
+                        <app-select
                             id="document-import-background"
                             name="background"
                             aria-labelledby="document-import-background-label"
                             [(ngModel)]="background_mode"
                             [disabled]="importing()"
                         >
-                            <mat-option value="white">
+                            <app-option value="white">
                                 {{
                                     'SIGNAGE_MANAGER.DOCUMENT_IMPORT_BACKGROUND_WHITE'
                                         | translate
                                 }}
-                            </mat-option>
-                            <mat-option value="black">
+                            </app-option>
+                            <app-option value="black">
                                 {{
                                     'SIGNAGE_MANAGER.DOCUMENT_IMPORT_BACKGROUND_BLACK'
                                         | translate
                                 }}
-                            </mat-option>
-                            <mat-option value="custom">
+                            </app-option>
+                            <app-option value="custom">
                                 {{
                                     'SIGNAGE_MANAGER.DOCUMENT_IMPORT_BACKGROUND_CUSTOM'
                                         | translate
                                 }}
-                            </mat-option>
-                            <mat-option value="transparent">
+                            </app-option>
+                            <app-option value="transparent">
                                 {{
                                     'SIGNAGE_MANAGER.DOCUMENT_IMPORT_BACKGROUND_TRANSPARENT'
                                         | translate
                                 }}
-                            </mat-option>
-                        </mat-select>
-                    </mat-form-field>
+                            </app-option>
+                        </app-select>
+                    </app-form-field>
                     @if (background_mode() === 'custom') {
                         <input
                             type="color"
@@ -263,30 +258,30 @@ const BACKGROUND_COLOURS: Record<
                 >
                     {{ 'SIGNAGE_MANAGER.DOCUMENT_IMPORT_FORMAT' | translate }}
                 </label>
-                <mat-form-field appearance="outline" class="no-subscript">
-                    <mat-select
+                <app-form-field class="no-subscript">
+                    <app-select
                         id="document-import-format"
                         name="format"
                         aria-labelledby="document-import-format-label"
                         [(ngModel)]="format"
                         [disabled]="importing()"
                     >
-                        <mat-option value="webp" [disabled]="!webp_supported">
+                        <app-option value="webp" [disabled]="!webp_supported">
                             {{
                                 (webp_supported
                                     ? 'SIGNAGE_MANAGER.DOCUMENT_IMPORT_FORMAT_WEBP'
                                     : 'SIGNAGE_MANAGER.DOCUMENT_IMPORT_FORMAT_WEBP_UNSUPPORTED'
                                 ) | translate
                             }}
-                        </mat-option>
-                        <mat-option value="png">
+                        </app-option>
+                        <app-option value="png">
                             {{
                                 'SIGNAGE_MANAGER.DOCUMENT_IMPORT_FORMAT_PNG'
                                     | translate
                             }}
-                        </mat-option>
-                    </mat-select>
-                </mat-form-field>
+                        </app-option>
+                    </app-select>
+                </app-form-field>
 
                 <label
                     id="document-import-resolution-label"
@@ -297,35 +292,35 @@ const BACKGROUND_COLOURS: Record<
                         'SIGNAGE_MANAGER.DOCUMENT_IMPORT_RESOLUTION' | translate
                     }}
                 </label>
-                <mat-form-field appearance="outline" class="no-subscript">
-                    <mat-select
+                <app-form-field class="no-subscript">
+                    <app-select
                         id="document-import-resolution"
                         name="resolution"
                         aria-labelledby="document-import-resolution-label"
                         [(ngModel)]="resolution"
                         [disabled]="importing()"
                     >
-                        <mat-option value="4k">
+                        <app-option value="4k">
                             {{
                                 'SIGNAGE_MANAGER.DOCUMENT_IMPORT_RESOLUTION_4K'
                                     | translate
                             }}
-                        </mat-option>
-                        <mat-option value="hd">
+                        </app-option>
+                        <app-option value="hd">
                             {{
                                 'SIGNAGE_MANAGER.DOCUMENT_IMPORT_RESOLUTION_HD'
                                     | translate
                             }}
-                        </mat-option>
-                    </mat-select>
-                </mat-form-field>
+                        </app-option>
+                    </app-select>
+                </app-form-field>
             </section>
 
             <section class="flex min-w-0 flex-1 flex-col overflow-hidden">
                 <div class="flex flex-wrap items-center gap-1 pb-2">
                     <button
                         btn
-                        matRipple
+                        ripple
                         type="button"
                         class="inverse"
                         [disabled]="importing() || loading()"
@@ -335,7 +330,7 @@ const BACKGROUND_COLOURS: Record<
                     </button>
                     <button
                         btn
-                        matRipple
+                        ripple
                         type="button"
                         class="inverse"
                         [disabled]="importing() || loading()"
@@ -350,11 +345,11 @@ const BACKGROUND_COLOURS: Record<
                     <button
                         icon
                         default
-                        matRipple
+                        ripple
                         type="button"
                         [disabled]="importing() || loading()"
                         (click)="rotateAll(-90)"
-                        [matTooltip]="
+                        [appTooltip]="
                             'SIGNAGE_MANAGER.DOCUMENT_IMPORT_ROTATE_ALL_LEFT'
                                 | translate
                         "
@@ -368,11 +363,11 @@ const BACKGROUND_COLOURS: Record<
                     <button
                         icon
                         default
-                        matRipple
+                        ripple
                         type="button"
                         [disabled]="importing() || loading()"
                         (click)="rotateAll(90)"
-                        [matTooltip]="
+                        [appTooltip]="
                             'SIGNAGE_MANAGER.DOCUMENT_IMPORT_ROTATE_ALL_RIGHT'
                                 | translate
                         "
@@ -395,7 +390,7 @@ const BACKGROUND_COLOURS: Record<
                         class="loading-pages flex flex-1 flex-col items-center justify-center gap-4 p-4 text-center"
                         role="status"
                     >
-                        <mat-spinner diameter="32" aria-hidden="true" />
+                        <app-spinner diameter="32" aria-hidden="true" />
                         <p class="text-base-content/70 text-sm">
                             {{
                                 'SIGNAGE_MANAGER.DOCUMENT_IMPORT_LOADING'
@@ -415,7 +410,7 @@ const BACKGROUND_COLOURS: Record<
                         <li class="relative">
                             <button
                                 type="button"
-                                matRipple
+                                ripple
                                 class="page-toggle bg-base-200 flex w-full flex-col items-center gap-1 rounded-sm p-2 text-left"
                                 [class.selected]="page.selected"
                                 [attr.aria-pressed]="page.selected"
@@ -470,7 +465,7 @@ const BACKGROUND_COLOURS: Record<
                                             broken_image
                                         </icon>
                                     } @else {
-                                        <mat-spinner diameter="24" />
+                                        <app-spinner diameter="24" />
                                     }
                                 </div>
                                 <div
@@ -497,7 +492,7 @@ const BACKGROUND_COLOURS: Record<
                             </button>
                             <button
                                 icon
-                                matRipple
+                                ripple
                                 type="button"
                                 class="bg-base-100 absolute top-3 right-3 shadow"
                                 [disabled]="importing()"
@@ -534,24 +529,24 @@ const BACKGROUND_COLOURS: Record<
             </div>
             <button
                 btn
-                matRipple
+                ripple
                 type="button"
                 class="inverse w-32"
-                mat-dialog-close
+                appDialogClose
                 [disabled]="importing()"
             >
                 {{ 'COMMON.CANCEL' | translate }}
             </button>
             <button
                 btn
-                matRipple
+                ripple
                 type="button"
                 class="flex min-w-32 items-center justify-center gap-2"
                 [disabled]="importing() || !selected_count() || !base_name()"
                 (click)="importPages()"
             >
                 @if (importing()) {
-                    <mat-spinner diameter="18" aria-hidden="true" />
+                    <app-spinner diameter="18" aria-hidden="true" />
                 }
                 {{
                     'SIGNAGE_MANAGER.DOCUMENT_IMPORT_START'
@@ -635,26 +630,22 @@ const BACKGROUND_COLOURS: Record<
     ],
     imports: [
         FormsModule,
-        MatDialogModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatProgressSpinnerModule,
-        MatRippleModule,
-        MatSelectModule,
-        MatTooltipModule,
+        DialogCloseDirective,
+        FormFieldComponent,
+        SpinnerComponent,
+        SelectComponent,
+        OptionComponent,
+        TooltipDirective,
         IconComponent,
         TranslatePipe,
     ],
 })
 export class DocumentImportModalComponent implements OnInit {
-    private readonly _data = inject<DocumentImportModalData>(MAT_DIALOG_DATA);
+    private readonly _data = inject<DocumentImportModalData>(DIALOG_DATA);
     private readonly _dialog_ref =
         inject<
-            MatDialogRef<
-                DocumentImportModalComponent,
-                DocumentImportModalResult
-            >
-        >(MatDialogRef);
+            DialogRef<DocumentImportModalResult, DocumentImportModalComponent>
+        >(DialogRef);
 
     public readonly file_name = this._data.file_name;
     public readonly position = this._data.position;

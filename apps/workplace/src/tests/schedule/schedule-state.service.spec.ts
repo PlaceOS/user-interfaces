@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import {
     createServiceFactory,
@@ -26,6 +25,7 @@ import { NEVER, of } from 'rxjs';
 
 vi.mock('@placeos/ts-client', { spy: true });
 
+import { Dialog } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 import {
     bookingTypeCounts,
@@ -63,14 +63,14 @@ describe('ScheduleStateService', () => {
                 level_list: signal([]),
                 module: vi.fn(() => null),
             } as any),
-            MockProvider(MatDialog, {
+            MockProvider(Dialog, {
                 closeAll: vi.fn(),
                 open: vi.fn(() => ({
                     componentInstance: {
                         event: of({ reason: 'done' }),
                         loading: signal(''),
                     },
-                    afterClosed: () => of(null),
+                    closed: of(null),
                     close: vi.fn(),
                 })) as any,
             } as any),
@@ -761,14 +761,14 @@ describe('ScheduleStateService', () => {
     /** Make the next confirm modal resolve with `reason` */
     function confirmRemoval(reason = 'done') {
         const close = vi.fn();
-        vi.mocked(spectator.inject(MatDialog).open).mockReturnValue({
-            afterClosed: () => of({ reason }),
+        vi.mocked(spectator.inject(Dialog).open).mockReturnValue({
+            closed: of({ reason }),
             componentInstance: {
                 event: reason === 'done' ? of({ reason }) : NEVER,
                 loading: { set: vi.fn() },
             },
             close,
-        } as unknown as ReturnType<MatDialog['open']>);
+        } as unknown as ReturnType<Dialog['open']>);
         return close;
     }
 
@@ -821,7 +821,7 @@ describe('ScheduleStateService', () => {
 
             await spectator.service.end(deskBooking());
 
-            expect(spectator.inject(MatDialog).open).not.toHaveBeenCalled();
+            expect(spectator.inject(Dialog).open).not.toHaveBeenCalled();
             expect(ts_client.post).not.toHaveBeenCalled();
             expect(ts_client.del).not.toHaveBeenCalled();
         });
@@ -977,7 +977,7 @@ describe('ScheduleStateService', () => {
 
             await check();
 
-            expect(spectator.inject(MatDialog).open).toHaveBeenCalledTimes(1);
+            expect(spectator.inject(Dialog).open).toHaveBeenCalledTimes(1);
             expect(ts_client.post).toHaveBeenCalledExactlyOnceWith(
                 expect.stringMatching(
                     /\/bookings\/desk-booking-1\/check_in\?state=true/,
@@ -993,7 +993,7 @@ describe('ScheduleStateService', () => {
             await check();
             await check();
 
-            expect(spectator.inject(MatDialog).open).toHaveBeenCalledTimes(1);
+            expect(spectator.inject(Dialog).open).toHaveBeenCalledTimes(1);
             expect(ts_client.post).not.toHaveBeenCalled();
         });
 
@@ -1003,7 +1003,7 @@ describe('ScheduleStateService', () => {
             await check();
 
             expect(ts_client.get).not.toHaveBeenCalled();
-            expect(spectator.inject(MatDialog).open).not.toHaveBeenCalled();
+            expect(spectator.inject(Dialog).open).not.toHaveBeenCalled();
         });
     });
 

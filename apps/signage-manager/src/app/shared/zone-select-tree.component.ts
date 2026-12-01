@@ -11,13 +11,11 @@ import {
     untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
+    FormFieldComponent,
     IconComponent,
     LoadErrorComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { PlaceZone } from '@placeos/ts-client';
@@ -49,12 +47,10 @@ export function zoneSearchLabel(zone: PlaceZone | null) {
     template: `
         @let search_text =
             search_label().key | translate: search_label().params;
-        <mat-form-field
-            appearance="outline"
+        <app-form-field
             class="no-subscript bg-base-100 sticky top-0 z-10 w-full pb-2"
         >
             <input
-                matInput
                 [ngModel]="list().search()"
                 (ngModelChange)="list().search.set($event)"
                 [placeholder]="search_text"
@@ -63,9 +59,9 @@ export function zoneSearchLabel(zone: PlaceZone | null) {
             @if (search_scope()) {
                 <button
                     icon
-                    matSuffix
+                    suffix
                     type="button"
-                    [matTooltip]="
+                    [appTooltip]="
                         'SIGNAGE_MANAGER.SEARCH_ALL_ZONES' | translate
                     "
                     [attr.aria-label]="
@@ -76,7 +72,7 @@ export function zoneSearchLabel(zone: PlaceZone | null) {
                     <icon class="text-xl">close</icon>
                 </button>
             }
-        </mat-form-field>
+        </app-form-field>
         @if (flat_tree_nodes().length) {
             <!-- Each tree item takes focus and handles the arrow keys, Enter
             and Space. The controls in an item are for the mouse, so they
@@ -145,7 +141,7 @@ export function zoneSearchLabel(zone: PlaceZone | null) {
                     }
                     <button
                         type="button"
-                        matRipple
+                        ripple
                         tabindex="-1"
                         class="flex min-h-16 min-w-0 flex-1 items-center gap-2 px-1 py-2 text-left"
                         (click)="selectZone(node.zone)"
@@ -185,7 +181,7 @@ export function zoneSearchLabel(zone: PlaceZone | null) {
                             default
                             type="button"
                             class="text-error"
-                            [matTooltip]="
+                            [appTooltip]="
                                 'SIGNAGE_MANAGER.ZONE_CHILDREN_RETRY'
                                     | translate
                                         : {
@@ -256,10 +252,8 @@ export function zoneSearchLabel(zone: PlaceZone | null) {
     ],
     imports: [
         FormsModule,
-        MatRippleModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatTooltipModule,
+        FormFieldComponent,
+        TooltipDirective,
         CdkTreeModule,
         IconComponent,
         LoadErrorComponent,

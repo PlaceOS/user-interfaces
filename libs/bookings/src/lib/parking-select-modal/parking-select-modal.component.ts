@@ -1,12 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
 
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     isMobileSafari,
     SETTING_KEYS,
@@ -19,6 +12,9 @@ import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { BookingFormService } from '../booking-form.service';
 import { BookingAsset, BookingFlowOptions } from '../booking-form.types';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+import { DialogCloseDirective } from 'libs/components/src/lib/controls/dialog';
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 import { ParkingDetailsComponent } from './parking-details.component';
 import { ParkingFiltersDisplayComponent } from './parking-filters-display.component';
 import { ParkingFiltersComponent } from './parking-filters.component';
@@ -44,12 +40,12 @@ import { ParkingMapComponent } from './parking-map.component';
                     <button
                         [attr.aria-label]="'COMMON.LIST' | translate"
                         icon
-                        matRipple
+                        ripple
                         class="rounded-l rounded-r-none"
                         [class.bg-base-100]="view() !== 'list'"
                         [class.bg-secondary]="view() === 'list'"
                         [class.text-secondary-content]="view() === 'list'"
-                        [matTooltip]="'COMMON.LIST' | translate"
+                        [appTooltip]="'COMMON.LIST' | translate"
                         (click)="view.set('list')"
                     >
                         <icon>list</icon>
@@ -57,12 +53,12 @@ import { ParkingMapComponent } from './parking-map.component';
                     <button
                         [attr.aria-label]="'COMMON.MAP' | translate"
                         icon
-                        matRipple
+                        ripple
                         class="rounded-l-none rounded-r"
                         [class.bg-base-100]="view() !== 'map'"
                         [class.bg-secondary]="view() === 'map'"
                         [class.text-secondary-content]="view() === 'map'"
-                        [matTooltip]="'COMMON.MAP' | translate"
+                        [appTooltip]="'COMMON.MAP' | translate"
                         (click)="view.set('map')"
                     >
                         <icon>map</icon>
@@ -71,8 +67,8 @@ import { ParkingMapComponent } from './parking-map.component';
                 <button
                     [attr.aria-label]="'COMMON.CLOSE' | translate"
                     icon
-                    matRipple
-                    mat-dialog-close
+                    ripple
+                    appDialogClose
                 >
                     <icon>close</icon>
                 </button>
@@ -138,7 +134,7 @@ import { ParkingMapComponent } from './parking-map.component';
                         [attr.aria-label]="'COMMON.FILTERS' | translate"
                         [attr.aria-expanded]="show_filters()"
                         icon
-                        matRipple
+                        ripple
                         class="border-base-200 bg-base-100 absolute top-3 right-2 z-20 border sm:hidden"
                         (click)="show_filters.set(!show_filters())"
                     >
@@ -153,9 +149,9 @@ import { ParkingMapComponent } from './parking-map.component';
             >
                 <button
                     btn
-                    matRipple
+                    ripple
                     name="parking-return"
-                    [mat-dialog-close]="selected()"
+                    [appDialogClose]="selected()"
                     class="inverse bg-base-100 text-secondary"
                 >
                     <div class="flex items-center space-x-2">
@@ -167,7 +163,7 @@ import { ParkingMapComponent } from './parking-map.component';
                 </button>
                 <button
                     btn
-                    matRipple
+                    ripple
                     name="toggle-parking"
                     [disabled]="!displayed()"
                     [class.inverse]="isSelected(displayed()?.id)"
@@ -196,9 +192,8 @@ import { ParkingMapComponent } from './parking-map.component';
     imports: [
         TranslatePipe,
         IconComponent,
-        MatRippleModule,
-        MatDialogModule,
-        MatTooltipModule,
+        DialogCloseDirective,
+        TooltipDirective,
         ParkingListComponent,
         ParkingDetailsComponent,
         ParkingFiltersComponent,
@@ -208,13 +203,13 @@ import { ParkingMapComponent } from './parking-map.component';
 })
 export class ParkingSelectModalComponent {
     private _dialog_ref =
-        inject<MatDialogRef<ParkingSelectModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, ParkingSelectModalComponent>>(DialogRef);
     private _settings = inject(SettingsService);
     private _event_form = inject(BookingFormService);
     private _data = inject<{
         spaces: BookingAsset[];
         options: Partial<BookingFlowOptions>;
-    }>(MAT_DIALOG_DATA);
+    }>(DIALOG_DATA);
 
     public readonly show_filters = signal(false);
     public readonly displayed = signal<BookingAsset | null>(null);

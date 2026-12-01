@@ -1,16 +1,8 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
     currentUser,
     errorMessage,
@@ -18,7 +10,12 @@ import {
     notifyError,
     notifySuccess,
 } from '@placeos/common';
-import { DIALOG_TITLE_STYLES } from 'libs/components/src/lib/confirm-modal.component';
+import {
+    DialogCloseDirective,
+    DialogTitleDirective,
+} from 'libs/components/src/lib/controls/dialog';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import {
@@ -61,17 +58,14 @@ type DetailsView = 'details' | 'invoice' | 'refund';
         <header
             class="bg-base-200 sticky top-0 z-10 m-2 flex h-14 w-[calc(100%-1rem)] min-w-[20rem] items-center gap-2 rounded-sm p-2"
         >
-            <h2
-                mat-dialog-title
-                class="flex-1 truncate px-2 text-xl font-medium"
-            >
+            <h2 appDialogTitle class="flex-1 truncate px-2 text-xl font-medium">
                 {{ payment().description || ('PAYMENTS.PAYMENT' | translate) }}
             </h2>
             <payment-status [status]="payment().status" />
             <button
                 icon
-                matRipple
-                mat-dialog-close
+                ripple
+                appDialogClose
                 [attr.aria-label]="'COMMON.CLOSE' | translate"
             >
                 <icon>close</icon>
@@ -81,7 +75,7 @@ type DetailsView = 'details' | 'invoice' | 'refund';
             <main
                 class="flex h-48 w-md max-w-[85vw] flex-col items-center justify-center space-y-4"
             >
-                <mat-spinner diameter="32" aria-hidden="true"></mat-spinner>
+                <app-spinner diameter="32" aria-hidden="true"></app-spinner>
                 <p>{{ loading() }}</p>
             </main>
         } @else {
@@ -91,54 +85,72 @@ type DetailsView = 'details' | 'invoice' | 'refund';
                         <p class="text-sm">
                             {{ 'PAYMENTS.INVOICE_DETAILS_INFO' | translate }}
                         </p>
-                        <mat-form-field appearance="outline" class="w-full">
-                            <mat-label>{{ 'FORM.NAME' | translate }}</mat-label>
-                            <input
-                                matInput
-                                required
-                                [(ngModel)]="billing_name"
-                            />
-                        </mat-form-field>
-                        <mat-form-field appearance="outline" class="w-full">
-                            <mat-label>{{
+                        <div>
+                            <label for="payment-billing-name">{{
+                                'FORM.NAME' | translate
+                            }}</label>
+                            <app-form-field class="w-full">
+                                <input
+                                    id="payment-billing-name"
+                                    required
+                                    [(ngModel)]="billing_name"
+                                />
+                            </app-form-field>
+                        </div>
+                        <div>
+                            <label for="payment-billing-email">{{
                                 'FORM.EMAIL' | translate
-                            }}</mat-label>
-                            <input
-                                matInput
-                                required
-                                type="email"
-                                [(ngModel)]="billing_email"
-                            />
-                        </mat-form-field>
-                        <mat-form-field appearance="outline" class="w-full">
-                            <mat-label>{{
+                            }}</label>
+                            <app-form-field class="w-full">
+                                <input
+                                    id="payment-billing-email"
+                                    required
+                                    type="email"
+                                    [(ngModel)]="billing_email"
+                                />
+                            </app-form-field>
+                        </div>
+                        <div>
+                            <label for="payment-billing-company">{{
                                 'PAYMENTS.COMPANY' | translate
-                            }}</mat-label>
-                            <input matInput [(ngModel)]="billing_company" />
-                        </mat-form-field>
-                        <mat-form-field appearance="outline" class="w-full">
-                            <mat-label>{{
+                            }}</label>
+                            <app-form-field class="w-full">
+                                <input
+                                    id="payment-billing-company"
+                                    [(ngModel)]="billing_company"
+                                />
+                            </app-form-field>
+                        </div>
+                        <div>
+                            <label for="payment-billing-tax-id">{{
                                 'PAYMENTS.TAX_ID' | translate
-                            }}</mat-label>
-                            <input matInput [(ngModel)]="billing_tax_id" />
-                        </mat-form-field>
-                        <mat-form-field appearance="outline" class="w-full">
-                            <mat-label>{{
+                            }}</label>
+                            <app-form-field class="w-full">
+                                <input
+                                    id="payment-billing-tax-id"
+                                    [(ngModel)]="billing_tax_id"
+                                />
+                            </app-form-field>
+                        </div>
+                        <div>
+                            <label for="payment-billing-address">{{
                                 'PAYMENTS.BILLING_ADDRESS' | translate
-                            }}</mat-label>
-                            <textarea
-                                matInput
-                                rows="3"
-                                [(ngModel)]="billing_address"
-                            ></textarea>
-                        </mat-form-field>
+                            }}</label>
+                            <app-form-field class="w-full">
+                                <textarea
+                                    id="payment-billing-address"
+                                    rows="3"
+                                    [(ngModel)]="billing_address"
+                                ></textarea>
+                            </app-form-field>
+                        </div>
                     </main>
                     <footer
                         class="bg-base-200 sticky bottom-0 m-2 flex gap-2 rounded-sm p-2"
                     >
                         <button
                             btn
-                            matRipple
+                            ripple
                             class="inverse bg-base-100 flex-1"
                             (click)="view.set('details')"
                         >
@@ -146,7 +158,7 @@ type DetailsView = 'details' | 'invoice' | 'refund';
                         </button>
                         <button
                             btn
-                            matRipple
+                            ripple
                             name="submit-invoice"
                             class="flex-1"
                             [disabled]="!billing_name() || !billing_email()"
@@ -174,36 +186,40 @@ type DetailsView = 'details' | 'invoice' | 'refund';
                                           }
                             }}
                         </p>
-                        <mat-form-field appearance="outline" class="w-full">
-                            <mat-label>{{
+                        <div>
+                            <label for="payment-refund-amount">{{
                                 'PAYMENTS.REFUND_AMOUNT' | translate
-                            }}</mat-label>
-                            <input
-                                matInput
-                                type="number"
-                                min="0"
-                                [max]="refundable_major()"
-                                [disabled]="refund_unsettled()"
-                                [(ngModel)]="refund_amount"
-                            />
-                        </mat-form-field>
-                        <mat-form-field appearance="outline" class="w-full">
-                            <mat-label>{{
+                            }}</label>
+                            <app-form-field class="w-full">
+                                <input
+                                    id="payment-refund-amount"
+                                    type="number"
+                                    min="0"
+                                    [max]="refundable_major()"
+                                    [disabled]="refund_unsettled()"
+                                    [(ngModel)]="refund_amount"
+                                />
+                            </app-form-field>
+                        </div>
+                        <div>
+                            <label for="payment-refund-reason">{{
                                 'PAYMENTS.REFUND_REASON' | translate
-                            }}</mat-label>
-                            <input
-                                matInput
-                                [disabled]="refund_unsettled()"
-                                [(ngModel)]="refund_reason"
-                            />
-                        </mat-form-field>
+                            }}</label>
+                            <app-form-field class="w-full">
+                                <input
+                                    id="payment-refund-reason"
+                                    [disabled]="refund_unsettled()"
+                                    [(ngModel)]="refund_reason"
+                                />
+                            </app-form-field>
+                        </div>
                     </main>
                     <footer
                         class="bg-base-200 sticky bottom-0 m-2 flex gap-2 rounded-sm p-2"
                     >
                         <button
                             btn
-                            matRipple
+                            ripple
                             class="inverse bg-base-100 flex-1"
                             (click)="view.set('details')"
                         >
@@ -211,7 +227,7 @@ type DetailsView = 'details' | 'invoice' | 'refund';
                         </button>
                         <button
                             btn
-                            matRipple
+                            ripple
                             name="submit-refund"
                             class="error flex-1"
                             [disabled]="!valid_refund()"
@@ -339,7 +355,7 @@ type DetailsView = 'details' | 'invoice' | 'refund';
                                 @if (inv.pdf_url || inv.url) {
                                     <a
                                         icon
-                                        matRipple
+                                        ripple
                                         target="_blank"
                                         rel="noopener"
                                         [href]="inv.pdf_url || inv.url"
@@ -359,7 +375,7 @@ type DetailsView = 'details' | 'invoice' | 'refund';
                         @if (can_capture()) {
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 name="capture-payment"
                                 class="flex-1"
                                 (click)="capture()"
@@ -370,7 +386,7 @@ type DetailsView = 'details' | 'invoice' | 'refund';
                         @if (can_complete()) {
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 name="complete-payment"
                                 class="flex-1"
                                 (click)="complete()"
@@ -381,7 +397,7 @@ type DetailsView = 'details' | 'invoice' | 'refund';
                         @if (payment().receipt_url) {
                             <a
                                 btn
-                                matRipple
+                                ripple
                                 class="inverse bg-base-100 flex-1"
                                 target="_blank"
                                 rel="noopener"
@@ -393,7 +409,7 @@ type DetailsView = 'details' | 'invoice' | 'refund';
                         @if (can_send_invoice()) {
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 name="send-invoice"
                                 class="flex-1"
                                 (click)="sendInvoice()"
@@ -403,7 +419,7 @@ type DetailsView = 'details' | 'invoice' | 'refund';
                         } @else if (can_request_invoice()) {
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 name="request-invoice"
                                 class="flex-1"
                                 (click)="view.set('invoice')"
@@ -419,7 +435,7 @@ type DetailsView = 'details' | 'invoice' | 'refund';
                         @if (can_refund()) {
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 name="refund"
                                 class="error flex-1"
                                 (click)="openRefund()"
@@ -432,16 +448,14 @@ type DetailsView = 'details' | 'invoice' | 'refund';
             }
         }
     `,
-    styles: [DIALOG_TITLE_STYLES],
     imports: [
         DatePipe,
         FormsModule,
         IconComponent,
-        MatDialogModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatProgressSpinnerModule,
-        MatRippleModule,
+        DialogCloseDirective,
+        DialogTitleDirective,
+        FormFieldComponent,
+        SpinnerComponent,
         PaymentAmountPipe,
         PaymentStatusComponent,
         TranslatePipe,
@@ -449,8 +463,8 @@ type DetailsView = 'details' | 'invoice' | 'refund';
 })
 export class PaymentDetailsModalComponent implements OnInit {
     private _payments = inject(PaymentsService);
-    private _ref = inject(MatDialogRef<PaymentDetailsModalComponent>);
-    private _data = inject<PaymentDetailsData>(MAT_DIALOG_DATA);
+    private _ref = inject(DialogRef<unknown, PaymentDetailsModalComponent>);
+    private _data = inject<PaymentDetailsData>(DIALOG_DATA);
 
     public readonly unit_key = unitKey;
     public readonly payment = signal(this._data.payment);

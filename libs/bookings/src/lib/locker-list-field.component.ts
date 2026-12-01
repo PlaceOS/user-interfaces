@@ -1,8 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { ControlValueAccessor } from '@angular/forms';
-import { MatDialog } from '@angular/material/dialog';
 
-import { MatRippleModule } from '@angular/material/core';
+import { Dialog } from '@angular/cdk/dialog';
 import { provideValueAccessor } from '@placeos/common';
 import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticated-image.directive';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
@@ -66,7 +65,7 @@ import { LockerSelectModalComponent } from './locker-select-modal/locker-select-
                         >
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 name="edit-locker"
                                 class="clear"
                                 (click)="changeResources()"
@@ -78,7 +77,7 @@ import { LockerSelectModalComponent } from './locker-select-modal/locker-select-
                             </button>
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 name="remove-locker"
                                 class="clear"
                                 (click)="removeResource(item)"
@@ -95,7 +94,7 @@ import { LockerSelectModalComponent } from './locker-select-modal/locker-select-
         </div>
         <button
             btn
-            matRipple
+            ripple
             name="add-locker"
             class="inverse mt-2 w-full"
             (click)="changeResources()"
@@ -114,13 +113,12 @@ import { LockerSelectModalComponent } from './locker-select-modal/locker-select-
     imports: [
         IconComponent,
         TranslatePipe,
-        MatRippleModule,
         AuthenticatedImageDirective,
         LevelPipe,
     ],
 })
 export class LockerListFieldComponent implements ControlValueAccessor {
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
 
     public readonly room_size = signal(3);
     public readonly items = signal<BookingAsset[]>([]);
@@ -137,7 +135,7 @@ export class LockerListFieldComponent implements ControlValueAccessor {
                 options: { capacity: this.room_size() },
             },
         });
-        ref.afterClosed().subscribe((items?: BookingAsset[]) => {
+        ref.closed.subscribe((items?: BookingAsset[]) => {
             if (!items) items = ref.componentInstance.selected();
             this.setValue(items);
         });

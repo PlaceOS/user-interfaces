@@ -168,7 +168,7 @@ export class YourBookingsPage {
             // gap is destroyed before its details open, so settle first.
             await this.page.waitForTimeout(500);
             await expect(
-                this.page.locator('mat-progress-bar'),
+                this.page.locator('app-progress-bar'),
                 'the schedule never finished loading the list view',
             ).toHaveCount(0, { timeout: 30_000 });
         }
@@ -189,7 +189,7 @@ export class YourBookingsPage {
             // loading, so settle before judging anything.
             await this.page.waitForTimeout(500);
             await expect(
-                this.page.locator('mat-progress-bar'),
+                this.page.locator('app-progress-bar'),
                 'the schedule never finished reloading after the day changed',
             ).toHaveCount(0, { timeout: 30_000 });
 
@@ -359,7 +359,7 @@ export class YourBookingsPage {
     async openOverflowMenu(modal: Locator): Promise<void> {
         await modal.locator('div[actions] button[icon]').click();
         await expect(
-            this.page.locator('.cdk-overlay-container [mat-menu-item]').first(),
+            this.page.locator('.cdk-overlay-container .cdk-menu-item').first(),
             'the booking overflow menu did not open',
         ).toBeVisible({ timeout: 10_000 });
     }
@@ -380,7 +380,7 @@ export class YourBookingsPage {
      */
     async menuAction(icon: string): Promise<Locator | null> {
         const items = this.page.locator(
-            '.cdk-overlay-container button[mat-menu-item]',
+            '.cdk-overlay-container button.cdk-menu-item',
         );
         const count = await items.count();
         for (let i = 0; i < count; i++) {
@@ -428,7 +428,7 @@ export class YourBookingsPage {
         const modal = await this.openDetails(bookingId);
         await this.openOverflowMenu(modal);
         const icons = await this.page
-            .locator('.cdk-overlay-container button[mat-menu-item] icon')
+            .locator('.cdk-overlay-container button.cdk-menu-item icon')
             .allTextContents();
         const deletes = icons.filter((i) => i.trim() === 'delete').length;
         if (deletes !== 1) {
@@ -479,7 +479,7 @@ export class YourBookingsPage {
             // see Edit" look identical as a selector timeout, and only one of
             // them is a problem with the app's configuration.
             const items = await this.page
-                .locator('.cdk-overlay-container button[mat-menu-item]')
+                .locator('.cdk-overlay-container button.cdk-menu-item')
                 .evaluateAll((els) =>
                     els.map((e) =>
                         (e.textContent ?? '').replace(/\s+/g, ' ').trim(),

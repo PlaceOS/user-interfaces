@@ -165,15 +165,11 @@ describe('MeetingFlowDetailsComponent', () => {
         event = new CalendarEvent({ id: '', title: '', date: Date.now() });
         spectator = createComponent();
         const navigate = vi.spyOn(spectator.router, 'navigate');
-        expect(spectator.component.title_error.isErrorState(null, null)).toBe(
-            false,
-        );
+        expect(spectator.component.title_error()).toBe(false);
 
         spectator.component.searchRooms();
 
-        expect(spectator.component.title_error.isErrorState(null, null)).toBe(
-            true,
-        );
+        expect(spectator.component.title_error()).toBe(true);
         expect(navigate).not.toHaveBeenCalled();
     });
 

@@ -12,6 +12,7 @@
 ## Read when relevant
 
 - [Source changes](docs/source-changes.md): Read before changing source code, Angular templates, styles, or tests.
+- [Shared controls](docs/controls.md): Read before adding form fields, selects, dialogs, menus, tooltips, toasts or other controls. Do not add Angular Material.
 - [Local development](docs/local-development.md): Read before serving an application or changing the development proxy.
 - [Application settings](docs/settings/README.md): Read before changing runtime settings or a settings schema.
 - [Mobile builds](docs/mobile-builds.md): Read before changing or running a Capacitor workflow.

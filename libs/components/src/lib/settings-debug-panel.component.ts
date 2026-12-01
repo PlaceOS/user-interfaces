@@ -10,12 +10,11 @@ import {
     signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { SettingsService } from '@placeos/common';
 import { OrganisationService } from 'libs/common/src/lib/org/organisation.service';
 import { DEFAULT_SETTINGS } from 'libs/common/src/lib/settings';
 import { HashMap } from 'libs/common/src/lib/types';
+import { TooltipDirective } from './controls/tooltip.directive';
 import { CustomTooltipComponent } from './custom-tooltip.component';
 import { DebugPanelResize } from './debug-panel-resize';
 import { IconComponent } from './icon.component';
@@ -147,7 +146,7 @@ function flattenSchemaKeys(
                         aria-label="Close"
                         icon
                         default
-                        matRipple
+                        ripple
                         class="text-sm"
                         (click)="show.set(false)"
                     >
@@ -160,9 +159,9 @@ function flattenSchemaKeys(
                         <button
                             icon
                             default
-                            matRipple
-                            matTooltip="Add setting"
-                            matTooltipPosition="below"
+                            ripple
+                            appTooltip="Add setting"
+                            appTooltipPosition="below"
                             aria-label="Add setting"
                             (click)="addSetting()"
                         >
@@ -172,9 +171,9 @@ function flattenSchemaKeys(
                             <button
                                 icon
                                 default
-                                matRipple
-                                matTooltip="Copy overrides"
-                                matTooltipPosition="below"
+                                ripple
+                                appTooltip="Copy overrides"
+                                appTooltipPosition="below"
                                 aria-label="Copy overrides"
                                 (click)="copyOverrides()"
                             >
@@ -184,9 +183,9 @@ function flattenSchemaKeys(
                                 icon
                                 default
                                 error
-                                matRipple
-                                matTooltip="Clear all overrides"
-                                matTooltipPosition="below"
+                                ripple
+                                appTooltip="Clear all overrides"
+                                appTooltipPosition="below"
                                 aria-label="Clear all overrides"
                                 (click)="clearAll()"
                             >
@@ -313,7 +312,7 @@ function flattenSchemaKeys(
                                             @if (row.overridden) {
                                                 <button
                                                     icon
-                                                    matRipple
+                                                    ripple
                                                     title="Clear override"
                                                     (click)="
                                                         clearOverride(row.key)
@@ -338,7 +337,7 @@ function flattenSchemaKeys(
                                             />
                                             <button
                                                 icon
-                                                matRipple
+                                                ripple
                                                 title="Save override"
                                                 (click)="saveEdit()"
                                             >
@@ -359,7 +358,7 @@ function flattenSchemaKeys(
                                             />
                                             <button
                                                 icon
-                                                matRipple
+                                                ripple
                                                 title="Save override"
                                                 (click)="saveEdit()"
                                             >
@@ -411,7 +410,7 @@ function flattenSchemaKeys(
                                             @if (row.overridden) {
                                                 <button
                                                     icon
-                                                    matRipple
+                                                    ripple
                                                     title="Clear override"
                                                     (click)="
                                                         clearOverride(row.key)
@@ -483,8 +482,7 @@ function flattenSchemaKeys(
     `,
     imports: [
         FormsModule,
-        MatRippleModule,
-        MatTooltipModule,
+        TooltipDirective,
         CustomTooltipComponent,
         IconComponent,
     ],

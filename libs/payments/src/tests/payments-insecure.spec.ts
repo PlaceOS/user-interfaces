@@ -3,12 +3,12 @@
  * @vitest-environment-options { "url": "http://placeos.example.com/" }
  */
 import { signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { createServiceFactory } from '@ngneat/spectator';
 import { MockProvider } from 'ng-mocks';
 
 import { Building, OrganisationService } from '@placeos/common';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { PAYMENT_CHECKOUT, PaymentsService } from '../lib/payments.service';
 
 describe('PaymentsService on an insecure page', () => {
@@ -23,7 +23,7 @@ describe('PaymentsService on an insecure page', () => {
                     execute,
                 })) as unknown as OrganisationService['module'],
             }),
-            MockProvider(MatDialog),
+            MockProvider(Dialog),
             { provide: PAYMENT_CHECKOUT, useValue: true },
         ],
     });

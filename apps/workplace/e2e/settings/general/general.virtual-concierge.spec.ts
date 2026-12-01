@@ -144,7 +144,7 @@ async function expectPaneAt(page: Page, side: 'left' | 'right') {
 }
 
 async function closeEmbed(page: Page, selector: string) {
-    await page.locator(`${selector} button[mat-dialog-close]`).click();
+    await page.locator(`${selector} button[appDialogClose]`).click();
     await expect(page.locator(selector)).toHaveCount(0);
 }
 

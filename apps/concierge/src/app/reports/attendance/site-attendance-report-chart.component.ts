@@ -1,3 +1,4 @@
+import { Dialog, DIALOG_DATA } from '@angular/cdk/dialog';
 import {
     Component,
     effect,
@@ -7,7 +8,6 @@ import {
     OnDestroy,
     viewChild,
 } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
 import { AsyncHandler } from '@placeos/common';
 import {
     FullscreenModalShellComponent,
@@ -167,7 +167,7 @@ export class SiteAttendanceReportChartModalComponent {
     public readonly data = inject<{
         daily_attendance: SiteAttendanceDailyRow[];
         show_parking: boolean;
-    }>(MAT_DIALOG_DATA);
+    }>(DIALOG_DATA);
 }
 
 @Component({
@@ -208,7 +208,7 @@ export class SiteAttendanceReportChartModalComponent {
     imports: [IconComponent, SiteAttendanceReportChartCanvasComponent],
 })
 export class SiteAttendanceReportChartComponent {
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
 
     public readonly daily_attendance = input<SiteAttendanceDailyRow[]>([]);
     public readonly show_parking = input(false);

@@ -1,8 +1,5 @@
 import { inject, Injector } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { createRoutingFactory, Spectator } from '@ngneat/spectator/vitest';
 import {
     currentUser,
@@ -23,6 +20,11 @@ import {
 } from '@placeos/form-fields';
 import { MockProvider } from 'ng-mocks';
 
+import {
+    FormFieldComponent,
+    OptionComponent,
+    SelectComponent,
+} from '@placeos/components';
 import { MeetingFormDetailsComponent } from 'libs/events/src/lib/meeting-form-details.component';
 
 describe('MeetingFormDetailsComponent', () => {
@@ -78,9 +80,9 @@ describe('MeetingFormDetailsComponent', () => {
             mockComponent(HostSelectFieldComponent),
         ],
         imports: [
-            MatFormFieldModule,
-            MatInputModule,
-            MatSelectModule,
+            FormFieldComponent,
+            SelectComponent,
+            OptionComponent,
             FormsModule,
         ],
     });

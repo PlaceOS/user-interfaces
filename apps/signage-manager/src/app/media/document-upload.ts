@@ -1,4 +1,4 @@
-import type { MatDialog } from '@angular/material/dialog';
+import { Dialog } from '@angular/cdk/dialog';
 import { i18n, notifyError } from '@placeos/common';
 import type { BulkMediaUploadItem } from '../shared/bulk-media-upload.util';
 import {
@@ -40,7 +40,7 @@ export interface DocumentPageImport {
  * Loaded on first use, with the modal, so only a document upload pays for it.
  */
 export async function importDocumentPages(
-    dialog: MatDialog,
+    dialog: Dialog,
     files: File[],
     openDocument: (file: File) => Promise<DocumentHandle>,
 ): Promise<DocumentPageImport> {
@@ -113,7 +113,7 @@ async function openWithinLimit(
  * to export images or video from PowerPoint instead.
  * @returns Whether the user continues with the import
  */
-async function confirmPptxImport(dialog: MatDialog, file: File) {
+async function confirmPptxImport(dialog: Dialog, file: File) {
     const data: PptxImportConfirmModalData = { file_name: file.name };
     const ref = dialog.open(PptxImportConfirmModalComponent, { data });
     return !!(await dialogClosed<PptxImportConfirmModalResult>(ref));
@@ -123,7 +123,7 @@ async function confirmPptxImport(dialog: MatDialog, file: File) {
  * Undefined when the user does not confirm, the document cannot be read or
  * has too many pages, or the user cancels, with the document closed. */
 async function importDocument(
-    dialog: MatDialog,
+    dialog: Dialog,
     file: File,
     position: DocumentImportModalData['position'],
     openDocument: (file: File) => Promise<DocumentHandle>,

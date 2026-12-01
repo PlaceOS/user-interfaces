@@ -1,11 +1,10 @@
+import { DialogRef } from '@angular/cdk/dialog';
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import {
     CustomTooltipComponent,
+    DialogCloseDirective,
+    FormFieldComponent,
     IconComponent,
     TranslatePipe,
 } from '@placeos/components';
@@ -23,8 +22,8 @@ import { EmergencyContactsService } from './emergency-contacts.service';
             @if (!loading()) {
                 <button
                     icon
-                    matRipple
-                    mat-dialog-close
+                    ripple
+                    appDialogClose
                     [aria-label]="'COMMON.CLOSE' | translate"
                 >
                     <icon>close</icon>
@@ -39,7 +38,7 @@ import { EmergencyContactsService } from './emergency-contacts.service';
                     <div class="flex-1 truncate px-2">{{ role }}</div>
                     <button
                         icon
-                        matRipple
+                        ripple
                         class="border-secondary text-secondary h-12 w-12 rounded-sm border"
                         (click)="active.set(role); role_name.set(role)"
                         customTooltip
@@ -50,7 +49,7 @@ import { EmergencyContactsService } from './emergency-contacts.service';
                     </button>
                     <button
                         icon
-                        matRipple
+                        ripple
                         class="border-error text-error h-12 w-12 rounded-sm border"
                         (click)="removeRole(role)"
                         [attr.aria-label]="'COMMON.DELETE' | translate"
@@ -63,7 +62,7 @@ import { EmergencyContactsService } from './emergency-contacts.service';
         <footer class="border-base-200 border-t">
             <button
                 btn
-                matRipple
+                ripple
                 class="m-2 flex w-[calc(100%-1rem)] items-center justify-center space-x-2"
                 customTooltip
                 (click)="active.set(''); role_name.set('')"
@@ -77,16 +76,15 @@ import { EmergencyContactsService } from './emergency-contacts.service';
         </footer>
         <ng-template #role_form>
             <div class="bg-base-100 rounded-sm p-4">
-                <mat-form-field appearance="outline">
+                <app-form-field>
                     <input
-                        matInput
                         [(ngModel)]="role_name"
                         [placeholder]="
                             'APP.CONCIERGE.CONTACTS_ROLES_NAME' | translate
                         "
                     />
-                </mat-form-field>
-                <button btn matRipple class="w-full" (click)="updateRoles()">
+                </app-form-field>
+                <button btn ripple class="w-full" (click)="updateRoles()">
                     {{ 'APP.CONCIERGE.CONTACTS_ROLES_SAVE' | translate }}
                 </button>
             </div>
@@ -95,10 +93,8 @@ import { EmergencyContactsService } from './emergency-contacts.service';
     styles: [``],
     imports: [
         FormsModule,
-        MatDialogModule,
-        MatRippleModule,
-        MatFormFieldModule,
-        MatInputModule,
+        DialogCloseDirective,
+        FormFieldComponent,
         TranslatePipe,
         IconComponent,
         CustomTooltipComponent,
@@ -106,7 +102,7 @@ import { EmergencyContactsService } from './emergency-contacts.service';
 })
 export class RoleManagementModalComponent {
     private _dialog_ref =
-        inject<MatDialogRef<RoleManagementModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, RoleManagementModalComponent>>(DialogRef);
     private _contacts_service = inject(EmergencyContactsService);
 
     public readonly active = signal('');

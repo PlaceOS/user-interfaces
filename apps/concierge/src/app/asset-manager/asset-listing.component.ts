@@ -1,5 +1,4 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { MatTabsModule } from '@angular/material/tabs';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { AsyncHandler } from '@placeos/common';
 import { TranslatePipe } from '@placeos/components';
@@ -12,39 +11,47 @@ import { AssetManagerTopbarComponent } from './asset-manager-topbar.component';
         <asset-manager-topbar [active]="active()" />
         <div class="flex h-1/2 w-full flex-1 flex-col px-8">
             @if (!is_new || active() !== 'requests') {
-                <nav mat-tab-nav-bar [tabPanel]="tabPanel">
+                <nav class="tabs">
                     @if (!is_new) {
                         <a
-                            mat-tab-link
+                            class="tab"
+                            ripple
                             [routerLink]="[base_route, 'list', 'requests']"
-                            [routerLinkActive]="'active'"
-                            [active]="active() === 'requests'"
+                            [class.active]="active() === 'requests'"
+                            [attr.aria-current]="
+                                active() === 'requests' ? 'page' : null
+                            "
                         >
                             {{ 'APP.CONCIERGE.ASSETS_REQUESTS' | translate }}
                         </a>
                     }
                     <a
-                        mat-tab-link
+                        class="tab"
+                        ripple
                         [routerLink]="[base_route, 'list', 'items']"
-                        [active]="active() === 'items'"
+                        [class.active]="active() === 'items'"
+                        [attr.aria-current]="
+                            active() === 'items' ? 'page' : null
+                        "
                     >
                         {{ 'APP.CONCIERGE.ASSETS_PRODUCTS' | translate }}
                     </a>
                     <a
-                        mat-tab-link
+                        class="tab"
+                        ripple
                         [routerLink]="[base_route, 'list', 'purchase-orders']"
-                        [active]="active() === 'purchase-orders'"
+                        [class.active]="active() === 'purchase-orders'"
+                        [attr.aria-current]="
+                            active() === 'purchase-orders' ? 'page' : null
+                        "
                     >
                         {{ 'APP.CONCIERGE.ASSETS_PO' | translate }}
                     </a>
                 </nav>
             }
-            <mat-tab-nav-panel
-                class="h-1/2 w-full flex-1 overflow-visible"
-                #tabPanel
-            >
+            <div class="h-1/2 w-full flex-1 overflow-visible">
                 <router-outlet></router-outlet>
-            </mat-tab-nav-panel>
+            </div>
         </div>
     `,
     styles: [
@@ -57,12 +64,7 @@ import { AssetManagerTopbarComponent } from './asset-manager-topbar.component';
             }
         `,
     ],
-    imports: [
-        MatTabsModule,
-        RouterModule,
-        TranslatePipe,
-        AssetManagerTopbarComponent,
-    ],
+    imports: [RouterModule, TranslatePipe, AssetManagerTopbarComponent],
 })
 export class AssetListingComponent extends AsyncHandler implements OnInit {
     private _router = inject(Router);

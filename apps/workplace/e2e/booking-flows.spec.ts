@@ -138,7 +138,7 @@ test.describe('Booking flows', () => {
             timeout: LOAD_TIMEOUT,
         });
         await expect(
-            page.locator('parking-request-form-details mat-select').first(),
+            page.locator('parking-request-form-details app-select').first(),
         ).toBeAttached({ timeout: LOAD_TIMEOUT });
     });
 

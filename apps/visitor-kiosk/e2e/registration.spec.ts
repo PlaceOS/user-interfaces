@@ -79,9 +79,9 @@ test.describe('US-REGISTER-002: Enter Visitor Email', () => {
         await emailInput.fill('invalid-email');
         await emailInput.blur();
 
-        // Mat-error should be present in the form
-        const matError = page.locator('mat-error');
-        await expect(matError).toBeAttached();
+        // The field error should show
+        const fieldError = page.locator('app-form-field [error]').first();
+        await expect(fieldError).toBeVisible();
     });
 });
 
@@ -109,7 +109,7 @@ test.describe('US-REGISTER-003: Search for Host', () => {
         await page.waitForTimeout(500);
 
         // Should show autocomplete options
-        const autocompletePanel = page.locator('mat-autocomplete');
+        const autocompletePanel = page.locator('app-autocomplete');
         await expect(autocompletePanel).toBeAttached();
     });
 });
@@ -129,8 +129,8 @@ test.describe('US-REGISTER-004: Select Host from Results', () => {
         // Wait for search and results
         await page.waitForTimeout(1000);
 
-        // Mat-options should appear in the autocomplete panel
-        const options = page.locator('.mat-mdc-autocomplete-panel mat-option');
+        // Options should appear in the autocomplete panel
+        const options = page.locator('.select-panel app-option');
         const count = await options.count();
         expect(count).toBeGreaterThanOrEqual(0);
     });
@@ -258,12 +258,12 @@ test.describe('US-REGISTER-008: Submit Registration', () => {
 
             // Should show error notification, form validation errors, or form is still visible
             const errorNotification = page.locator('.cdk-overlay-pane');
-            const matErrors = page.locator('mat-error');
+            const fieldErrors = page.locator('app-form-field [error]');
             const formStillVisible = page.locator('input[name="name"]');
 
             const hasErrors =
                 (await errorNotification.count()) > 0 ||
-                (await matErrors.count()) > 0 ||
+                (await fieldErrors.count()) > 0 ||
                 (await formStillVisible.isVisible());
             expect(hasErrors).toBeTruthy();
         } else {
@@ -396,8 +396,8 @@ test.describe('Registration - Loading State', () => {
         await page.locator('input[name="email"]').fill('john@example.com');
 
         // Loading spinner may or may not be in the DOM depending on implementation
-        // Check for mat-spinner or any loading indicator
-        const spinner = page.locator('mat-spinner, [loader], .loading');
+        // Check for app-spinner or any loading indicator
+        const spinner = page.locator('app-spinner, [loader], .loading');
         const count = await spinner.count();
         // Loading indicator may or may not be present at this point
         expect(count).toBeGreaterThanOrEqual(0);

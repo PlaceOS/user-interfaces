@@ -1,3 +1,4 @@
+import { Dialog } from '@angular/cdk/dialog';
 import {
     computed,
     debounced,
@@ -8,7 +9,6 @@ import {
     signal,
     untracked,
 } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
     i18n,
     notifyError,
@@ -77,7 +77,7 @@ export function liveSignageTemplate(template: SignageTemplate) {
 })
 export class SignageTemplateService {
     private readonly _org = inject(OrganisationService);
-    private readonly _dialog = inject(MatDialog);
+    private readonly _dialog = inject(Dialog);
     private readonly _context = inject(SignageContextService);
 
     // --- Templates (paged incrementally as the user scrolls) ---
@@ -311,15 +311,18 @@ export class SignageTemplateService {
             return;
         const { TemplateEditModalComponent } =
             await import('../shared/template-edit-modal.component');
-        const ref = this._dialog.open(TemplateEditModalComponent, {
-            data: {
-                template,
-                group_id: this._context.api_group_id(),
-                onEdit: (id: string, data: Partial<SignageTemplate>) =>
-                    updateSignageTemplate(id, data),
+        const ref = this._dialog.open<SignageTemplate>(
+            TemplateEditModalComponent,
+            {
+                data: {
+                    template,
+                    group_id: this._context.api_group_id(),
+                    onEdit: (id: string, data: Partial<SignageTemplate>) =>
+                        updateSignageTemplate(id, data),
+                },
+                panelClass: 'mobile-fullscreen',
             },
-            panelClass: 'mobile-fullscreen',
-        });
+        );
         const result = await dialogClosed(ref);
         if (result) {
             this.updateCachedTemplate(result);

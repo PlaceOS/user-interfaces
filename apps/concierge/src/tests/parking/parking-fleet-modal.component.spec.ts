@@ -1,20 +1,20 @@
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { DialogEvent } from '@placeos/common';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ParkingFleetModalComponent } from '../../app/parking/parking-fleet-modal.component';
 
 describe('ParkingFleetModalComponent', () => {
     let spectator: Spectator<ParkingFleetModalComponent>;
     let data: unknown;
-    const dialog_ref = { disableClose: false } as MatDialogRef<unknown>;
+    const dialog_ref = { disableClose: false } as DialogRef<unknown, unknown>;
 
     const createComponent = createComponentFactory({
         component: ParkingFleetModalComponent,
         shallow: true,
         providers: [
-            { provide: MAT_DIALOG_DATA, useFactory: () => data },
-            { provide: MatDialogRef, useValue: dialog_ref },
+            { provide: DIALOG_DATA, useFactory: () => data },
+            { provide: DialogRef, useValue: dialog_ref },
         ],
     });
 

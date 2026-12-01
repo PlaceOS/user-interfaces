@@ -1,12 +1,5 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
 
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     isMobileSafari,
     SETTING_KEYS,
@@ -14,6 +7,9 @@ import {
     toggleListItem,
 } from '@placeos/common';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+import { DialogCloseDirective } from 'libs/components/src/lib/controls/dialog';
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { BookingFormService } from '../booking-form.service';
@@ -44,12 +40,12 @@ import { LockerMapComponent } from './locker-map.component';
                     <button
                         [attr.aria-label]="'COMMON.LIST' | translate"
                         icon
-                        matRipple
+                        ripple
                         class="rounded-l rounded-r-none"
                         [class.bg-base-100]="view() !== 'list'"
                         [class.bg-secondary]="view() === 'list'"
                         [class.text-secondary-content]="view() === 'list'"
-                        [matTooltip]="'COMMON.LIST' | translate"
+                        [appTooltip]="'COMMON.LIST' | translate"
                         (click)="view.set('list')"
                     >
                         <icon>list</icon>
@@ -57,12 +53,12 @@ import { LockerMapComponent } from './locker-map.component';
                     <button
                         [attr.aria-label]="'COMMON.MAP' | translate"
                         icon
-                        matRipple
+                        ripple
                         class="rounded-l-none rounded-r"
                         [class.bg-base-100]="view() !== 'map'"
                         [class.bg-secondary]="view() === 'map'"
                         [class.text-secondary-content]="view() === 'map'"
-                        [matTooltip]="'COMMON.MAP' | translate"
+                        [appTooltip]="'COMMON.MAP' | translate"
                         (click)="view.set('map')"
                     >
                         <icon>map</icon>
@@ -71,8 +67,8 @@ import { LockerMapComponent } from './locker-map.component';
                 <button
                     [attr.aria-label]="'COMMON.CLOSE' | translate"
                     icon
-                    matRipple
-                    mat-dialog-close
+                    ripple
+                    appDialogClose
                 >
                     <icon>close</icon>
                 </button>
@@ -125,7 +121,7 @@ import { LockerMapComponent } from './locker-map.component';
                                         'COMMON.BACK' | translate
                                     "
                                     icon
-                                    matRipple
+                                    ripple
                                     class="border-base-300 bg-base-100 border"
                                     (click)="bank.set(null)"
                                 >
@@ -150,7 +146,7 @@ import { LockerMapComponent } from './locker-map.component';
                         [attr.aria-label]="'COMMON.FILTERS' | translate"
                         [attr.aria-expanded]="show_filters()"
                         icon
-                        matRipple
+                        ripple
                         class="border-base-200 bg-base-100 absolute top-3 right-2 z-20 border sm:hidden"
                         (click)="show_filters.set(!show_filters())"
                     >
@@ -165,9 +161,9 @@ import { LockerMapComponent } from './locker-map.component';
             >
                 <button
                     btn
-                    matRipple
+                    ripple
                     name="locker-return"
-                    [mat-dialog-close]="selected()"
+                    [appDialogClose]="selected()"
                     class="inverse bg-base-100 text-secondary"
                 >
                     <div class="flex items-center space-x-2">
@@ -179,7 +175,7 @@ import { LockerMapComponent } from './locker-map.component';
                 </button>
                 <button
                     btn
-                    matRipple
+                    ripple
                     name="toggle-locker"
                     [disabled]="!displayed()"
                     [class.inverse]="isSelected(displayed()?.id)"
@@ -208,9 +204,8 @@ import { LockerMapComponent } from './locker-map.component';
     imports: [
         TranslatePipe,
         IconComponent,
-        MatRippleModule,
-        MatDialogModule,
-        MatTooltipModule,
+        DialogCloseDirective,
+        TooltipDirective,
         LockerBankListComponent,
         LockerFiltersComponent,
         LockerMapComponent,
@@ -220,13 +215,13 @@ import { LockerMapComponent } from './locker-map.component';
 })
 export class LockerSelectModalComponent {
     private _dialog_ref =
-        inject<MatDialogRef<LockerSelectModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, LockerSelectModalComponent>>(DialogRef);
     private _settings = inject(SettingsService);
     private _event_form = inject(BookingFormService);
     private _data = inject<{
         items: BookingAsset[];
         options: Partial<BookingFlowOptions>;
-    }>(MAT_DIALOG_DATA);
+    }>(DIALOG_DATA);
 
     private readonly _options = this._event_form.options;
 

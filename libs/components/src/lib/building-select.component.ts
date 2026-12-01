@@ -1,7 +1,4 @@
 import { Component, inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatRadioModule } from '@angular/material/radio';
 import { OrganisationService } from '@placeos/common';
 import { CustomTooltipData } from './custom-tooltip.component';
 import { IconComponent } from './icon.component';
@@ -21,7 +18,7 @@ import { TranslatePipe } from './translate.pipe';
             <button
                 back
                 type="button"
-                matRipple
+                ripple
                 class="border-base-300 flex w-full items-center space-x-2 border-b px-2 py-3 text-left"
                 (click)="close()"
             >
@@ -43,33 +40,31 @@ import { TranslatePipe } from './translate.pipe';
             <div class="px-4 py-2 text-xs opacity-60">
                 {{ label | translate }}
             </div>
-            <mat-radio-group
+            <div
+                role="radiogroup"
                 [attr.aria-label]="label | translate"
-                [ngModel]="active()?.id"
                 class="flex flex-col space-y-2 px-2"
                 (keydown)="arrow_key = $event.key.startsWith('Arrow')"
                 (keyup)="arrow_key = false"
             >
                 @for (item of items(); track item) {
-                    <mat-radio-button
-                        [value]="item.id"
-                        (click)="pick(item.id)"
-                        (keydown.enter)="pick(item.id)"
-                    >
+                    <label class="flex items-center gap-3 px-2 py-1">
+                        <input
+                            type="radio"
+                            name="building-select"
+                            [value]="item.id"
+                            [checked]="item.id === active()?.id"
+                            (click)="pick(item.id)"
+                            (keydown.enter)="pick(item.id)"
+                        />
                         {{ item.display_name || item.name }}
-                    </mat-radio-button>
+                    </label>
                 }
-            </mat-radio-group>
+            </div>
         </div>
     `,
     styles: [``],
-    imports: [
-        MatRadioModule,
-        IconComponent,
-        TranslatePipe,
-        MatRippleModule,
-        FormsModule,
-    ],
+    imports: [IconComponent, TranslatePipe],
 })
 export class BuildingSelectComponent {
     private _data = inject(CustomTooltipData);

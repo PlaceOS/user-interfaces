@@ -55,10 +55,10 @@ describe('Explore map location selection', () => {
         await fixture.whenStable();
         const element: HTMLElement = fixture.nativeElement;
         expect(
-            element.querySelector('[buildings] mat-select')?.textContent,
+            element.querySelector('[buildings] app-select')?.textContent,
         ).toContain('Ord Street');
         expect(
-            element.querySelector('[levels] mat-select')?.textContent,
+            element.querySelector('[levels] app-select')?.textContent,
         ).toContain('Level 2');
     });
 

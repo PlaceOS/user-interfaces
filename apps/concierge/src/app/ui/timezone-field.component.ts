@@ -1,10 +1,14 @@
 import { Component, computed, input } from '@angular/core';
 import { FieldTree, FormField } from '@angular/forms/signals';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { TIMEZONES_IANA } from '@placeos/common/timezones';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    AutocompleteComponent,
+    AutocompleteTriggerDirective,
+    FormFieldComponent,
+    IconComponent,
+    OptionComponent,
+    TranslatePipe,
+} from '@placeos/components';
 
 /**
  * Timezone input with a list of IANA timezones that match the typed text.
@@ -18,34 +22,34 @@ import { IconComponent, TranslatePipe } from '@placeos/components';
         <label [attr.for]="field_id()">{{
             'COMMON.TIMEZONE' | translate
         }}</label>
-        <mat-form-field appearance="outline">
-            <icon matPrefix class="text-2xl">search</icon>
+        <app-form-field>
+            <icon prefix class="text-2xl">search</icon>
             <input
                 [id]="field_id()"
-                matInput
                 [formField]="field()"
                 [placeholder]="'COMMON.TIMEZONE' | translate"
-                [matAutocomplete]="auto"
+                [appAutocomplete]="auto"
             />
-        </mat-form-field>
-        <mat-autocomplete #auto="matAutocomplete">
+        </app-form-field>
+        <app-autocomplete #auto="appAutocomplete">
             @for (tz of filtered_timezones(); track tz) {
-                <mat-option [value]="tz">{{ tz }}</mat-option>
+                <app-option [value]="tz">{{ tz }}</app-option>
             }
             @if (!filtered_timezones().length) {
-                <mat-option [disabled]="true">
+                <app-option [disabled]="true">
                     {{ 'COMMON.TIMEZONE_EMPTY' | translate }}
-                </mat-option>
+                </app-option>
             }
-        </mat-autocomplete>
+        </app-autocomplete>
     `,
     host: { class: 'flex flex-col' },
     imports: [
         FormField,
         IconComponent,
-        MatAutocompleteModule,
-        MatFormFieldModule,
-        MatInputModule,
+        AutocompleteComponent,
+        AutocompleteTriggerDirective,
+        OptionComponent,
+        FormFieldComponent,
         TranslatePipe,
     ],
 })

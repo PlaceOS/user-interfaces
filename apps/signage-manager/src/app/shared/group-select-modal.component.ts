@@ -1,3 +1,4 @@
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import {
     Component,
     computed,
@@ -6,13 +7,10 @@ import {
     type Signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import {
-    DIALOG_TITLE_STYLES,
+    DialogCloseDirective,
+    DialogTitleDirective,
+    FormFieldComponent,
     IconComponent,
     TranslatePipe,
 } from '@placeos/components';
@@ -37,14 +35,14 @@ export interface GroupSelectModalData {
         <header
             class="bg-base-200 sticky top-0 z-10 m-2 w-[calc(100%-1rem)] rounded-sm border-none p-2"
         >
-            <h2 mat-dialog-title class="px-2 text-xl font-medium">
+            <h2 appDialogTitle class="px-2 text-xl font-medium">
                 {{ data.title }}
             </h2>
             <button
                 icon
                 type="button"
-                matRipple
-                [mat-dialog-close]="undefined"
+                ripple
+                [appDialogClose]="undefined"
                 [attr.aria-label]="
                     'SIGNAGE_MANAGER.CLOSE_GROUP_SELECT' | translate
                 "
@@ -57,12 +55,17 @@ export interface GroupSelectModalData {
         >
             @if (data.child_content; as child_content) {
                 <div class="text-left">
-                    <mat-checkbox
-                        [checked]="child_content.included()"
-                        (change)="child_content.setIncluded($event.checked)"
-                    >
+                    <label class="flex items-center gap-2"
+                        ><input
+                            #child_box
+                            type="checkbox"
+                            [checked]="child_content.included()"
+                            (change)="
+                                child_content.setIncluded(child_box.checked)
+                            "
+                        />
                         {{ 'SIGNAGE_MANAGER.INCLUDE_CHILD_DATA' | translate }}
-                    </mat-checkbox>
+                    </label>
                 </div>
             }
             @if (!data.selected_group_id && data.show_all_groups) {
@@ -96,7 +99,7 @@ export interface GroupSelectModalData {
                             <button
                                 type="button"
                                 class="hover:bg-base-300 shrink-0 rounded px-2 py-1"
-                                [mat-dialog-close]="group.id"
+                                [appDialogClose]="group.id"
                             >
                                 {{ group.name }}
                             </button>
@@ -114,12 +117,10 @@ export interface GroupSelectModalData {
                     }
                 </nav>
             }
-            <mat-form-field
-                appearance="outline"
+            <app-form-field
                 class="no-subscript bg-base-100 sticky top-0 z-10 w-full"
             >
                 <input
-                    matInput
                     cdkFocusInitial
                     [(ngModel)]="search"
                     [placeholder]="'SIGNAGE_MANAGER.SEARCH_GROUPS' | translate"
@@ -127,15 +128,15 @@ export interface GroupSelectModalData {
                         'SIGNAGE_MANAGER.SEARCH_GROUPS' | translate
                     "
                 />
-            </mat-form-field>
+            </app-form-field>
             @if (data.show_all_groups && !search()) {
                 <button
                     type="button"
-                    matRipple
+                    ripple
                     class="border-base-300 hover:bg-base-200 z-0 flex h-16 w-full items-center space-x-2 rounded-sm border p-2 text-left"
                     [class.bg-secondary]="!data.selected_group_id"
                     [class.text-secondary-content]="!data.selected_group_id"
-                    [mat-dialog-close]="''"
+                    [appDialogClose]="''"
                     [attr.aria-current]="
                         !data.selected_group_id ? 'true' : null
                     "
@@ -157,7 +158,7 @@ export interface GroupSelectModalData {
                 @let item = row.item;
                 <button
                     type="button"
-                    matRipple
+                    ripple
                     class="border-base-300 hover:bg-base-200 z-0 flex min-h-16 w-full items-center space-x-2 rounded-sm border p-2 text-left"
                     [style.padding-inline-start.rem]="
                         searching ? 0.5 : 0.5 + indent(row) * 1.5
@@ -168,7 +169,7 @@ export interface GroupSelectModalData {
                     [class.text-secondary-content]="
                         data.selected_group_id === item.group.id
                     "
-                    [mat-dialog-close]="item.group.id"
+                    [appDialogClose]="item.group.id"
                     [attr.aria-current]="
                         data.selected_group_id === item.group.id ? 'true' : null
                     "
@@ -212,20 +213,17 @@ export interface GroupSelectModalData {
             }
         </div>
     `,
-    styles: [DIALOG_TITLE_STYLES],
     imports: [
         FormsModule,
-        MatCheckboxModule,
-        MatRippleModule,
-        MatDialogModule,
-        MatFormFieldModule,
-        MatInputModule,
+        DialogCloseDirective,
+        DialogTitleDirective,
+        FormFieldComponent,
         IconComponent,
         TranslatePipe,
     ],
 })
 export class GroupSelectModalComponent {
-    public readonly data = inject<GroupSelectModalData>(MAT_DIALOG_DATA);
+    public readonly data = inject<GroupSelectModalData>(DIALOG_DATA);
     public readonly search = signal('');
     private readonly _rows = computed(() => groupTreeRows(this.data.groups));
     /** Rows in tree order. A search keeps the tree order and only drops the

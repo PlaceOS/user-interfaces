@@ -1,9 +1,9 @@
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Spectator, createComponentFactory } from '@ngneat/spectator/vitest';
 import { LockerGridComponent } from 'libs/bookings/src/lib/locker-grid.component';
 import { Locker, LockerBank } from 'libs/bookings/src/lib/locker.class';
 import { MockProvider, ngMocks } from 'ng-mocks';
 
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { ExploreLockerBankModalComponent } from '../lib/explore-locker-bank-modal.component';
 
 describe('ExploreLockerBankModalComponent', () => {
@@ -13,7 +13,7 @@ describe('ExploreLockerBankModalComponent', () => {
     const createComponent = createComponentFactory({
         component: ExploreLockerBankModalComponent,
         ...ngMocks.guts(null),
-        providers: [MockProvider(MAT_DIALOG_DATA, { bank, lockers })],
+        providers: [MockProvider(DIALOG_DATA, { bank, lockers })],
     });
 
     it('should render the locker bank name', () => {

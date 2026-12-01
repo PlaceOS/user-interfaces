@@ -1,3 +1,4 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { ComponentType } from '@angular/cdk/portal';
 import { CommonModule } from '@angular/common';
 import {
@@ -12,9 +13,6 @@ import {
     untracked,
     viewChild,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     BookingDetailsModalComponent,
     bookingLocationString,
@@ -30,7 +28,7 @@ import {
     settingSignal,
     SettingsService,
 } from '@placeos/common';
-import { TranslatePipe } from '@placeos/components';
+import { TooltipDirective, TranslatePipe } from '@placeos/components';
 import {
     EventDetailsModalComponent,
     GroupEventDetailsModalComponent,
@@ -137,7 +135,7 @@ interface PositionedBooking {
                                 track item.booking.id
                             ) {
                                 <button
-                                    matRipple
+                                    ripple
                                     class="absolute overflow-hidden rounded-lg border p-2 text-left text-black shadow-sm transition-shadow hover:shadow-md"
                                     [style.top.%]="item.top"
                                     [style.height.%]="item.height"
@@ -151,7 +149,7 @@ interface PositionedBooking {
                                     "
                                     [style.z-index]="10"
                                     (click)="viewBooking(item.booking)"
-                                    [matTooltip]="
+                                    [appTooltip]="
                                         item.booking.title +
                                         (location(item.booking)
                                             ? '
@@ -231,7 +229,7 @@ interface PositionedBooking {
                                                 [style.background-color]="
                                                     statusColor(status)
                                                 "
-                                                [matTooltip]="
+                                                [appTooltip]="
                                                     statusLabel(status)
                                                         | translate
                                                 "
@@ -342,16 +340,10 @@ interface PositionedBooking {
         </div>
     `,
     styles: [``],
-    imports: [
-        CommonModule,
-        MatRippleModule,
-        MatTooltipModule,
-        TranslatePipe,
-        UserPipe,
-    ],
+    imports: [CommonModule, TooltipDirective, TranslatePipe, UserPipe],
 })
 export class ScheduleDayViewComponent extends AsyncHandler implements OnInit {
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _state = inject(ScheduleStateService);
     private _org = inject(OrganisationService);
     private _settings = inject(SettingsService);

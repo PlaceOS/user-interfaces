@@ -12,12 +12,15 @@ import { ControlValueAccessor, FormsModule } from '@angular/forms';
 import { PlaceSystem, querySystems } from '@placeos/ts-client';
 
 import { CommonModule } from '@angular/common';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AsyncHandler, provideValueAccessor } from '@placeos/common';
-import { IconComponent } from '@placeos/components';
+import {
+    AutocompleteComponent,
+    AutocompleteTriggerDirective,
+    FormFieldComponent,
+    IconComponent,
+    OptionComponent,
+    SpinnerComponent,
+} from '@placeos/components';
 import { inGroupScope } from '../support-groups';
 import { SupportGroupsService } from '../support-groups.service';
 
@@ -25,9 +28,8 @@ import { SupportGroupsService } from '../support-groups.service';
     selector: 'system-search-field',
     template: `
         <div class="item-search-field flex max-h-full flex-col" form-field>
-            <mat-form-field appearance="outline" class="no-subscript">
+            <app-form-field class="no-subscript">
                 <input
-                    matInput
                     name="item-search"
                     #input
                     [(ngModel)]="search_str"
@@ -43,41 +45,38 @@ import { SupportGroupsService } from '../support-groups.service';
                               (name() ? ' for ' + name() : '') +
                               '...'
                     "
-                    [matAutocomplete]="auto"
+                    [appAutocomplete]="auto"
                     (focus)="search_str.set(' ')"
                     (blur)="resetSearchString()"
                 />
-                <div class="prefix" matPrefix>
+                <div class="prefix" prefix>
                     <icon class="relative -left-0.5 text-2xl">search</icon>
                 </div>
                 @if (loading()) {
-                    <div class="suffix" matSuffix>
-                        <mat-spinner
+                    <div class="suffix" suffix>
+                        <app-spinner
                             diameter="16"
                             aria-label="Loading systems"
-                        ></mat-spinner>
+                        ></app-spinner>
                     </div>
                 }
-            </mat-form-field>
-            <mat-autocomplete #auto="matAutocomplete">
+            </app-form-field>
+            <app-autocomplete
+                #auto="appAutocomplete"
+                [displayWith]="display_option"
+                (optionSelected)="setValue($event.value)"
+            >
                 @for (option of item_list(); track option.id) {
-                    <!-- onSelectionChange also fires for keyboard selection -->
-                    <mat-option
-                        [value]="option.name || option.id"
-                        (onSelectionChange)="
-                            $event.isUserInput && setValue(option)
-                        "
-                        class="leading-tight"
-                    >
+                    <app-option [value]="option" class="leading-tight">
                         <ng-container
                             *ngTemplateOutlet="
                                 item_option;
                                 context: { option: option }
                             "
                         ></ng-container>
-                    </mat-option>
+                    </app-option>
                 }
-            </mat-autocomplete>
+            </app-autocomplete>
             <ng-template #item_option let-option="option">
                 <div class="flex h-5 items-center justify-between">
                     <div name>{{ item_name()[option.id] }}</div>
@@ -97,7 +96,7 @@ import { SupportGroupsService } from '../support-groups.service';
     styles: [
         `
             :host,
-            mat-form-field {
+            app-form-field {
                 width: 100%;
             }
 
@@ -118,11 +117,12 @@ import { SupportGroupsService } from '../support-groups.service';
     providers: [provideValueAccessor(() => SystemSearchFieldComponent)],
     imports: [
         CommonModule,
-        MatAutocompleteModule,
-        MatFormFieldModule,
-        MatInputModule,
+        AutocompleteComponent,
+        AutocompleteTriggerDirective,
+        OptionComponent,
+        FormFieldComponent,
         FormsModule,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
         IconComponent,
     ],
 })
@@ -175,6 +175,10 @@ export class SystemSearchFieldComponent
 
     private readonly _input_el =
         viewChild<ElementRef<HTMLInputElement>>('input');
+
+    /** Text written into the input for a picked system */
+    public readonly display_option = (option: PlaceSystem) =>
+        option.name || option.id;
 
     /** Map of item names to their IDs */
     public readonly item_name = signal<Record<string, string>>({});

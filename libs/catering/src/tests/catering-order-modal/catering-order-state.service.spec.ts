@@ -1,6 +1,5 @@
 import { signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import {
     createServiceFactory,
     SpectatorService,
@@ -17,6 +16,7 @@ import { MockProvider } from 'ng-mocks';
 
 vi.mock('@placeos/ts-client', { spy: true });
 
+import { Dialog } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 import { CateringOrderStateService } from '../../lib/catering-order-modal/catering-order-state.service';
 import { CateringSettings } from '../../lib/catering-state.service';
@@ -30,7 +30,7 @@ describe('CateringOrderStateService', () => {
     const createService = createServiceFactory({
         service: CateringOrderStateService,
         providers: [
-            MockProvider(MatDialog, { open: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn() }),
             {
                 provide: OrganisationService,
                 useFactory: () =>

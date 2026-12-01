@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatSliderModule } from '@angular/material/slider';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { mockComponent, mockDirective } from '@placeos/common/tests';
 
@@ -36,7 +35,7 @@ describe('MicrophoneTooltipComponent', () => {
                 useValue: { close: vi.fn() },
             },
         ],
-        imports: [MatSliderModule, FormsModule],
+        imports: [FormsModule],
     });
 
     beforeEach(() => {
@@ -59,14 +58,17 @@ describe('MicrophoneTooltipComponent', () => {
         expect('p').not.toExist();
         expect(spectator.element).toContainText('Microphone 1');
         expect(`[name="mic1"] button[mute]`).toExist();
-        expect(`[name="mic1"] mat-slider`).toExist();
+        expect(`[name="mic1"] input[type=range]`).toExist();
     });
 
-    it('should disable mixer controls that have no mixer ID', () => {
+    it('should disable mixer controls that have no mixer ID', async () => {
         microphones.set([
             { name: 'Lectern', mute_id: 'm1', level_id: 'l1' },
             { name: 'Ceiling' },
         ]);
+        spectator.detectChanges();
+        // ngModel sets the disabled state after a microtask
+        await spectator.fixture.whenStable();
         spectator.detectChanges();
         expect('[name="Lectern"] button[mute]').not.toBeDisabled();
         expect('[name="Lectern"] input').not.toBeDisabled();

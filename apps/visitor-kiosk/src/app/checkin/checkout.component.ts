@@ -1,9 +1,11 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router, RouterModule } from '@angular/router';
 import { OrganisationService, i18n, notifySuccess } from '@placeos/common';
-import { AnnounceDirective, TranslatePipe } from '@placeos/components';
+import {
+    AnnounceDirective,
+    SpinnerComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import { PageHeadingDirective } from '../components/page-heading.directive';
 import { CheckinStateService } from './checkin-state.service';
 
@@ -26,12 +28,12 @@ import { CheckinStateService } from './checkin-state.service';
                     <button
                         btn
                         class="inverse error bg-error/10 w-32"
-                        matRipple
+                        ripple
                         [routerLink]="['/welcome']"
                     >
                         {{ 'COMMON.CANCEL' | translate }}
                     </button>
-                    <button btn matRipple class="w-32" (click)="checkout()">
+                    <button btn ripple class="w-32" (click)="checkout()">
                         {{ 'COMMON.CHECK_OUT' | translate }}
                     </button>
                 </div>
@@ -42,7 +44,7 @@ import { CheckinStateService } from './checkin-state.service';
                 animate.enter="motion-fade-in"
                 class="bg-base-100 relative flex h-80 w-md flex-col items-center justify-center space-y-2 overflow-hidden rounded-sm p-8 shadow-sm"
             >
-                <mat-spinner [diameter]="32" aria-hidden="true"></mat-spinner>
+                <app-spinner [diameter]="32" aria-hidden="true"></app-spinner>
                 <div announce>
                     {{ 'APP.VISITOR_KIOSK.CHECKOUT_LOADING' | translate }}
                 </div>
@@ -59,9 +61,8 @@ import { CheckinStateService } from './checkin-state.service';
     imports: [
         PageHeadingDirective,
         AnnounceDirective,
-        MatRippleModule,
         TranslatePipe,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
         RouterModule,
     ],
 })

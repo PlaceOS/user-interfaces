@@ -133,7 +133,7 @@ describe('TemplatePreviewComponent', () => {
         const live_toggle = element.querySelector('settings-toggle');
 
         expect(element.querySelector('a')).toBeNull();
-        expect(element.querySelector('mat-select')).not.toBeNull();
+        expect(element.querySelector('app-select')).not.toBeNull();
         expect(live_toggle?.getAttribute('aria-disabled')).toBe('true');
         expect(live_toggle?.hasAttribute('inert')).toBe(true);
 

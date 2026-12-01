@@ -13,6 +13,7 @@ import { provideServiceWorker } from '@angular/service-worker';
 
 import {
     AuthorisedUserGuard,
+    provideControls,
     UnauthorisedComponent,
 } from '@placeos/components';
 
@@ -37,6 +38,7 @@ const routes: Routes = [
 
 export const appConfig: ApplicationConfig = {
     providers: [
+        provideControls(),
         provideZonelessChangeDetection(),
         provideRouter(
             routes,

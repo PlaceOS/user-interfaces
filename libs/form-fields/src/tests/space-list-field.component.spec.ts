@@ -1,9 +1,9 @@
 import { signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockComponent, MockProvider } from 'ng-mocks';
 import { Subject } from 'rxjs';
 
+import { Dialog } from '@angular/cdk/dialog';
 import {
     OrganisationService,
     SETTING_KEYS,
@@ -37,14 +37,14 @@ describe('SpaceListFieldComponent', () => {
                 locationWithID: () => ({ label: 'Level 1' }) as any,
             }),
         ],
-        // The component imports MatDialogModule, so the mock must be provided
-        // on the component to take its place
+        // The dialog mock is provided on the component, so the component
+        // gets it in place of the root dialog service
         componentProviders: [
-            MockProvider(MatDialog, {
+            MockProvider(Dialog, {
                 open: vi.fn(
                     () =>
                         ({
-                            afterClosed: () => closed,
+                            closed: closed,
                             componentInstance: { selected: () => picked },
                             close: vi.fn(),
                         }) as any,
@@ -68,7 +68,7 @@ describe('SpaceListFieldComponent', () => {
         spectator.setInput('multiday', true);
 
         spectator.component.changeSpaces();
-        expect(spectator.inject(MatDialog, true).open).toHaveBeenLastCalledWith(
+        expect(spectator.inject(Dialog, true).open).toHaveBeenLastCalledWith(
             expect.anything(),
             {
                 data: {

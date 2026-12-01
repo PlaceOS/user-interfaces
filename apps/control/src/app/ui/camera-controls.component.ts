@@ -1,10 +1,13 @@
 import { Component, DestroyRef, effect, inject, signal } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    FormFieldComponent,
+    IconComponent,
+    OptionComponent,
+    SelectComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import { ControlStateService, RoomInput } from '../control-state.service';
 import {
     moveCamera,
@@ -23,19 +26,19 @@ import {
     template: `
         @if (camera_list()?.length) {
             <div class="flex flex-col">
-                <mat-form-field appearance="outline" class="m-4 h-12">
-                    <mat-select
+                <app-form-field class="m-4 h-12">
+                    <app-select
                         [ngModel]="active_camera()"
                         (ngModelChange)="selectCamera($event)"
                         [placeholder]="'APP.CONTROL.CAMERA_SELECT' | translate"
                     >
                         @for (cam of camera_list(); track cam) {
-                            <mat-option [value]="cam">
+                            <app-option [value]="cam">
                                 {{ cam.name }}
-                            </mat-option>
+                            </app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
+                    </app-select>
+                </app-form-field>
                 <div class="relative p-4">
                     <h3 class="mb-2 text-xl font-medium">
                         {{ 'APP.CONTROL.CONTROLS' | translate }}
@@ -57,7 +60,7 @@ import {
                                 [attr.aria-label]="
                                     'APP.CONTROL.ZOOM_IN' | translate
                                 "
-                                matRipple
+                                ripple
                                 class="touch-none rounded-sm select-none"
                                 (pointerdown)="startZoom('in', $event)"
                                 (pointerup)="stopZoom()"
@@ -78,7 +81,7 @@ import {
                                 [attr.aria-label]="
                                     'APP.CONTROL.ZOOM_OUT' | translate
                                 "
-                                matRipple
+                                ripple
                                 class="touch-none rounded-sm select-none"
                                 (pointerdown)="startZoom('out', $event)"
                                 (pointerup)="stopZoom()"
@@ -110,10 +113,10 @@ import {
     imports: [
         TranslatePipe,
         IconComponent,
-        MatRippleModule,
         JoystickComponent,
-        MatFormFieldModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         FormsModule,
     ],
 })

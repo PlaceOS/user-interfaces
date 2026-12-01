@@ -1,8 +1,7 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticated-image.directive';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { BookingFormService } from '../booking-form.service';
@@ -30,7 +29,7 @@ import { BookingAsset } from '../booking-form.types';
                             class="border-base-200 bg-base-100 relative w-full rounded-lg border p-2 shadow-sm"
                         >
                             <button
-                                matRipple
+                                ripple
                                 select
                                 class="flex h-full w-full items-center"
                                 (click)="selectSpace(space)"
@@ -86,7 +85,7 @@ import { BookingAsset } from '../booking-form.types';
                                     ) | translate
                                 "
                                 icon
-                                matRipple
+                                ripple
                                 fav
                                 class="absolute top-1 right-1"
                                 [class.text-info]="isFavourite(space.id)"
@@ -119,7 +118,7 @@ import { BookingAsset } from '../booking-form.types';
                 loading
                 class="flex flex-col items-center justify-center space-y-2 p-16"
             >
-                <mat-spinner [diameter]="32"></mat-spinner>
+                <app-spinner [diameter]="32"></app-spinner>
                 <p class="opacity-30">
                     {{ 'BOOKINGS.PARKING_LIST_LOADING' | translate }}
                 </p>
@@ -130,8 +129,7 @@ import { BookingAsset } from '../booking-form.types';
     imports: [
         TranslatePipe,
         IconComponent,
-        MatProgressSpinnerModule,
-        MatRippleModule,
+        SpinnerComponent,
         AuthenticatedImageDirective,
     ],
 })

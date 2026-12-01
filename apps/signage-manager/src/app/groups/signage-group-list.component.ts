@@ -8,10 +8,11 @@ import {
     untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    FormFieldComponent,
+    IconComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import { PlaceGroup } from '@placeos/ts-client';
 import { groupHierarchy } from '../signage-context.service';
 import { SignageGroupAdminService } from './signage-group-admin.service';
@@ -30,12 +31,8 @@ interface GroupListRow {
             [class.mobile-hidden]="!!selected_group()"
         >
             <header class="border-base-300 border-b p-2">
-                <mat-form-field
-                    appearance="outline"
-                    class="no-subscript w-full"
-                >
+                <app-form-field class="no-subscript w-full">
                     <input
-                        matInput
                         id="group-search"
                         name="group-search"
                         [placeholder]="
@@ -46,7 +43,7 @@ interface GroupListRow {
                             'SIGNAGE_MANAGER.GROUPS_SEARCH_ARIA' | translate
                         "
                     />
-                </mat-form-field>
+                </app-form-field>
             </header>
             <section class="min-h-0 flex-1 overflow-auto">
                 @if (show_search_results()) {
@@ -54,7 +51,7 @@ interface GroupListRow {
                         @for (group of filtered_groups(); track group.id) {
                             <button
                                 type="button"
-                                matRipple
+                                ripple
                                 class="border-base-300 flex w-full cursor-pointer items-center gap-3 border-b px-4 py-3 text-left transition-colors"
                                 [class.bg-primary]="
                                     group.id === selected_group()?.id
@@ -204,7 +201,7 @@ interface GroupListRow {
                             }
                             <button
                                 type="button"
-                                matRipple
+                                ripple
                                 tabindex="-1"
                                 class="flex min-w-0 flex-1 items-center gap-3 rounded-md py-3 text-left transition-colors"
                                 (click)="selectGroup(row.group)"
@@ -268,9 +265,7 @@ interface GroupListRow {
     ],
     imports: [
         FormsModule,
-        MatRippleModule,
-        MatFormFieldModule,
-        MatInputModule,
+        FormFieldComponent,
         CdkTreeModule,
         IconComponent,
         TranslatePipe,

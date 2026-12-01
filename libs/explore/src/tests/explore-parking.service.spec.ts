@@ -1,6 +1,5 @@
 import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { createServiceFactory, SpectatorService } from '@ngneat/spectator';
 import { Booking, OrganisationService, SettingsService } from '@placeos/common';
 import {
@@ -16,7 +15,7 @@ import { MockProvider } from 'ng-mocks';
 import { BookingFormService } from 'libs/bookings/src/lib/booking-form.service';
 import { ParkingService } from 'libs/bookings/src/lib/parking.service';
 
-import { setNotifyOutlet } from 'libs/common/src/lib/notifications';
+import { clearToasts, toasts } from 'libs/common/src/lib/notifications';
 
 import {
     ExploreParkingService,
@@ -511,26 +510,16 @@ describe('ExploreParkingService', () => {
     });
 
     it('should show a failed booking and pass the error on', async () => {
-        const open = vi.fn((_message: string) => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open } as unknown as MatSnackBar, true);
+        clearToasts();
         const error = { message: 'Conflicting booking' };
         vi.mocked(
             spectator.inject(BookingFormService).confirmPost,
         ).mockRejectedValueOnce(error);
         const space = { id: 'p1', name: 'Bay 1', zone_id: 'lvl-1' };
 
-        try {
-            await expect(internals()._bookSpace(space, 'free')).rejects.toBe(
-                error,
-            );
-            expect(open.mock.calls.map(([message]) => message)).toEqual([
-                'EXPLORE.PARKING_BOOKING_ERROR',
-            ]);
-        } finally {
-            setNotifyOutlet(null, true);
-        }
+        await expect(internals()._bookSpace(space, 'free')).rejects.toBe(error);
+        expect(toasts().map(({ message }) => message)).toEqual([
+            'EXPLORE.PARKING_BOOKING_ERROR',
+        ]);
     });
 });

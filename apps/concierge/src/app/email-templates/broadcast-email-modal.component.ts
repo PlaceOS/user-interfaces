@@ -1,3 +1,4 @@
+import { DialogRef } from '@angular/cdk/dialog';
 import {
     Component,
     computed,
@@ -7,10 +8,6 @@ import {
     untracked,
 } from '@angular/core';
 import { form, FormField, required, validate } from '@angular/forms/signals';
-import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { queryAllBookings } from '@placeos/bookings';
 import {
     currentUser,
@@ -20,7 +17,12 @@ import {
     SettingsService,
     User,
 } from '@placeos/common';
-import { FullscreenModalShellComponent } from '@placeos/components';
+import {
+    FormFieldComponent,
+    FullscreenModalShellComponent,
+    OptionComponent,
+    SelectComponent,
+} from '@placeos/components';
 import { queryAllEvents } from '@placeos/events';
 import { UserListFieldComponent } from '@placeos/form-fields';
 import { getUnixTime } from 'date-fns';
@@ -49,17 +51,16 @@ type BroadcastRecipientGroup = 'rooms' | 'desks' | 'parking' | 'all' | 'custom';
                 >
                     Subject<span>*</span>
                 </label>
-                <mat-form-field appearance="outline">
+                <app-form-field>
                     <input
                         id="broadcast-email-modal-subject"
-                        matInput
                         [formField]="form.subject"
                         placeholder="Email subject"
                     />
                     @if (form.subject().invalid() && form.subject().touched()) {
-                        <mat-error>A subject line is required</mat-error>
+                        <div error>A subject line is required</div>
                     }
-                </mat-form-field>
+                </app-form-field>
 
                 <label
                     for="broadcast-email-modal-recipient_group"
@@ -71,18 +72,18 @@ type BroadcastRecipientGroup = 'rooms' | 'desks' | 'parking' | 'all' | 'custom';
                 >
                     Send to<span>*</span>
                 </label>
-                <mat-form-field appearance="outline">
-                    <mat-select
+                <app-form-field>
+                    <app-select
                         aria-labelledby="broadcast-email-modal-recipient_group-label"
                         [formField]="form.recipient_group"
                     >
                         @for (option of recipient_options; track option.id) {
-                            <mat-option [value]="option.id">
+                            <app-option [value]="option.id">
                                 {{ option.name }}
-                            </mat-option>
+                            </app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
+                    </app-select>
+                </app-form-field>
                 @if (model().recipient_group !== 'custom') {
                     <div class="-mt-4 mb-4 text-sm opacity-70">
                         Recipients are resolved from today's bookings for the
@@ -154,10 +155,9 @@ type BroadcastRecipientGroup = 'rooms' | 'desks' | 'parking' | 'all' | 'custom';
                 >
                     Plaintext body<span>*</span>
                 </label>
-                <mat-form-field appearance="outline">
+                <app-form-field>
                     <textarea
                         id="broadcast-email-modal-message_plaintext"
-                        matInput
                         rows="12"
                         [formField]="form.message_plaintext"
                         placeholder="Plaintext email body"
@@ -166,26 +166,25 @@ type BroadcastRecipientGroup = 'rooms' | 'desks' | 'parking' | 'all' | 'custom';
                         form.message_plaintext().invalid() &&
                         form.message_plaintext().touched()
                     ) {
-                        <mat-error>A plaintext body is required</mat-error>
+                        <div error>A plaintext body is required</div>
                     }
-                </mat-form-field>
+                </app-form-field>
             </form>
         </fullscreen-modal-shell>
     `,
     styles: [``],
     imports: [
         FormField,
-        MatDialogModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         FullscreenModalShellComponent,
         UserListFieldComponent,
     ],
 })
 export class BroadcastEmailModalComponent {
     private _dialog_ref =
-        inject<MatDialogRef<BroadcastEmailModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, BroadcastEmailModalComponent>>(DialogRef);
     private _org = inject(OrganisationService);
     private _settings = inject(SettingsService);
 

@@ -29,7 +29,7 @@ test.describe('US-SIG-001: Select a Signage Display', () => {
         await openCleanBootstrap(page);
 
         await expect(
-            page.locator('[bootstrap] mat-select[name="display"]'),
+            page.locator('[bootstrap] app-select[name="display"]'),
         ).toBeVisible({
             timeout: LOAD_TIMEOUT,
         });
@@ -41,8 +41,8 @@ test.describe('US-SIG-001: Select a Signage Display', () => {
     }) => {
         await openCleanBootstrap(page);
 
-        await page.locator('[bootstrap] mat-select[name="display"]').click();
-        const options = page.locator('mat-option');
+        await page.locator('[bootstrap] app-select[name="display"]').click();
+        const options = page.locator('app-option');
 
         await expect(options.first()).toBeVisible({ timeout: LOAD_TIMEOUT });
         await expect(options.first()).toContainText(/.+/);

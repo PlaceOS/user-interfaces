@@ -5,9 +5,13 @@ import {
     inject,
     linkedSignal,
 } from '@angular/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { AsyncHandler, MINUTES, OrganisationService } from '@placeos/common';
-import { IconComponent, LevelPipe, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    LevelPipe,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import { ExploreMapViewComponent, ExploreStateService } from '@placeos/explore';
 import { differenceInMinutes } from 'date-fns';
 import { FooterMenuComponent } from '../components/footer-menu.component';
@@ -75,8 +79,8 @@ export function msUntilMinuteChange(now: number, targets: number[]) {
                         </div>
                         <button
                             icon
-                            matRipple
-                            matTooltip="Pin my booking"
+                            ripple
+                            appTooltip="Pin my booking"
                             class="border-base-200 bg-secondary text-secondary-content border"
                             (click)="pinEvent()"
                             aria-label="Pin my booking"
@@ -115,7 +119,7 @@ export function msUntilMinuteChange(now: number, targets: number[]) {
         IconComponent,
         TranslatePipe,
         LevelPipe,
-        MatTooltipModule,
+        TooltipDirective,
     ],
 })
 export class ExploreComponent extends AsyncHandler {

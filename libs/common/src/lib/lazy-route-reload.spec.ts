@@ -1,13 +1,12 @@
 import type { Mock } from 'vitest';
 
-import type { MatSnackBar } from '@angular/material/snack-bar';
 import {
     isLazyRouteLoadError,
     LazyRouteReloadContext,
     loadLazyChunk,
     reloadOnChunkLoadError,
 } from './lazy-route-reload';
-import { setNotifyOutlet } from './notifications';
+import { clearToasts, TOAST_DURATION_MS, toasts } from './notifications';
 
 function createContext(
     state = new Map<string, string>(),
@@ -113,20 +112,15 @@ describe('lazy route reload', () => {
         const stale_chunk = new TypeError(
             'error loading dynamically imported module: https://example.com/chunk.js',
         );
-        let on_action: () => void;
-        let open: Mock;
-
         beforeEach(() => {
-            open = vi.fn(() => ({
-                onAction: () => ({
-                    subscribe: (fn: () => void) => (on_action = fn),
-                }),
-                dismiss: vi.fn(),
-            }));
-            setNotifyOutlet({ open } as unknown as MatSnackBar, true);
+            vi.useFakeTimers();
+            clearToasts();
         });
 
-        afterEach(() => setNotifyOutlet(null, true));
+        afterEach(() => {
+            clearToasts();
+            vi.useRealTimers();
+        });
 
         it('resolves the loaded chunk', async () => {
             const chunk = { Component: class {} };
@@ -134,7 +128,7 @@ describe('lazy route reload', () => {
             await expect(
                 loadLazyChunk(() => Promise.resolve(chunk)),
             ).resolves.toBe(chunk);
-            expect(open).not.toHaveBeenCalled();
+            expect(toasts()).toHaveLength(0);
         });
 
         it('shows a Reload error for a stale chunk instead of throwing', async () => {
@@ -144,13 +138,18 @@ describe('lazy route reload', () => {
                 loadLazyChunk(() => Promise.reject(stale_chunk), reload),
             ).resolves.toBeUndefined();
 
-            expect(open).toHaveBeenCalledWith(
-                'COMMON.CHUNK_LOAD_ERROR',
-                'COMMON.RELOAD',
-                expect.objectContaining({ panelClass: ['error'], duration: 0 }),
-            );
+            expect(toasts()).toEqual([
+                expect.objectContaining({
+                    type: 'error',
+                    message: 'COMMON.CHUNK_LOAD_ERROR',
+                    action: 'COMMON.RELOAD',
+                }),
+            ]);
+            // It stays until the user acts on it
+            vi.advanceTimersByTime(TOAST_DURATION_MS);
+            expect(toasts()).toHaveLength(1);
             expect(reload).not.toHaveBeenCalled();
-            on_action();
+            toasts()[0].on_action();
             expect(reload).toHaveBeenCalledOnce();
         });
 
@@ -160,7 +159,7 @@ describe('lazy route reload', () => {
             await expect(
                 loadLazyChunk(() => Promise.reject(error)),
             ).rejects.toBe(error);
-            expect(open).not.toHaveBeenCalled();
+            expect(toasts()).toHaveLength(0);
         });
     });
 });

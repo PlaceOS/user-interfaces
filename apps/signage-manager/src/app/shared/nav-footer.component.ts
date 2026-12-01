@@ -1,6 +1,5 @@
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { Component, computed, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatMenuModule } from '@angular/material/menu';
 import { RouterModule } from '@angular/router';
 import { IconComponent, TranslatePipe } from '@placeos/components';
 import { SignageContextService } from '../signage-context.service';
@@ -37,9 +36,9 @@ import { injectNavItems } from './nav-items';
                 <button
                     icon
                     type="button"
-                    matRipple
+                    ripple
                     class="hover:bg-base-100/30 focus-visible:bg-base-100/30 relative flex h-14 min-w-0 flex-1 flex-col items-center justify-center rounded-lg px-1 text-xs"
-                    [matMenuTriggerFor]="more_menu"
+                    [cdkMenuTriggerFor]="more_menu"
                     [attr.aria-label]="
                         'SIGNAGE_MANAGER.MORE_NAV_OPTIONS' | translate
                     "
@@ -49,53 +48,55 @@ import { injectNavItems } from './nav-items';
                         {{ 'SIGNAGE_MANAGER.MORE' | translate }}
                     </div>
                 </button>
-                <mat-menu #more_menu="matMenu">
-                    @for (item of more_nav_items(); track item.route) {
-                        <a mat-menu-item [routerLink]="item.route">
-                            <div class="flex items-center gap-2">
-                                <icon class="mr-2 text-2xl">{{
-                                    item.icon
-                                }}</icon>
-                                <span>{{ item.label | translate }}</span>
-                            </div>
-                        </a>
-                    }
-                    @if (
-                        show_selector() &&
-                        (can_manage_all_groups() || groups().length)
-                    ) {
-                        <div
-                            class="border-base-300 my-1 border-t"
-                            role="separator"
-                        ></div>
-                        <button
-                            type="button"
-                            mat-menu-item
-                            [attr.aria-label]="
-                                'SIGNAGE_MANAGER.SELECT_SIGNAGE_GROUP'
-                                    | translate
-                            "
-                            (click)="selectGroup()"
-                        >
-                            <div class="flex items-center gap-2 py-1">
-                                <icon class="mr-2 text-2xl">group</icon>
-                                <div class="min-w-0 leading-tight">
-                                    <div class="font-medium">
-                                        {{
-                                            'SIGNAGE_MANAGER.SELECT_GROUP'
-                                                | translate
-                                        }}
-                                    </div>
-                                    <div
-                                        class="text-base-content/70 truncate text-xs"
-                                    >
-                                        {{ selected_label() | translate }}
+                <ng-template #more_menu
+                    ><div cdkMenu>
+                        @for (item of more_nav_items(); track item.route) {
+                            <a cdkMenuItem [routerLink]="item.route">
+                                <div class="flex items-center gap-2">
+                                    <icon class="mr-2 text-2xl">{{
+                                        item.icon
+                                    }}</icon>
+                                    <span>{{ item.label | translate }}</span>
+                                </div>
+                            </a>
+                        }
+                        @if (
+                            show_selector() &&
+                            (can_manage_all_groups() || groups().length)
+                        ) {
+                            <div
+                                class="border-base-300 my-1 border-t"
+                                role="separator"
+                            ></div>
+                            <button
+                                type="button"
+                                cdkMenuItem
+                                [attr.aria-label]="
+                                    'SIGNAGE_MANAGER.SELECT_SIGNAGE_GROUP'
+                                        | translate
+                                "
+                                (click)="selectGroup()"
+                            >
+                                <div class="flex items-center gap-2 py-1">
+                                    <icon class="mr-2 text-2xl">group</icon>
+                                    <div class="min-w-0 leading-tight">
+                                        <div class="font-medium">
+                                            {{
+                                                'SIGNAGE_MANAGER.SELECT_GROUP'
+                                                    | translate
+                                            }}
+                                        </div>
+                                        <div
+                                            class="text-base-content/70 truncate text-xs"
+                                        >
+                                            {{ selected_label() | translate }}
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        </button>
-                    }
-                </mat-menu>
+                            </button>
+                        }
+                    </div></ng-template
+                >
             </div>
         </nav>
     `,
@@ -123,8 +124,9 @@ import { injectNavItems } from './nav-items';
     ],
     imports: [
         RouterModule,
-        MatMenuModule,
-        MatRippleModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
         IconComponent,
         TranslatePipe,
     ],

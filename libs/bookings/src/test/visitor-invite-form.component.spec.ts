@@ -1,10 +1,5 @@
 import { inject, Injector, signal } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import {
     createRoutingFactory,
     SpectatorRouting,
@@ -19,9 +14,21 @@ import {
     User,
 } from '@placeos/common';
 import { createSettingsServiceMock } from '@placeos/common/tests';
-import { MockModule, MockProvider, MockService } from 'ng-mocks';
+import {
+    MockComponent,
+    MockDirective,
+    MockProvider,
+    MockService,
+} from 'ng-mocks';
 import type { Mock } from 'vitest';
 
+import {
+    AutocompleteComponent,
+    AutocompleteTriggerDirective,
+} from 'libs/components/src/lib/controls/autocomplete.component';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
 import { generateBookingForm } from '../lib/booking-form.model';
 import { BookingFormService } from '../lib/booking-form.service';
 import { VisitorInviteFormComponent } from '../lib/visitor-invite-form.component';
@@ -67,11 +74,11 @@ describe('VisitorInviteFormComponent', () => {
         imports: [
             ReactiveFormsModule,
             FormsModule,
-            MockModule(MatFormFieldModule),
-            MockModule(MatSelectModule),
-            MockModule(MatInputModule),
-            MockModule(MatAutocompleteModule),
-            MockModule(MatCheckboxModule),
+            MockComponent(FormFieldComponent),
+            MockComponent(SelectComponent),
+            MockComponent(OptionComponent),
+            MockComponent(AutocompleteComponent),
+            MockDirective(AutocompleteTriggerDirective),
         ],
     });
 

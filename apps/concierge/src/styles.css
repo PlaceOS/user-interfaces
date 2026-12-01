@@ -12,7 +12,7 @@
     height: 100vh;
 }
 
-.fullscreen-dialog .mat-mdc-dialog-surface {
+.fullscreen-dialog .cdk-dialog-container {
     border-radius: 0;
 }
 
@@ -163,7 +163,7 @@ body {
         animation: none !important;
     }
 
-    .mat-mdc-snackbar-surface {
+    .toast-stack {
         display: none !important;
     }
 

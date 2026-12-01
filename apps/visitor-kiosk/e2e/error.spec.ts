@@ -202,7 +202,7 @@ test.describe('Error - Accessibility', () => {
 
         // Look for error icon
         const errorIcon = page.locator(
-            'icon:has-text("error"), icon:has-text("warning"), mat-icon',
+            'icon:has-text("error"), icon:has-text("warning")',
         );
         const count = await errorIcon.count();
         expect(count).toBeGreaterThanOrEqual(0);

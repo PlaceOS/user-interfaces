@@ -1,11 +1,14 @@
 import { signal } from '@angular/core';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { MockComponent, MockModule } from 'ng-mocks';
+import { MockComponent, MockDirective } from 'ng-mocks';
 
 vi.mock('@placeos/ts-client', { spy: true });
 
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { CustomTooltipData, IconComponent } from '@placeos/components';
+import {
+    CustomTooltipData,
+    IconComponent,
+    TooltipDirective,
+} from '@placeos/components';
 import * as client from '@placeos/ts-client';
 import { ControlStateService } from '../../app/control-state.service';
 import { RoomAccessoryTooltipComponent } from '../../app/ui/room-accessory-tooltip.component';
@@ -17,7 +20,7 @@ describe('RoomAccessoryTooltipComponent', () => {
     const createComponent = createComponentFactory({
         component: RoomAccessoryTooltipComponent,
         declarations: [MockComponent(IconComponent)],
-        imports: [MockModule(MatTooltipModule)],
+        imports: [MockDirective(TooltipDirective)],
         providers: [
             {
                 provide: ControlStateService,

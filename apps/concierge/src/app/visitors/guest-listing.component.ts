@@ -14,17 +14,15 @@ import {
 } from '@placeos/common';
 import { generateQRCode } from '@placeos/common/qr-code';
 
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     CustomTooltipComponent,
+    FormFieldComponent,
     IconComponent,
     SimpleTableComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { UserDetails, UserLabelComponent } from '@placeos/users';
@@ -152,7 +150,7 @@ import { VisitorsStateService } from './visitors-state.service';
                 @if (!row?.checked_in && row.checked_out_at) {
                     <div
                         class="bg-base-400 text-neutral-content mx-auto flex h-8 w-8 items-center justify-center rounded-sm text-2xl"
-                        [matTooltip]="
+                        [appTooltip]="
                             'APP.CONCIERGE.VISITOR_STATUS_CHECKED_OUT'
                                 | translate
                                     : {
@@ -161,7 +159,7 @@ import { VisitorsStateService } from './visitors-state.service';
                                               | date: time_format : tz()),
                                       }
                         "
-                        matTooltipPosition="right"
+                        appTooltipPosition="right"
                     >
                         <icon [label]="'COMMON.CHECKED_OUT' | translate"
                             >done</icon
@@ -171,11 +169,11 @@ import { VisitorsStateService } from './visitors-state.service';
                 @if (!row?.checked_in && !row.checked_out_at) {
                     <div
                         class="bg-warning text-warning-content mx-auto flex h-8 w-8 items-center justify-center rounded-sm text-2xl"
-                        [matTooltip]="
+                        [appTooltip]="
                             'APP.CONCIERGE.VISITOR_STATUS_NOT_CHECKED_IN'
                                 | translate
                         "
-                        matTooltipPosition="right"
+                        appTooltipPosition="right"
                     >
                         <icon
                             [label]="
@@ -189,7 +187,7 @@ import { VisitorsStateService } from './visitors-state.service';
                 @if (row?.checked_in) {
                     <div
                         class="bg-success text-success-content mx-auto flex h-8 w-8 items-center justify-center rounded-sm text-2xl"
-                        [matTooltip]="
+                        [appTooltip]="
                             'APP.CONCIERGE.VISITOR_STATUS_CHECKED_IN'
                                 | translate
                                     : {
@@ -198,7 +196,7 @@ import { VisitorsStateService } from './visitors-state.service';
                                               | date: time_format : tz()),
                                       }
                         "
-                        matTooltipPosition="right"
+                        appTooltipPosition="right"
                     >
                         <icon [label]="'COMMON.CHECKED_IN' | translate"
                             >done</icon
@@ -278,7 +276,7 @@ import { VisitorsStateService } from './visitors-state.service';
             <div customTooltip [content]="id_confirmation">
                 @if (row.extension_data?.id_data?.url) {
                     <button
-                        matRipple
+                        ripple
                         class="bg-success rounded-3xl px-4 py-2 text-white"
                     >
                         {{
@@ -300,17 +298,14 @@ import { VisitorsStateService } from './visitors-state.service';
                         [src]="row.extension_data?.id_data?.url"
                         class="max-h-80 max-w-[20rem] object-contain"
                     />
-                    <button
-                        matRipple
-                        (click)="setExt(row, 'id_confirmed', true)"
-                    >
+                    <button ripple (click)="setExt(row, 'id_confirmed', true)">
                         {{
                             'APP.CONCIERGE.VISITORS_ACTION_ID_APPROVE'
                                 | translate
                         }}
                     </button>
                     <button
-                        matRipple
+                        ripple
                         class="inverse mt-2"
                         (click)="setExt(row, 'id_confirmed', false)"
                     >
@@ -366,7 +361,7 @@ import { VisitorsStateService } from './visitors-state.service';
         <ng-template #status_template let-row="row">
             <div class="px-4">
                 <button
-                    matRipple
+                    ripple
                     class="h-10 w-30 rounded-3xl border-none"
                     [pulseOnChange]="row?.status"
                     [class.text-success-content]="row?.status === 'approved'"
@@ -396,7 +391,7 @@ import { VisitorsStateService } from './visitors-state.service';
                     [class.opacity-30]="
                         row?.status === 'ended' || row?.status === 'cancelled'
                     "
-                    [matMenuTriggerFor]="menu"
+                    [cdkMenuTriggerFor]="menu"
                     [disabled]="
                         row?.status === 'ended' ||
                         row?.status === 'cancelled' ||
@@ -419,30 +414,34 @@ import { VisitorsStateService } from './visitors-state.service';
                     </div>
                 </button>
             </div>
-            <mat-menu #menu="matMenu">
-                <button mat-menu-item (click)="approveVisitor(row)">
-                    <div class="flex items-center space-x-2">
-                        <icon class="text-2xl">event_available</icon>
-                        <div class="pr-2">
-                            {{
-                                'APP.CONCIERGE.VISITORS_ACTION_APPROVE'
-                                    | translate
-                            }}
+            <ng-template #menu
+                ><div cdkMenu>
+                    <button cdkMenuItem (click)="approveVisitor(row)">
+                        <div class="flex items-center space-x-2">
+                            <icon class="text-2xl">event_available</icon>
+                            <div class="pr-2">
+                                {{
+                                    'APP.CONCIERGE.VISITORS_ACTION_APPROVE'
+                                        | translate
+                                }}
+                            </div>
                         </div>
-                    </div>
-                </button>
-                <button mat-menu-item (click)="declineVisitor(row)">
-                    <div class="flex items-center space-x-2">
-                        <icon class="text-error text-2xl"> event_busy </icon>
-                        <div class="pr-2">
-                            {{
-                                'APP.CONCIERGE.VISITORS_ACTION_DECLINE'
-                                    | translate
-                            }}
+                    </button>
+                    <button cdkMenuItem (click)="declineVisitor(row)">
+                        <div class="flex items-center space-x-2">
+                            <icon class="text-error text-2xl">
+                                event_busy
+                            </icon>
+                            <div class="pr-2">
+                                {{
+                                    'APP.CONCIERGE.VISITORS_ACTION_DECLINE'
+                                        | translate
+                                }}
+                            </div>
                         </div>
-                    </div>
-                </button>
-            </mat-menu>
+                    </button>
+                </div></ng-template
+            >
         </ng-template>
         <ng-template #time_template let-data="data">
             <div class="px-4">
@@ -509,224 +508,250 @@ import { VisitorsStateService } from './visitors-state.service';
                 <button
                     icon
                     default
-                    matRipple
-                    [matMenuTriggerFor]="guest_menu"
+                    ripple
+                    [cdkMenuTriggerFor]="guest_menu"
                     [attr.aria-label]="'COMMON.MORE_OPTIONS' | translate"
                 >
                     <icon>more_horiz</icon>
                 </button>
-                <mat-menu #guest_menu="matMenu">
-                    @if (
-                        has_parking && !row.extension_data.parking_booking_id
-                    ) {
-                        <button mat-menu-item (click)="reserveParking(row)">
-                            <div class="flex items-center space-x-2">
-                                <icon class="text-2xl">directions_car</icon>
-                                <div>
-                                    {{
-                                        'APP.CONCIERGE.VISITORS_ACTION_PARKING'
-                                            | translate
-                                    }}
+                <ng-template #guest_menu
+                    ><div cdkMenu>
+                        @if (
+                            has_parking &&
+                            !row.extension_data.parking_booking_id
+                        ) {
+                            <button cdkMenuItem (click)="reserveParking(row)">
+                                <div class="flex items-center space-x-2">
+                                    <icon class="text-2xl">directions_car</icon>
+                                    <div>
+                                        {{
+                                            'APP.CONCIERGE.VISITORS_ACTION_PARKING'
+                                                | translate
+                                        }}
+                                    </div>
                                 </div>
-                            </div>
-                        </button>
-                    }
-                    @if (can_email_visitors) {
-                        <button mat-menu-item (click)="emailVisitor(row)">
-                            <div class="flex items-center space-x-2">
-                                <icon class="text-2xl">attach_email</icon>
-                                <div>
-                                    {{
-                                        'APP.CONCIERGE.VISITORS_ACTION_EMAIL'
-                                            | translate
-                                    }}
-                                </div>
-                            </div>
-                        </button>
-                    }
-                    <mat-menu #menu="matMenu">
-                        @for (item of row.attachments; track item) {
-                            <a [href]="item.url" mat-menu-item>
-                                {{ item.name }}
-                            </a>
+                            </button>
                         }
-                    </mat-menu>
-                    <button
-                        mat-menu-item
-                        (click)="
-                            setExt(row, 'remote', !row.extension_data.remote)
-                        "
-                    >
-                        <div class="flex items-center space-x-2">
-                            <icon class="text-2xl">
-                                {{
-                                    row.extension_data.remote
-                                        ? 'business'
-                                        : 'laptop'
-                                }}
-                            </icon>
-                            <div>
-                                {{
-                                    (row.extension_data.remote
-                                        ? 'APP.CONCIERGE.VISITORS_ACTION_ONSITE'
-                                        : 'APP.CONCIERGE.VISITORS_ACTION_REMOTE'
-                                    ) | translate
-                                }}
-                            </div>
-                        </div>
-                    </button>
-                    @if (allow_printing_label && row.checked_in) {
-                        <button mat-menu-item (click)="printVisitorPass(row)">
-                            <div class="flex items-center space-x-2">
-                                <icon class="text-2xl">badge</icon>
-                                <div>
-                                    {{
-                                        'APP.CONCIERGE.VISITORS_ACTION_PRINT_PASS'
-                                            | translate
-                                    }}
+                        @if (can_email_visitors) {
+                            <button cdkMenuItem (click)="emailVisitor(row)">
+                                <div class="flex items-center space-x-2">
+                                    <icon class="text-2xl">attach_email</icon>
+                                    <div>
+                                        {{
+                                            'APP.CONCIERGE.VISITORS_ACTION_EMAIL'
+                                                | translate
+                                        }}
+                                    </div>
                                 </div>
-                            </div>
-                        </button>
-                    }
-                    <a mat-menu-item [href]="'mailto:' + row?.asset_id">
-                        <div class="flex items-center space-x-2">
-                            <icon class="text-2xl">email</icon>
-                            <div>
-                                {{
-                                    (row?.user_email === row?.asset_id
-                                        ? 'APP.CONCIERGE.VISITORS_ACTION_EMAIL_HOST'
-                                        : 'APP.CONCIERGE.VISITORS_ACTION_EMAIL_GUEST'
-                                    ) | translate
-                                }}
-                            </div>
-                        </div>
-                    </a>
-                    @if (pass_number_enabled) {
-                        <button
-                            mat-menu-item
-                            [matMenuTriggerFor]="pass_menu"
-                            (click)="
-                                pass_number.set(row.extension_data.pass_number)
-                            "
-                        >
-                            <div class="flex items-center space-x-2">
-                                <icon class="text-2xl">badge</icon>
-                                <div>
-                                    {{
-                                        'APP.CONCIERGE.VISITORS_ACTION_SET_PASS'
-                                            | translate
-                                    }}
-                                </div>
-                            </div>
-                        </button>
-                        <mat-menu #pass_menu>
-                            <div
-                                class="w-full space-y-2 px-2"
-                                (click)="$event.stopPropagation()"
-                            >
-                                <mat-form-field
-                                    appearance="outline"
-                                    class="no-subscript"
-                                >
-                                    <input
-                                        [(ngModel)]="pass_number"
-                                        matInput
-                                        [placeholder]="
-                                            'BOOKINGS.PASS_NUMBER' | translate
-                                        "
-                                    />
-                                </mat-form-field>
-                                <button
-                                    btn
-                                    matRipple
-                                    class="w-full"
-                                    [disabled]="!pass_number()"
-                                    (click)="setPass(row, pass_number())"
-                                >
-                                    {{ 'COMMON.SAVE' | translate }}
-                                </button>
-                                @if (row.extension_data.pass_number) {
-                                    <button
-                                        btn
-                                        matRipple
-                                        name="remove-pass"
-                                        class="inverse error w-full"
-                                        (click)="setPass(row)"
-                                    >
-                                        {{ 'COMMON.REMOVE' | translate }}
-                                    </button>
+                            </button>
+                        }
+                        <ng-template #menu
+                            ><div cdkMenu>
+                                @for (item of row.attachments; track item) {
+                                    <a [href]="item.url" cdkMenuItem>
+                                        {{ item.name }}
+                                    </a>
                                 }
-                            </div>
-                        </mat-menu>
-                    }
-                    @if (!row.checked_out_at) {
+                            </div></ng-template
+                        >
                         <button
-                            mat-menu-item
+                            cdkMenuItem
                             (click)="
-                                row.checked_in ? checkout(row) : checkin(row)
+                                setExt(
+                                    row,
+                                    'remote',
+                                    !row.extension_data.remote
+                                )
                             "
                         >
                             <div class="flex items-center space-x-2">
                                 <icon class="text-2xl">
                                     {{
-                                        row.checked_in
-                                            ? 'event_busy'
-                                            : 'event_available'
+                                        row.extension_data.remote
+                                            ? 'business'
+                                            : 'laptop'
                                     }}
                                 </icon>
                                 <div>
                                     {{
-                                        (row.checked_in
-                                            ? 'APP.CONCIERGE.VISITORS_ACTION_CHECKOUT'
-                                            : 'APP.CONCIERGE.VISITORS_ACTION_CHECKIN'
+                                        (row.extension_data.remote
+                                            ? 'APP.CONCIERGE.VISITORS_ACTION_ONSITE'
+                                            : 'APP.CONCIERGE.VISITORS_ACTION_REMOTE'
                                         ) | translate
                                     }}
                                 </div>
                             </div>
                         </button>
-                    }
-                    @if (canShowAllVisitorActions(row)) {
-                        <button mat-menu-item (click)="checkinAllVisitors(row)">
+                        @if (allow_printing_label && row.checked_in) {
+                            <button cdkMenuItem (click)="printVisitorPass(row)">
+                                <div class="flex items-center space-x-2">
+                                    <icon class="text-2xl">badge</icon>
+                                    <div>
+                                        {{
+                                            'APP.CONCIERGE.VISITORS_ACTION_PRINT_PASS'
+                                                | translate
+                                        }}
+                                    </div>
+                                </div>
+                            </button>
+                        }
+                        <a cdkMenuItem [href]="'mailto:' + row?.asset_id">
                             <div class="flex items-center space-x-2">
-                                <icon class="text-2xl"> event_available </icon>
+                                <icon class="text-2xl">email</icon>
                                 <div>
                                     {{
-                                        'APP.CONCIERGE.VISITORS_ACTION_CHECKIN_ALL'
-                                            | translate
+                                        (row?.user_email === row?.asset_id
+                                            ? 'APP.CONCIERGE.VISITORS_ACTION_EMAIL_HOST'
+                                            : 'APP.CONCIERGE.VISITORS_ACTION_EMAIL_GUEST'
+                                        ) | translate
                                     }}
                                 </div>
                             </div>
-                        </button>
-                        <button
-                            mat-menu-item
-                            (click)="checkoutAllVisitors(row)"
-                        >
-                            <div class="flex items-center space-x-2">
-                                <icon class="text-error text-2xl">
-                                    event_busy
-                                </icon>
-                                <div>
-                                    {{
-                                        'APP.CONCIERGE.VISITORS_ACTION_CHECKOUT_ALL'
-                                            | translate
-                                    }}
+                        </a>
+                        @if (pass_number_enabled) {
+                            <button
+                                cdkMenuItem
+                                [cdkMenuTriggerFor]="pass_menu"
+                                (click)="
+                                    pass_number.set(
+                                        row.extension_data.pass_number
+                                    )
+                                "
+                            >
+                                <div class="flex items-center space-x-2">
+                                    <icon class="text-2xl">badge</icon>
+                                    <div>
+                                        {{
+                                            'APP.CONCIERGE.VISITORS_ACTION_SET_PASS'
+                                                | translate
+                                        }}
+                                    </div>
                                 </div>
-                            </div>
-                        </button>
-                    }
-                </mat-menu>
+                            </button>
+                            <ng-template #pass_menu
+                                ><div cdkMenu>
+                                    <!-- Keep typed keys in the input, away from the menu typeahead -->
+                                    <div
+                                        class="w-full space-y-2 px-2"
+                                        (click)="$event.stopPropagation()"
+                                        (keydown)="
+                                            $event.key !== 'Escape' &&
+                                                $event.stopPropagation()
+                                        "
+                                    >
+                                        <app-form-field class="no-subscript">
+                                            <input
+                                                [(ngModel)]="pass_number"
+                                                [placeholder]="
+                                                    'BOOKINGS.PASS_NUMBER'
+                                                        | translate
+                                                "
+                                            />
+                                        </app-form-field>
+                                        <button
+                                            btn
+                                            ripple
+                                            class="w-full"
+                                            [disabled]="!pass_number()"
+                                            (click)="
+                                                setPass(row, pass_number())
+                                            "
+                                        >
+                                            {{ 'COMMON.SAVE' | translate }}
+                                        </button>
+                                        @if (row.extension_data.pass_number) {
+                                            <button
+                                                btn
+                                                ripple
+                                                name="remove-pass"
+                                                class="inverse error w-full"
+                                                (click)="setPass(row)"
+                                            >
+                                                {{
+                                                    'COMMON.REMOVE' | translate
+                                                }}
+                                            </button>
+                                        }
+                                    </div>
+                                </div></ng-template
+                            >
+                        }
+                        @if (!row.checked_out_at) {
+                            <button
+                                cdkMenuItem
+                                (click)="
+                                    row.checked_in
+                                        ? checkout(row)
+                                        : checkin(row)
+                                "
+                            >
+                                <div class="flex items-center space-x-2">
+                                    <icon class="text-2xl">
+                                        {{
+                                            row.checked_in
+                                                ? 'event_busy'
+                                                : 'event_available'
+                                        }}
+                                    </icon>
+                                    <div>
+                                        {{
+                                            (row.checked_in
+                                                ? 'APP.CONCIERGE.VISITORS_ACTION_CHECKOUT'
+                                                : 'APP.CONCIERGE.VISITORS_ACTION_CHECKIN'
+                                            ) | translate
+                                        }}
+                                    </div>
+                                </div>
+                            </button>
+                        }
+                        @if (canShowAllVisitorActions(row)) {
+                            <button
+                                cdkMenuItem
+                                (click)="checkinAllVisitors(row)"
+                            >
+                                <div class="flex items-center space-x-2">
+                                    <icon class="text-2xl">
+                                        event_available
+                                    </icon>
+                                    <div>
+                                        {{
+                                            'APP.CONCIERGE.VISITORS_ACTION_CHECKIN_ALL'
+                                                | translate
+                                        }}
+                                    </div>
+                                </div>
+                            </button>
+                            <button
+                                cdkMenuItem
+                                (click)="checkoutAllVisitors(row)"
+                            >
+                                <div class="flex items-center space-x-2">
+                                    <icon class="text-error text-2xl">
+                                        event_busy
+                                    </icon>
+                                    <div>
+                                        {{
+                                            'APP.CONCIERGE.VISITORS_ACTION_CHECKOUT_ALL'
+                                                | translate
+                                        }}
+                                    </div>
+                                </div>
+                            </button>
+                        }
+                    </div></ng-template
+                >
             </div>
         </ng-template>
         <ng-template #notes_template let-row="row">
             <div class="relative mx-auto p-4">
                 <button
-                    [matTooltip]="
+                    [appTooltip]="
                         'APP.CONCIERGE.VISITORS_NOTES_EDIT' | translate
                     "
-                    matTooltipPosition="left"
+                    appTooltipPosition="left"
                     icon
                     default
-                    matRipple
+                    ripple
                     (click)="editVisitorNotes(row)"
                     [attr.aria-label]="
                         'APP.CONCIERGE.VISITORS_NOTES_EDIT' | translate
@@ -737,7 +762,7 @@ import { VisitorsStateService } from './visitors-state.service';
                 @if (row.extension_data?.notes?.length) {
                     <div
                         class="bg-info text-info-content absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full"
-                        [matTooltip]="
+                        [appTooltip]="
                             'APP.CONCIERGE.VISITORS_NOTES_AVAILABLE' | translate
                         "
                     >
@@ -758,10 +783,10 @@ import { VisitorsStateService } from './visitors-state.service';
         @if (guests().length) {
             <button
                 class="bg-secondary absolute right-4 bottom-4 z-20 h-12 w-12 text-white shadow-sm hover:shadow-lg print:hidden"
-                [matTooltip]="'APP.CONCIERGE.VISITORS_DOWNLOAD' | translate"
-                matTooltipPosition="left"
+                [appTooltip]="'APP.CONCIERGE.VISITORS_DOWNLOAD' | translate"
+                appTooltipPosition="left"
                 icon
-                matRipple
+                ripple
                 (click)="downloadVisitorList()"
                 [attr.aria-label]="
                     'APP.CONCIERGE.VISITORS_DOWNLOAD' | translate
@@ -793,11 +818,11 @@ import { VisitorsStateService } from './visitors-state.service';
     imports: [
         PulseOnChangeDirective,
         CommonModule,
-        MatRippleModule,
-        MatTooltipModule,
-        MatMenuModule,
-        MatFormFieldModule,
-        MatInputModule,
+        TooltipDirective,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
+        FormFieldComponent,
         TranslatePipe,
         IconComponent,
         SimpleTableComponent,

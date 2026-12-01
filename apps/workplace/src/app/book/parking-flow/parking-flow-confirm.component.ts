@@ -1,8 +1,6 @@
+import { DialogRef } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
 import { Component, inject, model, signal } from '@angular/core';
-import { MatBottomSheetRef } from '@angular/material/bottom-sheet';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { BookingFormService } from '@placeos/bookings';
 import {
     AsyncHandler,
@@ -13,7 +11,11 @@ import {
     i18n,
     notifyError,
 } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    SpinnerComponent,
+    TranslatePipe,
+} from '@placeos/components';
 
 @Component({
     selector: 'parking-flow-confirm',
@@ -26,13 +28,13 @@ import { IconComponent, TranslatePipe } from '@placeos/components';
             </h2>
             <div class="">
                 @if (loading()) {
-                    <mat-spinner diameter="32"></mat-spinner>
+                    <app-spinner diameter="32"></app-spinner>
                 }
                 @if (show_close()) {
                     <button
                         icon
                         name="close-parking-confirm"
-                        matRipple
+                        ripple
                         [attr.aria-label]="'COMMON.CLOSE' | translate"
                         (click)="dismiss()"
                     >
@@ -99,13 +101,7 @@ import { IconComponent, TranslatePipe } from '@placeos/components';
         }
         <footer class="border-base-200 mt-4 w-full border-t p-2">
             @if (!loading() && !submitting()) {
-                <button
-                    confirm
-                    btn
-                    matRipple
-                    class="w-full"
-                    (click)="postForm()"
-                >
+                <button confirm btn ripple class="w-full" (click)="postForm()">
                     {{ 'COMMON.CONFIRM' | translate }}
                 </button>
             }
@@ -125,18 +121,12 @@ import { IconComponent, TranslatePipe } from '@placeos/components';
             }
         `,
     ],
-    imports: [
-        CommonModule,
-        MatRippleModule,
-        IconComponent,
-        TranslatePipe,
-        MatProgressSpinnerModule,
-    ],
+    imports: [CommonModule, IconComponent, TranslatePipe, SpinnerComponent],
 })
 export class NewParkingFlowConfirmComponent extends AsyncHandler {
     private _state = inject(BookingFormService);
     private _org = inject(OrganisationService);
-    private _sheet_ref = inject(MatBottomSheetRef, { optional: true });
+    private _sheet_ref = inject(DialogRef, { optional: true });
     private _settings = inject(SettingsService);
 
     public readonly show_close = model<boolean>(false);
@@ -154,7 +144,7 @@ export class NewParkingFlowConfirmComponent extends AsyncHandler {
         if (!r) return this.submitting.set(false);
         this.dismiss(true);
     };
-    public readonly dismiss = (e?) => this._sheet_ref?.dismiss(e);
+    public readonly dismiss = (e?) => this._sheet_ref?.close(e);
 
     public get time_format() {
         return this._settings.time_format;

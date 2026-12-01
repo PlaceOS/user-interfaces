@@ -8,7 +8,6 @@ import {
     signal,
     viewChildren,
 } from '@angular/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
     AsyncHandler,
@@ -18,7 +17,7 @@ import {
     updateCheckState,
     VERSION,
 } from '@placeos/common';
-import { IconComponent } from '@placeos/components';
+import { IconComponent, TooltipDirective } from '@placeos/components';
 import { isOnline } from '@placeos/ts-client';
 import {
     clearDebugOverlayLayouts,
@@ -106,7 +105,7 @@ function isCoveredByLoadingOverlay() {
                         icon
                         default
                         aria-label="Reset debug layout"
-                        [matTooltip]="'Reset Layout'"
+                        [appTooltip]="'Reset Layout'"
                         (click)="resetDebugLayout()"
                     >
                         <icon>restart_alt</icon>
@@ -115,7 +114,7 @@ function isCoveredByLoadingOverlay() {
                         icon
                         default
                         aria-label="Finish editing debug layout"
-                        [matTooltip]="'Save Layout'"
+                        [appTooltip]="'Save Layout'"
                         class="border-success bg-success-light text-success"
                         (click)="
                             debug_layout_editing.set(!debug_layout_editing())
@@ -128,7 +127,7 @@ function isCoveredByLoadingOverlay() {
                         icon
                         default
                         aria-label="Edit debug layout"
-                        [matTooltip]="'Edit Layout'"
+                        [appTooltip]="'Edit Layout'"
                         (click)="
                             debug_layout_editing.set(!debug_layout_editing())
                         "
@@ -214,7 +213,7 @@ function isCoveredByLoadingOverlay() {
         DebugOverlayComponent,
         IconComponent,
         MediaPlayerComponent,
-        MatTooltipModule,
+        TooltipDirective,
     ],
 })
 export class SignagePanelComponent extends AsyncHandler implements OnInit {

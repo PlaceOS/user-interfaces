@@ -7,7 +7,6 @@ import {
     signal,
     viewChild,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { AsyncHandler, i18n, notifyError } from '@placeos/common';
 import { IconComponent, TranslatePipe } from '@placeos/components';
@@ -39,7 +38,7 @@ import { MeetingFlowSpaceSelectComponent } from './meeting-flow-space-select.com
                         <div class="flex items-center justify-center space-x-2">
                             <a
                                 name="step-details"
-                                matRipple
+                                ripple
                                 class="flex items-center space-x-2 rounded p-2"
                                 [routerLink]="[]"
                                 [queryParams]="{ view: 0 }"
@@ -68,7 +67,7 @@ import { MeetingFlowSpaceSelectComponent } from './meeting-flow-space-select.com
                             <button
                                 type="button"
                                 name="step-select-room"
-                                matRipple
+                                ripple
                                 class="flex cursor-pointer items-center space-x-2 rounded p-2"
                                 [attr.aria-label]="
                                     'CALENDAR_EVENT.MEETING_FLOW_STEP_SELECT_ROOM'
@@ -102,7 +101,7 @@ import { MeetingFlowSpaceSelectComponent } from './meeting-flow-space-select.com
                             <button
                                 type="button"
                                 name="step-confirm"
-                                matRipple
+                                ripple
                                 class="flex cursor-pointer items-center space-x-2 rounded p-2"
                                 [attr.aria-label]="
                                     'CALENDAR_EVENT.MEETING_FLOW_STEP_CONFIRM'
@@ -166,7 +165,6 @@ import { MeetingFlowSpaceSelectComponent } from './meeting-flow-space-select.com
     imports: [
         CdkScrollable,
         IconComponent,
-        MatRippleModule,
         MeetingFlowDetailsComponent,
         MeetingFlowSpaceSelectComponent,
         MeetingFlowOptionsComponent,

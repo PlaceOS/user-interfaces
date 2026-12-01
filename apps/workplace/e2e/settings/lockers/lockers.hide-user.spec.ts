@@ -99,7 +99,7 @@ for (const hidden of [false, true]) {
                     : [{ location: LOCKER_BANK_ID, name: 'E2E Locker Bank' }],
             );
 
-            await picker.locator('header button[mat-dialog-close]').click();
+            await picker.locator('header button[appDialogClose]').click();
             await expect(picker).toHaveCount(0);
             await expect(
                 form.locator('locker-list-field div[locker]'),

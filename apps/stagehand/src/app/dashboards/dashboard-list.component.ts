@@ -1,13 +1,11 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterModule } from '@angular/router';
 import {
     IconComponent,
+    ProgressBarComponent,
     SimpleTableComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { PlaceAlertDashboard } from '@placeos/ts-client';
@@ -18,7 +16,7 @@ import { DashboardsService } from './dashboards.service';
     template: `
         <div class="p-4">
             <!-- Hidden bar keeps its space, so hide it from assistive technology too -->
-            <mat-progress-bar
+            <app-progress-bar
                 class="w-full"
                 aria-label="Loading dashboards"
                 [class.opacity-0]="loading().length <= 0"
@@ -101,7 +99,7 @@ import { DashboardsService } from './dashboards.service';
                     <div class="flex justify-end space-x-1 p-2">
                         <a
                             icon
-                            matRipple
+                            ripple
                             [routerLink]="[
                                 '/dashboards',
                                 dash.id,
@@ -111,7 +109,7 @@ import { DashboardsService } from './dashboards.service';
                             ]"
                             class="rounded-sm"
                             [attr.aria-label]="'Edit alert ' + alert.name"
-                            [matTooltip]="
+                            [appTooltip]="
                                 'APP.STAGEHAND.DASHBOARD_ALERTS_EDIT'
                                     | translate
                             "
@@ -121,11 +119,11 @@ import { DashboardsService } from './dashboards.service';
                         <button
                             icon
                             type="button"
-                            matRipple
+                            ripple
                             class="rounded-sm"
                             (click)="removeAlert(alert)"
                             [attr.aria-label]="'Remove alert ' + alert.name"
-                            [matTooltip]="
+                            [appTooltip]="
                                 'APP.STAGEHAND.DASHBOARD_ALERTS_REMOVE'
                                     | translate
                             "
@@ -151,7 +149,7 @@ import { DashboardsService } from './dashboards.service';
                 <div class="flex space-x-1 p-2">
                     <a
                         icon
-                        matRipple
+                        ripple
                         [routerLink]="[
                             '/dashboards',
                             dashboard.id,
@@ -162,7 +160,7 @@ import { DashboardsService } from './dashboards.service';
                         [attr.aria-label]="
                             'Add alert to dashboard ' + dashboard.name
                         "
-                        [matTooltip]="
+                        [appTooltip]="
                             'APP.STAGEHAND.DASHBOARD_ALERTS_ADD' | translate
                         "
                     >
@@ -170,11 +168,11 @@ import { DashboardsService } from './dashboards.service';
                     </a>
                     <a
                         icon
-                        matRipple
+                        ripple
                         [routerLink]="['/dashboards', 'manage', dashboard.id]"
                         class="rounded-sm"
                         [attr.aria-label]="'Edit dashboard ' + dashboard.name"
-                        [matTooltip]="
+                        [appTooltip]="
                             'APP.STAGEHAND.DASHBOARD_EDIT' | translate
                         "
                     >
@@ -183,11 +181,11 @@ import { DashboardsService } from './dashboards.service';
                     <button
                         icon
                         type="button"
-                        matRipple
+                        ripple
                         class="rounded-sm"
                         (click)="remove(dashboard)"
                         [attr.aria-label]="'Remove dashboard ' + dashboard.name"
-                        [matTooltip]="
+                        [appTooltip]="
                             'APP.STAGEHAND.DASHBOARD_REMOVE' | translate
                         "
                     >
@@ -196,7 +194,7 @@ import { DashboardsService } from './dashboards.service';
                     <button
                         icon
                         type="button"
-                        matRipple
+                        ripple
                         class="rounded-sm"
                         (click)="toggleChildren(dashboard)"
                         [attr.aria-expanded]="!!show_children()?.[dashboard.id]"
@@ -207,7 +205,7 @@ import { DashboardsService } from './dashboards.service';
                             ' alerts for dashboard ' +
                             dashboard.name
                         "
-                        [matTooltip]="
+                        [appTooltip]="
                             (show_children()?.[dashboard.id]
                                 ? 'APP.STAGEHAND.DASHBOARD_ALERTS_CLOSE'
                                 : 'APP.STAGEHAND.DASHBOARD_ALERTS_OPEN'
@@ -229,11 +227,9 @@ import { DashboardsService } from './dashboards.service';
         SimpleTableComponent,
         TranslatePipe,
         IconComponent,
-        MatRippleModule,
-        MatMenuModule,
-        MatProgressBarModule,
+        ProgressBarComponent,
         RouterModule,
-        MatTooltipModule,
+        TooltipDirective,
     ],
 })
 export class DashboardListComponent implements OnInit {

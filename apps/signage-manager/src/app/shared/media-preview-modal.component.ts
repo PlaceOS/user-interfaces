@@ -1,20 +1,20 @@
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltip } from '@angular/material/tooltip';
 import { DomSanitizer } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { mediaAnimation } from '@placeos/common';
 import {
     AuthenticatedImageDirective,
-    DIALOG_TITLE_STYLES,
+    DialogCloseDirective,
+    DialogTitleDirective,
     IconComponent,
     LoadErrorComponent,
     MediaDurationPipe,
     PluginConfigPayload,
     PluginEmbedComponent,
+    SpinnerComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import {
@@ -47,14 +47,14 @@ interface MediaPreviewModalData {
             <header
                 class="bg-base-200 sticky top-0 z-10 m-2 w-[calc(100%-1rem)] rounded-sm border-none p-2"
             >
-                <h2 mat-dialog-title class="truncate text-xl font-medium">
+                <h2 appDialogTitle class="truncate text-xl font-medium">
                     {{ item.name }}
                 </h2>
                 <button
                     icon
                     type="button"
-                    matRipple
-                    mat-dialog-close
+                    ripple
+                    appDialogClose
                     [aria-label]="
                         'SIGNAGE_MANAGER.CLOSE_MEDIA_PREVIEW' | translate
                     "
@@ -100,10 +100,10 @@ interface MediaPreviewModalData {
                             class="bg-base-200/60 absolute inset-0 z-10 flex items-center justify-center"
                             role="status"
                         >
-                            <mat-spinner
+                            <app-spinner
                                 [diameter]="48"
                                 aria-hidden="true"
-                            ></mat-spinner>
+                            ></app-spinner>
                             <span class="sr-only">{{
                                 'COMMON.LOADING' | translate
                             }}</span>
@@ -169,13 +169,13 @@ interface MediaPreviewModalData {
                                 icon
                                 default
                                 class="absolute top-2 right-2"
-                                [matTooltip]="
+                                [appTooltip]="
                                     'SIGNAGE_MANAGER.MEDIA_EDIT' | translate
                                 "
                                 [attr.aria-label]="
                                     'SIGNAGE_MANAGER.MEDIA_EDIT' | translate
                                 "
-                                matTooltipPosition="left"
+                                appTooltipPosition="left"
                                 (click)="edit()"
                             >
                                 <icon>edit</icon>
@@ -298,8 +298,8 @@ interface MediaPreviewModalData {
                                         track playlist.id
                                     ) {
                                         <a
-                                            matRipple
-                                            mat-dialog-close
+                                            ripple
+                                            appDialogClose
                                             class="hover:bg-base-200 flex items-center space-x-2 rounded px-2 py-1 no-underline"
                                             [routerLink]="[
                                                 '/playlists',
@@ -387,7 +387,6 @@ interface MediaPreviewModalData {
         </div>
     `,
     styles: [
-        DIALOG_TITLE_STYLES,
         `
             :host {
                 display: flex;
@@ -397,9 +396,9 @@ interface MediaPreviewModalData {
         `,
     ],
     imports: [
-        MatRippleModule,
-        MatDialogModule,
-        MatProgressSpinnerModule,
+        DialogCloseDirective,
+        DialogTitleDirective,
+        SpinnerComponent,
         RouterLink,
         IconComponent,
         LoadErrorComponent,
@@ -408,12 +407,12 @@ interface MediaPreviewModalData {
         MediaDurationPipe,
         PluginEmbedComponent,
         TranslatePipe,
-        MatTooltip,
+        TooltipDirective,
         SignageSharedWithComponent,
     ],
 })
 export class MediaPreviewModalComponent implements OnInit {
-    private readonly _data: MediaPreviewModalData = inject(MAT_DIALOG_DATA);
+    private readonly _data: MediaPreviewModalData = inject(DIALOG_DATA);
     private readonly _media_service = inject(SignageMediaService);
     private readonly _sanitizer = inject(DomSanitizer);
 

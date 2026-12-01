@@ -1,10 +1,11 @@
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { IconComponent } from '@placeos/components';
+import {
+    DialogCloseDirective,
+    FormFieldComponent,
+    IconComponent,
+} from '@placeos/components';
 import { PlaceCurrentGroup } from '@placeos/ts-client';
 import { groupHierarchy } from '../support-groups';
 
@@ -29,8 +30,8 @@ export const GROUP_SELECT_TITLE_ID = 'group-select-title';
             <button
                 icon
                 type="button"
-                matRipple
-                [mat-dialog-close]="undefined"
+                ripple
+                [appDialogClose]="undefined"
                 aria-label="Close group selection"
             >
                 <icon>close</icon>
@@ -57,7 +58,7 @@ export const GROUP_SELECT_TITLE_ID = 'group-select-title';
                             <button
                                 type="button"
                                 class="hover:bg-base-300 shrink-0 rounded px-2 py-1"
-                                [mat-dialog-close]="group.id"
+                                [appDialogClose]="group.id"
                             >
                                 {{ group.name }}
                             </button>
@@ -75,27 +76,25 @@ export const GROUP_SELECT_TITLE_ID = 'group-select-title';
                     }
                 </nav>
             }
-            <mat-form-field
-                appearance="outline"
+            <app-form-field
                 class="no-subscript bg-base-100 sticky top-0 z-10 w-full"
             >
                 <input
-                    matInput
                     cdkFocusInitial
                     [(ngModel)]="search"
                     placeholder="Search groups..."
                     aria-label="Search groups"
                 />
-            </mat-form-field>
+            </app-form-field>
             @if (data.show_all_groups && !search()) {
                 <button
                     type="button"
-                    matRipple
+                    ripple
                     group-option
                     class="border-base-300 hover:bg-base-200 z-0 flex h-16 w-full items-center space-x-2 rounded-sm border p-2 text-left"
                     [class.bg-secondary]="!data.selected_group_id"
                     [class.text-secondary-content]="!data.selected_group_id"
-                    [mat-dialog-close]="''"
+                    [appDialogClose]="''"
                     [attr.aria-current]="
                         !data.selected_group_id ? 'true' : null
                     "
@@ -111,7 +110,7 @@ export const GROUP_SELECT_TITLE_ID = 'group-select-title';
             @for (item of filtered_groups(); track item.group.id) {
                 <button
                     type="button"
-                    matRipple
+                    ripple
                     group-option
                     class="border-base-300 hover:bg-base-200 z-0 flex h-16 w-full items-center space-x-2 rounded-sm border p-2 text-left"
                     [class.bg-secondary]="
@@ -120,7 +119,7 @@ export const GROUP_SELECT_TITLE_ID = 'group-select-title';
                     [class.text-secondary-content]="
                         data.selected_group_id === item.group.id
                     "
-                    [mat-dialog-close]="item.group.id"
+                    [appDialogClose]="item.group.id"
                     [attr.aria-current]="
                         data.selected_group_id === item.group.id ? 'true' : null
                     "
@@ -155,16 +154,14 @@ export const GROUP_SELECT_TITLE_ID = 'group-select-title';
     `,
     imports: [
         FormsModule,
-        MatRippleModule,
-        MatDialogModule,
-        MatFormFieldModule,
-        MatInputModule,
+        DialogCloseDirective,
+        FormFieldComponent,
         IconComponent,
     ],
 })
 export class GroupSelectModalComponent {
     public readonly title_id = GROUP_SELECT_TITLE_ID;
-    public readonly data = inject<GroupSelectModalData>(MAT_DIALOG_DATA);
+    public readonly data = inject<GroupSelectModalData>(DIALOG_DATA);
     public readonly search = signal('');
     public readonly filtered_groups = computed(() => {
         const term = this.search().toLowerCase().trim();

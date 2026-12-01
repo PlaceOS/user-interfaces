@@ -1,3 +1,4 @@
+import { Dialog } from '@angular/cdk/dialog';
 import {
     afterNextRender,
     Component,
@@ -6,18 +7,20 @@ import {
     signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterModule } from '@angular/router';
 import {
     OrganisationService,
     settingSignal,
     SettingsService,
 } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    FormFieldComponent,
+    IconComponent,
+    OptionComponent,
+    SelectComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import { firstValueFrom } from 'rxjs';
 import { DashboardsService } from '../dashboards/dashboards.service';
 import {
@@ -68,17 +71,17 @@ const COMPACT_SIGNAL = signal(
                 <button
                     icon
                     type="button"
-                    matRipple
+                    ripple
                     class="rounded-sm"
                     [class.w-14]="is_compact()"
                     (click)="toggleCompact()"
                     [attr.aria-label]="
                         is_compact() ? 'Expand sidebar' : 'Collapse sidebar'
                     "
-                    [matTooltip]="
+                    [appTooltip]="
                         is_compact() ? 'Expand Sidebar' : 'Collapse Sidebar'
                     "
-                    matTooltipPosition="right"
+                    appTooltipPosition="right"
                 >
                     <icon class="text-3xl">{{
                         is_compact() ? 'menu' : 'close'
@@ -88,14 +91,14 @@ const COMPACT_SIGNAL = signal(
             @if (show_group_selector()) {
                 <div class="px-2 pt-1">
                     <button
-                        matRipple
+                        ripple
                         type="button"
                         group-selector
                         class="hover:bg-base-100/10 border-base-100/20 flex w-full items-center gap-2 rounded-sm border p-2 text-left"
                         [class.justify-center]="is_compact()"
                         [attr.aria-label]="'Support group: ' + group_label()"
-                        [matTooltip]="is_compact() ? group_label() : ''"
-                        matTooltipPosition="right"
+                        [appTooltip]="is_compact() ? group_label() : ''"
+                        appTooltipPosition="right"
                         (click)="selectGroup()"
                     >
                         <icon class="text-2xl">{{
@@ -139,12 +142,11 @@ const COMPACT_SIGNAL = signal(
                             >
                                 Region
                             </label>
-                            <mat-form-field
-                                appearance="outline"
+                            <app-form-field
                                 class="no-subscript white-faded w-full"
                             >
                                 <!-- selectionChange also fires for keyboard selection -->
-                                <mat-select
+                                <app-select
                                     id="sidebar-region"
                                     [(ngModel)]="region"
                                     (selectionChange)="
@@ -152,16 +154,16 @@ const COMPACT_SIGNAL = signal(
                                     "
                                     aria-label="Region"
                                 >
-                                    <mat-option value="">{{
+                                    <app-option value="">{{
                                         'COMMON.REGION_ALL' | translate
-                                    }}</mat-option>
+                                    }}</app-option>
                                     @for (region of r_list; track region.id) {
-                                        <mat-option [value]="region.id">{{
+                                        <app-option [value]="region.id">{{
                                             region.display_name || region.name
-                                        }}</mat-option>
+                                        }}</app-option>
                                     }
-                                </mat-select>
-                            </mat-form-field>
+                                </app-select>
+                            </app-form-field>
                         }
                         @if (bld_list.length > 0 && region()) {
                             <label
@@ -170,11 +172,10 @@ const COMPACT_SIGNAL = signal(
                             >
                                 Building
                             </label>
-                            <mat-form-field
-                                appearance="outline"
+                            <app-form-field
                                 class="no-subscript white-faded w-full"
                             >
-                                <mat-select
+                                <app-select
                                     id="sidebar-building"
                                     [(ngModel)]="building"
                                     (selectionChange)="
@@ -182,16 +183,16 @@ const COMPACT_SIGNAL = signal(
                                     "
                                     aria-label="Building"
                                 >
-                                    <mat-option value="">{{
+                                    <app-option value="">{{
                                         'COMMON.BUILDING_ALL' | translate
-                                    }}</mat-option>
+                                    }}</app-option>
                                     @for (bld of bld_list; track bld.id) {
-                                        <mat-option [value]="bld.id">{{
+                                        <app-option [value]="bld.id">{{
                                             bld.display_name || bld.name
-                                        }}</mat-option>
+                                        }}</app-option>
                                     }
-                                </mat-select>
-                            </mat-form-field>
+                                </app-select>
+                            </app-form-field>
                         }
                     </div>
                 }
@@ -199,14 +200,14 @@ const COMPACT_SIGNAL = signal(
             <div class="mt-2 flex-1 space-y-1 overflow-auto">
                 @for (link of nav_links(); track link.route) {
                     <a
-                        matRipple
+                        ripple
                         class="hover:bg-base-100/10 relative flex w-full items-center space-x-4 p-2"
                         routerLinkActive="bg-secondary-focus!"
                         ariaCurrentWhenActive="page"
                         [attr.aria-label]="link.aria_label"
                         [routerLink]="[link.route]"
-                        [matTooltip]="is_compact() ? link.name : ''"
-                        matTooltipPosition="right"
+                        [appTooltip]="is_compact() ? link.name : ''"
+                        appTooltipPosition="right"
                     >
                         <icon class="ml-0! text-3xl">{{ link.icon }}</icon>
                         @if (!is_compact()) {
@@ -227,20 +228,20 @@ const COMPACT_SIGNAL = signal(
             >
                 @if (can_change_dark_mode()) {
                     <button
-                        matRipple
+                        ripple
                         type="button"
                         class="hover:bg-base-100/10 relative flex w-full items-center justify-center gap-2 rounded-sm p-2"
                         (click)="toggleDarkMode()"
                         aria-label="Dark mode"
                         [attr.aria-pressed]="dark_mode()"
-                        [matTooltip]="
+                        [appTooltip]="
                             is_compact()
                                 ? dark_mode()
                                     ? 'Switch to Light Mode'
                                     : 'Switch to Dark Mode'
                                 : ''
                         "
-                        matTooltipPosition="right"
+                        appTooltipPosition="right"
                     >
                         <icon class="text-2xl">{{
                             dark_mode() ? 'dark_mode' : 'light_mode'
@@ -269,13 +270,13 @@ const COMPACT_SIGNAL = signal(
                     </button>
                 }
                 <button
-                    matRipple
+                    ripple
                     type="button"
                     class="hover:bg-base-100/10 relative flex w-full items-center justify-center gap-2 rounded-sm p-2"
                     (click)="openNotificationSettings()"
                     aria-label="Notification settings"
-                    [matTooltip]="is_compact() ? 'Notification Settings' : ''"
-                    matTooltipPosition="right"
+                    [appTooltip]="is_compact() ? 'Notification Settings' : ''"
+                    appTooltipPosition="right"
                 >
                     <icon class="text-2xl">{{
                         notifications_active()
@@ -301,15 +302,15 @@ const COMPACT_SIGNAL = signal(
                 </button>
                 <a
                     btn
-                    matRipple
+                    ripple
                     class="inverse"
                     [class.min-w-0]="is_compact()"
                     [class.base]="!is_compact()"
                     [class.clear]="is_compact()"
-                    [matTooltip]="
+                    [appTooltip]="
                         is_compact() ? 'Launch PlaceOS Backoffice' : ''
                     "
-                    matTooltipPosition="right"
+                    appTooltipPosition="right"
                     aria-label="Launch PlaceOS Backoffice in a new tab"
                     [href]="backoffice_link()"
                     target="_blank"
@@ -363,12 +364,12 @@ const COMPACT_SIGNAL = signal(
         `,
     ],
     imports: [
-        MatRippleModule,
-        MatTooltipModule,
+        TooltipDirective,
         IconComponent,
         RouterModule,
-        MatFormFieldModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         FormsModule,
         TranslatePipe,
     ],
@@ -376,7 +377,7 @@ const COMPACT_SIGNAL = signal(
 export class SidebarComponent {
     private _dash = inject(DashboardsService);
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _settings = inject(SettingsService);
     private _groups = inject(SupportGroupsService);
 
@@ -509,10 +510,9 @@ export class SidebarComponent {
                 show_all_groups: this._groups.can_view_all(),
             },
         });
-        const group_id: string | undefined = await firstValueFrom(
-            ref.afterClosed(),
-            { defaultValue: undefined },
-        );
+        const group_id: string | undefined = await firstValueFrom(ref.closed, {
+            defaultValue: undefined,
+        });
         if (group_id !== undefined) this._groups.setSelectedGroup(group_id);
     }
 

@@ -1,6 +1,4 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import {
     CateringItem,
     OrganisationService,
@@ -9,6 +7,8 @@ import {
     toggleListItem,
 } from '@placeos/common';
 
+import { DIALOG_DATA } from '@angular/cdk/dialog';
+import { DialogCloseDirective } from 'libs/components/src/lib/controls/dialog';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { CateringOrderStateService } from '../catering-order-modal/catering-order-state.service';
@@ -33,8 +33,8 @@ const EMPTY_FAVS: string[] = [];
                 <button
                     [attr.aria-label]="'COMMON.CLOSE' | translate"
                     icon
-                    matRipple
-                    mat-dialog-close
+                    ripple
+                    appDialogClose
                 >
                     <icon>close</icon>
                 </button>
@@ -88,7 +88,7 @@ const EMPTY_FAVS: string[] = [];
                 @if (!displayed()) {
                     <button
                         icon
-                        matRipple
+                        ripple
                         class="border-base-200 bg-base-100 absolute top-3 right-2 z-20 border sm:hidden"
                         [attr.aria-label]="'COMMON.FILTERS' | translate"
                         [attr.aria-expanded]="show_filters()"
@@ -105,9 +105,9 @@ const EMPTY_FAVS: string[] = [];
             >
                 <button
                     btn
-                    matRipple
+                    ripple
                     name="catering-return"
-                    [mat-dialog-close]="selected()"
+                    [appDialogClose]="selected()"
                     class="inverse bg-base-100 text-secondary"
                 >
                     <div class="flex items-center space-x-2">
@@ -119,7 +119,7 @@ const EMPTY_FAVS: string[] = [];
                 </button>
                 <button
                     btn
-                    matRipple
+                    ripple
                     name="toggle-catering"
                     [disabled]="!displayed()"
                     [class.inverse]="displayed()?.in_order"
@@ -146,8 +146,7 @@ const EMPTY_FAVS: string[] = [];
     imports: [
         TranslatePipe,
         IconComponent,
-        MatRippleModule,
-        MatDialogModule,
+        DialogCloseDirective,
         CateringItemListComponent,
         CateringItemDetailsComponent,
         CateringItemFiltersComponent,
@@ -164,7 +163,7 @@ export class CateringSelectModalComponent {
         offset?: number;
         offset_day?: number;
         caterer?: string;
-    }>(MAT_DIALOG_DATA);
+    }>(DIALOG_DATA);
 
     public readonly displayed = signal<CateringItem | null>(null);
     public readonly selected = signal<CateringItem[]>([

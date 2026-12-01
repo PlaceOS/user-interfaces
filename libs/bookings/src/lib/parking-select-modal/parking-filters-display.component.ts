@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { OrganisationService, SettingsService } from '@placeos/common';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
@@ -34,7 +33,7 @@ import { BookingFormService } from '../booking-form.service';
                                 | translate: { name: feat }
                         "
                         icon
-                        matRipple
+                        ripple
                         class="-mr-4"
                         (click)="removeFeature(feat)"
                     >
@@ -66,7 +65,7 @@ import { BookingFormService } from '../booking-form.service';
             }
         `,
     ],
-    imports: [CommonModule, IconComponent, MatRippleModule, TranslatePipe],
+    imports: [CommonModule, IconComponent, TranslatePipe],
 })
 export class ParkingFiltersDisplayComponent {
     private _event_form = inject(BookingFormService);

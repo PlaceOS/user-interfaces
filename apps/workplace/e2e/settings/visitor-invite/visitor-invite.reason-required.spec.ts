@@ -84,7 +84,7 @@ for (const enabled of [false, true]) {
                 // happen unnoticed: the parent guard aborts it and fails the test.
                 await form.sendButton.click();
                 await expect(
-                    staffPage.locator('mat-snack-bar-container'),
+                    staffPage.locator('app-toast-stack .toast'),
                 ).toContainText(reasonRequiredMessage());
                 await expect(staffPage).toHaveURL(/#\/book\/visitor\/form/);
                 await expect(form.reason).toHaveValue(' ');

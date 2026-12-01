@@ -1,5 +1,4 @@
 import { Component, output } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 
 import { IconComponent } from './icon.component';
 import { TranslatePipe } from './translate.pipe';
@@ -21,7 +20,7 @@ import { TranslatePipe } from './translate.pipe';
             <!-- type="button": inside a form the default submits it -->
             <button
                 btn
-                matRipple
+                ripple
                 type="button"
                 class="inverse"
                 (click)="retry.emit()"
@@ -30,7 +29,7 @@ import { TranslatePipe } from './translate.pipe';
             </button>
         </div>
     `,
-    imports: [MatRippleModule, IconComponent, TranslatePipe],
+    imports: [IconComponent, TranslatePipe],
 })
 export class LoadErrorComponent {
     public readonly retry = output<void>();

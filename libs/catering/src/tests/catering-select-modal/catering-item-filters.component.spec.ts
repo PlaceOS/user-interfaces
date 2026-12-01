@@ -1,9 +1,5 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { SettingsService } from '@placeos/common';
 import { createSettingsServiceMock } from '@placeos/common/tests';
@@ -13,6 +9,10 @@ import { SettingsToggleComponent } from 'libs/components/src/lib/settings-toggle
 import { DurationFieldComponent } from 'libs/form-fields/src/lib/duration-field.component';
 import { MockComponent, MockProvider } from 'ng-mocks';
 
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 import {
     CateringOrderSelectFilters,
     CateringOrderStateService,
@@ -56,10 +56,10 @@ describe('CateringItemFiltersComponent', () => {
         ],
         imports: [
             FormsModule,
-            MatFormFieldModule,
-            MatInputModule,
-            MatSelectModule,
-            MatTooltipModule,
+            FormFieldComponent,
+            SelectComponent,
+            OptionComponent,
+            TooltipDirective,
         ],
     });
 

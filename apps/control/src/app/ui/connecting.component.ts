@@ -1,8 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AsyncHandler } from '@placeos/common';
-import { TranslatePipe } from '@placeos/components';
+import { SpinnerComponent, TranslatePipe } from '@placeos/components';
 import { ControlStateService } from '../control-state.service';
 
 /** Time before the connecting screen offers recovery actions */
@@ -20,7 +18,7 @@ const SLOW_CONNECT_MS = 30 * 1000;
             name="loader"
             class="bg-base-100 text-base-content absolute inset-0 flex flex-col items-center justify-center"
         >
-            <mat-spinner class="mb-4" [diameter]="64"></mat-spinner>
+            <app-spinner class="mb-4" [diameter]="64"></app-spinner>
             <div class="my-4 text-2xl">
                 {{ 'APP.CONTROL.CONNECTING' | translate: { id: id() } }}
             </div>
@@ -32,13 +30,13 @@ const SLOW_CONNECT_MS = 30 * 1000;
                     {{ 'APP.CONTROL.CONNECTING_SLOW' | translate }}
                 </p>
                 <div animate.enter="motion-fade-in" class="flex space-x-2">
-                    <button btn matRipple class="w-40" (click)="retry()">
+                    <button btn ripple class="w-40" (click)="retry()">
                         {{ 'COMMON.RETRY' | translate }}
                     </button>
                     @if (can_change_room) {
                         <button
                             btn
-                            matRipple
+                            ripple
                             change-room
                             class="inverse w-40"
                             (click)="changeRoom()"
@@ -57,7 +55,7 @@ const SLOW_CONNECT_MS = 30 * 1000;
             }
         `,
     ],
-    imports: [MatProgressSpinnerModule, MatRippleModule, TranslatePipe],
+    imports: [SpinnerComponent, TranslatePipe],
 })
 export class ControlConnectingComponent extends AsyncHandler {
     private _state = inject(ControlStateService);

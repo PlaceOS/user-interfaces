@@ -1,15 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import { showUser, updateUser } from '@placeos/ts-client';
 import { addDays, set, startOfMinute, startOfWeek } from 'date-fns';
 
@@ -22,7 +13,12 @@ import {
     WorktimePreference,
 } from '@placeos/common';
 
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+import { DialogCloseDirective } from 'libs/components/src/lib/controls/dialog';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { TimeFieldComponent } from 'libs/form-fields/src/lib/time-field.component';
@@ -40,8 +36,8 @@ import { TimeFieldComponent } from 'libs/form-fields/src/lib/time-field.componen
                 <button
                     [attr.aria-label]="'COMMON.CLOSE' | translate"
                     icon
-                    matRipple
-                    mat-dialog-close
+                    ripple
+                    appDialogClose
                     class="bg-base-200"
                 >
                     <icon>close</icon>
@@ -60,14 +56,16 @@ import { TimeFieldComponent } from 'libs/form-fields/src/lib/time-field.componen
                             <div class="text-xs font-bold uppercase">
                                 {{ day | date: 'EEE' }}
                             </div>
-                            <mat-checkbox
+                            <input
+                                type="checkbox"
+                                class="my-3"
+                                [attr.aria-label]="day | date: 'EEEE'"
                                 [ngModel]="weekdays_enabled()[day.getDay()]"
                                 (ngModelChange)="
                                     setWeekdayEnabled(day.getDay(), $event);
                                     $event && initialiseDay(day.getDay())
                                 "
-                            >
-                            </mat-checkbox>
+                            />
                         </div>
                     }
                     <h3
@@ -142,11 +140,10 @@ import { TimeFieldComponent } from 'libs/form-fields/src/lib/time-field.componen
                                                     [no_error]="true"
                                                     class="w-1/4 flex-1"
                                                 ></a-time-field>
-                                                <mat-form-field
-                                                    appearance="outline"
+                                                <app-form-field
                                                     class="no-subscript w-1/4 flex-1"
                                                 >
-                                                    <mat-select
+                                                    <app-select
                                                         [(ngModel)]="
                                                             block.location
                                                         "
@@ -155,16 +152,16 @@ import { TimeFieldComponent } from 'libs/form-fields/src/lib/time-field.componen
                                                             type of options();
                                                             track type
                                                         ) {
-                                                            <mat-option
+                                                            <app-option
                                                                 [value]="
                                                                     type.id
                                                                 "
                                                             >
                                                                 {{ type.name }}
-                                                            </mat-option>
+                                                            </app-option>
                                                         }
-                                                    </mat-select>
-                                                </mat-form-field>
+                                                    </app-select>
+                                                </app-form-field>
                                                 @if (i === 0) {
                                                     <button
                                                         [attr.aria-label]="
@@ -172,7 +169,7 @@ import { TimeFieldComponent } from 'libs/form-fields/src/lib/time-field.componen
                                                                 | translate
                                                         "
                                                         icon
-                                                        matRipple
+                                                        ripple
                                                         (click)="
                                                             addBlock(
                                                                 settings()[
@@ -193,7 +190,7 @@ import { TimeFieldComponent } from 'libs/form-fields/src/lib/time-field.componen
                                                                 | translate
                                                         "
                                                         icon
-                                                        matRipple
+                                                        ripple
                                                         class="border-error text-error h-12 w-12 rounded-sm border"
                                                         (click)="
                                                             removeBlock(
@@ -240,7 +237,7 @@ import { TimeFieldComponent } from 'libs/form-fields/src/lib/time-field.componen
                 loading
                 class="bg-base-100 relative flex h-72 w-[24rem] flex-col items-center justify-center space-y-2 overflow-hidden rounded-sm text-center"
             >
-                <mat-spinner [diameter]="32"></mat-spinner>
+                <app-spinner [diameter]="32"></app-spinner>
                 <p class="opacity-30">
                     {{ 'COMMON.WORK_SETTINGS_SAVE' | translate }}
                 </p>
@@ -248,7 +245,7 @@ import { TimeFieldComponent } from 'libs/form-fields/src/lib/time-field.componen
         }
         @if (!loading()) {
             <footer class="border-base-200 flex justify-end border-t px-4 py-2">
-                <button btn matRipple class="w-48" (click)="saveChanges()">
+                <button btn ripple class="w-48" (click)="saveChanges()">
                     {{ 'COMMON.SAVE' | translate }}
                 </button>
             </footer>
@@ -257,25 +254,24 @@ import { TimeFieldComponent } from 'libs/form-fields/src/lib/time-field.componen
     styles: [``],
     imports: [
         CommonModule,
-        MatDialogModule,
+        DialogCloseDirective,
         TranslatePipe,
-        MatRippleModule,
-        MatFormFieldModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         TimeFieldComponent,
-        MatCheckboxModule,
         FormsModule,
         IconComponent,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
     ],
 })
 export class WFHSettingsModalComponent implements OnInit {
     private _data = inject<{
         local?: boolean;
         preferences?: WorktimePreference[];
-    }>(MAT_DIALOG_DATA);
+    }>(DIALOG_DATA);
     private _dialog_ref =
-        inject<MatDialogRef<WFHSettingsModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, WFHSettingsModalComponent>>(DialogRef);
 
     public readonly options = signal<
         { id: string; name: string; icon: string }[]

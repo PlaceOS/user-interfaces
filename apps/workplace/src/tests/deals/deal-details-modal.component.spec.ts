@@ -1,4 +1,4 @@
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import {
     AuthenticatedImageDirective,
@@ -26,9 +26,9 @@ describe('DealDetailsModalComponent', () => {
             MockDirective(AuthenticatedImageDirective),
         ],
         providers: [
-            { provide: MAT_DIALOG_DATA, useValue: deal },
-            { provide: MatDialogRef, useValue: dialog_ref },
-            MockProvider(MatDialogRef, dialog_ref),
+            { provide: DIALOG_DATA, useValue: deal },
+            { provide: DialogRef, useValue: dialog_ref },
+            MockProvider(DialogRef, dialog_ref),
         ],
     });
 

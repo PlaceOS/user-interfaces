@@ -9,11 +9,6 @@ import {
     signal,
     viewChild,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTabsModule } from '@angular/material/tabs';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { removeAssetRequests } from '@placeos/assets';
 import {
@@ -29,6 +24,9 @@ import {
     IconComponent,
     ImageCarouselComponent,
     SimpleTableComponent,
+    SpinnerComponent,
+    TabsComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { removeAsset, removeAssetPurchaseOrder } from '@placeos/ts-client';
@@ -36,6 +34,7 @@ import { addMinutes } from 'date-fns';
 import { AssetLocationModalComponent } from './asset-location-modal.component';
 import { AssetManagerStateService } from './asset-manager-state.service';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { confirmAction, errorText } from '../ui/modal-actions';
 @Component({
     selector: 'asset-view',
@@ -47,7 +46,7 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                 >
                     <a
                         icon
-                        matRipple
+                        ripple
                         [routerLink]="['/book/assets', 'list', 'items']"
                         [attr.aria-label]="'COMMON.BACK' | translate"
                     >
@@ -64,7 +63,7 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                     <div class="flex-1"></div>
                     <a
                         btn
-                        matRipple
+                        ripple
                         class="h-12 w-32"
                         [routerLink]="[base_route, 'manage', 'group']"
                         [queryParams]="{
@@ -80,7 +79,7 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                     </a>
                     <button
                         btn
-                        matRipple
+                        ripple
                         customTooltip
                         class="border-error bg-base-100 text-error h-12 w-32"
                         [content]="delete_tooltip"
@@ -128,7 +127,7 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                                                   }
                                     }}
                                 </div>
-                                <!-- <button btn matRipple [disabled]="available_count() === 0">
+                                <!-- <button btn ripple [disabled]="available_count() === 0">
                                     Assign to Location
                                 </button> -->
                             </div>
@@ -146,7 +145,7 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                                 </div>
                                 <button
                                     btn
-                                    matRipple
+                                    ripple
                                     (click)="viewLocations()"
                                     [disabled]="available_count() !== 0"
                                 >
@@ -159,286 +158,285 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                         </div>
                     </div>
                 </div>
-                <mat-tab-group class="h-px flex-1">
-                    <mat-tab
-                        [label]="
-                            'APP.CONCIERGE.ASSETS_ITEM_TAB_ASSETS' | translate
-                        "
-                    >
-                        <div class="mx-auto max-w-[768px] px-8 py-4">
-                            <div
-                                class="mb-2 flex w-full items-center space-x-2"
-                            >
-                                <a
-                                    btn
-                                    matRipple
-                                    class="flex-1"
-                                    [routerLink]="[
-                                        base_route,
-                                        'manage',
-                                        'asset',
-                                    ]"
-                                    [queryParams]="{
-                                        group_id: item()?.id,
-                                    }"
-                                >
-                                    {{
-                                        'APP.CONCIERGE.ASSETS_ITEM_ASSET_ADD'
-                                            | translate
-                                    }}
-                                </a>
-                                <a
-                                    btn
-                                    matRipple
-                                    class="flex-1"
-                                    [routerLink]="[
-                                        base_route,
-                                        'manage',
-                                        'asset-bulk',
-                                    ]"
-                                    [queryParams]="{
-                                        group_id: item()?.id,
-                                    }"
-                                >
-                                    {{
-                                        'APP.CONCIERGE.ASSETS_BULK_ADD'
-                                            | translate
-                                    }}
-                                </a>
-                            </div>
-                            <simple-table
-                                class="block min-w-160 text-sm"
-                                [data]="asset_list()"
-                                [columns]="[
-                                    {
-                                        key: 'id',
-                                        name:
-                                            'APP.CONCIERGE.ASSETS_ITEM_ASSET_ID'
-                                            | translate,
-                                    },
-                                    {
-                                        key: 'identifier',
-                                        name: 'FORM.DISPLAY_NAME' | translate,
-                                    },
-                                    {
-                                        key: 'serial_number',
-                                        name:
-                                            'APP.CONCIERGE.ASSETS_ITEM_ASSET_SERIAL'
-                                            | translate,
-                                    },
-                                    {
-                                        key: 'actions',
-                                        name: ' ',
-                                        content: action_template,
-                                        size: '5.5rem',
-                                        sortable: false,
-                                    },
-                                ]"
-                                [empty_message]="
-                                    'APP.CONCIERGE.ASSETS_ITEM_ASSET_EMPTY'
-                                        | translate
-                                "
-                                [sortable]="true"
-                            ></simple-table>
-                            <ng-template #action_template let-row="row">
+                <app-tabs
+                    [labels]="[
+                        'APP.CONCIERGE.ASSETS_ITEM_TAB_ASSETS' | translate,
+                        'APP.CONCIERGE.ASSETS_ITEM_TAB_SPECS' | translate,
+                        'APP.CONCIERGE.ASSETS_ITEM_TAB_PURCHASE_INFO'
+                            | translate,
+                    ]"
+                    [(selectedIndex)]="tab"
+                />
+                <div role="tabpanel" class="h-px flex-1 overflow-auto">
+                    @switch (tab()) {
+                        @case (0) {
+                            <div class="mx-auto max-w-[768px] px-8 py-4">
                                 <div
-                                    class="flex w-full items-center justify-end p-2"
+                                    class="mb-2 flex w-full items-center space-x-2"
                                 >
                                     <a
-                                        icon
-                                        default
-                                        matRipple
+                                        btn
+                                        ripple
+                                        class="flex-1"
                                         [routerLink]="[
                                             base_route,
                                             'manage',
                                             'asset',
                                         ]"
                                         [queryParams]="{
-                                            id: row.id,
                                             group_id: item()?.id,
                                         }"
-                                        [matTooltip]="
-                                            'APP.CONCIERGE.ASSETS_EDIT'
-                                                | translate
-                                        "
-                                        [attr.aria-label]="
-                                            'APP.CONCIERGE.ASSETS_EDIT'
-                                                | translate
-                                        "
-                                    >
-                                        <icon>edit</icon>
-                                    </a>
-                                    <button
-                                        icon
-                                        default
-                                        matRipple
-                                        error
-                                        (click)="removeAsset(row)"
-                                        [matTooltip]="
-                                            'APP.CONCIERGE.ASSETS_ITEM_ASSET_REMOVE'
-                                                | translate
-                                        "
-                                        [attr.aria-label]="
-                                            'APP.CONCIERGE.ASSETS_ITEM_ASSET_REMOVE'
-                                                | translate
-                                        "
-                                    >
-                                        <icon>delete</icon>
-                                    </button>
-                                </div>
-                            </ng-template>
-                        </div>
-                    </mat-tab>
-                    <mat-tab
-                        [label]="
-                            'APP.CONCIERGE.ASSETS_ITEM_TAB_SPECS' | translate
-                        "
-                    >
-                        <div class="mx-auto max-w-[768px] px-8 py-4">
-                            <h3 class="p-2">
-                                {{
-                                    'APP.CONCIERGE.ASSETS_ITEM_GENERAL'
-                                        | translate
-                                }}
-                            </h3>
-                            <div
-                                data-table
-                                class="border-base-200 bg-base-100 border"
-                            >
-                                <div
-                                    class="even:bg-base-200 flex items-center justify-between p-2"
-                                >
-                                    <div
-                                        class="w-32 flex-1 text-sm font-medium"
                                     >
                                         {{
-                                            'APP.CONCIERGE.ASSETS_ITEM_BRAND'
+                                            'APP.CONCIERGE.ASSETS_ITEM_ASSET_ADD'
                                                 | translate
                                         }}
-                                    </div>
-                                    <div>
-                                        {{ item()?.brand || '~None~' }}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </mat-tab>
-                    <mat-tab
-                        [label]="
-                            'APP.CONCIERGE.ASSETS_ITEM_TAB_PURCHASE_INFO'
-                                | translate
-                        "
-                    >
-                        <div class="mx-auto max-w-[768px] px-8 py-4">
-                            <a
-                                btn
-                                matRipple
-                                class="mb-2"
-                                [routerLink]="[
-                                    base_route,
-                                    'manage',
-                                    'purchase-order',
-                                ]"
-                                [queryParams]="{
-                                    group_id: item()?.id,
-                                }"
-                            >
-                                {{
-                                    'APP.CONCIERGE.ASSETS_PURCHASE_ADD'
-                                        | translate
-                                }}
-                            </a>
-                            <simple-table
-                                class="block min-w-160 text-sm"
-                                asset-purchases
-                                [data]="item()?.purchase_orders || []"
-                                [columns]="[
-                                    {
-                                        key: 'purchase_order_number',
-                                        name:
-                                            'APP.CONCIERGE.ASSETS_PURCHASE_NUMBER'
-                                            | translate,
-                                    },
-                                    {
-                                        key: 'invoice_number',
-                                        name:
-                                            'APP.CONCIERGE.ASSETS_PURCHASE_INVOICE'
-                                            | translate,
-                                    },
-                                    {
-                                        key: 'expected_service_start_date',
-                                        name:
-                                            'APP.CONCIERGE.ASSETS_PURCHASE_START'
-                                            | translate,
-                                        content: date_template,
-                                    },
-                                    {
-                                        key: 'expected_service_end_date',
-                                        name:
-                                            'APP.CONCIERGE.ASSETS_PURCHASE_END'
-                                            | translate,
-                                        content: date_template,
-                                    },
-                                    {
-                                        key: 'actions',
-                                        name: ' ',
-                                        content: po_action_template,
-                                        size: '5.5rem',
-                                        sortable: false,
-                                    },
-                                ]"
-                                [empty_message]="
-                                    'APP.CONCIERGE.ASSETS_ITEM_PURCHASES_EMPTY'
-                                        | translate
-                                "
-                                [sortable]="true"
-                            ></simple-table>
-                            <ng-template #po_action_template let-row="row">
-                                <div
-                                    class="flex w-full items-center justify-end p-2"
-                                >
+                                    </a>
                                     <a
-                                        icon
-                                        default
-                                        matRipple
+                                        btn
+                                        ripple
+                                        class="flex-1"
                                         [routerLink]="[
                                             base_route,
                                             'manage',
-                                            'purchase-order',
+                                            'asset-bulk',
                                         ]"
                                         [queryParams]="{
-                                            id: row.id,
-                                            group_id: row?.id,
+                                            group_id: item()?.id,
                                         }"
-                                        [attr.aria-label]="
-                                            'COMMON.EDIT' | translate
-                                        "
                                     >
-                                        <icon class="text-lg">edit</icon>
+                                        {{
+                                            'APP.CONCIERGE.ASSETS_BULK_ADD'
+                                                | translate
+                                        }}
                                     </a>
-                                    <button
-                                        icon
-                                        default
-                                        matRipple
-                                        error
-                                        (click)="removePurchaseOrder(row)"
-                                        [attr.aria-label]="
-                                            'COMMON.DELETE' | translate
-                                        "
-                                    >
-                                        <icon class="text-lg">delete</icon>
-                                    </button>
                                 </div>
-                            </ng-template>
-                        </div>
-                    </mat-tab>
-                </mat-tab-group>
+                                <simple-table
+                                    class="block min-w-160 text-sm"
+                                    [data]="asset_list()"
+                                    [columns]="[
+                                        {
+                                            key: 'id',
+                                            name:
+                                                'APP.CONCIERGE.ASSETS_ITEM_ASSET_ID'
+                                                | translate,
+                                        },
+                                        {
+                                            key: 'identifier',
+                                            name:
+                                                'FORM.DISPLAY_NAME' | translate,
+                                        },
+                                        {
+                                            key: 'serial_number',
+                                            name:
+                                                'APP.CONCIERGE.ASSETS_ITEM_ASSET_SERIAL'
+                                                | translate,
+                                        },
+                                        {
+                                            key: 'actions',
+                                            name: ' ',
+                                            content: action_template,
+                                            size: '5.5rem',
+                                            sortable: false,
+                                        },
+                                    ]"
+                                    [empty_message]="
+                                        'APP.CONCIERGE.ASSETS_ITEM_ASSET_EMPTY'
+                                            | translate
+                                    "
+                                    [sortable]="true"
+                                ></simple-table>
+                                <ng-template #action_template let-row="row">
+                                    <div
+                                        class="flex w-full items-center justify-end p-2"
+                                    >
+                                        <a
+                                            icon
+                                            default
+                                            ripple
+                                            [routerLink]="[
+                                                base_route,
+                                                'manage',
+                                                'asset',
+                                            ]"
+                                            [queryParams]="{
+                                                id: row.id,
+                                                group_id: item()?.id,
+                                            }"
+                                            [appTooltip]="
+                                                'APP.CONCIERGE.ASSETS_EDIT'
+                                                    | translate
+                                            "
+                                            [attr.aria-label]="
+                                                'APP.CONCIERGE.ASSETS_EDIT'
+                                                    | translate
+                                            "
+                                        >
+                                            <icon>edit</icon>
+                                        </a>
+                                        <button
+                                            icon
+                                            default
+                                            ripple
+                                            error
+                                            (click)="removeAsset(row)"
+                                            [appTooltip]="
+                                                'APP.CONCIERGE.ASSETS_ITEM_ASSET_REMOVE'
+                                                    | translate
+                                            "
+                                            [attr.aria-label]="
+                                                'APP.CONCIERGE.ASSETS_ITEM_ASSET_REMOVE'
+                                                    | translate
+                                            "
+                                        >
+                                            <icon>delete</icon>
+                                        </button>
+                                    </div>
+                                </ng-template>
+                            </div>
+                        }
+                        @case (1) {
+                            <div class="mx-auto max-w-[768px] px-8 py-4">
+                                <h3 class="p-2">
+                                    {{
+                                        'APP.CONCIERGE.ASSETS_ITEM_GENERAL'
+                                            | translate
+                                    }}
+                                </h3>
+                                <div
+                                    data-table
+                                    class="border-base-200 bg-base-100 border"
+                                >
+                                    <div
+                                        class="even:bg-base-200 flex items-center justify-between p-2"
+                                    >
+                                        <div
+                                            class="w-32 flex-1 text-sm font-medium"
+                                        >
+                                            {{
+                                                'APP.CONCIERGE.ASSETS_ITEM_BRAND'
+                                                    | translate
+                                            }}
+                                        </div>
+                                        <div>
+                                            {{ item()?.brand || '~None~' }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        @case (2) {
+                            <div class="mx-auto max-w-[768px] px-8 py-4">
+                                <a
+                                    btn
+                                    ripple
+                                    class="mb-2"
+                                    [routerLink]="[
+                                        base_route,
+                                        'manage',
+                                        'purchase-order',
+                                    ]"
+                                    [queryParams]="{
+                                        group_id: item()?.id,
+                                    }"
+                                >
+                                    {{
+                                        'APP.CONCIERGE.ASSETS_PURCHASE_ADD'
+                                            | translate
+                                    }}
+                                </a>
+                                <simple-table
+                                    class="block min-w-160 text-sm"
+                                    asset-purchases
+                                    [data]="item()?.purchase_orders || []"
+                                    [columns]="[
+                                        {
+                                            key: 'purchase_order_number',
+                                            name:
+                                                'APP.CONCIERGE.ASSETS_PURCHASE_NUMBER'
+                                                | translate,
+                                        },
+                                        {
+                                            key: 'invoice_number',
+                                            name:
+                                                'APP.CONCIERGE.ASSETS_PURCHASE_INVOICE'
+                                                | translate,
+                                        },
+                                        {
+                                            key: 'expected_service_start_date',
+                                            name:
+                                                'APP.CONCIERGE.ASSETS_PURCHASE_START'
+                                                | translate,
+                                            content: date_template,
+                                        },
+                                        {
+                                            key: 'expected_service_end_date',
+                                            name:
+                                                'APP.CONCIERGE.ASSETS_PURCHASE_END'
+                                                | translate,
+                                            content: date_template,
+                                        },
+                                        {
+                                            key: 'actions',
+                                            name: ' ',
+                                            content: po_action_template,
+                                            size: '5.5rem',
+                                            sortable: false,
+                                        },
+                                    ]"
+                                    [empty_message]="
+                                        'APP.CONCIERGE.ASSETS_ITEM_PURCHASES_EMPTY'
+                                            | translate
+                                    "
+                                    [sortable]="true"
+                                ></simple-table>
+                                <ng-template #po_action_template let-row="row">
+                                    <div
+                                        class="flex w-full items-center justify-end p-2"
+                                    >
+                                        <a
+                                            icon
+                                            default
+                                            ripple
+                                            [routerLink]="[
+                                                base_route,
+                                                'manage',
+                                                'purchase-order',
+                                            ]"
+                                            [queryParams]="{
+                                                id: row.id,
+                                                group_id: row?.id,
+                                            }"
+                                            [attr.aria-label]="
+                                                'COMMON.EDIT' | translate
+                                            "
+                                        >
+                                            <icon class="text-lg">edit</icon>
+                                        </a>
+                                        <button
+                                            icon
+                                            default
+                                            ripple
+                                            error
+                                            (click)="removePurchaseOrder(row)"
+                                            [attr.aria-label]="
+                                                'COMMON.DELETE' | translate
+                                            "
+                                        >
+                                            <icon class="text-lg">delete</icon>
+                                        </button>
+                                    </div>
+                                </ng-template>
+                            </div>
+                        }
+                    }
+                </div>
             </div>
         } @else {
             <div
                 class="flex h-full w-full flex-col items-center justify-center space-y-2"
             >
-                <mat-spinner [diameter]="32"></mat-spinner>
+                <app-spinner [diameter]="32"></app-spinner>
                 <p>{{ 'APP.CONCIERGE.ASSETS_ITEM_LOADING' | translate }}</p>
             </div>
         }
@@ -463,7 +461,7 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                     <div class="mt-6 flex items-center space-x-2">
                         <button
                             btn
-                            matRipple
+                            ripple
                             class="inverse w-24 flex-1"
                             (click)="closeTooltip()"
                         >
@@ -471,7 +469,7 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                         </button>
                         <button
                             btn
-                            matRipple
+                            ripple
                             class="error w-24 flex-1"
                             (click)="deleteAsset()"
                         >
@@ -486,7 +484,7 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                 <div
                     class="bg-base-100 my-2 flex h-36 w-64 flex-col items-center justify-center space-y-2 rounded-sm p-4"
                 >
-                    <mat-spinner [diameter]="32"></mat-spinner>
+                    <app-spinner [diameter]="32"></app-spinner>
                     <p>
                         {{
                             'APP.CONCIERGE.ASSETS_ITEM_DELETE_LOADING'
@@ -507,12 +505,11 @@ import { confirmAction, errorText } from '../ui/modal-actions';
     imports: [
         CommonModule,
         RouterModule,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
         TranslatePipe,
-        MatRippleModule,
         SimpleTableComponent,
-        MatTabsModule,
-        MatTooltipModule,
+        TabsComponent,
+        TooltipDirective,
         ImageCarouselComponent,
         IconComponent,
         CustomTooltipComponent,
@@ -523,12 +520,14 @@ export class AssetViewComponent extends AsyncHandler implements OnInit {
     private _router = inject(Router);
     private _state = inject(AssetManagerStateService);
     private readonly _uses_lists = this._state.use('requests');
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _org = inject(OrganisationService);
     private _injector = inject(Injector);
 
     public readonly loading = signal(false);
     public readonly deleting = signal(false);
+    /** Index of the selected tab */
+    public readonly tab = signal(0);
     public readonly item = this._state.active_product;
     public readonly extra_assets = this._state.extra_assets;
     private readonly _removed_asset_ids = signal<ReadonlySet<string>>(

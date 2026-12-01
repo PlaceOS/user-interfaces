@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import {
     createServiceFactory,
     SpectatorService,
@@ -28,6 +27,7 @@ import { NEVER, of, Subject } from 'rxjs';
 
 vi.mock('@placeos/ts-client', { spy: true });
 
+import { Dialog } from '@angular/cdk/dialog';
 import {
     Building,
     BuildingLevel,
@@ -89,7 +89,7 @@ describe('EventsStateService', () => {
                 time_format: 'h:mm a',
             } as Partial<SettingsService>),
             MockProvider(SpacesService, { find: vi.fn() }),
-            MockProvider(MatDialog, { open: vi.fn(), closeAll: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn(), closeAll: vi.fn() }),
         ],
     });
 
@@ -350,7 +350,7 @@ describe('EventsStateService', () => {
     });
 
     it('should open booking details and pass removal to the caller', () => {
-        const dialog = spectator.inject(MatDialog);
+        const dialog = spectator.inject(Dialog);
         const ref = {
             componentInstance: {
                 hide_edit: signal(false),
@@ -374,7 +374,7 @@ describe('EventsStateService', () => {
     });
 
     it('should not open details for system events', () => {
-        const dialog = spectator.inject(MatDialog);
+        const dialog = spectator.inject(Dialog);
         spectator.service.viewEvent(
             { is_system_event: true } as CalendarEvent,
             vi.fn(),
@@ -383,7 +383,7 @@ describe('EventsStateService', () => {
     });
 
     it('should open setup and breakdown changes and apply the saved event', async () => {
-        const dialog = spectator.inject(MatDialog);
+        const dialog = spectator.inject(Dialog);
         const action = new Subject<string>();
         const event = new CalendarEvent({ id: 'booking' });
         const saved = new CalendarEvent({ id: 'booking', setup_time: 15 });
@@ -391,7 +391,7 @@ describe('EventsStateService', () => {
             .mockReturnValueOnce({
                 componentInstance: { hide_edit: signal(false), action },
             } as any)
-            .mockReturnValueOnce({ afterClosed: () => of(saved) } as any);
+            .mockReturnValueOnce({ closed: of(saved) } as any);
         const replace = vi.spyOn(spectator.service, 'replace');
         spectator.service.viewEvent(event, vi.fn());
 
@@ -414,9 +414,9 @@ describe('EventsStateService', () => {
         beforeEach(() => {
             modal_event = new Subject();
             closed = new Subject();
-            vi.mocked(spectator.inject(MatDialog).open).mockReturnValue({
+            vi.mocked(spectator.inject(Dialog).open).mockReturnValue({
                 componentInstance: { event: modal_event },
-                afterClosed: () => closed,
+                closed: closed,
             } as any);
         });
 
@@ -430,7 +430,7 @@ describe('EventsStateService', () => {
             modal_event.next({ reason: 'done', metadata: saved });
             await done;
 
-            expect(spectator.inject(MatDialog).open).toHaveBeenCalledWith(
+            expect(spectator.inject(Dialog).open).toHaveBeenCalledWith(
                 EventBookModalComponent,
                 { data: { event } },
             );
@@ -567,12 +567,12 @@ describe('EventsStateService', () => {
 
         beforeEach(() => {
             // The confirm modal resolves at once as confirmed
-            vi.mocked(spectator.inject(MatDialog).open).mockReturnValue({
+            vi.mocked(spectator.inject(Dialog).open).mockReturnValue({
                 componentInstance: {
                     event: of({ reason: 'done' }),
                     loading: { set: vi.fn() },
                 },
-                afterClosed: () => NEVER,
+                closed: NEVER,
                 close: vi.fn(),
             } as any);
         });
@@ -591,7 +591,7 @@ describe('EventsStateService', () => {
                 '',
             );
             expect(listed_ids()).toEqual([]);
-            expect(spectator.inject(MatDialog).closeAll).toHaveBeenCalled();
+            expect(spectator.inject(Dialog).closeAll).toHaveBeenCalled();
         });
 
         it('should hide the event while the decline runs and show it again on failure', async () => {
@@ -632,7 +632,7 @@ describe('EventsStateService levels', () => {
             } as any),
             MockProvider(SettingsService, { get: (() => false) as any }),
             MockProvider(SpacesService, { find: vi.fn() }),
-            MockProvider(MatDialog, { open: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn() }),
         ],
     });
 

@@ -1,9 +1,8 @@
 import { signal } from '@angular/core';
-import { MatSelect } from '@angular/material/select';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { OrganisationService, SettingsService } from '@placeos/common';
 import { mockComponent } from '@placeos/common/tests';
-import { InteractiveMapComponent } from '@placeos/components';
+import { InteractiveMapComponent, SelectComponent } from '@placeos/components';
 import { ExploreParkingService, ExploreStateService } from '@placeos/explore';
 
 import { ParkingMapComponent } from '../../app/parking/parking-map.component';
@@ -107,8 +106,8 @@ describe('ParkingMapComponent', () => {
     it('should show parking availability for the full selected day', async () => {
         await spectator.fixture.whenStable();
 
-        const selector = spectator.query(MatSelect);
-        expect(selector.value).toBe('all_day');
+        const selector = spectator.query(SelectComponent);
+        expect(selector.value()).toBe('all_day');
         const parking = spectator.inject(ExploreParkingService, true);
         expect(parking.setOptions).toHaveBeenCalledWith(
             expect.objectContaining({ date: expect.any(Number) }),

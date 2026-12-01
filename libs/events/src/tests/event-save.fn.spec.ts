@@ -1,4 +1,3 @@
-import type { MatDialog } from '@angular/material/dialog';
 import {
     CalendarEvent,
     i18n,
@@ -19,6 +18,7 @@ import {
 
 vi.mock('@placeos/ts-client', { spy: true });
 
+import { Dialog } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 
 /** Form value with only the fields that the save query reads. */
@@ -143,9 +143,9 @@ describe('checkRecurringClashes', () => {
             componentInstance: {
                 event: reason ? new BehaviorSubject({ reason }) : NEVER,
             },
-            afterClosed: () => (reason ? NEVER : of(undefined)),
+            closed: reason ? NEVER : of(undefined),
         }));
-        return { open } as unknown as MatDialog & { open: typeof open };
+        return { open } as unknown as Dialog & { open: typeof open };
     };
     const mockClashes = (clashes: { booking_start: number }[]) =>
         vi.mocked(ts_client.post).mockResolvedValue(clashes as never);

@@ -6,8 +6,6 @@ import {
     resource,
     signal,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterLink } from '@angular/router';
 import {
     bookedResourceList,
@@ -25,6 +23,7 @@ import {
 import {
     BuildingPipe,
     IconComponent,
+    SpinnerComponent,
     TranslatePipe,
 } from '@placeos/components';
 import { showMetadata } from '@placeos/ts-client';
@@ -90,7 +89,7 @@ const TAB_DETAILS: Record<
                     @for (tab of tabs(); track tab) {
                         <button
                             btn
-                            matRipple
+                            ripple
                             [attr.name]="'tab-' + tab"
                             class="hover:bg-base-300 flex-1"
                             [class.clear]="active_tab() !== tab"
@@ -107,7 +106,7 @@ const TAB_DETAILS: Record<
                         <div
                             class="bg-base-200 flex min-h-40 flex-col items-center justify-center rounded-xl py-12 text-center"
                         >
-                            <mat-spinner [diameter]="32"></mat-spinner>
+                            <app-spinner [diameter]="32"></app-spinner>
                             <div class="mt-3 text-sm opacity-60">
                                 {{ tab_details[tab].loading | translate }}
                             </div>
@@ -116,7 +115,7 @@ const TAB_DETAILS: Record<
                         @for (lvl of filtered_levels(); track lvl.id) {
                             <a
                                 btn
-                                matRipple
+                                ripple
                                 name="available-level"
                                 [routerLink]="
                                     has_explore() ? ['/explore'] : null
@@ -182,7 +181,7 @@ const TAB_DETAILS: Record<
             @if (has_explore()) {
                 <a
                     btn
-                    matRipple
+                    ripple
                     name="view-map"
                     class="clear w-full underline"
                     [routerLink]="['/explore']"
@@ -192,12 +191,11 @@ const TAB_DETAILS: Record<
         </div>
     `,
     imports: [
-        MatRippleModule,
         IconComponent,
         RouterLink,
         BuildingPipe,
         TranslatePipe,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
     ],
 })
 export class LandingAvailableNowComponent {

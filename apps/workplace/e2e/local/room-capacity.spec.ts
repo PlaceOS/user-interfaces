@@ -116,7 +116,7 @@ test.describe('room capacity', () => {
             // stays on the last step.
             await form.confirm.click();
             await expect(
-                staffPage.locator('mat-snack-bar-container'),
+                staffPage.locator('app-toast-stack .toast'),
                 'a meeting with more people than the room holds must be refused ' +
                     'with a message when `app.events.strict_capacity_check` is set',
             ).toBeVisible({ timeout: 10_000 });

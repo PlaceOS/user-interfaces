@@ -1,9 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
-import { MatBottomSheet } from '@angular/material/bottom-sheet';
-import { MatRippleModule } from '@angular/material/core';
 import { Booking, CalendarEvent } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import { BottomSheet, IconComponent, TranslatePipe } from '@placeos/components';
 import { ScheduleFilterCardComponent } from './schedule-filter-card.component';
 import {
     bookingTypeCounts,
@@ -32,7 +30,7 @@ import {
                             </div>
                             <button
                                 icon
-                                matRipple
+                                ripple
                                 [name]="
                                     'schedule-remove-' +
                                     item.type +
@@ -70,7 +68,7 @@ import {
                         </div>
                         <button
                             icon
-                            matRipple
+                            ripple
                             name="schedule-remove-bookings-for-others-filter"
                             [attr.aria-label]="
                                 'CALENDAR_EVENT.FILTER_REMOVE'
@@ -94,7 +92,7 @@ import {
         >
             <button
                 btn
-                matRipple
+                ripple
                 name="schedule-open-filter-edit"
                 [attr.aria-label]="'COMMON.FILTERS' | translate"
                 class="h-10 min-h-10 min-w-10 sm:min-h-12 sm:w-24"
@@ -120,7 +118,7 @@ import {
                         </div>
                         <button
                             icon
-                            matRipple
+                            ripple
                             [name]="
                                 'schedule-remove-' +
                                 item.type +
@@ -157,7 +155,7 @@ import {
                     </div>
                     <button
                         icon
-                        matRipple
+                        ripple
                         name="schedule-remove-bookings-for-others-filter-mobile"
                         [attr.aria-label]="
                             'CALENDAR_EVENT.FILTER_REMOVE'
@@ -177,10 +175,10 @@ import {
         </div>
     `,
     styles: [``],
-    imports: [CommonModule, TranslatePipe, IconComponent, MatRippleModule],
+    imports: [CommonModule, TranslatePipe, IconComponent],
 })
 export class ScheduleFiltersComponent {
-    private _sheet = inject(MatBottomSheet);
+    private _sheet = inject(BottomSheet);
     private _state = inject(ScheduleStateService);
 
     public readonly filters = this._state.filters;
@@ -198,6 +196,6 @@ export class ScheduleFiltersComponent {
 
     public openFilters() {
         const ref = this._sheet.open(ScheduleFilterCardComponent);
-        ref.instance.bookings.set(this.bookings());
+        ref.componentInstance.bookings.set(this.bookings());
     }
 }

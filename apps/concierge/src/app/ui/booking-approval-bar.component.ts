@@ -1,5 +1,4 @@
 import { Component, input, output } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { BulkActionsBarComponent, TranslatePipe } from '@placeos/components';
 
 /** Bulk actions bar with approve and reject actions for selected bookings */
@@ -9,7 +8,7 @@ import { BulkActionsBarComponent, TranslatePipe } from '@placeos/components';
         <bulk-actions-bar [count]="count()" (clear)="clear.emit()">
             <button
                 btn
-                matRipple
+                ripple
                 class="inverse"
                 [disabled]="busy()"
                 (click)="setApproval.emit(true)"
@@ -18,7 +17,7 @@ import { BulkActionsBarComponent, TranslatePipe } from '@placeos/components';
             </button>
             <button
                 btn
-                matRipple
+                ripple
                 class="inverse"
                 [disabled]="busy()"
                 (click)="setApproval.emit(false)"
@@ -27,7 +26,7 @@ import { BulkActionsBarComponent, TranslatePipe } from '@placeos/components';
             </button>
         </bulk-actions-bar>
     `,
-    imports: [BulkActionsBarComponent, MatRippleModule, TranslatePipe],
+    imports: [BulkActionsBarComponent, TranslatePipe],
 })
 export class BookingApprovalBarComponent {
     /** Number of selected bookings */

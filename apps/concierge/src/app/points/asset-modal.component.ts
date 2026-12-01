@@ -1,3 +1,4 @@
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import {
     Component,
     computed,
@@ -8,16 +9,17 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { disabled, form, FormField } from '@angular/forms/signals';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatRippleModule } from '@angular/material/core';
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
 import { AsyncHandler, DialogEvent } from '@placeos/common';
 import {
+    AutocompleteComponent,
+    AutocompleteTriggerDirective,
+    DialogCloseDirective,
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
     SettingsToggleComponent,
+    SpinnerComponent,
     TranslatePipe,
 } from '@placeos/components';
 import { SpacesService } from '@placeos/events';
@@ -42,8 +44,8 @@ import { DesksStateService } from '../desks/desks-state.service';
             @if (!loading()) {
                 <button
                     icon
-                    matRipple
-                    mat-dialog-close
+                    ripple
+                    appDialogClose
                     [aria-label]="'COMMON.CLOSE' | translate"
                 >
                     <icon>close</icon>
@@ -54,63 +56,59 @@ import { DesksStateService } from '../desks/desks-state.service';
             <main class="min-w-md overflow-hidden px-4 py-2">
                 <div class="flex flex-col">
                     <label>{{ 'APP.CONCIERGE.POINTS_TYPE' | translate }}</label>
-                    <mat-form-field appearance="outline" class="h-13 flex-1">
-                        <mat-select
+                    <app-form-field class="h-13 flex-1">
+                        <app-select
                             [formField]="form.type"
                             placeholder="Select asset type"
                         >
-                            <mat-option value="space">{{
+                            <app-option value="space">{{
                                 'RESOURCE.ROOM' | translate
-                            }}</mat-option>
-                            <mat-option value="desk">{{
+                            }}</app-option>
+                            <app-option value="desk">{{
                                 'RESOURCE.DESK' | translate
-                            }}</mat-option>
-                        </mat-select>
-                    </mat-form-field>
+                            }}</app-option>
+                        </app-select>
+                    </app-form-field>
                 </div>
                 <div class="flex flex-col">
                     <label>{{ 'RESOURCE.ASSET' | translate }}</label>
-                    <mat-form-field appearance="outline" class="h-13 flex-1">
+                    <app-form-field class="h-13 flex-1">
                         <icon
-                            matPrefix
+                            prefix
                             class="text-2xl"
                             [class.opacity-30]="!model().type"
                             >search</icon
                         >
                         <input
-                            matInput
                             [formField]="form.name"
                             [placeholder]="
                                 'APP.CONCIERGE.POINTS_ASSETS_SEARCH' | translate
                             "
-                            [matAutocomplete]="auto"
+                            [appAutocomplete]="auto"
                         />
                         @if (loading()) {
-                            <mat-spinner
-                                matSuffix
-                                [diameter]="32"
-                            ></mat-spinner>
+                            <app-spinner suffix [diameter]="32"></app-spinner>
                         }
-                    </mat-form-field>
-                    <mat-autocomplete #auto="matAutocomplete">
+                    </app-form-field>
+                    <app-autocomplete #auto="appAutocomplete">
                         @for (option of asset_options(); track option) {
-                            <mat-option
+                            <app-option
                                 [value]="
                                     $any(option)?.display_name || option?.name
                                 "
                             >
                                 {{ $any(option)?.display_name || option?.name }}
-                            </mat-option>
+                            </app-option>
                         }
                         @if (!asset_options().length) {
-                            <mat-option [disabled]="true">
+                            <app-option [disabled]="true">
                                 {{
                                     'APP.CONCIERGE.POINTS_ASSETS_SEARCH_EMPTY'
                                         | translate
                                 }}
-                            </mat-option>
+                            </app-option>
                         }
-                    </mat-autocomplete>
+                    </app-autocomplete>
                 </div>
                 <div class="mb-4 flex items-center">
                     <settings-toggle
@@ -157,36 +155,33 @@ import { DesksStateService } from '../desks/desks-state.service';
                                 <div
                                     class="flex w-1/2 flex-1 items-center space-x-2"
                                 >
-                                    <mat-form-field
-                                        appearance="outline"
-                                        class="h-13 w-32 flex-2"
-                                    >
-                                        <mat-select
+                                    <app-form-field class="h-13 w-32 flex-2">
+                                        <app-select
                                             [(ngModel)]="rule.type"
                                             [ngModelOptions]="{
                                                 standalone: true,
                                             }"
                                         >
-                                            <mat-option value="before">
+                                            <app-option value="before">
                                                 {{
                                                     'APP.CONCIERGE.POINTS_RATE_RULES_BEFORE'
                                                         | translate
                                                 }}
-                                            </mat-option>
-                                            <mat-option value="between">
+                                            </app-option>
+                                            <app-option value="between">
                                                 {{
                                                     'APP.CONCIERGE.POINTS_RATE_RULES_BETWEEN'
                                                         | translate
                                                 }}
-                                            </mat-option>
-                                            <mat-option value="after">
+                                            </app-option>
+                                            <app-option value="after">
                                                 {{
                                                     'APP.CONCIERGE.POINTS_RATE_RULES_AFTER'
                                                         | translate
                                                 }}
-                                            </mat-option>
-                                        </mat-select>
-                                    </mat-form-field>
+                                            </app-option>
+                                        </app-select>
+                                    </app-form-field>
                                     <a-time-field
                                         class="mt-2 w-40 flex-1"
                                         [(ngModel)]="rule.first"
@@ -216,12 +211,7 @@ import { DesksStateService } from '../desks/desks-state.service';
                             </div>
                         }
                     </div>
-                    <button
-                        btn
-                        matRipple
-                        class="clear w-full"
-                        (click)="newRule()"
-                    >
+                    <button btn ripple class="clear w-full" (click)="newRule()">
                         <div class="flex w-full items-center justify-center">
                             <icon class="text-lg">add</icon>
                             <span class="underline">{{
@@ -238,7 +228,7 @@ import { DesksStateService } from '../desks/desks-state.service';
         >
             <button
                 btn
-                matRipple
+                ripple
                 class="w-32"
                 [disabled]="!model().name"
                 (click)="save()"
@@ -257,18 +247,19 @@ import { DesksStateService } from '../desks/desks-state.service';
         `,
     ],
     imports: [
-        MatRippleModule,
         TranslatePipe,
         IconComponent,
         CounterComponent,
         TimeFieldComponent,
-        TimeFieldComponent,
-        MatFormFieldModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         FormsModule,
         SettingsToggleComponent,
-        MatAutocompleteModule,
-        MatProgressSpinnerModule,
+        AutocompleteComponent,
+        AutocompleteTriggerDirective,
+        DialogCloseDirective,
+        SpinnerComponent,
         FormField,
     ],
 })
@@ -277,7 +268,7 @@ export class PointsAssetModalComponent extends AsyncHandler {
     private _desks = inject(DesksStateService);
     private _data = inject<{
         asset?: any;
-    }>(MAT_DIALOG_DATA);
+    }>(DIALOG_DATA);
 
     @Output() public event = new EventEmitter<DialogEvent>();
 

@@ -5,14 +5,12 @@ import {
     AsyncHandler,
     failInitialisation,
     firstTruthyValueFrom,
-    lazySnackbar,
     LocaleService,
     log,
     markInitialisationComplete,
     OrganisationService,
     setAppName,
     setDefaultCreator,
-    setNotifyOutlet,
     SettingsService,
     setTranslationService,
     setupCache,
@@ -63,7 +61,6 @@ export class AppComponent extends AsyncHandler implements OnInit {
     private _settings = inject(SettingsService);
     private _org = inject(OrganisationService);
     private _cache = inject(SwUpdate);
-    private _snackbar = lazySnackbar();
     private _locales = inject(LocaleService);
     private _current_user = userSignal();
     private _internal_user_domain = computed(() => {
@@ -85,7 +82,6 @@ export class AppComponent extends AsyncHandler implements OnInit {
         window.history.pushState = (_data: null, _unused: null) => {};
         setTranslationService(this._locales);
 
-        setNotifyOutlet(this._snackbar);
         // Listen for service worker events before any async setup so update
         // notifications emitted during initialisation are not missed.
         setupCache(this._cache);

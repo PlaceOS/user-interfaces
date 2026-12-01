@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { OrganisationService, settingSignal } from '@placeos/common';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
@@ -16,7 +15,7 @@ import { EventFormService } from 'libs/events/src/lib/event-form.service';
             @if (filters()?.features?.length > 1) {
                 <button
                     btn
-                    matRipple
+                    ripple
                     name="clear-space-filters"
                     class="mr-2 mb-2 min-h-8"
                     (click)="removeAllFeatures()"
@@ -56,7 +55,7 @@ import { EventFormService } from 'libs/events/src/lib/event-form.service';
                                 | translate: { name: feat }
                         "
                         icon
-                        matRipple
+                        ripple
                         name="remove-space-filter"
                         class="-mr-4"
                         (click)="removeFeature(feat)"
@@ -91,7 +90,7 @@ import { EventFormService } from 'libs/events/src/lib/event-form.service';
             }
         `,
     ],
-    imports: [CommonModule, MatRippleModule, TranslatePipe, IconComponent],
+    imports: [CommonModule, TranslatePipe, IconComponent],
 })
 export class SpaceFiltersDisplayComponent {
     private _event_form = inject(EventFormService);

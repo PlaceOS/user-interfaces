@@ -1,10 +1,11 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import {
+    clearToasts,
     OrganisationService,
-    setNotifyOutlet,
     SettingsService,
+    toasts,
 } from '@placeos/common';
 import {
     addZone,
@@ -19,11 +20,6 @@ import { SignageContextService } from '../../app/signage-context.service';
 import { SignageZoneService } from '../../app/zones/signage-zone.service';
 
 vi.mock('@placeos/ts-client', { spy: true });
-
-const notify_open = vi.fn(() => ({
-    onAction: () => ({ subscribe: () => ({ unsubscribe: () => {} }) }),
-    dismiss: vi.fn(),
-}));
 
 describe('SignageZoneService', () => {
     const settings = {
@@ -41,13 +37,13 @@ describe('SignageZoneService', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         settings.get.mockReturnValue(false);
         TestBed.configureTestingModule({
             providers: [
                 { provide: SettingsService, useValue: settings },
                 { provide: OrganisationService, useValue: org },
-                { provide: MatDialog, useValue: dialog },
+                { provide: Dialog, useValue: dialog },
             ],
         });
     });
@@ -74,7 +70,7 @@ describe('SignageZoneService', () => {
                 event: of({ reason: 'done' }),
                 loading: { set: vi.fn() },
             },
-            afterClosed: () => NEVER,
+            closed: NEVER,
             close: vi.fn(),
         });
     }
@@ -212,12 +208,12 @@ describe('SignageZoneService', () => {
         /** The zone picker closes with `zone_id` */
         function pickZone(zone_id: string) {
             dialog.open.mockReturnValue({
-                afterClosed: () => ({
+                closed: {
                     subscribe: (handler: (result: string) => void) => {
                         Promise.resolve().then(() => handler(zone_id));
                         return { unsubscribe: vi.fn() };
                     },
-                }),
+                },
             });
         }
 
@@ -250,11 +246,13 @@ describe('SignageZoneService', () => {
             await service.addZoneToPlaylist(playlist);
 
             expect(updateZone).not.toHaveBeenCalled();
-            expect(notify_open).toHaveBeenCalledExactlyOnceWith(
-                'Could not update the assignment. Please try again.',
-                expect.anything(),
-                expect.objectContaining({ panelClass: ['error'] }),
-            );
+            expect(toasts()).toEqual([
+                expect.objectContaining({
+                    type: 'error',
+                    message:
+                        'Could not update the assignment. Please try again.',
+                }),
+            ]);
         });
     });
 });

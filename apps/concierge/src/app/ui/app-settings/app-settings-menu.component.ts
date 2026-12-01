@@ -1,7 +1,13 @@
+import { Dialog } from '@angular/cdk/dialog';
+import { CdkMenu, CdkMenuItem } from '@angular/cdk/menu';
 import { ComponentType } from '@angular/cdk/portal';
-import { Component, inject, input, viewChild } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatMenu, MatMenuModule } from '@angular/material/menu';
+import {
+    Component,
+    inject,
+    input,
+    TemplateRef,
+    viewChild,
+} from '@angular/core';
 import { IconComponent, TranslatePipe } from '@placeos/components';
 import { AppSettingsZone } from './app-settings.utilities';
 
@@ -33,7 +39,7 @@ const APP_SETTINGS_MODALS: Record<
 
 /** Open the `kind` App Settings modal for `zone`. */
 export async function openAppSettings(
-    dialog: MatDialog,
+    dialog: Dialog,
     kind: AppSettingsKind,
     zone: AppSettingsZone,
 ): Promise<void> {
@@ -46,31 +52,34 @@ export async function openAppSettings(
  * trigger bound to its `menu`:
  *
  * ```html
- * <button [matMenuTriggerFor]="settings_menu.menu()">...</button>
+ * <button [cdkMenuTriggerFor]="settings_menu.menu()">...</button>
  * <app-settings-menu #settings_menu [zone]="zone" />
  * ```
  */
 @Component({
     selector: 'app-settings-menu',
     template: `
-        <mat-menu>
-            @for (item of ITEMS; track item.kind) {
-                <button mat-menu-item (click)="open(item.kind)">
-                    <div class="flex items-center space-x-2">
-                        <icon class="text-xl">{{ item.icon }}</icon>
-                        <div>{{ item.label | translate }}</div>
-                    </div>
-                </button>
-            }
-        </mat-menu>
+        <ng-template
+            ><div cdkMenu>
+                @for (item of ITEMS; track item.kind) {
+                    <button cdkMenuItem (click)="open(item.kind)">
+                        <div class="flex items-center space-x-2">
+                            <icon class="text-xl">{{ item.icon }}</icon>
+                            <div>{{ item.label | translate }}</div>
+                        </div>
+                    </button>
+                }
+            </div></ng-template
+        >
     `,
-    imports: [MatMenuModule, IconComponent, TranslatePipe],
+    imports: [CdkMenu, CdkMenuItem, IconComponent, TranslatePipe],
 })
 export class AppSettingsMenuComponent {
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
 
     public readonly zone = input.required<AppSettingsZone>();
-    public readonly menu = viewChild.required(MatMenu);
+    /** Template of the menu, for a `[cdkMenuTriggerFor]` */
+    public readonly menu = viewChild.required(TemplateRef);
 
     public readonly ITEMS: readonly {
         kind: AppSettingsKind;

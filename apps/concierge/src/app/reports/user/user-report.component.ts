@@ -1,15 +1,14 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { SettingsService, themedLogo } from '@placeos/common';
 import {
     AuthenticatedImageDirective,
     DurationPipe,
     IconComponent,
     SimpleTableComponent,
+    SpinnerComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import {
@@ -49,10 +48,10 @@ import { UserReportOptions, UserReportService } from './user-report.service';
             <div class="flex-1"></div>
             <button
                 icon
-                matRipple
+                ripple
                 class="bg-secondary text-secondary-content h-12 w-12 rounded-sm"
                 [disabled]="!rows().length"
-                [matTooltip]="'APP.CONCIERGE.REPORTS_DOWNLOAD' | translate"
+                [appTooltip]="'APP.CONCIERGE.REPORTS_DOWNLOAD' | translate"
                 (click)="downloadReport()"
                 [attr.aria-label]="'APP.CONCIERGE.REPORTS_DOWNLOAD' | translate"
             >
@@ -60,10 +59,10 @@ import { UserReportOptions, UserReportService } from './user-report.service';
             </button>
             <button
                 icon
-                matRipple
+                ripple
                 class="bg-secondary text-secondary-content h-12 w-12 rounded-sm"
                 [disabled]="!rows().length"
-                [matTooltip]="'APP.CONCIERGE.REPORTS_PRINT' | translate"
+                [appTooltip]="'APP.CONCIERGE.REPORTS_PRINT' | translate"
                 (click)="print()"
                 [attr.aria-label]="'APP.CONCIERGE.REPORTS_PRINT' | translate"
             >
@@ -93,7 +92,7 @@ import { UserReportOptions, UserReportService } from './user-report.service';
             </div>
             @if (loading()) {
                 <div class="flex h-full w-full flex-col items-center p-8">
-                    <mat-spinner [diameter]="32" class="mb-4"></mat-spinner>
+                    <app-spinner [diameter]="32" class="mb-4"></app-spinner>
                     <p class="opacity-70">
                         {{ 'APP.CONCIERGE.REPORTS_LOADING' | translate }}
                     </p>
@@ -201,9 +200,8 @@ import { UserReportOptions, UserReportService } from './user-report.service';
     imports: [
         DatePipe,
         FormsModule,
-        MatRippleModule,
-        MatProgressSpinnerModule,
-        MatTooltipModule,
+        SpinnerComponent,
+        TooltipDirective,
         AuthenticatedImageDirective,
         DurationPipe,
         IconComponent,

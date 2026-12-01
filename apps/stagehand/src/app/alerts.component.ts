@@ -9,15 +9,17 @@ import {
     signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AsyncHandler } from '@placeos/common';
-import { IconComponent, SimpleTableComponent } from '@placeos/components';
+import {
+    FormFieldComponent,
+    IconComponent,
+    OptionComponent,
+    SelectComponent,
+    SimpleTableComponent,
+    SpinnerComponent,
+    TooltipDirective,
+} from '@placeos/components';
 import { showSystem } from '@placeos/ts-client';
 import { DashboardsService } from './dashboards/dashboards.service';
 import { afterPageTransition } from './page-transitions';
@@ -35,37 +37,34 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                 <a
                     page-header
                     icon
-                    matRipple
+                    ripple
                     class="hover:bg-base-200 rounded-xl"
                     aria-label="Manage selected dashboard"
                     [routerLink]="['/dashboards', dashboard(), 'alerts']"
-                    matTooltip="Manage Dashboard"
+                    appTooltip="Manage Dashboard"
                 >
                     <icon>settings</icon>
                 </a>
             }
             <div page-header class="min-w-64">
-                <mat-form-field
-                    appearance="outline"
-                    class="no-subscript w-full"
-                >
-                    <mat-select
+                <app-form-field class="no-subscript w-full">
+                    <app-select
                         id="alerts-dashboard"
                         [(ngModel)]="dashboard"
                         (ngModelChange)="setDashboard($event)"
                         aria-label="Dashboard"
                         placeholder="Select dashboard"
                     >
-                        <mat-option [value]="''"
-                            >Disconnected Devices</mat-option
+                        <app-option [value]="''"
+                            >Disconnected Devices</app-option
                         >
                         @for (item of dashboards(); track item.id) {
-                            <mat-option [value]="item.id">{{
+                            <app-option [value]="item.id">{{
                                 item.name
-                            }}</mat-option>
+                            }}</app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
+                    </app-select>
+                </app-form-field>
             </div>
             <div
                 class="grid w-full flex-1 grid-cols-1 gap-4 p-4 sm:grid-cols-2 md:grid-cols-3"
@@ -137,79 +136,69 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                 class="flex flex-col items-center space-y-2 px-4 lg:flex-row lg:space-y-0 lg:space-x-2"
             >
                 <div class="w-full max-w-full flex-1 lg:max-w-1/2">
-                    <mat-form-field
-                        appearance="outline"
-                        class="no-subscript bg-base-100 w-full"
-                    >
-                        <icon matPrefix class="relative -left-2 text-2xl"
+                    <app-form-field class="no-subscript bg-base-100 w-full">
+                        <icon prefix class="relative -left-2 text-2xl"
                             >search</icon
                         >
                         <input
                             id="alerts-search"
-                            matInput
                             aria-label="Search alerts"
                             [ngModel]="search()"
                             (ngModelChange)="search.set($event)"
                             placeholder="Search for alert or location..."
                         />
-                    </mat-form-field>
+                    </app-form-field>
                 </div>
                 <div
                     class="flex w-full max-w-full flex-1 items-center space-x-2 lg:max-w-1/2"
                 >
                     <div class="flex-1">
-                        <mat-form-field
-                            appearance="outline"
-                            class="no-subscript bg-base-100 w-full"
-                        >
-                            <mat-select
+                        <app-form-field class="no-subscript bg-base-100 w-full">
+                            <app-select
                                 id="alerts-severity"
                                 aria-label="Severity"
                                 placeholder="All Severities"
                                 [ngModel]="severity()"
                                 (ngModelChange)="severity.set($event)"
                             >
-                                <mat-option value="">All Severities</mat-option>
-                                <mat-option value="critical"
-                                    >Critical</mat-option
+                                <app-option value="">All Severities</app-option>
+                                <app-option value="critical"
+                                    >Critical</app-option
                                 >
-                                <mat-option value="high">Warning</mat-option>
-                                <mat-option value="medium">Info</mat-option>
-                            </mat-select>
-                        </mat-form-field>
+                                <app-option value="high">Warning</app-option>
+                                <app-option value="medium">Info</app-option>
+                            </app-select>
+                        </app-form-field>
                     </div>
                     <div class="flex-1">
-                        <mat-form-field
-                            appearance="outline"
-                            class="no-subscript bg-base-100 w-full"
-                        >
-                            <mat-select
+                        <app-form-field class="no-subscript bg-base-100 w-full">
+                            <app-select
                                 id="alerts-device-type"
                                 aria-label="Device type"
                                 placeholder="All Device Types"
                                 [ngModel]="device_type()"
                                 (ngModelChange)="device_type.set($event)"
                             >
-                                <mat-option value="">All Devices</mat-option>
-                                <mat-option value="display">Display</mat-option>
-                                <mat-option value="audio">Audio</mat-option>
-                                <mat-option value="video">Video</mat-option>
-                                <mat-option value="network">Network</mat-option>
-                                <mat-option value="control"
-                                    >Control System</mat-option
+                                <app-option value="">All Devices</app-option>
+                                <app-option value="display">Display</app-option>
+                                <app-option value="audio">Audio</app-option>
+                                <app-option value="video">Video</app-option>
+                                <app-option value="network">Network</app-option>
+                                <app-option value="control"
+                                    >Control System</app-option
                                 >
-                            </mat-select>
-                        </mat-form-field>
+                            </app-select>
+                        </app-form-field>
                     </div>
                 </div>
             </div>
             <div class="overflow-auto p-4">
                 @if (show_alert_list_loading()) {
                     <div class="flex h-48 w-full items-center justify-center">
-                        <mat-spinner
+                        <app-spinner
                             aria-label="Loading alerts"
                             [diameter]="36"
-                        ></mat-spinner>
+                        ></app-spinner>
                     </div>
                 } @else {
                     <simple-table
@@ -334,7 +323,7 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                     <div class="flex space-x-2 p-2">
                         <a
                             icon
-                            matRipple
+                            ripple
                             [attr.aria-label]="'Manage room ' + row.location"
                             [href]="
                                 (backoffice_link() || '/backoffice/') +
@@ -345,7 +334,7 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                             target="_blank"
                             rel="noopener noreferrer"
                             class="rounded-sm"
-                            matTooltip="Manage Room"
+                            appTooltip="Manage Room"
                         >
                             <icon class="text-2xl">build</icon>
                         </a>
@@ -357,17 +346,16 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
     styles: [``],
     imports: [
         CommonModule,
-        MatRippleModule,
         SimpleTableComponent,
         IconComponent,
-        MatFormFieldModule,
-        MatSelectModule,
-        MatInputModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         StagehandPageComponent,
         PulseOnChangeDirective,
         FormsModule,
-        MatTooltipModule,
-        MatProgressSpinnerModule,
+        TooltipDirective,
+        SpinnerComponent,
         RouterLink,
     ],
 })

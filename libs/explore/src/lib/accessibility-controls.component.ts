@@ -1,28 +1,27 @@
 import { Component, computed, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { AsyncHandler, SettingsService } from '@placeos/common';
 
 @Component({
     selector: 'accessibility-controls',
     template: `
         @if (can_change_dark_mode()) {
-            <button
-                matRipple
-                class="hover:bg-base-200 flex w-full items-center justify-between rounded-sm p-2"
-                (click)="setDarkMode(!dark_mode())"
+            <label
+                ripple
+                class="hover:bg-base-200 flex w-full cursor-pointer items-center justify-between rounded-sm p-2"
             >
-                <div>Dark Mode</div>
-                <mat-slide-toggle
+                <span>Dark Mode</span>
+                <input
+                    type="checkbox"
+                    role="switch"
                     [ngModel]="dark_mode()"
                     (ngModelChange)="setDarkMode($event)"
-                ></mat-slide-toggle>
-            </button>
+                />
+            </label>
         }
     `,
     styles: [``],
-    imports: [MatRippleModule, MatSlideToggleModule, FormsModule],
+    imports: [FormsModule],
 })
 export class AccessibilityControlsComponent extends AsyncHandler {
     private _settings = inject(SettingsService);

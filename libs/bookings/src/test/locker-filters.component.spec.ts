@@ -1,9 +1,6 @@
 import { Injector, runInInjectionContext, signal } from '@angular/core';
 import { FormsModule, NgModel } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import {
     Booking,
@@ -13,10 +10,13 @@ import {
 } from '@placeos/common';
 import { createSettingsServiceMock } from '@placeos/common/tests';
 import { addDays, endOfDay } from 'date-fns';
-import { MockComponent, MockModule, MockPipe } from 'ng-mocks';
+import { MockComponent, MockPipe } from 'ng-mocks';
 import type { Mock } from 'vitest';
 
 import { BuildingPipe } from 'libs/components/src/lib/building.pipe';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
 import { SettingsToggleComponent } from 'libs/components/src/lib/settings-toggle.component';
 import { DateFieldComponent } from 'libs/form-fields/src/lib/date-field.component';
 import { DurationFieldComponent } from 'libs/form-fields/src/lib/duration-field.component';
@@ -77,9 +77,9 @@ describe('LockerFiltersComponent', () => {
         imports: [
             FormsModule,
             FormField,
-            MockModule(MatFormFieldModule),
-            MockModule(MatSelectModule),
-            MockModule(MatCheckboxModule),
+            MockComponent(FormFieldComponent),
+            MockComponent(SelectComponent),
+            MockComponent(OptionComponent),
         ],
         providers: [
             {
@@ -179,14 +179,14 @@ describe('LockerFiltersComponent', () => {
         spectator.detectChanges();
         expect(time_disabled()).toBe(true);
         expect(duration_disabled()).toBe(true);
-        expect(spectator.query('mat-checkbox')).not.toExist();
+        expect(spectator.query('input[type=checkbox]')).not.toExist();
 
         (settings.get as Mock).mockImplementation(() => undefined);
         lock.set(false);
         spectator.detectChanges();
         expect(time_disabled()).toBe(false);
         expect(duration_disabled()).toBe(false);
-        expect(spectator.query('mat-checkbox')).toExist();
+        expect(spectator.query('input[type=checkbox]')).toExist();
     });
 
     it('should compute the end date from the available period', () => {

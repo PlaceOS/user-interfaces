@@ -9,8 +9,6 @@ import {
     signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import {
     AsyncHandler,
     BuildingLevel,
@@ -23,9 +21,12 @@ import {
 import {
     AuthenticatedImageDirective,
     BuildingPipe,
+    FormFieldComponent,
     IconComponent,
     InteractiveMapComponent,
     LevelPipe,
+    OptionComponent,
+    SelectComponent,
     TranslatePipe,
 } from '@placeos/components';
 import { EventFormService } from '@placeos/events';
@@ -38,11 +39,8 @@ import { DEFAULT_COLOURS } from '@placeos/explore';
             <div
                 class="border-base-300 bg-base-100 absolute top-2 right-2 left-2 z-10 rounded border p-2 shadow"
             >
-                <mat-form-field
-                    appearance="outline"
-                    class="no-subscript w-full"
-                >
-                    <mat-select
+                <app-form-field class="no-subscript w-full">
+                    <app-select
                         name="location"
                         [ngModel]="level()"
                         (ngModelChange)="setLevel($event)"
@@ -50,7 +48,7 @@ import { DEFAULT_COLOURS } from '@placeos/explore';
                         [placeholder]="'COMMON.LEVEL_ANY' | translate"
                     >
                         @for (lvl of levels(); track lvl) {
-                            <mat-option [value]="lvl">
+                            <app-option [value]="lvl">
                                 <div class="flex flex-col-reverse">
                                     @if (use_region()) {
                                         <div class="text-xs opacity-30">
@@ -65,10 +63,10 @@ import { DEFAULT_COLOURS } from '@placeos/explore';
                                         {{ lvl.display_name || lvl.name }}
                                     </div>
                                 </div>
-                            </mat-option>
+                            </app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
+                    </app-select>
+                </app-form-field>
             </div>
         }
         <div class="absolute inset-0 w-full flex-1">
@@ -132,8 +130,9 @@ import { DEFAULT_COLOURS } from '@placeos/explore';
     imports: [
         CommonModule,
         InteractiveMapComponent,
-        MatFormFieldModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         FormsModule,
         IconComponent,
         TranslatePipe,

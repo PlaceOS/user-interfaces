@@ -17,7 +17,7 @@ for (const enabled of [false, true]) {
             );
             if (enabled)
                 await expect(
-                    details.locator('recurrence-field mat-select'),
+                    details.locator('recurrence-field app-select'),
                 ).toBeVisible();
             await expect(
                 details.locator('duration-field button[duration-field]'),

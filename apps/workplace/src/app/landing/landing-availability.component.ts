@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, inject } from '@angular/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterModule } from '@angular/router';
 import { settingSignal, Space } from '@placeos/common';
 import {
@@ -8,6 +7,7 @@ import {
     BuildingPipe,
     IconComponent,
     LevelPipe,
+    SpinnerComponent,
     TranslatePipe,
 } from '@placeos/components';
 import { ExploreSpacesService } from '@placeos/explore';
@@ -39,7 +39,7 @@ import { LandingStateService } from './landing-state.service';
                     @for (lvl of levels_free(); track lvl) {
                         <button
                             name="landing-view-space"
-                            matRipple
+                            ripple
                             class="border-base-200 bg-base-100 flex w-64 snap-start items-center space-x-2 rounded-sm border p-2 shadow-sm"
                             [routerLink]="['/explore']"
                             [queryParams]="{ level: lvl.id }"
@@ -101,7 +101,7 @@ import { LandingStateService } from './landing-state.service';
                         {{ 'RESOURCE.ROOMS' | translate }}
                     </div>
                     @if (loading_spaces()) {
-                        <mat-spinner diameter="24"></mat-spinner>
+                        <app-spinner diameter="24"></app-spinner>
                     }
                 </div>
             }
@@ -115,7 +115,7 @@ import { LandingStateService } from './landing-state.service';
                     ) {
                         <button
                             name="landing-book-room"
-                            matRipple
+                            ripple
                             class="border-base-200 bg-base-100 flex w-64 snap-start items-center space-x-4 rounded-sm border p-2 shadow-sm"
                             (click)="book(space)"
                         >
@@ -180,7 +180,7 @@ import { LandingStateService } from './landing-state.service';
         TranslatePipe,
         LevelPipe,
         BuildingPipe,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
         RouterModule,
         IconComponent,
         AuthenticatedImageDirective,

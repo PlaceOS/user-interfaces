@@ -13,16 +13,6 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
-import {
-    MatBottomSheet,
-    MatBottomSheetRef,
-} from '@angular/material/bottom-sheet';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { Router } from '@angular/router';
 import { AssetListFieldComponent, AssetStateService } from '@placeos/assets';
 import {
@@ -44,8 +34,12 @@ import {
     UserIdleTimeService,
 } from '@placeos/common';
 import {
+    BottomSheet,
+    FormFieldComponent,
     IconComponent,
     openConfirmModal,
+    OptionComponent,
+    SelectComponent,
     TranslatePipe,
 } from '@placeos/components';
 import { EventFormService } from '@placeos/events';
@@ -56,6 +50,7 @@ import {
 } from '@placeos/form-fields';
 import { FindAvailabilityModalComponent } from '@placeos/users';
 
+import { Dialog, DialogRef } from '@angular/cdk/dialog';
 import { MeetingFormDetailsComponent } from 'libs/events/src/lib/meeting-form-details.component';
 import { MeetingFlowConfirmModalComponent } from './meeting-flow-confirm-modal.component';
 import { MeetingFlowConfirmComponent } from './meeting-flow-confirm.component';
@@ -95,7 +90,7 @@ import { MeetingFlowConfirmComponent } from './meeting-flow-confirm.component';
                                 <button
                                     icon
                                     name="toggle-details-meeting"
-                                    matRipple
+                                    ripple
                                     (click)="
                                         hide_block.details = !hide_block.details
                                     "
@@ -137,7 +132,7 @@ import { MeetingFlowConfirmComponent } from './meeting-flow-confirm.component';
                                     </div>
                                     <div class="w-px flex-1"></div>
                                     <button
-                                        matRipple
+                                        ripple
                                         name="find-attendee-availability"
                                         class="text-info bg-none text-xs underline"
                                         (click)="findAvailableTime()"
@@ -147,7 +142,7 @@ import { MeetingFlowConfirmComponent } from './meeting-flow-confirm.component';
                                     <button
                                         icon
                                         name="toggle-attendees-meeting"
-                                        matRipple
+                                        ripple
                                         (click)="
                                             hide_block.attendees =
                                                 !hide_block.attendees
@@ -181,20 +176,22 @@ import { MeetingFlowConfirmComponent } from './meeting-flow-confirm.component';
                                         [flags]="true"
                                     ></a-user-list-field>
                                     @if (can_notify_new_attendees_only()) {
-                                        <mat-checkbox
-                                            name="notify-new-attendees-only"
-                                            [(ngModel)]="
-                                                notify_new_attendees_only
-                                            "
-                                            [ngModelOptions]="{
-                                                standalone: true,
-                                            }"
-                                        >
+                                        <label class="flex items-center gap-2">
+                                            <input
+                                                type="checkbox"
+                                                name="notify-new-attendees-only"
+                                                [(ngModel)]="
+                                                    notify_new_attendees_only
+                                                "
+                                                [ngModelOptions]="{
+                                                    standalone: true,
+                                                }"
+                                            />
                                             {{
                                                 'CALENDAR_EVENT.NOTIFY_NEW_ATTENDEES_ONLY'
                                                     | translate
                                             }}
-                                        </mat-checkbox>
+                                        </label>
                                     }
                                 </div>
                             </section>
@@ -213,7 +210,7 @@ import { MeetingFlowConfirmComponent } from './meeting-flow-confirm.component';
                                 <button
                                     icon
                                     name="toggle-spaces-meeting"
-                                    matRipple
+                                    ripple
                                     (click)="
                                         hide_block.resources =
                                             !hide_block.resources
@@ -272,7 +269,7 @@ import { MeetingFlowConfirmComponent } from './meeting-flow-confirm.component';
                                     <button
                                         icon
                                         name="toggle-catering-meeting"
-                                        matRipple
+                                        ripple
                                         (click)="
                                             hide_block.catering =
                                                 !hide_block.catering
@@ -313,12 +310,9 @@ import { MeetingFlowConfirmComponent } from './meeting-flow-confirm.component';
                                     @if (
                                         model().catering?.length && has_codes()
                                     ) {
-                                        <mat-form-field
-                                            appearance="outline"
-                                            class="mt-2 w-full"
-                                            (openedChange)="focusInput()"
-                                        >
-                                            <mat-select
+                                        <app-form-field class="mt-2 w-full">
+                                            <app-select
+                                                (openedChange)="focusInput()"
                                                 [formField]="
                                                     form.catering_charge_code
                                                 "
@@ -329,6 +323,7 @@ import { MeetingFlowConfirmComponent } from './meeting-flow-confirm.component';
                                             >
                                                 <input
                                                     #input
+                                                    select-search
                                                     class="border-base-200 bg-base-100 sticky top-0 z-50 w-full rounded-none border-x-0 border-t-0 border-b px-4 py-3 text-base focus:border-b"
                                                     [ngModel]="code_filter()"
                                                     (ngModelChange)="
@@ -342,29 +337,25 @@ import { MeetingFlowConfirmComponent } from './meeting-flow-confirm.component';
                                                             | translate
                                                     "
                                                 />
-                                                <mat-option
-                                                    class="hidden"
-                                                ></mat-option>
                                                 @for (
                                                     code of filtered_codes();
                                                     track code
                                                 ) {
-                                                    <mat-option [value]="code">
+                                                    <app-option [value]="code">
                                                         {{ code }}
-                                                    </mat-option>
+                                                    </app-option>
                                                 }
-                                            </mat-select>
-                                            <mat-error>
+                                            </app-select>
+                                            <div error>
                                                 {{
                                                     'CALENDAR_EVENT.CATERING_CHARGE_CODE_REQUIRED'
                                                         | translate
                                                 }}
-                                            </mat-error>
-                                        </mat-form-field>
+                                            </div>
+                                        </app-form-field>
                                     }
                                     @if (model().catering?.length) {
-                                        <mat-form-field
-                                            appearance="outline"
+                                        <app-form-field
                                             class="w-full"
                                             [class.mt-2]="
                                                 !(
@@ -374,7 +365,6 @@ import { MeetingFlowConfirmComponent } from './meeting-flow-confirm.component';
                                             "
                                         >
                                             <textarea
-                                                matInput
                                                 [formField]="
                                                     form.catering_notes
                                                 "
@@ -383,13 +373,13 @@ import { MeetingFlowConfirmComponent } from './meeting-flow-confirm.component';
                                                         | translate
                                                 "
                                             ></textarea>
-                                            <mat-error>
+                                            <div error>
                                                 {{
                                                     'CALENDAR_EVENT.CATERING_NOTES_REQUIRED'
                                                         | translate
                                                 }}
-                                            </mat-error>
-                                        </mat-form-field>
+                                            </div>
+                                        </app-form-field>
                                     }
                                 </div>
                             </section>
@@ -409,7 +399,7 @@ import { MeetingFlowConfirmComponent } from './meeting-flow-confirm.component';
                                     <button
                                         icon
                                         name="toggle-assets-meeting"
-                                        matRipple
+                                        ripple
                                         (click)="
                                             hide_block.assets =
                                                 !hide_block.assets
@@ -471,7 +461,7 @@ import { MeetingFlowConfirmComponent } from './meeting-flow-confirm.component';
                                     <div class="w-px flex-1"></div>
                                     <button
                                         type="button"
-                                        matRipple
+                                        ripple
                                         name="reset-notes-meeting"
                                         class="text-info bg-none text-xs underline"
                                         (click)="resetNotes()"
@@ -502,7 +492,7 @@ import { MeetingFlowConfirmComponent } from './meeting-flow-confirm.component';
                             <button
                                 btn
                                 name="open-meeting-confirm"
-                                matRipple
+                                ripple
                                 confirm
                                 class="mb-2 w-full sm:mb-0 sm:w-auto"
                                 (click)="viewConfirm()"
@@ -512,7 +502,7 @@ import { MeetingFlowConfirmComponent } from './meeting-flow-confirm.component';
                             <button
                                 btn
                                 name="clear-form-meeting"
-                                matRipple
+                                ripple
                                 clear-form
                                 class="inverse w-full sm:w-auto"
                                 (click)="clearForm()"
@@ -533,20 +523,17 @@ import { MeetingFlowConfirmComponent } from './meeting-flow-confirm.component';
         CommonModule,
         TranslatePipe,
         IconComponent,
-        MatRippleModule,
-        MatCheckboxModule,
         RichTextInputComponent,
         AssetListFieldComponent,
         CateringListFieldComponent,
-        MatFormFieldModule,
-        MatInputModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         FormsModule,
         FormField,
         SpaceListFieldComponent,
         UserListFieldComponent,
         MeetingFormDetailsComponent,
-        UserListFieldComponent,
     ],
 })
 export class MeetingFlowFormComponent extends AsyncHandler implements OnInit {
@@ -555,14 +542,14 @@ export class MeetingFlowFormComponent extends AsyncHandler implements OnInit {
     private _assets = inject(AssetStateService);
     private _settings = inject(SettingsService);
     private _router = inject(Router);
-    private _dialog = inject(MatDialog);
-    private _bottom_sheet = inject(MatBottomSheet);
+    private _dialog = inject(Dialog);
+    private _bottom_sheet = inject(BottomSheet);
     private _org = inject(OrganisationService);
     private _idle = inject(UserIdleTimeService);
     private _injector = inject(Injector);
 
-    public sheet_ref: MatBottomSheetRef<any>;
-    public dialog_ref: MatDialogRef<any>;
+    public sheet_ref: DialogRef<unknown, any>;
+    public dialog_ref: DialogRef<unknown, any>;
     public hide_block: Record<string, boolean> = {};
     public code_filter = signal('');
     public invalid_assets = signal<string[]>([]);
@@ -727,7 +714,7 @@ export class MeetingFlowFormComponent extends AsyncHandler implements OnInit {
                 MeetingFlowConfirmModalComponent,
             );
             this.dialog_ref.componentInstance.show_close.set(true);
-            this.dialog_ref.afterClosed().subscribe((value) => {
+            this.dialog_ref.closed.subscribe((value) => {
                 if (value) {
                     this.unsubWith('idle');
                     this._router.navigate(['/book', 'meeting', 'success']);
@@ -738,8 +725,8 @@ export class MeetingFlowFormComponent extends AsyncHandler implements OnInit {
             this.sheet_ref = this._bottom_sheet.open(
                 MeetingFlowConfirmComponent,
             );
-            this.sheet_ref.instance.show_close.set(true);
-            this.sheet_ref.afterDismissed().subscribe((value) => {
+            this.sheet_ref.componentInstance.show_close.set(true);
+            this.sheet_ref.closed.subscribe((value) => {
                 if (value) {
                     this.unsubWith('idle');
                     this._router.navigate(['/book', 'meeting', 'success']);
@@ -978,7 +965,7 @@ export class MeetingFlowFormComponent extends AsyncHandler implements OnInit {
                 duration,
             },
         });
-        ref.afterClosed().subscribe((d) => {
+        ref.closed.subscribe((d) => {
             if (!d) return;
             this.model.update((m) => ({
                 ...m,

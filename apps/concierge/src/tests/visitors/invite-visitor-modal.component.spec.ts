@@ -1,9 +1,9 @@
 import { signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { BookingFormService } from 'libs/bookings/src/lib/booking-form.service';
 import { VisitorInviteFormComponent } from 'libs/bookings/src/lib/visitor-invite-form.component';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { InviteVisitorModalComponent } from '../../app/visitors/invite-visitor-modal.component';
 
 describe('InviteVisitorModalComponent', () => {
@@ -24,11 +24,11 @@ describe('InviteVisitorModalComponent', () => {
             imports: [InviteVisitorModalComponent],
             providers: [
                 {
-                    provide: MAT_DIALOG_DATA,
+                    provide: DIALOG_DATA,
                     useValue: { date: 1 },
                 },
                 {
-                    provide: MatDialogRef,
+                    provide: DialogRef,
                     useValue: { close: vi.fn() },
                 },
                 {

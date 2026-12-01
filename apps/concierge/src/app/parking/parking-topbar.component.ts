@@ -17,16 +17,16 @@ import {
     SettingsService,
 } from '@placeos/common';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     BuildingPipe,
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { DateOptionsComponent } from '@placeos/form-fields';
@@ -59,19 +59,19 @@ import {
             </h2>
             <div class="w-px flex-1"></div>
             @if (section() === 'events' && view() !== 'map') {
-                <mat-form-field appearance="outline" class="no-subscript w-32">
-                    <mat-select
+                <app-form-field class="no-subscript w-32">
+                    <app-select
                         [ngModel]="period()"
                         (ngModelChange)="setPeriod($event)"
                     >
-                        <mat-option value="day">
+                        <app-option value="day">
                             {{ 'COMMON.DAY' | translate }}
-                        </mat-option>
-                        <mat-option value="week">
+                        </app-option>
+                        <app-option value="week">
                             {{ 'COMMON.WEEK' | translate }}
-                        </mat-option>
-                    </mat-select>
-                </mat-form-field>
+                        </app-option>
+                    </app-select>
+                </app-form-field>
             }
             <searchbar
                 [model]="options().search"
@@ -80,7 +80,7 @@ import {
             @if (view() === 'spaces') {
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="w-40 space-x-2"
                     data-shortcut="new"
                     (click)="newParkingSpace()"
@@ -94,7 +94,7 @@ import {
             @if (view() === 'users') {
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="w-40 space-x-2"
                     data-shortcut="new"
                     (click)="newParkingUser()"
@@ -108,7 +108,7 @@ import {
             @if (view() === 'fleet') {
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="w-52 space-x-2"
                     data-shortcut="new"
                     (click)="newFleetVehicle()"
@@ -123,7 +123,7 @@ import {
                 @if (can_view_requests) {
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="w-44 space-x-2"
                         data-shortcut="new"
                         (click)="newRequest()"
@@ -138,7 +138,7 @@ import {
                 } @else {
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="w-48 space-x-2"
                         data-shortcut="new"
                         (click)="newReservation()"
@@ -156,24 +156,24 @@ import {
                 <div class="mr-2 flex items-center">
                     <a
                         btn
-                        matRipple
+                        ripple
                         name="deals-list"
                         class="rounded-l rounded-r-none px-2"
                         [class.inverse]="view() === 'map'"
                         [routerLink]="['events', 'list']"
-                        [matTooltip]="'COMMON.LIST' | translate"
+                        [appTooltip]="'COMMON.LIST' | translate"
                         [attr.aria-label]="'COMMON.LIST' | translate"
                     >
                         <icon class="text-2xl">list</icon>
                     </a>
                     <a
                         btn
-                        matRipple
+                        ripple
                         name="deals-grid"
                         class="rounded-l-none rounded-r px-2"
                         [class.inverse]="view() !== 'map'"
                         [routerLink]="['events', 'map']"
-                        [matTooltip]="'COMMON.MAP' | translate"
+                        [appTooltip]="'COMMON.MAP' | translate"
                         [attr.aria-label]="'COMMON.MAP' | translate"
                     >
                         <icon class="text-2xl">map</icon>
@@ -181,15 +181,15 @@ import {
                 </div>
             }
             @if (!hide_level_selector_on_booking_list()) {
-                <mat-form-field appearance="outline" class="no-subscript w-56">
+                <app-form-field class="no-subscript w-56">
                     @if (view() === 'map') {
-                        <mat-select
+                        <app-select
                             [ngModel]="selected_zone()"
                             (ngModelChange)="updateSingleZone($event)"
                             [placeholder]="'COMMON.LEVEL_SELECT' | translate"
                         >
                             @for (level of levels(); track level) {
-                                <mat-option [value]="level.id">
+                                <app-option [value]="level.id">
                                     <div class="flex flex-col-reverse">
                                         @if (use_region) {
                                             <div class="text-xs opacity-70">
@@ -208,11 +208,11 @@ import {
                                             }}
                                         </div>
                                     </div>
-                                </mat-option>
+                                </app-option>
                             }
-                        </mat-select>
+                        </app-select>
                     } @else {
-                        <mat-select
+                        <app-select
                             [(ngModel)]="zones"
                             (ngModelChange)="updateZones($event)"
                             [disabled]="
@@ -222,7 +222,7 @@ import {
                             multiple
                         >
                             @for (level of levels(); track level) {
-                                <mat-option [value]="level.id">
+                                <app-option [value]="level.id">
                                     <div class="flex flex-col-reverse">
                                         @if (use_region) {
                                             <div class="text-xs opacity-70">
@@ -241,11 +241,11 @@ import {
                                             }}
                                         </div>
                                     </div>
-                                </mat-option>
+                                </app-option>
                             }
-                        </mat-select>
+                        </app-select>
                     }
-                </mat-form-field>
+                </app-form-field>
             }
             <div class="w-px min-w-2 flex-1"></div>
             @if (section() === 'manage') {
@@ -258,8 +258,8 @@ import {
                         <button
                             icon
                             default
-                            matRipple
-                            [matTooltip]="
+                            ripple
+                            [appTooltip]="
                                 'APP.CONCIERGE.PARKING_CSV_UPLOAD' | translate
                             "
                             [disabled]="!options().zones?.length"
@@ -286,9 +286,9 @@ import {
                         <button
                             icon
                             default
-                            matRipple
+                            ripple
                             (click)="downloadSpacesCSV()"
-                            [matTooltip]="
+                            [appTooltip]="
                                 'APP.CONCIERGE.PARKING_CSV_DOWNLOAD' | translate
                             "
                             [attr.aria-label]="
@@ -301,9 +301,9 @@ import {
                     <button
                         icon
                         default
-                        matRipple
+                        ripple
                         (click)="manageRestrictions()"
-                        [matTooltip]="
+                        [appTooltip]="
                             'APP.CONCIERGE.PARKING_BOOKING_RULES' | translate
                         "
                         [attr.aria-label]="
@@ -317,7 +317,7 @@ import {
             @if (section() === 'events' && !hide_availability_counter) {
                 <div
                     class="border-base-300 mr-2 flex items-center space-x-2 rounded-md border py-1 pr-1 pl-3 text-sm"
-                    matTooltip="Parking Spaces Occupied"
+                    appTooltip="Parking Spaces Occupied"
                 >
                     @let occupied = occupied_bookings().length || 0;
                     @let total = spaces().length || 0;
@@ -355,7 +355,7 @@ import {
                 @for (filter of filter_options; track filter.value) {
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="h-8 min-w-24 flex-1 rounded-lg px-3"
                         [class.inverse]="
                             options().request_filter !== filter.value
@@ -374,11 +374,6 @@ import {
                 min-width: 0;
                 padding: 0 0.85rem;
             }
-
-            mat-form-field {
-                height: 3.25em;
-                width: 8em;
-            }
         `,
     ],
     imports: [
@@ -386,12 +381,12 @@ import {
         CommonModule,
         FormsModule,
         DateOptionsComponent,
-        MatTooltipModule,
-        MatRippleModule,
+        TooltipDirective,
         IconComponent,
         BuildingPipe,
-        MatFormFieldModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         SearchbarComponent,
         TranslatePipe,
         RouterModule,
@@ -406,7 +401,7 @@ export class ParkingTopbarComponent extends AsyncHandler implements OnInit {
     /** Writes filters to the URL after the page transition */
     private readonly _setQueryParams = queryParamsWriter();
     private _settings = inject(SettingsService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
 
     private readonly _ready = signal(false);
     private readonly _query_params = toSignal(this._route.queryParamMap, {

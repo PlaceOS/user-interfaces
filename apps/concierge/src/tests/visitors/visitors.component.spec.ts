@@ -1,14 +1,16 @@
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { MockComponent, MockModule, MockProvider } from 'ng-mocks';
+import { MockComponent, MockProvider } from 'ng-mocks';
 
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTabsModule } from '@angular/material/tabs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { OrganisationService, SettingsService } from '@placeos/common';
+import {
+    FormFieldComponent,
+    OptionComponent,
+    ProgressBarComponent,
+    SelectComponent,
+} from '@placeos/components';
 import { DateOptionsComponent } from '@placeos/form-fields';
 import { ApplicationSidebarComponent } from '../../app/ui/app-sidebar.component';
 import { SearchbarComponent } from '../../app/ui/searchbar.component';
@@ -58,10 +60,10 @@ describe('VisitorsComponent', () => {
             MockComponent(DateOptionsComponent),
         ],
         imports: [
-            MatProgressBarModule,
-            MockModule(MatTabsModule),
-            MockModule(MatFormFieldModule),
-            MockModule(MatSelectModule),
+            ProgressBarComponent,
+            MockComponent(FormFieldComponent),
+            MockComponent(SelectComponent),
+            MockComponent(OptionComponent),
             FormsModule,
         ],
     });

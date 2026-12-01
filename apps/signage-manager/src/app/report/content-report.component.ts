@@ -5,11 +5,13 @@ import {
     LOCALE_ID,
     resource,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterLink } from '@angular/router';
 import { i18n } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    SpinnerComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import type { SignageMedia } from '@placeos/ts-client';
 import { format } from 'date-fns';
 import {
@@ -67,7 +69,7 @@ interface ReportSection {
                     icon
                     default
                     type="button"
-                    matRipple
+                    ripple
                     [disabled]="report.isLoading()"
                     [attr.aria-label]="'COMMON.REFRESH' | translate"
                     (click)="report.reload()"
@@ -80,7 +82,7 @@ interface ReportSection {
                     class="flex flex-1 flex-col items-center justify-center gap-3 opacity-70"
                     role="status"
                 >
-                    <mat-spinner diameter="32" aria-hidden="true" />
+                    <app-spinner diameter="32" aria-hidden="true" />
                     <p>
                         {{ 'SIGNAGE_MANAGER.REPORT_LOADING' | translate }}
                     </p>
@@ -145,7 +147,7 @@ interface ReportSection {
                                         <li>
                                             @if (row.route) {
                                                 <a
-                                                    matRipple
+                                                    ripple
                                                     class="hover:bg-base-200 block rounded px-2 py-1.5"
                                                     [routerLink]="row.route"
                                                     queryParamsHandling="merge"
@@ -164,7 +166,7 @@ interface ReportSection {
                                             } @else if (row.media) {
                                                 <button
                                                     type="button"
-                                                    matRipple
+                                                    ripple
                                                     class="hover:bg-base-200 block w-full rounded px-2 py-1.5 text-left"
                                                     (click)="preview(row.media)"
                                                 >
@@ -209,13 +211,7 @@ interface ReportSection {
             }
         </div>
     `,
-    imports: [
-        MatProgressSpinnerModule,
-        MatRippleModule,
-        RouterLink,
-        IconComponent,
-        TranslatePipe,
-    ],
+    imports: [SpinnerComponent, RouterLink, IconComponent, TranslatePipe],
 })
 export class ContentReportComponent {
     private readonly _inventory_service = inject(SignageInventoryService);

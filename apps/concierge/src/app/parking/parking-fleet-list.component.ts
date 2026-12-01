@@ -1,10 +1,9 @@
 import { Component, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     IconComponent,
+    ProgressBarComponent,
     SimpleTableComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { ParkingStateService } from './parking-state.service';
@@ -13,7 +12,7 @@ import { ParkingStateService } from './parking-state.service';
     selector: 'parking-fleet-list',
     template: `
         <div class="w-fit min-w-full px-8">
-            <mat-progress-bar
+            <app-progress-bar
                 [class.opacity-0]="!loading().includes('fleet')"
                 class="w-full transition-opacity duration-(--motion-fast)"
             />
@@ -74,9 +73,9 @@ import { ParkingStateService } from './parking-state.service';
                     <button
                         icon
                         default
-                        matRipple
+                        ripple
                         (click)="editFleetVehicle(row)"
-                        [matTooltip]="
+                        [appTooltip]="
                             'APP.CONCIERGE.PARKING_FLEET_EDIT' | translate
                         "
                         [attr.aria-label]="
@@ -90,7 +89,7 @@ import { ParkingStateService } from './parking-state.service';
                         default
                         error
                         (click)="removeFleetVehicle(row)"
-                        [matTooltip]="
+                        [appTooltip]="
                             'APP.CONCIERGE.PARKING_FLEET_REMOVE' | translate
                         "
                         [attr.aria-label]="
@@ -106,9 +105,8 @@ import { ParkingStateService } from './parking-state.service';
     `,
     styles: [``],
     imports: [
-        MatRippleModule,
-        MatProgressBarModule,
-        MatTooltipModule,
+        ProgressBarComponent,
+        TooltipDirective,
         IconComponent,
         SimpleTableComponent,
         TranslatePipe,

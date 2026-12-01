@@ -1,4 +1,3 @@
-import { COMMA, ENTER } from '@angular/cdk/keycodes';
 import {
     Component,
     computed,
@@ -14,7 +13,6 @@ import {
 } from '@angular/core';
 import { outputToObservable } from '@angular/core/rxjs-interop';
 import { ControlValueAccessor, FormsModule } from '@angular/forms';
-import { MatDialog } from '@angular/material/dialog';
 import {
     AsyncHandler,
     csvToJson,
@@ -29,13 +27,6 @@ import {
 import { first } from 'rxjs/operators';
 
 import { CommonModule } from '@angular/common';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatChipsModule } from '@angular/material/chips';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatRadioModule } from '@angular/material/radio';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     toVisitorInternalOrExternal,
     User,
@@ -44,7 +35,16 @@ import {
 } from '@placeos/common';
 import { authority, queryUsers } from '@placeos/ts-client';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { openConfirmModal } from 'libs/components/src/lib/confirm-modal.component';
+import {
+    AutocompleteComponent,
+    AutocompleteTriggerDirective,
+} from 'libs/components/src/lib/controls/autocomplete.component';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { UserAvatarComponent } from 'libs/components/src/lib/user-avatar.component';
@@ -59,6 +59,8 @@ function validateEmail(email) {
         /^(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
     return re.test(email);
 }
+
+let next_id = 0;
 
 const ACCEPTED_FILE_TYPES = ['text/csv', 'text/plain'];
 /** Most external visitors kept in the user's `visitor-invitees` setting */
@@ -118,79 +120,66 @@ export function isInternalEmail(email = '', domains: string[]) {
     template: `
         <div class="mb-4" form-field [attr.disabled]="disabled()">
             <div search>
-                <mat-form-field
-                    class="w-full"
-                    appearance="outline"
-                    matAutocompleteOrigin
-                    #origin="matAutocompleteOrigin"
-                >
-                    <mat-chip-grid
-                        #chipList
+                <app-form-field class="w-full">
+                    <div
+                        class="flex min-w-0 flex-1 flex-wrap items-center gap-2 py-2"
+                        role="list"
                         [attr.aria-label]="'FORM.USER_SELECTION' | translate"
-                        [disabled]="disabled()"
                     >
                         @for (item of active_list(); track $index) {
-                            <mat-chip-row
+                            <span
                                 user
-                                [class.bg-base-200]="!item.is_external"
+                                class="chip"
+                                role="listitem"
                                 [class.bg-warning]="item.is_external"
-                                (removed)="removeUser($index)"
-                                [matTooltip]="item.email"
+                                [class.text-warning-content]="item.is_external"
+                                [appTooltip]="item.email"
                             >
-                                <div
-                                    class="flex items-center space-x-2"
-                                    [class.text-base-content!]="
-                                        !item.is_external
-                                    "
-                                    [class.text-warning-content!]="
-                                        item.is_external
-                                    "
-                                >
-                                    <div>{{ item.name || item.email }}</div>
-                                </div>
-                                <button
-                                    matChipRemove
-                                    remove
-                                    [class.text-base-content!]="
-                                        !item.is_external
-                                    "
-                                    [class.text-warning-content!]="
-                                        item.is_external
-                                    "
-                                    [attr.aria-label]="
-                                        'COMMON.REMOVE_ITEM'
-                                            | translate
-                                                : {
-                                                      item:
-                                                          item.name ||
-                                                          item.email,
-                                                  }
-                                    "
-                                >
-                                    <icon>cancel</icon>
-                                </button>
-                            </mat-chip-row>
+                                <span class="chip-text">{{
+                                    item.name || item.email
+                                }}</span>
+                                @if (!disabled()) {
+                                    <button
+                                        type="button"
+                                        remove
+                                        class="chip-action"
+                                        [attr.aria-label]="
+                                            'COMMON.REMOVE_ITEM'
+                                                | translate
+                                                    : {
+                                                          item:
+                                                              item.name ||
+                                                              item.email,
+                                                      }
+                                        "
+                                        (click)="removeUser($index)"
+                                    >
+                                        <icon>cancel</icon>
+                                    </button>
+                                }
+                            </span>
                         }
-                    </mat-chip-grid>
-                    <input
-                        #search_field
-                        [placeholder]="'FORM.USER_LIST_PLACEHOLDER' | translate"
-                        name="user_email"
-                        [ngModel]="search()"
-                        (ngModelChange)="updateSearch($event)"
-                        [disabled]="disabled()"
-                        [matAutocomplete]="auto"
-                        [matChipInputFor]="chipList"
-                        [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
-                        (matChipInputTokenEnd)="addUserFromEmail($event.value)"
-                    />
+                        <input
+                            #search_field
+                            class="chip-input"
+                            [placeholder]="
+                                'FORM.USER_LIST_PLACEHOLDER' | translate
+                            "
+                            name="user_email"
+                            [ngModel]="search()"
+                            (ngModelChange)="updateSearch($event)"
+                            [disabled]="disabled()"
+                            [appAutocomplete]="auto"
+                            (keydown)="onKeydown($event, search_field)"
+                        />
+                    </div>
                     @if (loading()) {
-                        <mat-spinner diameter="24" matSuffix></mat-spinner>
+                        <app-spinner diameter="24" suffix></app-spinner>
                     }
-                </mat-form-field>
-                <mat-autocomplete
-                    #auto="matAutocomplete"
-                    (optionSelected)="onOptionSelected($event.option.value)"
+                </app-form-field>
+                <app-autocomplete
+                    #auto="appAutocomplete"
+                    (optionSelected)="onOptionSelected($event.value)"
                 >
                     @if (search_valid_email()) {
                         <!--
@@ -198,18 +187,15 @@ export function isInternalEmail(email = '', domains: string[]) {
                             value to the input, so the search text is gone by the time
                             a click handler would run
                         -->
-                        <mat-option [value]="search()">
+                        <app-option [value]="search()">
                             {{
                                 'FORM.USER_LIST_ADD_EXTERNAL'
                                     | translate: { email: search() }
                             }}
-                        </mat-option>
+                        </app-option>
                     }
                     @for (user of user_list(); track user) {
-                        <mat-option
-                            (click)="addUser(user)"
-                            class="leading-tight"
-                        >
+                        <app-option [value]="user" class="leading-tight">
                             <div class="flex items-center space-x-2">
                                 <a-user-avatar class="-ml-2" [user]="user" />
                                 <div class="leading-tight">
@@ -228,15 +214,15 @@ export function isInternalEmail(email = '', domains: string[]) {
                                     </div>
                                 </div>
                             </div>
-                        </mat-option>
+                        </app-option>
                     }
-                </mat-autocomplete>
+                </app-autocomplete>
             </div>
             @if (!hide_actions()) {
                 <div class="-mt-4 flex items-center space-x-2" actions>
                     <button
                         btn
-                        matRipple
+                        ripple
                         type="button"
                         name="new-contact"
                         class="inverse flex-1 sm:flex-none"
@@ -261,7 +247,7 @@ export function isInternalEmail(email = '', domains: string[]) {
                     -->
                     <button
                         btn
-                        matRipple
+                        ripple
                         type="button"
                         name="upload-csv"
                         class="inverse relative flex-1 sm:flex-none"
@@ -293,7 +279,7 @@ export function isInternalEmail(email = '', domains: string[]) {
                     </button>
                     <button
                         btn
-                        matRipple
+                        ripple
                         type="button"
                         name="download-template"
                         class="inverse flex-1 sm:flex-none"
@@ -324,18 +310,20 @@ export function isInternalEmail(email = '', domains: string[]) {
                             item of active_list();
                             track item.id || item.email
                         ) {
-                            <mat-checkbox
-                                [ngModel]="getAttendeeInternational(item)"
-                                (ngModelChange)="
-                                    setAttendeeInternational(item, $event)
-                                "
-                                [ngModelOptions]="{
-                                    standalone: true,
-                                }"
-                                [disabled]="disabled()"
-                            >
+                            <label class="flex items-center gap-2">
+                                <input
+                                    type="checkbox"
+                                    [ngModel]="getAttendeeInternational(item)"
+                                    (ngModelChange)="
+                                        setAttendeeInternational(item, $event)
+                                    "
+                                    [ngModelOptions]="{
+                                        standalone: true,
+                                    }"
+                                    [disabled]="disabled()"
+                                />
                                 {{ item.name || item.email }}
-                            </mat-checkbox>
+                            </label>
                         }
                     </div>
                 </div>
@@ -352,23 +340,53 @@ export function isInternalEmail(email = '', domains: string[]) {
                         ) {
                             <div class="flex flex-wrap items-center gap-x-4">
                                 <span>{{ item.name || item.email }}</span>
-                                <mat-radio-group
-                                    [ngModel]="getAttendeeType(item)"
-                                    (ngModelChange)="
-                                        setAttendeeType(item, $event)
+                                <div
+                                    role="radiogroup"
+                                    class="flex items-center gap-4"
+                                    [attr.aria-label]="
+                                        'BOOKINGS.VISITOR_INTERNAL_OR_EXTERNAL'
+                                            | translate
                                     "
-                                    [ngModelOptions]="{
-                                        standalone: true,
-                                    }"
-                                    [disabled]="disabled()"
                                 >
-                                    <mat-radio-button value="internal">
+                                    <label class="flex items-center gap-2">
+                                        <input
+                                            type="radio"
+                                            [name]="radio_name + '-' + $index"
+                                            [attr.name]="
+                                                radio_name + '-' + $index
+                                            "
+                                            value="internal"
+                                            [ngModel]="getAttendeeType(item)"
+                                            (ngModelChange)="
+                                                setAttendeeType(item, $event)
+                                            "
+                                            [ngModelOptions]="{
+                                                standalone: true,
+                                            }"
+                                            [disabled]="disabled()"
+                                        />
                                         {{ 'COMMON.TYPE_INTERNAL' | translate }}
-                                    </mat-radio-button>
-                                    <mat-radio-button value="external">
+                                    </label>
+                                    <label class="flex items-center gap-2">
+                                        <input
+                                            type="radio"
+                                            [name]="radio_name + '-' + $index"
+                                            [attr.name]="
+                                                radio_name + '-' + $index
+                                            "
+                                            value="external"
+                                            [ngModel]="getAttendeeType(item)"
+                                            (ngModelChange)="
+                                                setAttendeeType(item, $event)
+                                            "
+                                            [ngModelOptions]="{
+                                                standalone: true,
+                                            }"
+                                            [disabled]="disabled()"
+                                        />
                                         {{ 'COMMON.TYPE_EXTERNAL' | translate }}
-                                    </mat-radio-button>
-                                </mat-radio-group>
+                                    </label>
+                                </div>
                             </div>
                         }
                     </div>
@@ -380,16 +398,15 @@ export function isInternalEmail(email = '', domains: string[]) {
     providers: [provideValueAccessor(() => UserListFieldComponent)],
     imports: [
         CommonModule,
-        MatFormFieldModule,
-        MatChipsModule,
-        MatAutocompleteModule,
-        MatCheckboxModule,
-        MatRadioModule,
+        FormFieldComponent,
+        AutocompleteComponent,
+        AutocompleteTriggerDirective,
+        OptionComponent,
+        SpinnerComponent,
         FormsModule,
-        MatRippleModule,
         TranslatePipe,
         IconComponent,
-        MatTooltipModule,
+        TooltipDirective,
         UserAvatarComponent,
     ],
 })
@@ -397,7 +414,7 @@ export class UserListFieldComponent
     extends AsyncHandler
     implements ControlValueAccessor
 {
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _settings = inject(SettingsService);
 
     public readonly time = input(Date.now());
@@ -423,12 +440,16 @@ export class UserListFieldComponent
     /** Whether user should download the CSV template */
     public readonly download = output<void>();
 
-    readonly separatorKeysCodes = [ENTER, COMMA] as const;
+    /** Keys that add the typed email as a user */
+    private readonly _separators = ['Enter', ','];
+    /** Start of the `name` of the internal/external radios of each user */
+    public readonly radio_name = `user-list-type-${next_id++}`;
 
     public readonly search = signal('');
 
     private readonly _search_el =
         viewChild<ElementRef<HTMLInputElement>>('search_field');
+    private readonly _autocomplete = viewChild(AutocompleteTriggerDirective);
     private readonly _use_basic_user_search = this._settings.signal(
         'basic_user_search',
         false,
@@ -529,6 +550,20 @@ export class UserListFieldComponent
     /** Update the search text. The search request is debounced */
     public updateSearch(new_value = '') {
         this.search.set(new_value);
+    }
+
+    /**
+     * Add the typed email as a user on a separator key. Ignored while an
+     * option is highlighted, as the key picks the option instead.
+     */
+    public onKeydown(event: KeyboardEvent, input: HTMLInputElement) {
+        if (!this._separators.includes(event.key)) return;
+        if (event.defaultPrevented || this._autocomplete()?.active_id()) {
+            return;
+        }
+        if (!input.value.trim()) return;
+        event.preventDefault();
+        this.addUserFromEmail(input.value.trim());
     }
 
     public addUserFromEmail(email = '') {
@@ -836,9 +871,14 @@ export class UserListFieldComponent
         this._onTouch = fn;
     }
 
-    /** Add the typed email when its option is picked. User options have no value */
+    /** Add the picked user, or the typed email of an external user */
     public onOptionSelected(value: unknown) {
-        if (typeof value === 'string' && value) this.addUserFromEmail(value);
+        if (typeof value === 'string') {
+            if (value) this.addUserFromEmail(value);
+        } else if (value && typeof value === 'object' && 'email' in value) {
+            // An item of `user_list`
+            this.addUser(value as User);
+        }
     }
 
     public displayFn(item): string {
@@ -849,7 +889,7 @@ export class UserListFieldComponent
      * Open modal to add or update user details
      */
     public openNewUserModal(user: User = new User()) {
-        const ref = this._dialog.open<NewUserModalComponent>(
+        const ref = this._dialog.open<unknown, unknown, NewUserModalComponent>(
             NewUserModalComponent,
             {
                 width: 'auto',

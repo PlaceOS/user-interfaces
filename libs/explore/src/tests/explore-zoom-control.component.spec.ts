@@ -1,9 +1,9 @@
 import { Spectator, createComponentFactory } from '@ngneat/spectator/vitest';
-import { MockComponent, MockModule } from 'ng-mocks';
+import { MockComponent, MockDirective } from 'ng-mocks';
 
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 import { ExploreStateService } from '../lib/explore-state.service';
 import { ExploreZoomControlComponent } from '../lib/explore-zoom-control.component';
 
@@ -21,7 +21,7 @@ describe('ExploreZoomControlComponent', () => {
                 },
             },
         ],
-        imports: [MockModule(MatTooltipModule)],
+        imports: [MockDirective(TooltipDirective)],
     });
 
     beforeEach(() => {

@@ -1,10 +1,6 @@
+import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { TestBed } from '@angular/core/testing';
-import {
-    MAT_DIALOG_DATA,
-    MatDialog,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { HotkeysService, setNotifyOutlet } from '@placeos/common';
+import { clearToasts, HotkeysService } from '@placeos/common';
 import { SignageMedia, SignageTemplate } from '@placeos/ts-client';
 import { of } from 'rxjs';
 import { MediaSelectModalComponent } from '../../app/shared/media-select-modal.component';
@@ -21,7 +17,7 @@ describe('TemplateEditModalComponent', () => {
         close: vi.fn(),
     };
     const dialog = {
-        open: vi.fn(() => ({ afterClosed: () => of(selected_media) })),
+        open: vi.fn(() => ({ closed: of(selected_media) })),
         openDialogs: [] as unknown[],
     };
     const hotkeys = { listen: vi.fn(() => ({ unsubscribe() {} })) };
@@ -33,7 +29,7 @@ describe('TemplateEditModalComponent', () => {
             imports: [TemplateEditModalComponent],
             providers: [
                 {
-                    provide: MAT_DIALOG_DATA,
+                    provide: DIALOG_DATA,
                     useValue: {
                         template: new SignageTemplate({
                             id,
@@ -45,8 +41,8 @@ describe('TemplateEditModalComponent', () => {
                         onAdd,
                     },
                 },
-                { provide: MatDialog, useValue: dialog },
-                { provide: MatDialogRef, useValue: dialog_ref },
+                { provide: Dialog, useValue: dialog },
+                { provide: DialogRef, useValue: dialog_ref },
                 { provide: HotkeysService, useValue: hotkeys },
             ],
         })
@@ -64,17 +60,7 @@ describe('TemplateEditModalComponent', () => {
         dialog.openDialogs = [dialog_ref];
         onEdit.mockResolvedValue(new SignageTemplate({ id: 'template-1' }));
         onAdd.mockResolvedValue(new SignageTemplate({ id: 'template-1' }));
-        setNotifyOutlet(
-            {
-                open: vi.fn(() => ({
-                    onAction: () => ({
-                        subscribe: () => ({ unsubscribe() {} }),
-                    }),
-                    dismiss() {},
-                })),
-            } as any,
-            true,
-        );
+        clearToasts();
         TestBed.resetTestingModule();
     });
 

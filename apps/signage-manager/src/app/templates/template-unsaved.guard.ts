@@ -1,5 +1,5 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { inject } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { CanDeactivateFn } from '@angular/router';
 import { i18n } from '@placeos/common';
 import { openConfirmModal } from '@placeos/components';
@@ -12,7 +12,7 @@ import { SignageTemplateService } from './signage-template.service';
  */
 export const templateUnsavedGuard: CanDeactivateFn<unknown> = async () => {
     const service = inject(SignageTemplateService);
-    const dialog = inject(MatDialog);
+    const dialog = inject(Dialog);
     if (!service.template_layout_dirty()) return true;
     const result = await openConfirmModal(
         {

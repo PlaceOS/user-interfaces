@@ -1,9 +1,5 @@
+import { DIALOG_DATA, Dialog, DialogRef } from '@angular/cdk/dialog';
 import { TestBed } from '@angular/core/testing';
-import {
-    MAT_DIALOG_DATA,
-    MatDialog,
-    MatDialogRef,
-} from '@angular/material/dialog';
 import { SignageGroupAccessModalComponent } from '../../app/groups/signage-group-access-modal.component';
 import { SignageGroupAdminService } from '../../app/groups/signage-group-admin.service';
 
@@ -20,9 +16,9 @@ describe('SignageGroupAccessModalComponent', () => {
     function create() {
         TestBed.configureTestingModule({
             providers: [
-                { provide: MAT_DIALOG_DATA, useValue: { group } },
-                { provide: MatDialogRef, useValue: dialog_ref },
-                { provide: MatDialog, useValue: dialog },
+                { provide: DIALOG_DATA, useValue: { group } },
+                { provide: DialogRef, useValue: dialog_ref },
+                { provide: Dialog, useValue: dialog },
                 { provide: SignageGroupAdminService, useValue: service_stub },
             ],
         }).overrideComponent(SignageGroupAccessModalComponent, {
@@ -121,12 +117,12 @@ describe('SignageGroupAccessModalComponent', () => {
 
     it('changes the permissions of a mapping', async () => {
         dialog.open.mockReturnValue({
-            afterClosed: () => ({
+            closed: {
                 subscribe: (handler: (value: unknown) => void) => {
                     Promise.resolve().then(() => handler({ permissions: 64 }));
                     return { unsubscribe: vi.fn() };
                 },
-            }),
+            },
         });
         const component = await make();
 

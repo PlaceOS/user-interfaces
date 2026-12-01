@@ -1,6 +1,5 @@
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { Component, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatMenuModule } from '@angular/material/menu';
 import { ShortURL } from '@placeos/common';
 import {
     CustomTooltipComponent,
@@ -73,7 +72,7 @@ import { UrlManagementService } from './url-management.service';
                 <button
                     icon
                     default
-                    matRipple
+                    ripple
                     customTooltip
                     [content]="qr_menu"
                     [attr.aria-label]="'COMMON.SHOW_QR_CODE' | translate"
@@ -114,7 +113,7 @@ import { UrlManagementService } from './url-management.service';
                         </div>
                         <button
                             btn
-                            matRipple
+                            ripple
                             class="mx-4 my-2 w-[calc(100%-2rem)]"
                             (click)="print()"
                         >
@@ -126,40 +125,45 @@ import { UrlManagementService } from './url-management.service';
                     btn
                     icon
                     default
-                    matRipple
-                    [matMenuTriggerFor]="menu"
+                    ripple
+                    [cdkMenuTriggerFor]="menu"
                     [attr.aria-label]="'COMMON.MORE_OPTIONS' | translate"
                 >
                     <icon>more_vert</icon>
                 </button>
-                <mat-menu #menu="matMenu">
-                    <button mat-menu-item (click)="edit(row)">
-                        <div class="flex items-center space-x-2">
-                            <icon>edit</icon>
-                            <span>{{
-                                'APP.CONCIERGE.URLS_EDIT' | translate
-                            }}</span>
-                        </div>
-                    </button>
-                    <button mat-menu-item (click)="remove(row)">
-                        <div class="flex items-center space-x-2 text-red-500">
-                            <icon class="text-error">delete</icon>
-                            <span>{{
-                                'APP.CONCIERGE.URLS_REMOVE' | translate
-                            }}</span>
-                        </div>
-                    </button>
-                </mat-menu>
+                <ng-template #menu
+                    ><div cdkMenu>
+                        <button cdkMenuItem (click)="edit(row)">
+                            <div class="flex items-center space-x-2">
+                                <icon>edit</icon>
+                                <span>{{
+                                    'APP.CONCIERGE.URLS_EDIT' | translate
+                                }}</span>
+                            </div>
+                        </button>
+                        <button cdkMenuItem (click)="remove(row)">
+                            <div
+                                class="flex items-center space-x-2 text-red-500"
+                            >
+                                <icon class="text-error">delete</icon>
+                                <span>{{
+                                    'APP.CONCIERGE.URLS_REMOVE' | translate
+                                }}</span>
+                            </div>
+                        </button>
+                    </div></ng-template
+                >
             </div>
         </ng-template>
     `,
     styles: [``],
     imports: [
         SimpleTableComponent,
-        MatMenuModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
         IconComponent,
         TranslatePipe,
-        MatRippleModule,
         CustomTooltipComponent,
         SafePipe,
         PrintableComponent,

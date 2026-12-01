@@ -1,10 +1,10 @@
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Spectator, createComponentFactory } from '@ngneat/spectator/vitest';
 
 vi.mock('@placeos/ts-client', { spy: true });
 
 import { authority } from '@placeos/ts-client';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ImageViewerComponent } from '../lib/image-viewer.component';
 
 const TEST_URL = 'https://images.example.com/photo.png';
@@ -14,8 +14,8 @@ describe('ImageViewerComponent', () => {
     const createComponent = createComponentFactory({
         component: ImageViewerComponent,
         providers: [
-            { provide: MAT_DIALOG_DATA, useValue: TEST_URL },
-            { provide: MatDialogRef, useValue: { close: vi.fn() } },
+            { provide: DIALOG_DATA, useValue: TEST_URL },
+            { provide: DialogRef, useValue: { close: vi.fn() } },
         ],
     });
 

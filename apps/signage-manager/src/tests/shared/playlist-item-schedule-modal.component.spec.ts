@@ -1,9 +1,9 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { DatePipe } from '@angular/common';
 import { Component, Pipe, PipeTransform, input, output } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { By } from '@angular/platform-browser';
-import { setNotifyOutlet } from '@placeos/common';
+import { clearToasts, toasts } from '@placeos/common';
 import { SignagePlaylistItemSchedule } from '@placeos/ts-client';
 import {
     PlaylistItemScheduleModalComponent,
@@ -40,11 +40,6 @@ class TranslateStubPipe implements PipeTransform {
     }
 }
 
-const notify_open = vi.fn(() => ({
-    onAction: () => ({ subscribe: () => ({ unsubscribe: () => {} }) }),
-    dismiss: vi.fn(),
-}));
-
 describe('PlaylistItemScheduleModalComponent', () => {
     const dialog_ref = { close: vi.fn(), disableClose: false };
     const save = vi.fn();
@@ -54,8 +49,8 @@ describe('PlaylistItemScheduleModalComponent', () => {
         await TestBed.configureTestingModule({
             imports: [PlaylistItemScheduleModalComponent],
             providers: [
-                { provide: MAT_DIALOG_DATA, useValue: modal_data },
-                { provide: MatDialogRef, useValue: dialog_ref },
+                { provide: DIALOG_DATA, useValue: modal_data },
+                { provide: DialogRef, useValue: dialog_ref },
             ],
         })
             .overrideComponent(PlaylistItemScheduleModalComponent, {
@@ -71,8 +66,8 @@ describe('PlaylistItemScheduleModalComponent', () => {
         await TestBed.configureTestingModule({
             imports: [PlaylistItemScheduleModalComponent],
             providers: [
-                { provide: MAT_DIALOG_DATA, useValue: modal_data },
-                { provide: MatDialogRef, useValue: dialog_ref },
+                { provide: DIALOG_DATA, useValue: modal_data },
+                { provide: DialogRef, useValue: dialog_ref },
             ],
         })
             .overrideComponent(PlaylistItemScheduleModalComponent, {
@@ -96,7 +91,7 @@ describe('PlaylistItemScheduleModalComponent', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         dialog_ref.disableClose = false;
         save.mockResolvedValue(undefined);
         modal_data = {
@@ -272,10 +267,8 @@ describe('PlaylistItemScheduleModalComponent', () => {
         );
         expect(dialog_ref.close).toHaveBeenCalledWith(true);
         expect(dialog_ref.disableClose).toBe(false);
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['success'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'success' }),
         );
     });
 
@@ -327,10 +320,8 @@ describe('PlaylistItemScheduleModalComponent', () => {
         expect(component.loading()).toBe(false);
         expect(dialog_ref.disableClose).toBe(false);
         expect(dialog_ref.close).not.toHaveBeenCalled();
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'error' }),
         );
     });
 });

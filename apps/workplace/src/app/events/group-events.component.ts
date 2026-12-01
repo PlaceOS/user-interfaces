@@ -1,8 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AsyncHandler } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    SpinnerComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import { GroupEventCardComponent } from '@placeos/events';
 import { FooterMenuComponent } from '../components/footer-menu.component';
 import { TopbarComponent } from '../components/topbar.component';
@@ -39,7 +42,7 @@ import { GroupEventsStateService } from './group-events-state.service';
                     <div
                         class="flex h-full w-full flex-col items-center justify-center space-y-2"
                     >
-                        <mat-spinner [diameter]="32"></mat-spinner>
+                        <app-spinner [diameter]="32"></app-spinner>
                         <div class="opacity-60">
                             {{ 'COMMON.LOADING' | translate }}...
                         </div>
@@ -105,7 +108,7 @@ import { GroupEventsStateService } from './group-events-state.service';
         GroupEventsSidebarComponent,
         TranslatePipe,
         IconComponent,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
     ],
 })
 export class GroupEventsComponent extends AsyncHandler {

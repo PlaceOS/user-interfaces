@@ -2,9 +2,7 @@ import { CdkTreeModule } from '@angular/cdk/tree';
 import { Component, Pipe, PipeTransform, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
+import { FormFieldComponent } from '@placeos/components';
 import { PlaceGroup } from '@placeos/ts-client';
 import { SignageGroupAdminService } from '../../app/groups/signage-group-admin.service';
 import { SignageGroupListComponent } from '../../app/groups/signage-group-list.component';
@@ -60,9 +58,7 @@ describe('SignageGroupListComponent', () => {
                 imports: [
                     CdkTreeModule,
                     FormsModule,
-                    MatFormFieldModule,
-                    MatInputModule,
-                    MatRippleModule,
+                    FormFieldComponent,
                     IconStubComponent,
                     TranslateStubPipe,
                 ],

@@ -1,7 +1,4 @@
 import { Component, EventEmitter, Output, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialogModule } from '@angular/material/dialog';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import {
     CateringItem,
     csvToJson,
@@ -9,6 +6,8 @@ import {
     downloadFile,
 } from '@placeos/common';
 
+import { DialogCloseDirective } from 'libs/components/src/lib/controls/dialog';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 
@@ -37,8 +36,8 @@ interface ImportItem {
                 <button
                     [attr.aria-label]="'COMMON.CLOSE' | translate"
                     icon
-                    matRipple
-                    mat-dialog-close
+                    ripple
+                    appDialogClose
                 >
                     <icon>close</icon>
                 </button>
@@ -62,7 +61,7 @@ interface ImportItem {
                 <div class="flex items-center justify-center p-2">
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="w-full"
                         (click)="downloadTemplate()"
                     >
@@ -74,7 +73,7 @@ interface ImportItem {
             <main
                 class="flex h-96 w-[24rem] flex-col items-center justify-center space-y-2 p-8"
             >
-                <mat-spinner diameter="32"></mat-spinner>
+                <app-spinner diameter="32"></app-spinner>
                 <p>{{ loading() }}</p>
             </main>
         }
@@ -83,9 +82,8 @@ interface ImportItem {
     imports: [
         TranslatePipe,
         IconComponent,
-        MatRippleModule,
-        MatProgressSpinnerModule,
-        MatDialogModule,
+        SpinnerComponent,
+        DialogCloseDirective,
     ],
 })
 export class CateringImportMenuModalComponent {

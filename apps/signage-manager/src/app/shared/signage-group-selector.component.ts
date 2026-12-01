@@ -1,5 +1,4 @@
 import { Component, computed, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import {
     CustomTooltipComponent,
     IconComponent,
@@ -24,7 +23,7 @@ import { SignageContextService } from '../signage-context.service';
                 <button
                     icon
                     type="button"
-                    matRipple
+                    ripple
                     class="hover:bg-base-100/30 focus-visible:bg-base-100/30 relative flex h-18 w-18 flex-col items-center justify-center rounded-xl"
                     [attr.aria-label]="
                         'SIGNAGE_MANAGER.SIGNAGE_GROUP_LABEL'
@@ -100,12 +99,7 @@ import { SignageContextService } from '../signage-context.service';
             </ng-template>
         }
     `,
-    imports: [
-        MatRippleModule,
-        CustomTooltipComponent,
-        IconComponent,
-        TranslatePipe,
-    ],
+    imports: [CustomTooltipComponent, IconComponent, TranslatePipe],
 })
 export class SignageGroupSelectorComponent {
     private readonly _context = inject(SignageContextService);

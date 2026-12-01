@@ -1,17 +1,14 @@
 import { signal } from '@angular/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialog,
-    MatDialogRef,
-} from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import {
+    clearToasts,
     OrganisationService,
-    setNotifyOutlet,
     SettingsService,
+    toasts,
 } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 
+import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import * as ts_client_mod from '@placeos/ts-client';
 import { PointOfInterest } from '../../app/poi-manager/poi-management.service';
 import { POIModalComponent } from '../../app/poi-manager/poi-modal.component';
@@ -23,13 +20,12 @@ describe('POIModalComponent', () => {
     let dialog_data: Partial<PointOfInterest> | undefined;
     let dialog_ref: any;
     let settings_map: Record<string, any>;
-    let notify_open: ReturnType<typeof vi.fn>;
 
     const createComponent = createComponentFactory({
         component: POIModalComponent,
         providers: [
-            { provide: MAT_DIALOG_DATA, useFactory: () => dialog_data },
-            { provide: MatDialogRef, useFactory: () => dialog_ref },
+            { provide: DIALOG_DATA, useFactory: () => dialog_data },
+            { provide: DialogRef, useFactory: () => dialog_ref },
             MockProvider(OrganisationService, {
                 organisation: { id: 'org-1' },
                 building_list: signal([{ id: 'bld-1' }]),
@@ -39,7 +35,7 @@ describe('POIModalComponent', () => {
             MockProvider(SettingsService, {
                 get: (name: string) => settings_map[name],
             }),
-            MockProvider(MatDialog, {}),
+            MockProvider(Dialog, {}),
         ],
     });
 
@@ -52,11 +48,7 @@ describe('POIModalComponent', () => {
     beforeEach(() => {
         settings_map = {};
         vi.clearAllMocks();
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         // Reset (not just clear) so any leftover *Once implementations queued by
         // an earlier spec file in the shared ts-client spy don't leak in.
         (ts_client_mod.post as any).mockReset();
@@ -72,7 +64,7 @@ describe('POIModalComponent', () => {
         });
     });
 
-    afterEach(() => setNotifyOutlet(null, true));
+    afterEach(() => clearToasts());
 
     it('should treat array locations as coordinates', () => {
         spectator = build({ location: [1, 2] } as PointOfInterest);
@@ -106,10 +98,8 @@ describe('POIModalComponent', () => {
     it('should reject saving when required fields are missing', async () => {
         spectator = build();
         await spectator.component.save();
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'error' }),
         );
         expect(ts_client_mod.updateMetadata).not.toHaveBeenCalled();
     });

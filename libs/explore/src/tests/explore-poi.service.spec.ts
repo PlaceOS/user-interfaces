@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import { createServiceFactory, SpectatorService } from '@ngneat/spectator';
 import { OrganisationService } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
@@ -11,6 +10,7 @@ import { ExploreStateService } from '../lib/explore-state.service';
 
 vi.mock('@placeos/ts-client', { spy: true });
 
+import { Dialog } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 
 describe('ExplorePointOfInterestService', () => {
@@ -32,7 +32,7 @@ describe('ExplorePointOfInterestService', () => {
                     { id: 'lvl-2' },
                 ]) as any,
             }),
-            MockProvider(MatDialog, { open: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn() }),
         ],
     });
 
@@ -104,7 +104,7 @@ describe('ExplorePointOfInterestService', () => {
     });
 
     it('should open the modal via viewDetails', () => {
-        const dialog = spectator.inject(MatDialog);
+        const dialog = spectator.inject(Dialog);
         const item = { location: 'poi-1', name: 'Kitchen' } as any;
         spectator.service.viewDetails(item);
         expect(dialog.open).toHaveBeenCalledWith(
@@ -114,7 +114,7 @@ describe('ExplorePointOfInterestService', () => {
     });
 
     it('should open the modal when the mouseup action fires', () => {
-        const dialog = spectator.inject(MatDialog);
+        const dialog = spectator.inject(Dialog);
         const state = spectator.inject(ExploreStateService);
         const item = {
             location: 'poi-1',
@@ -156,7 +156,7 @@ describe('ExplorePointOfInterestService', () => {
 
     it('should not open the modal when the press is held down', () => {
         vi.useFakeTimers();
-        const dialog = spectator.inject(MatDialog);
+        const dialog = spectator.inject(Dialog);
         const state = spectator.inject(ExploreStateService);
         (spectator.service as any)._updateMapDetails([
             { location: 'poi-1', image: 'http://img' },

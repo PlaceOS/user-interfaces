@@ -209,7 +209,7 @@ async function deskMap(page: Page, audit: Audit) {
         .toBeGreaterThan(0);
     const list = page.locator('desk-flow-select-list');
     await expect(list).toBeVisible();
-    await expect(list.locator('mat-spinner')).toHaveCount(0);
+    await expect(list.locator('app-spinner')).toHaveCount(0);
     await expect(
         list.locator('li[item]').filter({ hasText: DESK + ' ' + LEVEL_A }),
     ).toHaveCount(1);
@@ -231,7 +231,7 @@ async function deskMap(page: Page, audit: Audit) {
         .toBeGreaterThan(0);
     // The form model selects the only fixture level on init, which gives the
     // map's booking query its zone; the level select is never opened.
-    await expect(map.locator('mat-select')).toContainText('E2E Level A');
+    await expect(map.locator('app-select')).toContainText('E2E Level A');
     await expect
         .poll(() => map.locator('div[track-id^="desk:hover:"]').count())
         .toBeGreaterThan(0);

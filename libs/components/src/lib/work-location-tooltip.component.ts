@@ -1,5 +1,4 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import {
     WorktimePreference,
     currentUser,
@@ -19,11 +18,11 @@ import {
     startOfMinute,
 } from 'date-fns';
 
+import { Dialog } from '@angular/cdk/dialog';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { CommonModule } from '@angular/common';
-import { MatRippleModule } from '@angular/material/core';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { WFHSettingsModalComponent } from 'libs/users/src/lib/wfh-settings-modal.component';
+import { TooltipDirective } from './controls/tooltip.directive';
 import { IconComponent } from './icon.component';
 import { TranslatePipe } from './translate.pipe';
 
@@ -82,9 +81,9 @@ export async function saveTodayWorkLocation(
                 <button
                     [attr.aria-label]="'COMMON.WORK_LOCATION_EDIT' | translate"
                     icon
-                    matRipple
-                    [matTooltip]="'COMMON.WORK_LOCATION_EDIT' | translate"
-                    matTooltipPosition="left"
+                    ripple
+                    [appTooltip]="'COMMON.WORK_LOCATION_EDIT' | translate"
+                    appTooltipPosition="left"
                     class="hover:bg-base-200"
                     (click)="editSettings()"
                 >
@@ -126,9 +125,9 @@ export async function saveTodayWorkLocation(
                             </div>
                             <div class="ml-2 flex-1">
                                 <button
-                                    matRipple
+                                    ripple
                                     class="hover:bg-base-200 flex items-center space-x-2 rounded-sm px-2 py-1 font-medium"
-                                    [matMenuTriggerFor]="work_menu"
+                                    [cdkMenuTriggerFor]="work_menu"
                                 >
                                     <div>
                                         {{
@@ -137,25 +136,29 @@ export async function saveTodayWorkLocation(
                                     </div>
                                     <icon>expand_more</icon>
                                 </button>
-                                <mat-menu #work_menu="matMenu">
-                                    @for (loc of locations(); track loc) {
-                                        <button
-                                            mat-menu-item
-                                            (click)="setLocation(i, loc.id)"
-                                        >
-                                            <div
-                                                class="flex items-center space-x-2"
+                                <ng-template #work_menu
+                                    ><div cdkMenu>
+                                        @for (loc of locations(); track loc) {
+                                            <button
+                                                cdkMenuItem
+                                                (click)="setLocation(i, loc.id)"
                                             >
-                                                <icon class="text-2xl">{{
-                                                    loc.icon
-                                                }}</icon>
-                                                <div class="pr-8">
-                                                    {{ loc.name | translate }}
+                                                <div
+                                                    class="flex items-center space-x-2"
+                                                >
+                                                    <icon class="text-2xl">{{
+                                                        loc.icon
+                                                    }}</icon>
+                                                    <div class="pr-8">
+                                                        {{
+                                                            loc.name | translate
+                                                        }}
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        </button>
-                                    }
-                                </mat-menu>
+                                            </button>
+                                        }
+                                    </div></ng-template
+                                >
                                 <div class="px-2 text-xs opacity-60">
                                     {{
                                         timeFrom(block.start_time)
@@ -194,16 +197,16 @@ export async function saveTodayWorkLocation(
     styles: [``],
     imports: [
         CommonModule,
-        MatDialogModule,
-        MatMenuModule,
-        MatRippleModule,
-        MatTooltipModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
+        TooltipDirective,
         TranslatePipe,
         IconComponent,
     ],
 })
 export class WorkLocationTooltipComponent implements OnInit {
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     /** Labels read the user signal, so they update when the user reloads */
     private _user = userSignal();
 

@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import {
     AsyncHandler,
     Building,
@@ -34,7 +33,7 @@ import { LandingUpcomingComponent } from './landing-upcoming.component';
                         @if (!hide_colleagues()) {
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 class="flex-1"
                                 [class.inverse]="tab() !== 'people'"
                                 (click)="tab.set('people')"
@@ -54,7 +53,7 @@ import { LandingUpcomingComponent } from './landing-upcoming.component';
                         }
                         <button
                             btn
-                            matRipple
+                            ripple
                             class="flex-1"
                             [class.inverse]="tab() !== 'fav'"
                             (click)="tab.set('fav')"
@@ -147,7 +146,6 @@ import { LandingUpcomingComponent } from './landing-upcoming.component';
         CommonModule,
         TopbarComponent,
         FooterMenuComponent,
-        MatRippleModule,
         TranslatePipe,
         IconComponent,
         LandingColleaguesComponent,

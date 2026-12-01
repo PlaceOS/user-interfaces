@@ -9,8 +9,6 @@ import {
     output,
     signal,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { BookingFormService } from '@placeos/bookings';
 import {
     SETTING_KEYS,
@@ -19,7 +17,11 @@ import {
     Space,
     toggleListItem,
 } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    SpinnerComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticated-image.directive';
 
 @Component({
@@ -35,7 +37,7 @@ import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticat
                     <p class="text-center">
                         {{ 'COMMON.LOAD_ERROR' | translate }}
                     </p>
-                    <button btn matRipple class="inverse" (click)="retry()">
+                    <button btn ripple class="inverse" (click)="retry()">
                         {{ 'COMMON.RETRY' | translate }}
                     </button>
                 </div>
@@ -63,7 +65,7 @@ import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticat
                             "
                             class="border-base-200 bg-base-100 hover:border-info relative w-full rounded-lg border shadow"
                         >
-                            <div matRipple class="p-2">
+                            <div ripple class="p-2">
                                 <button
                                     name="select-item"
                                     class="flex h-full w-full items-center rounded"
@@ -126,7 +128,7 @@ import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticat
                             </div>
                             <button
                                 icon
-                                matRipple
+                                ripple
                                 name="toggle-item-favourite"
                                 class="absolute top-1 right-1"
                                 [class.text-info]="
@@ -189,7 +191,7 @@ import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticat
                         </div>
                         <button
                             icon
-                            matRipple
+                            ripple
                             [disabled]="active_page() <= 0"
                             [attr.aria-label]="'COMMON.PREVIOUS' | translate"
                             (click)="page.set(active_page() - 1)"
@@ -199,7 +201,7 @@ import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticat
                         </button>
                         <button
                             icon
-                            matRipple
+                            ripple
                             [disabled]="active_page() + 1 >= max_pages()"
                             [attr.aria-label]="'COMMON.NEXT' | translate"
                             (click)="page.set(active_page() + 1)"
@@ -224,7 +226,7 @@ import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticat
                 loading
                 class="flex flex-col items-center justify-center space-y-2 p-16"
             >
-                <mat-spinner [diameter]="32"></mat-spinner>
+                <app-spinner [diameter]="32"></app-spinner>
                 <p class="opacity-30">
                     {{ 'BOOKINGS.DESK_LIST_LOADING' | translate }}
                     <!-- <br />
@@ -245,9 +247,8 @@ import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticat
     imports: [
         CommonModule,
         TranslatePipe,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
         IconComponent,
-        MatRippleModule,
         AuthenticatedImageDirective,
     ],
 })

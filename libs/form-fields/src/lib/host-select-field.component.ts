@@ -1,8 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, resource, signal } from '@angular/core';
 import { ControlValueAccessor, FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import {
     Calendar,
     currentUser,
@@ -11,14 +9,17 @@ import {
     unique,
     User,
 } from '@placeos/common';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { queryCalendars } from 'libs/events/src/lib/calendar.fn';
 
 @Component({
     selector: 'host-select-field',
     template: `
-        <mat-form-field appearance="outline" class="w-full">
-            <mat-select
+        <app-form-field class="w-full">
+            <app-select
                 [ngModel]="item()?.email"
                 (ngModelChange)="setValue($event)"
                 [disabled]="disabled()"
@@ -29,7 +30,7 @@ import { queryCalendars } from 'libs/events/src/lib/calendar.fn';
                 "
             >
                 @for (user of users(); track user) {
-                    <mat-option [value]="user?.email" class="leading-tight">
+                    <app-option [value]="user?.email" class="leading-tight">
                         <div class="flex flex-col">
                             <div>{{ user.name }}</div>
                             <span class="hidden">&nbsp;|&nbsp;</span>
@@ -37,17 +38,18 @@ import { queryCalendars } from 'libs/events/src/lib/calendar.fn';
                                 {{ user?.email }}
                             </div>
                         </div>
-                    </mat-option>
+                    </app-option>
                 }
-            </mat-select>
-            <mat-error>{{ 'FORM.HOST_REQUIRED' | translate }}</mat-error>
-        </mat-form-field>
+            </app-select>
+            <div error>{{ 'FORM.HOST_REQUIRED' | translate }}</div>
+        </app-form-field>
     `,
     styles: [``],
     providers: [provideValueAccessor(() => HostSelectFieldComponent)],
     imports: [
-        MatFormFieldModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         CommonModule,
         FormsModule,
         TranslatePipe,

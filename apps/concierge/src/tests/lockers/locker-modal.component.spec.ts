@@ -1,8 +1,8 @@
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import * as ts_client from '@placeos/ts-client';
 import { MockProvider } from 'ng-mocks';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { LockerModalComponent } from '../../app/lockers/locker-modal.component';
 
 vi.mock('@placeos/ts-client', { spy: true });
@@ -15,8 +15,8 @@ describe('LockerModalComponent', () => {
         component: LockerModalComponent,
         shallow: true,
         providers: [
-            { provide: MAT_DIALOG_DATA, useFactory: () => dialog_data },
-            MockProvider(MatDialogRef, { disableClose: false }),
+            { provide: DIALOG_DATA, useFactory: () => dialog_data },
+            MockProvider(DialogRef, { disableClose: false }),
         ],
     });
 

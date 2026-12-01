@@ -1,8 +1,8 @@
 import { DestroyRef, inject, Signal, signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { NavigationEnd, Router } from '@angular/router';
 import { settingSignal } from '@placeos/common';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { CheckinStateService } from './checkin/checkin-state.service';
 import { IDLE_RESET_INFO } from './page-transitions';
 
@@ -34,7 +34,7 @@ export interface IdleReset {
 export function returnToWelcomeWhenIdle(): IdleReset {
     const router = inject(Router);
     const checkin = inject(CheckinStateService);
-    const dialog = inject(MatDialog);
+    const dialog = inject(Dialog);
     const timeout_secs = settingSignal<number>(
         'inactivity_timeout_secs',
         DEFAULT_INACTIVITY_TIMEOUT_SECS,

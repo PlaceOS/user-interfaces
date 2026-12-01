@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { TooltipDirective } from '@placeos/components';
 import { SurveyAnswer, SurveyQuestion } from '@placeos/ts-client';
 import { QuestionType } from './types';
 
@@ -31,7 +31,7 @@ import { QuestionType } from './types';
                             <div class="w-px flex-1 flex-col space-y-1">
                                 <div
                                     class="flex-1 truncate"
-                                    [matTooltip]="item.name"
+                                    [appTooltip]="item.name"
                                 >
                                     {{ item.name }}
                                 </div>
@@ -158,7 +158,7 @@ import { QuestionType } from './types';
             }
         `,
     ],
-    imports: [CommonModule, MatTooltipModule],
+    imports: [CommonModule, TooltipDirective],
 })
 export class NewSurveyWidgetComponent {
     public readonly response = input<{

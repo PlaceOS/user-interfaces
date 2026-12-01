@@ -1,8 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, DestroyRef, inject, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatDialog } from '@angular/material/dialog';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import {
     Booking,
@@ -16,7 +14,9 @@ import {
 } from '@placeos/common';
 import { addMinutes, format, isSameDay } from 'date-fns';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { OrganisationService } from '@placeos/common';
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { StatusPillComponent } from 'libs/components/src/lib/status-pill.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
@@ -76,8 +76,8 @@ const TYPE_ICONS = new Map<string, { icon: string; tooltip: string }>([
                     >
                         <icon
                             [label]="typeLabel | translate"
-                            [matTooltip]="typeLabel | translate"
-                            matTooltipPosition="left"
+                            [appTooltip]="typeLabel | translate"
+                            appTooltipPosition="left"
                         >
                             {{ typeIcon }}
                         </icon>
@@ -117,7 +117,7 @@ const TYPE_ICONS = new Map<string, { icon: string; tooltip: string }>([
                             <icon
                                 class="text-2xl"
                                 [label]="recurr_tooltip()"
-                                [matTooltip]="recurr_tooltip()"
+                                [appTooltip]="recurr_tooltip()"
                                 >event_repeat</icon
                             >
                         }
@@ -180,11 +180,11 @@ const TYPE_ICONS = new Map<string, { icon: string; tooltip: string }>([
         IconComponent,
         StatusPillComponent,
         RouterModule,
-        MatTooltipModule,
+        TooltipDirective,
     ],
 })
 export class BookingCardComponent {
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _route = inject(ActivatedRoute);
     private _org = inject(OrganisationService);
     private _settings = inject(SettingsService);

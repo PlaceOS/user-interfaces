@@ -1,3 +1,4 @@
+import { Dialog, DialogRef } from '@angular/cdk/dialog';
 import {
     Injectable,
     Signal,
@@ -6,7 +7,6 @@ import {
     resource,
     signal,
 } from '@angular/core';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { OrganisationService, SettingsService } from '@placeos/common';
 import { PlaceSystem, querySystems, showMetadata } from '@placeos/ts-client';
 import { queryAllPages } from '../query-all-pages';
@@ -24,7 +24,7 @@ export interface RoomListOptions {
 })
 export class RoomManagementService {
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _settings = inject(SettingsService);
 
     private _options = signal<RoomListOptions>({});
@@ -148,8 +148,8 @@ export class RoomManagementService {
     }
 
     /** Load room alerts and rooms again after the dialog closes with a result. */
-    private _refreshAfterSave(ref: MatDialogRef<unknown>) {
-        ref.afterClosed().subscribe((data) => {
+    private _refreshAfterSave(ref: DialogRef<unknown, unknown>) {
+        ref.closed.subscribe((data) => {
             if (data) setTimeout(() => this._change.update((c) => c + 1), 300);
         });
     }

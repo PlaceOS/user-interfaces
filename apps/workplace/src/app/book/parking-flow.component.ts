@@ -61,7 +61,7 @@ import { ParkingFlowSuccessComponent } from './parking-flow/parking-flow-success
                         </p>
                         <a
                             btn
-                            matRipple
+                            ripple
                             class="w-48"
                             [routerLink]="['/your-bookings']"
                         >

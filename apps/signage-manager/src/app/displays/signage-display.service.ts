@@ -1,3 +1,4 @@
+import { Dialog } from '@angular/cdk/dialog';
 import {
     computed,
     debounced,
@@ -9,7 +10,6 @@ import {
     signal,
     untracked,
 } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
     i18n,
     notifyError,
@@ -61,7 +61,7 @@ const DISPLAY_REFRESH_TIMEOUT_MS = 30 * 1000;
 })
 export class SignageDisplayService {
     private readonly _org = inject(OrganisationService);
-    private readonly _dialog = inject(MatDialog);
+    private readonly _dialog = inject(Dialog);
     private readonly _context = inject(SignageContextService);
     private readonly _zone_service = inject(SignageZoneService);
     private readonly _playlist_service = inject(SignagePlaylistService);

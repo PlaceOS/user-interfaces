@@ -1,10 +1,10 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { i18n, notifyError, StaffUser } from '@placeos/common';
 
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     ActionIconComponent,
     IconComponent,
+    TooltipDirective,
     TranslatePipe,
     UserAvatarComponent,
 } from '@placeos/components';
@@ -35,7 +35,7 @@ import { StaffStateService } from './staff-state.service';
                 }
                 <div class="flex items-center">
                     <action-icon
-                        [matTooltip]="
+                        [appTooltip]="
                             (onsite() ? 'COMMON.CHECK_OUT' : 'COMMON.CHECK_IN')
                                 | translate
                         "
@@ -50,8 +50,8 @@ import { StaffStateService } from './staff-state.service';
                     </action-icon>
                     <a
                         icon
-                        matRipple
-                        [matTooltip]="
+                        ripple
+                        [appTooltip]="
                             'APP.CONCIERGE.DIRECTORY_EMAIL' | translate
                         "
                         [attr.disabled]="!user()?.email"
@@ -64,8 +64,8 @@ import { StaffStateService } from './staff-state.service';
                     </a>
                     <a
                         icon
-                        matRipple
-                        [matTooltip]="
+                        ripple
+                        [appTooltip]="
                             'APP.CONCIERGE.DIRECTORY_PHONE' | translate
                         "
                         [attr.disabled]="!user()?.phone"
@@ -85,7 +85,7 @@ import { StaffStateService } from './staff-state.service';
         UserAvatarComponent,
         ActionIconComponent,
         IconComponent,
-        MatTooltipModule,
+        TooltipDirective,
         TranslatePipe,
     ],
 })

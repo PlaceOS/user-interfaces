@@ -1,18 +1,20 @@
 import { signal, WritableSignal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatTabsModule } from '@angular/material/tabs';
 import {
     createRoutingFactory,
     SpectatorRouting,
 } from '@ngneat/spectator/vitest';
-import { MockComponent, MockModule, MockProvider } from 'ng-mocks';
+import { MockComponent, MockProvider } from 'ng-mocks';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import { OrganisationService, SettingsService } from '@placeos/common';
-import { IconComponent } from '@placeos/components';
+import {
+    FormFieldComponent,
+    IconComponent,
+    OptionComponent,
+    ProgressBarComponent,
+    SelectComponent,
+} from '@placeos/components';
 import {
     DeskQrItem,
     DesksStateService,
@@ -66,14 +68,14 @@ describe('DesksComponent', () => {
                 addDesks: vi.fn(),
             }),
             MockProvider(OrganisationService, organisation_service),
-            MockProvider(MatDialog, { open: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn() }),
             MockProvider(SettingsService, { get: vi.fn() }),
         ],
         imports: [
-            MockModule(MatProgressBarModule),
-            MockModule(MatTabsModule),
-            MockModule(MatFormFieldModule),
-            MockModule(MatSelectModule),
+            MockComponent(ProgressBarComponent),
+            MockComponent(FormFieldComponent),
+            MockComponent(SelectComponent),
+            MockComponent(OptionComponent),
             FormsModule,
         ],
     });

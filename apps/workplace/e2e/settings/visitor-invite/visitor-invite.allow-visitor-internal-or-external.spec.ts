@@ -29,23 +29,25 @@ for (const enabled of [false, true]) {
                 await expect(block.locator('.visitor-name')).toHaveText(
                     'Prepared Visitor',
                 );
-                await expect(block.locator('mat-radio-group')).toHaveCount(1);
-                await expect(block.locator('mat-radio-button')).toHaveCount(2);
+                await expect(block.locator('[role="radiogroup"]')).toHaveCount(
+                    1,
+                );
+                await expect(block.locator('input[type="radio"]')).toHaveCount(
+                    2,
+                );
                 const external = block.locator(
-                    'mat-radio-button[value="external"] input[type="radio"]',
+                    'input[type="radio"][value="external"]',
                 );
                 await external.check();
                 await expect(external).toBeChecked();
                 await expect(
-                    block.locator(
-                        'mat-radio-button[value="internal"] input[type="radio"]',
-                    ),
+                    block.locator('input[type="radio"][value="internal"]'),
                 ).not.toBeChecked();
             } else
                 await expect(
                     staffPage
                         .locator('visitor-flow-new visitor-flow-invites')
-                        .locator('mat-radio-group'),
+                        .locator('[role="radiogroup"]'),
                 ).toHaveCount(0);
             await untouchedVisitor(form);
         },

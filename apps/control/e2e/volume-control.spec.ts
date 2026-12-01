@@ -49,16 +49,14 @@ test.describe('US-010: Adjust Master Volume', () => {
         const statusBar = page.locator('control-status-bar');
         await expect(statusBar).toBeVisible({ timeout: ACTION_TIMEOUT });
 
-        // Material slider should be present
-        const slider = statusBar.locator('mat-slider');
+        // Volume slider should be present
+        const slider = statusBar.locator('input[type="range"]');
         await expect(slider).toBeVisible({ timeout: ACTION_TIMEOUT });
     });
 
     test('should have volume slider input', async ({ page }) => {
         const statusBar = page.locator('control-status-bar');
-        const sliderInput = statusBar.locator(
-            'mat-slider input[matSliderThumb]',
-        );
+        const sliderInput = statusBar.locator('input[type="range"]');
 
         await expect(sliderInput).toBeVisible({ timeout: ACTION_TIMEOUT });
     });
@@ -155,9 +153,7 @@ test.describe('US-011: Mute/Unmute Audio', () => {
 
         if (isMuted) {
             // Moving the slider while muted unmutes, so it stays enabled
-            const sliderInput = statusBar.locator(
-                'mat-slider input[matSliderThumb]',
-            );
+            const sliderInput = statusBar.locator('input[type="range"]');
             await expect(sliderInput).toBeEnabled();
         }
     });
@@ -231,7 +227,7 @@ test.describe('Volume Control - Responsive', () => {
         await page.setViewportSize({ width: 1920, height: 1080 });
 
         const statusBar = page.locator('control-status-bar');
-        const slider = statusBar.locator('mat-slider');
+        const slider = statusBar.locator('input[type="range"]');
 
         await expect(slider).toBeVisible({ timeout: ACTION_TIMEOUT });
     });
@@ -241,7 +237,7 @@ test.describe('Volume Control - Responsive', () => {
         await page.waitForTimeout(500);
 
         const statusBar = page.locator('control-status-bar');
-        const slider = statusBar.locator('mat-slider');
+        const slider = statusBar.locator('input[type="range"]');
 
         await expect(slider).toBeVisible({ timeout: ACTION_TIMEOUT });
     });

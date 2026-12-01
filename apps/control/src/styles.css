@@ -11,9 +11,15 @@
 @custom-variant sm (@media (width >= 40rem) and (height >= 30rem));
 @custom-variant max-sm (@media not ((width >= 40rem) and (height >= 30rem)));
 
-/* Sheet dialogs on phones. See BOTTOM_SHEET_DIALOG in app/mobile-layout.ts. */
-.bottom-sheet-dialog .mat-mdc-dialog-container {
-    border-radius: 1rem 1rem 0 0 !important;
+/*
+ * Sheet dialogs on phones. See BOTTOM_SHEET_DIALOG in app/mobile-layout.ts.
+ * Both classes, so these rules win over `.bottom-sheet` in
+ * shared/styles/application.css, which loads later.
+ */
+.bottom-sheet.bottom-sheet-dialog .cdk-dialog-container {
+    max-width: none;
+    max-height: 85dvh;
+    border-radius: 1rem 1rem 0 0;
     overflow: hidden;
 }
 

@@ -1,9 +1,11 @@
 import { Component, computed, inject } from '@angular/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTabsModule } from '@angular/material/tabs';
 import { RouterModule } from '@angular/router';
 
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    SpinnerComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import { PaymentsService } from '@placeos/payments';
 import { ApplicationSidebarComponent } from '../ui/app-sidebar.component';
 
@@ -45,7 +47,7 @@ const PAYMENT_PAGES = [
                     </div>
                 } @else if (!config()) {
                     <div class="flex justify-center p-16">
-                        <mat-spinner diameter="32"></mat-spinner>
+                        <app-spinner diameter="32"></app-spinner>
                     </div>
                 } @else if (!privileged()) {
                     <div
@@ -57,13 +59,13 @@ const PAYMENT_PAGES = [
                 } @else {
                     <div class="mb-4 px-8">
                         <div class="bg-base-200 overflow-hidden rounded-sm">
-                            <nav mat-tab-nav-bar [tabPanel]="panel">
+                            <nav class="tabs">
                                 @for (page of pages(); track page.route) {
                                     <a
-                                        mat-tab-link
-                                        routerLinkActive
-                                        #rla="routerLinkActive"
-                                        [active]="rla.isActive"
+                                        class="tab"
+                                        ripple
+                                        routerLinkActive="active"
+                                        ariaCurrentWhenActive="page"
                                         [routerLink]="['/payments', page.route]"
                                     >
                                         {{ page.name | translate }}
@@ -72,12 +74,11 @@ const PAYMENT_PAGES = [
                             </nav>
                         </div>
                     </div>
-                    <mat-tab-nav-panel
-                        #panel
+                    <div
                         class="relative h-1/2 w-full flex-1 overflow-auto px-8"
                     >
                         <router-outlet />
-                    </mat-tab-nav-panel>
+                    </div>
                 }
             </main>
         </div>
@@ -96,8 +97,7 @@ const PAYMENT_PAGES = [
     imports: [
         ApplicationSidebarComponent,
         IconComponent,
-        MatProgressSpinnerModule,
-        MatTabsModule,
+        SpinnerComponent,
         RouterModule,
         TranslatePipe,
     ],

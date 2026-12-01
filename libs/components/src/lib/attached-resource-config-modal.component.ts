@@ -6,18 +6,17 @@ import {
     Output,
     signal,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { AsyncHandler } from '@placeos/common';
 import { showMetadata } from '@placeos/ts-client';
 
+import { DIALOG_DATA } from '@angular/cdk/dialog';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatSelectModule } from '@angular/material/select';
 import { DialogEvent, Identity } from 'libs/common/src/lib/types';
-import { DIALOG_TITLE_STYLES } from './confirm-modal.component';
+import { DialogCloseDirective, DialogTitleDirective } from './controls/dialog';
+import { FormFieldComponent } from './controls/form-field.component';
+import { OptionComponent } from './controls/option.component';
+import { SelectComponent } from './controls/select.component';
 import { IconComponent } from './icon.component';
 import { SettingsToggleComponent } from './settings-toggle.component';
 import { TranslatePipe } from './translate.pipe';
@@ -85,7 +84,7 @@ export interface AttachedResourceConfigModalData {
         <header
             class="bg-base-200 sticky top-0 z-10 m-2 w-[calc(100%-1rem)] rounded-sm border-none p-2"
         >
-            <h2 mat-dialog-title class="px-2 text-xl font-medium">
+            <h2 appDialogTitle class="px-2 text-xl font-medium">
                 {{
                     'RESOURCE.RULESET_HEADER'
                         | translate: { name: resource_name }
@@ -94,8 +93,8 @@ export interface AttachedResourceConfigModalData {
             @if (!loading()) {
                 <button
                     icon
-                    matRipple
-                    mat-dialog-close
+                    ripple
+                    appDialogClose
                     [attr.aria-label]="'COMMON.CLOSE' | translate"
                 >
                     <icon>close</icon>
@@ -114,7 +113,7 @@ export interface AttachedResourceConfigModalData {
             }
             <button
                 btn
-                matRipple
+                ripple
                 class="w-full"
                 (click)="rulesets.push({ id: newId(), name: '', rules: [] })"
             >
@@ -123,92 +122,94 @@ export interface AttachedResourceConfigModalData {
             @for (set of rulesets; track set; let i = $index) {
                 <div class="ruleset mb-2">
                     <div class="mb-2 flex items-center space-x-2">
-                        <mat-form-field
-                            class="no-subscript flex-1"
-                            appearance="outline"
-                        >
+                        <app-form-field class="no-subscript flex-1">
                             <input
-                                matInput
                                 name="name"
                                 placeholder="Zone ID, Category or Tag"
                                 [(ngModel)]="set.name"
                                 required
                             />
-                            <mat-error>{{
-                                'RESOURCE.RULESET_NAME_REQUIRED' | translate
-                            }}</mat-error>
-                        </mat-form-field>
+                            <div error>
+                                {{
+                                    'RESOURCE.RULESET_NAME_REQUIRED' | translate
+                                }}
+                            </div>
+                        </app-form-field>
                         <button
                             icon
-                            matRipple
+                            ripple
                             class="h-12 w-12 rounded-sm"
-                            [matMenuTriggerFor]="menu"
+                            [cdkMenuTriggerFor]="menu"
                             [attr.aria-label]="
                                 'COMMON.MORE_OPTIONS' | translate
                             "
                         >
                             <icon>more_vert</icon>
                         </button>
-                        <mat-menu #menu="matMenu">
-                            <button
-                                mat-menu-item
-                                class="w-52"
-                                (click)="
-                                    set.rules.push($any(['', '']));
-                                    show_rules.set(set.id)
-                                "
-                            >
-                                <div class="flex items-center space-x-2">
-                                    <icon class="text-2xl">add</icon>
-                                    <div>
-                                        {{
-                                            'RESOURCE.RULESET_ADD_RULE'
-                                                | translate
-                                        }}
-                                    </div>
-                                </div>
-                            </button>
-                            <button
-                                mat-menu-item
-                                (click)="
-                                    show_rules.set(
-                                        show_rules() !== set.id ? set.id : ''
-                                    )
-                                "
-                            >
-                                <div class="flex items-center space-x-2">
-                                    <icon class="text-2xl">{{
-                                        show_rules() === set.id
-                                            ? 'expand_less'
-                                            : 'expand_more'
-                                    }}</icon>
-                                    <div>
-                                        {{
-                                            (show_rules() === set.id
-                                                ? 'RESOURCE.RULESET_HIDE_RULES'
-                                                : 'RESOURCE.RULESET_SHOW_RULES'
-                                            ) | translate
-                                        }}
-                                    </div>
-                                </div>
-                            </button>
-                            <button
-                                mat-menu-item
-                                (click)="rulesets.splice(i, 1)"
-                            >
-                                <div
-                                    class="text-error flex items-center space-x-2"
+                        <ng-template #menu
+                            ><div cdkMenu>
+                                <button
+                                    cdkMenuItem
+                                    class="w-52"
+                                    (click)="
+                                        set.rules.push($any(['', '']));
+                                        show_rules.set(set.id)
+                                    "
                                 >
-                                    <icon class="text-2xl">delete</icon>
-                                    <div>
-                                        {{
-                                            'RESOURCE.RULESET_REMOVE_RULES'
-                                                | translate
-                                        }}
+                                    <div class="flex items-center space-x-2">
+                                        <icon class="text-2xl">add</icon>
+                                        <div>
+                                            {{
+                                                'RESOURCE.RULESET_ADD_RULE'
+                                                    | translate
+                                            }}
+                                        </div>
                                     </div>
-                                </div>
-                            </button>
-                        </mat-menu>
+                                </button>
+                                <button
+                                    cdkMenuItem
+                                    (click)="
+                                        show_rules.set(
+                                            show_rules() !== set.id
+                                                ? set.id
+                                                : ''
+                                        )
+                                    "
+                                >
+                                    <div class="flex items-center space-x-2">
+                                        <icon class="text-2xl">{{
+                                            show_rules() === set.id
+                                                ? 'expand_less'
+                                                : 'expand_more'
+                                        }}</icon>
+                                        <div>
+                                            {{
+                                                (show_rules() === set.id
+                                                    ? 'RESOURCE.RULESET_HIDE_RULES'
+                                                    : 'RESOURCE.RULESET_SHOW_RULES'
+                                                ) | translate
+                                            }}
+                                        </div>
+                                    </div>
+                                </button>
+                                <button
+                                    cdkMenuItem
+                                    (click)="rulesets.splice(i, 1)"
+                                >
+                                    <div
+                                        class="text-error flex items-center space-x-2"
+                                    >
+                                        <icon class="text-2xl">delete</icon>
+                                        <div>
+                                            {{
+                                                'RESOURCE.RULESET_REMOVE_RULES'
+                                                    | translate
+                                            }}
+                                        </div>
+                                    </div>
+                                </button>
+                            </div></ng-template
+                        >
                     </div>
                     <div
                         name="rules"
@@ -226,41 +227,36 @@ export interface AttachedResourceConfigModalData {
                                 <div
                                     class="border-base-200 absolute top-1/2 left-3 h-32 w-4 -translate-y-full border-b-2 border-l-2"
                                 ></div>
-                                <mat-form-field
-                                    class="no-subscript flex-1"
-                                    appearance="outline"
-                                >
-                                    <mat-select
+                                <app-form-field class="no-subscript flex-1">
+                                    <app-select
                                         name="booking-type"
                                         [(ngModel)]="rule[0]"
                                         placeholder="Select Rule"
                                     >
                                         @for (type of rule_types; track type) {
-                                            <mat-option [value]="type.id">
+                                            <app-option [value]="type.id">
                                                 {{ type.name }}
-                                            </mat-option>
+                                            </app-option>
                                         }
-                                    </mat-select>
-                                </mat-form-field>
-                                <mat-form-field
-                                    class="no-subscript flex-1"
-                                    appearance="outline"
-                                >
+                                    </app-select>
+                                </app-form-field>
+                                <app-form-field class="no-subscript flex-1">
                                     <input
-                                        matInput
                                         name="value"
                                         placeholder="Rule value"
                                         [(ngModel)]="rule[1]"
                                         required
                                     />
-                                    <mat-error>{{
-                                        'RESOURCE.RULESET_VALUE_REQUIRED'
-                                            | translate
-                                    }}</mat-error>
-                                </mat-form-field>
+                                    <div error>
+                                        {{
+                                            'RESOURCE.RULESET_VALUE_REQUIRED'
+                                                | translate
+                                        }}
+                                    </div>
+                                </app-form-field>
                                 <button
                                     icon
-                                    matRipple
+                                    ripple
                                     class="border-error text-error h-12 w-12 rounded-sm border"
                                     [attr.aria-label]="
                                         'RESOURCE.RULESET_REMOVE_RULES'
@@ -279,13 +275,12 @@ export interface AttachedResourceConfigModalData {
         <footer
             class="border-base-200 flex items-center justify-end border-t border-solid px-4 py-2"
         >
-            <button btn matRipple class="w-36" (click)="saveChanges()">
+            <button btn ripple class="w-36" (click)="saveChanges()">
                 {{ 'COMMON.SAVE' | translate }}
             </button>
         </footer>
     `,
     styles: [
-        DIALOG_TITLE_STYLES,
         `
             [name='rules'] {
                 transition: height 200ms;
@@ -293,12 +288,14 @@ export interface AttachedResourceConfigModalData {
         `,
     ],
     imports: [
-        MatDialogModule,
-        MatRippleModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatSelectModule,
-        MatMenuModule,
+        DialogCloseDirective,
+        DialogTitleDirective,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
         SettingsToggleComponent,
         TranslatePipe,
         IconComponent,
@@ -306,7 +303,7 @@ export interface AttachedResourceConfigModalData {
     ],
 })
 export class AttachedResourceConfigModalComponent extends AsyncHandler {
-    private _data = inject<AttachedResourceConfigModalData>(MAT_DIALOG_DATA);
+    private _data = inject<AttachedResourceConfigModalData>(DIALOG_DATA);
 
     /** Emitter for events on the modal */
     @Output() public event = new EventEmitter<DialogEvent>();

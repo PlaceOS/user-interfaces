@@ -1,8 +1,4 @@
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
 import {
     createRoutingFactory,
     SpectatorRouting,
@@ -12,13 +8,24 @@ import type { Mock } from 'vitest';
 import { inject, Injector, signal } from '@angular/core';
 import { Booking, OrganisationService, User } from '@placeos/common';
 import { createSettingsServiceMock } from '@placeos/common/tests';
-import { MockModule, MockProvider, MockService } from 'ng-mocks';
+import {
+    MockComponent,
+    MockDirective,
+    MockProvider,
+    MockService,
+} from 'ng-mocks';
 import { generateBookingForm } from '../lib/booking-form.model';
 import { BookingFormService } from '../lib/booking-form.service';
 
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { settingSignal, SettingsService } from '@placeos/common';
+import {
+    AutocompleteComponent,
+    AutocompleteTriggerDirective,
+} from 'libs/components/src/lib/controls/autocomplete.component';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
 import { InviteVisitorFormComponent } from '../lib/invite-visitor-form.component';
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -123,12 +130,12 @@ describe('InviteVisitorFormComponent', () => {
         imports: [
             ReactiveFormsModule,
             FormsModule,
-            MockModule(MatFormFieldModule),
-            MockModule(MatSelectModule),
-            MockModule(MatInputModule),
-            MockModule(MatProgressSpinnerModule),
-            MockModule(MatAutocompleteModule),
-            MockModule(MatCheckboxModule),
+            MockComponent(FormFieldComponent),
+            MockComponent(SelectComponent),
+            MockComponent(OptionComponent),
+            MockComponent(SpinnerComponent),
+            MockComponent(AutocompleteComponent),
+            MockDirective(AutocompleteTriggerDirective),
         ],
     });
 
@@ -228,7 +235,7 @@ describe('InviteVisitorFormComponent', () => {
 
         expect(spectator.component.allow_all_day()).toBe(true);
         expect(spectator.component.can_book_for_others()).toBe(true);
-        expect('mat-checkbox').toExist();
+        expect('input[type=checkbox]').toExist();
         expect('host-select-field').toExist();
         expect('a-user-search-field').not.toExist();
     });

@@ -4,14 +4,9 @@ import {
     SpectatorRouting,
 } from '@ngneat/spectator/vitest';
 import { settingSignal, SettingsService } from '@placeos/common';
-import {
-    MockComponent,
-    MockDirective,
-    MockModule,
-    MockProvider,
-} from 'ng-mocks';
+import { MockComponent, MockDirective, MockProvider } from 'ng-mocks';
 
-import { MatMenuModule } from '@angular/material/menu';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import {
     AuthenticatedImageDirective,
     IconComponent,
@@ -31,7 +26,11 @@ describe('WelcomeComponent', () => {
                 listen: (() => signal('')) as SettingsService['listen'],
             }),
         ],
-        imports: [MockModule(MatMenuModule)],
+        imports: [
+            MockDirective(CdkMenu),
+            MockDirective(CdkMenuItem),
+            MockDirective(CdkMenuTrigger),
+        ],
         declarations: [
             MockComponent(IconComponent),
             MockDirective(AuthenticatedImageDirective),

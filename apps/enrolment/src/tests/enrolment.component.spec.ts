@@ -96,7 +96,7 @@ describe('EnrolmentComponent', () => {
 
     it('should show a loading message while details are being fetched', () => {
         expect(text()).toContain('Loading your details...');
-        expect(spectator.query('mat-spinner')).toExist();
+        expect(spectator.query('app-spinner')).toExist();
     });
 
     describe('view rendering', () => {

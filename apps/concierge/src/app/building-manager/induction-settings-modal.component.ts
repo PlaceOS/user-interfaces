@@ -1,14 +1,6 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import {
     OrganisationService,
     SettingsService,
@@ -17,8 +9,11 @@ import {
     notifySuccess,
 } from '@placeos/common';
 import {
+    DialogCloseDirective,
+    FormFieldComponent,
     IconComponent,
     SettingsToggleComponent,
+    SpinnerComponent,
     TranslatePipe,
 } from '@placeos/components';
 import { showMetadata, updateMetadata } from '@placeos/ts-client';
@@ -37,8 +32,8 @@ import { errorText } from '../ui/modal-actions';
             @if (!loading()) {
                 <button
                     icon
-                    matRipple
-                    mat-dialog-close
+                    ripple
+                    appDialogClose
                     [aria-label]="'COMMON.CLOSE' | translate"
                 >
                     <icon class="text-2xl">close</icon>
@@ -51,25 +46,21 @@ import { errorText } from '../ui/modal-actions';
                     [(ngModel)]="is_enabled"
                     [label]="'APP.CONCIERGE.INDUCTION_ENABLE' | translate"
                 ></settings-toggle>
-                <mat-form-field
-                    appearance="outline"
-                    class="h-[50vh] w-xl max-w-[80vw]"
-                >
+                <app-form-field class="h-[50vh] w-xl max-w-[80vw]">
                     <textarea
-                        matInput
                         [(ngModel)]="induction_details"
                         [placeholder]="
                             'APP.CONCIERGE.INDUCTION_DETAILS' | translate
                         "
                         class="h-[calc(50vh-2rem)] w-136 max-w-[calc(80vw-2rem)] resize-none"
                     ></textarea>
-                </mat-form-field>
+                </app-form-field>
             </main>
         } @else {
             <main
                 class="flex flex-col items-center justify-center space-y-2 p-32"
             >
-                <mat-spinner [diameter]="48"></mat-spinner>
+                <app-spinner [diameter]="48"></app-spinner>
                 <p>{{ loading() }}</p>
             </main>
         }
@@ -77,31 +68,27 @@ import { errorText } from '../ui/modal-actions';
             <footer
                 class="border-base-200 mt-2 flex justify-end border-t px-4 py-2"
             >
-                <button btn matRipple class="w-32" (click)="save()">
-                    Save
-                </button>
+                <button btn ripple class="w-32" (click)="save()">Save</button>
             </footer>
         }
     `,
     styles: [``],
     imports: [
-        MatDialogModule,
+        DialogCloseDirective,
         IconComponent,
         TranslatePipe,
-        MatRippleModule,
-        MatProgressSpinnerModule,
-        MatFormFieldModule,
-        MatInputModule,
+        SpinnerComponent,
+        FormFieldComponent,
         SettingsToggleComponent,
         FormsModule,
     ],
 })
 export class InductionSettingsModalComponent implements OnInit {
-    private _zone_id = inject(MAT_DIALOG_DATA);
+    private _zone_id = inject(DIALOG_DATA);
     private _settings = inject(SettingsService);
     private _org = inject(OrganisationService);
     private _dialog_ref =
-        inject<MatDialogRef<InductionSettingsModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, InductionSettingsModalComponent>>(DialogRef);
 
     public readonly loading = signal('');
     public readonly induction_details = signal('');

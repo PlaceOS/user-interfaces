@@ -1,5 +1,4 @@
 import { signal } from '@angular/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import {
     createRoutingFactory,
     SpectatorRouting,
@@ -7,6 +6,7 @@ import {
 import { MockComponent, MockProvider } from 'ng-mocks';
 import { ControlStateService } from '../app/control-state.service';
 
+import { SpinnerComponent } from '@placeos/components';
 import { ControlAdvancedViewComponent } from '../app/advanced-view.component';
 import { ControlMainViewComponent } from '../app/main-view.component';
 import { ControlStatusBarComponent } from '../app/status-bar.component';
@@ -29,7 +29,7 @@ describe('ControlMainViewComponent', () => {
             MockComponent(NextMeetingComponent),
             MockComponent(SplashComponent),
         ],
-        imports: [MatProgressSpinnerModule],
+        imports: [SpinnerComponent],
         providers: [
             MockProvider(ControlStateService, {
                 system,

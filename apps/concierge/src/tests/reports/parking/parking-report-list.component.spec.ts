@@ -1,9 +1,12 @@
 import { signal } from '@angular/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockComponent } from 'ng-mocks';
 
-import { IconComponent, SimpleTableComponent } from '@placeos/components';
+import {
+    IconComponent,
+    SimpleTableComponent,
+    TooltipDirective,
+} from '@placeos/components';
 import { ParkingReportListComponent } from 'apps/concierge/src/app/reports/parking/parking-report-list.component';
 import { ParkingReportService } from 'apps/concierge/src/app/reports/parking/parking-report.service';
 
@@ -20,7 +23,7 @@ describe('ParkingReportListComponent', () => {
             MockComponent(SimpleTableComponent),
             MockComponent(IconComponent),
         ],
-        imports: [MatTooltipModule],
+        imports: [TooltipDirective],
         providers: [
             {
                 provide: ParkingReportService,

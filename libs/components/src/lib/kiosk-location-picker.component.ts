@@ -8,9 +8,6 @@ import {
     signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 
 import {
     Building,
@@ -20,6 +17,12 @@ import {
     Region,
 } from '@placeos/common';
 
+import { FormFieldComponent } from './controls/form-field.component';
+import { OptionComponent } from './controls/option.component';
+import {
+    SelectComponent,
+    SelectTriggerDirective,
+} from './controls/select.component';
 import { TranslatePipe } from './translate.pipe';
 
 /** Location that a kiosk shows, as picked on its setup screen */
@@ -79,8 +82,8 @@ export function hasKioskLocation() {
                 <label id="bootstrap-region-label">
                     {{ 'APP.VISITOR_KIOSK.SELECT_REGION_MSG' | translate }}
                 </label>
-                <mat-form-field appearance="outline" class="no-subscript">
-                    <mat-select
+                <app-form-field class="no-subscript">
+                    <app-select
                         aria-labelledby="bootstrap-region-label"
                         #select
                         building
@@ -90,7 +93,7 @@ export function hasKioskLocation() {
                             'APP.VISITOR_KIOSK.SELECT_REGION' | translate
                         "
                     >
-                        <mat-select-trigger>
+                        <app-select-trigger>
                             <div class="flex items-center space-x-4">
                                 <div class="flex-1 truncate">
                                     {{
@@ -104,26 +107,26 @@ export function hasKioskLocation() {
                                     {{ active_region()?.id }}
                                 </div>
                             </div>
-                        </mat-select-trigger>
+                        </app-select-trigger>
                         @for (option of regions(); track option) {
-                            <mat-option [value]="option">
+                            <app-option [value]="option">
                                 <ng-container
                                     [ngTemplateOutlet]="option_item"
                                     [ngTemplateOutletContext]="{
                                         $implicit: option,
                                     }"
                                 />
-                            </mat-option>
+                            </app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
+                    </app-select>
+                </app-form-field>
             }
             @if (buildings().length) {
                 <label id="bootstrap-building-label">
                     {{ 'APP.VISITOR_KIOSK.SELECT_BUILDING_MSG' | translate }}
                 </label>
-                <mat-form-field appearance="outline" class="no-subscript">
-                    <mat-select
+                <app-form-field class="no-subscript">
+                    <app-select
                         aria-labelledby="bootstrap-building-label"
                         #select
                         building
@@ -133,7 +136,7 @@ export function hasKioskLocation() {
                             'APP.VISITOR_KIOSK.SELECT_BUILDING' | translate
                         "
                     >
-                        <mat-select-trigger>
+                        <app-select-trigger>
                             <div class="flex items-center space-x-4">
                                 <div class="flex-1 truncate">
                                     {{
@@ -147,27 +150,27 @@ export function hasKioskLocation() {
                                     {{ active_building()?.id }}
                                 </div>
                             </div>
-                        </mat-select-trigger>
+                        </app-select-trigger>
                         @for (option of buildings(); track option) {
-                            <mat-option [value]="option">
+                            <app-option [value]="option">
                                 <ng-container
                                     [ngTemplateOutlet]="option_item"
                                     [ngTemplateOutletContext]="{
                                         $implicit: option,
                                     }"
                                 />
-                            </mat-option>
+                            </app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
+                    </app-select>
+                </app-form-field>
             }
             @if (levels().length && active_building()) {
                 <div></div>
                 <label id="bootstrap-level-label">
                     {{ 'APP.VISITOR_KIOSK.SELECT_LEVEL_MSG' | translate }}
                 </label>
-                <mat-form-field appearance="outline" class="no-subscript">
-                    <mat-select
+                <app-form-field class="no-subscript">
+                    <app-select
                         aria-labelledby="bootstrap-level-label"
                         #select
                         level
@@ -177,7 +180,7 @@ export function hasKioskLocation() {
                             'APP.VISITOR_KIOSK.SELECT_LEVEL' | translate
                         "
                     >
-                        <mat-select-trigger>
+                        <app-select-trigger>
                             <div class="flex items-center space-x-4">
                                 <div class="flex-1 truncate">
                                     {{
@@ -191,19 +194,19 @@ export function hasKioskLocation() {
                                     {{ active_level()?.id }}
                                 </div>
                             </div>
-                        </mat-select-trigger>
+                        </app-select-trigger>
                         @for (option of levels(); track option) {
-                            <mat-option [value]="option">
+                            <app-option [value]="option">
                                 <ng-container
                                     [ngTemplateOutlet]="option_item"
                                     [ngTemplateOutletContext]="{
                                         $implicit: option,
                                     }"
                                 />
-                            </mat-option>
+                            </app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
+                    </app-select>
+                </app-form-field>
                 <ng-content />
             }
             @if (rotations().length) {
@@ -211,8 +214,8 @@ export function hasKioskLocation() {
                 <label id="bootstrap-orientation-label">
                     {{ 'APP.VISITOR_KIOSK.SELECT_ORIENTATION_MSG' | translate }}
                 </label>
-                <mat-form-field appearance="outline" class="no-subscript">
-                    <mat-select
+                <app-form-field class="no-subscript">
+                    <app-select
                         aria-labelledby="bootstrap-orientation-label"
                         #select
                         [(ngModel)]="active_rotation"
@@ -221,25 +224,25 @@ export function hasKioskLocation() {
                         "
                     >
                         @for (option of rotations(); track option) {
-                            <mat-option [value]="option">
+                            <app-option [value]="option">
                                 <ng-container
                                     [ngTemplateOutlet]="option_item"
                                     [ngTemplateOutletContext]="{
                                         $implicit: option,
                                     }"
                                 />
-                            </mat-option>
+                            </app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
+                    </app-select>
+                </app-form-field>
             }
             @if (locations().length) {
                 <div></div>
                 <label id="bootstrap-location-label">
                     {{ 'APP.VISITOR_KIOSK.SELECT_LOCATION_MSG' | translate }}
                 </label>
-                <mat-form-field appearance="outline" class="no-subscript">
-                    <mat-select
+                <app-form-field class="no-subscript">
+                    <app-select
                         aria-labelledby="bootstrap-location-label"
                         #select
                         [(ngModel)]="active_location"
@@ -248,17 +251,17 @@ export function hasKioskLocation() {
                         "
                     >
                         @for (option of locations(); track option) {
-                            <mat-option [value]="option">
+                            <app-option [value]="option">
                                 <ng-container
                                     [ngTemplateOutlet]="option_item"
                                     [ngTemplateOutletContext]="{
                                         $implicit: option,
                                     }"
                                 />
-                            </mat-option>
+                            </app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
+                    </app-select>
+                </app-form-field>
             }
         </div>
         <div
@@ -266,7 +269,7 @@ export function hasKioskLocation() {
         >
             <button
                 btn
-                matRipple
+                ripple
                 class="w-32"
                 [disabled]="!active_level()"
                 (click)="submit()"
@@ -290,7 +293,7 @@ export function hasKioskLocation() {
                 display: block;
             }
 
-            mat-form-field {
+            app-form-field {
                 width: 100%;
             }
 
@@ -302,9 +305,10 @@ export function hasKioskLocation() {
     imports: [
         NgTemplateOutlet,
         FormsModule,
-        MatFormFieldModule,
-        MatRippleModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
+        SelectTriggerDirective,
         TranslatePipe,
     ],
 })

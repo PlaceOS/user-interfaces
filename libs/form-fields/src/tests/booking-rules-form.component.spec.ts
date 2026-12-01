@@ -1,6 +1,4 @@
 import { signal } from '@angular/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockComponent, MockProvider } from 'ng-mocks';
 
@@ -14,6 +12,9 @@ import { ItemListFieldComponent } from '../lib/item-list-field.component';
 vi.mock('@placeos/ts-client', { spy: true });
 
 import * as ts_client from '@placeos/ts-client';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
 
 describe('BookingRulesFormComponent', () => {
     let spectator: Spectator<BookingRulesFormComponent>;
@@ -34,7 +35,7 @@ describe('BookingRulesFormComponent', () => {
                 time_format_signal: signal('h:mm a'),
             }),
         ],
-        imports: [MatFormFieldModule, MatSelectModule],
+        imports: [FormFieldComponent, SelectComponent, OptionComponent],
     });
 
     beforeEach(() => {

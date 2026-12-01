@@ -1,17 +1,18 @@
 import { signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
     createRoutingFactory,
     SpectatorRouting,
 } from '@ngneat/spectator/vitest';
 import {
+    clearToasts,
     OrganisationService,
     setCurrentUser,
-    setNotifyOutlet,
     StaffUser,
+    toasts,
 } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { BroadcastEmailModalComponent } from '../../app/email-templates/broadcast-email-modal.component';
 import { EmailTemplatesListComponent } from '../../app/email-templates/email-templates-list.component';
 import {
@@ -27,7 +28,6 @@ describe('EmailTemplatesListComponent', () => {
     const module_execute = vi.fn(() => Promise.resolve());
     let smtp_module: any;
     let smtp_binding: any;
-    let notify_open: ReturnType<typeof vi.fn>;
 
     const createComponent = createRoutingFactory({
         component: EmailTemplatesListComponent,
@@ -44,17 +44,13 @@ describe('EmailTemplatesListComponent', () => {
                 binding: vi.fn(() => smtp_binding),
                 module: vi.fn(() => smtp_module),
             }),
-            MockProvider(MatDialog, { open: dialog_open }),
+            MockProvider(Dialog, { open: dialog_open }),
         ],
     });
 
     beforeEach(() => {
         vi.clearAllMocks();
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         setCurrentUser(new StaffUser({ email: 'me@example.com' }));
         smtp_module = { execute: module_execute };
         smtp_binding = { name: 'smtp' };
@@ -62,7 +58,7 @@ describe('EmailTemplatesListComponent', () => {
     });
 
     afterEach(() => {
-        setNotifyOutlet(null, true);
+        clearToasts();
     });
 
     it('should reflect whether a mailing binding exists', () => {
@@ -98,10 +94,8 @@ describe('EmailTemplatesListComponent', () => {
                 '<p>Hi</p>',
             ]),
         );
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['success'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'success' }),
         );
         expect(spectator.component.sending_email).toBeNull();
     });
@@ -113,10 +107,8 @@ describe('EmailTemplatesListComponent', () => {
             id: 'template-1',
         } as EmailTemplate);
 
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'error' }),
         );
         expect(module_execute).not.toHaveBeenCalled();
     });

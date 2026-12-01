@@ -1,4 +1,3 @@
-import { MatRadioModule } from '@angular/material/radio';
 import { Router } from '@angular/router';
 import {
     createRoutingFactory,
@@ -9,24 +8,12 @@ import { CheckinCovidComponent } from '../../app/checkin/checkin-covid.component
 import { CheckinStateService } from '../../app/checkin/checkin-state.service';
 
 import { FormsModule } from '@angular/forms';
-import { setNotifyOutlet } from '@placeos/common';
+import { clearToasts, toasts } from '@placeos/common';
 import { IconComponent } from '@placeos/components';
 import { MockComponent } from 'ng-mocks';
 
-// Workspace modules cannot be intercepted by the native unit-test builder, so
-// instead of mocking `notifyError` we spy on the snackbar outlet it routes to.
-function createSnackbarSpy() {
-    return {
-        open: vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        })),
-    };
-}
-
 describe('CheckinCovidComponent', () => {
     let spectator: SpectatorRouting<CheckinCovidComponent>;
-    let snackbar: ReturnType<typeof createSnackbarSpy>;
     const createComponent = createRoutingFactory({
         component: CheckinCovidComponent,
         declarations: [MockComponent(IconComponent)],
@@ -36,27 +23,25 @@ describe('CheckinCovidComponent', () => {
                 useValue: { updateGuest: vi.fn(), setError: vi.fn() },
             },
         ],
-        imports: [MatRadioModule, FormsModule],
+        imports: [FormsModule],
     });
 
     beforeEach(() => {
         vi.clearAllMocks();
-        snackbar = createSnackbarSpy();
-        setNotifyOutlet(snackbar as any, true);
+        clearToasts();
         spectator = createComponent();
     });
-
-    afterEach(() => setNotifyOutlet(null, true));
 
     it('asks for an answer to each question', async () => {
         spectator.component.symptoms.set('false');
 
         await spectator.component.confirm();
 
-        expect(snackbar.open).toHaveBeenCalledWith(
-            'Please select yes or no for each question',
-            'OK',
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: 'Please select yes or no for each question',
+            }),
         );
         expect(
             spectator.inject(CheckinStateService).updateGuest,

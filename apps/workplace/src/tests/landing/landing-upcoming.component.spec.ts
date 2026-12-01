@@ -1,5 +1,5 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import {
     createRoutingFactory,
@@ -31,7 +31,7 @@ describe('LandingUpcomingComponent', () => {
         ],
         providers: [
             {
-                provide: MatDialog,
+                provide: Dialog,
                 useValue: { open: vi.fn(), closeAll: vi.fn() },
             },
             {
@@ -128,17 +128,16 @@ describe('LandingUpcomingComponent', () => {
     });
     describe('room cancellation', () => {
         function confirmRemoval(reason = 'done') {
-            const dialog =
-                spectator.fixture.debugElement.injector.get(MatDialog);
+            const dialog = spectator.fixture.debugElement.injector.get(Dialog);
             const close = vi.fn();
             vi.spyOn(dialog, 'open').mockReturnValue({
-                afterClosed: () => of({ reason }),
+                closed: of({ reason }),
                 componentInstance: {
                     event: reason === 'done' ? of({ reason }) : NEVER,
                     loading: { set: vi.fn() },
                 },
                 close,
-            } as unknown as ReturnType<MatDialog['open']>);
+            } as unknown as ReturnType<Dialog['open']>);
             return close;
         }
 

@@ -1,15 +1,11 @@
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { Spectator, createComponentFactory } from '@ngneat/spectator/vitest';
 import { LocaleService, SettingsService } from '@placeos/common';
-import { setNotifyOutlet } from 'libs/common/src/lib/notifications';
+import { clearToasts, toasts } from 'libs/common/src/lib/notifications';
 import { of } from 'rxjs';
 
 import { CustomTooltipData } from '../lib/custom-tooltip.component';
 import { UserParkingTooltipComponent } from '../lib/user-parking-tooltip.component';
-
-// `notifySuccess` is a real workspace fn that opens on the notify outlet; a
-// fake outlet lets us assert that a success notification was raised.
-const notify_open = vi.fn(() => ({ onAction: () => of(), dismiss: vi.fn() }));
 
 describe('UserParkingTooltipComponent', () => {
     let spectator: Spectator<UserParkingTooltipComponent>;
@@ -31,13 +27,13 @@ describe('UserParkingTooltipComponent', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         settings.get.mockReturnValue('ABC-123');
         spectator = createComponent();
     });
 
     afterEach(() => {
-        setNotifyOutlet(null, true);
+        clearToasts();
     });
 
     it('should load the saved plate number on init', async () => {
@@ -54,7 +50,9 @@ describe('UserParkingTooltipComponent', () => {
             'plate_number',
             'XYZ-789',
         );
-        expect(notify_open).toHaveBeenCalled();
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'success' }),
+        );
         expect(tooltip.close).toHaveBeenCalled();
     });
 
@@ -67,7 +65,9 @@ describe('UserParkingTooltipComponent', () => {
             'plate_number',
             '',
         );
-        expect(notify_open).toHaveBeenCalled();
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'success' }),
+        );
         expect(tooltip.close).toHaveBeenCalled();
     });
 });

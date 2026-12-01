@@ -1,6 +1,6 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import { SignageGroupAdminService } from '../../app/groups/signage-group-admin.service';
 import { SignageGroupPermissionsModalComponent } from '../../app/groups/signage-group-permissions-modal.component';
 import { SignageGroupZoneSelectModalComponent } from '../../app/groups/signage-group-zone-select-modal.component';
@@ -8,12 +8,12 @@ import { SignageGroupZonesComponent } from '../../app/groups/signage-group-zones
 
 function dialogRef(value: unknown) {
     return {
-        afterClosed: () => ({
+        closed: {
             subscribe: (handler: (value: unknown) => void) => {
                 Promise.resolve().then(() => handler(value));
                 return { unsubscribe: vi.fn() };
             },
-        }),
+        },
     };
 }
 
@@ -34,7 +34,7 @@ describe('SignageGroupZonesComponent', () => {
         TestBed.configureTestingModule({
             providers: [
                 { provide: SignageGroupAdminService, useValue: service_stub },
-                { provide: MatDialog, useValue: dialog },
+                { provide: Dialog, useValue: dialog },
             ],
         }).overrideComponent(SignageGroupZonesComponent, {
             set: { template: '', imports: [] },

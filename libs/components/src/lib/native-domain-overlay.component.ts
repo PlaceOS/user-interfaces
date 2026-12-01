@@ -8,9 +8,6 @@ import {
     untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import {
     getNativeApiKey,
     getNativeDomain,
@@ -22,6 +19,7 @@ import {
     setNativeEmail,
 } from '@placeos/common';
 
+import { FormFieldComponent } from './controls/form-field.component';
 import { IconComponent } from './icon.component';
 
 /** Seconds of no user activity before MDM-provided settings auto-accept. */
@@ -69,10 +67,9 @@ const AUTO_ACCEPT_SECONDS = 15;
                     @if (manual_entry()) {
                         <div class="flex w-full flex-col">
                             <label for="server-address">Server Address</label>
-                            <mat-form-field appearance="outline" class="w-full">
-                                <icon matPrefix>dns</icon>
+                            <app-form-field class="w-full">
+                                <icon prefix>dns</icon>
                                 <input
-                                    matInput
                                     id="server-address"
                                     name="server-address"
                                     [(ngModel)]="server_address"
@@ -84,14 +81,13 @@ const AUTO_ACCEPT_SECONDS = 15;
                                     required
                                     [disabled]="loading()"
                                 />
-                            </mat-form-field>
+                            </app-form-field>
                         </div>
                         <div class="flex w-full flex-col">
                             <label for="api-key">API Key (optional)</label>
-                            <mat-form-field appearance="outline" class="w-full">
-                                <icon matPrefix>key</icon>
+                            <app-form-field class="w-full">
+                                <icon prefix>key</icon>
                                 <input
-                                    matInput
                                     id="api-key"
                                     name="api-key"
                                     [(ngModel)]="api_key"
@@ -102,7 +98,7 @@ const AUTO_ACCEPT_SECONDS = 15;
                                     spellcheck="false"
                                     [disabled]="loading()"
                                 />
-                            </mat-form-field>
+                            </app-form-field>
                             <p class="text-xs opacity-60">
                                 When set, the app authenticates with this key
                                 instead of asking you to sign in.
@@ -111,10 +107,9 @@ const AUTO_ACCEPT_SECONDS = 15;
                     } @else {
                         <div class="flex w-full flex-col">
                             <label for="email">Work Email</label>
-                            <mat-form-field appearance="outline" class="w-full">
-                                <icon matPrefix>mail</icon>
+                            <app-form-field class="w-full">
+                                <icon prefix>mail</icon>
                                 <input
-                                    matInput
                                     id="email"
                                     name="email"
                                     [(ngModel)]="email"
@@ -126,7 +121,7 @@ const AUTO_ACCEPT_SECONDS = 15;
                                     required
                                     [disabled]="loading()"
                                 />
-                            </mat-form-field>
+                            </app-form-field>
                         </div>
                     }
                     <button
@@ -147,7 +142,7 @@ const AUTO_ACCEPT_SECONDS = 15;
                 >
                     <button
                         btn
-                        matRipple
+                        ripple
                         type="submit"
                         class="flex-1"
                         [disabled]="loading()"
@@ -158,13 +153,7 @@ const AUTO_ACCEPT_SECONDS = 15;
             </form>
         </div>
     `,
-    imports: [
-        FormsModule,
-        IconComponent,
-        MatFormFieldModule,
-        MatInputModule,
-        MatRippleModule,
-    ],
+    imports: [FormsModule, IconComponent, FormFieldComponent],
     host: {
         '(window:pointerdown)': 'resetAutoAccept()',
         '(window:keydown)': 'resetAutoAccept()',

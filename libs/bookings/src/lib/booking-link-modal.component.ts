@@ -1,8 +1,8 @@
 import { Component, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { Booking } from '@placeos/common';
 
+import { DIALOG_DATA } from '@angular/cdk/dialog';
+import { DialogCloseDirective } from 'libs/components/src/lib/controls/dialog';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { SafePipe } from 'libs/components/src/lib/safe.pipe';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
@@ -21,7 +21,7 @@ import {
         <div class="relative flex flex-col items-center space-y-4 p-4">
             <a
                 btn
-                matRipple
+                ripple
                 class="inverse flex w-64 items-center space-x-2 rounded-sm p-2 pr-4"
                 [href]="outlook_link"
                 target="_blank"
@@ -32,7 +32,7 @@ import {
             </a>
             <a
                 btn
-                matRipple
+                ripple
                 class="inverse flex w-64 items-center space-x-2 rounded-sm p-2 pr-4"
                 [href]="google_link"
                 target="_blank"
@@ -43,7 +43,7 @@ import {
             </a>
             <a
                 btn
-                matRipple
+                ripple
                 class="inverse flex w-64 items-center space-x-2 rounded-sm p-2 pr-4"
                 [href]="ical_link | safe: 'url'"
                 target="_blank"
@@ -56,8 +56,8 @@ import {
         <button
             [attr.aria-label]="'COMMON.CLOSE' | translate"
             icon
-            matRipple
-            mat-dialog-close
+            ripple
+            appDialogClose
             class="absolute top-2 right-0"
         >
             <icon>close</icon>
@@ -70,16 +70,10 @@ import {
             }
         `,
     ],
-    imports: [
-        IconComponent,
-        TranslatePipe,
-        MatRippleModule,
-        MatDialogModule,
-        SafePipe,
-    ],
+    imports: [IconComponent, TranslatePipe, DialogCloseDirective, SafePipe],
 })
 export class BookingLinkModalComponent {
-    private _event = inject<Booking>(MAT_DIALOG_DATA);
+    private _event = inject<Booking>(DIALOG_DATA);
 
     public readonly outlook_link = generateMicrosoftCalendarLink(
         this._event as any,

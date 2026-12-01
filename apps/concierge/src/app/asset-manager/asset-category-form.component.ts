@@ -1,14 +1,6 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormField } from '@angular/forms/signals';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
 import { Router } from '@angular/router';
 import { generateAssetCategoryForm, saveAssetCategory } from '@placeos/assets';
 import {
@@ -17,7 +9,15 @@ import {
     notifyError,
     patchSignalModel,
 } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    DialogCloseDirective,
+    FormFieldComponent,
+    IconComponent,
+    OptionComponent,
+    SelectComponent,
+    SpinnerComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import { AssetManagerStateService } from './asset-manager-state.service';
 
 @Component({
@@ -37,8 +37,8 @@ import { AssetManagerStateService } from './asset-manager-state.service';
             @if (!loading()) {
                 <button
                     icon
-                    matRipple
-                    mat-dialog-close
+                    ripple
+                    appDialogClose
                     [aria-label]="'COMMON.CLOSE' | translate"
                 >
                     <icon>close</icon>
@@ -51,17 +51,14 @@ import { AssetManagerStateService } from './asset-manager-state.service';
                     <label for="asset-category-form-name"
                         >{{ 'FORM.NAME' | translate }}<span>*</span></label
                     >
-                    <mat-form-field appearance="outline">
+                    <app-form-field>
                         <input
                             id="asset-category-form-name"
-                            matInput
                             [placeholder]="'FORM.NAME' | translate"
                             [formField]="form.name"
                         />
-                        <mat-error>{{
-                            'FORM.NAME_REQUIRED' | translate
-                        }}</mat-error>
-                    </mat-form-field>
+                        <div error>{{ 'FORM.NAME_REQUIRED' | translate }}</div>
+                    </app-form-field>
                 </div>
                 <div class="flex flex-col space-y-2">
                     <label
@@ -71,8 +68,8 @@ import { AssetManagerStateService } from './asset-manager-state.service';
                             'APP.CONCIERGE.ASSETS_CATEGORY_PARENT' | translate
                         }}</label
                     >
-                    <mat-form-field appearance="outline">
-                        <mat-select
+                    <app-form-field>
+                        <app-select
                             aria-labelledby="asset-category-form-name-2-label"
                             [formField]="form.parent_category_id"
                             [placeholder]="
@@ -81,17 +78,17 @@ import { AssetManagerStateService } from './asset-manager-state.service';
                             "
                         >
                             @for (category of categories(); track category) {
-                                <mat-option [value]="category.id">
+                                <app-option [value]="category.id">
                                     {{ category.name }}
-                                </mat-option>
+                                </app-option>
                             }
-                        </mat-select>
-                    </mat-form-field>
+                        </app-select>
+                    </app-form-field>
                 </div>
             </main>
         } @else {
             <div class="flex flex-col items-center justify-center p-8">
-                <mat-spinner [diameter]="32"></mat-spinner>
+                <app-spinner [diameter]="32"></app-spinner>
                 <p class="mt-4">
                     {{ 'APP.CONCIERGE.ASSETS_CATEGORY_SAVING' | translate }}
                 </p>
@@ -101,7 +98,7 @@ import { AssetManagerStateService } from './asset-manager-state.service';
             <footer
                 class="border-base-200 flex justify-end space-x-2 border-t p-2"
             >
-                <button btn matRipple class="w-32" (click)="save()">
+                <button btn ripple class="w-32" (click)="save()">
                     {{ 'COMMON.SAVE' | translate }}
                 </button>
             </footer>
@@ -111,22 +108,20 @@ import { AssetManagerStateService } from './asset-manager-state.service';
     imports: [
         IconComponent,
         TranslatePipe,
-        MatDialogModule,
-        MatFormFieldModule,
-        MatProgressSpinnerModule,
-        MatFormFieldModule,
-        MatSelectModule,
+        DialogCloseDirective,
+        FormFieldComponent,
+        SpinnerComponent,
+        SelectComponent,
+        OptionComponent,
         FormField,
-        MatInputModule,
     ],
 })
 export class AssetCategoryFormComponent {
     private _state = inject(AssetManagerStateService);
     private readonly _uses_lists = this._state.use('categories');
-    private _dialog_ref = inject<MatDialogRef<AssetCategoryFormComponent>>(
-        MatDialogRef,
-        { optional: true },
-    );
+    private _dialog_ref = inject<
+        DialogRef<unknown, AssetCategoryFormComponent>
+    >(DialogRef, { optional: true });
     private _router = inject(Router);
 
     public readonly loading = signal(false);
@@ -143,7 +138,7 @@ export class AssetCategoryFormComponent {
     constructor() {
         const _data = inject<{
             category?: AssetCategory;
-        }>(MAT_DIALOG_DATA, { optional: true });
+        }>(DIALOG_DATA, { optional: true });
 
         if (_data?.category) patchSignalModel(this.model, _data.category);
     }

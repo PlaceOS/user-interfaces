@@ -2,11 +2,15 @@ import {
     createServiceFactory,
     SpectatorService,
 } from '@ngneat/spectator/vitest';
-import { CateringOrder, PushNotificationService } from '@placeos/common';
+import {
+    CateringOrder,
+    clearToasts,
+    PushNotificationService,
+    toasts,
+} from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
-import { of, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 
-import { setNotifyOutlet } from 'libs/common/src/lib/notifications';
 import { CateringOrderAlertsService } from '../lib/catering-order-alerts.service';
 import { OrderChanges } from '../lib/catering-order-tools';
 import { CateringOrdersService } from '../lib/catering-orders.service';
@@ -14,10 +18,6 @@ import { CateringOrdersService } from '../lib/catering-orders.service';
 describe('CateringOrderAlertsService', () => {
     let spectator: SpectatorService<CateringOrderAlertsService>;
     const order_changes = new Subject<OrderChanges>();
-    const notify_open = vi.fn(() => ({
-        onAction: () => of(),
-        dismiss: vi.fn(),
-    }));
     const createService = createServiceFactory({
         service: CateringOrderAlertsService,
         providers: [
@@ -40,20 +40,18 @@ describe('CateringOrderAlertsService', () => {
     beforeEach(() => {
         localStorage.removeItem('PLACEOS.catering.alerts');
         document.title = 'Catering';
-        notify_open.mockClear();
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         spectator = createService();
         vi.mocked(spectator.inject(PushNotificationService).notify).mockClear();
     });
 
     afterEach(() => {
-        setNotifyOutlet(null, true);
         setHidden(false);
     });
 
     it('should stay quiet when alerts are off', () => {
         order_changes.next(changes);
-        expect(notify_open).not.toHaveBeenCalled();
+        expect(toasts()).toEqual([]);
     });
 
     it('should count unseen changes in the tab title while hidden', async () => {
@@ -63,7 +61,7 @@ describe('CateringOrderAlertsService', () => {
         order_changes.next(changes);
         order_changes.next(changes);
 
-        expect(notify_open).toHaveBeenCalled();
+        expect(toasts().length).toBeGreaterThan(0);
         expect(document.title).toBe('(2) Catering');
         expect(
             spectator.inject(PushNotificationService).notify,
@@ -81,11 +79,12 @@ describe('CateringOrderAlertsService', () => {
             cancelled: [new CateringOrder()],
         });
 
-        expect(notify_open).toHaveBeenCalledWith(
-            'CATERING.ALERT_NEW CATERING.ALERT_CANCELLED',
-            'OK',
-            expect.anything(),
-        );
+        expect(toasts()).toEqual([
+            expect.objectContaining({
+                message: 'CATERING.ALERT_NEW CATERING.ALERT_CANCELLED',
+                action: 'OK',
+            }),
+        ]);
         expect(
             spectator.inject(PushNotificationService).notify,
         ).not.toHaveBeenCalled();

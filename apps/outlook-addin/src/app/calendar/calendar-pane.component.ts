@@ -1,5 +1,4 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { SettingsService } from '@placeos/common';
 import { IconComponent } from '@placeos/components';
 import { DeskSearchComponent } from './desk-search.component';
@@ -38,7 +37,7 @@ const TABS: { id: PaneTab; name: string }[] = [
                     @for (tab of tabs(); track tab.id) {
                         <button
                             role="tab"
-                            matRipple
+                            ripple
                             class="flex-1 rounded-md py-2 text-sm font-medium"
                             [class.bg-secondary]="active_tab() === tab.id"
                             [class.text-secondary-content]="
@@ -74,7 +73,7 @@ const TABS: { id: PaneTab; name: string }[] = [
                     </div>
                     <button
                         icon
-                        matRipple
+                        ripple
                         aria-label="Read the event details again"
                         [disabled]="loading()"
                         (click)="refresh()"
@@ -104,7 +103,6 @@ const TABS: { id: PaneTab; name: string }[] = [
         </div>
     `,
     imports: [
-        MatRippleModule,
         IconComponent,
         RoomSearchComponent,
         DeskSearchComponent,

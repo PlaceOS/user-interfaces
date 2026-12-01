@@ -1,7 +1,7 @@
 import { Component, DOCUMENT, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatDialogModule } from '@angular/material/dialog';
 import {
+    DialogCloseDirective,
     IconComponent,
     SettingsToggleComponent,
     TranslatePipe,
@@ -25,7 +25,7 @@ import {
             <h2>{{ 'APP.CONCIERGE.SHORTCUTS_TITLE' | translate }}</h2>
             <button
                 icon
-                mat-dialog-close
+                appDialogClose
                 [aria-label]="'COMMON.CLOSE' | translate"
             >
                 <icon>close</icon>
@@ -65,7 +65,7 @@ import {
     `,
     imports: [
         FormsModule,
-        MatDialogModule,
+        DialogCloseDirective,
         IconComponent,
         SettingsToggleComponent,
         TranslatePipe,

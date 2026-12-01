@@ -1,15 +1,17 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { AsyncHandler, errorMessage, i18n } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    FormFieldComponent,
+    IconComponent,
+    OptionComponent,
+    SelectComponent,
+    SpinnerComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import {
     Payment,
     PaymentAmountPipe,
@@ -42,10 +44,9 @@ const PERIODS = [7, 30, 90, 365, 0] as const;
     selector: 'payments-list',
     template: `
         <div class="flex flex-wrap items-center gap-2 pb-4">
-            <mat-form-field appearance="outline" class="no-subscript w-72">
-                <icon matPrefix class="text-xl">search</icon>
+            <app-form-field class="no-subscript w-72">
+                <icon prefix class="text-xl">search</icon>
                 <input
-                    matInput
                     name="user-email"
                     type="email"
                     [attr.aria-label]="'PAYMENTS.FILTER_USER' | translate"
@@ -53,46 +54,46 @@ const PERIODS = [7, 30, 90, 365, 0] as const;
                     [ngModel]="user_email()"
                     (ngModelChange)="user_email.set($event); reload(true)"
                 />
-            </mat-form-field>
-            <mat-form-field appearance="outline" class="no-subscript w-48">
-                <mat-select
+            </app-form-field>
+            <app-form-field class="no-subscript w-48">
+                <app-select
                     [ngModel]="status()"
                     (ngModelChange)="status.set($event); reload()"
                     [aria-label]="'PAYMENTS.STATUS' | translate"
                     [placeholder]="'PAYMENTS.ALL_STATUSES' | translate"
                 >
-                    <mat-option value="">{{
+                    <app-option value="">{{
                         'PAYMENTS.ALL_STATUSES' | translate
-                    }}</mat-option>
+                    }}</app-option>
                     @for (item of statuses; track item) {
-                        <mat-option [value]="item">{{
+                        <app-option [value]="item">{{
                             status_key(item) | translate
-                        }}</mat-option>
+                        }}</app-option>
                     }
-                </mat-select>
-            </mat-form-field>
-            <mat-form-field appearance="outline" class="no-subscript w-48">
-                <mat-select
+                </app-select>
+            </app-form-field>
+            <app-form-field class="no-subscript w-48">
+                <app-select
                     [ngModel]="period()"
                     (ngModelChange)="period.set($event); reload()"
                     [aria-label]="'FORM.PERIOD' | translate"
                 >
                     @for (days of periods; track days) {
-                        <mat-option [value]="days">
+                        <app-option [value]="days">
                             {{
                                 (days
                                     ? 'PAYMENTS.PERIOD_DAYS'
                                     : 'PAYMENTS.PERIOD_ALL'
                                 ) | translate: { count: days }
                             }}
-                        </mat-option>
+                        </app-option>
                     }
-                </mat-select>
-            </mat-form-field>
+                </app-select>
+            </app-form-field>
             <div class="flex-1"></div>
             <button
                 icon
-                matRipple
+                ripple
                 [attr.aria-label]="'COMMON.REFRESH' | translate"
                 (click)="reload()"
             >
@@ -163,7 +164,7 @@ const PERIODS = [7, 30, 90, 365, 0] as const;
                         <div role="cell">
                             <button
                                 icon
-                                matRipple
+                                ripple
                                 [attr.aria-label]="
                                     'PAYMENTS.VIEW_PAYMENT' | translate
                                 "
@@ -183,12 +184,12 @@ const PERIODS = [7, 30, 90, 365, 0] as const;
             </div>
             @if (loading()) {
                 <div class="flex justify-center p-4">
-                    <mat-spinner diameter="32"></mat-spinner>
+                    <app-spinner diameter="32"></app-spinner>
                 </div>
             } @else if (cursor()) {
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="inverse my-4 w-full"
                     (click)="load(true)"
                 >
@@ -201,11 +202,10 @@ const PERIODS = [7, 30, 90, 365, 0] as const;
         DatePipe,
         FormsModule,
         IconComponent,
-        MatFormFieldModule,
-        MatInputModule,
-        MatProgressSpinnerModule,
-        MatRippleModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SpinnerComponent,
+        SelectComponent,
+        OptionComponent,
         PaymentAmountPipe,
         PaymentStatusComponent,
         TranslatePipe,
@@ -213,7 +213,7 @@ const PERIODS = [7, 30, 90, 365, 0] as const;
 })
 export class PaymentsListComponent extends AsyncHandler implements OnInit {
     private _payments = inject(PaymentsService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     /** Counts loads, so that an old response does not replace a new one */
     private _load_id = 0;
 
@@ -274,7 +274,6 @@ export class PaymentsListComponent extends AsyncHandler implements OnInit {
     public view(payment: Payment) {
         this._dialog
             .open(PaymentDetailsModalComponent, { data: { payment } })
-            .afterClosed()
-            .subscribe(() => this.load());
+            .closed.subscribe(() => this.load());
     }
 }

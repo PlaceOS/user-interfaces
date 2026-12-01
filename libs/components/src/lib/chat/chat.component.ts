@@ -9,7 +9,6 @@ import {
     viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
 import {
     AsyncHandler,
     SettingsService,
@@ -30,7 +29,7 @@ import { ChatService } from './chat.service';
                 <button
                     icon
                     default
-                    matRipple
+                    ripple
                     [attr.aria-label]="'APP.WORKPLACE.CHAT_TITLE' | translate"
                     (click)="toggleChat()"
                 >
@@ -48,7 +47,7 @@ import { ChatService } from './chat.service';
                             </h3>
                             <button
                                 icon
-                                matRipple
+                                ripple
                                 [attr.aria-label]="'COMMON.CLOSE' | translate"
                                 (click)="toggleChat()"
                             >
@@ -198,7 +197,7 @@ import { ChatService } from './chat.service';
                             ></textarea>
                             <button
                                 icon
-                                matRipple
+                                ripple
                                 [attr.aria-label]="'COMMON.SUBMIT' | translate"
                                 [disabled]="!message().trim()"
                                 class="mt-2"
@@ -226,13 +225,7 @@ import { ChatService } from './chat.service';
             }
         `,
     ],
-    imports: [
-        TranslatePipe,
-        MatRippleModule,
-        FormsModule,
-        IconComponent,
-        DateFromPipe,
-    ],
+    imports: [TranslatePipe, FormsModule, IconComponent, DateFromPipe],
 })
 export class ChatComponent extends AsyncHandler implements OnInit {
     private _settings = inject(SettingsService);

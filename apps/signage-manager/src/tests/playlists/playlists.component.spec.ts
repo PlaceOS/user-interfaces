@@ -1,8 +1,7 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
-import { setNotifyOutlet } from '@placeos/common';
+import { clearToasts, toasts } from '@placeos/common';
 import { SignageMediaService } from '../../app/media/signage-media.service';
 import { PlaylistsSectionComponent } from '../../app/playlists/playlists.component';
 import { SignagePlaylistService } from '../../app/playlists/signage-playlist.service';
@@ -18,10 +17,6 @@ describe('PlaylistsSectionComponent', () => {
     const can_query = signal(true);
     const navigate = vi.fn();
     const load_playlist = vi.fn();
-    const notify_open = vi.fn(() => ({
-        onAction: () => ({ subscribe: () => ({ unsubscribe: () => {} }) }),
-        dismiss: vi.fn(),
-    }));
 
     const playlist_stub = {
         selected_playlist,
@@ -70,7 +65,7 @@ describe('PlaylistsSectionComponent', () => {
         playlist_media_items.set([]);
         playlists_loading.set(false);
         can_query.set(true);
-        setNotifyOutlet({ open: notify_open } as unknown as MatSnackBar, true);
+        clearToasts();
     });
 
     it('syncs the active view tab from the route', async () => {
@@ -143,10 +138,10 @@ describe('PlaylistsSectionComponent', () => {
         fixture.detectChanges();
         await fixture.whenStable();
 
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.stringContaining('Could not open the playlist'),
-            expect.anything(),
-            expect.anything(),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                message: expect.stringContaining('Could not open the playlist'),
+            }),
         );
     });
 
@@ -182,7 +177,7 @@ describe('PlaylistsSectionComponent', () => {
         resolveLoad(null);
         await fixture.whenStable();
 
-        expect(notify_open).not.toHaveBeenCalled();
+        expect(toasts()).toEqual([]);
         expect(selected_playlist()).toBe(open);
     });
 

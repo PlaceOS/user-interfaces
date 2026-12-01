@@ -1,7 +1,9 @@
 import { Component, computed, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import { FOCUS_DURATIONS, FocusTimerService } from './focus-timer.service';
 
 @Component({
@@ -30,7 +32,7 @@ import { FOCUS_DURATIONS, FocusTimerService } from './focus-timer.service';
                 @for (minutes of durations; track minutes) {
                     <button
                         btn
-                        matRipple
+                        ripple
                         name="focus-duration"
                         class="hover:bg-base-300 min-h-10 flex-1 px-1 text-sm"
                         [class.clear]="duration() !== minutes"
@@ -48,7 +50,7 @@ import { FOCUS_DURATIONS, FocusTimerService } from './focus-timer.service';
             <div class="flex items-center space-x-2">
                 <button
                     btn
-                    matRipple
+                    ripple
                     name="toggle-focus-timer"
                     class="flex-1 space-x-2"
                     (click)="running() ? timer.pause() : timer.start()"
@@ -60,11 +62,11 @@ import { FOCUS_DURATIONS, FocusTimerService } from './focus-timer.service';
                 </button>
                 <button
                     icon
-                    matRipple
+                    ripple
                     name="reset-focus-timer"
                     [disabled]="!started()"
                     [class.opacity-30]="!started()"
-                    [matTooltip]="'APP.WORKPLACE.FOCUS_TIMER_RESET' | translate"
+                    [appTooltip]="'APP.WORKPLACE.FOCUS_TIMER_RESET' | translate"
                     [attr.aria-label]="
                         'APP.WORKPLACE.FOCUS_TIMER_RESET' | translate
                     "
@@ -75,7 +77,7 @@ import { FOCUS_DURATIONS, FocusTimerService } from './focus-timer.service';
             </div>
         </div>
     `,
-    imports: [MatRippleModule, MatTooltipModule, IconComponent, TranslatePipe],
+    imports: [TooltipDirective, IconComponent, TranslatePipe],
 })
 export class LandingFocusTimerComponent {
     public readonly timer = inject(FocusTimerService);

@@ -1,5 +1,5 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { Injectable, effect, inject, signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { DialogEvent, nextValueFrom, randomInt } from '@placeos/common';
 import { openConfirmModal } from '@placeos/components';
 import { PointsAssetModalComponent } from './asset-modal.component';
@@ -9,7 +9,7 @@ import { PointAsset } from './points-assets.component';
     providedIn: 'root',
 })
 export class PointsStateService {
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
 
     private _assets = signal<PointAsset[]>(
         JSON.parse(localStorage.getItem('PLACEOS.point_assets') || '[]'),
@@ -25,7 +25,11 @@ export class PointsStateService {
     }
 
     public async newAsset(asset?: Partial<PointAsset>) {
-        const ref = this._dialog.open(PointsAssetModalComponent, {
+        const ref = this._dialog.open<
+            DialogEvent,
+            { asset?: Partial<PointAsset> },
+            PointsAssetModalComponent
+        >(PointsAssetModalComponent, {
             data: { asset },
         });
         const details: DialogEvent = await Promise.race([
@@ -36,7 +40,7 @@ export class PointsStateService {
                     resolve(event);
                 });
             }),
-            nextValueFrom(ref.afterClosed()),
+            nextValueFrom(ref.closed),
         ]);
         if (details?.reason !== 'done') return ref.close();
         this._assets.set([

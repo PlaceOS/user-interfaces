@@ -1,4 +1,4 @@
-import { MatDialog } from '@angular/material/dialog';
+import { Dialog } from '@angular/cdk/dialog';
 import {
     createRoutingFactory,
     SpectatorRouting,
@@ -19,7 +19,7 @@ describe('LandingQuickActionsComponent', () => {
         component: LandingQuickActionsComponent,
         stubsEnabled: false,
         detectChanges: false,
-        providers: [{ provide: MatDialog, useValue: dialog }],
+        providers: [{ provide: Dialog, useValue: dialog }],
     });
     const linkList = () =>
         spectator

@@ -319,7 +319,8 @@ describe('PlaylistItemsComponent', () => {
             '[role="listitem"] button:not([icon])',
         );
         expect(select?.querySelector('button, input')).toBeNull();
-        expect(element.querySelector('[role="button"]')).toBeNull();
+        // The CDK menu trigger adds role="button" to its own native button
+        expect(element.querySelector(':not(button)[role="button"]')).toBeNull();
 
         select?.click();
         await fixture.whenStable();

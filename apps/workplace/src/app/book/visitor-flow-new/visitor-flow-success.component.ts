@@ -1,6 +1,5 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { Router } from '@angular/router';
 import { BookingFormService } from '@placeos/bookings';
 import {
@@ -70,15 +69,10 @@ import { BookingCalendarLinksComponent } from '../booking-calendar-links.compone
                 <div
                     class="mx-auto flex w-full max-w-[32rem] items-center space-x-2"
                 >
-                    <button btn matRipple class="flex-1" (click)="done()">
+                    <button btn ripple class="flex-1" (click)="done()">
                         {{ 'APP.WORKPLACE.BOOKING_FINISHED' | translate }}
                     </button>
-                    <button
-                        btn
-                        matRipple
-                        class="flex-1"
-                        (click)="bookAnother()"
-                    >
+                    <button btn ripple class="flex-1" (click)="bookAnother()">
                         {{
                             (multiple()
                                 ? 'BOOKINGS.VISITOR_BOOK_ANOTHER_MULTIPLE'
@@ -98,12 +92,7 @@ import { BookingCalendarLinksComponent } from '../booking-calendar-links.compone
             }
         `,
     ],
-    imports: [
-        MatRippleModule,
-        TranslatePipe,
-        DatePipe,
-        BookingCalendarLinksComponent,
-    ],
+    imports: [TranslatePipe, DatePipe, BookingCalendarLinksComponent],
 })
 export class VisitorFlowSuccessComponent implements OnInit {
     private _form = inject(BookingFormService);

@@ -271,7 +271,7 @@ for (const policy of ['allow', 'other_only', 'deny'] as const) {
                 .toBeGreaterThan(0);
             if (policy !== 'allow') {
                 await expect(
-                    staffPage.locator('mat-snack-bar-container'),
+                    staffPage.locator('app-toast-stack .toast'),
                 ).toContainText(ASSIGNED_REFUSAL);
                 expect(posts, 'no booking POST is sent').toEqual([]);
                 await expect(staffPage).toHaveURL(/#\/book\/desk\/form$/);

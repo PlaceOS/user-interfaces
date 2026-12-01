@@ -1,5 +1,4 @@
 import { signal } from '@angular/core';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import {
     createComponentFactory,
     mockProvider,
@@ -7,14 +6,16 @@ import {
 } from '@ngneat/spectator/vitest';
 import {
     BuildingLevel,
+    clearToasts,
     HashMap,
     OrganisationService,
     setCurrentUser,
-    setNotifyOutlet,
+    setNotifyLogging,
     settingSignal,
     SettingsService,
     Space,
     StaffUser,
+    toasts,
 } from '@placeos/common';
 import { EventFormOptions, EventFormService } from '@placeos/events';
 import * as ts_client from '@placeos/ts-client';
@@ -43,13 +44,6 @@ const room = (id: string, capacity: number, details: Partial<Space> = {}) =>
 describe('RoomSearchComponent', () => {
     let spectator: Spectator<RoomSearchComponent>;
     let adapter: MemoryItemAdapter;
-    /** Snackbar that `notifyError` shows its message in */
-    const snackbar = {
-        open: vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        })),
-    };
     const available = signal<Space[]>([]);
     const options = signal<Partial<EventFormOptions>>({});
     const favourites = settingSignal<string[]>('favourite_spaces', [], true);
@@ -77,7 +71,8 @@ describe('RoomSearchComponent', () => {
 
     beforeEach(async () => {
         vi.clearAllMocks();
-        setNotifyOutlet(snackbar as unknown as MatSnackBar, true);
+        setNotifyLogging(false);
+        clearToasts();
         options.set({});
         favourites.set([]);
         available.set([
@@ -160,10 +155,11 @@ describe('RoomSearchComponent', () => {
 
         await spectator.component.addRoom(available()[1]);
 
-        expect(snackbar.open).toHaveBeenCalledWith(
-            'Room is not bookable',
-            'OK',
-            expect.anything(),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: 'Room is not bookable',
+            }),
         );
         expect(results()).toContain('small');
         expect(spectator.component.busy()).toBe('');

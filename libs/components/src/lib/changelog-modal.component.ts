@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { marked } from 'marked';
 import { FullscreenModalShellComponent } from './fullscreen-modal-shell.component';
 import { IconComponent } from './icon.component';
@@ -29,7 +29,7 @@ export interface ChangelogModalData {
     imports: [FullscreenModalShellComponent, IconComponent],
 })
 export class ChangelogModalComponent {
-    private _data = inject<ChangelogModalData>(MAT_DIALOG_DATA);
+    private _data = inject<ChangelogModalData>(DIALOG_DATA);
 
     /** Whether the changelog is loading */
     public loading = signal(false);

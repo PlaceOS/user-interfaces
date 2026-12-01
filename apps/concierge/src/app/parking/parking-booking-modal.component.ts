@@ -1,3 +1,4 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
     Component,
     computed,
@@ -8,10 +9,6 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import {
     BookingFormService,
     ParkingSpace,
@@ -33,6 +30,7 @@ import {
     User,
 } from '@placeos/common';
 import {
+    FormFieldComponent,
     FullscreenModalShellComponent,
     TranslatePipe,
 } from '@placeos/components';
@@ -73,33 +71,31 @@ import { addDays, endOfDay } from 'date-fns';
                         <label for="parking-booking-modal-user-name">{{
                             'FORM.NAME' | translate
                         }}</label>
-                        <mat-form-field appearance="outline" class="w-full">
+                        <app-form-field class="w-full">
                             <input
                                 id="parking-booking-modal-user-name"
-                                matInput
                                 [formField]="form.user_name"
                                 [placeholder]="'FORM.NAME' | translate"
                             />
-                            <mat-error>{{
-                                'FORM.NAME_REQUIRED' | translate
-                            }}</mat-error>
-                        </mat-form-field>
+                            <div error>
+                                {{ 'FORM.NAME_REQUIRED' | translate }}
+                            </div>
+                        </app-form-field>
                     </div>
                     <div class="flex-1">
                         <label for="parking-booking-modal-email">{{
                             'FORM.EMAIL' | translate
                         }}</label>
-                        <mat-form-field appearance="outline" class="w-full">
+                        <app-form-field class="w-full">
                             <input
                                 id="parking-booking-modal-email"
-                                matInput
                                 [formField]="form.user_email"
                                 [placeholder]="'FORM.EMAIL' | translate"
                             />
-                            <mat-error>{{
-                                'FORM.EMAIL_REQUIRED' | translate
-                            }}</mat-error>
-                        </mat-form-field>
+                            <div error>
+                                {{ 'FORM.EMAIL_REQUIRED' | translate }}
+                            </div>
+                        </app-form-field>
                     </div>
                 </div>
                 <div class="relative">
@@ -114,12 +110,12 @@ import { addDays, endOfDay } from 'date-fns';
                         [formField]="form.date"
                     ></a-date-field>
                     @if (allow_all_day() && !form.duration().disabled()) {
-                        <mat-checkbox
-                            [formField]="form.all_day"
-                            class="absolute -top-2 right-0"
+                        <label
+                            class="absolute -top-2 right-0 flex items-center gap-2"
                         >
+                            <input type="checkbox" [formField]="form.all_day" />
                             {{ 'COMMON.ALL_DAY' | translate }}
-                        </mat-checkbox>
+                        </label>
                     }
                 </div>
                 @if (!model().all_day) {
@@ -187,32 +183,32 @@ import { addDays, endOfDay } from 'date-fns';
                         <span>*</span>
                     }
                 </label>
-                <mat-form-field appearance="outline" class="w-full">
+                <app-form-field class="w-full">
                     <input
                         id="parking-booking-modal-plate-number"
-                        matInput
                         [formField]="form.plate_number"
                         [placeholder]="
                             'BOOKINGS.PARKING_PLATE_NUMBER' | translate
                         "
                     />
-                    <mat-error>{{
-                        'BOOKINGS.PARKING_PLATE_NUMBER_REQUIRED' | translate
-                    }}</mat-error>
-                </mat-form-field>
+                    <div error>
+                        {{
+                            'BOOKINGS.PARKING_PLATE_NUMBER_REQUIRED' | translate
+                        }}
+                    </div>
+                </app-form-field>
                 @if (model().notes) {
                     <label for="parking-booking-modal-notes">{{
                         'FORM.NOTES' | translate
                     }}</label>
-                    <mat-form-field appearance="outline" class="w-full">
+                    <app-form-field class="w-full">
                         <textarea
                             id="parking-booking-modal-notes"
-                            matInput
                             [formField]="form.notes"
                             rows="3"
                             [placeholder]="'FORM.NOTES' | translate"
                         ></textarea>
-                    </mat-form-field>
+                    </app-form-field>
                 }
             </form>
         </fullscreen-modal-shell>
@@ -222,13 +218,10 @@ import { addDays, endOfDay } from 'date-fns';
         FullscreenModalShellComponent,
         FormField,
         FormsModule,
-        MatFormFieldModule,
-        MatInputModule,
+        FormFieldComponent,
         DurationFieldComponent,
         TimeFieldComponent,
-        MatCheckboxModule,
         DateFieldComponent,
-        MatInputModule,
         TranslatePipe,
         UserSearchFieldComponent,
         ParkingSpaceListFieldComponent,
@@ -248,10 +241,10 @@ export class ParkingBookingModalComponent
         allow_time_changes?: boolean;
         external_user?: boolean;
         parent_id?: string;
-    }>(MAT_DIALOG_DATA);
+    }>(DIALOG_DATA);
     private _booking_form = inject(BookingFormService);
     private _dialog_ref =
-        inject<MatDialogRef<ParkingBookingModalComponent>>(MatDialogRef);
+        inject<DialogRef<string, ParkingBookingModalComponent>>(DialogRef);
     private _settings = inject(SettingsService);
     private _injector = inject(Injector);
 

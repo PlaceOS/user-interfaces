@@ -6,10 +6,8 @@ import {
     output,
     signal,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { i18n, notifyError, unique } from '@placeos/common';
-import { TranslatePipe } from '@placeos/components';
+import { SpinnerComponent, TranslatePipe } from '@placeos/components';
 import { ControlStateService, RoomInput } from '../control-state.service';
 import { errorText } from '../error-text';
 
@@ -38,7 +36,7 @@ import { errorText } from '../error-text';
                                 ) {
                                     <button
                                         btn
-                                        matRipple
+                                        ripple
                                         source
                                         class="w-48"
                                         [class.inverse]="
@@ -71,13 +69,13 @@ import { errorText } from '../error-text';
                 <div
                     class="m-auto flex flex-col items-center justify-center space-y-2 p-8"
                 >
-                    <mat-spinner [diameter]="32"></mat-spinner>
+                    <app-spinner [diameter]="32"></app-spinner>
                     <p>{{ 'APP.CONTROL.SOURCE_SWITCHING' | translate }}</p>
                 </div>
             }
         </div>
     `,
-    imports: [TranslatePipe, MatProgressSpinnerModule, MatRippleModule],
+    imports: [TranslatePipe, SpinnerComponent],
 })
 export class SourceSelectComponent {
     private _state = inject(ControlStateService);

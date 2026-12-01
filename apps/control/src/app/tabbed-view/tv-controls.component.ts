@@ -1,5 +1,4 @@
 import { Component, inject, input } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import {
     AuthenticatedImageDirective,
     BindingDirective,
@@ -39,7 +38,7 @@ import { ControlStateService } from '../control-state.service';
             <div class="flex flex-wrap items-center justify-center p-2 sm:p-8">
                 @for (item of channels; track item) {
                     <button
-                        matRipple
+                        ripple
                         class="border-base-200 m-2 flex h-28 w-32 flex-col items-center justify-center space-y-2 rounded-sm border transition-colors duration-(--motion-fast)"
                         [class.bg-base-200]="channel_url !== item.channel"
                         [class.bg-primary]="channel_url === item.channel"
@@ -59,7 +58,7 @@ import { ControlStateService } from '../control-state.service';
             </div>
         }
     `,
-    imports: [BindingDirective, MatRippleModule, AuthenticatedImageDirective],
+    imports: [BindingDirective, AuthenticatedImageDirective],
 })
 export class TVControlsComponent {
     private _state = inject(ControlStateService);

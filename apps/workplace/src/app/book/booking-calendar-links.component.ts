@@ -1,5 +1,4 @@
 import { Component, computed, input } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { IconComponent, SafePipe, TranslatePipe } from '@placeos/components';
 import {
     CalEvent,
@@ -19,7 +18,7 @@ import {
     template: `
         <a
             btn
-            matRipple
+            ripple
             [name]="prefix() + '-outlook-link'"
             class="inverse flex w-64 items-center space-x-2 rounded-sm p-2 pr-4"
             [href]="outlook_link()"
@@ -31,7 +30,7 @@ import {
         </a>
         <a
             btn
-            matRipple
+            ripple
             [name]="prefix() + '-google-link'"
             class="inverse flex w-64 items-center space-x-2 rounded-sm p-2 pr-4"
             [href]="google_link()"
@@ -43,7 +42,7 @@ import {
         </a>
         <a
             btn
-            matRipple
+            ripple
             [name]="prefix() + '-ical-link'"
             class="inverse flex w-64 items-center space-x-2 rounded-sm p-2 pr-4"
             [href]="ical_link() | safe: 'url'"
@@ -54,7 +53,7 @@ import {
             <span>{{ 'BOOKINGS.LINK_ICAL' | translate }}</span>
         </a>
     `,
-    imports: [MatRippleModule, IconComponent, TranslatePipe, SafePipe],
+    imports: [IconComponent, TranslatePipe, SafePipe],
 })
 export class BookingCalendarLinksComponent {
     /** Event to add. No event gives empty links. */

@@ -71,7 +71,7 @@ test.describe('US-SGM-005: Media List Shared Groups', () => {
         await badge.hover();
         await expect(
             page
-                .locator('.mat-mdc-tooltip-surface')
+                .locator('.tooltip-panel')
                 .filter({ hasText: BOTH_GROUPS.join(', ') }),
         ).toBeVisible();
 

@@ -1,4 +1,4 @@
-import { COMMA, ENTER, SPACE } from '@angular/cdk/keycodes';
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
     Component,
     EventEmitter,
@@ -9,28 +9,20 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { form, FormField, required, validate } from '@angular/forms/signals';
-import { MatChipsModule } from '@angular/material/chips';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { Locker, LockerBank } from '@placeos/bookings';
 import { AsyncHandler, DialogEvent, User } from '@placeos/common';
 import {
+    ChipListComponent,
+    DialogCloseDirective,
+    FormFieldComponent,
     IconComponent,
     SettingsToggleComponent,
+    SpinnerComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import {
-    addChipItem,
     CounterComponent,
-    removeChipItem,
     UserSearchFieldComponent,
 } from '@placeos/form-fields';
 import { showStaff } from '@placeos/users';
@@ -68,8 +60,8 @@ function validateNoOverlap(box: Box, check_boxes: Box[]): boolean {
                 @if (!loading()) {
                     <button
                         icon
-                        matRipple
-                        mat-dialog-close
+                        ripple
+                        appDialogClose
                         [aria-label]="'COMMON.CLOSE' | translate"
                     >
                         <icon>close</icon>
@@ -81,17 +73,14 @@ function validateNoOverlap(box: Box, check_boxes: Box[]): boolean {
                     <label for="locker-modal-name">{{
                         'FORM.NAME' | translate
                     }}</label>
-                    <mat-form-field appearance="outline">
+                    <app-form-field>
                         <input
                             id="locker-modal-name"
-                            matInput
                             [formField]="form.name"
                             [placeholder]="'FORM.NAME' | translate"
                         />
-                        <mat-error>{{
-                            'FORM.NAME_REQUIRED' | translate
-                        }}</mat-error>
-                    </mat-form-field>
+                        <div error>{{ 'FORM.NAME_REQUIRED' | translate }}</div>
+                    </app-form-field>
                     <label
                         for="locker-modal-user"
                         id="locker-modal-user-label"
@@ -106,9 +95,9 @@ function validateNoOverlap(box: Box, check_boxes: Box[]): boolean {
                         ></a-user-search-field>
                         <button
                             icon
-                            matRipple
+                            ripple
                             class="bg-secondary text-secondary-content h-12 w-12 min-w-12 rounded-sm"
-                            [matTooltip]="
+                            [appTooltip]="
                                 'APP.CONCIERGE.USER_CLEAR' | translate
                             "
                             (click)="clearUser()"
@@ -230,61 +219,37 @@ function validateNoOverlap(box: Box, check_boxes: Box[]): boolean {
                     <label for="locker-modal-notes">{{
                         'FORM.NOTES' | translate
                     }}</label>
-                    <mat-form-field appearance="outline">
+                    <app-form-field>
                         <textarea
                             id="locker-modal-notes"
-                            matInput
                             [formField]="form.notes"
                             [placeholder]="'FORM.NOTES' | translate"
                         ></textarea>
-                    </mat-form-field>
+                    </app-form-field>
                     <label for="locker-modal-features">
                         {{ 'COMMON.FEATURES' | translate }}
                     </label>
-                    <mat-form-field appearance="outline" class="w-full">
-                        <mat-chip-grid
-                            name="features"
-                            #chipList
-                            aria-label="Tag List"
-                        >
-                            @for (item of tag_list; track item) {
-                                <mat-chip-row (removed)="removeTag(item)">
-                                    <div class="max-w-md truncate">
-                                        {{ item }}
-                                    </div>
-                                    <button
-                                        matChipRemove
-                                        [attr.aria-label]="
-                                            'COMMON.ITEM_REMOVE' | translate
-                                        "
-                                    >
-                                        <icon>cancel</icon>
-                                    </button>
-                                </mat-chip-row>
-                            }
-                        </mat-chip-grid>
-                        <input
-                            id="locker-modal-features"
+                    <app-form-field class="w-full">
+                        <app-chip-list
+                            inputId="locker-modal-features"
                             [placeholder]="'COMMON.FEATURES' | translate"
-                            [matChipInputFor]="chipList"
-                            [matChipInputSeparatorKeyCodes]="separators"
-                            [matChipInputAddOnBlur]="true"
-                            (matChipInputTokenEnd)="addTag($event)"
+                            [separators]="separators"
+                            [formField]="form.features"
                         />
-                    </mat-form-field>
+                    </app-form-field>
                 </main>
             } @else {
                 <main
                     class="flex flex-col items-center justify-center space-y-2 p-8"
                 >
-                    <mat-spinner diameter="32"></mat-spinner>
+                    <app-spinner diameter="32"></app-spinner>
                     <p>{{ 'APP.CONCIERGE.LOCKERS_SAVING' | translate }}</p>
                 </main>
             }
             <footer
                 class="border-base-300 flex items-center justify-end space-x-2 border-t px-4 py-2"
             >
-                <button btn matRipple class="w-32" (click)="postForm()">
+                <button btn ripple class="w-32" (click)="postForm()">
                     {{ 'COMMON.SAVE' | translate }}
                 </button>
             </footer>
@@ -294,33 +259,31 @@ function validateNoOverlap(box: Box, check_boxes: Box[]): boolean {
     imports: [
         TranslatePipe,
         IconComponent,
-        MatRippleModule,
-        MatProgressSpinnerModule,
-        MatFormFieldModule,
-        MatChipsModule,
-        MatInputModule,
+        SpinnerComponent,
+        FormFieldComponent,
+        ChipListComponent,
         CounterComponent,
         FormsModule,
         FormField,
         SettingsToggleComponent,
-        MatTooltipModule,
+        TooltipDirective,
         UserSearchFieldComponent,
-        MatDialogModule,
+        DialogCloseDirective,
     ],
 })
 export class LockerModalComponent extends AsyncHandler implements OnInit {
     private _data = inject<{
         locker?: Locker;
         bank: LockerBank;
-    }>(MAT_DIALOG_DATA);
+    }>(DIALOG_DATA);
     private _dialog_ref =
-        inject<MatDialogRef<LockerModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, LockerModalComponent>>(DialogRef);
 
     @Output() public readonly event = new EventEmitter<DialogEvent>();
     public readonly loading = signal(false);
 
-    /** List of separator characters for tags */
-    public readonly separators: number[] = [ENTER, COMMA, SPACE];
+    /** Keys that add the typed text as a tag */
+    public readonly separators = ['Enter', ',', ' '];
     public readonly render_fn = (v) => `${v}u`;
 
     private _locker_bounds = [];
@@ -335,14 +298,6 @@ export class LockerModalComponent extends AsyncHandler implements OnInit {
 
     public get id() {
         return this.locker?.id || '';
-    }
-
-    public readonly addTag = (e) => addChipItem(this._features_control, e);
-    public readonly removeTag = (i) =>
-        removeChipItem(this._features_control, i);
-
-    public get tag_list(): string[] {
-        return this.model().features;
     }
 
     public readonly model = signal({
@@ -376,14 +331,6 @@ export class LockerModalComponent extends AsyncHandler implements OnInit {
                 : { kind: 'position' };
         });
     });
-
-    private get _features_control() {
-        return {
-            value: this.model().features,
-            setValue: (value: string[]) =>
-                this.model.update((m) => ({ ...m, features: value })),
-        };
-    }
 
     constructor() {
         super();

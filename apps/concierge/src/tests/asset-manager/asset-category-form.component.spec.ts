@@ -1,8 +1,8 @@
 import { signal } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockProvider } from 'ng-mocks';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 import { AssetCategoryFormComponent } from '../../app/asset-manager/asset-category-form.component';
 import { AssetManagerStateService } from '../../app/asset-manager/asset-manager-state.service';
@@ -40,8 +40,8 @@ describe('AssetCategoryFormComponent', () => {
         });
         spectator = createComponent({
             providers: [
-                { provide: MatDialogRef, useValue: dialog_ref },
-                { provide: MAT_DIALOG_DATA, useValue: {} },
+                { provide: DialogRef, useValue: dialog_ref },
+                { provide: DIALOG_DATA, useValue: {} },
             ],
         });
         spectator.component.model.set({

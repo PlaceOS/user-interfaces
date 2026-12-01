@@ -1,9 +1,5 @@
+import { DialogRef } from '@angular/cdk/dialog';
 import { Component, computed, inject, OnInit } from '@angular/core';
-import {
-    MatBottomSheet,
-    MatBottomSheetRef,
-} from '@angular/material/bottom-sheet';
-import { MatRippleModule } from '@angular/material/core';
 import { Router } from '@angular/router';
 import {
     BookingFormService,
@@ -15,7 +11,7 @@ import {
     notifyError,
     OrganisationService,
 } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import { BottomSheet, IconComponent, TranslatePipe } from '@placeos/components';
 import { isBefore, startOfMinute } from 'date-fns';
 import { NewDeskFlowConfirmComponent } from './desk-flow-confirm.component';
 
@@ -49,7 +45,7 @@ import { NewDeskFlowConfirmComponent } from './desk-flow-confirm.component';
                         <button
                             btn
                             name="open-desk-confirm"
-                            matRipple
+                            ripple
                             confirm
                             class="w-full sm:w-auto"
                             (click)="viewConfirm()"
@@ -79,20 +75,15 @@ import { NewDeskFlowConfirmComponent } from './desk-flow-confirm.component';
             }
         </div>
     `,
-    imports: [
-        TranslatePipe,
-        NewDeskFormDetailsComponent,
-        MatRippleModule,
-        IconComponent,
-    ],
+    imports: [TranslatePipe, NewDeskFormDetailsComponent, IconComponent],
 })
 export class NewDeskFlowFormComponent implements OnInit {
     private _state = inject(BookingFormService);
     private _router = inject(Router);
     private _org = inject(OrganisationService);
-    private _bottom_sheet = inject(MatBottomSheet);
+    private _bottom_sheet = inject(BottomSheet);
 
-    public sheet_ref: MatBottomSheetRef<NewDeskFlowConfirmComponent>;
+    public sheet_ref: DialogRef<unknown, NewDeskFlowConfirmComponent>;
     public level = '';
     public levels = [];
 
@@ -143,8 +134,8 @@ export class NewDeskFlowFormComponent implements OnInit {
                 }),
             );
         this.sheet_ref = this._bottom_sheet.open(NewDeskFlowConfirmComponent);
-        this.sheet_ref.instance.show_close.set(true);
-        this.sheet_ref.afterDismissed().subscribe((value) => {
+        this.sheet_ref.componentInstance.show_close.set(true);
+        this.sheet_ref.closed.subscribe((value) => {
             if (value) {
                 this._state.setView('success');
                 this._router.navigate(['/book', 'desk', 'success']);

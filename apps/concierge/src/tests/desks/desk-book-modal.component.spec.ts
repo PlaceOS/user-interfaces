@@ -1,11 +1,10 @@
 import { inject, Injector, signal } from '@angular/core';
-import { MatDialogRef } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { createComponentFactory } from '@ngneat/spectator/vitest';
 import { BookingFormService, generateBookingForm } from '@placeos/bookings';
-import { setNotifyOutlet } from '@placeos/common';
+import { clearToasts, toasts } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 
+import { DialogRef } from '@angular/cdk/dialog';
 import { DeskBookModalComponent } from '../../app/desks/desk-book-modal.component';
 
 describe('DeskBookModalComponent', () => {
@@ -31,16 +30,17 @@ describe('DeskBookModalComponent', () => {
                     };
                 },
             },
-            MockProvider(MatDialogRef, { close: vi.fn() }),
+            MockProvider(DialogRef, { close: vi.fn() }),
         ],
     });
 
     beforeEach(() => {
         newForm.mockClear();
         postForm.mockReset();
+        clearToasts();
     });
 
-    afterEach(() => setNotifyOutlet(null));
+    afterEach(() => clearToasts());
 
     it('should initialise a desk booking form', () => {
         createComponent();
@@ -49,20 +49,17 @@ describe('DeskBookModalComponent', () => {
     });
 
     it('should show invalid fields without rejecting or closing', async () => {
-        const open = vi.fn(() => ({
-            onAction: () => ({ subscribe: vi.fn() }),
-        }));
-        setNotifyOutlet({ open } as unknown as MatSnackBar, true);
         postForm.mockRejectedValue('Some fields are invalid. [Desk]');
         const spectator = createComponent();
-        const dialog_ref = spectator.inject(MatDialogRef);
+        const dialog_ref = spectator.inject(DialogRef);
 
         await expect(spectator.component.save()).resolves.toBeUndefined();
 
-        expect(open).toHaveBeenCalledWith(
-            'Some fields are invalid. [Desk]',
-            'OK',
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: 'Some fields are invalid. [Desk]',
+            }),
         );
         expect(dialog_ref.close).not.toHaveBeenCalled();
         expect(spectator.component.loading()).toBe(false);

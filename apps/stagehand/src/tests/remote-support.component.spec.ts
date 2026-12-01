@@ -1,12 +1,12 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { settingSignal } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 import type { Mock } from 'vitest';
 
+import { Dialog } from '@angular/cdk/dialog';
 import {
     CAMERA_SNAPSHOT_TITLE_ID,
     CameraSnapshotModalComponent,
@@ -49,7 +49,7 @@ describe('RemoteSupportComponent', () => {
         providers: [
             MockProvider(DashboardsService, {}),
             MockProvider(SupportService, {}),
-            MockProvider(MatDialog, {}),
+            MockProvider(Dialog, {}),
             MockProvider(Router, {}),
             MockProvider(ActivatedRoute, {
                 snapshot: { queryParams: query_params },
@@ -78,7 +78,7 @@ describe('RemoteSupportComponent', () => {
             providers: [
                 { provide: DashboardsService, useValue: dashboards },
                 { provide: SupportService, useValue: { space_list } },
-                { provide: MatDialog, useValue: { open: dialog_open } },
+                { provide: Dialog, useValue: { open: dialog_open } },
                 { provide: Router, useValue: { navigate } },
             ],
         });

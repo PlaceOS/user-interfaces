@@ -1,9 +1,9 @@
 import { Component, inject } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { mockComponent } from '@placeos/common/tests';
 import { CustomTooltipData, IconComponent } from '@placeos/components';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ActionModalComponent } from '../../app/ui/action-modal.component';
 
 @Component({
@@ -22,10 +22,10 @@ describe('ActionModalComponent', () => {
         declarations: [mockComponent(IconComponent)],
         providers: [
             {
-                provide: MAT_DIALOG_DATA,
+                provide: DIALOG_DATA,
                 useValue: { title: 'Lighting', component: TestPopupComponent },
             },
-            { provide: MatDialogRef, useValue: { close } },
+            { provide: DialogRef, useValue: { close } },
         ],
     });
 

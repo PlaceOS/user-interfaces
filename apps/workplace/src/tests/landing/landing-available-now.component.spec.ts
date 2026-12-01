@@ -1,5 +1,4 @@
 import { signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import {
     createRoutingFactory,
@@ -20,6 +19,7 @@ import { MockProvider } from 'ng-mocks';
 
 vi.mock('@placeos/ts-client', { spy: true });
 
+import { Dialog } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 import { LandingAvailableNowComponent } from '../../app/landing-new/landing-available-now.component';
 import { LandingStateService } from '../../app/landing/landing-state.service';
@@ -69,7 +69,7 @@ describe('LandingAvailableNowComponent', () => {
                 levelWithID: (ids: string[]) =>
                     LEVELS.find((lvl) => ids?.includes(lvl.id)),
             } as any),
-            MockProvider(MatDialog, { open: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn() }),
             MockProvider(PaymentsService, {}),
             MockProvider(AssetStateService, {
                 getOptions: vi.fn(() => ({ date: 0 })),

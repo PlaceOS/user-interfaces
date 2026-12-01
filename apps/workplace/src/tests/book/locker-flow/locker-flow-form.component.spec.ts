@@ -1,12 +1,12 @@
 import { signal } from '@angular/core';
-import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { Router } from '@angular/router';
 import {
     createRoutingFactory,
     SpectatorRouting,
 } from '@ngneat/spectator/vitest';
 import { BookingFormService } from '@placeos/bookings';
-import { OrganisationService, setNotifyOutlet } from '@placeos/common';
+import { clearToasts, OrganisationService, toasts } from '@placeos/common';
+import { BottomSheet } from '@placeos/components';
 import { MockComponent, MockProvider } from 'ng-mocks';
 import { of } from 'rxjs';
 import { BookLockerFlowFormComponent } from '../../../app/book/locker-flow/locker-flow-form.component';
@@ -14,7 +14,6 @@ import { LockerFormDetailsComponent } from '../../../app/book/locker-flow/locker
 
 describe('BookLockerFlowFormComponent', () => {
     let spectator: SpectatorRouting<BookLockerFlowFormComponent>;
-    let notify_open: any;
     let model: ReturnType<typeof signal<Record<string, unknown>>>;
     let form_valid: boolean;
     let after_dismissed_value: unknown;
@@ -37,11 +36,7 @@ describe('BookLockerFlowFormComponent', () => {
     });
 
     beforeEach(() => {
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         model = signal<Record<string, unknown>>({
             id: '',
             date: Date.now() + 60 * 60 * 1000,
@@ -51,8 +46,8 @@ describe('BookLockerFlowFormComponent', () => {
         after_dismissed_value = true;
         show_close = signal(false);
         sheet_open = vi.fn(() => ({
-            instance: { show_close },
-            afterDismissed: () => of(after_dismissed_value),
+            componentInstance: { show_close },
+            closed: of(after_dismissed_value),
         }));
         spectator = createComponent({
             providers: [
@@ -64,24 +59,24 @@ describe('BookLockerFlowFormComponent', () => {
                     model,
                     setView: vi.fn(),
                 } as any),
-                MockProvider(MatBottomSheet, { open: sheet_open }),
+                MockProvider(BottomSheet, { open: sheet_open }),
             ],
         });
     });
 
-    afterEach(() => setNotifyOutlet(null, true));
+    afterEach(() => clearToasts());
 
     it('should open the confirm sheet when the form is valid', () => {
         spectator.component.viewConfirm();
         expect(sheet_open).toHaveBeenCalled();
         expect(show_close()).toBe(true);
-        expect(notify_open).not.toHaveBeenCalled();
+        expect(toasts()).toHaveLength(0);
     });
 
     it('should block confirmation and notify when the form is invalid', () => {
         form_valid = false;
         spectator.component.viewConfirm();
-        expect(notify_open).toHaveBeenCalled();
+        expect(toasts().length).toBeGreaterThan(0);
         expect(sheet_open).not.toHaveBeenCalled();
     });
 

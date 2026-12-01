@@ -1,15 +1,13 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockComponent, MockProvider } from 'ng-mocks';
-import { of } from 'rxjs';
 
-import { setNotifyOutlet } from 'libs/common/src/lib/notifications';
+import { DialogRef } from '@angular/cdk/dialog';
+import { clearToasts, toasts } from '@placeos/common';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { CateringStateService } from '../lib/catering-state.service';
 import { ChargeCodeListModalComponent } from '../lib/charge-code-list-modal.component';
@@ -19,12 +17,6 @@ describe('ChargeCodeListModalComponent', () => {
     const charge_codes = signal<string[]>([]);
     const saveSettings = vi.fn().mockResolvedValue({});
     const dialog_close = vi.fn();
-    // Fake notification outlet so notifyError() is observable (a null outlet
-    // no-ops); notifyError runs for real one layer above this spy.
-    const notify_open = vi.fn(() => ({
-        onAction: () => of(),
-        dismiss: vi.fn(),
-    }));
 
     const createComponent = createComponentFactory({
         component: ChargeCodeListModalComponent,
@@ -34,14 +26,13 @@ describe('ChargeCodeListModalComponent', () => {
                 charge_codes,
                 saveSettings,
             }),
-            MockProvider(MatDialogRef, { close: dialog_close }),
+            MockProvider(DialogRef, { close: dialog_close }),
         ],
         imports: [
             FormsModule,
-            MatFormFieldModule,
-            MatInputModule,
-            MatProgressSpinnerModule,
-            MatTooltipModule,
+            FormFieldComponent,
+            SpinnerComponent,
+            TooltipDirective,
         ],
     });
 
@@ -49,12 +40,9 @@ describe('ChargeCodeListModalComponent', () => {
         charge_codes.set(['CODE-1', 'CODE-2']);
         saveSettings.mockClear();
         dialog_close.mockClear();
-        notify_open.mockClear();
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         spectator = createComponent();
     });
-
-    afterEach(() => setNotifyOutlet(null, true));
 
     it('should edit a copy of the saved codes', () => {
         spectator.component.newCode();
@@ -86,7 +74,9 @@ describe('ChargeCodeListModalComponent', () => {
         spectator.component.addCodesFromFile({
             target: { files: [file], value: 'codes.txt' },
         });
-        expect(notify_open).toHaveBeenCalled();
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'error' }),
+        );
         expect(spectator.component.charge_codes()).toEqual([
             'CODE-1',
             'CODE-2',

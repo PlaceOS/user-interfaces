@@ -1,8 +1,8 @@
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { Component, computed, inject, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { LockerGridComponent } from 'libs/bookings/src/lib/locker-grid.component';
 import { Locker, LockerBank } from 'libs/bookings/src/lib/locker.class';
+import { DialogCloseDirective } from 'libs/components/src/lib/controls/dialog';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 
@@ -20,8 +20,8 @@ export interface LockerBankModalData {
                 [attr.aria-label]="'COMMON.CLOSE' | translate"
                 btn
                 icon
-                matRipple
-                mat-dialog-close
+                ripple
+                appDialogClose
             >
                 <icon>close</icon>
             </button>
@@ -35,14 +35,14 @@ export interface LockerBankModalData {
     `,
     styles: [``],
     imports: [
-        MatRippleModule,
         LockerGridComponent,
         IconComponent,
         TranslatePipe,
+        DialogCloseDirective,
     ],
 })
 export class ExploreLockerBankModalComponent {
-    private _data = inject<LockerBankModalData>(MAT_DIALOG_DATA);
+    private _data = inject<LockerBankModalData>(DIALOG_DATA);
 
     public readonly bank = signal(this._data.bank);
     public readonly lockers = computed<Record<string, 'busy'>>(() =>

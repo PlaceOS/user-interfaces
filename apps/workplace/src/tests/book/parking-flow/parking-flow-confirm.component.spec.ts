@@ -1,19 +1,19 @@
 import { signal } from '@angular/core';
-import { MatBottomSheetRef } from '@angular/material/bottom-sheet';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { BookingFormService } from '@placeos/bookings';
 import {
+    clearToasts,
     OrganisationService,
-    setNotifyOutlet,
     SettingsService,
+    toasts,
 } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 
+import { DialogRef } from '@angular/cdk/dialog';
 import { NewParkingFlowConfirmComponent } from '../../../app/book/parking-flow/parking-flow-confirm.component';
 
 describe('NewParkingFlowConfirmComponent', () => {
     let spectator: Spectator<NewParkingFlowConfirmComponent>;
-    let notify_open: any;
     let model: ReturnType<typeof signal<Record<string, unknown>>>;
     let loading: ReturnType<typeof signal<boolean>>;
     let post_form: any;
@@ -26,16 +26,12 @@ describe('NewParkingFlowConfirmComponent', () => {
             MockProvider(BookingFormService, {}),
             MockProvider(OrganisationService, {}),
             MockProvider(SettingsService, {}),
-            MockProvider(MatBottomSheetRef, {}),
+            MockProvider(DialogRef, {}),
         ],
     });
 
     beforeEach(() => {
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         model = signal({
             title: 'My Parking',
             date: Date.now(),
@@ -78,19 +74,19 @@ describe('NewParkingFlowConfirmComponent', () => {
                 MockProvider(SettingsService, {
                     time_format: 'h:mm a',
                 }),
-                { provide: MatBottomSheetRef, useValue: { dismiss } },
+                { provide: DialogRef, useValue: { close: dismiss } },
             ],
         });
     });
 
-    afterEach(() => setNotifyOutlet(null, true));
+    afterEach(() => clearToasts());
 
     it('should dismiss with a truthy value when the booking is posted successfully', async () => {
         await spectator.component.postForm();
 
         expect(post_form).toHaveBeenCalled();
         expect(dismiss).toHaveBeenCalledWith(true);
-        expect(notify_open).not.toHaveBeenCalled();
+        expect(toasts()).toHaveLength(0);
     });
 
     it('should not dismiss when postForm resolves without a booking', async () => {
@@ -109,7 +105,7 @@ describe('NewParkingFlowConfirmComponent', () => {
 
         await spectator.component.postForm();
 
-        expect(notify_open.mock.calls.map((c) => c[0])).toContain(
+        expect(toasts().map((t) => t.message)).toContain(
             'Bay 1 is not available',
         );
         expect(dismiss).not.toHaveBeenCalled();

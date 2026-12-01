@@ -1,7 +1,9 @@
 import { Component, input, output } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import { GroupBreadcrumbsComponent } from './group-breadcrumbs.component';
 
 /**
@@ -43,11 +45,11 @@ import { GroupBreadcrumbsComponent } from './group-breadcrumbs.component';
                     icon
                     default
                     type="button"
-                    matRipple
+                    ripple
                     class="text-xl"
                     (click)="add.emit()"
                     [attr.aria-label]="add_label() | translate"
-                    [matTooltip]="add_tooltip() | translate"
+                    [appTooltip]="add_tooltip() | translate"
                 >
                     <icon>add</icon>
                 </button>
@@ -55,11 +57,10 @@ import { GroupBreadcrumbsComponent } from './group-breadcrumbs.component';
         </div>
     `,
     imports: [
-        MatRippleModule,
         IconComponent,
         TranslatePipe,
         GroupBreadcrumbsComponent,
-        MatTooltipModule,
+        TooltipDirective,
     ],
 })
 export class SectionHeaderComponent {

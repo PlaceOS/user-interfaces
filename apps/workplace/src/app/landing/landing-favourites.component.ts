@@ -13,12 +13,12 @@ import {
 import { EventFormService } from '@placeos/events';
 import { showMetadata } from '@placeos/ts-client';
 
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { CommonModule } from '@angular/common';
-import { MatRippleModule } from '@angular/material/core';
-import { MatMenuModule } from '@angular/material/menu';
 import {
     AuthenticatedImageDirective,
     IconComponent,
+    MENU_POSITIONS_END,
     TranslatePipe,
 } from '@placeos/components';
 import { SpacePipe } from '@placeos/events';
@@ -107,7 +107,7 @@ const EMPTY = [];
                             <button
                                 btn
                                 name="book-favourite"
-                                matRipple
+                                ripple
                                 class="inverse w-full"
                                 [disabled]="isClosed(space.id)"
                                 (click)="newSpaceMeeting(space.id)"
@@ -117,7 +117,8 @@ const EMPTY = [];
                             <button
                                 icon
                                 name="favourite-more"
-                                [matMenuTriggerFor]="menu"
+                                [cdkMenuTriggerFor]="menu"
+                                [cdkMenuPosition]="menu_positions"
                                 class="bg-base-200 absolute top-2 right-0 m-0! rounded-sm!"
                                 [attr.aria-label]="
                                     'COMMON.MORE_OPTIONS' | translate
@@ -125,32 +126,38 @@ const EMPTY = [];
                             >
                                 <icon>more_horiz</icon>
                             </button>
-                            <mat-menu #menu="matMenu" xPosition="before">
-                                <!-- <button
-                    mat-menu-item
+                            <ng-template #menu
+                                ><div cdkMenu>
+                                    <!-- <button
+                    cdkMenuItem
                     class="flex items-center space-x-2"
                     >
                     <icon class="text-2xl">info</icon>
                     <div>{{ 'COMMON.VIEW_DETAILS' | translate }}</div>
                   </button> -->
-                                <button
-                                    name="landing-remove-favourite"
-                                    mat-menu-item
-                                    (click)="removeFavourite('space', space.id)"
-                                >
-                                    <div class="flex items-center space-x-2">
-                                        <icon class="text-error text-2xl"
-                                            >delete</icon
+                                    <button
+                                        name="landing-remove-favourite"
+                                        cdkMenuItem
+                                        (click)="
+                                            removeFavourite('space', space.id)
+                                        "
+                                    >
+                                        <div
+                                            class="flex items-center space-x-2"
                                         >
-                                        <div>
-                                            {{
-                                                'APP.WORKPLACE.FAVOURITES_REMOVE'
-                                                    | translate
-                                            }}
+                                            <icon class="text-error text-2xl"
+                                                >delete</icon
+                                            >
+                                            <div>
+                                                {{
+                                                    'APP.WORKPLACE.FAVOURITES_REMOVE'
+                                                        | translate
+                                                }}
+                                            </div>
                                         </div>
-                                    </div>
-                                </button>
-                            </mat-menu>
+                                    </button>
+                                </div></ng-template
+                            >
                         </div>
                     }
                 }
@@ -207,7 +214,7 @@ const EMPTY = [];
                         <button
                             btn
                             name="book-favourite"
-                            matRipple
+                            ripple
                             class="inverse w-full"
                             (click)="newBooking(item.type, item)"
                         >
@@ -217,7 +224,8 @@ const EMPTY = [];
                             icon
                             default
                             name="favourite-more"
-                            [matMenuTriggerFor]="menu"
+                            [cdkMenuTriggerFor]="menu"
+                            [cdkMenuPosition]="menu_positions"
                             class="absolute top-2 right-0"
                             [attr.aria-label]="
                                 'COMMON.MORE_OPTIONS' | translate
@@ -225,9 +233,10 @@ const EMPTY = [];
                         >
                             <icon>more_horiz</icon>
                         </button>
-                        <mat-menu #menu="matMenu" xPosition="before">
-                            <!-- <button
-                  mat-menu-item
+                        <ng-template #menu
+                            ><div cdkMenu>
+                                <!-- <button
+                  cdkMenuItem
                   class="flex items-center space-x-2"
                   >
                   <div class="flex items-center space-x-2">
@@ -235,24 +244,27 @@ const EMPTY = [];
                     <div>{{ 'COMMON.VIEW_DETAILS' | translate }}</div>
                   </div>
                 </button> -->
-                            <button
-                                name="landing-remove-favourite"
-                                mat-menu-item
-                                (click)="removeFavourite(item.type, item.id)"
-                            >
-                                <div class="flex items-center space-x-2">
-                                    <icon class="text-error text-2xl">
-                                        delete
-                                    </icon>
-                                    <div class="pr-4">
-                                        {{
-                                            'APP.WORKPLACE.FAVOURITES_REMOVE'
-                                                | translate
-                                        }}
+                                <button
+                                    name="landing-remove-favourite"
+                                    cdkMenuItem
+                                    (click)="
+                                        removeFavourite(item.type, item.id)
+                                    "
+                                >
+                                    <div class="flex items-center space-x-2">
+                                        <icon class="text-error text-2xl">
+                                            delete
+                                        </icon>
+                                        <div class="pr-4">
+                                            {{
+                                                'APP.WORKPLACE.FAVOURITES_REMOVE'
+                                                    | translate
+                                            }}
+                                        </div>
                                     </div>
-                                </div>
-                            </button>
-                        </mat-menu>
+                                </button>
+                            </div></ng-template
+                        >
                     </div>
                 }
             } @else {
@@ -286,12 +298,14 @@ const EMPTY = [];
         CommonModule,
         TranslatePipe,
         IconComponent,
-        MatRippleModule,
-        MatMenuModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
         AuthenticatedImageDirective,
     ],
 })
 export class LandingFavouritesComponent extends AsyncHandler implements OnInit {
+    public readonly menu_positions = MENU_POSITIONS_END;
     private _org = inject(OrganisationService);
     private _settings = inject(SettingsService);
     private _space_pipe = inject(SpacePipe);

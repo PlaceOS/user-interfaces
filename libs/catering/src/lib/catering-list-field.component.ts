@@ -10,10 +10,6 @@ import {
     SimpleChanges,
 } from '@angular/core';
 import { ControlValueAccessor } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     CateringItem,
     CateringOrder,
@@ -28,6 +24,9 @@ import {
 } from '@placeos/common';
 import { endOfDay, startOfDay } from 'date-fns';
 
+import { Dialog } from '@angular/cdk/dialog';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { CateringOrderStateService } from './catering-order-modal/catering-order-state.service';
@@ -53,7 +52,7 @@ const EMPTY_FAVS = [];
                                     room
                                     class="mb-1 flex items-center space-x-1 text-left text-sm"
                                     [disabled]="disabled()"
-                                    [matMenuTriggerFor]="room_menu"
+                                    [cdkMenuTriggerFor]="room_menu"
                                 >
                                     <icon class="text-lg">meeting_room</icon>
                                     <span>{{ roomLabel(order) }}</span>
@@ -63,16 +62,18 @@ const EMPTY_FAVS = [];
                                         >
                                     }
                                 </button>
-                                <mat-menu #room_menu="matMenu">
-                                    @for (room of rooms(); track room.id) {
-                                        <button
-                                            mat-menu-item
-                                            (click)="editOrder(order, room)"
-                                        >
-                                            {{ spaceLabel(room) }}
-                                        </button>
-                                    }
-                                </mat-menu>
+                                <ng-template #room_menu
+                                    ><div cdkMenu>
+                                        @for (room of rooms(); track room.id) {
+                                            <button
+                                                cdkMenuItem
+                                                (click)="editOrder(order, room)"
+                                            >
+                                                {{ spaceLabel(room) }}
+                                            </button>
+                                        }
+                                    </div></ng-template
+                                >
                                 <div class="flex items-center space-x-4">
                                     <div>
                                         {{
@@ -93,7 +94,7 @@ const EMPTY_FAVS = [];
                                     @if (end_time() < order.deliver_at) {
                                         <div
                                             class="bg-error text-error-content flex h-6 w-6 items-center justify-center rounded-full"
-                                            [matTooltip]="err_tooltip()"
+                                            [appTooltip]="err_tooltip()"
                                         >
                                             <icon [label]="err_tooltip()"
                                                 >priority_high</icon
@@ -122,8 +123,8 @@ const EMPTY_FAVS = [];
                                             | translate
                                     "
                                     icon
-                                    matRipple
-                                    [matTooltip]="
+                                    ripple
+                                    [appTooltip]="
                                         'CALENDAR_EVENT.CATERING_ORDER_DUPLICATE'
                                             | translate
                                     "
@@ -139,8 +140,8 @@ const EMPTY_FAVS = [];
                                             | translate
                                     "
                                     icon
-                                    matRipple
-                                    [matTooltip]="
+                                    ripple
+                                    [appTooltip]="
                                         'CALENDAR_EVENT.CATERING_ORDER_EDIT'
                                             | translate
                                     "
@@ -153,8 +154,8 @@ const EMPTY_FAVS = [];
                                 <button
                                     aria-label="Remove Order"
                                     icon
-                                    matRipple
-                                    matTooltip="Remove Order"
+                                    ripple
+                                    appTooltip="Remove Order"
                                     class="text-error"
                                     (click)="removeOrder(order)"
                                 >
@@ -169,8 +170,8 @@ const EMPTY_FAVS = [];
                                     ) | translate
                                 "
                                 icon
-                                matRipple
-                                [matTooltip]="
+                                ripple
+                                [appTooltip]="
                                     (show_order()[order.id]
                                         ? 'CALENDAR_EVENT.CATERING_ORDER_HIDE'
                                         : 'CALENDAR_EVENT.CATERING_ORDER_SHOW'
@@ -200,7 +201,7 @@ const EMPTY_FAVS = [];
                                         @if (item.option_list?.length) {
                                             <span
                                                 class="ml-4 text-xs font-normal opacity-60"
-                                                [matTooltip]="optionList(item)"
+                                                [appTooltip]="optionList(item)"
                                             >
                                                 {{
                                                     'CALENDAR_EVENT.CATERING_ORDER_OPTION_COUNT'
@@ -234,8 +235,8 @@ const EMPTY_FAVS = [];
                                         <button
                                             aria-label="Remove Order Item"
                                             icon
-                                            matRipple
-                                            matTooltip="Remove Order Item"
+                                            ripple
+                                            appTooltip="Remove Order Item"
                                             class="text-error"
                                             (click)="
                                                 removeOrderItem(order, item)
@@ -252,9 +253,9 @@ const EMPTY_FAVS = [];
                                             ) | translate
                                         "
                                         icon
-                                        matRipple
+                                        ripple
                                         name="toggle-catering-item-favourite"
-                                        [matTooltip]="
+                                        [appTooltip]="
                                             (favorites().includes(item.id)
                                                 ? 'COMMON.FAVOURITES_REMOVE'
                                                 : 'COMMON.FAVOURITES_ADD'
@@ -282,11 +283,11 @@ const EMPTY_FAVS = [];
             </div>
             <button
                 btn
-                matRipple
+                ripple
                 name="add-catering-item"
                 class="inverse mt-2 w-full"
                 [disabled]="disabled() || !rooms().length"
-                [matMenuTriggerFor]="
+                [cdkMenuTriggerFor]="
                     requires_room_selection() ? add_room_menu : null
                 "
                 (click)="addOrder()"
@@ -316,10 +317,10 @@ const EMPTY_FAVS = [];
                     <p>No catering orders for this booking</p>
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="inverse space-x-2"
                         [disabled]="!rooms().length"
-                        [matMenuTriggerFor]="
+                        [cdkMenuTriggerFor]="
                             requires_room_selection() ? add_room_menu : null
                         "
                         (click)="addOrder()"
@@ -334,13 +335,15 @@ const EMPTY_FAVS = [];
                 </div>
             }
         }
-        <mat-menu #add_room_menu="matMenu">
-            @for (room of rooms(); track room.id) {
-                <button mat-menu-item (click)="addOrder(room)">
-                    {{ spaceLabel(room) }}
-                </button>
-            }
-        </mat-menu>
+        <ng-template #add_room_menu
+            ><div cdkMenu>
+                @for (room of rooms(); track room.id) {
+                    <button cdkMenuItem (click)="addOrder(room)">
+                        {{ spaceLabel(room) }}
+                    </button>
+                }
+            </div></ng-template
+        >
     `,
     styles: [``],
     providers: [provideValueAccessor(() => CateringListFieldComponent)],
@@ -348,10 +351,10 @@ const EMPTY_FAVS = [];
         CommonModule,
         IconComponent,
         TranslatePipe,
-        MatRippleModule,
-        MatTooltipModule,
-        MatDialogModule,
-        MatMenuModule,
+        TooltipDirective,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
     ],
 })
 export class CateringListFieldComponent
@@ -359,7 +362,7 @@ export class CateringListFieldComponent
 {
     private _settings = inject(SettingsService);
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _state = inject(CateringOrderStateService);
 
     public readonly options = input<{
@@ -540,7 +543,7 @@ export class CateringListFieldComponent
                 offset_day: order.deliver_day_offset,
             },
         });
-        ref.afterClosed().subscribe((items?: CateringItem[]) => {
+        ref.closed.subscribe((items?: CateringItem[]) => {
             const orders = this.orders().filter((_) => _.id !== order.id);
             if (!items) return;
             if (!items.length) {

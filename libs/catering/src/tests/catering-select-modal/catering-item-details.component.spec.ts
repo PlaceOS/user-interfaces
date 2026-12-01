@@ -1,6 +1,3 @@
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import { MatRadioModule } from '@angular/material/radio';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { CateringItem, OrderCateringItem } from '@placeos/common';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
@@ -22,7 +19,6 @@ describe('CateringItemDetailsComponent', () => {
             MockComponent(CounterComponent),
             MockComponent(ImageCarouselComponent),
         ],
-        imports: [MatRippleModule, MatCheckboxModule, MatRadioModule],
     });
 
     beforeEach(() => (spectator = createComponent()));

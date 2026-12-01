@@ -1,34 +1,34 @@
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import {
+    clearToasts,
     OrganisationService,
     setCurrentUser,
-    setNotifyOutlet,
     SettingsService,
     StaffUser,
+    toasts,
 } from '@placeos/common';
 import { mockComponent } from '@placeos/common/tests';
 import {
+    FormFieldComponent,
     FullscreenModalShellComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
     SettingsToggleComponent,
 } from '@placeos/components';
 import { MockProvider } from 'ng-mocks';
 import { ConciergeSettingsFormModalComponent } from '../../../app/ui/app-settings/concierge-settings-form-modal.component';
 import { UploadButtonComponent } from '../../../app/ui/app-settings/upload-button.component';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 
 vi.mock('@placeos/ts-client', { spy: true });
 
 describe('ConciergeSettingsFormModalComponent', () => {
     let spectator: Spectator<ConciergeSettingsFormModalComponent>;
-    let notify_open: ReturnType<typeof vi.fn>;
 
     const mock_zone = {
         id: 'zone-1',
@@ -54,8 +54,8 @@ describe('ConciergeSettingsFormModalComponent', () => {
             mockComponent(UploadButtonComponent),
         ],
         providers: [
-            MockProvider(MAT_DIALOG_DATA, { zone: mock_zone }),
-            MockProvider(MatDialogRef, { close: vi.fn() }),
+            MockProvider(DIALOG_DATA, { zone: mock_zone }),
+            MockProvider(DialogRef, { close: vi.fn() }),
             MockProvider(SettingsService, {
                 get: vi.fn(() => 'concierge_app'),
             } as any),
@@ -67,9 +67,9 @@ describe('ConciergeSettingsFormModalComponent', () => {
             NoopAnimationsModule,
             FormsModule,
             ReactiveFormsModule,
-            MatFormFieldModule,
-            MatSelectModule,
-            MatInputModule,
+            FormFieldComponent,
+            SelectComponent,
+            OptionComponent,
         ],
     });
 
@@ -78,11 +78,7 @@ describe('ConciergeSettingsFormModalComponent', () => {
             details: {},
         } as never);
         vi.mocked(ts_client.updateMetadata).mockResolvedValue({} as never);
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         setCurrentUser(
             new StaffUser({
                 id: 'user-1',
@@ -95,7 +91,7 @@ describe('ConciergeSettingsFormModalComponent', () => {
     });
 
     afterEach(() => {
-        setNotifyOutlet(null, true);
+        clearToasts();
         setCurrentUser(null);
         vi.restoreAllMocks();
     });
@@ -117,12 +113,13 @@ describe('ConciergeSettingsFormModalComponent', () => {
 
         await spectator.component.ngOnInit();
 
-        expect(spectator.inject(MatDialogRef).close).toHaveBeenCalled();
+        expect(spectator.inject(DialogRef).close).toHaveBeenCalled();
         expect(spectator.component.loading()).toBe('');
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.stringContaining('offline'),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: expect.stringContaining('offline'),
+            }),
         );
     });
 
@@ -263,17 +260,18 @@ describe('ConciergeSettingsFormModalComponent', () => {
     it('should close dialog after successful save', async () => {
         await spectator.component.ngOnInit();
         await spectator.component.save();
-        const dialog_ref = spectator.inject(MatDialogRef);
+        const dialog_ref = spectator.inject(DialogRef);
         expect(dialog_ref.close).toHaveBeenCalled();
     });
 
     it('should show success notification after save', async () => {
         await spectator.component.ngOnInit();
         await spectator.component.save();
-        expect(notify_open).toHaveBeenCalledWith(
-            'Successfully saved concierge app settings',
-            'OK',
-            expect.objectContaining({ panelClass: ['success'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'success',
+                message: 'Successfully saved concierge app settings',
+            }),
         );
     });
 
@@ -283,10 +281,8 @@ describe('ConciergeSettingsFormModalComponent', () => {
         } as never);
         await spectator.component.ngOnInit();
         await spectator.component.save().catch(() => {});
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            'OK',
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'error' }),
         );
     });
 

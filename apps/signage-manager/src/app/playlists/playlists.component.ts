@@ -1,5 +1,4 @@
 import { Component, effect, inject, input } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { Router } from '@angular/router';
 import { i18n, notifyWarn } from '@placeos/common';
 import { IconComponent, TranslatePipe } from '@placeos/components';
@@ -47,7 +46,7 @@ function parsePlaylistTab(value: string | null): PlaylistTab {
                                     icon
                                     default
                                     type="button"
-                                    matRipple
+                                    ripple
                                     class="desktop-hidden"
                                     (click)="deselectPlaylist()"
                                     [attr.aria-label]="
@@ -131,7 +130,6 @@ function parsePlaylistTab(value: string | null): PlaylistTab {
         PlaylistItemDetailsComponent,
         PlaylistActionsComponent,
         SectionTabsComponent,
-        MatRippleModule,
         IconComponent,
         TranslatePipe,
     ],

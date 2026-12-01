@@ -1,16 +1,15 @@
 import { Injector, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import { Spectator, createComponentFactory } from '@ngneat/spectator/vitest';
 import { Booking, OrganisationService, SettingsService } from '@placeos/common';
 import { createSettingsServiceMock } from '@placeos/common/tests';
-import { MockComponent, MockModule, MockPipe, ngMocks } from 'ng-mocks';
+import { MockComponent, MockPipe, ngMocks } from 'ng-mocks';
 import type { Mock } from 'vitest';
 
 import { BuildingPipe } from 'libs/components/src/lib/building.pipe';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
 import { SettingsToggleComponent } from 'libs/components/src/lib/settings-toggle.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { DateFieldComponent } from 'libs/form-fields/src/lib/date-field.component';
@@ -125,10 +124,9 @@ describe('DeskFiltersComponent', () => {
         ],
         imports: [
             FormsModule,
-            MockModule(MatFormFieldModule),
-            MockModule(MatSelectModule),
-            MockModule(MatCheckboxModule),
-            MockModule(MatRippleModule),
+            MockComponent(FormFieldComponent),
+            MockComponent(SelectComponent),
+            MockComponent(OptionComponent),
         ],
     });
 
@@ -152,15 +150,15 @@ describe('DeskFiltersComponent', () => {
 
     it('should show the level selector when there is more than one level', () => {
         expect(spectator.component.show_level_select()).toBe(true);
-        expect(spectator.query('mat-select[name="location"]')).toExist();
+        expect(spectator.query('app-select[name="location"]')).toExist();
     });
 
     it('should allow multiple levels to be selected', () => {
-        expect(ngMocks.input('mat-select[name="location"]', 'multiple')).toBe(
+        expect(ngMocks.input('app-select[name="location"]', 'multiple')).toBe(
             true,
         );
         spectator.triggerEventHandler(
-            'mat-select[name="location"]',
+            'app-select[name="location"]',
             'ngModelChange',
             ['lvl-a', 'lvl-b'],
         );
@@ -185,8 +183,8 @@ describe('DeskFiltersComponent', () => {
     });
 
     it('should show the building selector when there are multiple buildings', () => {
-        expect(spectator.query('mat-select[name="building"]')).toExist();
-        expect(spectator.query('mat-select[name="region"]')).not.toExist();
+        expect(spectator.query('app-select[name="building"]')).toExist();
+        expect(spectator.query('app-select[name="region"]')).not.toExist();
     });
 
     it('should show the region selector when regions are used', () => {
@@ -195,8 +193,8 @@ describe('DeskFiltersComponent', () => {
             key === 'app.use_region' ? true : undefined,
         );
         spectator.detectChanges();
-        expect(spectator.query('mat-select[name="region"]')).toExist();
-        expect(spectator.query('mat-select[name="building"]')).not.toExist();
+        expect(spectator.query('app-select[name="region"]')).toExist();
+        expect(spectator.query('app-select[name="building"]')).not.toExist();
     });
 
     it('should forward option and feature changes to the booking form service', () => {

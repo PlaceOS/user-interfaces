@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import {
     createServiceFactory,
     SpectatorService,
@@ -10,6 +9,7 @@ import { Subject } from 'rxjs';
 
 vi.mock('@placeos/ts-client', { spy: true });
 
+import { Dialog } from '@angular/cdk/dialog';
 import {
     OrganisationService,
     setCurrentUser,
@@ -46,7 +46,7 @@ describe('TeamScheduleService', () => {
     );
     const dialog_closed = new Subject<boolean>();
     const dialog_open = vi.fn(() => ({
-        afterClosed: () => dialog_closed,
+        closed: dialog_closed,
     }));
 
     const createService = createServiceFactory({
@@ -68,7 +68,7 @@ describe('TeamScheduleService', () => {
                 get: vi.fn((key: string) => settings_store[key]),
                 saveUserSetting: save_setting,
             } as any),
-            MockProvider(MatDialog, { open: dialog_open } as any),
+            MockProvider(Dialog, { open: dialog_open } as any),
         ],
     });
 

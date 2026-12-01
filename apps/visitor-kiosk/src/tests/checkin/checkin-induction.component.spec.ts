@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { Router } from '@angular/router';
 import {
     createRoutingFactory,
@@ -8,23 +7,12 @@ import {
 } from '@ngneat/spectator/vitest';
 
 import {
+    clearToasts,
     OrganisationService,
-    setNotifyOutlet,
     settingSignal,
+    toasts,
 } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
-
-// Workspace modules cannot be intercepted by the native unit-test builder, so
-// instead of mocking `notify*` we spy on the snackbar outlet they route to
-// (`panelClass` carries the notification type: info/success/error).
-function createSnackbarSpy() {
-    return {
-        open: vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        })),
-    };
-}
 
 import { CheckinInductionComponent } from '../../app/checkin/checkin-induction.component';
 import { CheckinStateService } from '../../app/checkin/checkin-state.service';
@@ -40,7 +28,6 @@ function resetSettings() {
 
 describe('CheckinInductionComponent', () => {
     let spectator: SpectatorRouting<CheckinInductionComponent>;
-    let snackbar: ReturnType<typeof createSnackbarSpy>;
     const event = signal<unknown>({ induction: 'pending' });
     let console_error: ReturnType<typeof vi.spyOn>;
     const createComponent = createRoutingFactory({
@@ -61,7 +48,7 @@ describe('CheckinInductionComponent', () => {
                 waitUntilInitialised: async () => null,
             }),
         ],
-        imports: [MatCheckboxModule, FormsModule],
+        imports: [FormsModule],
     });
 
     beforeEach(() => {
@@ -69,8 +56,7 @@ describe('CheckinInductionComponent', () => {
         console_error = vi
             .spyOn(console, 'error')
             .mockImplementation(() => undefined);
-        snackbar = createSnackbarSpy();
-        setNotifyOutlet(snackbar as any, true);
+        clearToasts();
         resetSettings();
         spectator = createComponent();
         event.set({
@@ -79,7 +65,6 @@ describe('CheckinInductionComponent', () => {
     });
 
     afterEach(() => {
-        setNotifyOutlet(null, true);
         console_error.mockRestore();
     });
 
@@ -154,10 +139,8 @@ describe('CheckinInductionComponent', () => {
             expect(state.setError).toHaveBeenCalledWith(
                 'APP.VISITOR_KIOSK.INDUCTION_DECLINED',
             );
-            expect(snackbar.open).toHaveBeenCalledWith(
-                expect.anything(),
-                expect.anything(),
-                expect.objectContaining({ panelClass: ['info'] }),
+            expect(toasts()).toContainEqual(
+                expect.objectContaining({ type: 'info' }),
             );
             expect(spectator.inject(Router).navigate).toHaveBeenCalledWith([
                 '/checkin',
@@ -169,10 +152,11 @@ describe('CheckinInductionComponent', () => {
             const state = spectator.inject(CheckinStateService);
             state.declineInduction.mockRejectedValueOnce(new Error('failed'));
             await spectator.component.decline();
-            expect(snackbar.open).toHaveBeenCalledWith(
-                'Error declining induction',
-                'OK',
-                expect.objectContaining({ panelClass: ['error'] }),
+            expect(toasts()).toContainEqual(
+                expect.objectContaining({
+                    type: 'error',
+                    message: 'Error declining induction',
+                }),
             );
             expect(state.setError).not.toHaveBeenCalled();
             expect(spectator.inject(Router).navigate).not.toHaveBeenCalled();
@@ -185,10 +169,8 @@ describe('CheckinInductionComponent', () => {
             const state = spectator.inject(CheckinStateService);
             await spectator.component.continue();
             expect(state.completeInduction).toHaveBeenCalledTimes(1);
-            expect(snackbar.open).toHaveBeenCalledWith(
-                expect.anything(),
-                expect.anything(),
-                expect.objectContaining({ panelClass: ['success'] }),
+            expect(toasts()).toContainEqual(
+                expect.objectContaining({ type: 'success' }),
             );
             expect(spectator.inject(Router).navigate).toHaveBeenCalledWith([
                 '/checkin',
@@ -221,10 +203,11 @@ describe('CheckinInductionComponent', () => {
             const state = spectator.inject(CheckinStateService);
             state.completeInduction.mockRejectedValueOnce(new Error('failed'));
             await spectator.component.continue();
-            expect(snackbar.open).toHaveBeenCalledWith(
-                'Error completing induction',
-                'OK',
-                expect.objectContaining({ panelClass: ['error'] }),
+            expect(toasts()).toContainEqual(
+                expect.objectContaining({
+                    type: 'error',
+                    message: 'Error completing induction',
+                }),
             );
             expect(state.checkinGuest).not.toHaveBeenCalled();
             expect(spectator.inject(Router).navigate).not.toHaveBeenCalled();

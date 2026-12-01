@@ -1,7 +1,6 @@
 import { Component, computed, inject, input, output } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { SettingsService } from '@placeos/common';
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 import { DEFAULT_COLOURS } from 'libs/explore/src/lib/explore-spaces.service';
 import { Locker, LockerBank } from './locker.class';
 
@@ -16,7 +15,7 @@ import { Locker, LockerBank } from './locker.class';
         >
             @for (locker of bank()?.lockers || []; track locker) {
                 <button
-                    matRipple
+                    ripple
                     class="border-base-200 relative overflow-hidden rounded-sm border"
                     [class.opacity-60]="selected() && selected() !== locker.id"
                     [style.grid-column-start]="locker.position[0] + 1"
@@ -28,7 +27,7 @@ import { Locker, LockerBank } from './locker.class';
                     [style.grid-row-end]="
                         locker.position[1] + (locker.size[1] + 1)
                     "
-                    [matTooltip]="locker.name"
+                    [appTooltip]="locker.name"
                     [disabled]="
                         locker.bookable === false || locker?.available === false
                     "
@@ -74,7 +73,7 @@ import { Locker, LockerBank } from './locker.class';
             }
         `,
     ],
-    imports: [MatRippleModule, MatTooltipModule],
+    imports: [TooltipDirective],
 })
 export class LockerGridComponent {
     private _settings = inject(SettingsService);

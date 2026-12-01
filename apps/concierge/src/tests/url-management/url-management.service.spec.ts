@@ -1,18 +1,19 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import {
     createServiceFactory,
     SpectatorService,
 } from '@ngneat/spectator/vitest';
 import {
+    clearToasts,
     OrganisationService,
-    setNotifyOutlet,
     ShortURL,
+    toasts,
 } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 import { NEVER, of } from 'rxjs';
 
+import { Dialog } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 import { UrlManagementService } from '../../app/url-management/url-management.service';
 import { ShortUrlModalComponent } from '../../app/url-management/url-modal.component';
@@ -22,7 +23,6 @@ vi.mock('@placeos/ts-client', { spy: true });
 describe('UrlManagementService', () => {
     let spectator: SpectatorService<UrlManagementService>;
     let dialog_open: any;
-    let notify_open: ReturnType<typeof vi.fn>;
     let fetch_mock: ReturnType<typeof vi.fn>;
 
     const createService = createServiceFactory({
@@ -31,7 +31,7 @@ describe('UrlManagementService', () => {
             MockProvider(OrganisationService, {
                 active_building: signal({ id: 'bld-1' }),
             } as any),
-            MockProvider(MatDialog, {}),
+            MockProvider(Dialog, {}),
         ],
     });
 
@@ -39,20 +39,16 @@ describe('UrlManagementService', () => {
         const close = vi.fn();
         dialog_open.mockReturnValue({
             componentInstance: { event: NEVER, loading: { set: vi.fn() } },
-            afterClosed: () => of({ reason }),
+            closed: of({ reason }),
             close,
         });
         return close;
     };
 
     beforeEach(() => {
-        dialog_open = vi.fn(() => ({ afterClosed: () => of(true) }));
+        dialog_open = vi.fn(() => ({ closed: of(true) }));
         vi.clearAllMocks();
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         // queryAllShortURLs() -> query() at the ts-client boundary
         (ts_client.query as any).mockResolvedValue({ data: [] });
         (ts_client.del as any).mockResolvedValue(undefined);
@@ -62,12 +58,12 @@ describe('UrlManagementService', () => {
         (globalThis as any).fetch = fetch_mock;
         URL.createObjectURL = vi.fn(() => 'qr-data');
         spectator = createService();
-        (spectator.inject(MatDialog) as any).open = dialog_open;
+        (spectator.inject(Dialog) as any).open = dialog_open;
     });
 
     afterEach(() => {
         vi.useRealTimers();
-        setNotifyOutlet(null, true);
+        clearToasts();
     });
 
     it('should load short URLs and their QR codes after the debounce period', async () => {
@@ -142,10 +138,8 @@ describe('UrlManagementService', () => {
         expect(ts_client.del).toHaveBeenCalledWith(
             expect.stringContaining('/short_url/url-9'),
         );
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['success'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'success' }),
         );
     });
 
@@ -158,10 +152,8 @@ describe('UrlManagementService', () => {
         } as ShortURL);
 
         expect(ts_client.del).not.toHaveBeenCalled();
-        expect(notify_open).not.toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['success'] }),
+        expect(toasts()).not.toContainEqual(
+            expect.objectContaining({ type: 'success' }),
         );
     });
 

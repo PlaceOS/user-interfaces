@@ -17,7 +17,7 @@ for (const enabled of [false, true]) {
             );
             if (enabled) {
                 await expect(
-                    details.locator('host-select-field mat-select'),
+                    details.locator('host-select-field app-select'),
                 ).toBeVisible();
             }
             await untouchedRoom(staffPage);

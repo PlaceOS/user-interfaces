@@ -1,17 +1,16 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import { Spectator, createComponentFactory } from '@ngneat/spectator/vitest';
 import { OrganisationService } from '@placeos/common';
 import { createSettingsServiceMock } from '@placeos/common/tests';
-import { MockComponent, MockModule, MockPipe } from 'ng-mocks';
+import { MockComponent, MockPipe } from 'ng-mocks';
 import type { Mock } from 'vitest';
 
 import { SettingsService } from '@placeos/common';
 import { BuildingPipe } from 'libs/components/src/lib/building.pipe';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
 import { SettingsToggleComponent } from 'libs/components/src/lib/settings-toggle.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { DateFieldComponent } from 'libs/form-fields/src/lib/date-field.component';
@@ -108,10 +107,9 @@ describe('ParkingFiltersComponent', () => {
         ],
         imports: [
             FormsModule,
-            MockModule(MatFormFieldModule),
-            MockModule(MatSelectModule),
-            MockModule(MatCheckboxModule),
-            MockModule(MatRippleModule),
+            MockComponent(FormFieldComponent),
+            MockComponent(SelectComponent),
+            MockComponent(OptionComponent),
         ],
     });
 
@@ -125,8 +123,8 @@ describe('ParkingFiltersComponent', () => {
     });
 
     it('should show the building selector when there are multiple buildings', () => {
-        expect(spectator.query('mat-select[name="building"]')).toExist();
-        expect(spectator.query('mat-select[name="region"]')).not.toExist();
+        expect(spectator.query('app-select[name="building"]')).toExist();
+        expect(spectator.query('app-select[name="region"]')).not.toExist();
     });
 
     it('should show the region selector when regions are used', () => {
@@ -135,12 +133,12 @@ describe('ParkingFiltersComponent', () => {
             key === 'app.use_region' ? true : undefined,
         );
         spectator.detectChanges();
-        expect(spectator.query('mat-select[name="region"]')).toExist();
-        expect(spectator.query('mat-select[name="building"]')).not.toExist();
+        expect(spectator.query('app-select[name="region"]')).toExist();
+        expect(spectator.query('app-select[name="building"]')).not.toExist();
     });
 
     it('should show the level selector by default', () => {
-        expect(spectator.query('mat-select[name="location"]')).toExist();
+        expect(spectator.query('app-select[name="location"]')).toExist();
     });
 
     it('should only list parking levels sorted by building and name', () => {
@@ -152,14 +150,14 @@ describe('ParkingFiltersComponent', () => {
         expect(spectator.query('section[favs]')).toExist();
         expect(spectator.query('section[features]')).toExist();
         expect(
-            spectator.queryAll('section[features] mat-checkbox').length,
+            spectator.queryAll('section[features] input[type=checkbox]').length,
         ).toBe(2);
     });
 
     it('should hide level, favourite and feature sections when levels are hidden', () => {
         spectator.setInput('hide_levels', true);
         spectator.detectChanges();
-        expect(spectator.query('mat-select[name="location"]')).not.toExist();
+        expect(spectator.query('app-select[name="location"]')).not.toExist();
         expect(spectator.query('section[favs]')).not.toExist();
         expect(spectator.query('section[features]')).not.toExist();
     });

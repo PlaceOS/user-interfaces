@@ -2,12 +2,11 @@ import { Component, inject } from '@angular/core';
 import {
     CustomTooltipData,
     IconComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { getModule } from '@placeos/ts-client';
 
-import { MatRippleModule } from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { ControlStateService } from '../control-state.service';
 
 @Component({
@@ -33,11 +32,11 @@ import { ControlStateService } from '../control-state.service';
                             <button
                                 state
                                 icon
-                                matRipple
+                                ripple
                                 class="border-primary text-primary rounded-sm border border-solid"
                                 (click)="performAction(item.name, ctrl.name)"
                                 [attr.aria-label]="ctrl.name"
-                                [matTooltip]="ctrl.name"
+                                [appTooltip]="ctrl.name"
                             >
                                 <icon aria-hidden="true">{{ ctrl.icon }}</icon>
                             </button>
@@ -52,7 +51,7 @@ import { ControlStateService } from '../control-state.service';
         </div>
     `,
     styles: [``],
-    imports: [TranslatePipe, MatRippleModule, IconComponent, MatTooltipModule],
+    imports: [TranslatePipe, IconComponent, TooltipDirective],
 })
 export class RoomAccessoryTooltipComponent {
     private _state = inject(ControlStateService);

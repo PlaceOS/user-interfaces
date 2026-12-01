@@ -1,9 +1,11 @@
 import { Component, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    SpinnerComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import { SignageContextService } from '../signage-context.service';
 import { SignagePlaylistService } from './signage-playlist.service';
 
@@ -20,8 +22,8 @@ import { SignagePlaylistService } from './signage-playlist.service';
                     icon
                     default
                     type="button"
-                    matRipple
-                    [matTooltip]="
+                    ripple
+                    [appTooltip]="
                         'SIGNAGE_MANAGER.APPROVE_PLAYLIST_TOOLTIP' | translate
                     "
                     (click)="approvePlaylist()"
@@ -36,8 +38,8 @@ import { SignagePlaylistService } from './signage-playlist.service';
                     icon
                     default
                     type="button"
-                    matRipple
-                    [matTooltip]="
+                    ripple
+                    [appTooltip]="
                         'SIGNAGE_MANAGER.REQUEST_PLAYLIST_APPROVAL_TOOLTIP'
                             | translate
                     "
@@ -48,7 +50,7 @@ import { SignagePlaylistService } from './signage-playlist.service';
                     "
                 >
                     @if (approval_request_loading()) {
-                        <mat-spinner diameter="20" />
+                        <app-spinner diameter="20" />
                     } @else {
                         <icon class="text-warning">approval</icon>
                     }
@@ -60,8 +62,8 @@ import { SignagePlaylistService } from './signage-playlist.service';
                 icon
                 default
                 type="button"
-                matRipple
-                [matTooltip]="'SIGNAGE_MANAGER.ADD_MEDIA_TOOLTIP' | translate"
+                ripple
+                [appTooltip]="'SIGNAGE_MANAGER.ADD_MEDIA_TOOLTIP' | translate"
                 (click)="addMedia()"
                 [attr.aria-label]="
                     'SIGNAGE_MANAGER.ADD_MEDIA_TO_PLAYLIST' | translate
@@ -73,8 +75,8 @@ import { SignagePlaylistService } from './signage-playlist.service';
                 icon
                 default
                 type="button"
-                matRipple
-                [matTooltip]="
+                ripple
+                [appTooltip]="
                     'SIGNAGE_MANAGER.EDIT_PLAYLIST_TOOLTIP' | translate
                 "
                 (click)="editPlaylist()"
@@ -90,8 +92,8 @@ import { SignagePlaylistService } from './signage-playlist.service';
                 icon
                 default
                 type="button"
-                matRipple
-                [matTooltip]="
+                ripple
+                [appTooltip]="
                     'SIGNAGE_MANAGER.DUPLICATE_PLAYLIST_TOOLTIP' | translate
                 "
                 (click)="duplicatePlaylist()"
@@ -101,7 +103,7 @@ import { SignagePlaylistService } from './signage-playlist.service';
                 "
             >
                 @if (duplicating()) {
-                    <mat-spinner diameter="20" />
+                    <app-spinner diameter="20" />
                 } @else {
                     <icon>content_copy</icon>
                 }
@@ -112,8 +114,8 @@ import { SignagePlaylistService } from './signage-playlist.service';
                 icon
                 default
                 type="button"
-                matRipple
-                [matTooltip]="
+                ripple
+                [appTooltip]="
                     'SIGNAGE_MANAGER.SHARE_PLAYLIST_TOOLTIP' | translate
                 "
                 (click)="sharePlaylist()"
@@ -130,8 +132,8 @@ import { SignagePlaylistService } from './signage-playlist.service';
                 default
                 error
                 type="button"
-                matRipple
-                [matTooltip]="
+                ripple
+                [appTooltip]="
                     'SIGNAGE_MANAGER.DELETE_PLAYLIST_TOOLTIP' | translate
                 "
                 (click)="removePlaylist()"
@@ -150,13 +152,7 @@ import { SignagePlaylistService } from './signage-playlist.service';
             }
         `,
     ],
-    imports: [
-        MatRippleModule,
-        MatProgressSpinnerModule,
-        MatTooltipModule,
-        IconComponent,
-        TranslatePipe,
-    ],
+    imports: [SpinnerComponent, TooltipDirective, IconComponent, TranslatePipe],
 })
 export class PlaylistActionsComponent {
     private readonly _context = inject(SignageContextService);

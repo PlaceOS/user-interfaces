@@ -323,8 +323,8 @@ test.describe('US-049: Touch-Friendly Interface', () => {
     });
 
     test('should provide visual feedback on interactions', async ({ page }) => {
-        // Material ripple effects for touch feedback
-        const buttons = page.locator('button[matRipple]');
+        // Ripple effects for touch feedback
+        const buttons = page.locator('button[ripple]');
         const count = await buttons.count();
 
         expect(count).toBeGreaterThan(0);

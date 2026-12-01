@@ -7,7 +7,7 @@
  * The recent visitors, the visit details, the visitor fields and the Confirm
  * button are all on one page. There are no steps. Confirm sends the invite at
  * once, and the app then shows `visitor-flow-success` at
- * `/#/book/visitor/success`. An invalid form shows a snack bar and sends
+ * `/#/book/visitor/success`. An invalid form shows a toast and sends
  * nothing.
  *
  * ## Two modes, chosen on the page
@@ -31,7 +31,7 @@
  *   Visitor email      `input[name$=".asset_id"]`    the email IS the asset id
  *   Company etc.       `input[name$=".company"]`     signal-form control suffix
  *   Reason             `input[name$=".title"]`       stored as the booking title
- *   Visitor chips      `mat-chip-row[user]`      bare attribute
+ *   Visitor chips      `.chip`                   shared chip class
  *   Chip entry         `input[name="user_email"]` hardcoded name
  *   Recent visitors    `visitor-flow-recent button[type="button"]`
  *   Host               `a-user-search-field input`   no name on the input
@@ -119,7 +119,7 @@ export class InviteVisitorForm {
         return this.invites.locator('input[name="user_email"]');
     }
     get chips(): Locator {
-        return this.invites.locator('mat-chip-row[user]');
+        return this.invites.locator('.chip');
     }
     /** The recent visitors that the quick action panel offers. */
     get recentVisitors(): Locator {
@@ -254,7 +254,7 @@ export class InviteVisitorForm {
 
         await this.hostInput.fill(email);
         const option = this.page
-            .locator('mat-option')
+            .locator('app-option')
             .filter({ hasText: email })
             .first();
         await expect(
@@ -397,7 +397,7 @@ export class InviteVisitorForm {
         await option.click();
     }
 
-    /** Set a Material checkbox to a state, reading the real state off the input. */
+    /** Set a checkbox to a state, reading the real state off the input. */
     async setCheckbox(input: Locator, want: boolean): Promise<void> {
         await expect(
             input,
@@ -405,8 +405,8 @@ export class InviteVisitorForm {
                 'off, or this page has no such control',
         ).toBeAttached({ timeout: 10_000 });
         if ((await input.isChecked()) === want) return;
-        // The visible mat-checkbox is the click target; the input holds `checked`.
-        await input.locator('xpath=ancestor::mat-checkbox').click();
+        // The native input is the click target and holds `checked`.
+        await input.click();
         await (want
             ? expect(input).toBeChecked()
             : expect(input).not.toBeChecked());

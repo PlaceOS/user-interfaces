@@ -1,3 +1,4 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
 import {
     Component,
@@ -11,15 +12,6 @@ import {
     ViewChildren,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
 import { queryParkingSpaces } from '@placeos/assets';
 import {
     approveBooking,
@@ -42,8 +34,13 @@ import {
     ViewerStyles,
 } from '@placeos/common';
 import {
+    DialogCloseDirective,
+    FormFieldComponent,
     IconComponent,
     InteractiveMapComponent,
+    OptionComponent,
+    SelectComponent,
+    SpinnerComponent,
     TranslatePipe,
 } from '@placeos/components';
 import { PlaceAsset } from '@placeos/ts-client';
@@ -122,8 +119,8 @@ export function bookedResourcePeriodForBooking(booking: Booking) {
             </h2>
             <button
                 icon
-                matRipple
-                mat-dialog-close
+                ripple
+                appDialogClose
                 [aria-label]="'COMMON.CLOSE' | translate"
             >
                 <icon>close</icon>
@@ -147,22 +144,19 @@ export function bookedResourcePeriodForBooking(booking: Booking) {
                 class="border-base-300 relative flex h-full w-[20rem] flex-col rounded-lg border"
             >
                 <div class="border-base-200 flex flex-col border-b p-2">
-                    <mat-form-field
-                        class="no-subscript w-full"
-                        appearance="outline"
-                    >
-                        <mat-select
+                    <app-form-field class="no-subscript w-full">
+                        <app-select
                             name="level"
                             [ngModel]="selected_level()"
                             (ngModelChange)="selectLevel($event)"
                         >
                             @for (lvl of levels(); track lvl.id) {
-                                <mat-option [value]="lvl">
+                                <app-option [value]="lvl">
                                     {{ lvl.display_name || lvl.name }}
-                                </mat-option>
+                                </app-option>
                             }
-                        </mat-select>
-                    </mat-form-field>
+                        </app-select>
+                    </app-form-field>
                 </div>
                 <div
                     class="flex h-1/2 flex-1 flex-col space-y-2 overflow-auto px-2"
@@ -182,7 +176,7 @@ export function bookedResourcePeriodForBooking(booking: Booking) {
                             <button
                                 #space_list_item
                                 btn
-                                matRipple
+                                ripple
                                 class="clear hover:bg-base-200 flex w-full items-center rounded-sm text-left"
                                 [attr.data-space-id]="space.id"
                                 [class.bg-primary!]="
@@ -221,12 +215,12 @@ export function bookedResourcePeriodForBooking(booking: Booking) {
                 <div class="border-base-200 border-t p-2">
                     @if (loading()) {
                         <div class="flex w-full items-center justify-center">
-                            <mat-spinner diameter="32"></mat-spinner>
+                            <app-spinner diameter="32"></app-spinner>
                         </div>
                     } @else {
                         <button
                             btn
-                            matRipple
+                            ripple
                             [disabled]="!selected_space()"
                             class="w-full"
                             (click)="confirmAssign()"
@@ -244,11 +238,11 @@ export function bookedResourcePeriodForBooking(booking: Booking) {
     styles: [``],
     imports: [
         CommonModule,
-        MatDialogModule,
-        MatRippleModule,
-        MatFormFieldModule,
-        MatSelectModule,
-        MatProgressSpinnerModule,
+        DialogCloseDirective,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
+        SpinnerComponent,
         FormsModule,
         IconComponent,
         InteractiveMapComponent,
@@ -259,8 +253,8 @@ export class ParkingAssignSpaceModalComponent
     extends AsyncHandler
     implements OnInit
 {
-    private _data = inject<{ booking: Booking }>(MAT_DIALOG_DATA);
-    private _dialog_ref = inject(MatDialogRef);
+    private _data = inject<{ booking: Booking }>(DIALOG_DATA);
+    private _dialog_ref = inject(DialogRef);
     private _org = inject(OrganisationService);
     @ViewChildren('space_list_item')
     private _space_list_items: QueryList<ElementRef<HTMLElement>>;

@@ -1,8 +1,7 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { ControlValueAccessor } from '@angular/forms';
-import { MatDialog } from '@angular/material/dialog';
 
-import { MatRippleModule } from '@angular/material/core';
+import { Dialog } from '@angular/cdk/dialog';
 import {
     provideValueAccessor,
     SETTING_KEYS,
@@ -66,7 +65,7 @@ const EMPTY_FAVS: string[] = [];
                         >
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 edit-space
                                 type="button"
                                 class="clear"
@@ -79,7 +78,7 @@ const EMPTY_FAVS: string[] = [];
                             </button>
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 remove-space
                                 type="button"
                                 class="clear"
@@ -94,7 +93,7 @@ const EMPTY_FAVS: string[] = [];
                     </div>
                     <button
                         icon
-                        matRipple
+                        ripple
                         fav
                         type="button"
                         class="absolute top-1 right-1"
@@ -117,7 +116,7 @@ const EMPTY_FAVS: string[] = [];
         </div>
         <button
             btn
-            matRipple
+            ripple
             add-space
             type="button"
             class="inverse mt-2 w-full"
@@ -134,16 +133,11 @@ const EMPTY_FAVS: string[] = [];
     `,
     styles: [``],
     providers: [provideValueAccessor(() => ParkingSpaceListFieldComponent)],
-    imports: [
-        TranslatePipe,
-        IconComponent,
-        MatRippleModule,
-        AuthenticatedImageDirective,
-    ],
+    imports: [TranslatePipe, IconComponent, AuthenticatedImageDirective],
 })
 export class ParkingSpaceListFieldComponent implements ControlValueAccessor {
     private _settings = inject(SettingsService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
 
     public readonly disable_date = input(false);
     public readonly room_size = signal(3);
@@ -170,7 +164,7 @@ export class ParkingSpaceListFieldComponent implements ControlValueAccessor {
                 },
             },
         });
-        ref.afterClosed().subscribe((spaces?: BookingAsset[]) => {
+        ref.closed.subscribe((spaces?: BookingAsset[]) => {
             if (!spaces) return;
             this.setValue(spaces);
         });

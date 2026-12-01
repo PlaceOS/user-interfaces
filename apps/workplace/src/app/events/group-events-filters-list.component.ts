@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { IconComponent, TranslatePipe } from '@placeos/components';
 import { differenceInDays, endOfDay, startOfDay } from 'date-fns';
 import { GroupEventsStateService } from './group-events-state.service';
@@ -40,7 +39,7 @@ import { GroupEventsStateService } from './group-events-state.service';
                         <div class="mr-2 flex-1 text-sm">{{ tag }}</div>
                         <button
                             icon
-                            matRipple
+                            ripple
                             [attr.aria-label]="
                                 'CALENDAR_EVENT.FILTER_REMOVE'
                                     | translate: { name: tag }
@@ -55,7 +54,7 @@ import { GroupEventsStateService } from './group-events-state.service';
         </div>
     `,
     styles: [``],
-    imports: [CommonModule, MatRippleModule, TranslatePipe, IconComponent],
+    imports: [CommonModule, TranslatePipe, IconComponent],
 })
 export class GroupEventsFiltersListComponent {
     private _state = inject(GroupEventsStateService);

@@ -1,8 +1,8 @@
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { mockComponent } from '@placeos/common/tests';
 import { IconComponent } from '@placeos/components';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { SourceSelectModalComponent } from '../../app/ui/source-select-modal.component';
 import { SourceSelectComponent } from '../../app/ui/source-select.component';
 
@@ -16,12 +16,12 @@ describe('SourceSelectModalComponent', () => {
         ],
         providers: [
             {
-                provide: MAT_DIALOG_DATA,
+                provide: DIALOG_DATA,
                 useValue: {
                     output: {},
                 },
             },
-            { provide: MatDialogRef, useValue: { close: vi.fn() } },
+            { provide: DialogRef, useValue: { close: vi.fn() } },
         ],
     });
 
@@ -30,6 +30,6 @@ describe('SourceSelectModalComponent', () => {
     it('should close on source changes', () => {
         expect('source-select').toExist();
         spectator.dispatchFakeEvent('source-select', 'source');
-        expect(spectator.inject(MatDialogRef).close).toHaveBeenCalled();
+        expect(spectator.inject(DialogRef).close).toHaveBeenCalled();
     });
 });

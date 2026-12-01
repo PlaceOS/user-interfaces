@@ -4,7 +4,7 @@ import { installTestStorage } from 'libs/common/src/test-storage';
 // every module it re-exports (e.g. shorten.fn) and binds their ts-client
 // references before a spec file's `vi.mock('@placeos/ts-client')` can apply,
 // which makes those calls hit real HTTP and hang depending on file order.
-import { setNotifyOutlet } from 'libs/common/src/lib/notifications';
+import { setNotifyLogging } from 'libs/common/src/lib/notifications';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { MockPipe } from 'ng-mocks';
 import { TextDecoder, TextEncoder } from 'util';
@@ -31,7 +31,7 @@ _dom_spectator_proto.detectChanges = function () {
     return _original_detect_changes.apply(this, arguments);
 };
 
-setNotifyOutlet(null, true);
+setNotifyLogging(false);
 
 defineGlobalsInjections({
     declarations: [MockPipe(TranslatePipe)],

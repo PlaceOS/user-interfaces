@@ -1,5 +1,4 @@
-import { COMMA, ENTER, SPACE } from '@angular/cdk/keycodes';
-
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
     Component,
     computed,
@@ -10,17 +9,6 @@ import {
     signal,
 } from '@angular/core';
 import { form, FormField, required } from '@angular/forms/signals';
-import { MatChipsModule } from '@angular/material/chips';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
 import { LockerBank } from '@placeos/bookings';
 import {
     DialogEvent,
@@ -30,14 +18,16 @@ import {
 } from '@placeos/common';
 import {
     BuildingPipe,
+    ChipListComponent,
+    DialogCloseDirective,
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
+    SpinnerComponent,
     TranslatePipe,
 } from '@placeos/components';
-import {
-    addChipItem,
-    CounterComponent,
-    removeChipItem,
-} from '@placeos/form-fields';
+import { CounterComponent } from '@placeos/form-fields';
 
 @Component({
     selector: 'locker-bank-modal',
@@ -57,8 +47,8 @@ import {
                 @if (!loading()) {
                     <button
                         icon
-                        matRipple
-                        mat-dialog-close
+                        ripple
+                        appDialogClose
                         [aria-label]="'COMMON.CLOSE' | translate"
                     >
                         <icon>close</icon>
@@ -72,8 +62,8 @@ import {
                         id="locker-bank-modal-name-label"
                         >{{ 'RESOURCE.LEVEL' | translate }}</label
                     >
-                    <mat-form-field appearance="outline" class="w-full">
-                        <mat-select
+                    <app-form-field class="w-full">
+                        <app-select
                             aria-labelledby="locker-bank-modal-name-label"
                             [formField]="form.level_id"
                             (selectionChange)="
@@ -84,7 +74,7 @@ import {
                             "
                         >
                             @for (level of levels(); track level) {
-                                <mat-option [value]="level.id">
+                                <app-option [value]="level.id">
                                     <div class="flex flex-col-reverse">
                                         @if (use_region) {
                                             <div class="text-xs opacity-70">
@@ -103,42 +93,40 @@ import {
                                             }}
                                         </div>
                                     </div>
-                                </mat-option>
+                                </app-option>
                             }
-                        </mat-select>
-                    </mat-form-field>
+                        </app-select>
+                    </app-form-field>
                     <div class="flex space-x-4">
                         <div class="flex flex-1 flex-col">
                             <label for="locker-bank-modal-name-2">{{
                                 'FORM.NAME' | translate
                             }}</label>
-                            <mat-form-field appearance="outline">
+                            <app-form-field>
                                 <input
                                     id="locker-bank-modal-name-2"
-                                    matInput
                                     [formField]="form.name"
                                     [placeholder]="'FORM.NAME' | translate"
                                 />
-                                <mat-error>{{
-                                    'FORM.NAME_REQUIRED' | translate
-                                }}</mat-error>
-                            </mat-form-field>
+                                <div error>
+                                    {{ 'FORM.NAME_REQUIRED' | translate }}
+                                </div>
+                            </app-form-field>
                         </div>
                         <div class="flex flex-1 flex-col">
                             <label for="locker-bank-modal-map-id">{{
                                 'EXPLORE.MAP_ID' | translate
                             }}</label>
-                            <mat-form-field appearance="outline">
+                            <app-form-field>
                                 <input
                                     id="locker-bank-modal-map-id"
-                                    matInput
                                     [formField]="form.map_id"
                                     [placeholder]="'EXPLORE.MAP_ID' | translate"
                                 />
-                                <mat-error>
+                                <div error>
                                     {{ 'EXPLORE.MAP_ID_REQUIRED' | translate }}
-                                </mat-error>
-                            </mat-form-field>
+                                </div>
+                            </app-form-field>
                         </div>
                     </div>
                     <label for="locker-bank-modal-row">{{
@@ -155,61 +143,37 @@ import {
                     <label for="locker-bank-modal-notes">{{
                         'FORM.NOTES' | translate
                     }}</label>
-                    <mat-form-field appearance="outline">
+                    <app-form-field>
                         <textarea
                             id="locker-bank-modal-notes"
-                            matInput
                             [placeholder]="'FORM.NOTES' | translate"
                             [formField]="form.notes"
                         ></textarea>
-                    </mat-form-field>
+                    </app-form-field>
                     <label for="locker-bank-modal-tags">
                         {{ 'COMMON.TAGS' | translate }}
                     </label>
-                    <mat-form-field appearance="outline" class="w-full">
-                        <mat-chip-grid
-                            name="tags"
-                            #chipList
-                            aria-label="Tag List"
-                        >
-                            @for (item of tag_list; track item) {
-                                <mat-chip-row (removed)="removeTag(item)">
-                                    <div class="max-w-md truncate">
-                                        {{ item }}
-                                    </div>
-                                    <button
-                                        matChipRemove
-                                        [attr.aria-label]="
-                                            'COMMON.ITEM_REMOVE' | translate
-                                        "
-                                    >
-                                        <icon>cancel</icon>
-                                    </button>
-                                </mat-chip-row>
-                            }
-                        </mat-chip-grid>
-                        <input
-                            id="locker-bank-modal-tags"
+                    <app-form-field class="w-full">
+                        <app-chip-list
+                            inputId="locker-bank-modal-tags"
                             placeholder="Tags..."
-                            [matChipInputFor]="chipList"
-                            [matChipInputSeparatorKeyCodes]="separators"
-                            [matChipInputAddOnBlur]="true"
-                            (matChipInputTokenEnd)="addTag($event)"
+                            [separators]="separators"
+                            [formField]="form.tags"
                         />
-                    </mat-form-field>
+                    </app-form-field>
                 </main>
             } @else {
                 <main
                     class="flex flex-col items-center justify-center space-y-2 p-8"
                 >
-                    <mat-spinner diameter="32"></mat-spinner>
+                    <app-spinner diameter="32"></app-spinner>
                     <p>{{ 'APP.CONCIERGE.LOCKERS_BANK_SAVING' | translate }}</p>
                 </main>
             }
             <footer
                 class="border-base-300 flex items-center justify-end space-x-2 border-t px-4 py-2"
             >
-                <button btn matRipple class="w-32" (click)="postForm()">
+                <button btn ripple class="w-32" (click)="postForm()">
                     {{ 'COMMON.SAVE' | translate }}
                 </button>
             </footer>
@@ -219,22 +183,21 @@ import {
     imports: [
         TranslatePipe,
         IconComponent,
-        MatRippleModule,
-        MatDialogModule,
-        MatProgressSpinnerModule,
-        MatFormFieldModule,
-        MatSelectModule,
-        MatInputModule,
-        MatChipsModule,
+        DialogCloseDirective,
+        SpinnerComponent,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
+        ChipListComponent,
         CounterComponent,
         FormField,
         BuildingPipe,
     ],
 })
 export class LockerBankModalComponent {
-    private _data = inject<LockerBank>(MAT_DIALOG_DATA);
+    private _data = inject<LockerBank>(DIALOG_DATA);
     private _dialog_ref =
-        inject<MatDialogRef<LockerBankModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, LockerBankModalComponent>>(DialogRef);
     private _org = inject(OrganisationService);
     private _settings = inject(SettingsService);
 
@@ -245,8 +208,8 @@ export class LockerBankModalComponent {
         return !!this._settings.get('app.use_region');
     }
     public readonly render_fn = (v) => `${v}u`;
-    /** List of separator characters for tags */
-    public readonly separators: number[] = [ENTER, COMMA, SPACE];
+    /** Keys that add the typed text as a tag */
+    public readonly separators = ['Enter', ',', ' '];
 
     public readonly model = signal({
         id: '',
@@ -264,14 +227,6 @@ export class LockerBankModalComponent {
         required(p.map_id);
     });
 
-    private get _tags_control() {
-        return {
-            value: this.model().tags,
-            setValue: (value: string[]) =>
-                this.model.update((m) => ({ ...m, tags: value })),
-        };
-    }
-
     /** List of available locker levels for the current building */
     public readonly levels = computed(() => {
         const all = this._org.level_list();
@@ -282,13 +237,6 @@ export class LockerBankModalComponent {
         }
         return all.filter((lvl) => lvl.parent_id === this._org.building.id);
     });
-
-    public readonly addTag = (e) => addChipItem(this._tags_control, e);
-    public readonly removeTag = (i) => removeChipItem(this._tags_control, i);
-
-    public get tag_list(): string[] {
-        return this.model().tags;
-    }
 
     public get id() {
         return this._data?.id || '';

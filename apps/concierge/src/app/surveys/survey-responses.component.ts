@@ -8,7 +8,6 @@ import {
     signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import {
     AsyncHandler,
@@ -19,6 +18,7 @@ import {
 import {
     IconComponent,
     LoadErrorComponent,
+    SpinnerComponent,
     TranslatePipe,
 } from '@placeos/components';
 import { DateRangeFieldComponent } from '@placeos/form-fields';
@@ -62,7 +62,7 @@ function safeCell(value: unknown) {
             <div class="flex flex-row">
                 <a
                     icon
-                    matRipple
+                    ripple
                     [routerLink]="['/surveys', 'list', survey()?.building_id]"
                     [attr.aria-label]="'COMMON.BACK' | translate"
                 >
@@ -195,7 +195,7 @@ function safeCell(value: unknown) {
         @if (loading()) {
             <div class="bg-base-100 absolute inset-0 z-10 flex opacity-60">
                 <div class="m-auto flex flex-col items-center space-y-4">
-                    <mat-spinner [diameter]="32"></mat-spinner>
+                    <app-spinner [diameter]="32"></app-spinner>
                     <p>
                         {{ 'APP.CONCIERGE.SURVEY_ANSWERS_LOADING' | translate }}
                     </p>
@@ -204,7 +204,7 @@ function safeCell(value: unknown) {
         }
     `,
     imports: [
-        MatProgressSpinnerModule,
+        SpinnerComponent,
         CommonModule,
         TranslatePipe,
         NewSurveyWidgetComponent,
@@ -212,7 +212,6 @@ function safeCell(value: unknown) {
         RouterModule,
         FormsModule,
         IconComponent,
-        TranslatePipe,
         LoadErrorComponent,
     ],
 })

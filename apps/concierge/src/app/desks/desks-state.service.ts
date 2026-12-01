@@ -8,7 +8,6 @@ import {
     Signal,
     signal,
 } from '@angular/core';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import {
     deleteDeskAsset,
     deskFromAsset,
@@ -35,6 +34,7 @@ import {
     BuildingLevel,
     csvToJson,
     Desk,
+    DialogEvent,
     downloadFile,
     i18n,
     jsonToCsv,
@@ -57,6 +57,7 @@ import {
 } from '@placeos/ts-client';
 import { addHours, format, getUnixTime } from 'date-fns';
 
+import { Dialog, DialogRef } from '@angular/cdk/dialog';
 import {
     openConfirmModal,
     rowSearchText,
@@ -74,6 +75,7 @@ import {
 import {
     assignmentChanged,
     deskModalResult,
+    DeskModalValue,
     isConflict,
     upsertDesk,
 } from './desk-edit';
@@ -121,7 +123,7 @@ export function matchesDeskSearch(booking: Booking, search?: string) {
 })
 export class DesksStateService extends AsyncHandler {
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _settings = inject(SettingsService);
 
     private _filters = signal<DeskFilters>({});
@@ -625,7 +627,11 @@ export class DesksStateService extends AsyncHandler {
         const levels = this._currentLevelList();
         const zone_id =
             desk.zone?.id || this._getSelectedZones()[0] || levels[0]?.id || '';
-        const ref = this._dialog.open(DeskModalComponent, {
+        const ref = this._dialog.open<
+            DialogEvent<DeskModalValue>,
+            unknown,
+            DeskModalComponent
+        >(DeskModalComponent, {
             data: { desk, levels, zone_id },
         });
         const state = await deskModalResult(ref);
@@ -1108,7 +1114,7 @@ export class DesksStateService extends AsyncHandler {
 
     /** Show a desk save error, stop the modal's loading state, and rethrow. */
     private _failDeskSave(
-        ref: MatDialogRef<DeskModalComponent>,
+        ref: DialogRef<unknown, DeskModalComponent>,
         error: unknown,
         message = i18n('APP.CONCIERGE.DESKS_SAVE_ERROR', { error }),
     ): never {

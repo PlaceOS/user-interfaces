@@ -36,9 +36,9 @@ test.describe('lockers.allow_time_changes', () => {
                     'app.lockers.allow_time_changes': allowed,
                     'app.lockers.allow_all_day': true,
                 });
-                await expect(root.locator('mat-checkbox')).toHaveCount(
-                    allowed ? 1 : 0,
-                );
+                await expect(
+                    root.locator('input[type="checkbox"]'),
+                ).toHaveCount(allowed ? 1 : 0);
                 await expect(root.locator('a-date-field')).toBeVisible();
                 // Main effect: ngOnInit forces all_day when time changes are not
                 // allowed, which removes the time row (start time + duration). Wait

@@ -2,17 +2,18 @@ import { CommonModule } from '@angular/common';
 import { Component, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { BookingForm, BookingFormService } from '@placeos/bookings';
 import {
     AsyncHandler,
     OrganisationService,
     SettingsService,
 } from '@placeos/common';
-import { TranslatePipe } from '@placeos/components';
+import {
+    FormFieldComponent,
+    OptionComponent,
+    SelectComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import {
     DateFieldComponent,
     DurationFieldComponent,
@@ -31,23 +32,23 @@ import { addDays, endOfDay } from 'date-fns';
                         <label for="parking-building">
                             {{ 'RESOURCE.BUILDING' | translate }}<span>*</span>
                         </label>
-                        <mat-form-field appearance="outline" class="w-full">
-                            <mat-select
+                        <app-form-field class="w-full">
+                            <app-select
                                 id="parking-building"
                                 [ngModel]="building()"
                                 (ngModelChange)="setBuilding($event)"
                                 [ngModelOptions]="{ standalone: true }"
                             >
                                 @for (bld of building_list(); track bld) {
-                                    <mat-option [value]="bld">
+                                    <app-option [value]="bld">
                                         {{ bld.display_name || bld.name }}
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                            <mat-error>{{
-                                'COMMON.BUILDING_REQUIRED' | translate
-                            }}</mat-error>
-                        </mat-form-field>
+                            </app-select>
+                            <div error>
+                                {{ 'COMMON.BUILDING_REQUIRED' | translate }}
+                            </div>
+                        </app-form-field>
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center sm:space-x-2">
@@ -58,9 +59,8 @@ import { addDays, endOfDay } from 'date-fns';
                                 <span>*</span>
                             }
                         </label>
-                        <mat-form-field appearance="outline" class="w-full">
+                        <app-form-field class="w-full">
                             <input
-                                matInput
                                 id="parking-title"
                                 [formField]="form().title"
                                 [placeholder]="
@@ -68,10 +68,10 @@ import { addDays, endOfDay } from 'date-fns';
                                         | translate
                                 "
                             />
-                            <mat-error>{{
-                                'FORM.TITLE_REQUIRED' | translate
-                            }}</mat-error>
-                        </mat-form-field>
+                            <div error>
+                                {{ 'FORM.TITLE_REQUIRED' | translate }}
+                            </div>
+                        </app-form-field>
                     </div>
                     <div class="relative min-w-[256px] flex-1">
                         <label for="date">
@@ -85,12 +85,15 @@ import { addDays, endOfDay } from 'date-fns';
                             {{ 'FORM.DATE_REQUIRED' | translate }}
                         </a-date-field>
                         @if (allow_all_day) {
-                            <mat-checkbox
-                                [formField]="form().all_day"
-                                class="absolute -top-2 right-0"
+                            <label
+                                class="absolute -top-2 right-0 flex items-center gap-2"
                             >
+                                <input
+                                    type="checkbox"
+                                    [formField]="form().all_day"
+                                />
                                 {{ 'COMMON.ALL_DAY' | translate }}
-                            </mat-checkbox>
+                            </label>
                         }
                     </div>
                 </div>
@@ -154,9 +157,8 @@ import { addDays, endOfDay } from 'date-fns';
                             <span>*</span>
                         }
                     </label>
-                    <mat-form-field appearance="outline" class="w-full">
+                    <app-form-field class="w-full">
                         <input
-                            matInput
                             id="plate-number"
                             [formField]="form().plate_number"
                             [placeholder]="
@@ -164,13 +166,13 @@ import { addDays, endOfDay } from 'date-fns';
                                     | translate
                             "
                         />
-                        <mat-error>
+                        <div error>
                             {{
                                 'BOOKINGS.PARKING_PLATE_NUMBER_REQUIRED'
                                     | translate
                             }}
-                        </mat-error>
-                    </mat-form-field>
+                        </div>
+                    </app-form-field>
                 </div>
             </div>
         }
@@ -180,10 +182,9 @@ import { addDays, endOfDay } from 'date-fns';
         CommonModule,
         FormsModule,
         FormField,
-        MatFormFieldModule,
-        MatInputModule,
-        MatSelectModule,
-        MatCheckboxModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         TranslatePipe,
         HostSelectFieldComponent,
         DurationFieldComponent,

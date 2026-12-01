@@ -1,16 +1,17 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { Injector, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { CateringOrderStateService } from '@placeos/catering';
 import {
+    clearToasts,
     NO_RECURR,
     OrganisationService,
     setCurrentUser,
-    setNotifyOutlet,
     settingSignal,
     SettingsService,
+    toasts,
     toEventRecurrence,
 } from '@placeos/common';
 import { EventFormService, generateEventForm } from '@placeos/events';
@@ -28,13 +29,6 @@ describe('MeetingFlowOptionsComponent', () => {
     let open_link_modal: any;
     let navigate: any;
     let dialog_open: any;
-    const snackbar = {
-        open: vi.fn(() => ({
-            dismiss: vi.fn(),
-            onAction: () => ({ subscribe: vi.fn() }),
-        })),
-    };
-
     const createComponent = createComponentFactory({
         component: MeetingFlowOptionsComponent,
         detectChanges: false,
@@ -98,7 +92,7 @@ describe('MeetingFlowOptionsComponent', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         setCurrentUser({ email: 'me@example.com' } as any);
-        setNotifyOutlet(snackbar as any, true);
+        clearToasts();
         model = signal({
             title: 'Sync',
             host: 'host@example.com',
@@ -121,14 +115,11 @@ describe('MeetingFlowOptionsComponent', () => {
         settingSignal('events.hide_notes').set(true);
         settingSignal('events.has_assets').set(false);
         spectator = createComponent();
-        // A component-imported dialog module provides a real MatDialog that
+        // A component-imported dialog module provides a real Dialog that
         // shadows a root mock, so spy on the actual injected instance.
         dialog_open = vi
-            .spyOn(
-                spectator.fixture.componentRef.injector.get(MatDialog),
-                'open',
-            )
-            .mockReturnValue({ afterClosed: () => of(null) } as any);
+            .spyOn(spectator.fixture.componentRef.injector.get(Dialog), 'open')
+            .mockReturnValue({ closed: of(null) } as any);
     });
 
     it('should flag multiday meetings by duration', () => {
@@ -182,7 +173,7 @@ describe('MeetingFlowOptionsComponent', () => {
             recurrence: { pattern: 'daily' },
         }));
         await spectator.component.confirmBooking();
-        expect(snackbar.open).toHaveBeenCalled();
+        expect(toasts().length).toBeGreaterThan(0);
         expect(post_form).not.toHaveBeenCalled();
     });
 
@@ -203,7 +194,7 @@ describe('MeetingFlowOptionsComponent', () => {
                 event: of({ reason: 'done' }),
                 loading: signal(''),
             },
-            afterClosed: () => of(null),
+            closed: of(null),
             close: vi.fn(),
         });
         model.update((m) => ({ ...m, resources: [] }));
@@ -218,7 +209,7 @@ describe('MeetingFlowOptionsComponent', () => {
                 event: NEVER,
                 loading: signal(''),
             },
-            afterClosed: () => of({ reason: 'cancel' }),
+            closed: of({ reason: 'cancel' }),
             close: vi.fn(),
         });
         model.update((m) => ({ ...m, resources: [] }));
@@ -300,7 +291,7 @@ describe('MeetingFlowOptionsComponent', () => {
         await spectator.component.confirmBooking();
         expect(post_form).toHaveBeenCalled();
         expect(navigate).toHaveBeenCalledWith(['/book', 'meeting', 'success']);
-        expect(snackbar.open).toHaveBeenCalled();
+        expect(toasts().length).toBeGreaterThan(0);
         expect(spectator.component.loading()).toBe(false);
     });
 
@@ -309,10 +300,8 @@ describe('MeetingFlowOptionsComponent', () => {
         await expect(
             spectator.component.confirmBooking(),
         ).resolves.toBeUndefined();
-        expect(snackbar.open).toHaveBeenCalledWith(
-            'boom',
-            'OK',
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'error', message: 'boom' }),
         );
         expect(navigate).not.toHaveBeenCalled();
         expect(spectator.component.loading()).toBe(false);
@@ -321,7 +310,7 @@ describe('MeetingFlowOptionsComponent', () => {
     it('should apply the chosen time and attendees from the availability dialog', () => {
         const new_date = Date.now() + 3600_000;
         dialog_open.mockReturnValue({
-            afterClosed: () => of(true),
+            closed: of(true),
             componentInstance: {
                 date: () => new_date,
                 users: () => [{ email: 'a@example.com' }],
@@ -338,7 +327,7 @@ describe('MeetingFlowOptionsComponent', () => {
     it('should leave the model untouched when the availability dialog is cancelled', () => {
         const original = model();
         dialog_open.mockReturnValue({
-            afterClosed: () => of(null),
+            closed: of(null),
             componentInstance: {
                 date: () => 0,
                 users: () => [],

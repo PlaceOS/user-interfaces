@@ -94,7 +94,7 @@ for (const scenario of SCENARIOS) {
             await expect(tooltip).toContainText(
                 ZONE_SENSOR_READING.humidity + '%',
             );
-            await expect(page.locator('mat-dialog-container')).toHaveCount(0);
+            await expect(page.locator('.cdk-dialog-container')).toHaveCount(0);
             await page.keyboard.press('Escape');
         },
     );

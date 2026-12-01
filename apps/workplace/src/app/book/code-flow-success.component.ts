@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { RouterModule } from '@angular/router';
 import { TranslatePipe } from '@placeos/components';
 
@@ -23,13 +22,13 @@ import { TranslatePipe } from '@placeos/components';
             <footer
                 class="border-base-200 mt-4 flex w-full items-center justify-center border-t p-2"
             >
-                <a btn matRipple class="w-full max-w-lg" [routerLink]="['/']">
+                <a btn ripple class="w-full max-w-lg" [routerLink]="['/']">
                     {{ 'COMMON.CONTINUE' | translate }}
                 </a>
             </footer>
         </div>
     `,
     styles: [``],
-    imports: [MatRippleModule, TranslatePipe, RouterModule],
+    imports: [TranslatePipe, RouterModule],
 })
 export class CodeFlowSuccessComponent {}

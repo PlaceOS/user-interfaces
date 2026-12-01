@@ -1,22 +1,23 @@
-import { EventEmitter, WritableSignal, signal } from '@angular/core';
+import { EventEmitter, signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import {
-    SpectatorService,
     createServiceFactory,
+    SpectatorService,
 } from '@ngneat/spectator/vitest';
 import {
     Booking,
+    clearToasts,
     OrganisationService,
+    setCurrentUser,
+    setTimeInTimezone,
     SettingsService,
     StaffUser,
-    setCurrentUser,
-    setNotifyOutlet,
-    setTimeInTimezone,
+    toasts,
 } from '@placeos/common';
 import { getUnixTime } from 'date-fns';
 import { NEVER, of } from 'rxjs';
 
+import { Dialog } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 import { UserPipe } from '@placeos/users';
 import { MockProvider } from 'ng-mocks';
@@ -66,7 +67,6 @@ describe('ParkingStateService', () => {
     let active_region: WritableSignal<unknown>;
     let current_building: any;
     let settings_map: Record<string, any>;
-    let notify_open: ReturnType<typeof vi.fn>;
 
     const organisation_service: any = {
         organisation: { id: 'org-1' },
@@ -88,7 +88,7 @@ describe('ParkingStateService', () => {
     const createService = createServiceFactory({
         service: ParkingStateService,
         providers: [
-            MockProvider(MatDialog, { open: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn() }),
             MockProvider(SettingsService, {
                 get: vi.fn((name: string) => settings_map[name]),
                 signal: vi.fn((name: string, default_value: any) =>
@@ -156,11 +156,7 @@ describe('ParkingStateService', () => {
         new URLSearchParams((lastBookingsUrl().split('?')[1] as string) || '');
 
     beforeEach(() => {
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         current_building = { id: 'bld-1', timezone: 'Australia/Sydney' };
         settings_map = {
             'app.use_region': false,
@@ -177,7 +173,7 @@ describe('ParkingStateService', () => {
     });
 
     afterEach(() => {
-        setNotifyOutlet(null, true);
+        clearToasts();
         setCurrentUser(new StaffUser({}));
         vi.restoreAllMocks();
     });
@@ -499,7 +495,7 @@ describe('ParkingStateService', () => {
             'Australia/Sydney',
         );
         const dialog_ref = {
-            afterClosed: () => NEVER,
+            closed: NEVER,
             componentInstance: {
                 event: of({
                     reason: 'done',
@@ -513,7 +509,7 @@ describe('ParkingStateService', () => {
             },
             close: vi.fn(),
         };
-        (spectator.inject(MatDialog).open as any).mockReturnValue(dialog_ref);
+        (spectator.inject(Dialog).open as any).mockReturnValue(dialog_ref);
         (ts_client.updateAsset as any).mockResolvedValue({
             id: 'space-1',
             name: 'Bay 1',
@@ -552,7 +548,7 @@ describe('ParkingStateService', () => {
             bookable: true,
         } as ParkingSpace;
         const dialog_ref = {
-            afterClosed: () => NEVER,
+            closed: NEVER,
             componentInstance: {
                 event: of({
                     reason: 'done',
@@ -568,7 +564,7 @@ describe('ParkingStateService', () => {
             },
             close: vi.fn(),
         };
-        (spectator.inject(MatDialog).open as any).mockReturnValue(dialog_ref);
+        (spectator.inject(Dialog).open as any).mockReturnValue(dialog_ref);
 
         await spectator.service.editSpace(original_space);
 
@@ -606,7 +602,7 @@ describe('ParkingStateService', () => {
         });
         spectator.service.setOptions({ zones: [] });
         const dialog_ref = {
-            afterClosed: () => NEVER,
+            closed: NEVER,
             componentInstance: {
                 event: of({
                     reason: 'done',
@@ -620,12 +616,12 @@ describe('ParkingStateService', () => {
             },
             close: vi.fn(),
         };
-        (spectator.inject(MatDialog).open as any).mockReturnValue(dialog_ref);
-        spectator.inject(MatDialog).open.mockClear();
+        (spectator.inject(Dialog).open as any).mockReturnValue(dialog_ref);
+        spectator.inject(Dialog).open.mockClear();
 
         await spectator.service.editSpace();
 
-        expect(spectator.inject(MatDialog).open).toHaveBeenCalledWith(
+        expect(spectator.inject(Dialog).open).toHaveBeenCalledWith(
             ParkingSpaceModalComponent,
             expect.objectContaining({
                 data: expect.objectContaining({ zone_id: 'lvl-first' }),
@@ -664,8 +660,8 @@ describe('ParkingStateService', () => {
             name: 'Bay 1',
             zone_id: 'lvl-chosen',
         });
-        (spectator.inject(MatDialog).open as any).mockReturnValue({
-            afterClosed: () => NEVER,
+        (spectator.inject(Dialog).open as any).mockReturnValue({
+            closed: NEVER,
             componentInstance: {
                 event: of({
                     reason: 'done',
@@ -698,18 +694,18 @@ describe('ParkingStateService', () => {
         });
         spectator.service.setOptions({ zones: ['lvl-selected'] });
         const dialog_ref = {
-            afterClosed: () => of(undefined),
+            closed: of(undefined),
             componentInstance: {
                 event: NEVER,
                 loading: { set: vi.fn() },
             },
         };
-        (spectator.inject(MatDialog).open as any).mockReturnValue(dialog_ref);
-        spectator.inject(MatDialog).open.mockClear();
+        (spectator.inject(Dialog).open as any).mockReturnValue(dialog_ref);
+        spectator.inject(Dialog).open.mockClear();
 
         await spectator.service.editSpace();
 
-        expect(spectator.inject(MatDialog).open).toHaveBeenCalledWith(
+        expect(spectator.inject(Dialog).open).toHaveBeenCalledWith(
             ParkingSpaceModalComponent,
             expect.objectContaining({
                 data: expect.objectContaining({ zone_id: 'lvl-selected' }),
@@ -719,9 +715,9 @@ describe('ParkingStateService', () => {
 
     it('should edit unallocated parking requests with the request form modal', async () => {
         const dialog_ref = {
-            afterClosed: () => of('request-1'),
+            closed: of('request-1'),
         };
-        (spectator.inject(MatDialog).open as any).mockReturnValue(dialog_ref);
+        (spectator.inject(Dialog).open as any).mockReturnValue(dialog_ref);
 
         const result = await spectator.service.editReservation({
             id: 'request-1',
@@ -729,7 +725,7 @@ describe('ParkingStateService', () => {
         } as Booking);
 
         expect(result).toBe('request-1');
-        expect(spectator.inject(MatDialog).open).toHaveBeenCalledWith(
+        expect(spectator.inject(Dialog).open).toHaveBeenCalledWith(
             ParkingRequestModalComponent,
             {
                 data: {
@@ -745,9 +741,9 @@ describe('ParkingStateService', () => {
             { id: 'lvl-1', parent_id: 'bld-1', tags: ['parking'] },
         ];
         const dialog_ref = {
-            afterClosed: () => of('booking-1'),
+            closed: of('booking-1'),
         };
-        (spectator.inject(MatDialog).open as any).mockReturnValue(dialog_ref);
+        (spectator.inject(Dialog).open as any).mockReturnValue(dialog_ref);
 
         const result = await spectator.service.editReservation({
             id: 'booking-1',
@@ -755,7 +751,7 @@ describe('ParkingStateService', () => {
         } as Booking);
 
         expect(result).toBe('booking-1');
-        expect(spectator.inject(MatDialog).open).toHaveBeenCalledWith(
+        expect(spectator.inject(Dialog).open).toHaveBeenCalledWith(
             ParkingBookingModalComponent,
             expect.objectContaining({
                 data: expect.objectContaining({
@@ -1251,10 +1247,8 @@ describe('ParkingStateService', () => {
             expect.stringContaining('/approve'),
             expect.anything(),
         );
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'error' }),
         );
     });
 
@@ -1264,10 +1258,10 @@ describe('ParkingStateService', () => {
                 event: NEVER,
                 loading: { set: vi.fn() },
             },
-            afterClosed: () => of({ reason: 'done' }),
+            closed: of({ reason: 'done' }),
             close: vi.fn(),
         };
-        (spectator.inject(MatDialog).open as any).mockReturnValue(confirm_ref);
+        (spectator.inject(Dialog).open as any).mockReturnValue(confirm_ref);
         const booking = {
             id: 'booking-1',
             asset_name: 'Bay 1',
@@ -1278,15 +1272,13 @@ describe('ParkingStateService', () => {
 
         await spectator.service.removeBooking(booking);
 
-        expect(spectator.inject(MatDialog).open).toHaveBeenCalled();
+        expect(spectator.inject(Dialog).open).toHaveBeenCalled();
         expect(ts_client.del).toHaveBeenCalledWith(
             expect.stringContaining('/bookings/booking-1'),
             expect.anything(),
         );
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['success'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'success' }),
         );
     });
 
@@ -1310,7 +1302,7 @@ describe('ParkingStateService', () => {
                 : Promise.resolve({ data: [], total: 0, next: null }),
         );
         const dialog_ref = {
-            afterClosed: () => NEVER,
+            closed: NEVER,
             componentInstance: {
                 event: of({
                     reason: 'done',
@@ -1325,7 +1317,7 @@ describe('ParkingStateService', () => {
             },
             close: vi.fn(),
         };
-        (spectator.inject(MatDialog).open as any).mockReturnValue(dialog_ref);
+        (spectator.inject(Dialog).open as any).mockReturnValue(dialog_ref);
 
         // A failed save keeps the modal open, so wait for the reset.
         void spectator.service.editSpace({ id: 'space-other' } as any);
@@ -1333,10 +1325,12 @@ describe('ParkingStateService', () => {
             expect(dialog_ref.componentInstance.loading.set).toHaveBeenCalled(),
         );
 
-        expect(notify_open).toHaveBeenCalledWith(
-            'Users can only have 1 assigned parking space at a time.',
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message:
+                    'Users can only have 1 assigned parking space at a time.',
+            }),
         );
         expect(ts_client.addAsset).not.toHaveBeenCalled();
         expect(ts_client.updateAsset).not.toHaveBeenCalled();
@@ -1352,12 +1346,12 @@ describe('ParkingStateService', () => {
     it('should let the user save again after a failed save', async () => {
         const events = new EventEmitter<any>();
         const dialog_ref = {
-            afterClosed: () => NEVER,
+            closed: NEVER,
             componentInstance: { event: events, loading: { set: vi.fn() } },
             close: vi.fn(),
             disableClose: true,
         };
-        (spectator.inject(MatDialog).open as any).mockReturnValue(dialog_ref);
+        (spectator.inject(Dialog).open as any).mockReturnValue(dialog_ref);
         (ts_client.updateAsset as any)
             .mockRejectedValueOnce('offline')
             .mockResolvedValueOnce({ id: 'space-1' });
@@ -1390,7 +1384,7 @@ describe('ParkingStateService', () => {
             zones: ['org-1', 'region-1', 'bld-1', 'lvl-1'],
         } as any;
         const dialog_ref = {
-            afterClosed: () => NEVER,
+            closed: NEVER,
             componentInstance: {
                 event: of({
                     reason: 'done',
@@ -1404,7 +1398,7 @@ describe('ParkingStateService', () => {
             },
             close: vi.fn(),
         };
-        (spectator.inject(MatDialog).open as any).mockReturnValue(dialog_ref);
+        (spectator.inject(Dialog).open as any).mockReturnValue(dialog_ref);
         // _clearAssignedBooking -> queryAllBookings -> query -> existing booking
         (ts_client.query as any).mockResolvedValue({
             data: [
@@ -1461,10 +1455,11 @@ describe('ParkingStateService', () => {
                 extension_data: expect.objectContaining({ is_assigned: true }),
             }),
         );
-        expect(notify_open).toHaveBeenCalledWith(
-            'APP.CONCIERGE.PARKING_ASSIGN_SPACE_ERROR',
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: 'APP.CONCIERGE.PARKING_ASSIGN_SPACE_ERROR',
+            }),
         );
         expect(dialog_ref.componentInstance.loading.set).toHaveBeenCalledWith(
             false,
@@ -1584,7 +1579,7 @@ describe('ParkingStateService', () => {
 
         spectator.service.viewBookingHistory(booking);
 
-        expect(spectator.inject(MatDialog).open).toHaveBeenCalledWith(
+        expect(spectator.inject(Dialog).open).toHaveBeenCalledWith(
             BookingHistoryModalComponent,
             {
                 data: { booking },

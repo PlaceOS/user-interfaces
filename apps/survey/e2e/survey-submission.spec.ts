@@ -169,7 +169,7 @@ test.describe('US-14: View Submission Confirmation', () => {
         await expect(submitButton).not.toBeVisible();
     });
 
-    test('should show snackbar notification on success', async ({ page }) => {
+    test('should show a toast on success', async ({ page }) => {
         await navigateToSurvey(page, SURVEY_ID_FACILITY);
         await waitForSurveyLoaded(page);
 
@@ -182,8 +182,8 @@ test.describe('US-14: View Submission Confirmation', () => {
         // Submit
         await clickSubmit(page);
 
-        // Check for snackbar
-        const snackbar = page.locator('mat-snack-bar-container');
-        await expect(snackbar).toBeVisible({ timeout: LOAD_TIMEOUT });
+        // Check for the toast
+        const toast = page.locator('.toast');
+        await expect(toast).toBeVisible({ timeout: LOAD_TIMEOUT });
     });
 });

@@ -2,11 +2,6 @@ import { Component, effect, inject, OnInit, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { form, FormField, required } from '@angular/forms/signals';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import {
     AsyncHandler,
@@ -22,7 +17,13 @@ import { addMonths } from 'date-fns';
 import { UploadButtonComponent } from '../ui/app-settings/upload-button.component';
 import { DealsService } from './deals.service';
 
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    FormFieldComponent,
+    IconComponent,
+    SpinnerComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 
 @Component({
     selector: `deals-manage`,
@@ -43,7 +44,7 @@ import { IconComponent, TranslatePipe } from '@placeos/components';
                     @if (!loading()) {
                         <a
                             icon
-                            matRipple
+                            ripple
                             [routerLink]="['/deals-n-offers']"
                             [attr.aria-label]="'COMMON.CLOSE' | translate"
                         >
@@ -58,94 +59,84 @@ import { IconComponent, TranslatePipe } from '@placeos/components';
                         >{{ 'FORM.NAME' | translate }}
                         <span required>*</span></label
                     >
-                    <mat-form-field appearance="outline" class="w-full">
+                    <app-form-field class="w-full">
                         <input
                             id="deals-manage-name"
-                            matInput
                             [formField]="form.name"
                             placeholder="Name of the deal or offer"
                         />
-                        <mat-error>Name is required</mat-error>
-                    </mat-form-field>
+                        <div error>Name is required</div>
+                    </app-form-field>
                     <label for="deals-manage-type"
                         >{{ 'COMMON.TYPE' | translate }}
                         <span required>*</span></label
                     >
-                    <mat-form-field appearance="outline" class="w-full">
+                    <app-form-field class="w-full">
                         <input
                             id="deals-manage-type"
-                            matInput
                             [formField]="form.type"
                             placeholder="Type of the deal or offer"
                         />
-                        <mat-error>Type is required</mat-error>
-                    </mat-form-field>
+                        <div error>Type is required</div>
+                    </app-form-field>
                     <label for="deals-manage-details">{{
                         'COMMON.DETAILS' | translate
                     }}</label>
-                    <mat-form-field appearance="outline" class="w-full">
+                    <app-form-field class="w-full">
                         <input
                             id="deals-manage-details"
-                            matInput
                             [formField]="form.details"
                             placeholder="Summary of the deal or offer"
                         />
-                    </mat-form-field>
+                    </app-form-field>
                     <label for="deals-manage-description">{{
                         'COMMON.DESCRIPTION' | translate
                     }}</label>
-                    <mat-form-field appearance="outline" class="w-full">
+                    <app-form-field class="w-full">
                         <textarea
                             id="deals-manage-description"
-                            matInput
                             [formField]="form.description"
                             placeholder="Description of the deal or offer"
                         ></textarea>
-                    </mat-form-field>
+                    </app-form-field>
                     <label for="deals-manage-terms">{{
                         'COMMON.TERMS' | translate
                     }}</label>
-                    <mat-form-field appearance="outline" class="w-full">
+                    <app-form-field class="w-full">
                         <textarea
                             id="deals-manage-terms"
-                            matInput
                             [formField]="form.terms"
                             placeholder="Terms and conditions of the deal or offer"
                         ></textarea>
-                    </mat-form-field>
+                    </app-form-field>
                     <label for="deals-manage-code">{{
                         'COMMON.CODE' | translate
                     }}</label>
-                    <mat-form-field appearance="outline" class="w-full">
+                    <app-form-field class="w-full">
                         <input
                             id="deals-manage-code"
-                            matInput
                             [formField]="form.code"
                             placeholder="Deal/Offer Code"
                         />
-                    </mat-form-field>
+                    </app-form-field>
                     <label for="deals-manage-image">{{
                         'COMMON.IMAGE' | translate
                     }}</label>
                     <div class="mb-4 flex items-center space-x-2">
-                        <mat-form-field
-                            appearance="outline"
-                            class="no-subscript w-full"
-                        >
+                        <app-form-field class="no-subscript w-full">
                             <input
                                 id="deals-manage-image"
-                                matInput
                                 [formField]="form.image"
                                 placeholder="Image URL"
                             />
-                        </mat-form-field>
+                        </app-form-field>
                         <upload-button
                             ngModel
                             (ngModelChange)="
                                 model.update((m) => ({ ...m, image: $event }))
                             "
                             [ngModelOptions]="{ standalone: true }"
-                            [matTooltip]="'Upload Image'"
+                            [appTooltip]="'Upload Image'"
                         />
                     </div>
 
@@ -164,7 +155,7 @@ import { IconComponent, TranslatePipe } from '@placeos/components';
                     <footer
                         class="bg-base-200 fixed bottom-0 left-1/2 z-10 mx-auto my-2 flex w-full max-w-[640px] -translate-x-1/2 items-center justify-end rounded-sm border-none px-4 py-2"
                     >
-                        <button btn matRipple class="w-32" (click)="save()">
+                        <button btn ripple class="w-32" (click)="save()">
                             {{ 'COMMON.SAVE' | translate }}
                         </button>
                     </footer>
@@ -174,7 +165,7 @@ import { IconComponent, TranslatePipe } from '@placeos/components';
             <div
                 class="bg-base-100 absolute inset-0 flex flex-col items-center justify-center space-y-4"
             >
-                <mat-spinner diameter="48"></mat-spinner>
+                <app-spinner diameter="48"></app-spinner>
                 <p>{{ 'APP.CONCIERGE.DEALS_SAVING' | translate }}</p>
             </div>
         }
@@ -184,15 +175,13 @@ import { IconComponent, TranslatePipe } from '@placeos/components';
         FormField,
         FormsModule,
         TranslatePipe,
-        MatProgressSpinnerModule,
-        MatRippleModule,
-        MatFormFieldModule,
-        MatInputModule,
+        SpinnerComponent,
+        FormFieldComponent,
         RouterModule,
         IconComponent,
         DateFieldComponent,
         UploadButtonComponent,
-        MatTooltipModule,
+        TooltipDirective,
     ],
 })
 export class DealsManageComponent extends AsyncHandler implements OnInit {

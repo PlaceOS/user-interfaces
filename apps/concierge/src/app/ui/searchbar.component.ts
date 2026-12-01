@@ -1,31 +1,26 @@
 import { Component, computed, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    FormFieldComponent,
+    IconComponent,
+    TranslatePipe,
+} from '@placeos/components';
 
 @Component({
     selector: 'searchbar',
     template: `
-        <mat-form-field appearance="outline" class="no-subscript">
+        <app-form-field class="no-subscript">
             <input
-                matInput
                 data-shortcut="search"
                 [placeholder]="'COMMON.SEARCH' | translate"
                 [ngModel]="value()"
                 (ngModelChange)="setValue($event)"
             />
-            <icon class="text-xl" matSuffix>search</icon>
-        </mat-form-field>
+            <icon class="text-xl" suffix>search</icon>
+        </app-form-field>
     `,
     styles: [``],
-    imports: [
-        MatFormFieldModule,
-        MatInputModule,
-        FormsModule,
-        IconComponent,
-        TranslatePipe,
-    ],
+    imports: [FormFieldComponent, FormsModule, IconComponent, TranslatePipe],
 })
 export class SearchbarComponent {
     private readonly _internal_model = signal('');

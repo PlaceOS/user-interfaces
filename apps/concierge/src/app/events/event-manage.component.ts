@@ -1,14 +1,6 @@
-import { COMMA, ENTER, SPACE } from '@angular/cdk/keycodes';
-
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
-import { MatChipInputEvent, MatChipsModule } from '@angular/material/chips';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import {
     AsyncHandler,
@@ -28,8 +20,13 @@ import {
     unique,
 } from '@placeos/common';
 import {
+    ChipListComponent,
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
     SettingsToggleComponent,
+    SpinnerComponent,
     TranslatePipe,
 } from '@placeos/components';
 import {
@@ -76,7 +73,7 @@ const EMPTY = [];
                     @if (!loading()) {
                         <a
                             icon
-                            matRipple
+                            ripple
                             [routerLink]="['/entertainment', 'events']"
                             [attr.aria-label]="'COMMON.CLOSE' | translate"
                         >
@@ -91,20 +88,19 @@ const EMPTY = [];
                         <label for="event-manage-title"
                             >{{ 'FORM.TITLE' | translate }}<span>*</span></label
                         >
-                        <mat-form-field appearance="outline" class="w-full">
+                        <app-form-field class="w-full">
                             <input
                                 id="event-manage-title"
-                                matInput
                                 [formField]="form.title"
                                 [placeholder]="
                                     'CALENDAR_EVENT.TITLE_PLACEHOLDER'
                                         | translate
                                 "
                             />
-                            <mat-error>
+                            <div error>
                                 {{ 'FORM.TITLE_REQUIRED' | translate }}
-                            </mat-error>
-                        </mat-form-field>
+                            </div>
+                        </app-form-field>
                         <label
                             for="event-manage-host"
                             id="event-manage-host-label"
@@ -120,45 +116,18 @@ const EMPTY = [];
                         <label for="event-manage-tags">{{
                             'COMMON.TAGS' | translate
                         }}</label>
-                        <mat-form-field
-                            appearance="outline"
-                            class="no-subscript"
-                        >
-                            <mat-chip-grid
-                                #chipList
-                                [attr.aria-label]="'COMMON.TAGS' | translate"
-                            >
-                                @for (tag of tag_list(); track tag) {
-                                    <mat-chip-row
-                                        [removable]="true"
-                                        (removed)="removeTag(tag)"
-                                    >
-                                        {{ tag }}
-                                        <button
-                                            type="button"
-                                            matChipRemove
-                                            [attr.aria-label]="
-                                                'COMMON.REMOVE_ITEM'
-                                                    | translate: { item: tag }
-                                            "
-                                        >
-                                            <icon>close</icon>
-                                        </button>
-                                    </mat-chip-row>
-                                }
-                                <input
-                                    id="event-manage-tags"
-                                    [placeholder]="
-                                        'APP.CONCIERGE.EVENTS_TAGS_PLACEHOLDER'
-                                            | translate
-                                    "
-                                    [matChipInputFor]="chipList"
-                                    [matChipInputSeparatorKeyCodes]="separators"
-                                    [matChipInputAddOnBlur]="true"
-                                    (matChipInputTokenEnd)="addTag($event)"
-                                />
-                            </mat-chip-grid>
-                        </mat-form-field>
+                        <app-form-field class="no-subscript">
+                            <app-chip-list
+                                inputId="event-manage-tags"
+                                [placeholder]="
+                                    'APP.CONCIERGE.EVENTS_TAGS_PLACEHOLDER'
+                                        | translate
+                                "
+                                [separators]="separators"
+                                [value]="tag_list()"
+                                (valueChange)="setTags($event)"
+                            />
+                        </app-form-field>
                         <div class="flex items-center space-x-2 py-4">
                             <settings-toggle
                                 class="flex-1"
@@ -168,29 +137,26 @@ const EMPTY = [];
                                 [formField]="form.featured"
                             >
                             </settings-toggle>
-                            <mat-form-field
-                                appearance="outline"
-                                class="no-subscript"
-                            >
-                                <mat-select
+                            <app-form-field class="no-subscript">
+                                <app-select
                                     [aria-label]="
                                         'COMMON.VISIBILITY' | translate
                                     "
                                     [formField]="form.view_access"
                                 >
-                                    <mat-option value="PRIVATE">{{
+                                    <app-option value="PRIVATE">{{
                                         'APP.CONCIERGE.EVENTS_DRAFT' | translate
-                                    }}</mat-option>
-                                    <mat-option value="OPEN">{{
+                                    }}</app-option>
+                                    <app-option value="OPEN">{{
                                         'APP.CONCIERGE.EVENTS_PUBLISH'
                                             | translate
-                                    }}</mat-option>
-                                    <mat-option value="PUBLIC">{{
+                                    }}</app-option>
+                                    <app-option value="PUBLIC">{{
                                         'APP.CONCIERGE.EVENTS_PUBLISH_PUBLIC'
                                             | translate
-                                    }}</mat-option>
-                                </mat-select>
-                            </mat-form-field>
+                                    }}</app-option>
+                                </app-select>
+                            </app-form-field>
                         </div>
                         <!-- END BASIC DETAILS -->
                         <div class="bg-base-200 h-px w-full"></div>
@@ -310,7 +276,7 @@ const EMPTY = [];
                             <button
                                 type="button"
                                 btn
-                                matRipple
+                                ripple
                                 class="flex-1"
                                 [class.inverse]="
                                     model().attendance_type !== 'ONSITE'
@@ -336,7 +302,7 @@ const EMPTY = [];
                             <button
                                 type="button"
                                 btn
-                                matRipple
+                                ripple
                                 class="flex-1"
                                 [class.inverse]="
                                     model().attendance_type !== 'ONLINE'
@@ -362,7 +328,7 @@ const EMPTY = [];
                             <button
                                 type="button"
                                 btn
-                                matRipple
+                                ripple
                                 class="flex-1"
                                 [class.inverse]="
                                     model().attendance_type !== 'ANY'
@@ -393,8 +359,8 @@ const EMPTY = [];
                             >
                                 {{ 'RESOURCE.BUILDING' | translate }}
                             </label>
-                            <mat-form-field appearance="outline">
-                                <mat-select
+                            <app-form-field>
+                                <app-select
                                     aria-labelledby="event-manage-location-label"
                                     [ngModel]="building_zone"
                                     [ngModelOptions]="{ standalone: true }"
@@ -407,15 +373,15 @@ const EMPTY = [];
                                         building of building_list();
                                         track building
                                     ) {
-                                        <mat-option [value]="building">
+                                        <app-option [value]="building">
                                             {{
                                                 building.display_name ||
                                                     building.name
                                             }}
-                                        </mat-option>
+                                        </app-option>
                                     }
-                                </mat-select>
-                            </mat-form-field>
+                                </app-select>
+                            </app-form-field>
                             <div class="flex space-x-2">
                                 <div class="flex flex-2 flex-col">
                                     <label
@@ -425,8 +391,8 @@ const EMPTY = [];
                                             'RESOURCE.LEVEL' | translate
                                         }}</label
                                     >
-                                    <mat-form-field appearance="outline">
-                                        <mat-select
+                                    <app-form-field>
+                                        <app-select
                                             aria-labelledby="event-manage-level-label"
                                             [ngModel]="level_zone"
                                             [ngModelOptions]="{
@@ -442,15 +408,15 @@ const EMPTY = [];
                                                 level of active_levels();
                                                 track level
                                             ) {
-                                                <mat-option [value]="level">
+                                                <app-option [value]="level">
                                                     {{
                                                         level.display_name ||
                                                             level.name
                                                     }}
-                                                </mat-option>
+                                                </app-option>
                                             }
-                                        </mat-select>
-                                    </mat-form-field>
+                                        </app-select>
+                                    </app-form-field>
                                 </div>
                                 <div class="flex flex-3 flex-col">
                                     <label
@@ -460,8 +426,8 @@ const EMPTY = [];
                                             'RESOURCE.ROOM' | translate
                                         }}</label
                                     >
-                                    <mat-form-field appearance="outline">
-                                        <mat-select
+                                    <app-form-field>
+                                        <app-select
                                             aria-labelledby="event-manage-level-2-label"
                                             [(ngModel)]="resource"
                                             [ngModelOptions]="{
@@ -474,26 +440,26 @@ const EMPTY = [];
                                                 'COMMON.ROOM_SELECT' | translate
                                             "
                                         >
-                                            <mat-option
+                                            <app-option
                                                 ><i>{{
                                                     'COMMON.NONE' | translate
-                                                }}</i></mat-option
+                                                }}</i></app-option
                                             >
                                             @for (
                                                 room of available_spaces();
                                                 track room
                                             ) {
-                                                <mat-option
+                                                <app-option
                                                     [value]="room.email"
                                                 >
                                                     {{
                                                         room.display_name ||
                                                             room.name
                                                     }}
-                                                </mat-option>
+                                                </app-option>
                                             }
-                                        </mat-select>
-                                    </mat-form-field>
+                                        </app-select>
+                                    </app-form-field>
                                 </div>
                             </div>
                         }
@@ -533,7 +499,7 @@ const EMPTY = [];
                         <footer
                             class="bg-base-200 fixed bottom-0 left-1/2 z-10 mx-auto my-2 flex w-full max-w-[640px] -translate-x-1/2 items-center justify-end rounded-sm border-none px-4 py-2"
                         >
-                            <button btn matRipple class="w-32" (click)="save()">
+                            <button btn ripple class="w-32" (click)="save()">
                                 {{ 'COMMON.SAVE' | translate }}
                             </button>
                         </footer>
@@ -545,7 +511,7 @@ const EMPTY = [];
                 role="status"
                 class="bg-base-100 absolute inset-0 flex flex-col items-center justify-center space-y-4"
             >
-                <mat-spinner diameter="48" aria-hidden="true"></mat-spinner>
+                <app-spinner diameter="48" aria-hidden="true"></app-spinner>
                 <p>
                     {{
                         (fetching()
@@ -561,14 +527,13 @@ const EMPTY = [];
     imports: [
         IconComponent,
         TranslatePipe,
-        MatRippleModule,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
         ImageListFieldComponent,
         RichTextInputComponent,
-        MatFormFieldModule,
-        MatSelectModule,
-        MatInputModule,
-        MatChipsModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
+        ChipListComponent,
         TimezoneFieldComponent,
         FormsModule,
         FormField,
@@ -598,7 +563,8 @@ export class EventManageComponent
     public readonly form = this._form_state.form;
     public readonly model = this._form_state.model;
     private readonly _form_value = this.model;
-    public readonly separators: number[] = [ENTER, COMMA, SPACE];
+    /** Keys that add the typed text as a tag */
+    public readonly separators = ['Enter', ',', ' '];
     public readonly building_list = this._org.building_list;
     public readonly active_levels = this._org.active_levels;
     public readonly available_spaces = this._form_state.available_spaces;
@@ -745,37 +711,11 @@ export class EventManageComponent
         this._form_state.setOptions({ zones: [level.id] });
     }
 
-    /**
-     * Add a feature to the list of features for the item
-     * @param event Input event
-     */
-    public addTag(event: MatChipInputEvent): void {
+    /** Replace the list of tags of the event */
+    public setTags(tags: readonly string[]): void {
         if (!this.form || !this.form.tags) return;
-        const input = event.chipInput.inputElement;
-        const value = event.value;
-        const feature_list = [...this.tag_list()];
-        if ((value || '').trim()) {
-            feature_list.push(value);
-            this.model.update((m) => ({ ...m, tags: feature_list }));
-            this.form().markAsDirty();
-        }
-        if (input) input.value = '';
-    }
-
-    /**
-     * Remove tag from the list
-     * @param existing_tag Feature to remove
-     */
-    public removeTag(existing_tag: string): void {
-        if (!this.form || !this.form.tags) return;
-        const tag_list = [...this.tag_list()];
-        const index = tag_list.indexOf(existing_tag);
-
-        if (index >= 0) {
-            tag_list.splice(index, 1);
-            this.model.update((m) => ({ ...m, tags: tag_list }));
-            this.form().markAsDirty();
-        }
+        this.model.update((m) => ({ ...m, tags: [...tags] }));
+        this.form().markAsDirty();
     }
 
     public async save() {

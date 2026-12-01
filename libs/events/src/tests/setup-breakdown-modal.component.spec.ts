@@ -1,4 +1,4 @@
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { CalendarEvent } from '@placeos/common';
 import * as ts_client from '@placeos/ts-client';
@@ -24,8 +24,8 @@ describe('SetupBreakdownModalComponent', () => {
     const createComponent = createComponentFactory({
         component: SetupBreakdownModalComponent,
         providers: [
-            MockProvider(MAT_DIALOG_DATA, event),
-            MockProvider(MatDialogRef, { close: vi.fn() }),
+            MockProvider(DIALOG_DATA, event),
+            MockProvider(DialogRef, { close: vi.fn() }),
         ],
         declarations: [
             mockComponent(IconComponent),
@@ -53,7 +53,7 @@ describe('SetupBreakdownModalComponent', () => {
             expect.stringContaining('/api/staff/v1/events/event-1'),
             expect.objectContaining({ setup_time: 20, breakdown_time: 25 }),
         );
-        expect(spectator.inject(MatDialogRef).close).toHaveBeenCalledWith(
+        expect(spectator.inject(DialogRef).close).toHaveBeenCalledWith(
             expect.any(CalendarEvent),
         );
     });
@@ -74,13 +74,13 @@ describe('SetupBreakdownModalComponent', () => {
                 breakdown: 5,
             }),
         );
-        expect(spectator.inject(MatDialogRef).close).toHaveBeenCalled();
+        expect(spectator.inject(DialogRef).close).toHaveBeenCalled();
     });
 
     it('should stay open and stop loading when both updates fail', async () => {
         vi.mocked(ts_client.patch).mockRejectedValue('error');
         await spectator.component.save();
-        expect(spectator.inject(MatDialogRef).close).not.toHaveBeenCalled();
+        expect(spectator.inject(DialogRef).close).not.toHaveBeenCalled();
         expect(spectator.component.loading()).toBe(false);
     });
 });

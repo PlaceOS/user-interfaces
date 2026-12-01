@@ -1,5 +1,5 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
     mapWithLimit,
     notifySuccess,
@@ -27,7 +27,7 @@ enum LoadType {
 })
 export class SurveyService {
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
 
     public readonly building = signal('');
     public readonly survey_list = signal<Survey[]>([]);

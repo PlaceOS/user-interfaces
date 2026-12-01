@@ -4,7 +4,7 @@ import { JoystickPan, JoystickTilt } from '../../app/ui/joystick.component';
 
 vi.mock('@placeos/ts-client', { spy: true });
 
-import { setNotifyOutlet } from '@placeos/common';
+import { clearToasts, toasts } from '@placeos/common';
 import * as client from '@placeos/ts-client';
 
 describe('camera commands', () => {
@@ -22,10 +22,7 @@ describe('camera commands', () => {
             () =>
                 ({ execute }) as unknown as ReturnType<typeof client.getModule>,
         );
-        const open = vi.fn(() => ({ onAction: () => ({ subscribe() {} }) }));
-        setNotifyOutlet({ open } as unknown as Parameters<
-            typeof setNotifyOutlet
-        >[0]);
+        clearToasts();
         const camera = { id: 'cam1', mod: 'Camera_1' } as RoomInput;
 
         await expect(
@@ -34,12 +31,12 @@ describe('camera commands', () => {
 
         // The move ends after the failed stop
         expect(execute.mock.calls).toEqual([['stop', []]]);
-        expect(open).toHaveBeenCalledWith(
-            'APP.CONTROL.CAMERA_COMMAND_ERROR',
-            'OK',
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: 'APP.CONTROL.CAMERA_COMMAND_ERROR',
+            }),
         );
-        setNotifyOutlet(null, true);
     });
 
     it('should not pan after a release that arrives during a slow move', async () => {

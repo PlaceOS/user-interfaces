@@ -1,3 +1,4 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
     Component,
     computed,
@@ -14,12 +15,6 @@ import {
     submit,
     validate,
 } from '@angular/forms/signals';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
-import { MatSliderModule } from '@angular/material/slider';
 import {
     i18n,
     mediaAnimation,
@@ -28,13 +23,17 @@ import {
 } from '@placeos/common';
 import {
     AuthenticatedImageDirective,
+    FormFieldComponent,
     FullscreenModalShellComponent,
     IconComponent,
     MediaDurationPipe,
+    OptionComponent,
     PluginConfigPayload,
     PluginEmbedComponent,
     SafePipe,
     SchemaFormComponent,
+    SelectComponent,
+    SpinnerComponent,
     TranslatePipe,
 } from '@placeos/components';
 import {
@@ -65,6 +64,7 @@ import {
     webPageFrameUrl,
 } from '../signage-url.util';
 import { ANIMATION_OPTIONS } from './media-labels.util';
+import { rangeLimits } from './range-limits.util';
 import { saveHotkey } from './save-hotkey';
 import { SignageSharedWithComponent } from './signage-shared-with.component';
 
@@ -163,7 +163,7 @@ function mediaSaveErrorMessage(error: unknown) {
                             <div
                                 class="text-base-content/70 flex h-full w-full flex-col items-center justify-center gap-3"
                             >
-                                <mat-spinner diameter="32" />
+                                <app-spinner diameter="32" />
                                 <p class="text-sm">
                                     {{
                                         'SIGNAGE_MANAGER.LOADING_PLUGIN_PREVIEW'
@@ -219,7 +219,7 @@ function mediaSaveErrorMessage(error: unknown) {
                         <button
                             icon
                             type="button"
-                            matRipple
+                            ripple
                             class="bg-base-100 text-base-content absolute top-2 right-2 shadow"
                             (click)="$event.stopPropagation(); preview()"
                             [attr.aria-label]="
@@ -240,9 +240,8 @@ function mediaSaveErrorMessage(error: unknown) {
                     <label for="media-name">{{
                         'FORM.NAME' | translate
                     }}</label>
-                    <mat-form-field appearance="outline">
+                    <app-form-field>
                         <input
-                            matInput
                             id="media-name"
                             [formField]="form.name"
                             [placeholder]="'FORM.NAME' | translate"
@@ -250,17 +249,14 @@ function mediaSaveErrorMessage(error: unknown) {
                                 'SIGNAGE_MANAGER.MEDIA_NAME_ARIA' | translate
                             "
                         />
-                        <mat-error>{{
-                            'FORM.NAME_REQUIRED' | translate
-                        }}</mat-error>
-                    </mat-form-field>
+                        <div error>{{ 'FORM.NAME_REQUIRED' | translate }}</div>
+                    </app-form-field>
                     @if (media_type === 'webpage') {
                         <label for="media-uri">{{
                             'COMMON.URL' | translate
                         }}</label>
-                        <mat-form-field appearance="outline">
+                        <app-form-field>
                             <input
-                                matInput
                                 id="media-uri"
                                 type="url"
                                 [formField]="form.media_uri"
@@ -270,13 +266,15 @@ function mediaSaveErrorMessage(error: unknown) {
                                         | translate
                                 "
                             />
-                            <mat-error>{{
-                                (form.media_uri().value()
-                                    ? 'SIGNAGE_MANAGER.URL_INVALID'
-                                    : 'SIGNAGE_MANAGER.URL_REQUIRED'
-                                ) | translate
-                            }}</mat-error>
-                        </mat-form-field>
+                            <div error>
+                                {{
+                                    (form.media_uri().value()
+                                        ? 'SIGNAGE_MANAGER.URL_INVALID'
+                                        : 'SIGNAGE_MANAGER.URL_REQUIRED'
+                                    ) | translate
+                                }}
+                            </div>
+                        </app-form-field>
                     }
                     @if (can_set_thumbnail) {
                         <label for="media-thumbnail">{{
@@ -372,17 +370,12 @@ function mediaSaveErrorMessage(error: unknown) {
                                 }}
                             </div>
                         </div>
-                        <mat-slider
-                            min="0"
-                            [max]="(item.video_length || 300000) - 1000"
+                        <input
+                            type="range"
                             step="100"
-                        >
-                            <input
-                                matSliderThumb
-                                id="media-start-time"
-                                [formField]="form.start_time"
-                            />
-                        </mat-slider>
+                            id="media-start-time"
+                            [formField]="form.start_time"
+                        />
                     }
                     <div class="flex items-center gap-4">
                         <label for="media-play-time" class="m-0 w-auto min-w-0">
@@ -411,24 +404,19 @@ function mediaSaveErrorMessage(error: unknown) {
                             }
                         </div>
                     </div>
-                    <mat-slider
-                        [min]="model().start_time"
-                        [max]="item.video_length || 300000"
+                    <input
+                        type="range"
                         step="100"
-                    >
-                        <input
-                            matSliderThumb
-                            id="media-play-time"
-                            [formField]="form.play_time"
-                        />
-                    </mat-slider>
-                    <!-- A mat-select is not a labelable element, so it names
+                        id="media-play-time"
+                        [formField]="form.play_time"
+                    />
+                    <!-- An app-select is not a labelable element, so it names
                         itself from the label through aria-labelledby -->
                     <label id="media-animation-label" for="media-animation">{{
                         'SIGNAGE_MANAGER.ANIMATION' | translate
                     }}</label>
-                    <mat-form-field appearance="outline">
-                        <mat-select
+                    <app-form-field>
+                        <app-select
                             id="media-animation"
                             aria-labelledby="media-animation-label"
                             [formField]="form.animation"
@@ -438,18 +426,17 @@ function mediaSaveErrorMessage(error: unknown) {
                                 option of animation_options;
                                 track option.value
                             ) {
-                                <mat-option [value]="option.value">{{
+                                <app-option [value]="option.value">{{
                                     option.label | translate
-                                }}</mat-option>
+                                }}</app-option>
                             }
-                        </mat-select>
-                    </mat-form-field>
+                        </app-select>
+                    </app-form-field>
                     <label for="media-description">{{
                         'COMMON.DESCRIPTION' | translate
                     }}</label>
-                    <mat-form-field appearance="outline" class="w-full">
+                    <app-form-field class="w-full">
                         <textarea
-                            matInput
                             id="media-description"
                             [placeholder]="'COMMON.DESCRIPTION' | translate"
                             [formField]="form.description"
@@ -459,7 +446,7 @@ function mediaSaveErrorMessage(error: unknown) {
                                     | translate
                             "
                         ></textarea>
-                    </mat-form-field>
+                    </app-form-field>
                     <label for="media-tags">{{
                         'COMMON.TAGS' | translate
                     }}</label>
@@ -476,7 +463,7 @@ function mediaSaveErrorMessage(error: unknown) {
                         <div
                             class="bg-base-200/60 mb-2 flex items-center gap-3 rounded-lg p-4"
                         >
-                            <mat-spinner diameter="24" />
+                            <app-spinner diameter="24" />
                             <p class="m-0 text-sm opacity-70">
                                 {{
                                     'SIGNAGE_MANAGER.LOADING_PLUGIN_DETAILS'
@@ -538,11 +525,10 @@ function mediaSaveErrorMessage(error: unknown) {
         DateFieldComponent,
         TranslatePipe,
         SafePipe,
-        MatFormFieldModule,
-        MatInputModule,
-        MatProgressSpinnerModule,
-        MatSelectModule,
-        MatSliderModule,
+        FormFieldComponent,
+        SpinnerComponent,
+        SelectComponent,
+        OptionComponent,
         AuthenticatedImageDirective,
         MediaDurationPipe,
         SchemaFormComponent,
@@ -552,9 +538,9 @@ function mediaSaveErrorMessage(error: unknown) {
     ],
 })
 export class MediaEditModalComponent implements OnDestroy {
-    private _data = inject<MediaEditModalData>(MAT_DIALOG_DATA);
+    private _data = inject<MediaEditModalData>(DIALOG_DATA);
     private _dialog_ref =
-        inject<MatDialogRef<MediaEditModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, MediaEditModalComponent>>(DialogRef);
 
     private readonly _schema_form = viewChild(SchemaFormComponent);
 
@@ -613,6 +599,17 @@ export class MediaEditModalComponent implements OnDestroy {
     });
     public readonly form = form(this.model, (path) => {
         required(path.name);
+        const video_length = () => this.item.video_length || 300000;
+        rangeLimits(
+            path.start_time,
+            () => 0,
+            () => video_length() - 1000,
+        );
+        rangeLimits(
+            path.play_time,
+            ({ valueOf }) => valueOf(path.start_time),
+            video_length,
+        );
         required(path.media_uri, {
             when: () => this.media_type === 'webpage',
         });

@@ -23,7 +23,6 @@ import {
     UserAvatarComponent,
 } from '@placeos/components';
 
-import { MatRippleModule } from '@angular/material/core';
 import {
     CompiledModel,
     Tensor,
@@ -234,7 +233,7 @@ type AssistantWindow = Window & {
         @if (setup()) {
             <button
                 icon
-                matRipple
+                ripple
                 class="bg-error text-error-content absolute top-2 left-2 h-12 w-12 shadow-sm"
                 (click)="endService()"
                 [attr.aria-label]="'APP.CONTROL.VC_END_CALL' | translate"
@@ -245,7 +244,7 @@ type AssistantWindow = Window & {
         @if (!setup()) {
             <button
                 splash
-                matRipple
+                ripple
                 class="absolute inset-0 z-20 flex flex-col items-center justify-center text-white"
                 (click)="setup.set(true)"
             >
@@ -261,13 +260,7 @@ type AssistantWindow = Window & {
             }
         `,
     ],
-    imports: [
-        MatRippleModule,
-        IconComponent,
-        DateFromPipe,
-        TranslatePipe,
-        UserAvatarComponent,
-    ],
+    imports: [IconComponent, DateFromPipe, TranslatePipe, UserAvatarComponent],
 })
 export class PanelViewComponent
     extends AsyncHandler

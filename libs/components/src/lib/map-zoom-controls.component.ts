@@ -1,8 +1,7 @@
 import { Component, input, model, output } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
 
+import { SpinnerComponent } from './controls/spinner.component';
+import { TooltipDirective } from './controls/tooltip.directive';
 import { IconComponent } from './icon.component';
 import { TranslatePipe } from './translate.pipe';
 
@@ -21,9 +20,9 @@ export const MAP_ZOOM_STEP = 1.25;
                 >
                     <button
                         icon
-                        matRipple
+                        ripple
                         toggle-3d
-                        [matTooltip]="
+                        [appTooltip]="
                             (loading3d()
                                 ? 'EXPLORE.VIEW_3D_LOADING'
                                 : mode() === '3d'
@@ -40,7 +39,7 @@ export const MAP_ZOOM_STEP = 1.25;
                             ) | translate
                         "
                         [attr.aria-busy]="loading3d()"
-                        matTooltipPosition="left"
+                        appTooltipPosition="left"
                         class="hover:bg-base-200 text-sm font-semibold"
                         (click)="
                             mode.set(mode() === '3d' ? '2d' : '3d');
@@ -48,7 +47,7 @@ export const MAP_ZOOM_STEP = 1.25;
                         "
                     >
                         @if (loading3d()) {
-                            <mat-spinner class="mx-auto" [diameter]="16" />
+                            <app-spinner class="mx-auto" [diameter]="16" />
                         } @else {
                             {{ mode() === '3d' ? '2D' : '3D' }}
                         }
@@ -57,9 +56,9 @@ export const MAP_ZOOM_STEP = 1.25;
                     @if (mode() === '3d' && !loading3d()) {
                         <button
                             icon
-                            matRipple
+                            ripple
                             toggle-isometric
-                            [matTooltip]="
+                            [appTooltip]="
                                 (isometric()
                                     ? 'EXPLORE.ISOMETRIC_UNLOCK'
                                     : 'EXPLORE.ISOMETRIC_LOCK'
@@ -71,7 +70,7 @@ export const MAP_ZOOM_STEP = 1.25;
                                     : 'EXPLORE.ISOMETRIC_LOCK'
                                 ) | translate
                             "
-                            matTooltipPosition="left"
+                            appTooltipPosition="left"
                             class="hover:bg-base-200"
                             [class.bg-base-200]="isometric()"
                             [class.text-secondary]="isometric()"
@@ -86,13 +85,13 @@ export const MAP_ZOOM_STEP = 1.25;
                         </button>
                         <button
                             icon
-                            matRipple
+                            ripple
                             rotate-left
-                            [matTooltip]="'EXPLORE.ROTATE_LEFT' | translate"
+                            [appTooltip]="'EXPLORE.ROTATE_LEFT' | translate"
                             [attr.aria-label]="
                                 'EXPLORE.ROTATE_LEFT' | translate
                             "
-                            matTooltipPosition="left"
+                            appTooltipPosition="left"
                             class="hover:bg-base-200"
                             (click)="rotate.emit(-45); $event.stopPropagation()"
                         >
@@ -100,13 +99,13 @@ export const MAP_ZOOM_STEP = 1.25;
                         </button>
                         <button
                             icon
-                            matRipple
+                            ripple
                             rotate-right
-                            [matTooltip]="'EXPLORE.ROTATE_RIGHT' | translate"
+                            [appTooltip]="'EXPLORE.ROTATE_RIGHT' | translate"
                             [attr.aria-label]="
                                 'EXPLORE.ROTATE_RIGHT' | translate
                             "
-                            matTooltipPosition="left"
+                            appTooltipPosition="left"
                             class="hover:bg-base-200"
                             (click)="rotate.emit(45); $event.stopPropagation()"
                         >
@@ -120,10 +119,10 @@ export const MAP_ZOOM_STEP = 1.25;
             >
                 <button
                     icon
-                    matRipple
-                    [matTooltip]="'EXPLORE.ZOOM_IN' | translate"
+                    ripple
+                    [appTooltip]="'EXPLORE.ZOOM_IN' | translate"
                     [attr.aria-label]="'EXPLORE.ZOOM_IN' | translate"
-                    matTooltipPosition="left"
+                    appTooltipPosition="left"
                     class="hover:bg-base-200"
                     (click)="zoom.set(zoom() * step); $event.stopPropagation()"
                 >
@@ -131,10 +130,10 @@ export const MAP_ZOOM_STEP = 1.25;
                 </button>
                 <button
                     icon
-                    matRipple
-                    [matTooltip]="'EXPLORE.ZOOM_OUT' | translate"
+                    ripple
+                    [appTooltip]="'EXPLORE.ZOOM_OUT' | translate"
                     [attr.aria-label]="'EXPLORE.ZOOM_OUT' | translate"
-                    matTooltipPosition="left"
+                    appTooltipPosition="left"
                     class="hover:bg-base-200"
                     (click)="zoom.set(zoom() / step); $event.stopPropagation()"
                 >
@@ -142,10 +141,10 @@ export const MAP_ZOOM_STEP = 1.25;
                 </button>
                 <button
                     icon
-                    matRipple
-                    [matTooltip]="'EXPLORE.ZOOM_RESET' | translate"
+                    ripple
+                    [appTooltip]="'EXPLORE.ZOOM_RESET' | translate"
                     [attr.aria-label]="'EXPLORE.ZOOM_RESET' | translate"
-                    matTooltipPosition="left"
+                    appTooltipPosition="left"
                     class="hover:bg-base-200"
                     (click)="reset.set(reset() + 1); $event.stopPropagation()"
                 >
@@ -161,13 +160,7 @@ export const MAP_ZOOM_STEP = 1.25;
             }
         `,
     ],
-    imports: [
-        IconComponent,
-        TranslatePipe,
-        MatRippleModule,
-        MatTooltipModule,
-        MatProgressSpinnerModule,
-    ],
+    imports: [IconComponent, TranslatePipe, TooltipDirective, SpinnerComponent],
 })
 export class MapZoomControlsComponent {
     public readonly step = MAP_ZOOM_STEP;

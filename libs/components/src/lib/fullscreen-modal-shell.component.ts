@@ -1,10 +1,8 @@
 import { CdkScrollable } from '@angular/cdk/scrolling';
 import { Component, input, output } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialogModule } from '@angular/material/dialog';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterModule } from '@angular/router';
-import { DIALOG_TITLE_STYLES } from './confirm-modal.component';
+import { DialogCloseDirective, DialogTitleDirective } from './controls/dialog';
+import { SpinnerComponent } from './controls/spinner.component';
 import { IconComponent } from './icon.component';
 import { TranslatePipe } from './translate.pipe';
 
@@ -25,7 +23,7 @@ import { TranslatePipe } from './translate.pipe';
                 [class.max-w-156]="!full_width()"
             >
                 <h2
-                    mat-dialog-title
+                    appDialogTitle
                     class="flex items-center text-xl font-medium capitalize"
                     [innerHTML]="heading()"
                 ></h2>
@@ -34,8 +32,8 @@ import { TranslatePipe } from './translate.pipe';
                         @if (!loading()) {
                             <button
                                 icon
-                                matRipple
-                                mat-dialog-close
+                                ripple
+                                appDialogClose
                                 [aria-label]="'COMMON.CLOSE' | translate"
                             >
                                 <icon>close</icon>
@@ -45,7 +43,7 @@ import { TranslatePipe } from './translate.pipe';
                         @if (!loading()) {
                             <a
                                 icon
-                                matRipple
+                                ripple
                                 [routerLink]="close()"
                                 [attr.aria-label]="'COMMON.CLOSE' | translate"
                             >
@@ -67,7 +65,7 @@ import { TranslatePipe } from './translate.pipe';
                         class="flex h-1/2 w-full flex-1 flex-col items-center justify-center space-y-4 p-12"
                         animate.enter="motion-fade-in"
                     >
-                        <mat-spinner [diameter]="32"></mat-spinner>
+                        <app-spinner [diameter]="32"></app-spinner>
                         <p class="text-center opacity-70">{{ loading() }}</p>
                     </div>
                 }
@@ -79,7 +77,7 @@ import { TranslatePipe } from './translate.pipe';
                 >
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="flex min-w-32 items-center justify-center gap-2"
                         [disabled]="confirm_disabled()"
                         (click)="confirm.emit()"
@@ -97,7 +95,6 @@ import { TranslatePipe } from './translate.pipe';
         </div>
     `,
     styles: [
-        DIALOG_TITLE_STYLES,
         `
             main {
                 scroll-margin-top: 60px;
@@ -107,10 +104,10 @@ import { TranslatePipe } from './translate.pipe';
     imports: [
         CdkScrollable,
         TranslatePipe,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
         IconComponent,
-        MatDialogModule,
-        MatRippleModule,
+        DialogCloseDirective,
+        DialogTitleDirective,
         RouterModule,
     ],
 })

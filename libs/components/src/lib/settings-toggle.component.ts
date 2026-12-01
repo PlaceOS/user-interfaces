@@ -1,8 +1,7 @@
 import { Component, input, signal } from '@angular/core';
-import { ControlValueAccessor, FormsModule } from '@angular/forms';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { ControlValueAccessor } from '@angular/forms';
 import { provideValueAccessor } from '@placeos/common';
+import { TooltipDirective } from './controls/tooltip.directive';
 import { IconComponent } from './icon.component';
 
 @Component({
@@ -10,7 +9,7 @@ import { IconComponent } from './icon.component';
     template: `
         <button
             type="button"
-            matRipple
+            ripple
             class="hover:bg-base-200 relative flex flex-1 items-center space-x-2 overflow-hidden rounded-sm border py-1 pr-1 pl-2 disabled:opacity-50"
             [disabled]="disabled()"
             [class.border-base-300]="!value()"
@@ -34,7 +33,7 @@ import { IconComponent } from './icon.component';
                     }
                 </div>
                 @if (info() && !inline()) {
-                    <icon aria-hidden="true" [matTooltip]="info()">info</icon>
+                    <icon aria-hidden="true" [appTooltip]="info()">info</icon>
                 }
             </div>
             @if (value()) {
@@ -63,14 +62,19 @@ import { IconComponent } from './icon.component';
                     </div>
                 </div>
             } @else {
-                <!-- Visual only. The button is the checkbox for assistive technology -->
-                <mat-checkbox
-                    aria-hidden="true"
-                    [tabIndex]="-1"
-                    [ngModel]="value()"
-                    (ngModelChange)="setValue($event)"
-                    class="pointer-events-none"
-                ></mat-checkbox>
+                <!-- Visual only. The button is the checkbox for assistive technology.
+                     The box keeps the size of the old Material checkbox, 40 by 44px -->
+                <span
+                    class="flex h-11 w-10 shrink-0 items-center justify-center"
+                >
+                    <input
+                        type="checkbox"
+                        aria-hidden="true"
+                        tabindex="-1"
+                        [checked]="!!value()"
+                        class="pointer-events-none"
+                    />
+                </span>
             }
         </button>
     `,
@@ -88,7 +92,7 @@ import { IconComponent } from './icon.component';
         `,
     ],
     providers: [provideValueAccessor(() => SettingsToggleComponent)],
-    imports: [MatCheckboxModule, FormsModule, IconComponent, MatTooltipModule],
+    imports: [IconComponent, TooltipDirective],
 })
 export class SettingsToggleComponent implements ControlValueAccessor {
     public readonly toggle = input<boolean>(undefined);

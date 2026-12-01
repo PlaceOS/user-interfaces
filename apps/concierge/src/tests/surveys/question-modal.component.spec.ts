@@ -1,11 +1,11 @@
 import { signal } from '@angular/core';
 import { ComponentFixtureAutoDetect } from '@angular/core/testing';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockComponent, MockProvider } from 'ng-mocks';
 
-import { setNotifyOutlet } from '@placeos/common';
+import { clearToasts, toasts } from '@placeos/common';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 import { QuestionModalComponent } from '../../app/surveys/question-modal.component';
 import { QuestionComponent } from '../../app/surveys/question.component';
@@ -17,7 +17,6 @@ const { SurveyQuestion } = ts_client;
 describe('QuestionModalComponent', () => {
     let spectator: Spectator<QuestionModalComponent>;
     let dialog_data: unknown;
-    let notify_open: ReturnType<typeof vi.fn>;
     const dialog_close = vi.fn();
 
     const createComponent = createComponentFactory({
@@ -26,8 +25,8 @@ describe('QuestionModalComponent', () => {
         declarations: [MockComponent(QuestionComponent)],
         providers: [
             { provide: ComponentFixtureAutoDetect, useValue: false },
-            { provide: MAT_DIALOG_DATA, useFactory: () => dialog_data },
-            MockProvider(MatDialogRef, { close: dialog_close }),
+            { provide: DIALOG_DATA, useFactory: () => dialog_data },
+            MockProvider(DialogRef, { close: dialog_close }),
         ],
     });
 
@@ -39,11 +38,7 @@ describe('QuestionModalComponent', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         vi.mocked(ts_client.addQuestion).mockResolvedValue(
             new SurveyQuestion({}) as never,
         );
@@ -54,7 +49,7 @@ describe('QuestionModalComponent', () => {
     });
 
     afterEach(() => {
-        setNotifyOutlet(null, true);
+        clearToasts();
     });
 
     it('should treat existing questions as edits', () => {
@@ -87,10 +82,8 @@ describe('QuestionModalComponent', () => {
         expect(ts_client.addQuestion).toHaveBeenCalledWith(question);
         expect(ts_client.updateQuestion).not.toHaveBeenCalled();
         expect(dialog_close).toHaveBeenCalledWith(true);
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            'OK',
-            expect.objectContaining({ panelClass: ['success'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'success', action: 'OK' }),
         );
     });
 

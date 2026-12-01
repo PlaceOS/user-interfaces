@@ -1,3 +1,4 @@
+import { Dialog } from '@angular/cdk/dialog';
 import {
     computed,
     debounced,
@@ -9,7 +10,6 @@ import {
     signal,
     untracked,
 } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
     i18n,
     mapWithLimit,
@@ -119,7 +119,7 @@ function escapeHtml(text: string) {
 })
 export class SignagePlaylistService {
     private readonly _org = inject(OrganisationService);
-    private readonly _dialog = inject(MatDialog);
+    private readonly _dialog = inject(Dialog);
     private readonly _context = inject(SignageContextService);
     private readonly _inventory_service = inject(SignageInventoryService);
 
@@ -567,20 +567,26 @@ export class SignagePlaylistService {
             return;
         const { PlaylistEditModalComponent } =
             await import('../shared/playlist-edit-modal.component');
-        const ref = this._dialog.open(PlaylistEditModalComponent, {
-            data: {
-                playlist,
-                group_id: this._context.api_group_id(),
-                onEdit: (id: string, data: Partial<SignagePlaylist>) =>
-                    updateSignagePlaylist(id, data),
-                beforeSave: (data: Partial<SignagePlaylist>) =>
-                    this.confirmTakeoverChange({
-                        playlist_id: playlist.id,
-                        playlist: new SignagePlaylist({ ...playlist, ...data }),
-                    }),
+        const ref = this._dialog.open<SignagePlaylist>(
+            PlaylistEditModalComponent,
+            {
+                data: {
+                    playlist,
+                    group_id: this._context.api_group_id(),
+                    onEdit: (id: string, data: Partial<SignagePlaylist>) =>
+                        updateSignagePlaylist(id, data),
+                    beforeSave: (data: Partial<SignagePlaylist>) =>
+                        this.confirmTakeoverChange({
+                            playlist_id: playlist.id,
+                            playlist: new SignagePlaylist({
+                                ...playlist,
+                                ...data,
+                            }),
+                        }),
+                },
+                panelClass: 'mobile-fullscreen',
             },
-            panelClass: 'mobile-fullscreen',
-        });
+        );
         const result = await dialogClosed(ref);
         if (result) {
             if (this.selected_playlist()?.id === playlist.id) {
@@ -1304,9 +1310,9 @@ export class SignagePlaylistService {
         const { MediaSelectModalComponent: modal } =
             await import('../shared/media-select-modal.component');
         const ref = this._dialog.open<
-            MediaSelectModalComponent,
+            SignageMedia[],
             MediaSelectModalData,
-            SignageMedia[]
+            MediaSelectModalComponent
         >(modal, {
             data: {
                 multiple: true,

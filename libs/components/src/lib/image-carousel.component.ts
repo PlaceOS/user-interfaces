@@ -1,5 +1,4 @@
 import { Component, computed, input, linkedSignal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { AuthenticatedImageDirective } from './authenticated-image.directive';
 import { IconComponent } from './icon.component';
 import { TranslatePipe } from './translate.pipe';
@@ -49,7 +48,7 @@ const SWIPE_DISTANCE = 50;
                     (click)="previous()"
                 >
                     <div
-                        matRipple
+                        ripple
                         class="border-base-300 bg-base-100 text-base-content absolute top-1/2 left-4 h-10 w-10 -translate-y-1/2 rounded-full border shadow-sm"
                     >
                         <icon class="text-3xl">chevron_left</icon>
@@ -64,7 +63,7 @@ const SWIPE_DISTANCE = 50;
                     (click)="next()"
                 >
                     <div
-                        matRipple
+                        ripple
                         class="border-base-300 bg-base-100 text-base-content absolute top-1/2 right-4 h-10 w-10 -translate-y-1/2 rounded-full border shadow-sm"
                     >
                         <icon class="text-3xl">chevron_right</icon>
@@ -77,7 +76,7 @@ const SWIPE_DISTANCE = 50;
                 >
                     @for (img of images(); track img; let i = $index) {
                         <button
-                            matRipple
+                            ripple
                             [attr.aria-label]="i + 1 + ' / ' + images().length"
                             [attr.aria-current]="offset() === i"
                             (click)="offset.set(i)"
@@ -127,12 +126,7 @@ const SWIPE_DISTANCE = 50;
             }
         `,
     ],
-    imports: [
-        MatRippleModule,
-        TranslatePipe,
-        AuthenticatedImageDirective,
-        IconComponent,
-    ],
+    imports: [TranslatePipe, AuthenticatedImageDirective, IconComponent],
 })
 export class ImageCarouselComponent {
     public readonly images = input<readonly string[]>([]);

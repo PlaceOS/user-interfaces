@@ -11,7 +11,6 @@ import {
     untracked,
     viewChild,
 } from '@angular/core';
-import { MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
 import { AsyncHandler } from 'libs/common/src/lib/async-handler.class';
 import { ConsoleHistoryService } from 'libs/common/src/lib/console-history.service';
 import { HotkeysService } from 'libs/common/src/lib/hotkeys.service';
@@ -19,8 +18,10 @@ import { SettingsService } from 'libs/common/src/lib/settings.service';
 import { type HashMap } from 'libs/common/src/lib/types';
 import { user_group_names } from 'libs/common/src/lib/user-state';
 
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { installBindingDebugHooks } from './binding-debug-hooks';
 import { BindingDebugPanelComponent } from './binding-debug-panel.component';
+import { MENU_POSITIONS_ABOVE } from './controls/overlay';
 import { DebugConsoleComponent } from './debug-console.component';
 import { IconComponent } from './icon.component';
 import { SettingsDebugPanelComponent } from './settings-debug-panel.component';
@@ -31,7 +32,9 @@ type DebugPanel = 'settings' | 'bindings' | 'console';
     selector: 'settings-debug-panel-launcher',
     host: { '(document:contextmenu)': 'onContextMenu($event)' },
     imports: [
-        MatMenuModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
         SettingsDebugPanelComponent,
         BindingDebugPanelComponent,
         DebugConsoleComponent,
@@ -43,35 +46,38 @@ type DebugPanel = 'settings' | 'bindings' | 'console';
                 type="button"
                 class="absolute bottom-0 left-0 z-999 h-px w-px"
                 aria-label="Open debugging tools"
-                [matMenuTriggerFor]="debug_menu"
-                #menu_trigger="matMenuTrigger"
+                [cdkMenuTriggerFor]="debug_menu"
+                [cdkMenuPosition]="menu_positions"
+                #menu_trigger="cdkMenuTriggerFor"
                 (contextmenu)="openMenu($event, menu_trigger)"
             ></button>
-            <mat-menu #debug_menu="matMenu" yPosition="above">
-                <div
-                    class="flex w-64 items-center justify-center pb-2 text-sm opacity-60"
-                >
-                    Debugging Panels
-                </div>
-                <button mat-menu-item (click)="openPanel('settings')">
-                    <div class="flex items-center gap-2">
-                        <icon>discover_tune</icon>
-                        <div>Settings</div>
+            <ng-template #debug_menu
+                ><div cdkMenu>
+                    <div
+                        class="flex w-64 items-center justify-center pb-2 text-sm opacity-60"
+                    >
+                        Debugging Panels
                     </div>
-                </button>
-                <button mat-menu-item (click)="openPanel('bindings')">
-                    <div class="flex items-center gap-2">
-                        <icon>linked_services</icon>
-                        <div>Driver bindings</div>
-                    </div>
-                </button>
-                <button mat-menu-item (click)="openPanel('console')">
-                    <div class="flex items-center gap-2">
-                        <icon>terminal_2</icon>
-                        <div>Console</div>
-                    </div>
-                </button>
-            </mat-menu>
+                    <button cdkMenuItem (click)="openPanel('settings')">
+                        <div class="flex items-center gap-2">
+                            <icon>discover_tune</icon>
+                            <div>Settings</div>
+                        </div>
+                    </button>
+                    <button cdkMenuItem (click)="openPanel('bindings')">
+                        <div class="flex items-center gap-2">
+                            <icon>linked_services</icon>
+                            <div>Driver bindings</div>
+                        </div>
+                    </button>
+                    <button cdkMenuItem (click)="openPanel('console')">
+                        <div class="flex items-center gap-2">
+                            <icon>terminal_2</icon>
+                            <div>Console</div>
+                        </div>
+                    </button>
+                </div></ng-template
+            >
             @if (override_count()) {
                 <button
                     type="button"
@@ -121,13 +127,15 @@ export class SettingsDebugPanelLauncherComponent
     private readonly _hotkey = inject(HotkeysService);
     private readonly _document = inject(DOCUMENT);
     private readonly _injector = inject(Injector);
-    private readonly _menu_trigger = viewChild(MatMenuTrigger);
+    private readonly _menu_trigger = viewChild(CdkMenuTrigger);
     private readonly _settings = signal<SettingsService | null>(null);
     private _schema_request?: Promise<void>;
 
     public readonly loadSchema = input<() => Promise<HashMap>>();
     public readonly schema = signal<HashMap | null>(null);
     public readonly panel = signal<DebugPanel | null>(null);
+    /** The trigger is at the bottom of the screen, so the menu opens above it */
+    public readonly menu_positions = MENU_POSITIONS_ABOVE;
     /** Debug tools are only for PlaceOS admin and support users. */
     public readonly allowed = computed(() => {
         const groups = user_group_names();
@@ -189,9 +197,9 @@ export class SettingsDebugPanelLauncherComponent
         if (trigger) this.openMenu(event, trigger);
     }
 
-    public openMenu(event: MouseEvent, trigger: MatMenuTrigger): void {
+    public openMenu(event: MouseEvent, trigger: CdkMenuTrigger): void {
         event.preventDefault();
-        trigger.openMenu();
+        trigger.open();
     }
 
     public openPanel(panel: DebugPanel): void {

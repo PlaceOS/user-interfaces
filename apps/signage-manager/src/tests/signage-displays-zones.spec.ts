@@ -1,11 +1,12 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import {
+    clearToasts,
     OrganisationService,
     setCurrentUser,
-    setNotifyOutlet,
     SettingsService,
+    toasts,
     UploadsService,
 } from '@placeos/common';
 import {
@@ -33,16 +34,12 @@ type TestAccess<T> = T & Record<string, unknown>;
 /** Saves, errors and local edits of displays and zones */
 describe('SignageDisplayService and SignageZoneService', () => {
     const flush = () => new Promise((resolve) => setTimeout(resolve));
-    const notify_open = vi.fn(() => ({
-        onAction: () => ({ subscribe: () => ({ unsubscribe: () => {} }) }),
-        dismiss: vi.fn(),
-    }));
     const dialog = { open: vi.fn() };
     const confirm_close = vi.fn();
 
     beforeEach(() => {
         vi.clearAllMocks();
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         setCurrentUser({ id: 'user-1', email: 'a@b.c' } as any);
         vi.mocked(queryZones).mockResolvedValue({
             data: [],
@@ -64,7 +61,7 @@ describe('SignageDisplayService and SignageZoneService', () => {
                     provide: OrganisationService,
                     useValue: { initialised: signal(false) },
                 },
-                { provide: MatDialog, useValue: dialog },
+                { provide: Dialog, useValue: dialog },
             ],
         });
     });
@@ -95,7 +92,7 @@ describe('SignageDisplayService and SignageZoneService', () => {
                 event: of({ reason: 'done' }),
                 loading: { set: vi.fn() },
             },
-            afterClosed: () => NEVER,
+            closed: NEVER,
             close: confirm_close,
         });
     }
@@ -108,10 +105,11 @@ describe('SignageDisplayService and SignageZoneService', () => {
     }
 
     const expectError = () =>
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.any(String),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: expect.any(String),
+            }),
         );
 
     it('decodes saved names so the next save sends the real name', async () => {
@@ -130,7 +128,7 @@ describe('SignageDisplayService and SignageZoneService', () => {
         expect(service.selected_display()?.name).toBe('A & B');
         expect(service.selected_display()?.version).toBe(3);
 
-        dialog.open.mockReturnValue({ afterClosed: () => NEVER });
+        dialog.open.mockReturnValue({ closed: NEVER });
         void service.editDisplay(service.selected_display() as PlaceSystem);
         await vi.waitFor(() => expect(dialog.open).toHaveBeenCalled());
         const data = dialog.open.mock.calls[0][1].data;
@@ -273,14 +271,14 @@ describe('SignageDisplayService and SignageZoneService', () => {
         const { displays: service } = createServices();
         service['_display_list'].adjustTotal(5);
         dialog.open.mockReturnValue({
-            afterClosed: () => ({
+            closed: {
                 subscribe: (handler: (result: PlaceSystem) => void) => {
                     void Promise.resolve().then(() =>
                         handler(new PlaceSystem({ id: 'd-new' })),
                     );
                     return { unsubscribe: vi.fn() };
                 },
-            }),
+            },
         });
 
         await service.addDisplay();

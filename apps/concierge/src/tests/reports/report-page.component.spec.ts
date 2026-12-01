@@ -31,7 +31,7 @@ describe('ReportPageComponent', () => {
         spectator.component.loading.set(true);
         spectator.component.has_data.set(true);
         spectator.detectChanges();
-        expect(spectator.query('mat-spinner')).toBeTruthy();
+        expect(spectator.query('app-spinner')).toBeTruthy();
         expect(spectator.query('.report-body')).toBeFalsy();
     });
 
@@ -45,6 +45,6 @@ describe('ReportPageComponent', () => {
         spectator.detectChanges();
         expect(spectator.query('.report-body')).toBeTruthy();
         expect(spectator.query('.screen-only')).toBeFalsy();
-        expect(spectator.query('mat-spinner')).toBeFalsy();
+        expect(spectator.query('app-spinner')).toBeFalsy();
     });
 });

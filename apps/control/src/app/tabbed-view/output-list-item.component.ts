@@ -1,5 +1,4 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { IconComponent, TranslatePipe } from '@placeos/components';
 import { ControlStateService, RoomOutput } from '../control-state.service';
 import { ICON_MAP } from '../ui/output-display.component';
@@ -15,7 +14,7 @@ import { ICON_MAP } from '../ui/output-display.component';
             >
                 @let source = input();
                 <button
-                    matRipple
+                    ripple
                     class="bg-info relative z-0 flex h-full w-full flex-col items-center justify-center rounded-sm transition-colors duration-(--motion-fast)"
                     [class.bg-base-300!]="!source"
                     (click)="setActiveOutput()"
@@ -73,7 +72,7 @@ import { ICON_MAP } from '../ui/output-display.component';
             }
         `,
     ],
-    imports: [TranslatePipe, MatRippleModule, IconComponent],
+    imports: [TranslatePipe, IconComponent],
 })
 export class DeviceOutputListItemComponent {
     private _state = inject(ControlStateService);

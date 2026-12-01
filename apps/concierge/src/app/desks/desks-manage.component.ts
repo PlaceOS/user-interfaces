@@ -1,10 +1,7 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { Component, computed, inject, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     AsyncHandler,
     Desk,
@@ -24,6 +21,8 @@ import {
     PrintableComponent,
     SafePipe,
     SimpleTableComponent,
+    SpinnerComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { DeskQrItem, DesksStateService } from './desks-state.service';
@@ -162,10 +161,10 @@ import { DeskQrItem, DesksStateService } from './desks-state.service';
                     <button
                         icon
                         default
-                        matRipple
+                        ripple
                         customTooltip
                         [content]="qr_menu"
-                        [matTooltip]="
+                        [appTooltip]="
                             'APP.CONCIERGE.DESKS_ACTION_PRINT_QR' | translate
                         "
                         (click)="loadQrCode(row)"
@@ -178,8 +177,8 @@ import { DeskQrItem, DesksStateService } from './desks-state.service';
                     <button
                         icon
                         default
-                        matRipple
-                        [matTooltip]="'APP.CONCIERGE.DESKS_EDIT' | translate"
+                        ripple
+                        [appTooltip]="'APP.CONCIERGE.DESKS_EDIT' | translate"
                         (click)="editDesk(row)"
                         [attr.aria-label]="
                             'APP.CONCIERGE.DESKS_EDIT' | translate
@@ -191,8 +190,8 @@ import { DeskQrItem, DesksStateService } from './desks-state.service';
                         icon
                         default
                         error
-                        matRipple
-                        [matTooltip]="
+                        ripple
+                        [appTooltip]="
                             'APP.CONCIERGE.DESKS_ACTION_REMOVE' | translate
                         "
                         (click)="removeDesk(row)"
@@ -227,7 +226,7 @@ import { DeskQrItem, DesksStateService } from './desks-state.service';
                             </div>
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 class="mx-4 my-2 w-[calc(100%-2rem)]"
                                 (click)="print(row)"
                             >
@@ -244,7 +243,7 @@ import { DeskQrItem, DesksStateService } from './desks-state.service';
                 <div
                     class="bg-base-100 bg-opacity-60 absolute inset-0 flex flex-col items-center justify-center space-y-2"
                 >
-                    <mat-spinner diameter="32"></mat-spinner>
+                    <app-spinner diameter="32"></app-spinner>
                     @if (loading()) {
                         <p>{{ loading() }}</p>
                     }
@@ -276,10 +275,9 @@ import { DeskQrItem, DesksStateService } from './desks-state.service';
     imports: [
         SimpleTableComponent,
         TranslatePipe,
-        MatProgressSpinnerModule,
-        MatRippleModule,
+        SpinnerComponent,
         IconComponent,
-        MatTooltipModule,
+        TooltipDirective,
         CustomTooltipComponent,
         PrintableComponent,
         SafePipe,
@@ -288,7 +286,7 @@ import { DeskQrItem, DesksStateService } from './desks-state.service';
 export class DesksManageComponent extends AsyncHandler {
     private _state = inject(DesksStateService);
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _settings = inject(SettingsService);
     private _clipboard = inject(Clipboard);
 

@@ -9,7 +9,6 @@ import {
 import { ActivatedRoute } from '@angular/router';
 import { AsyncHandler, notifyError } from '@placeos/common';
 
-import { MatRippleModule } from '@angular/material/core';
 import { TranslatePipe } from '@placeos/components';
 import { getNextFreeTimeSlot } from '@placeos/events';
 import { currentPeriod, nextPeriod } from '../new-panel/helpers';
@@ -109,7 +108,7 @@ const SLOT_MINUTES = 15;
                 @if (state() === 'pending') {
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="w-24"
                         aria-describedby="checkin-now"
                         (click)="checkInCurrent()"
@@ -120,7 +119,7 @@ const SLOT_MINUTES = 15;
                 @if (state() === 'free' && can_book()) {
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="w-24"
                         aria-describedby="checkin-now"
                         (click)="newBooking()"
@@ -151,7 +150,7 @@ const SLOT_MINUTES = 15;
                 @if (can_book() && state() !== 'free') {
                     <button
                         btn
-                        matRipple
+                        ripple
                         book-next
                         class="w-24"
                         aria-describedby="checkin-next"
@@ -191,7 +190,7 @@ const SLOT_MINUTES = 15;
         `,
     ],
     providers: [PanelStateService],
-    imports: [TranslatePipe, MatRippleModule, CheckinTimetableComponent],
+    imports: [TranslatePipe, CheckinTimetableComponent],
 })
 export class CheckinViewComponent extends AsyncHandler implements OnInit {
     private _state = inject(PanelStateService);

@@ -12,9 +12,6 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import {
     BookingForm,
     BookingFormService,
@@ -27,7 +24,12 @@ import {
     SettingsService,
     onFieldChange,
 } from '@placeos/common';
-import { TranslatePipe } from '@placeos/components';
+import {
+    FormFieldComponent,
+    OptionComponent,
+    SelectComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import {
     DateFieldComponent,
     DurationFieldComponent,
@@ -59,8 +61,8 @@ import {
                                 {{ 'RESOURCE.BUILDING' | translate
                                 }}<span>*</span>
                             </label>
-                            <mat-form-field appearance="outline" class="w-full">
-                                <mat-select
+                            <app-form-field class="w-full">
+                                <app-select
                                     id="locker-building"
                                     [(ngModel)]="building"
                                     [ngModelOptions]="{ standalone: true }"
@@ -69,12 +71,12 @@ import {
                                     "
                                 >
                                     @for (b of buildings(); track b) {
-                                        <mat-option [value]="b">
+                                        <app-option [value]="b">
                                             {{ b.display_name || b.name }}
-                                        </mat-option>
+                                        </app-option>
                                     }
-                                </mat-select>
-                            </mat-form-field>
+                                </app-select>
+                            </app-form-field>
                         </div>
                         <div class="relative min-w-[256px] flex-1">
                             <label for="date">
@@ -87,12 +89,15 @@ import {
                                 {{ 'FORM.DATE_REQUIRED' | translate }}
                             </a-date-field>
                             @if (allow_all_day && !disable_date) {
-                                <mat-checkbox
-                                    [formField]="form().all_day"
-                                    class="absolute -top-2 right-0"
+                                <label
+                                    class="absolute -top-2 right-0 flex items-center gap-2"
                                 >
+                                    <input
+                                        type="checkbox"
+                                        [formField]="form().all_day"
+                                    />
                                     {{ 'COMMON.ALL_DAY' | translate }}
-                                </mat-checkbox>
+                                </label>
                             }
                         </div>
                     </div>
@@ -175,9 +180,9 @@ import {
         DateFieldComponent,
         TimeFieldComponent,
         DurationFieldComponent,
-        MatFormFieldModule,
-        MatCheckboxModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
     ],
 })
 export class LockerFormDetailsComponent

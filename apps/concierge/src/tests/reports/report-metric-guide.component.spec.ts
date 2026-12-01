@@ -1,8 +1,11 @@
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockComponent } from 'ng-mocks';
 
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { CustomTooltipComponent, IconComponent } from '@placeos/components';
+import {
+    CustomTooltipComponent,
+    IconComponent,
+    TooltipDirective,
+} from '@placeos/components';
 import { ReportMetricGuideComponent } from 'apps/concierge/src/app/reports/report-metric-guide.component';
 
 describe('ReportMetricGuideComponent', () => {
@@ -13,7 +16,7 @@ describe('ReportMetricGuideComponent', () => {
             MockComponent(CustomTooltipComponent),
             MockComponent(IconComponent),
         ],
-        imports: [MatTooltipModule],
+        imports: [TooltipDirective],
     });
 
     beforeEach(() => (spectator = createComponent()));

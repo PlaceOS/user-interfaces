@@ -1,6 +1,5 @@
 import { EventEmitter, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import {
     SpectatorService,
     createServiceFactory,
@@ -8,12 +7,14 @@ import {
 import {
     OrganisationService,
     SettingsService,
-    setNotifyOutlet,
+    clearToasts,
     setTimeInTimezone,
+    toasts,
 } from '@placeos/common';
 import { getUnixTime } from 'date-fns';
 import { NEVER, Observable, of } from 'rxjs';
 
+import { Dialog } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 import { MockProvider } from 'ng-mocks';
 import { LockerStateService } from '../../app/lockers/locker-state.service';
@@ -60,7 +61,7 @@ describe('LockerStateService', () => {
     const createService = createServiceFactory({
         service: LockerStateService,
         providers: [
-            MockProvider(MatDialog, { open: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn() }),
             MockProvider(SettingsService, {
                 get: vi.fn((name: string) => settings_map[name]),
             }),
@@ -295,8 +296,8 @@ describe('LockerStateService', () => {
         spectator = createService();
         await settle();
         const events = new EventEmitter<any>();
-        (spectator.inject(MatDialog).open as any).mockReturnValue({
-            afterClosed: () => NEVER,
+        (spectator.inject(Dialog).open as any).mockReturnValue({
+            closed: NEVER,
             componentInstance: { event: events },
             close: vi.fn(),
         });
@@ -373,7 +374,7 @@ describe('LockerStateService', () => {
         );
         spectator = createService();
         const dialog_ref = {
-            afterClosed: () => NEVER,
+            closed: NEVER,
             componentInstance: {
                 loading: { set: vi.fn() },
                 event: of({
@@ -388,7 +389,7 @@ describe('LockerStateService', () => {
             },
             close: vi.fn(),
         };
-        (spectator.inject(MatDialog).open as any).mockReturnValue(dialog_ref);
+        (spectator.inject(Dialog).open as any).mockReturnValue(dialog_ref);
         (ts_client.addAsset as any).mockResolvedValue({ id: 'locker-1' });
         vi.spyOn(Date, 'now').mockReturnValue(mock_now);
 
@@ -410,8 +411,8 @@ describe('LockerStateService', () => {
 
     it('should put the old assignee back when their booking cannot be cleared', async () => {
         spectator = createService();
-        (spectator.inject(MatDialog).open as any).mockReturnValue({
-            afterClosed: () => NEVER,
+        (spectator.inject(Dialog).open as any).mockReturnValue({
+            closed: NEVER,
             componentInstance: {
                 loading: { set: vi.fn() },
                 event: of({
@@ -470,12 +471,7 @@ describe('LockerStateService', () => {
         });
 
         it('says there is nothing to release when there are no lockers', async () => {
-            const snackbar = {
-                open: vi.fn(() => ({
-                    onAction: () => ({ subscribe: vi.fn() }),
-                })),
-            };
-            setNotifyOutlet(snackbar as any);
+            clearToasts();
             Object.defineProperty(spectator.service, 'lockers', {
                 value: () => [],
             });
@@ -484,12 +480,12 @@ describe('LockerStateService', () => {
             await spectator.service.releaseAllLockers();
 
             expect(execute).not.toHaveBeenCalled();
-            expect(snackbar.open).toHaveBeenCalledWith(
-                'APP.CONCIERGE.LOCKERS_RELEASE_ALL_NONE',
-                expect.anything(),
-                expect.anything(),
+            expect(toasts()).toContainEqual(
+                expect.objectContaining({
+                    message: 'APP.CONCIERGE.LOCKERS_RELEASE_ALL_NONE',
+                }),
             );
-            setNotifyOutlet(null);
+            clearToasts();
         });
 
         it('rejects the occurrences of the shown bookings that are active', async () => {
@@ -507,12 +503,12 @@ describe('LockerStateService', () => {
                     booking('b-4', { deleted: true }),
                 ],
             });
-            (spectator.inject(MatDialog).open as any).mockReturnValue({
+            (spectator.inject(Dialog).open as any).mockReturnValue({
                 componentInstance: {
                     event: of({ reason: 'done' }),
                     loading: { set: vi.fn() },
                 },
-                afterClosed: () => NEVER,
+                closed: NEVER,
                 close: vi.fn(),
             });
 
@@ -533,14 +529,14 @@ describe('LockerStateService', () => {
                 value: () => [{ id: 'b-1', status: 'tentative' }],
             });
             let confirm: (value: unknown) => void = () => {};
-            (spectator.inject(MatDialog).open as any).mockReturnValue({
+            (spectator.inject(Dialog).open as any).mockReturnValue({
                 componentInstance: {
                     event: new Observable((subscriber) => {
                         confirm = (value) => subscriber.next(value);
                     }),
                     loading: { set: vi.fn() },
                 },
-                afterClosed: () => NEVER,
+                closed: NEVER,
                 close: vi.fn(),
             });
 

@@ -49,12 +49,12 @@ export function mergeItems<
 
 /** Resolve with the result of a dialog once it closes */
 export function dialogClosed<T = unknown>(ref: {
-    afterClosed: () => {
+    closed: {
         subscribe: (handler: (value: T) => void) => { unsubscribe: () => void };
     };
 }) {
     return new Promise<T | undefined>((resolve) => {
-        const subscription = ref.afterClosed().subscribe((value) => {
+        const subscription = ref.closed.subscribe((value) => {
             subscription.unsubscribe();
             resolve(value);
         });

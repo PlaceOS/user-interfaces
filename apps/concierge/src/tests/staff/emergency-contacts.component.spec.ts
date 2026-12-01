@@ -22,7 +22,7 @@ describe('EmergencyContactsComponent', () => {
     let spectator: SpectatorRouting<EmergencyContactsComponent>;
     const contacts = signal<unknown[]>([]);
     const dialog = {
-        open: vi.fn(() => ({ afterClosed: () => of(true) })),
+        open: vi.fn(() => ({ closed: of(true) })),
     };
     const clipboard = { copy: vi.fn(() => true) };
     const service = {
@@ -68,7 +68,7 @@ describe('EmergencyContactsComponent', () => {
         ]);
         dialog.open.mockClear();
         spectator = createComponent();
-        // The component resolves its own MatDialog instance; swap in a mock.
+        // The component resolves its own Dialog instance; swap in a mock.
         (spectator.component as any)._dialog = dialog;
     });
 

@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import {
     OrganisationService,
     setCurrentUser,
@@ -25,6 +24,7 @@ import {
 } from '@placeos/ts-client';
 import { from } from 'rxjs';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { SignageMediaService } from '../app/media/signage-media.service';
 import { SignagePlaylistService } from '../app/playlists/signage-playlist.service';
 import { SignageContextService } from '../app/signage-context.service';
@@ -112,7 +112,7 @@ describe('SignageContextService group context', () => {
                         organisation: { id: 'org-1' },
                     },
                 },
-                { provide: MatDialog, useValue: dialog },
+                { provide: Dialog, useValue: dialog },
             ],
         });
     });
@@ -284,7 +284,7 @@ describe('SignageContextService group context', () => {
             ]);
             // A dialog closes after it opens, never during the subscribe
             dialog.open.mockReturnValue({
-                afterClosed: () => from(Promise.resolve('g2')),
+                closed: from(Promise.resolve('g2')),
             });
             vi.mocked(shareSignageMedia).mockRejectedValue(new Error('down'));
             const service = TestBed.inject(SignageContextService);
@@ -399,12 +399,12 @@ describe('SignageContextService group context', () => {
             const service = TestBed.inject(SignageContextService);
             await settle();
             dialog.open.mockReturnValue({
-                afterClosed: () => ({
+                closed: {
                     subscribe: (handler: (value: string) => void) => {
                         Promise.resolve().then(() => handler('g2'));
                         return { unsubscribe: vi.fn() };
                     },
-                }),
+                },
             });
 
             await service.selectGroup();

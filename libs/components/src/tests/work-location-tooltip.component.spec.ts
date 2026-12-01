@@ -1,12 +1,12 @@
-import { MatDialog } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { Spectator, createComponentFactory } from '@ngneat/spectator/vitest';
 import {
     LocaleService,
     StaffUser,
     WorktimePreference,
+    clearToasts,
     setCurrentUser,
-    setNotifyOutlet,
+    toasts,
 } from '@placeos/common';
 import { format } from 'date-fns';
 
@@ -18,6 +18,7 @@ vi.mock('@placeos/ts-client', { spy: true });
 import * as ts_client from '@placeos/ts-client';
 import { updateUser } from '@placeos/ts-client';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { WFHSettingsModalComponent } from 'libs/users/src/lib/wfh-settings-modal.component';
 import { WorkLocationTooltipComponent } from '../lib/work-location-tooltip.component';
 
@@ -64,7 +65,10 @@ describe('WorkLocationTooltipComponent', () => {
         spectator = createComponent();
     });
 
-    afterEach(() => vi.useRealTimers());
+    afterEach(() => {
+        clearToasts();
+        vi.useRealTimers();
+    });
 
     it("should render blocks for today's work preference", () => {
         expect(spectator.component.active_preference.blocks).toHaveLength(2);
@@ -95,7 +99,7 @@ describe('WorkLocationTooltipComponent', () => {
 
     it('should open the WFH settings modal to edit preferences', () => {
         const open_spy = vi
-            .spyOn(MatDialog.prototype, 'open')
+            .spyOn(Dialog.prototype, 'open')
             .mockReturnValue(null);
         spectator.click('button[icon]');
         expect(open_spy).toHaveBeenCalledWith(WFHSettingsModalComponent);
@@ -151,18 +155,14 @@ describe('WorkLocationTooltipComponent', () => {
     });
 
     it('should show an error and keep the overrides when the save fails', async () => {
-        const snackbar = {
-            open: vi.fn(() => ({
-                onAction: () => ({ subscribe: () => undefined }),
-                dismiss: () => undefined,
-            })),
-        };
-        setNotifyOutlet(snackbar as never);
+        clearToasts();
         vi.mocked(updateUser).mockRejectedValue(new Error('500'));
 
         await spectator.component.setLocation(1, 'sick');
 
-        expect(snackbar.open).toHaveBeenCalled();
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'error' }),
+        );
         expect(spectator.component.overrides()).toEqual({});
         expect(ts_client.showUser).not.toHaveBeenCalled();
     });

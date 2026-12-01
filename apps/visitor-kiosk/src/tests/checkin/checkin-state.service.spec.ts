@@ -1,8 +1,13 @@
 import {
-    SpectatorService,
     createServiceFactory,
+    SpectatorService,
 } from '@ngneat/spectator/vitest';
-import { Booking, OrganisationService, setNotifyOutlet } from '@placeos/common';
+import {
+    Booking,
+    clearToasts,
+    OrganisationService,
+    toasts,
+} from '@placeos/common';
 import { get, patch, post, put, query } from '@placeos/ts-client';
 import { MockProvider } from 'ng-mocks';
 
@@ -16,16 +21,6 @@ vi.mock('@placeos/ts-client', { spy: true });
 
 /** `get` typed for plain JSON responses */
 const getJson = () => vi.mocked(get as (url: string) => Promise<unknown>);
-
-/** Spy on the snackbar outlet that `notify*` functions route to */
-function createSnackbarSpy() {
-    return {
-        open: vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        })),
-    };
-}
 
 describe('CheckinStateService', () => {
     let spectator: SpectatorService<CheckinStateService>;
@@ -311,8 +306,7 @@ describe('CheckinStateService', () => {
     });
 
     it('checks out the guest without a success message', async () => {
-        const snackbar = createSnackbarSpy();
-        setNotifyOutlet(snackbar as never, true);
+        clearToasts();
         spectator.service.setBooking(
             new Booking({ id: 'event-1234', asset_id: 'a@b.com' }),
         );
@@ -324,13 +318,11 @@ describe('CheckinStateService', () => {
             expect.stringMatching(/event-1234\/check_in\?state=false/),
             '',
         );
-        expect(snackbar.open).not.toHaveBeenCalled();
-        setNotifyOutlet(null, true);
+        expect(toasts()).toHaveLength(0);
     });
 
     it('checks in the guest, shows success and clears the registration mark', async () => {
-        const snackbar = createSnackbarSpy();
-        setNotifyOutlet(snackbar as any, true);
+        clearToasts();
         spectator.service.setBooking(
             new Booking({ id: 'event-1234', asset_id: 'a@b.com' }),
             'registered',
@@ -343,13 +335,13 @@ describe('CheckinStateService', () => {
             expect.stringMatching(/event-1234\/check_in\?state=true/),
             '',
         );
-        expect(snackbar.open).toHaveBeenCalledWith(
-            'APP.VISITOR_KIOSK.SUCCESS_CHECKIN',
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['success'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'success',
+                message: 'APP.VISITOR_KIOSK.SUCCESS_CHECKIN',
+            }),
         );
         expect(spectator.service.metadata).toBe('');
-        setNotifyOutlet(null, true);
     });
 
     it.each([
@@ -358,8 +350,7 @@ describe('CheckinStateService', () => {
     ])(
         'shows a plain message when setting check-in to %s fails',
         async (checked_in, message) => {
-            const snackbar = createSnackbarSpy();
-            setNotifyOutlet(snackbar as never, true);
+            clearToasts();
             vi.spyOn(console, 'error').mockImplementation(() => undefined);
             await spectator.service.loadGuestAndEvent('a@b.com', 'event-1234');
             vi.mocked(post).mockRejectedValueOnce(new Error('e.json'));
@@ -368,13 +359,10 @@ describe('CheckinStateService', () => {
                 spectator.service.checkinGuest(checked_in),
             ).rejects.toThrow();
 
-            expect(snackbar.open).toHaveBeenCalledTimes(1);
-            expect(snackbar.open).toHaveBeenCalledWith(
-                message,
-                expect.anything(),
-                expect.objectContaining({ panelClass: ['error'] }),
+            expect(toasts()).toHaveLength(1);
+            expect(toasts()).toContainEqual(
+                expect.objectContaining({ type: 'error', message }),
             );
-            setNotifyOutlet(null, true);
         },
     );
 

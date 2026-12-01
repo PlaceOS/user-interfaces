@@ -205,7 +205,7 @@ describe('SurveyOutletComponent', () => {
         spectator.setInput({ survey_id: '12' });
         await settle();
         expect(spectator.component.loading()).toBe('');
-        expect('mat-spinner').not.toExist();
+        expect('app-spinner').not.toExist();
     });
 
     it('should show a survey page that has no questions', async () => {

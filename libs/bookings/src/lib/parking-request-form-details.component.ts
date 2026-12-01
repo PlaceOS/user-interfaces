@@ -1,3 +1,4 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
 import {
     Component,
@@ -14,14 +15,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatRadioModule } from '@angular/material/radio';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
+
 import {
     AsyncHandler,
     currentUser,
@@ -50,6 +44,17 @@ import {
     loadUploadPreview,
     UNKNOWN_UPLOAD_TYPE,
 } from 'libs/components/src/lib/authenticated-image';
+import {
+    AutocompleteComponent,
+    AutocompleteTriggerDirective,
+} from 'libs/components/src/lib/controls/autocomplete.component';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import {
+    SelectComponent,
+    SelectTriggerDirective,
+} from 'libs/components/src/lib/controls/select.component';
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 import { FullscreenEmbedComponent } from 'libs/components/src/lib/fullscreen-embed.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { SettingsToggleComponent } from 'libs/components/src/lib/settings-toggle.component';
@@ -478,13 +483,12 @@ const DEFAULT_VEHICLE_TYPE_OPTIONS: VehicleTypeOption[] = [
                             <label class="text-sm font-medium">
                                 {{ 'FORM.NOTES' | translate }}
                             </label>
-                            <mat-form-field appearance="outline" class="w-full">
+                            <app-form-field class="w-full">
                                 <textarea
-                                    matInput
                                     [formField]="form().notes"
                                     rows="3"
                                 ></textarea>
-                            </mat-form-field>
+                            </app-form-field>
                         </div>
                     }
                 </div>
@@ -511,7 +515,6 @@ const DEFAULT_VEHICLE_TYPE_OPTIONS: VehicleTypeOption[] = [
                                 <span class="text-error">*</span>
                             </label>
                             <textarea
-                                matInput
                                 [formField]="form().notes"
                                 rows="6"
                                 class="border-base-content w-full rounded-lg border p-4 text-base"
@@ -575,7 +578,7 @@ const DEFAULT_VEHICLE_TYPE_OPTIONS: VehicleTypeOption[] = [
                                                 <button
                                                     icon
                                                     type="button"
-                                                    matRipple
+                                                    ripple
                                                     [attr.aria-label]="
                                                         ('COMMON.PREVIEW'
                                                             | translate) +
@@ -593,7 +596,7 @@ const DEFAULT_VEHICLE_TYPE_OPTIONS: VehicleTypeOption[] = [
                                                 <button
                                                     icon
                                                     type="button"
-                                                    matRipple
+                                                    ripple
                                                     [attr.aria-label]="
                                                         'COMMON.REMOVE_ITEM'
                                                             | translate
@@ -673,17 +676,14 @@ const DEFAULT_VEHICLE_TYPE_OPTIONS: VehicleTypeOption[] = [
                                                 | translate
                                         }}
                                     </label>
-                                    <mat-form-field
-                                        appearance="outline"
-                                        class="w-full"
-                                    >
-                                        <mat-select
+                                    <app-form-field class="w-full">
+                                        <app-select
                                             [value]="shift_type()"
                                             (selectionChange)="
                                                 setShiftType($event.value)
                                             "
                                         >
-                                            <mat-select-trigger>
+                                            <app-select-trigger>
                                                 @if (
                                                     selected_shift_option();
                                                     as option
@@ -719,12 +719,12 @@ const DEFAULT_VEHICLE_TYPE_OPTIONS: VehicleTypeOption[] = [
                                                         ) | date: time_format
                                                     }})
                                                 }
-                                            </mat-select-trigger>
+                                            </app-select-trigger>
                                             @for (
                                                 option of shift_options();
                                                 track trackById(option)
                                             ) {
-                                                <mat-option [value]="option.id">
+                                                <app-option [value]="option.id">
                                                     {{
                                                         option.name | translate
                                                     }}
@@ -739,10 +739,10 @@ const DEFAULT_VEHICLE_TYPE_OPTIONS: VehicleTypeOption[] = [
                                                             option.end_time
                                                         ) | date: time_format
                                                     }})
-                                                </mat-option>
+                                                </app-option>
                                             }
                                             @if (allow_custom_shift()) {
-                                                <mat-option
+                                                <app-option
                                                     [value]="CUSTOM_SHIFT_ID"
                                                 >
                                                     {{
@@ -760,10 +760,10 @@ const DEFAULT_VEHICLE_TYPE_OPTIONS: VehicleTypeOption[] = [
                                                             custom_end_time_mins()
                                                         ) | date: time_format
                                                     }})
-                                                </mat-option>
+                                                </app-option>
                                             }
-                                        </mat-select>
-                                    </mat-form-field>
+                                        </app-select>
+                                    </app-form-field>
                                 } @else if (
                                     selected_shift_option();
                                     as option
@@ -800,11 +800,8 @@ const DEFAULT_VEHICLE_TYPE_OPTIONS: VehicleTypeOption[] = [
                                         >
                                             {{ 'FORM.TIME_START' | translate }}
                                         </label>
-                                        <mat-form-field
-                                            appearance="outline"
-                                            class="w-full"
-                                        >
-                                            <mat-select
+                                        <app-form-field class="w-full">
+                                            <app-select
                                                 [value]="start_time_mins()"
                                                 (selectionChange)="
                                                     setStartTime($event.value)
@@ -814,17 +811,17 @@ const DEFAULT_VEHICLE_TYPE_OPTIONS: VehicleTypeOption[] = [
                                                     opt of time_options();
                                                     track opt.value
                                                 ) {
-                                                    <mat-option
+                                                    <app-option
                                                         [value]="opt.value"
                                                         >{{
                                                             shiftTime(opt.value)
                                                                 | date
                                                                     : time_format
-                                                        }}</mat-option
+                                                        }}</app-option
                                                     >
                                                 }
-                                            </mat-select>
-                                        </mat-form-field>
+                                            </app-select>
+                                        </app-form-field>
                                     </div>
                                     <div class="flex-1">
                                         <label
@@ -832,11 +829,8 @@ const DEFAULT_VEHICLE_TYPE_OPTIONS: VehicleTypeOption[] = [
                                         >
                                             {{ 'FORM.TIME_END' | translate }}
                                         </label>
-                                        <mat-form-field
-                                            appearance="outline"
-                                            class="w-full"
-                                        >
-                                            <mat-select
+                                        <app-form-field class="w-full">
+                                            <app-select
                                                 [value]="end_time_mins()"
                                                 (selectionChange)="
                                                     setEndTime($event.value)
@@ -846,17 +840,17 @@ const DEFAULT_VEHICLE_TYPE_OPTIONS: VehicleTypeOption[] = [
                                                     opt of time_options();
                                                     track opt.value
                                                 ) {
-                                                    <mat-option
+                                                    <app-option
                                                         [value]="opt.value"
                                                         >{{
                                                             shiftTime(opt.value)
                                                                 | date
                                                                     : time_format
-                                                        }}</mat-option
+                                                        }}</app-option
                                                     >
                                                 }
-                                            </mat-select>
-                                        </mat-form-field>
+                                            </app-select>
+                                        </app-form-field>
                                     </div>
                                 </div>
                             }
@@ -930,7 +924,7 @@ const DEFAULT_VEHICLE_TYPE_OPTIONS: VehicleTypeOption[] = [
                                     ) {
                                         <div
                                             class="bg-info text-info-content flex h-6 w-6 shrink-0 items-center justify-center rounded-full"
-                                            matTooltip="Matched to desk booking"
+                                            appTooltip="Matched to desk booking"
                                         >
                                             <icon
                                                 class="text-base!"
@@ -1127,18 +1121,18 @@ const DEFAULT_VEHICLE_TYPE_OPTIONS: VehicleTypeOption[] = [
                                     'BOOKINGS.PARKING_VEHICLE_TYPE' | translate
                                 }}
                             </label>
-                            <mat-form-field appearance="outline" class="w-full">
-                                <mat-select [formField]="form().vehicle_type">
+                            <app-form-field class="w-full">
+                                <app-select [formField]="form().vehicle_type">
                                     @for (
                                         vtype of vehicle_type_options();
                                         track trackById(vtype)
                                     ) {
-                                        <mat-option [value]="vtype.id">{{
+                                        <app-option [value]="vtype.id">{{
                                             vtype.name | translate
-                                        }}</mat-option>
+                                        }}</app-option>
                                     }
-                                </mat-select>
-                            </mat-form-field>
+                                </app-select>
+                            </app-form-field>
                         </div>
                         <div class="flex-1">
                             <label class="mb-1 block text-sm font-medium">
@@ -1149,27 +1143,26 @@ const DEFAULT_VEHICLE_TYPE_OPTIONS: VehicleTypeOption[] = [
                                     <span>*</span>
                                 }
                             </label>
-                            <mat-form-field appearance="outline" class="w-full">
+                            <app-form-field class="w-full">
                                 <input
-                                    matInput
                                     autocomplete="off"
                                     [ngModel]="model().plate_number"
                                     [ngModelOptions]="{ standalone: true }"
                                     (ngModelChange)="setPlateNumber($event)"
-                                    [matAutocomplete]="plate_number_auto"
+                                    [appAutocomplete]="plate_number_auto"
                                     [placeholder]="
                                         'BOOKINGS.PARKING_REGISTRATION_PLACEHOLDER'
                                             | translate
                                     "
                                 />
-                                <mat-autocomplete
-                                    #plate_number_auto="matAutocomplete"
+                                <app-autocomplete
+                                    #plate_number_auto="appAutocomplete"
                                 >
                                     @for (
                                         plate_number of plate_number_options();
                                         track plate_number
                                     ) {
-                                        <mat-option [value]="plate_number">
+                                        <app-option [value]="plate_number">
                                             <div
                                                 class="flex w-full items-center gap-2"
                                             >
@@ -1198,18 +1191,18 @@ const DEFAULT_VEHICLE_TYPE_OPTIONS: VehicleTypeOption[] = [
                                                     <icon>close</icon>
                                                 </button>
                                             </div>
-                                        </mat-option>
+                                        </app-option>
                                     }
-                                </mat-autocomplete>
+                                </app-autocomplete>
                                 @if (showPlateNumberError()) {
-                                    <mat-error>
+                                    <div error>
                                         {{
                                             'BOOKINGS.PARKING_PLATE_NUMBER_REQUIRED'
                                                 | translate
                                         }}
-                                    </mat-error>
+                                    </div>
                                 }
-                            </mat-form-field>
+                            </app-form-field>
                         </div>
                     </div>
                 </div>
@@ -1231,8 +1224,8 @@ const DEFAULT_VEHICLE_TYPE_OPTIONS: VehicleTypeOption[] = [
                                     | translate
                             }}
                         </h3>
-                        <mat-form-field appearance="outline" class="w-full">
-                            <mat-select
+                        <app-form-field class="w-full">
+                            <app-select
                                 [formField]="form().approver_group"
                                 [placeholder]="
                                     'BOOKINGS.PARKING_APPROVER_GROUP_PLACEHOLDER'
@@ -1243,12 +1236,12 @@ const DEFAULT_VEHICLE_TYPE_OPTIONS: VehicleTypeOption[] = [
                                     option of filtered_approver_group_options();
                                     track trackById(option)
                                 ) {
-                                    <mat-option [value]="option.id">{{
+                                    <app-option [value]="option.id">{{
                                         option.name | translate
-                                    }}</mat-option>
+                                    }}</app-option>
                                 }
-                            </mat-select>
-                        </mat-form-field>
+                            </app-select>
+                        </app-form-field>
                     </div>
                 }
 
@@ -1282,7 +1275,8 @@ const DEFAULT_VEHICLE_TYPE_OPTIONS: VehicleTypeOption[] = [
                             }}
                         </p>
                         @if (space_restriction_options().length) {
-                            <mat-radio-group
+                            <div
+                                role="radiogroup"
                                 class="flex flex-col gap-2"
                                 aria-labelledby="parking-space-restrictions-label"
                                 [attr.aria-required]="
@@ -1291,17 +1285,35 @@ const DEFAULT_VEHICLE_TYPE_OPTIONS: VehicleTypeOption[] = [
                                 [attr.aria-invalid]="
                                     form().space_restrictions().invalid()
                                 "
-                                [formField]="form().space_restrictions"
                             >
                                 @for (
                                     option of space_restriction_options();
                                     track trackById(option)
                                 ) {
-                                    <mat-radio-button [value]="option.id">
+                                    <label class="flex items-center gap-2">
+                                        <input
+                                            type="radio"
+                                            name="parking-space-restrictions"
+                                            [value]="option.id"
+                                            [checked]="
+                                                form()
+                                                    .space_restrictions()
+                                                    .value() === option.id
+                                            "
+                                            (change)="
+                                                setSpaceRestriction(option.id)
+                                            "
+                                            (blur)="
+                                                form()
+                                                    .space_restrictions()
+                                                    .markAsTouched()
+                                            "
+                                        />
                                         {{ option.name | translate }}
-                                    </mat-radio-button>
+                                    </label>
                                 }
-                            </mat-radio-group>
+                            </div>
+
                             @if (
                                 require_space_restriction() &&
                                 form().space_restrictions().touched() &&
@@ -1360,18 +1372,19 @@ const DEFAULT_VEHICLE_TYPE_OPTIONS: VehicleTypeOption[] = [
         CommonModule,
         FormsModule,
         FormField,
-        MatAutocompleteModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatRadioModule,
-        MatSelectModule,
-        MatTooltipModule,
+        AutocompleteComponent,
+        AutocompleteTriggerDirective,
+        OptionComponent,
+        FormFieldComponent,
+
+        SelectComponent,
+        SelectTriggerDirective,
+        TooltipDirective,
         TranslatePipe,
         IconComponent,
         DateFieldComponent,
         UserSearchFieldComponent,
         SettingsToggleComponent,
-        MatRippleModule,
     ],
 })
 export class ParkingRequestFormDetailsComponent
@@ -1384,7 +1397,7 @@ export class ParkingRequestFormDetailsComponent
     private _settings = inject(SettingsService);
     private _org = inject(OrganisationService);
     private _uploads = inject(UploadsService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _saved_shift_state: ParkingRequestShiftState | null = null;
     private readonly _removed_plate_numbers = signal<string[]>([]);
     private readonly _selected_shift_duration = signal(0);
@@ -2309,8 +2322,7 @@ export class ParkingRequestFormDetailsComponent
         }
         this._dialog
             .open(FullscreenEmbedComponent, { data: object_url })
-            .afterClosed()
-            .subscribe(() => URL.revokeObjectURL(object_url));
+            .closed.subscribe(() => URL.revokeObjectURL(object_url));
     }
 
     private _fileNameFromUrl(url: string): string {

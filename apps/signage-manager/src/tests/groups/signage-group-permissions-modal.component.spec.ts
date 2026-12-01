@@ -1,5 +1,5 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { TestBed } from '@angular/core/testing';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import {
     groupPermissionLabels,
     SignageGroupPermissionsModalComponent,
@@ -17,8 +17,8 @@ describe('SignageGroupPermissionsModalComponent', () => {
     function make() {
         TestBed.configureTestingModule({
             providers: [
-                { provide: MAT_DIALOG_DATA, useValue: modal_data },
-                { provide: MatDialogRef, useValue: dialog_ref },
+                { provide: DIALOG_DATA, useValue: modal_data },
+                { provide: DialogRef, useValue: dialog_ref },
             ],
         }).overrideComponent(SignageGroupPermissionsModalComponent, {
             set: { template: '', imports: [] },

@@ -1,13 +1,11 @@
 import { Component, ElementRef, inject, viewChildren } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterLink } from '@angular/router';
 import {
+    FormFieldComponent,
     IconComponent,
     LoadErrorComponent,
+    SpinnerComponent,
     TranslatePipe,
 } from '@placeos/components';
 import { SignageTemplate } from '@placeos/ts-client';
@@ -27,12 +25,8 @@ type TemplateStatus = 'awaiting_approval' | 'awaiting_review' | null;
             <div
                 class="border-base-300 bg-base-100 sticky top-0 z-10 border-b p-2"
             >
-                <mat-form-field
-                    appearance="outline"
-                    class="no-subscript w-full"
-                >
+                <app-form-field class="no-subscript w-full">
                     <input
-                        matInput
                         [placeholder]="
                             'SIGNAGE_MANAGER.SEARCH_TEMPLATES' | translate
                         "
@@ -41,13 +35,13 @@ type TemplateStatus = 'awaiting_approval' | 'awaiting_review' | null;
                             'SIGNAGE_MANAGER.SEARCH_TEMPLATES' | translate
                         "
                     />
-                </mat-form-field>
+                </app-form-field>
             </div>
             @if (templates().length > 0) {
                 @for (template of templates(); track template.id) {
                     <a
                         #template_item
-                        matRipple
+                        ripple
                         class="motion-fade-in border-base-300 relative z-0 flex w-full cursor-pointer items-center gap-3 border-b px-2 py-2 text-left no-underline transition-colors"
                         [class.bg-primary]="selected()?.id === template.id"
                         [class.text-primary-content]="
@@ -157,7 +151,7 @@ type TemplateStatus = 'awaiting_approval' | 'awaiting_review' | null;
                     class="text-base-content/70 flex flex-1 flex-col items-center justify-center space-y-3 p-8"
                     role="status"
                 >
-                    <mat-spinner diameter="32" aria-hidden="true" />
+                    <app-spinner diameter="32" aria-hidden="true" />
                     <p>{{ 'COMMON.LOADING' | translate }}</p>
                 </div>
             } @else if (error()) {
@@ -185,10 +179,8 @@ type TemplateStatus = 'awaiting_approval' | 'awaiting_review' | null;
         PlaylistStatusBadgeComponent,
         FormsModule,
         RouterLink,
-        MatRippleModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatProgressSpinnerModule,
+        FormFieldComponent,
+        SpinnerComponent,
         IconComponent,
         LoadErrorComponent,
         TranslatePipe,

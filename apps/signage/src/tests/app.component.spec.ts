@@ -1,13 +1,14 @@
 import { DeferBlockBehavior } from '@angular/core/testing';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import {
+    clearToasts,
     notifyError,
     OrganisationService,
     PlaceOS_Service,
     requestInitReload,
     setInitReloadHandler,
     setNotifyFilter,
-    setNotifyOutlet,
+    toasts,
 } from '@placeos/common';
 import * as ts_client from '@placeos/ts-client';
 import { MockProvider } from 'ng-mocks';
@@ -120,21 +121,11 @@ describe('AppComponent', () => {
     });
 
     describe('notifications', () => {
-        let snackbar: { open: ReturnType<typeof vi.fn> };
-
-        beforeEach(() => {
-            snackbar = {
-                open: vi.fn(() => ({
-                    onAction: () => ({ subscribe: vi.fn() }),
-                    dismiss: vi.fn(),
-                })),
-            };
-            setNotifyOutlet(snackbar as any, true);
-        });
+        beforeEach(() => clearToasts());
 
         afterEach(() => {
             setNotifyFilter(null);
-            setNotifyOutlet(null, true);
+            clearToasts();
         });
 
         it('should hide notifications from a display that is not being debugged', () => {
@@ -142,7 +133,7 @@ describe('AppComponent', () => {
 
             notifyError('Error loading organisation data. Retrying...');
 
-            expect(snackbar.open).not.toHaveBeenCalled();
+            expect(toasts()).toEqual([]);
         });
 
         it('should show notifications while debugging', () => {
@@ -151,7 +142,7 @@ describe('AppComponent', () => {
 
             notifyError('Error loading organisation data. Retrying...');
 
-            expect(snackbar.open).toHaveBeenCalledTimes(1);
+            expect(toasts()).toHaveLength(1);
         });
     });
 });

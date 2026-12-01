@@ -8,14 +8,12 @@ import {
     viewChildren,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import {
+    FormFieldComponent,
     IconComponent,
     LoadErrorComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { IntersectDirective } from '../shared/intersect.directive';
@@ -37,12 +35,8 @@ const DISPLAY_REFRESH_MS = 2 * 60 * 1000;
             class="bg-base-100 border-base-300 h-full min-w-64 overflow-auto border-r sm:max-w-80"
         >
             <div class="border-base-300 border-b p-2">
-                <mat-form-field
-                    appearance="outline"
-                    class="no-subscript w-full"
-                >
+                <app-form-field class="no-subscript w-full">
                     <input
-                        matInput
                         [placeholder]="
                             'SIGNAGE_MANAGER.SEARCH_DISPLAYS' | translate
                         "
@@ -51,13 +45,13 @@ const DISPLAY_REFRESH_MS = 2 * 60 * 1000;
                             'SIGNAGE_MANAGER.SEARCH_DISPLAYS' | translate
                         "
                     />
-                </mat-form-field>
+                </app-form-field>
             </div>
             @if (displays().length > 0) {
                 @for (display of displays(); track display.id) {
                     <a
                         #display_item
-                        matRipple
+                        ripple
                         class="motion-fade-in border-base-300 flex w-full cursor-pointer items-center gap-3 border-b px-4 py-3 text-left no-underline transition-colors"
                         [class.bg-primary]="selected()?.id === display.id"
                         [class.text-primary-content]="
@@ -86,7 +80,7 @@ const DISPLAY_REFRESH_MS = 2 * 60 * 1000;
                             class="relative shrink-0"
                             role="img"
                             [id]="'display-status-' + display.id"
-                            [matTooltip]="
+                            [appTooltip]="
                                 statusLabel(display)
                                     | translate: { time: lastSeen(display) }
                             "
@@ -168,10 +162,8 @@ const DISPLAY_REFRESH_MS = 2 * 60 * 1000;
     imports: [
         FormsModule,
         RouterLink,
-        MatRippleModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatTooltipModule,
+        FormFieldComponent,
+        TooltipDirective,
         IconComponent,
         LoadErrorComponent,
         TranslatePipe,

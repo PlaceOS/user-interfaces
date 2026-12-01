@@ -1,3 +1,4 @@
+import { DialogRef } from '@angular/cdk/dialog';
 import { CommonModule, DatePipe } from '@angular/common';
 import {
     Component,
@@ -7,10 +8,6 @@ import {
     model,
     signal,
 } from '@angular/core';
-import { MatBottomSheetRef } from '@angular/material/bottom-sheet';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { BookingFormService, requiresLocker } from '@placeos/bookings';
 import {
     AssetRequest,
@@ -26,7 +23,12 @@ import {
     i18n,
     notifyError,
 } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    SpinnerComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import { addMinutes, endOfDay } from 'date-fns';
 
 @Component({
@@ -40,13 +42,13 @@ import { addMinutes, endOfDay } from 'date-fns';
             </h2>
             <div class="">
                 @if (loading()) {
-                    <mat-spinner diameter="32"></mat-spinner>
+                    <app-spinner diameter="32"></app-spinner>
                 }
                 @if (show_close() && !loading()) {
                     <button
                         icon
                         name="close-desk-confirm"
-                        matRipple
+                        ripple
                         (click)="dismiss()"
                         [attr.aria-label]="'COMMON.CLOSE' | translate"
                     >
@@ -157,7 +159,7 @@ import { addMinutes, endOfDay } from 'date-fns';
                                     ) {
                                         <div
                                             class="bg-error text-error-content flex h-6 w-6 items-center justify-center rounded-full"
-                                            [matTooltip]="err_tooltip(request)"
+                                            [appTooltip]="err_tooltip(request)"
                                         >
                                             <icon [label]="err_tooltip(request)"
                                                 >priority_high</icon
@@ -219,7 +221,7 @@ import { addMinutes, endOfDay } from 'date-fns';
                 <button
                     name="confirm-desk"
                     btn
-                    matRipple
+                    ripple
                     class="w-full"
                     (click)="postForm()"
                 >
@@ -233,9 +235,8 @@ import { addMinutes, endOfDay } from 'date-fns';
         CommonModule,
         TranslatePipe,
         IconComponent,
-        MatRippleModule,
-        MatProgressSpinnerModule,
-        MatTooltipModule,
+        SpinnerComponent,
+        TooltipDirective,
     ],
 })
 export class NewDeskFlowConfirmComponent
@@ -244,7 +245,7 @@ export class NewDeskFlowConfirmComponent
 {
     private _state = inject(BookingFormService);
     private _org = inject(OrganisationService);
-    private _sheet_ref = inject(MatBottomSheetRef, { optional: true });
+    private _sheet_ref = inject(DialogRef, { optional: true });
     private _settings = inject(SettingsService);
 
     public readonly show_close = model(false);
@@ -292,7 +293,7 @@ export class NewDeskFlowConfirmComponent
             this.submitting.set(false);
         }
     };
-    public readonly dismiss = (e?) => this._sheet_ref?.dismiss(e);
+    public readonly dismiss = (e?) => this._sheet_ref?.close(e);
 
     public formattedTime(tz?: string) {
         const date = this.booking.date;

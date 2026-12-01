@@ -1,5 +1,5 @@
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { TestBed } from '@angular/core/testing';
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import {
     GroupSelectModalComponent,
     GroupSelectModalData,
@@ -13,7 +13,7 @@ function group(id: string, name: string, parent_id?: string) {
 async function createComponent(data: GroupSelectModalData) {
     await TestBed.configureTestingModule({
         imports: [GroupSelectModalComponent],
-        providers: [{ provide: MAT_DIALOG_DATA, useValue: data }],
+        providers: [{ provide: DIALOG_DATA, useValue: data }],
     })
         .overrideComponent(GroupSelectModalComponent, {
             set: { template: '', imports: [] },

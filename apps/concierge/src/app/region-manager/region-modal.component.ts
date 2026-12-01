@@ -1,8 +1,6 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject, signal } from '@angular/core';
 import { form, FormField, required } from '@angular/forms/signals';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import {
     AsyncHandler,
     getInvalidSignalFields,
@@ -11,10 +9,11 @@ import {
     Region,
 } from '@placeos/common';
 import {
+    FormFieldComponent,
     FullscreenModalShellComponent,
     TranslatePipe,
 } from '@placeos/components';
-import { addZone, authority, updateZone } from '@placeos/ts-client';
+import { addZone, authority, PlaceZone, updateZone } from '@placeos/ts-client';
 import { errorText } from '../ui/modal-actions';
 import { TimezoneFieldComponent } from '../ui/timezone-field.component';
 
@@ -38,14 +37,13 @@ import { TimezoneFieldComponent } from '../ui/timezone-field.component';
                     <label for="region-modal-display-name">
                         {{ 'FORM.DISPLAY_NAME' | translate }}
                     </label>
-                    <mat-form-field appearance="outline">
+                    <app-form-field>
                         <input
                             id="region-modal-display-name"
-                            matInput
                             [placeholder]="'FORM.DISPLAY_NAME' | translate"
                             [formField]="form.display_name"
                         />
-                    </mat-form-field>
+                    </app-form-field>
                 </div>
                 <timezone-field
                     field_id="region-modal-display-name-2"
@@ -57,8 +55,7 @@ import { TimezoneFieldComponent } from '../ui/timezone-field.component';
     styles: [``],
     imports: [
         FullscreenModalShellComponent,
-        MatFormFieldModule,
-        MatInputModule,
+        FormFieldComponent,
         TranslatePipe,
         TimezoneFieldComponent,
         FormField,
@@ -66,9 +63,9 @@ import { TimezoneFieldComponent } from '../ui/timezone-field.component';
 })
 export class RegionModalComponent extends AsyncHandler {
     private _org = inject(OrganisationService);
-    private _data = inject<Region | undefined>(MAT_DIALOG_DATA);
+    private _data = inject<Region | undefined>(DIALOG_DATA);
     private _dialog_ref =
-        inject<MatDialogRef<RegionModalComponent>>(MatDialogRef);
+        inject<DialogRef<PlaceZone, RegionModalComponent>>(DialogRef);
 
     public readonly loading = signal(false);
 

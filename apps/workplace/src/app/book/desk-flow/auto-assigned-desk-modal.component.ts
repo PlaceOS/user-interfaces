@@ -1,3 +1,4 @@
+import { DialogRef } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
 import {
     Component,
@@ -7,9 +8,6 @@ import {
     OnInit,
     signal,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialogRef } from '@angular/material/dialog';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router } from '@angular/router';
 import {
     BookingAsset,
@@ -30,6 +28,7 @@ import {
     IconComponent,
     InteractiveMapComponent,
     MapPinComponent,
+    SpinnerComponent,
     TranslatePipe,
 } from '@placeos/components';
 import { isBefore, startOfMinute } from 'date-fns';
@@ -53,7 +52,7 @@ import { isBefore, startOfMinute } from 'date-fns';
                         @if (show_close()) {
                             <button
                                 icon
-                                matRipple
+                                ripple
                                 class="h-10 w-10"
                                 (click)="dismiss()"
                                 [attr.aria-label]="'COMMON.CLOSE' | translate"
@@ -71,7 +70,7 @@ import { isBefore, startOfMinute } from 'date-fns';
                         <div
                             class="flex h-full min-h-[20rem] flex-col items-center justify-center"
                         >
-                            <mat-spinner [diameter]="32"></mat-spinner>
+                            <app-spinner [diameter]="32"></app-spinner>
                             <p class="mt-4 opacity-60">
                                 {{
                                     (loading() == 'booking'
@@ -192,7 +191,7 @@ import { isBefore, startOfMinute } from 'date-fns';
                 >
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="inverse flex-1"
                         (click)="dismiss()"
                     >
@@ -200,7 +199,7 @@ import { isBefore, startOfMinute } from 'date-fns';
                     </button>
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="flex-1"
                         [disabled]="loading()"
                         (click)="confirm()"
@@ -216,8 +215,7 @@ import { isBefore, startOfMinute } from 'date-fns';
         CommonModule,
         TranslatePipe,
         IconComponent,
-        MatRippleModule,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
         InteractiveMapComponent,
     ],
 })
@@ -229,9 +227,12 @@ export class AutoAssignedDeskModalComponent
     private _org = inject(OrganisationService);
     private _settings = inject(SettingsService);
     private _router = inject(Router);
-    private _dialog_ref = inject(MatDialogRef<AutoAssignedDeskModalComponent>, {
-        optional: true,
-    });
+    private _dialog_ref = inject(
+        DialogRef<unknown, AutoAssignedDeskModalComponent>,
+        {
+            optional: true,
+        },
+    );
 
     public readonly show = signal(false);
     public readonly show_close = model(false);

@@ -1,5 +1,5 @@
 import { defineGlobalsInjections } from '@ngneat/spectator';
-import { setNotifyOutlet } from 'libs/common/src/lib/notifications';
+import { setNotifyLogging } from 'libs/common/src/lib/notifications';
 import { installTestStorage } from 'libs/common/src/test-storage';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { MockPipe } from 'ng-mocks';
@@ -9,7 +9,7 @@ global.TextEncoder = TextEncoder;
 global.TextDecoder = TextDecoder;
 installTestStorage();
 
-setNotifyOutlet(null, true);
+setNotifyLogging(false);
 
 defineGlobalsInjections({
     declarations: [MockPipe(TranslatePipe)],

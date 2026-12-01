@@ -1,13 +1,12 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import {
     firstTruthyValueFrom,
     i18n,
     notifySuccess,
     SettingsService,
 } from '@placeos/common';
+import { FormFieldComponent } from './controls/form-field.component';
 import { CustomTooltipData } from './custom-tooltip.component';
 import { TranslatePipe } from './translate.pipe';
 
@@ -24,24 +23,23 @@ import { TranslatePipe } from './translate.pipe';
                 <label for="user-parking-plate-number">{{
                     'BOOKINGS.PARKING_PLATE_NUMBER' | translate
                 }}</label>
-                <mat-form-field appearance="outline" class="no-subscript">
+                <app-form-field class="no-subscript">
                     <input
-                        matInput
                         id="user-parking-plate-number"
                         [(ngModel)]="plate_number"
                         [placeholder]="
                             'BOOKINGS.PARKING_PLATE_NUMBER' | translate
                         "
                     />
-                </mat-form-field>
+                </app-form-field>
             </div>
-            <button btn matRipple class="w-full" (click)="save()">
+            <button btn ripple class="w-full" (click)="save()">
                 {{ 'COMMON.SAVE' | translate }}
             </button>
         </div>
     `,
     styles: [``],
-    imports: [MatFormFieldModule, MatInputModule, TranslatePipe, FormsModule],
+    imports: [FormFieldComponent, TranslatePipe, FormsModule],
 })
 export class UserParkingTooltipComponent implements OnInit {
     private _settings = inject(SettingsService);

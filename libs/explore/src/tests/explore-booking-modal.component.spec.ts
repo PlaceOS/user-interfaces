@@ -1,19 +1,17 @@
 import { inject, Injector, signal } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import {
     createRoutingFactory,
     SpectatorRouting,
 } from '@ngneat/spectator/vitest';
 import { MockProvider, ngMocks } from 'ng-mocks';
-import { Subject } from 'rxjs';
 
 import { SettingsService } from '@placeos/common';
-import { setNotifyOutlet } from 'libs/common/src/lib/notifications';
+import { clearToasts, toasts } from 'libs/common/src/lib/notifications';
 import { generateEventForm } from 'libs/events/src/lib/event-form';
 import { EventFormService } from 'libs/events/src/lib/event-form.service';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ExploreBookingModalComponent } from '../lib/explore-booking-modal.component';
 
 describe('ExploreBookingModalComponent', () => {
@@ -22,7 +20,7 @@ describe('ExploreBookingModalComponent', () => {
         component: ExploreBookingModalComponent,
         ...ngMocks.guts(null),
         providers: [
-            MockProvider(MAT_DIALOG_DATA, {
+            MockProvider(DIALOG_DATA, {
                 space: { id: 'one', name: 'Test Space', email: '1' },
             }),
             {
@@ -51,7 +49,7 @@ describe('ExploreBookingModalComponent', () => {
                 get: vi.fn(),
                 app_name: 'workplace',
             }),
-            MockProvider(MatDialogRef, { close: vi.fn() }),
+            MockProvider(DialogRef, { close: vi.fn() }),
         ],
     });
 
@@ -65,8 +63,10 @@ describe('ExploreBookingModalComponent', () => {
     const settings = (app_name: string) =>
         MockProvider(SettingsService, { get: vi.fn(), app_name });
 
-    beforeEach(() => vi.clearAllMocks());
-    afterEach(() => setNotifyOutlet(null, true));
+    beforeEach(() => {
+        vi.clearAllMocks();
+        clearToasts();
+    });
 
     it('should display selected space', () => {
         open();
@@ -78,7 +78,7 @@ describe('ExploreBookingModalComponent', () => {
         spectator.typeInElement('Freedom Booking', 'input[name="title"]');
         spectator.click('footer button');
         await vi.waitFor(() =>
-            expect(spectator.inject(MatDialogRef).close).toHaveBeenCalled(),
+            expect(spectator.inject(DialogRef).close).toHaveBeenCalled(),
         );
         expect(spectator.inject(EventFormService).postForm).toHaveBeenCalled();
         expect(spectator.inject(Router).navigate).toHaveBeenCalledWith([
@@ -92,30 +92,26 @@ describe('ExploreBookingModalComponent', () => {
         open({ providers: [settings('Concierge')] });
         await spectator.component.save();
         expect(spectator.inject(Router).navigate).not.toHaveBeenCalled();
-        expect(spectator.inject(MatDialogRef).close).toHaveBeenCalled();
+        expect(spectator.inject(DialogRef).close).toHaveBeenCalled();
     });
 
     it('should show the error and keep the modal open when the booking fails', async () => {
-        const notify_open = vi.fn((_msg: string) => ({
-            onAction: () => new Subject<void>(),
-        }));
-        setNotifyOutlet({ open: notify_open } as unknown as MatSnackBar, true);
         open();
         const form = spectator.inject(EventFormService);
         const reason = 'Room 1 is not available at the selected time';
         vi.mocked(form.postForm).mockRejectedValueOnce(reason);
         await expect(spectator.component.save()).resolves.toBeUndefined();
-        expect(notify_open.mock.lastCall?.[0]).toBe(reason);
-        expect(spectator.inject(MatDialogRef).close).not.toHaveBeenCalled();
+        expect(toasts().at(-1)?.message).toBe(reason);
+        expect(spectator.inject(DialogRef).close).not.toHaveBeenCalled();
         expect(spectator.inject(Router).navigate).not.toHaveBeenCalled();
     });
 
     it('should close without a new form when no space is given', () => {
         vi.spyOn(console, 'error').mockImplementation(() => undefined);
-        open({ providers: [MockProvider(MAT_DIALOG_DATA, {})] });
+        open({ providers: [MockProvider(DIALOG_DATA, {})] });
         expect(
             spectator.inject(EventFormService).newForm,
         ).not.toHaveBeenCalled();
-        expect(spectator.inject(MatDialogRef).close).toHaveBeenCalled();
+        expect(spectator.inject(DialogRef).close).toHaveBeenCalled();
     });
 });

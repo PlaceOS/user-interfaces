@@ -1,3 +1,4 @@
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
 import {
     Component,
@@ -9,11 +10,6 @@ import {
     signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import {
     AsyncHandler,
     BuildingLevel,
@@ -23,8 +19,12 @@ import {
     unique,
 } from '@placeos/common';
 import {
+    DialogCloseDirective,
+    FormFieldComponent,
     IconComponent,
     InteractiveMapComponent,
+    OptionComponent,
+    SelectComponent,
     TranslatePipe,
 } from '@placeos/components';
 import { MapShowElementComponent } from '../poi-manager/map-show-element.component';
@@ -45,8 +45,8 @@ declare let mapsindoors: any;
             </h2>
             <button
                 icon
-                matRipple
-                mat-dialog-close
+                ripple
+                appDialogClose
                 [aria-label]="'COMMON.CLOSE' | translate"
             >
                 <icon>close</icon>
@@ -73,34 +73,27 @@ declare let mapsindoors: any;
                 class="border-base-300 relative flex h-full w-[20rem] flex-col rounded-lg border"
             >
                 <div search class="border-base-200 flex flex-col border-b p-2">
-                    <mat-form-field
-                        class="no-subscript mb-2 w-full"
-                        appearance="outline"
-                    >
-                        <mat-select
+                    <app-form-field class="no-subscript mb-2 w-full">
+                        <app-select
                             name="level"
                             [(ngModel)]="level"
                             (ngModelChange)="onChange()"
                         >
                             @for (lvl of level_list(); track lvl) {
-                                <mat-option [value]="lvl">
+                                <app-option [value]="lvl">
                                     {{ lvl.display_name || lvl.name }}
-                                </mat-option>
+                                </app-option>
                             }
-                        </mat-select>
-                    </mat-form-field>
-                    <mat-form-field
-                        class="no-subscript w-full"
-                        appearance="outline"
-                    >
+                        </app-select>
+                    </app-form-field>
+                    <app-form-field class="no-subscript w-full">
                         <input
-                            matInput
                             name="search"
                             placeholder="Search"
                             [(ngModel)]="search"
                         />
-                        <icon matPrefix class="text-2xl">search</icon>
-                    </mat-form-field>
+                        <icon prefix class="text-2xl">search</icon>
+                    </app-form-field>
                 </div>
                 <div
                     list
@@ -137,7 +130,7 @@ declare let mapsindoors: any;
                         ) {
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 class="clear hover:bg-base-200 flex w-full items-center rounded-sm text-left"
                                 [class.bg-primary!]="poi.id === selected()"
                                 [class.text-primary-content!]="
@@ -189,7 +182,7 @@ declare let mapsindoors: any;
                         >
                             <button
                                 icon
-                                matRipple
+                                ripple
                                 class="border-base-200 rounded-sm border"
                                 [disabled]="page() === 0"
                                 (click)="page.set(page() - 1)"
@@ -201,7 +194,7 @@ declare let mapsindoors: any;
                             </button>
                             <button
                                 icon
-                                matRipple
+                                ripple
                                 [class.bg-secondary!]="page() === 0"
                                 [class.text-secondary-content]="page() === 0"
                                 [class.rounded-full!]="page() === 0"
@@ -218,7 +211,7 @@ declare let mapsindoors: any;
                             </div>
                             <button
                                 icon
-                                matRipple
+                                ripple
                                 class="bg-secondary! text-secondary-content"
                                 [class.opacity-0]="
                                     page() == 0 || page() == last_page()
@@ -235,7 +228,7 @@ declare let mapsindoors: any;
                             </div>
                             <button
                                 icon
-                                matRipple
+                                ripple
                                 class="border-base-200 rounded-sm border"
                                 [class.bg-secondary!]="page() === last_page()"
                                 [class.text-secondary-content]="
@@ -248,7 +241,7 @@ declare let mapsindoors: any;
                             </button>
                             <button
                                 icon
-                                matRipple
+                                ripple
                                 class="border-base-200 rounded-sm border"
                                 [disabled]="page() === last_page()"
                                 (click)="page.set(page() + 1)"
@@ -262,10 +255,10 @@ declare let mapsindoors: any;
                 <div actions class="border-base-200 border-t p-2">
                     <button
                         btn
-                        matRipple
+                        ripple
                         [disabled]="!selected()"
                         class="w-full"
-                        [mat-dialog-close]="selected()"
+                        [appDialogClose]="selected()"
                     >
                         {{ 'COMMON.SAVE' | translate }}
                     </button>
@@ -275,14 +268,13 @@ declare let mapsindoors: any;
     `,
     styles: [``],
     imports: [
-        MatDialogModule,
-        MatRippleModule,
+        DialogCloseDirective,
         IconComponent,
         TranslatePipe,
         CommonModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         InteractiveMapComponent,
         FormsModule,
     ],
@@ -291,7 +283,7 @@ export class SelectMapItemModalComponent
     extends AsyncHandler
     implements OnInit
 {
-    private _data = inject<PointOfInterest>(MAT_DIALOG_DATA);
+    private _data = inject<PointOfInterest>(DIALOG_DATA);
     private _org = inject(OrganisationService);
     private _maps_people = inject(MapsPeopleService);
 

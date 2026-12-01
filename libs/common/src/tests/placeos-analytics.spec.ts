@@ -1,6 +1,5 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 import { TestBed } from '@angular/core/testing';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import {
     ActivatedRoute,
     NavigationEnd,
@@ -56,7 +55,6 @@ describe('PlaceOS analytics startup', () => {
                 },
                 ...[
                     Clipboard,
-                    MatSnackBar,
                     ActivatedRoute,
                     SwUpdate,
                     HotkeysService,

@@ -1,4 +1,3 @@
-import { MatDialog } from '@angular/material/dialog';
 import {
     createRoutingFactory,
     SpectatorRouting,
@@ -10,6 +9,7 @@ import {
 import { MockComponent } from 'ng-mocks';
 import { CateringTopbarComponent } from '../../app/catering/catering-topbar.component';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { CateringComponent } from '../../app/catering/catering.component';
 import { ApplicationSidebarComponent } from '../../app/ui/app-sidebar.component';
 
@@ -17,7 +17,7 @@ describe('CateringComponent', () => {
     let spectator: SpectatorRouting<CateringComponent>;
     const createComponent = createRoutingFactory({
         component: CateringComponent,
-        providers: [{ provide: MatDialog, useValue: { open: vi.fn() } }],
+        providers: [{ provide: Dialog, useValue: { open: vi.fn() } }],
         declarations: [
             MockComponent(CateringTopbarComponent),
             MockComponent(ApplicationSidebarComponent),

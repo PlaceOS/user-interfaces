@@ -1,17 +1,18 @@
 import { signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
     createServiceFactory,
     SpectatorService,
 } from '@ngneat/spectator/vitest';
 import {
+    clearToasts,
     OrganisationService,
-    setNotifyOutlet,
     SettingsService,
+    toasts,
 } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 import { NEVER, of } from 'rxjs';
 
+import { Dialog } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 import {
     EmailTemplate,
@@ -20,25 +21,24 @@ import {
 
 vi.mock('@placeos/ts-client', { spy: true });
 
-/** Fake dialog refs that drive `openConfirmModal` through MatDialog */
+/** Fake dialog refs that drive `openConfirmModal` through Dialog */
 const makeConfirmRef = () => ({
     componentInstance: {
         event: of({ reason: 'done' }),
         loading: { set: vi.fn() },
     },
-    afterClosed: () => of({ reason: 'done' }),
+    closed: of({ reason: 'done' }),
     close: vi.fn(),
 });
 
 const makeDismissRef = () => ({
     componentInstance: { event: NEVER, loading: { set: vi.fn() } },
-    afterClosed: () => of({ reason: 'cancel' }),
+    closed: of({ reason: 'cancel' }),
     close: vi.fn(),
 });
 
 describe('EmailTemplatesStateService', () => {
     let spectator: SpectatorService<EmailTemplatesStateService>;
-    let notify_open: ReturnType<typeof vi.fn>;
     let dialog_open: (...args: any[]) => unknown;
     const active_building = signal<unknown>({ id: 'bld-1' });
     const active_region = signal<unknown>(null);
@@ -52,7 +52,7 @@ describe('EmailTemplatesStateService', () => {
                 active_region,
             } as any),
             MockProvider(SettingsService, { get: vi.fn() }),
-            MockProvider(MatDialog, {
+            MockProvider(Dialog, {
                 open: (...args: any[]) => dialog_open(...args),
             } as any),
         ],
@@ -60,11 +60,7 @@ describe('EmailTemplatesStateService', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         dialog_open = vi.fn(() => makeConfirmRef());
         active_building.set({ id: 'bld-1' });
         active_region.set(null);
@@ -76,7 +72,7 @@ describe('EmailTemplatesStateService', () => {
     });
 
     afterEach(() => {
-        setNotifyOutlet(null, true);
+        clearToasts();
     });
 
     it('should reject templates that have no building zone', async () => {
@@ -96,10 +92,8 @@ describe('EmailTemplatesStateService', () => {
             } as EmailTemplate),
         ).rejects.toBe('offline');
 
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'error' }),
         );
         expect(ts_client.updateMetadata).not.toHaveBeenCalled();
     });
@@ -123,10 +117,8 @@ describe('EmailTemplatesStateService', () => {
                 details: expect.arrayContaining([template]),
             }),
         );
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['success'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'success' }),
         );
     });
 
@@ -177,10 +169,8 @@ describe('EmailTemplatesStateService', () => {
                 details: [{ id: 'keep', zone_id: 'bld-1' }],
             }),
         );
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['success'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'success' }),
         );
     });
 
@@ -214,10 +204,8 @@ describe('EmailTemplatesStateService', () => {
         } as EmailTemplate);
 
         expect(ts_client.updateMetadata).not.toHaveBeenCalled();
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'error' }),
         );
     });
 

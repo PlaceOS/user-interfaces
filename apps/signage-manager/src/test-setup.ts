@@ -1,7 +1,7 @@
 import { defineGlobalsInjections, Spectator } from '@ngneat/spectator';
 import {
     LocaleService,
-    setNotifyOutlet,
+    setNotifyLogging,
     setTranslationService,
 } from '@placeos/common';
 import { TranslatePipe } from '@placeos/components';
@@ -49,7 +49,7 @@ _dom_spectator_proto.detectChanges = function () {
     return _original_detect_changes.apply(this, arguments);
 };
 
-setNotifyOutlet(null, true);
+setNotifyLogging(false);
 // Translations are fetched at runtime. Seed the cached default locale so
 // specs render English text.
 function flattenLocale(value: object, path = ''): Record<string, string> {

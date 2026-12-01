@@ -74,7 +74,7 @@ for (const enabled of [false, true]) {
             );
 
             // Close without a result; the form keeps no desk.
-            await picker.locator('header button[mat-dialog-close]').click();
+            await picker.locator('header button[appDialogClose]').click();
             await expect(picker).toHaveCount(0);
             await expect(form.locator('desk-list-field div[desk]')).toHaveCount(
                 0,

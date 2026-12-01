@@ -3,10 +3,11 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import {
+    clearToasts,
     OrganisationService,
-    setNotifyOutlet,
     settingSignal,
     SettingsService,
+    toasts,
 } from '@placeos/common';
 import {
     EventFormService,
@@ -29,13 +30,6 @@ describe('MeetingFlowSpaceSelectComponent', () => {
     let navigate: any;
     let settings_get: any;
     let org: any;
-    const snackbar = {
-        open: vi.fn(() => ({
-            dismiss: vi.fn(),
-            onAction: () => ({ subscribe: vi.fn() }),
-        })),
-    };
-
     const level_1 = {
         id: 'level-1',
         parent_id: 'bld-1',
@@ -120,8 +114,7 @@ describe('MeetingFlowSpaceSelectComponent', () => {
     });
 
     beforeEach(() => {
-        snackbar.open.mockClear();
-        setNotifyOutlet(snackbar as any, true);
+        clearToasts();
         model = signal({
             date: Date.now(),
             duration: 60,
@@ -265,14 +258,14 @@ describe('MeetingFlowSpaceSelectComponent', () => {
     it('should block continuing without a selected space', () => {
         model.set({ resources: [] });
         spectator.component.continue();
-        expect(snackbar.open).toHaveBeenCalled();
+        expect(toasts().length).toBeGreaterThan(0);
         expect(navigate).not.toHaveBeenCalled();
     });
 
     it('should navigate to the confirm step once a space is selected', () => {
         model.set({ resources: [{ id: 'space-1' }] });
         spectator.component.continue();
-        expect(snackbar.open).not.toHaveBeenCalled();
+        expect(toasts()).toHaveLength(0);
         expect(navigate).toHaveBeenCalledWith(
             [],
             expect.objectContaining({ queryParams: { view: 2 } }),

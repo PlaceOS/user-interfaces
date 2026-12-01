@@ -122,14 +122,14 @@ test('support_issue_types lists each configured issue type in the support form',
     const issueSelect = modal
         .locator('label', { hasText: /^\s*Issue Type\s*$/ })
         .locator('xpath=..')
-        .locator('mat-select');
+        .locator('app-select');
     await expect(issueSelect).toBeVisible();
     await issueSelect.click();
-    const options = staffPage.locator('.cdk-overlay-container mat-option');
+    const options = staffPage.locator('app-option');
     await expect(options).toHaveText(['E2E Issue Alpha', 'E2E Issue Beta']);
     await staffPage.keyboard.press('Escape');
     await modal
-        .locator('fullscreen-modal-shell header button[mat-dialog-close]')
+        .locator('fullscreen-modal-shell header button[appDialogClose]')
         .click();
     await expect(modal).toHaveCount(0);
 });
@@ -159,9 +159,9 @@ test('support_issue_types [] omits the issue type select', async ({
     await expect(
         modal.locator('label', { hasText: /^\s*Issue Type\s*$/ }),
     ).toHaveCount(0);
-    await expect(modal.locator('mat-select')).toHaveCount(1);
+    await expect(modal.locator('app-select')).toHaveCount(1);
     await modal
-        .locator('fullscreen-modal-shell header button[mat-dialog-close]')
+        .locator('fullscreen-modal-shell header button[appDialogClose]')
         .click();
     await expect(modal).toHaveCount(0);
 });

@@ -1,9 +1,7 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { Component, input, Pipe, PipeTransform, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { SpinnerComponent, TooltipDirective } from '@placeos/components';
 import { SignageGroupAdminService } from '../../app/groups/signage-group-admin.service';
 import { SignageGroupMembersComponent } from '../../app/groups/signage-group-members.component';
 import { SignageGroupPermissionsModalComponent } from '../../app/groups/signage-group-permissions-modal.component';
@@ -12,12 +10,12 @@ import { SignageGroupUsersComponent } from '../../app/groups/signage-group-users
 
 function dialogRef(value: unknown) {
     return {
-        afterClosed: () => ({
+        closed: {
             subscribe: (handler: (value: unknown) => void) => {
                 Promise.resolve().then(() => handler(value));
                 return { unsubscribe: vi.fn() };
             },
-        }),
+        },
     };
 }
 
@@ -57,7 +55,7 @@ describe('SignageGroupUsersComponent', () => {
         TestBed.configureTestingModule({
             providers: [
                 { provide: SignageGroupAdminService, useValue: service_stub },
-                { provide: MatDialog, useValue: dialog },
+                { provide: Dialog, useValue: dialog },
             ],
         }).overrideComponent(SignageGroupUsersComponent, {
             set: { template: '', imports: [] },
@@ -71,14 +69,13 @@ describe('SignageGroupUsersComponent', () => {
         TestBed.configureTestingModule({
             providers: [
                 { provide: SignageGroupAdminService, useValue: service_stub },
-                { provide: MatDialog, useValue: dialog },
+                { provide: Dialog, useValue: dialog },
             ],
         }).overrideComponent(SignageGroupMembersComponent, {
             set: {
                 imports: [
-                    MatProgressSpinnerModule,
-                    MatRippleModule,
-                    MatTooltipModule,
+                    SpinnerComponent,
+                    TooltipDirective,
                     IconStubComponent,
                     PermissionLabelsStubComponent,
                     TranslateStubPipe,

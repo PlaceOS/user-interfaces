@@ -1,10 +1,10 @@
 import { signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockProvider } from 'ng-mocks';
 import { of } from 'rxjs';
 
+import { Dialog } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 import { AssetGroupFormComponent } from '../../app/asset-manager/asset-group-form.component';
 import { AssetManagerStateService } from '../../app/asset-manager/asset-manager-state.service';
@@ -28,7 +28,7 @@ describe('AssetGroupFormComponent', () => {
                 editCategory: (...args: any[]) => edit_category(...args),
             } as any),
             MockProvider(Router, { navigate: vi.fn() }),
-            MockProvider(MatDialog, { open: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn() }),
             MockProvider(ActivatedRoute, {
                 queryParamMap: of(new Map()),
             } as any),

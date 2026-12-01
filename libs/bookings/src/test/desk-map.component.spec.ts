@@ -1,13 +1,14 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import { Spectator, createComponentFactory } from '@ngneat/spectator/vitest';
 import { OrganisationService, SettingsService } from '@placeos/common';
 import { createSettingsServiceMock } from '@placeos/common/tests';
-import { MockComponent, MockModule, MockPipe } from 'ng-mocks';
+import { MockComponent, MockPipe } from 'ng-mocks';
 
 import { BuildingPipe } from 'libs/components/src/lib/building.pipe';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
 import { InteractiveMapComponent } from 'libs/components/src/lib/interactive-map.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { BookingFormService } from '../lib/booking-form.service';
@@ -86,8 +87,9 @@ describe('DeskMapComponent', () => {
         ],
         imports: [
             FormsModule,
-            MockModule(MatFormFieldModule),
-            MockModule(MatSelectModule),
+            MockComponent(FormFieldComponent),
+            MockComponent(SelectComponent),
+            MockComponent(OptionComponent),
         ],
     });
 
@@ -120,7 +122,7 @@ describe('DeskMapComponent', () => {
 
     it('should filter desks by the selected level', () => {
         spectator.triggerEventHandler(
-            'mat-select[name="location"]',
+            'app-select[name="location"]',
             'ngModelChange',
             levels[1],
         );

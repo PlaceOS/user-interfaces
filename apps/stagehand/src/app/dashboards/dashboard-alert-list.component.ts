@@ -1,13 +1,12 @@
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { AsyncHandler } from '@placeos/common';
 import {
     IconComponent,
+    ProgressBarComponent,
     SimpleTableComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { DashboardsService } from './dashboards.service';
@@ -17,7 +16,7 @@ import { DashboardsService } from './dashboards.service';
     template: `
         <div class="p-4">
             <!-- Hidden bar keeps its space, so hide it from assistive technology too -->
-            <mat-progress-bar
+            <app-progress-bar
                 class="w-full"
                 aria-label="Loading alerts"
                 [class.opacity-0]="loading().length <= 0"
@@ -77,7 +76,7 @@ import { DashboardsService } from './dashboards.service';
                 <div class="flex w-full space-x-2 p-2">
                     <div
                         class="border-base-200 flex flex-1 space-x-1 rounded-sm border p-2"
-                        matTooltip="Comparison Conditions"
+                        appTooltip="Comparison Conditions"
                     >
                         <div class="flex-1">
                             {{ list?.comparisons?.length }}
@@ -87,7 +86,7 @@ import { DashboardsService } from './dashboards.service';
                     </div>
                     <div
                         class="border-base-200 flex flex-1 space-x-1 rounded-sm border p-2"
-                        matTooltip="Time Dependent Conditions"
+                        appTooltip="Time Dependent Conditions"
                     >
                         <div class="flex-1">
                             {{ list?.time_dependents?.length }}
@@ -104,48 +103,52 @@ import { DashboardsService } from './dashboards.service';
                     <button
                         icon
                         type="button"
-                        matRipple
+                        ripple
                         class="rounded-sm"
                         [attr.aria-label]="
                             'Open actions for alert ' + alert.name
                         "
-                        [matMenuTriggerFor]="menu"
+                        [cdkMenuTriggerFor]="menu"
                     >
                         <icon>more_vert</icon>
                     </button>
-                    <mat-menu #menu="matMenu">
-                        <a
-                            mat-menu-item
-                            [routerLink]="[
-                                '/dashboards',
-                                dashboard()?.id,
-                                'alerts',
-                                'manage',
-                                alert.id,
-                            ]"
-                        >
-                            <div class="flex items-center space-x-2 pr-4">
-                                <icon class="text-xl">edit</icon>
-                                <div>
-                                    {{
-                                        'APP.STAGEHAND.DASHBOARD_ALERTS_EDIT'
-                                            | translate
-                                    }}
+                    <ng-template #menu
+                        ><div cdkMenu>
+                            <a
+                                cdkMenuItem
+                                [routerLink]="[
+                                    '/dashboards',
+                                    dashboard()?.id,
+                                    'alerts',
+                                    'manage',
+                                    alert.id,
+                                ]"
+                            >
+                                <div class="flex items-center space-x-2 pr-4">
+                                    <icon class="text-xl">edit</icon>
+                                    <div>
+                                        {{
+                                            'APP.STAGEHAND.DASHBOARD_ALERTS_EDIT'
+                                                | translate
+                                        }}
+                                    </div>
                                 </div>
-                            </div>
-                        </a>
-                        <button mat-menu-item (click)="remove(alert)">
-                            <div class="flex items-center space-x-2 pr-4">
-                                <icon class="text-error text-xl">delete</icon>
-                                <div>
-                                    {{
-                                        'APP.STAGEHAND.DASHBOARD_ALERTS_REMOVE'
-                                            | translate
-                                    }}
+                            </a>
+                            <button cdkMenuItem (click)="remove(alert)">
+                                <div class="flex items-center space-x-2 pr-4">
+                                    <icon class="text-error text-xl"
+                                        >delete</icon
+                                    >
+                                    <div>
+                                        {{
+                                            'APP.STAGEHAND.DASHBOARD_ALERTS_REMOVE'
+                                                | translate
+                                        }}
+                                    </div>
                                 </div>
-                            </div>
-                        </button>
-                    </mat-menu>
+                            </button>
+                        </div></ng-template
+                    >
                 </div>
             </ng-template>
         </div>
@@ -155,11 +158,12 @@ import { DashboardsService } from './dashboards.service';
         SimpleTableComponent,
         TranslatePipe,
         IconComponent,
-        MatRippleModule,
-        MatMenuModule,
-        MatProgressBarModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
+        ProgressBarComponent,
         RouterModule,
-        MatTooltipModule,
+        TooltipDirective,
     ],
 })
 export class DashboardAlertListComponent

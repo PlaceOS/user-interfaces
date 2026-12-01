@@ -1,7 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatRadioModule } from '@angular/material/radio';
 import { Router, RouterModule } from '@angular/router';
 import { notifyError } from '@placeos/common';
 import { IconComponent, TranslatePipe } from '@placeos/components';
@@ -38,15 +36,30 @@ import { CheckinStateService } from './checkin-state.service';
                         <li>Diarrhoa</li>
                         <li>Loss of taste or smell</li>
                     </ul>
-                    <mat-radio-group
+                    <div
+                        role="radiogroup"
                         aria-labelledby="checkin-covid-symptoms"
-                        [(ngModel)]="symptoms"
+                        class="flex gap-4"
                     >
-                        <mat-radio-button value="true">Yes</mat-radio-button>
-                        <mat-radio-button value="false" class="ml-4"
-                            >No</mat-radio-button
-                        >
-                    </mat-radio-group>
+                        <label class="flex items-center gap-2">
+                            <input
+                                type="radio"
+                                name="covid-symptoms"
+                                value="true"
+                                [(ngModel)]="symptoms"
+                            />
+                            Yes
+                        </label>
+                        <label class="flex items-center gap-2">
+                            <input
+                                type="radio"
+                                name="covid-symptoms"
+                                value="false"
+                                [(ngModel)]="symptoms"
+                            />
+                            No
+                        </label>
+                    </div>
                 </li>
                 <hr class="my-4" />
                 <li>
@@ -55,21 +68,36 @@ import { CheckinStateService } from './checkin-state.service';
                         last 14 days or been asked to self-isolate by a health
                         offical?</span
                     ><br /><br />
-                    <mat-radio-group
+                    <div
+                        role="radiogroup"
                         aria-labelledby="checkin-covid-contact"
-                        [(ngModel)]="contact"
+                        class="flex gap-4"
                     >
-                        <mat-radio-button value="true">Yes</mat-radio-button>
-                        <mat-radio-button value="false" class="ml-4"
-                            >No</mat-radio-button
-                        >
-                    </mat-radio-group>
+                        <label class="flex items-center gap-2">
+                            <input
+                                type="radio"
+                                name="covid-contact"
+                                value="true"
+                                [(ngModel)]="contact"
+                            />
+                            Yes
+                        </label>
+                        <label class="flex items-center gap-2">
+                            <input
+                                type="radio"
+                                name="covid-contact"
+                                value="false"
+                                [(ngModel)]="contact"
+                            />
+                            No
+                        </label>
+                    </div>
                 </li>
             </ol>
-            <button btn matRipple (click)="confirm()">Confirm</button>
+            <button btn ripple (click)="confirm()">Confirm</button>
             <a
                 icon
-                matRipple
+                ripple
                 [attr.aria-label]="'COMMON.CLOSE' | translate"
                 [attr.disabled]="!symptoms() && !contact()"
                 class="absolute top-0 right-0"
@@ -96,8 +124,6 @@ import { CheckinStateService } from './checkin-state.service';
     imports: [
         PageHeadingDirective,
         TranslatePipe,
-        MatRadioModule,
-        MatRippleModule,
         IconComponent,
         RouterModule,
         FormsModule,

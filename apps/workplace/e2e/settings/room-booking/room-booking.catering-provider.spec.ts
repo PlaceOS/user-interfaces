@@ -355,7 +355,7 @@ for (const scenario of SCENARIOS) {
         await expect(list.getByText(scenario.listed)).toHaveCount(1);
         await expect(list.getByText(scenario.absent)).toHaveCount(0);
         // Close without selecting anything; no order is added.
-        await modal.locator('header button[mat-dialog-close]').click();
+        await modal.locator('header button[appDialogClose]').click();
         await expect(modal).toHaveCount(0);
         await expect(
             root.locator('catering-list-field div[order]'),

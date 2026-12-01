@@ -1,13 +1,13 @@
 import { defineGlobalsInjections } from '@ngneat/spectator';
 import { TextDecoder, TextEncoder } from 'util';
 
-import { setNotifyOutlet } from './lib/notifications';
+import { setNotifyLogging } from './lib/notifications';
 import { installTestStorage } from './test-storage';
 
 global.TextEncoder = TextEncoder;
 global.TextDecoder = TextDecoder;
 installTestStorage();
 
-setNotifyOutlet(null, true);
+setNotifyLogging(false);
 
 defineGlobalsInjections({});

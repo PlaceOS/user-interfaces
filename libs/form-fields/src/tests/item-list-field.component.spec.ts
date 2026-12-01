@@ -1,19 +1,21 @@
-import { MatChipInputEvent, MatChipsModule } from '@angular/material/chips';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { MockComponent } from 'ng-mocks';
 import { ItemListFieldComponent } from '../lib/item-list-field.component';
 
-const chipEvent = (input: HTMLInputElement, value: string): MatChipInputEvent =>
-    ({ input, value }) as unknown as MatChipInputEvent;
+/** Write the text into the chip input */
+const typed = (input: HTMLInputElement, value: string) => {
+    input.value = value;
+    return input;
+};
 
 describe('ItemListFieldComponent', () => {
     let spectator: Spectator<ItemListFieldComponent<unknown>>;
     const createComponent = createComponentFactory({
         component: ItemListFieldComponent,
         declarations: [MockComponent(IconComponent)],
-        imports: [MatChipsModule, MatFormFieldModule],
+        imports: [FormFieldComponent],
     });
 
     beforeEach(() => (spectator = createComponent()));
@@ -23,11 +25,14 @@ describe('ItemListFieldComponent', () => {
         expect(spectator.component.value()).toHaveLength(0);
         spectator.typeInElement('MyElement', 'input');
         expect(spectator.component.value()).toHaveLength(0);
-        spectator.component.add(chipEvent(input, input.value));
+        input.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }),
+        );
         spectator.detectChanges();
         expect(spectator.component.value()).toHaveLength(1);
-        expect('mat-chip-row').toExist();
-        expect('mat-chip-row').toContainText('MyElement');
+        expect('.chip').toExist();
+        expect('.chip').toContainText('MyElement');
+        expect(input.value).toBe('');
     });
 
     it('should disable the input when the control is disabled', () => {
@@ -39,9 +44,7 @@ describe('ItemListFieldComponent', () => {
     it('should not allow adding duplicate items', () => {
         const input: HTMLInputElement = spectator.query('input');
         spectator.component.writeValue(['Element1']);
-        spectator.component.add(
-            chipEvent(input, 'Element1, Element2, Element1'),
-        );
+        spectator.component.add(typed(input, 'Element1, Element2, Element1'));
 
         expect(spectator.component.value()).toEqual(['Element1', 'Element2']);
     });
@@ -49,10 +52,9 @@ describe('ItemListFieldComponent', () => {
     it('should allow removing items', () => {
         spectator.component.writeValue(['Element1', 'Element2']);
         spectator.detectChanges();
-        expect('mat-chip-row').toHaveLength(2);
-        spectator.dispatchFakeEvent('mat-chip-row', 'removed');
-        spectator.detectChanges();
-        expect('mat-chip-row').toHaveLength(1);
+        expect('.chip').toHaveLength(2);
+        spectator.click('.chip-action');
+        expect('.chip').toHaveLength(1);
         expect(
             spectator.component.value().find((_) => _ === 'Element1'),
         ).toBeFalsy();
@@ -65,7 +67,7 @@ describe('ItemListFieldComponent', () => {
         const value = ['Element1'];
         const input: HTMLInputElement = spectator.query('input');
         spectator.component.writeValue(value);
-        spectator.component.add(chipEvent(input, 'Element2'));
+        spectator.component.add(typed(input, 'Element2'));
 
         expect(value).toEqual(['Element1']);
         expect(spectator.component.value()).toEqual(['Element1', 'Element2']);
@@ -110,7 +112,7 @@ describe('ItemListFieldComponent', () => {
     it('should still allow adding items that are not suggested', () => {
         const input: HTMLInputElement = spectator.query('input');
         spectator.setInput('options', ['Lobby', 'News']);
-        spectator.component.add(chipEvent(input, 'Cafeteria'));
+        spectator.component.add(typed(input, 'Cafeteria'));
 
         expect(spectator.component.value()).toEqual(['Cafeteria']);
     });

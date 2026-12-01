@@ -12,14 +12,6 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, FormsModule } from '@angular/forms';
 import {
-    MatAutocompleteModule,
-    MatAutocompleteTrigger,
-} from '@angular/material/autocomplete';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import {
     AsyncHandler,
     EMPTY_USER,
     provideValueAccessor,
@@ -28,6 +20,13 @@ import {
 } from '@placeos/common';
 import { authority, queryUsers, showUser } from '@placeos/ts-client';
 
+import {
+    AutocompleteComponent,
+    AutocompleteTriggerDirective,
+} from 'libs/components/src/lib/controls/autocomplete.component';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { UserAvatarComponent } from 'libs/components/src/lib/user-avatar.component';
@@ -39,13 +38,12 @@ import { searchStaff } from 'libs/users/src/lib/staff.fn';
     selector: 'a-user-search-field',
     template: `
         <div class="flex w-full space-x-2">
-            <mat-form-field
-                appearance="outline"
+            <app-form-field
                 class="w-1/2 flex-1"
                 [class.no-subscript]="!error() && !selected_user()"
             >
                 <div
-                    matPrefix
+                    prefix
                     class="mr-2 -ml-1 flex h-8 w-8 items-center justify-center"
                 >
                     @if (selected_user(); as user) {
@@ -60,29 +58,28 @@ import { searchStaff } from 'libs/users/src/lib/staff.fn';
                 <input
                     #input
                     keyboard
-                    matInput
                     [attr.autocomplete]="autocomplete()"
-                    [ngModel]="search_term()"
+                    [ngModel]="search_text()"
                     (ngModelChange)="search_term.set($event)"
                     [disabled]="disabled()"
-                    [matAutocomplete]="auto"
+                    [appAutocomplete]="auto"
                     [placeholder]="placeholder() | translate"
                     [attr.aria-labelledby]="labelled_by() || null"
                     (focus)="selectInputText()"
                     (blur)="resetTerm()"
                 />
                 @if (loading()) {
-                    <mat-spinner matSuffix diameter="24"></mat-spinner>
+                    <app-spinner suffix diameter="24"></app-spinner>
                 }
-                <mat-autocomplete
-                    #auto="matAutocomplete"
+                <app-autocomplete
+                    #auto="appAutocomplete"
                     [displayWith]="displayFn"
-                    (optionSelected)="selectOption($event.option.value)"
+                    (optionSelected)="selectOption($event.value)"
                 >
                     @let user_list = search_results();
                     @let term = search_term();
                     @for (user of user_list; track $index) {
-                        <mat-option [value]="user">
+                        <app-option [value]="user">
                             <div class="flex items-center space-x-2">
                                 <a-user-avatar class="-ml-2" [user]="user" />
                                 <div class="leading-tight">
@@ -92,7 +89,7 @@ import { searchStaff } from 'libs/users/src/lib/staff.fn';
                                     </div>
                                 </div>
                             </div>
-                        </mat-option>
+                        </app-option>
                     }
                     @if (term && allow_externals() && isValidEmail(term)) {
                         <!--
@@ -100,7 +97,7 @@ import { searchStaff } from 'libs/users/src/lib/staff.fn';
                             input on mousedown: blur resets the term, which removes this option
                             before its click
                         -->
-                        <mat-option
+                        <app-option
                             [value]="term"
                             (mousedown)="$event.preventDefault()"
                         >
@@ -108,25 +105,25 @@ import { searchStaff } from 'libs/users/src/lib/staff.fn';
                                 'FORM.USER_SET_EXTERNAL'
                                     | translate: { name: term }
                             }}
-                        </mat-option>
+                        </app-option>
                     }
                     @if (
                         !user_list?.length &&
                         (search_term() || error()) &&
                         !disable_search()
                     ) {
-                        <mat-option disabled>
+                        <app-option disabled>
                             {{ (term ? 'FORM.USER_EMPTY' : '') | translate }}
                             {{ error() }}
-                        </mat-option>
+                        </app-option>
                     }
-                </mat-autocomplete>
-                <mat-error>{{ error() }}</mat-error>
-            </mat-form-field>
+                </app-autocomplete>
+                <div error>{{ error() }}</div>
+            </app-form-field>
             @if (clear()) {
                 <button
                     icon
-                    matRipple
+                    ripple
                     class="border-secondary text-secondary h-12 w-12 rounded-sm border"
                     (click)="clearUser()"
                     [attr.aria-label]="'COMMON.CLEAR' | translate"
@@ -151,11 +148,11 @@ import { searchStaff } from 'libs/users/src/lib/staff.fn';
     imports: [
         CommonModule,
         FormsModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatProgressSpinnerModule,
-        MatAutocompleteModule,
-        MatRippleModule,
+        FormFieldComponent,
+        SpinnerComponent,
+        AutocompleteComponent,
+        AutocompleteTriggerDirective,
+        OptionComponent,
         IconComponent,
         TranslatePipe,
         UserAvatarComponent,
@@ -174,6 +171,14 @@ export class UserSearchFieldComponent
     public readonly search_term = signal<string>('');
     public readonly loading = computed(() => this._search.isLoading());
     public readonly user = signal<User | null>(null);
+    /**
+     * Text of the input. The term holds the picked user after a pick, and
+     * the input shows the name of that user.
+     */
+    public readonly search_text = computed(() => {
+        const term = this.search_term() as string | User | null;
+        return term && typeof term !== 'string' ? this.displayFn(term) : term;
+    });
     public readonly selected_user = computed<User | null>(() => {
         const term = this.search_term() as string | User;
         return term &&
@@ -270,7 +275,9 @@ export class UserSearchFieldComponent
     private _selection_count = 0;
 
     private readonly _input_el = viewChild('input', { read: ElementRef });
-    private readonly _autocomplete_trigger = viewChild(MatAutocompleteTrigger);
+    private readonly _autocomplete_trigger = viewChild(
+        AutocompleteTriggerDirective,
+    );
 
     /**
      * Update the form field value
@@ -363,7 +370,7 @@ export class UserSearchFieldComponent
 
     public dismissAutocomplete() {
         setTimeout(() => {
-            this._autocomplete_trigger()?.closePanel();
+            this._autocomplete_trigger()?.close();
             this.blurInput();
         });
     }

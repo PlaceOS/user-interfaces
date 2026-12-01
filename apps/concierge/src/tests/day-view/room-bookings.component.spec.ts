@@ -1,9 +1,5 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
 import {
     createRoutingFactory,
     SpectatorRouting,
@@ -13,7 +9,13 @@ import { PaymentsService } from '@placeos/payments';
 import { MockProvider } from 'ng-mocks';
 import { timer } from 'rxjs';
 
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { Router } from '@angular/router';
+import {
+    OptionComponent,
+    SelectComponent,
+    SpinnerComponent,
+} from '@placeos/components';
 import { EventsStateService } from '../../app/day-view/events-state.service';
 import { RoomBookingsComponent } from '../../app/day-view/room-bookings.component';
 
@@ -61,10 +63,12 @@ describe('RoomBookingsComponent', () => {
         ],
         imports: [
             FormsModule,
-            MatSelectModule,
-            MatMenuModule,
-            MatCheckboxModule,
-            MatProgressSpinnerModule,
+            SelectComponent,
+            OptionComponent,
+            CdkMenu,
+            CdkMenuItem,
+            CdkMenuTrigger,
+            SpinnerComponent,
         ],
     });
 

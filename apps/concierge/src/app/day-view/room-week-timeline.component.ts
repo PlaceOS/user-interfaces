@@ -1,6 +1,5 @@
 import { CommonModule, DatePipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import {
     AsyncHandler,
     CalendarEvent,
@@ -118,7 +117,7 @@ import { isActiveRoomTimelineEvent } from './room-timeline.utilities';
                     >
                         @for (event of events()[date] || []; track event) {
                             <button
-                                matRipple
+                                ripple
                                 class="hover:bg-base-200 flex w-full space-x-2 rounded-sm p-2 text-left"
                                 (click)="viewEvent(event)"
                             >
@@ -191,7 +190,6 @@ import { isActiveRoomTimelineEvent } from './room-timeline.utilities';
     ],
     imports: [
         CommonModule,
-        MatRippleModule,
         RoomBookingSearchComponent,
         DateOptionsComponent,
         TranslatePipe,

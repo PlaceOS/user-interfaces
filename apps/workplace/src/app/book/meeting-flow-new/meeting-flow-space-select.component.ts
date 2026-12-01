@@ -3,9 +3,6 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, inject, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import {
     flatten,
@@ -19,8 +16,11 @@ import {
 } from '@placeos/common';
 import {
     BuildingPipe,
+    FormFieldComponent,
     IconComponent,
     LevelPipe,
+    OptionComponent,
+    SelectComponent,
     SettingsToggleComponent,
     TranslatePipe,
 } from '@placeos/components';
@@ -57,7 +57,7 @@ import { ROOM_CAPACITY_OPTIONS, roomCapacityFilters } from './room-capacity';
                 </div>
                 <button
                     icon
-                    matRipple
+                    ripple
                     class="sm:hidden"
                     [attr.aria-label]="'COMMON.FILTERS' | translate"
                     [attr.aria-expanded]="filters_open()"
@@ -91,8 +91,8 @@ import { ROOM_CAPACITY_OPTIONS, roomCapacityFilters } from './room-capacity';
                             'COMMON.LOCATION' | translate
                         }}</label>
                         @if (use_region() && regions()?.length) {
-                            <mat-form-field appearance="outline" class="w-full">
-                                <mat-select
+                            <app-form-field class="w-full">
+                                <app-select
                                     name="region"
                                     [ngModel]="region"
                                     (ngModelChange)="setRegion($event)"
@@ -102,16 +102,16 @@ import { ROOM_CAPACITY_OPTIONS, roomCapacityFilters } from './room-capacity';
                                     "
                                 >
                                     @for (reg of regions(); track reg) {
-                                        <mat-option [value]="reg">
+                                        <app-option [value]="reg">
                                             {{ reg.display_name || reg.name }}
-                                        </mat-option>
+                                        </app-option>
                                     }
-                                </mat-select>
-                            </mat-form-field>
+                                </app-select>
+                            </app-form-field>
                         }
                         @if (!use_region() && buildings()?.length > 1) {
-                            <mat-form-field appearance="outline" class="w-full">
-                                <mat-select
+                            <app-form-field class="w-full">
+                                <app-select
                                     name="building"
                                     [ngModel]="building()"
                                     (ngModelChange)="setBuilding($event)"
@@ -122,16 +122,16 @@ import { ROOM_CAPACITY_OPTIONS, roomCapacityFilters } from './room-capacity';
                                     "
                                 >
                                     @for (bld of buildings(); track bld) {
-                                        <mat-option [value]="bld">
+                                        <app-option [value]="bld">
                                             {{ bld.display_name || bld.name }}
-                                        </mat-option>
+                                        </app-option>
                                     }
-                                </mat-select>
-                            </mat-form-field>
+                                </app-select>
+                            </app-form-field>
                         }
                         @if (view() === 'list') {
-                            <mat-form-field appearance="outline" class="w-full">
-                                <mat-select
+                            <app-form-field class="w-full">
+                                <app-select
                                     name="location-multi"
                                     [ngModel]="options()?.zones"
                                     (ngModelChange)="
@@ -144,7 +144,7 @@ import { ROOM_CAPACITY_OPTIONS, roomCapacityFilters } from './room-capacity';
                                     [multiple]="true"
                                 >
                                     @for (lvl of levels(); track lvl) {
-                                        <mat-option [value]="lvl.id">
+                                        <app-option [value]="lvl.id">
                                             <div class="flex flex-col-reverse">
                                                 @if (use_region()) {
                                                     <div
@@ -168,16 +168,16 @@ import { ROOM_CAPACITY_OPTIONS, roomCapacityFilters } from './room-capacity';
                                                     }}
                                                 </div>
                                             </div>
-                                        </mat-option>
+                                        </app-option>
                                     }
-                                </mat-select>
-                            </mat-form-field>
+                                </app-select>
+                            </app-form-field>
                         }
                         <label for="capacity">{{
                             'COMMON.CAPACITY' | translate
                         }}</label>
-                        <mat-form-field appearance="outline" class="w-full">
-                            <mat-select
+                        <app-form-field class="w-full">
+                            <app-select
                                 name="capacity"
                                 [ngModel]="filters()?.capacity ?? -1"
                                 (ngModelChange)="setCapacity($event)"
@@ -187,12 +187,12 @@ import { ROOM_CAPACITY_OPTIONS, roomCapacityFilters } from './room-capacity';
                                     opt of capacity_options;
                                     track opt.value
                                 ) {
-                                    <mat-option [value]="opt.value">
+                                    <app-option [value]="opt.value">
                                         {{ opt.label | translate }}
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                        </mat-form-field>
+                            </app-select>
+                        </app-form-field>
                         <label for="date">{{ 'FORM.DATE' | translate }}</label>
                         <date-field [formField]="form.date" [to]="end_date()" />
                         @if (allow_all_day()) {
@@ -337,7 +337,7 @@ import { ROOM_CAPACITY_OPTIONS, roomCapacityFilters } from './room-capacity';
                             @if (feature_list.length > 1) {
                                 <button
                                     btn
-                                    matRipple
+                                    ripple
                                     name="clear-space-filters"
                                     class="mr-2 mb-2 min-h-8"
                                     (click)="removeAllFeatures()"
@@ -380,7 +380,7 @@ import { ROOM_CAPACITY_OPTIONS, roomCapacityFilters } from './room-capacity';
                                     <p class="truncate">{{ feat }}</p>
                                     <button
                                         icon
-                                        matRipple
+                                        ripple
                                         name="remove-space-filter"
                                         class="-mr-4"
                                         [attr.aria-label]="
@@ -397,7 +397,7 @@ import { ROOM_CAPACITY_OPTIONS, roomCapacityFilters } from './room-capacity';
                         <div class="space-y-2">
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 class="w-full space-x-2"
                                 [class.inverse]="view() !== 'list'"
                                 (click)="view.set('list')"
@@ -409,7 +409,7 @@ import { ROOM_CAPACITY_OPTIONS, roomCapacityFilters } from './room-capacity';
                             </button>
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 class="w-full space-x-2"
                                 [class.inverse]="view() !== 'map'"
                                 (click)="setMapView()"
@@ -470,7 +470,7 @@ import { ROOM_CAPACITY_OPTIONS, roomCapacityFilters } from './room-capacity';
                     </h3>
                     <button
                         icon
-                        matRipple
+                        ripple
                         [attr.aria-label]="'COMMON.CLOSE' | translate"
                         (click)="filters_open.set(false)"
                     >
@@ -485,8 +485,8 @@ import { ROOM_CAPACITY_OPTIONS, roomCapacityFilters } from './room-capacity';
                         'COMMON.LOCATION' | translate
                     }}</label>
                     @if (use_region() && regions()?.length) {
-                        <mat-form-field appearance="outline" class="w-full">
-                            <mat-select
+                        <app-form-field class="w-full">
+                            <app-select
                                 name="region"
                                 [ngModel]="region"
                                 (ngModelChange)="setRegion($event)"
@@ -494,16 +494,16 @@ import { ROOM_CAPACITY_OPTIONS, roomCapacityFilters } from './room-capacity';
                                 [placeholder]="'COMMON.REGION_ANY' | translate"
                             >
                                 @for (reg of regions(); track reg) {
-                                    <mat-option [value]="reg">
+                                    <app-option [value]="reg">
                                         {{ reg.display_name || reg.name }}
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                        </mat-form-field>
+                            </app-select>
+                        </app-form-field>
                     }
                     @if (!use_region() && buildings()?.length > 1) {
-                        <mat-form-field appearance="outline" class="w-full">
-                            <mat-select
+                        <app-form-field class="w-full">
+                            <app-select
                                 name="building"
                                 [ngModel]="building()"
                                 (ngModelChange)="setBuilding($event)"
@@ -513,16 +513,16 @@ import { ROOM_CAPACITY_OPTIONS, roomCapacityFilters } from './room-capacity';
                                 "
                             >
                                 @for (bld of buildings(); track bld) {
-                                    <mat-option [value]="bld">
+                                    <app-option [value]="bld">
                                         {{ bld.display_name || bld.name }}
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                        </mat-form-field>
+                            </app-select>
+                        </app-form-field>
                     }
                     @if (view() === 'list') {
-                        <mat-form-field appearance="outline" class="w-full">
-                            <mat-select
+                        <app-form-field class="w-full">
+                            <app-select
                                 name="location-multi-mobile"
                                 [ngModel]="options()?.zones"
                                 (ngModelChange)="setOptions({ zones: $event })"
@@ -531,7 +531,7 @@ import { ROOM_CAPACITY_OPTIONS, roomCapacityFilters } from './room-capacity';
                                 [multiple]="true"
                             >
                                 @for (lvl of levels(); track lvl) {
-                                    <mat-option [value]="lvl.id">
+                                    <app-option [value]="lvl.id">
                                         <div class="flex flex-col-reverse">
                                             @if (use_region()) {
                                                 <div class="text-xs opacity-30">
@@ -552,28 +552,28 @@ import { ROOM_CAPACITY_OPTIONS, roomCapacityFilters } from './room-capacity';
                                                 }}
                                             </div>
                                         </div>
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                        </mat-form-field>
+                            </app-select>
+                        </app-form-field>
                     }
                     <label for="capacity">{{
                         'COMMON.CAPACITY' | translate
                     }}</label>
-                    <mat-form-field appearance="outline" class="w-full">
-                        <mat-select
+                    <app-form-field class="w-full">
+                        <app-select
                             name="capacity-mobile"
                             [ngModel]="filters()?.capacity ?? -1"
                             (ngModelChange)="setCapacity($event)"
                             [ngModelOptions]="{ standalone: true }"
                         >
                             @for (opt of capacity_options; track opt.value) {
-                                <mat-option [value]="opt.value">
+                                <app-option [value]="opt.value">
                                     {{ opt.label | translate }}
-                                </mat-option>
+                                </app-option>
                             }
-                        </mat-select>
-                    </mat-form-field>
+                        </app-select>
+                    </app-form-field>
                     <label for="date">{{ 'FORM.DATE' | translate }}</label>
                     <date-field [formField]="form.date" [to]="end_date()" />
                     @if (allow_all_day()) {
@@ -699,7 +699,7 @@ import { ROOM_CAPACITY_OPTIONS, roomCapacityFilters } from './room-capacity';
         >
             <a
                 btn
-                matRipple
+                ripple
                 class="inverse w-40 cursor-pointer"
                 [routerLink]="[]"
                 [queryParams]="{ view: 0 }"
@@ -708,7 +708,7 @@ import { ROOM_CAPACITY_OPTIONS, roomCapacityFilters } from './room-capacity';
             </a>
             <button
                 btn
-                matRipple
+                ripple
                 class="w-40"
                 [disabled]="unavailable_selection().length > 0"
                 (click)="continue()"
@@ -759,10 +759,10 @@ import { ROOM_CAPACITY_OPTIONS, roomCapacityFilters } from './room-capacity';
     imports: [
         CdkScrollable,
         CommonModule,
-        MatRippleModule,
         IconComponent,
-        MatFormFieldModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         DateFieldComponent,
         TimeFieldComponent,
         DurationFieldComponent,

@@ -1,12 +1,12 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 import { signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockProvider } from 'ng-mocks';
 
-import { setNotifyOutlet } from '@placeos/common';
+import { clearToasts, toasts } from '@placeos/common';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { LevelListComponent } from '../../app/level-manager/level-list.component';
 import { LevelManagementService } from '../../app/level-manager/level-management.service';
 import { BookingPanelSettingsModalComponent } from '../../app/ui/app-settings/booking-panel-settings-modal.component';
@@ -16,7 +16,6 @@ describe('LevelListComponent', () => {
     let manager: any;
     let copy: any;
     let navigate: any;
-    let notify_open: ReturnType<typeof vi.fn>;
 
     const createComponent = createComponentFactory({
         component: LevelListComponent,
@@ -25,17 +24,13 @@ describe('LevelListComponent', () => {
         providers: [
             MockProvider(LevelManagementService, {}),
             MockProvider(Clipboard, {}),
-            MockProvider(MatDialog, { open: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn() }),
             MockProvider(Router, { navigate: vi.fn() }),
         ],
     });
 
     beforeEach(() => {
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         manager = {
             filtered_levels: signal([{ id: 'lvl-1' }]),
             editLevel: vi.fn(),
@@ -47,13 +42,13 @@ describe('LevelListComponent', () => {
             providers: [
                 { provide: LevelManagementService, useValue: manager },
                 { provide: Clipboard, useValue: { copy } },
-                { provide: MatDialog, useValue: { open: vi.fn() } },
+                { provide: Dialog, useValue: { open: vi.fn() } },
                 { provide: Router, useValue: { navigate } },
             ],
         });
     });
 
-    afterEach(() => setNotifyOutlet(null, true));
+    afterEach(() => clearToasts());
 
     it('should expose the filtered levels from the manager', () => {
         expect(spectator.component.levels()).toEqual([{ id: 'lvl-1' }]);
@@ -74,22 +69,20 @@ describe('LevelListComponent', () => {
 
     it('should notify only when the id copy succeeds', () => {
         spectator.component.copyToClipboard('lvl-1');
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['success'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'success' }),
         );
 
-        notify_open.mockClear();
+        clearToasts();
         copy.mockReturnValue(false);
         spectator.component.copyToClipboard('lvl-1');
-        expect(notify_open).not.toHaveBeenCalled();
+        expect(toasts()).toEqual([]);
     });
 
     it('should open the booking panel settings modal for the level', async () => {
         const level = { id: 'lvl-1', name: 'Level 1' };
         await spectator.component.editBookingPanelSettings(level);
-        expect(spectator.inject(MatDialog).open).toHaveBeenCalledWith(
+        expect(spectator.inject(Dialog).open).toHaveBeenCalledWith(
             BookingPanelSettingsModalComponent,
             { data: { zone: level } },
         );

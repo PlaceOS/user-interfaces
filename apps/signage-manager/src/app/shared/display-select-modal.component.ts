@@ -1,7 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialogModule } from '@angular/material/dialog';
-import { IconComponent } from '@placeos/components';
+import { DialogCloseDirective, IconComponent } from '@placeos/components';
 import { PlaceSystem } from '@placeos/ts-client';
 import { SignageDisplayService } from '../displays/signage-display.service';
 import { byDisplayName, PagedSearch } from './paged-search';
@@ -24,9 +22,9 @@ import {
             <ng-template [pickerItem]="list" let-display>
                 <button
                     type="button"
-                    matRipple
+                    ripple
                     class="border-base-300 hover:bg-base-200 z-0 flex h-16 w-full items-center space-x-2 rounded-sm border p-2 text-left"
-                    [mat-dialog-close]="display.id"
+                    [appDialogClose]="display.id"
                 >
                     <icon class="text-base-content/60 shrink-0 text-2xl"
                         >tv</icon
@@ -46,8 +44,7 @@ import {
         </picker-modal>
     `,
     imports: [
-        MatRippleModule,
-        MatDialogModule,
+        DialogCloseDirective,
         IconComponent,
         PickerModalComponent,
         PickerItemDirective,

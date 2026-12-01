@@ -117,9 +117,9 @@ for (const enabled of [false, true]) {
                     0,
                 );
             else expect(audit.fixtures['prepared guest'] ?? 0).toBe(0);
-            await expect(
-                root.locator('a-user-list-field mat-chip-row'),
-            ).toHaveCount(0);
+            await expect(root.locator('a-user-list-field .chip')).toHaveCount(
+                0,
+            );
             await input.press('Escape');
             await untouchedRoom(staffPage);
         },

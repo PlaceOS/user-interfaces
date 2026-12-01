@@ -1,3 +1,4 @@
+import { Dialog, DialogRef } from '@angular/cdk/dialog';
 import {
     Component,
     OnDestroy,
@@ -7,13 +8,6 @@ import {
     signal,
 } from '@angular/core';
 import { ControlValueAccessor, FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MatDialog,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatRadioModule } from '@angular/material/radio';
 import {
     OrganisationService,
     SETTING_KEYS,
@@ -29,6 +23,8 @@ import { SpaceSelectModalComponent } from 'libs/events/src/lib/space-select-moda
 
 const EMPTY_FAVS: string[] = [];
 
+let next_id = 0;
+
 @Component({
     selector: `space-list-field`,
     template: `
@@ -40,35 +36,62 @@ const EMPTY_FAVS: string[] = [];
                         }}<span>*</span>
                     </label>
                     <div class="flex items-center">
-                        <mat-radio-group
-                            [disabled]="disabled()"
+                        <div
+                            role="radiogroup"
                             [attr.aria-label]="
                                 'CALENDAR_EVENT.SPACE_SELECT_SIZE' | translate
                             "
-                            class="space-x-4"
-                            [ngModel]="room_size()"
-                            (ngModelChange)="room_size.set($event)"
-                            [ngModelOptions]="{ standalone: true }"
+                            class="flex items-center gap-4"
                         >
-                            <mat-radio-button [value]="1">
+                            <label class="flex items-center gap-2">
+                                <input
+                                    type="radio"
+                                    [name]="radio_name"
+                                    [attr.name]="radio_name"
+                                    [value]="1"
+                                    [disabled]="disabled()"
+                                    [ngModel]="room_size()"
+                                    (ngModelChange)="room_size.set($event)"
+                                    [ngModelOptions]="{ standalone: true }"
+                                />
                                 {{
                                     'CALENDAR_EVENT.SPACE_SELECT_SIZE_1'
                                         | translate
                                 }}
-                            </mat-radio-button>
-                            <mat-radio-button [value]="4">
+                            </label>
+                            <label class="flex items-center gap-2">
+                                <input
+                                    type="radio"
+                                    [name]="radio_name"
+                                    [attr.name]="radio_name"
+                                    [value]="4"
+                                    [disabled]="disabled()"
+                                    [ngModel]="room_size()"
+                                    (ngModelChange)="room_size.set($event)"
+                                    [ngModelOptions]="{ standalone: true }"
+                                />
                                 {{
                                     'CALENDAR_EVENT.SPACE_SELECT_SIZE_X'
                                         | translate: { count: 4 }
                                 }}
-                            </mat-radio-button>
-                            <mat-radio-button [value]="10">
+                            </label>
+                            <label class="flex items-center gap-2">
+                                <input
+                                    type="radio"
+                                    [name]="radio_name"
+                                    [attr.name]="radio_name"
+                                    [value]="10"
+                                    [disabled]="disabled()"
+                                    [ngModel]="room_size()"
+                                    (ngModelChange)="room_size.set($event)"
+                                    [ngModelOptions]="{ standalone: true }"
+                                />
                                 {{
                                     'CALENDAR_EVENT.SPACE_SELECT_SIZE_X'
                                         | translate: { count: 10 }
                                 }}
-                            </mat-radio-button>
-                        </mat-radio-group>
+                            </label>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -129,7 +152,7 @@ const EMPTY_FAVS: string[] = [];
                         >
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 name="edit-space"
                                 class="clear"
                                 [disabled]="disabled()"
@@ -142,7 +165,7 @@ const EMPTY_FAVS: string[] = [];
                             </button>
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 name="remove-space"
                                 class="clear"
                                 [disabled]="disabled()"
@@ -157,7 +180,7 @@ const EMPTY_FAVS: string[] = [];
                     </div>
                     <button
                         icon
-                        matRipple
+                        ripple
                         name="toggle-space-favourite"
                         class="absolute top-1 right-1"
                         [disabled]="disabled()"
@@ -185,7 +208,7 @@ const EMPTY_FAVS: string[] = [];
         </div>
         <button
             btn
-            matRipple
+            ripple
             name="add-space"
             class="inverse mt-2 w-full"
             [disabled]="disabled()"
@@ -200,12 +223,9 @@ const EMPTY_FAVS: string[] = [];
     styles: [``],
     providers: [provideValueAccessor(() => SpaceListFieldComponent)],
     imports: [
-        MatRadioModule,
         FormsModule,
         IconComponent,
-        MatRippleModule,
         TranslatePipe,
-        MatDialogModule,
         AuthenticatedImageDirective,
     ],
 })
@@ -214,14 +234,16 @@ export class SpaceListFieldComponent
 {
     private _settings = inject(SettingsService);
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
 
     readonly multiday = input(false);
+    /** Shared `name` of the room size radios, unique to each field */
+    public readonly radio_name = `space-list-size-${next_id++}`;
     public readonly room_size = signal(4);
     public readonly spaces = signal<Space[]>([]);
     public readonly space_list = this.spaces.asReadonly();
     public readonly disabled = signal(false);
-    public _dialog_ref?: MatDialogRef<SpaceSelectModalComponent>;
+    public _dialog_ref?: DialogRef<unknown, SpaceSelectModalComponent>;
 
     private _onChange: (_: Space[]) => void;
     private _onTouch: (_: Space[]) => void;
@@ -256,7 +278,7 @@ export class SpaceListFieldComponent
                 multiday: this.multiday(),
             },
         });
-        this._dialog_ref.afterClosed().subscribe(() => {
+        this._dialog_ref.closed.subscribe(() => {
             this.setValue(this._dialog_ref?.componentInstance?.selected());
             this._dialog_ref = undefined;
         });

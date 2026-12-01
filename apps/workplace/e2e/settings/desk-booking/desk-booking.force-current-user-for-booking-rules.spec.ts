@@ -274,7 +274,7 @@ for (const enabled of [false, true]) {
             await expect
                 .poll(() => audit.fixtures['empty booked desk resources'] ?? 0)
                 .toBeGreaterThan(0);
-            await expect(list.locator('mat-spinner')).toHaveCount(0);
+            await expect(list.locator('app-spinner')).toHaveCount(0);
             await expect(list.locator('li[item]')).toHaveCount(enabled ? 1 : 0);
             if (enabled) await expect(list).toContainText(DESK);
             await untouchedDesk(staffPage);

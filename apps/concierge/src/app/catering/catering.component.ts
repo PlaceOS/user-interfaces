@@ -1,5 +1,4 @@
 import { Component, OnDestroy, inject, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 
 import {
@@ -46,7 +45,7 @@ import { CateringTopbarComponent } from './catering-topbar.component';
                                     class="flex flex-1 flex-wrap items-center justify-center"
                                 >
                                     <a
-                                        matRipple
+                                        ripple
                                         class="bg-base-100 flex flex-col items-center rounded-sm text-black shadow-sm"
                                         routerLink="/book/catering/menu"
                                     >
@@ -69,7 +68,7 @@ import { CateringTopbarComponent } from './catering-topbar.component';
                                         </div>
                                     </a>
                                     <a
-                                        matRipple
+                                        ripple
                                         class="bg-base-100 flex flex-col items-center rounded-sm text-black shadow-sm"
                                         routerLink="/book/catering/orders"
                                     >
@@ -129,7 +128,6 @@ import { CateringTopbarComponent } from './catering-topbar.component';
     ],
     imports: [
         ApplicationSidebarComponent,
-        MatRippleModule,
         RouterModule,
         CateringTopbarComponent,
         TranslatePipe,

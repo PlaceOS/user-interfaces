@@ -1,3 +1,4 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
 import {
     Component,
@@ -10,12 +11,6 @@ import {
     WritableSignal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
     AsyncHandler,
@@ -27,8 +22,12 @@ import {
 } from '@placeos/common';
 import {
     BindingDirective,
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
     SimpleTableComponent,
+    TooltipDirective,
     ViewportVisibilityComponent,
 } from '@placeos/components';
 import {
@@ -88,39 +87,32 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
             </div>
             <div class="flex items-start space-x-4 px-4">
                 <div class="flex-1">
-                    <mat-form-field
-                        appearance="outline"
-                        class="no-subscript bg-base-100 w-full"
-                    >
-                        <icon matPrefix class="relative -left-2 text-2xl"
+                    <app-form-field class="no-subscript bg-base-100 w-full">
+                        <icon prefix class="relative -left-2 text-2xl"
                             >search</icon
                         >
                         <input
                             id="remote-support-search"
-                            matInput
                             aria-label="Search rooms"
                             [(ngModel)]="search_term"
                             placeholder="Search rooms..."
                         />
-                    </mat-form-field>
+                    </app-form-field>
                 </div>
                 <div>
-                    <mat-form-field
-                        appearance="outline"
-                        class="no-subscript bg-base-100"
-                    >
-                        <mat-select
+                    <app-form-field class="no-subscript bg-base-100">
+                        <app-select
                             id="remote-support-state"
                             aria-label="Room state"
                             placeholder="All Rooms"
                             [(ngModel)]="state"
                         >
-                            <mat-option>All Rooms</mat-option>
-                            <mat-option value="in_use">In Use</mat-option>
-                            <mat-option value="available">Available</mat-option>
-                            <mat-option value="issues">Has Issues</mat-option>
-                        </mat-select>
-                    </mat-form-field>
+                            <app-option>All Rooms</app-option>
+                            <app-option value="in_use">In Use</app-option>
+                            <app-option value="available">Available</app-option>
+                            <app-option value="issues">Has Issues</app-option>
+                        </app-select>
+                    </app-form-field>
                 </div>
             </div>
             <div class="overflow-auto p-4">
@@ -257,7 +249,7 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                         <button
                             snap
                             type="button"
-                            matRipple
+                            ripple
                             class="border-base-300 bg-base-300 hover:border-info relative m-2 flex h-16 w-16 items-center justify-center overflow-hidden rounded-sm border hover:border-2"
                             (click)="openCameraSnapshot(space)"
                             (mouseenter)="setHovering(true)"
@@ -268,7 +260,7 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                                 'View camera feed for ' +
                                 (space.display_name || space.name)
                             "
-                            matTooltip="View Camera Feed"
+                            appTooltip="View Camera Feed"
                         >
                             <div viewport-only class="h-full w-full">
                                 <camera-image
@@ -331,7 +323,7 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                     <div class="flex space-x-2 p-2">
                         <a
                             icon
-                            matRipple
+                            ripple
                             [attr.aria-label]="
                                 'Manage room ' + (row.display_name || row.name)
                             "
@@ -343,14 +335,14 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                             "
                             target="_blank"
                             rel="noopener noreferrer"
-                            matTooltip="Manage Room"
+                            appTooltip="Manage Room"
                             class="rounded-sm"
                         >
                             <icon class="text-2xl">build</icon>
                         </a>
                         <a
                             icon
-                            matRipple
+                            ripple
                             [attr.aria-label]="
                                 'Control room ' + (row.display_name || row.name)
                             "
@@ -360,7 +352,7 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                             "
                             target="_blank"
                             rel="noopener noreferrer"
-                            matTooltip="Control Room"
+                            appTooltip="Control Room"
                             class="rounded-sm"
                         >
                             <icon class="text-2xl">devices</icon>
@@ -387,17 +379,16 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
     ],
     imports: [
         CommonModule,
-        MatRippleModule,
         IconComponent,
         BindingDirective,
         SimpleTableComponent,
-        MatFormFieldModule,
-        MatSelectModule,
-        MatInputModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         StagehandPageComponent,
         PulseOnChangeDirective,
         FormsModule,
-        MatTooltipModule,
+        TooltipDirective,
         ViewportVisibilityComponent,
         CameraImageComponent,
     ],
@@ -408,7 +399,7 @@ export class RemoteSupportComponent extends AsyncHandler implements OnInit {
     private readonly _router = inject(Router);
     private readonly _route = inject(ActivatedRoute);
     private readonly _destroy_ref = inject(DestroyRef);
-    private readonly _dialog = inject(MatDialog);
+    private readonly _dialog = inject(Dialog);
     private _initialized = signal(false);
 
     public readonly is_eduction = settingSignal('educational_environment');

@@ -1,6 +1,6 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import {
     FullscreenModalShellComponent,
     SettingsToggleComponent,
@@ -52,6 +52,12 @@ export const GROUP_PERMISSION_FLAGS = [
     },
 ];
 
+/** Result of the group permissions modal */
+export interface GroupPermissionsResult {
+    permissions: number;
+    deny: boolean;
+}
+
 @Component({
     selector: 'signage-group-permissions-modal',
     template: `
@@ -94,15 +100,18 @@ export const GROUP_PERMISSION_FLAGS = [
 })
 export class SignageGroupPermissionsModalComponent {
     private readonly _dialog_ref =
-        inject<MatDialogRef<SignageGroupPermissionsModalComponent>>(
-            MatDialogRef,
-        );
+        inject<
+            DialogRef<
+                GroupPermissionsResult,
+                SignageGroupPermissionsModalComponent
+            >
+        >(DialogRef);
     public readonly data = inject<{
         title?: string;
         permissions: number;
         deny?: boolean;
         show_deny?: boolean;
-    }>(MAT_DIALOG_DATA);
+    }>(DIALOG_DATA);
     public readonly permissions = GROUP_PERMISSION_FLAGS;
     public readonly value = signal(+this.data.permissions || 0);
     public readonly deny = signal(!!this.data.deny);

@@ -1,3 +1,4 @@
+import { Dialog } from '@angular/cdk/dialog';
 import {
     Component,
     computed,
@@ -8,9 +9,6 @@ import {
     signal,
     viewChild,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import {
     BuildingLevel,
@@ -24,6 +22,7 @@ import {
 import {
     IconComponent,
     openConfirmModal,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import {
@@ -107,9 +106,9 @@ function localised(
         >
             <a
                 icon
-                matRipple
+                ripple
                 routerLink="/map-management"
-                [matTooltip]="'APP.CONCIERGE.MAPS_BACK' | translate"
+                [appTooltip]="'APP.CONCIERGE.MAPS_BACK' | translate"
                 [attr.aria-label]="'APP.CONCIERGE.MAPS_BACK' | translate"
             >
                 <icon>arrow_back</icon>
@@ -129,7 +128,7 @@ function localised(
             @if (bindings_incomplete()) {
                 <span
                     class="bg-warning/20 text-base-content ml-2 inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium"
-                    [matTooltip]="failed_sources().join(', ')"
+                    [appTooltip]="failed_sources().join(', ')"
                 >
                     <icon class="text-base">link_off</icon>
                     {{ 'APP.CONCIERGE.MAPS_BINDINGS_INCOMPLETE' | translate }}
@@ -161,7 +160,7 @@ function localised(
                 }
                 <a
                     btn
-                    matRipple
+                    ripple
                     class="clear"
                     target="_blank"
                     rel="opener"
@@ -176,7 +175,7 @@ function localised(
                 </a>
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="inverse"
                     [disabled]="!dirty() || !!saving()"
                     (click)="discard()"
@@ -185,7 +184,7 @@ function localised(
                 </button>
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="w-32"
                     [disabled]="!dirty() || !!saving()"
                     (click)="save()"
@@ -237,8 +236,7 @@ function localised(
     ],
     imports: [
         RouterModule,
-        MatRippleModule,
-        MatTooltipModule,
+        TooltipDirective,
         IconComponent,
         TranslatePipe,
         MapEditorComponent,
@@ -248,7 +246,7 @@ function localised(
 export class MapEditorPageComponent implements OnInit, HasUnsavedChanges {
     private readonly _route = inject(ActivatedRoute);
     private readonly _org = inject(OrganisationService);
-    private readonly _dialog = inject(MatDialog);
+    private readonly _dialog = inject(Dialog);
     private readonly _manager = inject(MapManagementService);
     private readonly _destroy = inject(DestroyRef);
 

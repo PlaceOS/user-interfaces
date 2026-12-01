@@ -7,7 +7,7 @@ vi.mock('@placeos/ts-client', { spy: true });
 
 import { queryModules, systemModuleState } from '@placeos/ts-client';
 
-import { setNotifyOutlet } from '@placeos/common';
+import { clearToasts, toasts } from '@placeos/common';
 import {
     AlertConditionComparisonFormComponent,
     calculateModuleIndex,
@@ -39,30 +39,23 @@ const flush = () => new Promise((resolve) => setTimeout(resolve));
 
 describe('AlertConditionComparisonFormComponent', () => {
     let spectator: Spectator<AlertConditionComparisonFormComponent>;
-    let notify_open: ReturnType<typeof vi.fn>;
 
     const create_component = createComponentFactory({
         component: AlertConditionComparisonFormComponent,
         shallow: true,
         // Disable the zoneless auto-tick: these tests assert on component
         // signals/methods, not the DOM. Auto change-detection would render the
-        // experimental signal-forms + mat-select template and emit benign async
+        // experimental signal-forms + app-select template and emit benign async
         // rxjs/material errors that vitest reports as unhandled.
         providers: [{ provide: ComponentFixtureAutoDetect, useValue: false }],
     });
 
     beforeEach(() => {
         vi.clearAllMocks();
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         spectator = create_component({ detectChanges: false });
         spectator.component.ngOnInit();
     });
-
-    afterEach(() => setNotifyOutlet(null, true));
 
     describe('calculateModuleIndex', () => {
         it('numbers modules that share a class in list order', () => {
@@ -195,7 +188,7 @@ describe('AlertConditionComparisonFormComponent', () => {
             spectator.component.loadSystemStatusVariables('Display_1', 'left');
             await flush();
 
-            expect(notify_open).toHaveBeenCalled();
+            expect(toasts().length).toBeGreaterThan(0);
         });
     });
 

@@ -1,3 +1,4 @@
+import { Dialog } from '@angular/cdk/dialog';
 import {
     computed,
     inject,
@@ -6,7 +7,6 @@ import {
     Signal,
     signal,
 } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { notifySuccess } from '@placeos/common';
 import {
     removeQuestion,
@@ -33,7 +33,7 @@ export interface QuestionFilters {
     providedIn: 'root',
 })
 export class NewSurveyService {
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
 
     private _survey_id = signal<string>('');
     private _change = signal(0);
@@ -97,7 +97,7 @@ export class NewSurveyService {
         const ref = this._dialog.open(QuestionModalComponent, {
             data: question,
         });
-        ref.afterClosed().subscribe((result) => {
+        ref.closed.subscribe((result) => {
             if (result) this._change.update((v) => v + 1);
         });
     }

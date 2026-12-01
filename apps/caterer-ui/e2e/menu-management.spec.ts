@@ -123,7 +123,7 @@ test.describe('US-MENU-004: Add New Menu Item', () => {
         await add_button.click();
 
         // Should open dialog
-        const dialog = page.locator('mat-dialog-container');
+        const dialog = page.locator('.cdk-dialog-container');
         await expect(dialog).toBeVisible({ timeout: ACTION_TIMEOUT });
     });
 
@@ -140,7 +140,7 @@ test.describe('US-MENU-004: Add New Menu Item', () => {
         await add_button.click();
 
         // Should show dialog
-        const dialog = page.locator('mat-dialog-container');
+        const dialog = page.locator('.cdk-dialog-container');
         await expect(dialog).toBeVisible({ timeout: ACTION_TIMEOUT });
     });
 });
@@ -193,7 +193,7 @@ test.describe('US-MENU-008: Enable/Disable Menu Item per Zone', () => {
         await page.waitForTimeout(2000);
 
         // Should be able to interact with checkboxes
-        const checkboxes = page.locator('mat-checkbox');
+        const checkboxes = page.locator('catering-menu input[type="checkbox"]');
         const firstCheckbox = checkboxes.first();
         await expect(firstCheckbox).toBeVisible({ timeout: ACTION_TIMEOUT });
     });
@@ -215,7 +215,7 @@ test.describe('US-MENU-009: Delete Menu Item', () => {
 
         // Should show delete option with delete icon
         const delete_option = page
-            .locator('[mat-menu-item]')
+            .locator('.cdk-menu-item')
             .filter({ has: page.locator('icon:has-text("delete")') });
         await expect(delete_option).toBeVisible({ timeout: ACTION_TIMEOUT });
     });
@@ -237,7 +237,7 @@ test.describe('US-MENU-010: Add Option Group to Menu Item', () => {
 
         // Should show add option
         const add_option = page
-            .locator('[mat-menu-item]')
+            .locator('.cdk-menu-item')
             .filter({ has: page.locator('icon:has-text("add")') });
         await expect(add_option).toBeVisible({ timeout: ACTION_TIMEOUT });
     });
@@ -298,7 +298,7 @@ test.describe('US-MENU-015: Import Menu from File', () => {
         await import_button.click();
 
         // Should open dialog
-        const dialog = page.locator('mat-dialog-container');
+        const dialog = page.locator('.cdk-dialog-container');
         await expect(dialog).toBeVisible({ timeout: ACTION_TIMEOUT });
     });
 });
@@ -312,7 +312,9 @@ test.describe('Menu - Filter by Search', () => {
         await page.waitForTimeout(2000);
 
         // Type in search input
-        const search_input = page.locator('input[matInput]');
+        const search_input = page.locator(
+            'catering-topbar app-form-field input',
+        );
         await search_input.fill('Coffee');
 
         // Wait for filter to apply

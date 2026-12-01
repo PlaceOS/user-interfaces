@@ -1,5 +1,4 @@
 import { Component, computed, inject, model, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { RouterModule } from '@angular/router';
 import {
     AsyncHandler,
@@ -51,7 +50,7 @@ const FOOTER_MENU_ITEMS = FOOTER_MENU_ORDER.flatMap((id) =>
                 >
                     @for (item of menu_items(); track item.id) {
                         <a
-                            matRipple
+                            ripple
                             [name]="'footer-nav-' + item.id"
                             [routerLink]="item.route"
                             routerLinkActive="active"
@@ -72,7 +71,7 @@ const FOOTER_MENU_ITEMS = FOOTER_MENU_ORDER.flatMap((id) =>
                     @for (item of menu_embeds(); track item.id) {
                         @if (item.external) {
                             <a
-                                matRipple
+                                ripple
                                 [name]="'footer-nav-embed-' + item.id"
                                 [href]="item.url"
                                 target="_blank"
@@ -94,7 +93,7 @@ const FOOTER_MENU_ITEMS = FOOTER_MENU_ORDER.flatMap((id) =>
                             </a>
                         } @else {
                             <a
-                                matRipple
+                                ripple
                                 [name]="'footer-nav-embed-' + item.id"
                                 [routerLink]="['/embedded', item.id]"
                                 routerLinkActive="active"
@@ -124,7 +123,7 @@ const FOOTER_MENU_ITEMS = FOOTER_MENU_ORDER.flatMap((id) =>
                 [attr.dark]="dark_mode()"
             >
                 <a
-                    matRipple
+                    ripple
                     class="relative flex flex-1 flex-col items-center justify-center rounded-lg"
                     [routerLink]="[default_page()]"
                     name="footer-nav-home"
@@ -143,7 +142,7 @@ const FOOTER_MENU_ITEMS = FOOTER_MENU_ORDER.flatMap((id) =>
                     }}</span>
                 </a>
                 <button
-                    matRipple
+                    ripple
                     class="border-base-300 z-10 mb-4 flex h-12 w-12 items-center justify-center rounded-full border"
                     [attr.aria-label]="'APP.WORKPLACE.MENU' | translate"
                     [attr.aria-expanded]="show_book_items()"
@@ -160,7 +159,7 @@ const FOOTER_MENU_ITEMS = FOOTER_MENU_ORDER.flatMap((id) =>
                 </button>
                 @if (features().includes('explore')) {
                     <a
-                        matRipple
+                        ripple
                         name="footer-nav-explore"
                         class="relative flex flex-1 flex-col items-center justify-center rounded-lg"
                         [routerLink]="['/explore']"
@@ -212,7 +211,7 @@ const FOOTER_MENU_ITEMS = FOOTER_MENU_ORDER.flatMap((id) =>
             }
         `,
     ],
-    imports: [TranslatePipe, IconComponent, RouterModule, MatRippleModule],
+    imports: [TranslatePipe, IconComponent, RouterModule],
 })
 export class FooterMenuComponent extends AsyncHandler {
     private _settings = inject(SettingsService);

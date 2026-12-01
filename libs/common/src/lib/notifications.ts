@@ -1,45 +1,56 @@
-import { EnvironmentInjector, inject } from '@angular/core';
-import type {
-    MatSnackBar,
-    MatSnackBarConfig,
-} from '@angular/material/snack-bar';
+import { signal } from '@angular/core';
 
-/** Loads the snackbar the first time a notification is shown */
-export type SnackbarLoader = () => Promise<MatSnackBar>;
+/** Notification shown by the toast outlet that `provideControls()` sets up */
+export interface Toast {
+    id: number;
+    /** CSS class of the toast, e.g. `success` or `error` */
+    type: string;
+    message: string;
+    /** Text of the action button. No button shows when it is empty */
+    action: string;
+    on_action: () => void;
+}
 
-let _service: MatSnackBar | null = null;
-let _loader: SnackbarLoader | null = null;
-let _loading: Promise<MatSnackBar> | null = null;
-let _disable_logging = false;
-let _filter: NotifyFilter | null = null;
+/** Options for one notification */
+export interface NotifyConfig {
+    /** Time on screen in milliseconds. 0 keeps it until it is dismissed */
+    duration?: number;
+}
 
 /** Decides whether a notification is shown. Return false to suppress it. */
 export type NotifyFilter = (type: string, message: string) => boolean;
 
-/**
- * Set where notifications are shown. Pass a snackbar, or a loader from
- * `lazySnackbar()` to load Material's snackbar on the first notification.
- */
-export function setNotifyOutlet(
-    outlet: MatSnackBar | SnackbarLoader | null,
-    disable_logging = false,
-) {
-    _service = typeof outlet === 'function' ? null : outlet;
-    _loader = typeof outlet === 'function' ? outlet : null;
-    _loading = null;
-    _disable_logging = disable_logging;
+/** Most toasts on screen at once. Older toasts are removed first */
+export const MAX_TOASTS = 3;
+/** Default time a toast stays on screen */
+export const TOAST_DURATION_MS = 5000;
+
+let next_id = 0;
+let _logging = true;
+let _filter: NotifyFilter | null = null;
+const _toasts = signal<Toast[]>([]);
+const _timers = new Map<number, ReturnType<typeof setTimeout>>();
+
+/** Toasts on screen, oldest first */
+export const toasts = _toasts.asReadonly();
+
+/** Remove a toast from the screen */
+export function dismissToast(id: number) {
+    clearTimeout(_timers.get(id));
+    _timers.delete(id);
+    _toasts.update((list) => list.filter((toast) => toast.id !== id));
 }
 
-/**
- * Loader for `setNotifyOutlet` that imports Material's snackbar on first use,
- * keeping it out of the initial bundle. Call in an injection context.
- */
-export function lazySnackbar(): SnackbarLoader {
-    const injector = inject(EnvironmentInjector);
-    return () =>
-        import('@angular/material/snack-bar').then(({ MatSnackBar }) =>
-            injector.get(MatSnackBar),
-        );
+/** Remove all toasts, e.g. between tests */
+export function clearToasts() {
+    for (const timer of _timers.values()) clearTimeout(timer);
+    _timers.clear();
+    _toasts.set([]);
+}
+
+/** Turn the console log of each notification on or off, e.g. in tests */
+export function setNotifyLogging(enabled: boolean) {
+    _logging = enabled;
 }
 
 /**
@@ -56,51 +67,38 @@ export function setNotifyFilter(filter: NotifyFilter | null) {
  * @param type CSS Class to add to the notification
  * @param message Message to display on the notificaiton
  * @param action Display text for the callback action
- * @param on_action Callback of action on the notification
- * @param config Configuration details to pass to the snackbar
+ * @param on_action Callback of action on the notification. It defaults to closing it
+ * @param config Time on screen of the notification
  */
 export function notify(
     type: string,
     message: string,
     action = 'OK',
     on_action?: () => void,
-    config: Partial<MatSnackBarConfig> = {},
+    config: NotifyConfig = {},
 ): void {
-    if (!_service && !_loader) {
-        return (
-            !_disable_logging &&
-            console.warn("Snackbar service hasn't been initialised")
-        );
-    }
     if (_filter && !_filter(type, message)) {
-        !_disable_logging && console.debug(`Suppressed ${type}: ${message}`);
+        _logging && console.debug(`Suppressed ${type}: ${message}`);
         return;
     }
-    const open = (snackbar: MatSnackBar) => {
-        const snackbar_ref = snackbar.open(message, action, {
-            panelClass: [type],
-            duration: 5000,
-            ...config,
-        });
-        if (action) {
-            on_action = on_action || (() => snackbar_ref.dismiss());
-            snackbar_ref.onAction().subscribe(() => on_action());
-        }
+    const id = next_id++;
+    const toast: Toast = {
+        id,
+        type,
+        message,
+        action: action || '',
+        on_action: on_action || (() => dismissToast(id)),
     };
-    if (_service) return open(_service);
-    const loading = (_loading ??= _loader());
-    loading.then(
-        (snackbar) => {
-            // Ignore the result if the outlet changed while it loaded
-            if (_loading !== loading) return;
-            _service = snackbar;
-            open(snackbar);
-        },
-        (error) => {
-            if (_loading === loading) _loading = null;
-            console.error('Failed to load the snackbar', error);
-        },
-    );
+    const list = [..._toasts(), toast];
+    for (const old of list.slice(0, -MAX_TOASTS)) dismissToast(old.id);
+    _toasts.update((current) => [...current, toast]);
+    const duration = config.duration ?? TOAST_DURATION_MS;
+    if (duration > 0) {
+        _timers.set(
+            id,
+            setTimeout(() => dismissToast(id), duration),
+        );
+    }
 }
 
 /**
@@ -108,15 +106,15 @@ export function notify(
  * @param msg Message to display on the notificaiton
  * @param action Display text for the callback action
  * @param on_action Callback of action on the notification
- * @param config Configuration details to pass to the snackbar
+ * @param config Time on screen of the notification
  */
 export function notifySuccess(
     msg: string,
     action?: string,
     on_action?: () => void,
-    config: Partial<MatSnackBarConfig> = {},
+    config: NotifyConfig = {},
 ): void {
-    !_disable_logging && console.debug(msg);
+    _logging && console.debug(msg);
     if (typeof msg !== 'string') msg = 'Success';
     notify('success', msg, action, on_action, config);
 }
@@ -126,18 +124,19 @@ export function notifySuccess(
  * @param msg Message to display on the notificaiton
  * @param action Display text for the callback action
  * @param on_action Callback of action on the notification
- * @param config Configuration details to pass to the snackbar
+ * @param config Time on screen of the notification
  */
 export function notifyError(
     msg: string,
     action?: string,
     on_action?: () => void,
-    config: Partial<MatSnackBarConfig> = {},
+    config: NotifyConfig = {},
 ): void {
-    !_disable_logging && console.debug(msg);
-    if (typeof msg !== 'string')
-        msg =
-            (msg as any)?.error || (msg as any)?.message || 'An error occurred';
+    _logging && console.debug(msg);
+    if (typeof msg !== 'string') {
+        const error = msg as { error?: string; message?: string } | null;
+        msg = error?.error || error?.message || 'An error occurred';
+    }
     notify('error', msg, action, on_action, config);
 }
 
@@ -146,15 +145,15 @@ export function notifyError(
  * @param msg Message to display on the notificaiton
  * @param action Display text for the callback action
  * @param on_action Callback of action on the notification
- * @param config Configuration details to pass to the snackbar
+ * @param config Time on screen of the notification
  */
 export function notifyWarn(
     msg: string,
     action?: string,
     on_action?: () => void,
-    config: Partial<MatSnackBarConfig> = {},
+    config: NotifyConfig = {},
 ): void {
-    !_disable_logging && console.debug(msg);
+    _logging && console.debug(msg);
     notify('warn', msg, action, on_action, config);
 }
 
@@ -163,14 +162,14 @@ export function notifyWarn(
  * @param msg Message to display on the notificaiton
  * @param action Display text for the callback action
  * @param on_action Callback of action on the notification
- * @param config Configuration details to pass to the snackbar
+ * @param config Time on screen of the notification
  */
 export function notifyInfo(
     msg: string,
     action?: string,
     on_action?: () => void,
-    config: Partial<MatSnackBarConfig> = {},
+    config: NotifyConfig = {},
 ): void {
-    !_disable_logging && console.debug(msg);
+    _logging && console.debug(msg);
     notify('info', msg, action, on_action, config);
 }

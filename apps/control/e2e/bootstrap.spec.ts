@@ -34,7 +34,7 @@ test.describe('US-001: Initial Room Setup', () => {
             .locator('[app-bootstrap]')
             .waitFor({ timeout: LOAD_TIMEOUT });
 
-        const searchInput = page.locator('input[matInput]');
+        const searchInput = page.locator('#system-bootstrap-id');
         await expect(searchInput).toBeVisible();
     });
 
@@ -56,7 +56,7 @@ test.describe('US-001: Initial Room Setup', () => {
             .locator('[app-bootstrap]')
             .waitFor({ timeout: LOAD_TIMEOUT });
 
-        const autocomplete = page.locator('mat-autocomplete');
+        const autocomplete = page.locator('app-autocomplete');
         await expect(autocomplete).toBeAttached();
     });
 
@@ -68,13 +68,13 @@ test.describe('US-001: Initial Room Setup', () => {
             .locator('[app-bootstrap]')
             .waitFor({ timeout: LOAD_TIMEOUT });
 
-        const searchInput = page.locator('input[matInput]');
+        const searchInput = page.locator('#system-bootstrap-id');
         await searchInput.fill('Meeting');
 
         // Wait for search debounce and results
         await page.waitForTimeout(500);
 
-        const autocompletePanel = page.locator('mat-autocomplete');
+        const autocompletePanel = page.locator('app-autocomplete');
         await expect(autocompletePanel).toBeAttached();
     });
 
@@ -98,7 +98,7 @@ test.describe('US-001: Initial Room Setup', () => {
             .locator('[app-bootstrap]')
             .waitFor({ timeout: LOAD_TIMEOUT });
 
-        const searchInput = page.locator('input[matInput]');
+        const searchInput = page.locator('#system-bootstrap-id');
         await searchInput.fill(MOCK_SYSTEM_ID);
 
         const submitButton = page.locator('[app-bootstrap] button[btn]');
@@ -235,7 +235,7 @@ test.describe('Bootstrap - Responsive Design', () => {
             timeout: LOAD_TIMEOUT,
         });
 
-        const searchInput = page.locator('input[matInput]');
+        const searchInput = page.locator('#system-bootstrap-id');
         await expect(searchInput).toBeVisible();
     });
 
@@ -247,7 +247,7 @@ test.describe('Bootstrap - Responsive Design', () => {
             timeout: LOAD_TIMEOUT,
         });
 
-        const searchInput = page.locator('input[matInput]');
+        const searchInput = page.locator('#system-bootstrap-id');
         await expect(searchInput).toBeVisible();
     });
 });

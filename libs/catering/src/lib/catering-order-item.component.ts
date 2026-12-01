@@ -1,5 +1,4 @@
 import { Component, OnInit, computed, input, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { OrderCateringItem } from '@placeos/common';
 
 import { IconComponent } from 'libs/components/src/lib/icon.component';
@@ -51,7 +50,7 @@ function saveCheckedItem(key: string, checked: boolean) {
                     [attr.aria-pressed]="active()"
                     action
                     icon
-                    matRipple
+                    ripple
                     class="text-dark-fade border-base-200 border-2 border-dashed p-2 text-xl"
                     [class.bg-success]="active()"
                     [class.text-white]="active()"
@@ -93,7 +92,7 @@ function saveCheckedItem(key: string, checked: boolean) {
             }
         `,
     ],
-    imports: [MatRippleModule, IconComponent],
+    imports: [IconComponent],
 })
 export class CateringOrderItemComponent implements OnInit {
     public readonly order_id = input<string>(undefined);

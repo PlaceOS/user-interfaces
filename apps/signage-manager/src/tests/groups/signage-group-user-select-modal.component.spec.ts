@@ -1,5 +1,5 @@
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { TestBed } from '@angular/core/testing';
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { PlaceUser } from '@placeos/ts-client';
 import { SignageGroupAdminService } from '../../app/groups/signage-group-admin.service';
 import { SignageGroupUserSelectModalComponent } from '../../app/groups/signage-group-user-select-modal.component';
@@ -13,7 +13,7 @@ describe('SignageGroupUserSelectModalComponent', () => {
         TestBed.configureTestingModule({
             providers: [
                 { provide: SignageGroupAdminService, useValue: service_stub },
-                { provide: MAT_DIALOG_DATA, useValue: modal_data },
+                { provide: DIALOG_DATA, useValue: modal_data },
             ],
         }).overrideComponent(SignageGroupUserSelectModalComponent, {
             set: { template: '', imports: [] },

@@ -12,7 +12,6 @@ import {
     viewChild,
 } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NgControl } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
 import {
     getTimeInTimezone,
     getTimezoneOffsetString,
@@ -46,7 +45,7 @@ export enum TimezoneDiffRange {
                 yPosition="top"
                 [disabled]="disabled()"
                 [class.opacity-30]="disabled()"
-                matRipple
+                ripple
             >
                 <div
                     class="flex w-1/2 flex-1 flex-col truncate px-4 py-2 text-left leading-tight"
@@ -89,7 +88,7 @@ export enum TimezoneDiffRange {
                 <button
                     type="button"
                     icon
-                    matRipple
+                    ripple
                     class="border-error text-error flex h-12 w-12 items-center justify-center rounded-sm border"
                     (click)="clearValue($event)"
                     [attr.aria-label]="'FORM.DATE_CLEAR' | translate"
@@ -133,7 +132,6 @@ export enum TimezoneDiffRange {
         IconComponent,
         CustomTooltipComponent,
         TranslatePipe,
-        MatRippleModule,
     ],
 })
 export class DateFieldComponent

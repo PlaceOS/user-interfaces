@@ -1,12 +1,11 @@
 import { signal } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { setNotifyOutlet } from '@placeos/common';
+import { clearToasts, toasts } from '@placeos/common';
 import { mockComponent } from '@placeos/common/tests';
 import { IconComponent, TranslatePipe } from '@placeos/components';
 import { MockPipe } from 'ng-mocks';
-import { of } from 'rxjs';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
     ControlStateService,
     RoomInput,
@@ -33,8 +32,8 @@ describe('DisplaySelectModalComponent', () => {
         ],
         providers: [
             { provide: ControlStateService, useValue: state },
-            { provide: MAT_DIALOG_DATA, useValue: { input: 'laptop' } },
-            { provide: MatDialogRef, useValue: { close } },
+            { provide: DIALOG_DATA, useValue: { input: 'laptop' } },
+            { provide: DialogRef, useValue: { close } },
         ],
     });
 
@@ -101,21 +100,13 @@ describe('DisplaySelectModalComponent', () => {
     });
 
     it('should stay open when routing fails', async () => {
-        const notify_open = vi.fn(() => ({
-            onAction: () => of(),
-            dismiss: vi.fn(),
-        }));
-        setNotifyOutlet(
-            { open: notify_open } as unknown as Parameters<
-                typeof setNotifyOutlet
-            >[0],
-            true,
-        );
+        clearToasts();
         state.setRoute.mockRejectedValue(new Error('offline'));
         await spectator.component.select(state.output_list()[0]);
         expect(close).not.toHaveBeenCalled();
         expect(spectator.component.loading()).toBe(false);
-        expect(notify_open).toHaveBeenCalled();
-        setNotifyOutlet(null, true);
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'error' }),
+        );
     });
 });

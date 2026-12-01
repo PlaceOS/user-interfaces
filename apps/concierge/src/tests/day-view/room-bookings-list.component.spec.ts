@@ -5,7 +5,7 @@ import { UserPipe } from '@placeos/users';
 import { MockPipe, MockProvider } from 'ng-mocks';
 import { of } from 'rxjs';
 
-import { MatDialog } from '@angular/material/dialog';
+import { Dialog } from '@angular/cdk/dialog';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { EventsStateService } from '../../app/day-view/events-state.service';
 import { RoomBookingsListComponent } from '../../app/day-view/room-bookings-list.component';
@@ -56,7 +56,7 @@ describe('RoomBookingsListComponent', () => {
                 get: vi.fn(),
                 time_format: 'h:mm a',
             }),
-            MockProvider(MatDialog, { open: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn() }),
             MockProvider(Router, { navigate: vi.fn() }),
             MockProvider(ActivatedRoute, {
                 queryParamMap: of(convertToParamMap({})),

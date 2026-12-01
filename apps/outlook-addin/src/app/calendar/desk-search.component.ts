@@ -8,17 +8,18 @@ import {
     untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import {
     BookingAsset,
     BookingFormService,
     DeskMapComponent,
 } from '@placeos/bookings';
 import { OrganisationService } from '@placeos/common';
-import { IconComponent } from '@placeos/components';
+import {
+    FormFieldComponent,
+    IconComponent,
+    OptionComponent,
+    SelectComponent,
+} from '@placeos/components';
 import { DeskLinkService } from './booking-link.service';
 import { LinkedBookingComponent } from './linked-booking.component';
 import { bookingWindow, formatEventPeriod } from './outlook-event';
@@ -62,19 +63,16 @@ function hourLabel(hour: number) {
                 @if (view() === 'list') {
                     <label class="flex flex-col text-sm">
                         Floor
-                        <mat-form-field
-                            appearance="outline"
-                            class="no-subscript"
-                        >
-                            <mat-select [(value)]="level_id">
-                                <mat-option value="">Any floor</mat-option>
+                        <app-form-field class="no-subscript">
+                            <app-select [(value)]="level_id">
+                                <app-option value="">Any floor</app-option>
                                 @for (lvl of levels(); track lvl.id) {
-                                    <mat-option [value]="lvl.id">
+                                    <app-option [value]="lvl.id">
                                         {{ lvl.display_name || lvl.name }}
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                        </mat-form-field>
+                            </app-select>
+                        </app-form-field>
                     </label>
                 }
                 @if (features().length) {
@@ -83,14 +81,16 @@ function hourLabel(hour: number) {
                         aria-label="Desk features"
                     >
                         @for (feature of features(); track feature) {
-                            <mat-checkbox
-                                [ngModel]="
-                                    selected_features().includes(feature)
-                                "
-                                (ngModelChange)="toggleFeature(feature)"
-                            >
+                            <label class="flex items-center gap-2">
+                                <input
+                                    type="checkbox"
+                                    [ngModel]="
+                                        selected_features().includes(feature)
+                                    "
+                                    (ngModelChange)="toggleFeature(feature)"
+                                />
                                 {{ feature }}
-                            </mat-checkbox>
+                            </label>
                         }
                     </div>
                 }
@@ -169,7 +169,7 @@ function hourLabel(hour: number) {
                     </span>
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="inverse h-9 min-h-0 text-sm"
                         [disabled]="saving() || !!link.booking()"
                         (click)="addDesk(desk)"
@@ -184,19 +184,11 @@ function hourLabel(hour: number) {
             </article>
         </ng-template>
     `,
-    styles: [
-        `
-            .no-subscript ::ng-deep .mat-mdc-form-field-subscript-wrapper {
-                display: none;
-            }
-        `,
-    ],
     imports: [
         FormsModule,
-        MatCheckboxModule,
-        MatFormFieldModule,
-        MatRippleModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         NgTemplateOutlet,
         IconComponent,
         DeskMapComponent,

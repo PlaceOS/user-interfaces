@@ -1,13 +1,13 @@
 import { DOCUMENT } from '@angular/common';
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { ChangelogModalComponent } from './changelog-modal.component';
 
 @Injectable({ providedIn: 'root' })
 export class ChangelogService {
     private readonly _document = inject(DOCUMENT);
-    private readonly _dialog = inject(MatDialog);
+    private readonly _dialog = inject(Dialog);
     private readonly _changelog = signal<string | null>(null);
 
     public readonly available = computed(() => this._changelog() !== null);

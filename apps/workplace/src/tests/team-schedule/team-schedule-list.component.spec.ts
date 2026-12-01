@@ -1,5 +1,5 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockProvider } from 'ng-mocks';
 import { TeamMember } from '../../app/team-schedule/common';
@@ -45,7 +45,7 @@ describe('TeamScheduleListComponent', () => {
     const createComponent = createComponentFactory({
         component: TeamScheduleListComponent,
         providers: [
-            MockProvider(MatDialog, { open: dialog_open } as any),
+            MockProvider(Dialog, { open: dialog_open } as any),
             MockProvider(TeamScheduleService, {
                 week_days,
                 active_day_index,

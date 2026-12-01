@@ -5,8 +5,8 @@ import {
     InjectionToken,
     resource,
 } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { errorMessage, i18n, OrganisationService } from '@placeos/common';
 import {
     CheckoutCancelledError,
@@ -107,7 +107,7 @@ interface WaitOptions {
 })
 export class PaymentsService {
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _checkout = inject(PAYMENT_CHECKOUT);
     private _secure = isPaymentContext();
 
@@ -207,12 +207,12 @@ export class PaymentsService {
             cancel: (id) => this.call('cancel_payment', id),
         };
         const ref = this._dialog.open<
-            PaymentCheckoutModalComponent,
+            Payment | undefined,
             PaymentCheckoutData,
-            Payment | undefined
+            PaymentCheckoutModalComponent
         >(PaymentCheckoutModalComponent, { data, disableClose: true });
         const payment = await new Promise<Payment | undefined>((resolve) =>
-            ref.afterClosed().subscribe((result) => resolve(result)),
+            ref.closed.subscribe((result) => resolve(result)),
         );
         return payment ? { status: 'paid', payment } : { status: 'cancelled' };
     }

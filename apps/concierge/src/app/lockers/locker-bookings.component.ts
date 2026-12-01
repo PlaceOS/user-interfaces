@@ -1,14 +1,13 @@
 import { Component, computed, inject, signal } from '@angular/core';
 
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { CommonModule } from '@angular/common';
-import { MatRippleModule } from '@angular/material/core';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { Booking, settingSignal, SettingsService } from '@placeos/common';
 import {
     IconComponent,
     SimpleTableComponent,
+    SpinnerComponent,
+    TooltipDirective,
     TranslatePipe,
     ViewportVisibilityComponent,
 } from '@placeos/components';
@@ -165,7 +164,7 @@ import { LockerStateService } from './locker-state.service';
             <ng-template #status_template let-row="row">
                 <div class="px-2">
                     <button
-                        matRipple
+                        ripple
                         class="bg-warning text-warning-content h-10 w-30 rounded-3xl border-none"
                         [pulseOnChange]="row?.status"
                         [class.text-success-content!]="
@@ -185,7 +184,7 @@ import { LockerStateService } from './locker-state.service';
                         [class.text-neutral-content!]="row?.status === 'ended'"
                         [class.bg-neutral!]="row?.status === 'ended'"
                         [class.opacity-30]="row?.status === 'ended'"
-                        [matMenuTriggerFor]="menu"
+                        [cdkMenuTriggerFor]="menu"
                         [disabled]="row?.status === 'ended' || row.deleted"
                     >
                         <div class="flex items-center space-x-2 pr-2 pl-4">
@@ -209,43 +208,47 @@ import { LockerStateService } from './locker-state.service';
                         </div>
                     </button>
                 </div>
-                <mat-menu #menu="matMenu">
-                    <button mat-menu-item (click)="approve(row)">
-                        <div class="flex items-center space-x-2">
-                            <icon class="text-2xl">event_available</icon>
-                            <div class="pr-2">
-                                {{
-                                    'APP.CONCIERGE.LOCKERS_APPROVE' | translate
-                                }}
+                <ng-template #menu
+                    ><div cdkMenu>
+                        <button cdkMenuItem (click)="approve(row)">
+                            <div class="flex items-center space-x-2">
+                                <icon class="text-2xl">event_available</icon>
+                                <div class="pr-2">
+                                    {{
+                                        'APP.CONCIERGE.LOCKERS_APPROVE'
+                                            | translate
+                                    }}
+                                </div>
                             </div>
-                        </div>
-                    </button>
-                    <button mat-menu-item (click)="reject(row)">
-                        <div class="flex items-center space-x-2">
-                            <icon class="text-2xl">event_busy</icon>
-                            <div class="pr-2">
-                                {{
-                                    'APP.CONCIERGE.LOCKERS_DECLINE' | translate
-                                }}
+                        </button>
+                        <button cdkMenuItem (click)="reject(row)">
+                            <div class="flex items-center space-x-2">
+                                <icon class="text-2xl">event_busy</icon>
+                                <div class="pr-2">
+                                    {{
+                                        'APP.CONCIERGE.LOCKERS_DECLINE'
+                                            | translate
+                                    }}
+                                </div>
                             </div>
-                        </div>
-                    </button>
-                </mat-menu>
+                        </button>
+                    </div></ng-template
+                >
             </ng-template>
             <ng-template #option_template let-data="data" let-row="row">
                 <div class="px-2">
                     <button
-                        matRipple
+                        ripple
                         class="bg-warning text-warning-content h-10 w-24 rounded-3xl border-none"
                         [pulseOnChange]="data"
-                        [matMenuTriggerFor]="checkinMenu"
+                        [cdkMenuTriggerFor]="checkinMenu"
                         [class.bg-neutral!]="!data"
                         [class.text-neutral-content!]="!data"
                         [class.bg-success!]="data"
                         [class.text-success-content!]="data"
                         [class.opacity-30]="row.status === 'ended'"
                         [disabled]="row.status === 'ended'"
-                        [matTooltip]="
+                        [appTooltip]="
                             row.status === 'ended'
                                 ? 'Locker booking has ended'
                                 : 'Check-in or check-out locker'
@@ -262,27 +265,29 @@ import { LockerStateService } from './locker-state.service';
                         </div>
                     </button>
                 </div>
-                <mat-menu #checkinMenu="matMenu">
-                    <button mat-menu-item (click)="checkin(row, true)">
-                        <div class="flex items-center space-x-2">
-                            <icon class="text-2xl">check</icon>
-                            <div>{{ 'COMMON.CHECK_IN' | translate }}</div>
-                        </div>
-                    </button>
-                    <button mat-menu-item (click)="checkin(row, false)">
-                        <div class="flex items-center space-x-2">
-                            <icon class="text-2xl">cancel</icon>
-                            <div>{{ 'COMMON.CHECK_OUT' | translate }}</div>
-                        </div>
-                    </button>
-                </mat-menu>
+                <ng-template #checkinMenu
+                    ><div cdkMenu>
+                        <button cdkMenuItem (click)="checkin(row, true)">
+                            <div class="flex items-center space-x-2">
+                                <icon class="text-2xl">check</icon>
+                                <div>{{ 'COMMON.CHECK_IN' | translate }}</div>
+                            </div>
+                        </button>
+                        <button cdkMenuItem (click)="checkin(row, false)">
+                            <div class="flex items-center space-x-2">
+                                <icon class="text-2xl">cancel</icon>
+                                <div>{{ 'COMMON.CHECK_OUT' | translate }}</div>
+                            </div>
+                        </button>
+                    </div></ng-template
+                >
             </ng-template>
             <!-- Load the next page when the end of the list scrolls into view.
                  A new sentinel renders after each load, so a short list keeps
                  loading until it fills the view. -->
             @if (loading_more()) {
                 <div class="flex w-full justify-center p-4">
-                    <mat-spinner diameter="32" />
+                    <app-spinner diameter="32" />
                 </div>
             } @else if (!bookings_loading() && has_more_pages()) {
                 <div
@@ -315,14 +320,15 @@ import { LockerStateService } from './locker-state.service';
     imports: [
         PulseOnChangeDirective,
         CommonModule,
-        MatRippleModule,
-        MatMenuModule,
-        MatTooltipModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
+        TooltipDirective,
         IconComponent,
         TranslatePipe,
         SimpleTableComponent,
         BookingApprovalBarComponent,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
         ViewportVisibilityComponent,
         BookingPaymentComponent,
     ],

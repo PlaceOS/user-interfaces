@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { clearToasts } from '@placeos/common';
 import { FocusTimerService } from '../../app/landing-new/focus-timer.service';
 
 describe('FocusTimerService', () => {
@@ -50,6 +51,8 @@ describe('FocusTimerService', () => {
         expect(service.running()).toBe(false);
         expect(service.started()).toBe(false);
         expect(service.remaining()).toBe(15 * 60);
+        // The end of the session shows a toast, which has its own timer
+        clearToasts();
         expect(vi.getTimerCount()).toBe(0);
     });
 

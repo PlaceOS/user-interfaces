@@ -1,12 +1,12 @@
 vi.mock('@placeos/ts-client');
 
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { User } from '@placeos/common';
 import * as ts_client from '@placeos/ts-client';
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { UserAvatarComponent } from 'libs/components/src/lib/user-avatar.component';
-import { MockComponent, MockModule } from 'ng-mocks';
+import { MockComponent, MockDirective } from 'ng-mocks';
 import { AttendeeListComponent } from '../lib/attendee-list.component';
 
 describe('AttendeeListComponent', () => {
@@ -18,7 +18,7 @@ describe('AttendeeListComponent', () => {
             MockComponent(IconComponent),
             MockComponent(UserAvatarComponent),
         ],
-        imports: [MockModule(MatTooltipModule)],
+        imports: [MockDirective(TooltipDirective)],
     });
 
     beforeEach(() => {

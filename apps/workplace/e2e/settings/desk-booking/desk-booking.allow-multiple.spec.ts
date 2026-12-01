@@ -175,7 +175,7 @@ for (const multiple of [false, true]) {
             );
             const list = staffPage.locator('desk-flow-select-list');
             await expect(list).toBeVisible();
-            await expect(list.locator('mat-spinner')).toHaveCount(0);
+            await expect(list.locator('app-spinner')).toHaveCount(0);
             // BookingFormService only starts the desk load once _requests_ready() holds and a 300 ms debounce elapses;
             // loading() is '' before that, so "no spinner" does not prove the metadata GET has been answered yet.
             await expect

@@ -1,11 +1,4 @@
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatChipInputEvent, MatChipsModule } from '@angular/material/chips';
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { mockComponent } from '@placeos/common/tests';
 import { MockComponent, MockProvider } from 'ng-mocks';
@@ -16,7 +9,15 @@ import {
     CateringItemModalData,
 } from '../lib/catering-item-modal.component';
 
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { SettingsService } from 'libs/common/src/lib/settings.service';
+import {
+    AutocompleteComponent,
+    AutocompleteTriggerDirective,
+} from 'libs/components/src/lib/controls/autocomplete.component';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { SettingsToggleComponent } from 'libs/components/src/lib/settings-toggle.component';
 import { CounterComponent } from 'libs/form-fields/src/lib/counter.component';
@@ -33,19 +34,17 @@ describe('CateringItemModalComponent', () => {
             MockComponent(SettingsToggleComponent),
         ],
         providers: [
-            { provide: MAT_DIALOG_DATA, useFactory: () => data },
+            { provide: DIALOG_DATA, useFactory: () => data },
             MockProvider(SettingsService, { get: vi.fn() }),
         ],
         imports: [
-            MatAutocompleteModule,
-            MatChipsModule,
-            MatFormFieldModule,
-            MatInputModule,
-            MatCheckboxModule,
+            AutocompleteComponent,
+            AutocompleteTriggerDirective,
+            OptionComponent,
+            FormFieldComponent,
             ReactiveFormsModule,
-            MatProgressSpinnerModule,
+            SpinnerComponent,
             FormsModule,
-            ReactiveFormsModule,
         ],
     });
 
@@ -58,8 +57,9 @@ describe('CateringItemModalComponent', () => {
         const emitted = new Promise<any>((resolve) => {
             spectator.component.event.subscribe((e) => resolve(e));
         });
-        const name_input =
-            spectator.queryAll<HTMLInputElement>('input[matInput]')[0];
+        const name_input = spectator.queryAll<HTMLInputElement>(
+            'app-form-field input',
+        )[0];
         spectator.typeInElement('Test', name_input);
         spectator.detectChanges();
         spectator.click('footer button');
@@ -96,17 +96,10 @@ describe('CateringItemModalComponent', () => {
 
     it('should add trimmed tags, skip blank tags and remove tags', () => {
         spectator = createComponent();
-        const input = { value: 'typed' } as HTMLInputElement;
-        const addTag = (value: string) =>
-            spectator.component.addTag({
-                value,
-                input,
-            } as unknown as MatChipInputEvent);
 
-        addTag(' Vegan ');
-        addTag('  ');
+        spectator.component.addTag(' Vegan ');
+        spectator.component.addTag('  ');
         expect(spectator.component.tag_list()).toEqual(['Vegan']);
-        expect(input.value).toBe('');
 
         spectator.component.removeTag('Vegan');
         expect(spectator.component.tag_list()).toEqual([]);

@@ -1,10 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { formatDuration, SettingsService, themedLogo } from '@placeos/common';
 import {
     AuthenticatedImageDirective,
     SimpleTableComponent,
+    SpinnerComponent,
     TranslatePipe,
 } from '@placeos/components';
 import { UserPipe } from '@placeos/users';
@@ -174,7 +174,7 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                 <div
                     class="flex flex-col items-center justify-center space-y-2 p-8"
                 >
-                    <mat-spinner [diameter]="32"></mat-spinner>
+                    <app-spinner [diameter]="32"></app-spinner>
                     <p class="opacity-70">{{ loading() }}</p>
                 </div>
             }
@@ -193,7 +193,7 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
     imports: [
         CommonModule,
         ContactTracingOptionsComponent,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
         UserPipe,
         SimpleTableComponent,
         AuthenticatedImageDirective,

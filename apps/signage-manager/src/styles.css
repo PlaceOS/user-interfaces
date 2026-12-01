@@ -22,7 +22,7 @@ select:focus-visible,
 [role='button']:focus-visible,
 [role='tab']:focus-visible,
 [role='treeitem']:focus-visible,
-[mat-menu-item]:focus-visible {
+.cdk-menu-item:focus-visible {
     outline: 3px solid var(--color-primary, #2563eb);
     outline-offset: 2px;
 }
@@ -153,9 +153,9 @@ select:focus-visible,
 /*
  * A tab panel fades in when it shows. A CSS animation also starts again when
  * an element changes from `display: none`, so this covers panels that a tab
- * hides with a class too. Material tabs have their own animation.
+ * hides with a class too.
  */
-[role='tabpanel']:not(.mat-mdc-tab-body) {
+[role='tabpanel'] {
     animation: motion-fade-in var(--motion-fast) var(--motion-ease);
 }
 
@@ -247,14 +247,11 @@ select:focus-visible,
 /*
  * A search field standing in a row of icon buttons.
  *
- * The app's form fields are 48px and the icon buttons are 50, so a toolbar that
- * mixes the two lines up on the centre and nowhere else. This gives the field
- * the missing 2px rather than resizing a button used all over the app.
+ * The icon buttons are 50px high. This gives the field the same height, so a
+ * toolbar that mixes the two lines up on the top and bottom edges too.
  */
-/* the app's own rule for this is under #placeos, so this one has to be too */
-#placeos .toolbar-field .mat-mdc-form-field-infix {
-    padding-top: 13px;
-    padding-bottom: 13px;
+.toolbar-field .field-box {
+    min-height: 50px;
 }
 
 .fullscreen-dialog {
@@ -264,7 +261,7 @@ select:focus-visible,
     height: 100vh;
 }
 
-.fullscreen-dialog .mat-mdc-dialog-surface {
+.fullscreen-dialog .cdk-dialog-container {
     border-radius: 0;
 }
 
@@ -276,7 +273,7 @@ select:focus-visible,
         height: 100vh;
     }
 
-    .mobile-fullscreen .mat-mdc-dialog-surface {
+    .mobile-fullscreen .cdk-dialog-container {
         border-radius: 0;
     }
 }

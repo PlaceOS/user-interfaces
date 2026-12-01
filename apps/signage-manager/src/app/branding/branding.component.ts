@@ -8,16 +8,15 @@ import {
     viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { i18n, notifyError, notifySuccess } from '@placeos/common';
 import {
     AuthenticatedImageDirective,
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
+    SpinnerComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 
@@ -56,7 +55,7 @@ interface BrandColour {
 
             @if (load_state() === 'loading') {
                 <div class="flex justify-center p-8" role="status">
-                    <mat-spinner diameter="32" aria-hidden="true" />
+                    <app-spinner diameter="32" aria-hidden="true" />
                     <span class="sr-only">{{
                         'COMMON.LOADING' | translate
                     }}</span>
@@ -72,7 +71,7 @@ interface BrandColour {
                     }}</span>
                     <button
                         btn
-                        matRipple
+                        ripple
                         type="button"
                         class="inverse"
                         (click)="load()"
@@ -98,9 +97,8 @@ interface BrandColour {
                 <label for="brand-org">{{
                     'SIGNAGE_MANAGER.BRAND_ORGANISATION' | translate
                 }}</label>
-                <mat-form-field appearance="outline" class="w-full">
+                <app-form-field class="w-full">
                     <input
-                        matInput
                         id="brand-org"
                         [(ngModel)]="organisation"
                         [disabled]="!can_edit()"
@@ -108,7 +106,7 @@ interface BrandColour {
                             'SIGNAGE_MANAGER.BRAND_ORGANISATION' | translate
                         "
                     />
-                </mat-form-field>
+                </app-form-field>
 
                 <label id="brand-colours-label" class="mt-4 mb-2 block">{{
                     'SIGNAGE_MANAGER.BRAND_COLOURS' | translate
@@ -128,12 +126,8 @@ interface BrandColour {
                                     $index
                                 "
                             />
-                            <mat-form-field
-                                appearance="outline"
-                                class="no-subscript w-40"
-                            >
+                            <app-form-field class="no-subscript w-40">
                                 <input
-                                    matInput
                                     [ngModel]="colour.value"
                                     (ngModelChange)="setColour($index, $event)"
                                     [disabled]="!can_edit()"
@@ -152,7 +146,7 @@ interface BrandColour {
                                     "
                                     placeholder="#0E6E52"
                                 />
-                            </mat-form-field>
+                            </app-form-field>
                             <span
                                 class="text-base-content/60 text-xs uppercase"
                                 [id]="'brand-colour-key-' + $index"
@@ -165,7 +159,7 @@ interface BrandColour {
                                     error
                                     type="button"
                                     [disabled]="colours().length < 2"
-                                    [matTooltip]="
+                                    [appTooltip]="
                                         'SIGNAGE_MANAGER.BRAND_REMOVE_COLOUR'
                                             | translate
                                     "
@@ -191,7 +185,7 @@ interface BrandColour {
                     @if (can_edit() && colours().length < max_colours) {
                         <button
                             btn
-                            matRipple
+                            ripple
                             type="button"
                             class="inverse"
                             (click)="addColour()"
@@ -204,8 +198,8 @@ interface BrandColour {
                 <label id="brand-font-label" class="mt-6" for="brand-font">{{
                     'SIGNAGE_MANAGER.BRAND_FONT' | translate
                 }}</label>
-                <mat-form-field appearance="outline" class="w-full max-w-sm">
-                    <mat-select
+                <app-form-field class="w-full max-w-sm">
+                    <app-select
                         id="brand-font"
                         aria-labelledby="brand-font-label"
                         [(ngModel)]="font"
@@ -213,14 +207,14 @@ interface BrandColour {
                         (ngModelChange)="previewFont()"
                     >
                         @for (option of fonts; track option.family) {
-                            <mat-option [value]="option.family">{{
+                            <app-option [value]="option.family">{{
                                 option.family
                                     ? option.label
                                     : (option.label | translate)
-                            }}</mat-option>
+                            }}</app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
+                    </app-select>
+                </app-form-field>
                 <p
                     class="border-base-300 bg-base-200 mb-2 rounded-lg border p-4 text-2xl"
                     [style.font-family]="font_stack()"
@@ -287,7 +281,7 @@ interface BrandColour {
                                 <div class="flex flex-wrap gap-2">
                                     <button
                                         btn
-                                        matRipple
+                                        ripple
                                         type="button"
                                         class="inverse"
                                         [disabled]="!!busy()"
@@ -308,7 +302,7 @@ interface BrandColour {
                                     ) {
                                         <button
                                             btn
-                                            matRipple
+                                            ripple
                                             type="button"
                                             class="inverse"
                                             [disabled]="!!busy()"
@@ -342,7 +336,7 @@ interface BrandColour {
                     @if (can_edit()) {
                         <button
                             btn
-                            matRipple
+                            ripple
                             type="button"
                             class="w-40"
                             [disabled]="saving()"
@@ -367,12 +361,11 @@ interface BrandColour {
         AuthenticatedImageDirective,
         FormsModule,
         IconComponent,
-        MatRippleModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatProgressSpinnerModule,
-        MatSelectModule,
-        MatTooltipModule,
+        FormFieldComponent,
+        SpinnerComponent,
+        SelectComponent,
+        OptionComponent,
+        TooltipDirective,
         TranslatePipe,
     ],
 })

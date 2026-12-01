@@ -1,4 +1,3 @@
-import { MatRippleModule } from '@angular/material/core';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { CateringItem } from '@placeos/common';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
@@ -15,7 +14,7 @@ describe('CateringItemListItemComponent', () => {
             MockComponent(IconComponent),
             MockDirective(AuthenticatedImageDirective),
         ],
-        imports: [MatRippleModule],
+        imports: [],
     });
 
     beforeEach(

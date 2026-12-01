@@ -1,9 +1,9 @@
 import { signal } from '@angular/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { CateringItem } from '@placeos/common';
 import { MockComponent, MockProvider } from 'ng-mocks';
 
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
 import { CateringOrderStateService } from '../../lib/catering-order-modal/catering-order-state.service';
 import { CateringItemListItemComponent } from '../../lib/catering-select-modal/catering-item-list-item.component';
 import { CateringItemListComponent } from '../../lib/catering-select-modal/catering-item-list.component';
@@ -22,7 +22,7 @@ describe('CateringItemListComponent', () => {
                 currency_code: 'AUD',
             }),
         ],
-        imports: [MatProgressSpinnerModule],
+        imports: [SpinnerComponent],
     });
 
     beforeEach(() => {
@@ -83,7 +83,7 @@ describe('CateringItemListComponent', () => {
     it('should show a loading spinner while menu is loading', () => {
         loading.set('[MENU]');
         spectator.detectChanges();
-        expect(spectator.query('[loading] mat-spinner')).toBeTruthy();
+        expect(spectator.query('[loading] app-spinner')).toBeTruthy();
     });
 
     it('should show an empty state when no items and not loading', () => {

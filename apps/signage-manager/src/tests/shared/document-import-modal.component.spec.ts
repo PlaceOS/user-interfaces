@@ -1,7 +1,6 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { TestBed } from '@angular/core/testing';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import type { MatSnackBar } from '@angular/material/snack-bar';
-import { setNotifyOutlet } from '@placeos/common';
+import { clearToasts, toasts } from '@placeos/common';
 import type {
     DocumentHandle,
     renderPageImage,
@@ -10,11 +9,6 @@ import {
     DocumentImportModalComponent,
     DocumentImportModalData,
 } from '../../app/shared/document-import-modal.component';
-
-const notify_open = vi.fn(() => ({
-    onAction: () => ({ subscribe: () => ({ unsubscribe: () => {} }) }),
-    dismiss: vi.fn(),
-}));
 
 function fakeDocument(page_count: number): DocumentHandle {
     return {
@@ -85,8 +79,8 @@ describe('DocumentImportModalComponent', () => {
         await TestBed.configureTestingModule({
             imports: [DocumentImportModalComponent],
             providers: [
-                { provide: MAT_DIALOG_DATA, useValue: data },
-                { provide: MatDialogRef, useValue: dialog_ref },
+                { provide: DIALOG_DATA, useValue: data },
+                { provide: DialogRef, useValue: dialog_ref },
             ],
         })
             .overrideComponent(DocumentImportModalComponent, {
@@ -105,7 +99,7 @@ describe('DocumentImportModalComponent', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         object_urls.clear();
-        setNotifyOutlet({ open: notify_open } as unknown as MatSnackBar, true);
+        clearToasts();
         render_page.mockImplementation(
             async (_document, page_number, options, name) => ({
                 file: new File(
@@ -349,10 +343,13 @@ describe('DocumentImportModalComponent', () => {
 
         await component.importPages();
 
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.stringContaining('Could not read Quarterly results.pdf'),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: expect.stringContaining(
+                    'Could not read Quarterly results.pdf',
+                ),
+            }),
         );
         expect(dialog_ref.close).not.toHaveBeenCalled();
         expect(component.importing()).toBe(false);

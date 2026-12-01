@@ -7,11 +7,8 @@ import {
     signal,
 } from '@angular/core';
 
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { CommonModule } from '@angular/common';
-import { MatRippleModule } from '@angular/material/core';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     AsyncHandler,
     CateringOrder,
@@ -21,6 +18,8 @@ import {
 } from '@placeos/common';
 import { runBulkAction } from 'libs/components/src/lib/bulk-actions';
 import { BulkActionsBarComponent } from 'libs/components/src/lib/bulk-actions-bar.component';
+import { ProgressBarComponent } from 'libs/components/src/lib/controls/progress-bar.component';
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 import { CustomTooltipComponent } from 'libs/components/src/lib/custom-tooltip.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { SimpleTableComponent } from 'libs/components/src/lib/simple-table.component';
@@ -46,11 +45,10 @@ interface StatusFilterOption {
     selector: 'catering-order-list',
     template: `
         <div class="flex h-full w-full flex-col overflow-auto">
-            <mat-progress-bar
+            <app-progress-bar
                 [class.opacity-0]="!loading()"
                 class="sticky top-0 left-0 w-full"
-                mode="indeterminate"
-            ></mat-progress-bar>
+            ></app-progress-bar>
             @if (load_error()) {
                 <div
                     load-error
@@ -82,7 +80,7 @@ interface StatusFilterOption {
             >
                 @for (option of status_filters(); track option.id) {
                     <button
-                        matRipple
+                        ripple
                         status-filter
                         class="border-base-300 flex shrink-0 items-center gap-2 rounded-full border px-3 py-1 text-sm whitespace-nowrap"
                         [class.bg-secondary]="status_filter() === option.id"
@@ -108,7 +106,7 @@ interface StatusFilterOption {
                 }
                 <button
                     btn
-                    matRipple
+                    ripple
                     expand-all
                     class="clear ml-auto flex items-center gap-2 whitespace-nowrap"
                     [disabled]="!order_list().length"
@@ -281,10 +279,10 @@ interface StatusFilterOption {
                 <div class="flex items-center gap-2 px-4 py-2">
                     <button
                         status
-                        matRipple
+                        ripple
                         class="flex h-10 w-36 items-center rounded-3xl border-none px-4 text-base text-white"
                         [style.background]="status(data)?.colour"
-                        [matMenuTriggerFor]="menu"
+                        [cdkMenuTriggerFor]="menu"
                     >
                         <div class="mx-2 flex text-center capitalize">
                             {{ status(data)?.name }}
@@ -299,11 +297,11 @@ interface StatusFilterOption {
                                     | translate: { status: status(next)?.name }
                             "
                             icon
-                            matRipple
+                            ripple
                             next-status
                             class="h-10 w-10 border-2"
                             [style.border-color]="status(next)?.colour"
-                            [matTooltip]="
+                            [appTooltip]="
                                 'CATERING.ORDERS_NEXT_STATUS'
                                     | translate: { status: status(next)?.name }
                             "
@@ -319,23 +317,27 @@ interface StatusFilterOption {
                         </button>
                     }
                 </div>
-                <mat-menu #menu="matMenu">
-                    @for (status of statuses(); track status) {
-                        <button
-                            mat-menu-item
-                            class="flex items-center"
-                            (click)="updateStatus(row, status.id)"
-                        >
-                            <div class="flex items-center space-x-2">
-                                <div
-                                    class="mr-2 h-4 w-4 rounded-full"
-                                    [style.background-color]="status.colour"
-                                ></div>
-                                <span class="mr-2 w-20">{{ status.name }}</span>
-                            </div>
-                        </button>
-                    }
-                </mat-menu>
+                <ng-template #menu
+                    ><div cdkMenu>
+                        @for (status of statuses(); track status) {
+                            <button
+                                cdkMenuItem
+                                class="flex items-center"
+                                (click)="updateStatus(row, status.id)"
+                            >
+                                <div class="flex items-center space-x-2">
+                                    <div
+                                        class="mr-2 h-4 w-4 rounded-full"
+                                        [style.background-color]="status.colour"
+                                    ></div>
+                                    <span class="mr-2 w-20">{{
+                                        status.name
+                                    }}</span>
+                                </div>
+                            </button>
+                        }
+                    </div></ng-template
+                >
             </ng-template>
             <ng-template #actions_template let-row="row">
                 <div class="mx-auto flex items-center space-x-2 p-2">
@@ -345,7 +347,7 @@ interface StatusFilterOption {
                         [attr.aria-expanded]="isExpanded(row.id)"
                         icon
                         notes
-                        matRipple
+                        ripple
                         customTooltip
                         [hover]="true"
                         xPosition="end"
@@ -375,9 +377,9 @@ interface StatusFilterOption {
                                 'CATERING.DOCKET_PRINT' | translate
                             "
                             icon
-                            matRipple
+                            ripple
                             print-docket
-                            [matTooltip]="'CATERING.DOCKET_PRINT' | translate"
+                            [appTooltip]="'CATERING.DOCKET_PRINT' | translate"
                             (click)="printDocket(row)"
                         >
                             <icon>print</icon>
@@ -387,7 +389,7 @@ interface StatusFilterOption {
                         [attr.aria-label]="'COMMON.DETAILS' | translate"
                         [attr.aria-expanded]="isExpanded(row.id)"
                         icon
-                        matRipple
+                        ripple
                         (click)="toggleExpanded(row.id)"
                     >
                         <icon>
@@ -432,28 +434,30 @@ interface StatusFilterOption {
         >
             <button
                 btn
-                matRipple
+                ripple
                 class="inverse flex items-center gap-2"
                 [disabled]="bulk_busy()"
-                [matMenuTriggerFor]="bulk_status_menu"
+                [cdkMenuTriggerFor]="bulk_status_menu"
             >
                 {{ 'CATERING.ORDERS_SET_STATUS' | translate }}
                 <icon>arrow_drop_down</icon>
             </button>
         </bulk-actions-bar>
-        <mat-menu #bulk_status_menu="matMenu">
-            @for (status of statuses(); track status.id) {
-                <button mat-menu-item (click)="setSelectedStatus(status.id)">
-                    <div class="flex items-center space-x-2">
-                        <div
-                            class="mr-2 h-4 w-4 rounded-full"
-                            [style.background-color]="status.colour"
-                        ></div>
-                        <span class="mr-2">{{ status.name }}</span>
-                    </div>
-                </button>
-            }
-        </mat-menu>
+        <ng-template #bulk_status_menu
+            ><div cdkMenu>
+                @for (status of statuses(); track status.id) {
+                    <button cdkMenuItem (click)="setSelectedStatus(status.id)">
+                        <div class="flex items-center space-x-2">
+                            <div
+                                class="mr-2 h-4 w-4 rounded-full"
+                                [style.background-color]="status.colour"
+                            ></div>
+                            <span class="mr-2">{{ status.name }}</span>
+                        </div>
+                    </button>
+                }
+            </div></ng-template
+        >
     `,
     styles: [
         `
@@ -468,13 +472,14 @@ interface StatusFilterOption {
     imports: [
         CommonModule,
         CateringOrderItemComponent,
-        MatRippleModule,
         TranslatePipe,
         CustomTooltipComponent,
-        MatMenuModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
         SimpleTableComponent,
-        MatProgressBarModule,
-        MatTooltipModule,
+        ProgressBarComponent,
+        TooltipDirective,
         IconComponent,
         BulkActionsBarComponent,
     ],

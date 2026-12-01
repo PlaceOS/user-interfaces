@@ -85,7 +85,7 @@ for (const strict of [false, true]) {
                 await expect(confirm).toHaveCount(1);
                 await confirm.click();
                 await expect(
-                    staffPage.locator('mat-snack-bar-container'),
+                    staffPage.locator('app-toast-stack .toast'),
                 ).toContainText(capacityErrorMessage());
                 await expect(staffPage).toHaveURL(/view=2$/);
                 await expect(root).toBeVisible();

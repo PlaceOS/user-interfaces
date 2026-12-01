@@ -1,8 +1,5 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import {
     createRoutingFactory,
     SpectatorRouting,
@@ -12,7 +9,13 @@ import { OrganisationService } from '@placeos/common';
 import { MockComponent, MockProvider } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { SettingsService } from '@placeos/common';
+import {
+    FormFieldComponent,
+    OptionComponent,
+    SelectComponent,
+} from '@placeos/components';
 import { DateOptionsComponent } from '@placeos/form-fields';
 import { CateringTopbarComponent } from '../../app/catering/catering-topbar.component';
 import { SearchbarComponent } from '../../app/ui/searchbar.component';
@@ -36,14 +39,19 @@ describe('CateringTopbarComponent', () => {
                 filters: new BehaviorSubject({}),
                 order_filters: signal({}),
             } as any),
-            MockProvider(MatDialog, { open: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn() }),
             MockProvider(SettingsService, { get: vi.fn() }),
         ],
         declarations: [
             MockComponent(DateOptionsComponent),
             MockComponent(SearchbarComponent),
         ],
-        imports: [MatFormFieldModule, MatSelectModule, FormsModule],
+        imports: [
+            FormFieldComponent,
+            SelectComponent,
+            OptionComponent,
+            FormsModule,
+        ],
     });
 
     beforeEach(() => (spectator = createComponent()));

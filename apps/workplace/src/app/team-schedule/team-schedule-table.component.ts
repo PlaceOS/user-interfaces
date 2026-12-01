@@ -1,10 +1,10 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     IconComponent,
+    SpinnerComponent,
+    TooltipDirective,
     TranslatePipe,
     UserAvatarComponent,
 } from '@placeos/components';
@@ -116,7 +116,7 @@ import { TeamScheduleService } from './team-schedule.service';
                             <button
                                 class="shrink-0"
                                 (click)="toggleMemberSelection(member)"
-                                [matTooltip]="select_label"
+                                [appTooltip]="select_label"
                                 [attr.aria-label]="select_label"
                                 [attr.aria-pressed]="isMemberSelected(member)"
                             >
@@ -139,7 +139,7 @@ import { TeamScheduleService } from './team-schedule.service';
                             <button
                                 class="shrink-0"
                                 (click)="toggleFavorite(member)"
-                                [matTooltip]="favourite_label"
+                                [appTooltip]="favourite_label"
                                 [attr.aria-label]="favourite_label"
                             >
                                 @if (member.is_favorite) {
@@ -205,11 +205,11 @@ import { TeamScheduleService } from './team-schedule.service';
                                         class="bg-info-light/30 hover:bg-info-light/40 flex w-full max-w-30 flex-col rounded-lg px-3 py-2 transition-colors disabled:cursor-default"
                                         [disabled]="day.is_past"
                                         (click)="bookNearby(member, day)"
-                                        [matTooltip]="
+                                        [appTooltip]="
                                             'APP.WORKPLACE.TEAM_SCHEDULE_BOOK_NEARBY'
                                                 | translate
                                         "
-                                        [matTooltipDisabled]="day.is_past"
+                                        [appTooltipDisabled]="day.is_past"
                                     >
                                         <span class="sr-only">{{
                                             getLocationStyle(status.status).name
@@ -254,7 +254,7 @@ import { TeamScheduleService } from './team-schedule.service';
                                         "
                                         [attr.aria-disabled]="day.is_past"
                                         (click)="bookNearby(member, day)"
-                                        [matTooltip]="status_name"
+                                        [appTooltip]="status_name"
                                     >
                                         <icon class="text-xl">{{
                                             getLocationStyle(status.status).icon
@@ -274,7 +274,7 @@ import { TeamScheduleService } from './team-schedule.service';
                     class="border-base-300 col-span-full flex flex-col items-center justify-center border-t py-16"
                 >
                     @if (loading()) {
-                        <mat-spinner diameter="32" />
+                        <app-spinner diameter="32" />
                         <p class="text-base-content/60 mt-4">
                             {{ 'COMMON.LOADING' | translate }}...
                         </p>
@@ -283,7 +283,7 @@ import { TeamScheduleService } from './team-schedule.service';
                         <p class="text-base-content/60 mt-4" role="alert">
                             {{ 'COMMON.LOAD_ERROR' | translate }}
                         </p>
-                        <button btn matRipple class="mt-4" (click)="retry()">
+                        <button btn ripple class="mt-4" (click)="retry()">
                             {{ 'COMMON.RETRY' | translate }}
                         </button>
                     } @else if (total_members() === 0) {
@@ -345,15 +345,15 @@ import { TeamScheduleService } from './team-schedule.service';
     ],
     imports: [
         CommonModule,
-        MatTooltipModule,
+        TooltipDirective,
         TranslatePipe,
         IconComponent,
         UserAvatarComponent,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
     ],
 })
 export class TeamScheduleTableComponent {
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _service = inject(TeamScheduleService);
 
     public readonly user_locations = Object.keys(USER_LOCATIONS).map((key) => ({

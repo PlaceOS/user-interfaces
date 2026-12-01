@@ -143,7 +143,7 @@ describe('PlaylistListComponent', () => {
 
         const text = fixture.nativeElement.textContent;
         expect(
-            fixture.nativeElement.querySelector('mat-spinner'),
+            fixture.nativeElement.querySelector('app-spinner'),
         ).not.toBeNull();
         expect(text).not.toContain('No playlists found.');
     });

@@ -1,3 +1,6 @@
+import { CdkTrapFocus } from '@angular/cdk/a11y';
+import { Dialog } from '@angular/cdk/dialog';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import {
     Component,
     computed,
@@ -10,9 +13,6 @@ import {
     untracked,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatMenuModule } from '@angular/material/menu';
 import {
     ActivatedRoute,
     ParamMap,
@@ -57,7 +57,7 @@ import { ExploreZonesService } from './explore-zones.service';
             topbar
             class="border-base-300 bg-base-100 text-base-content relative flex items-center justify-between border-b px-4 py-2"
         >
-            <a matRipple routerLink="/" class="rounded-sm p-2 text-2xl">
+            <a ripple routerLink="/" class="rounded-sm p-2 text-2xl">
                 <img auth class="h-12" alt="Logo" [source]="logo()" />
             </a>
             <div
@@ -69,7 +69,7 @@ import { ExploreZonesService } from './explore-zones.service';
                 <button
                     aria-label="Accessibility"
                     icon
-                    matRipple
+                    ripple
                     customTooltip
                     [content]="accessibility_controls"
                     class="bg-base-200 flex sm:hidden"
@@ -91,46 +91,63 @@ import { ExploreZonesService } from './explore-zones.service';
                 @if (levels().length) {
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="clear text-base-100"
-                        [matMenuTriggerFor]="levelMenu"
+                        [cdkMenuTriggerFor]="levelMenu"
                     >
                         <div class="flex-1 text-left font-medium">Level</div>
                         <icon class="text-2xl">keyboard_arrow_down</icon>
                     </button>
-                    <mat-menu #levelMenu="matMenu">
-                        @for (lvl of levels(); track lvl) {
-                            <button mat-menu-item (click)="setLevel(lvl)">
-                                {{ lvl.display_name || lvl.name }}
-                            </button>
-                        }
-                    </mat-menu>
+                    <ng-template #levelMenu
+                        ><div cdkMenu>
+                            @for (lvl of levels(); track lvl) {
+                                <button cdkMenuItem (click)="setLevel(lvl)">
+                                    {{ lvl.display_name || lvl.name }}
+                                </button>
+                            }
+                        </div></ng-template
+                    >
                 }
                 @if (legend.length) {
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="clear text-base-100"
-                        [matMenuTriggerFor]="legendMenu"
+                        [cdkMenuTriggerFor]="legendMenu"
                     >
                         <div class="flex-1 text-left font-medium">Legend</div>
                         <icon class="text-2xl">keyboard_arrow_down</icon>
                     </button>
-                    <mat-menu #legendMenu="matMenu">
-                        @for (value of legend; track value) {
+                    <ng-template #legendMenu
+                        ><div
+                            cdkMenu
+                            cdkTrapFocus
+                            [cdkTrapFocusAutoCapture]="true"
+                        >
+                            <!-- Takes the focus, so Escape closes the menu -->
                             <div
-                                class="hover:bg-base-200 flex w-full items-center space-x-4 rounded-sm px-4 py-2"
+                                tabindex="-1"
+                                cdkFocusInitial
+                                class="outline-none"
                             >
-                                <div
-                                    class="h-3 w-3 rounded-full"
-                                    [style.background-color]="value.color"
-                                ></div>
-                                <div class="text-left opacity-60">
-                                    {{ value.name }}
-                                </div>
+                                @for (value of legend; track value) {
+                                    <div
+                                        class="hover:bg-base-200 flex w-full items-center space-x-4 rounded-sm px-4 py-2"
+                                    >
+                                        <div
+                                            class="h-3 w-3 rounded-full"
+                                            [style.background-color]="
+                                                value.color
+                                            "
+                                        ></div>
+                                        <div class="text-left opacity-60">
+                                            {{ value.name }}
+                                        </div>
+                                    </div>
+                                }
                             </div>
-                        }
-                    </mat-menu>
+                        </div></ng-template
+                    >
                 }
             </div>
         }
@@ -142,7 +159,7 @@ import { ExploreZonesService } from './explore-zones.service';
                 @if (levels().length) {
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="items clear hover:bg-base-200 flex w-full space-x-4"
                         (click)="show_levels.set(!show_levels())"
                     >
@@ -162,7 +179,7 @@ import { ExploreZonesService } from './explore-zones.service';
                             @for (lvl of levels(); track lvl) {
                                 <button
                                     btn
-                                    matRipple
+                                    ripple
                                     class="clear hover:bg-base-200 w-full hover:opacity-100"
                                     [class.opacity-30]="lvl.id !== level()?.id"
                                     (click)="setLevel(lvl)"
@@ -179,7 +196,7 @@ import { ExploreZonesService } from './explore-zones.service';
                 @if (legend.length && legend_visible()) {
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="items clear hover:bg-base-200 flex w-full space-x-4"
                         (click)="show_legend.set(!show_legend())"
                     >
@@ -215,7 +232,7 @@ import { ExploreZonesService } from './explore-zones.service';
                 }
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="items clear hover:bg-base-200 flex w-full space-x-4"
                     (click)="show_accessibility.set(!show_accessibility())"
                 >
@@ -285,13 +302,15 @@ import { ExploreZonesService } from './explore-zones.service';
         SpacePipe,
     ],
     imports: [
+        CdkTrapFocus,
         AccessibilityControlsComponent,
-        MatRippleModule,
         IconComponent,
         AuthenticatedImageDirective,
         CustomTooltipComponent,
         RouterModule,
-        MatMenuModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
         ExploreSearchComponent,
         DynamicMapComponent,
     ],
@@ -305,7 +324,7 @@ export class ExploreComponent extends AsyncHandler implements OnInit {
     private _settings = inject(SettingsService);
     private _org = inject(OrganisationService);
     private _spaces = inject(SpacesService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _route = inject(ActivatedRoute);
     private _router = inject(Router);
     private _space_pipe = inject(SpacePipe);

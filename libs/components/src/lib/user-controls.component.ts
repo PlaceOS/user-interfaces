@@ -6,7 +6,6 @@ import {
     OnInit,
     signal,
 } from '@angular/core';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import {
     currentUser,
     hasNewVersion,
@@ -21,16 +20,16 @@ import {
 import { logout } from '@placeos/ts-client';
 import { format, set, startOfMinute } from 'date-fns';
 
+import { Dialog } from '@angular/cdk/dialog';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { CommonModule } from '@angular/common';
-import { MatRippleModule } from '@angular/material/core';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { OrganisationService } from '@placeos/common';
 import { SupportTicketModalComponent } from 'libs/form-fields/src/lib/support-ticket-modal.component';
 import { WFHSettingsModalComponent } from 'libs/users/src/lib/wfh-settings-modal.component';
 import { AccessibilityTooltipComponent } from './accessibility-tooltip.component';
 import { BuildingSelectComponent } from './building-select.component';
 import { ChangelogService } from './changelog.service';
+import { TooltipDirective } from './controls/tooltip.directive';
 import { CustomTooltipComponent } from './custom-tooltip.component';
 import { DeskHeightPresetsComponent } from './desk-height-presets.component';
 import { HelpTooltipComponent } from './help-tooltip.component';
@@ -61,7 +60,7 @@ export interface AppLocale {
                 <a-user-avatar
                     class="text-2xl"
                     [user]="user"
-                    [matTooltip]="groups"
+                    [appTooltip]="groups"
                 ></a-user-avatar>
                 <div class="">{{ user?.name }}</div>
                 <div class="truncate text-xs opacity-60">
@@ -86,9 +85,9 @@ export interface AppLocale {
                             </div>
                             <div class="ml-2 flex-1">
                                 <button
-                                    matRipple
+                                    ripple
                                     class="hover:bg-base-200 flex items-center space-x-2 rounded-sm px-2 py-1 font-medium"
-                                    [matMenuTriggerFor]="work_menu"
+                                    [cdkMenuTriggerFor]="work_menu"
                                 >
                                     <div>
                                         {{
@@ -101,25 +100,32 @@ export interface AppLocale {
                                     </div>
                                     <icon>expand_more</icon>
                                 </button>
-                                <mat-menu #work_menu="matMenu">
-                                    @for (loc of pref_locations(); track loc) {
-                                        <button
-                                            mat-menu-item
-                                            (click)="setLocation(loc.id)"
-                                        >
-                                            <div
-                                                class="flex items-center space-x-2"
+                                <ng-template #work_menu
+                                    ><div cdkMenu>
+                                        @for (
+                                            loc of pref_locations();
+                                            track loc
+                                        ) {
+                                            <button
+                                                cdkMenuItem
+                                                (click)="setLocation(loc.id)"
                                             >
-                                                <icon class="text-2xl">{{
-                                                    loc.icon
-                                                }}</icon>
-                                                <div class="pr-8">
-                                                    {{ loc.name | translate }}
+                                                <div
+                                                    class="flex items-center space-x-2"
+                                                >
+                                                    <icon class="text-2xl">{{
+                                                        loc.icon
+                                                    }}</icon>
+                                                    <div class="pr-8">
+                                                        {{
+                                                            loc.name | translate
+                                                        }}
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        </button>
-                                    }
-                                </mat-menu>
+                                            </button>
+                                        }
+                                    </div></ng-template
+                                >
                                 <div class="px-2 text-xs opacity-60">
                                     {{
                                         timeFrom(active_block().start_time)
@@ -143,7 +149,7 @@ export interface AppLocale {
                     data="region"
                     class="relative"
                 >
-                    <button btn matRipple class="clear h-14 w-full text-left">
+                    <button btn ripple class="clear h-14 w-full text-left">
                         <div class="flex w-full items-center space-x-2">
                             <div
                                 class="bg-base-200 flex h-8 w-8 items-center justify-center rounded-full"
@@ -162,7 +168,7 @@ export interface AppLocale {
             }
             @if (!disable_building_select() && !use_region()) {
                 <div customTooltip [content]="building_select" class="relative">
-                    <button btn matRipple class="clear h-14 w-full text-left">
+                    <button btn ripple class="clear h-14 w-full text-left">
                         <div class="flex w-full items-center space-x-2">
                             <div
                                 class="bg-base-200 flex h-8 w-8 items-center justify-center rounded-full"
@@ -183,7 +189,7 @@ export interface AppLocale {
             }
             @if (features().includes('help')) {
                 <div customTooltip [content]="help_tooltip">
-                    <button btn matRipple class="clear h-14 w-full text-left">
+                    <button btn ripple class="clear h-14 w-full text-left">
                         <div class="flex w-full items-center space-x-2">
                             <div
                                 class="bg-base-200 flex h-8 w-8 items-center justify-center rounded-full"
@@ -202,7 +208,7 @@ export interface AppLocale {
             }
             @if (features().includes('wfh')) {
                 <div customTooltip [content]="work_location_tooltip">
-                    <button btn matRipple class="clear h-14 w-full text-left">
+                    <button btn ripple class="clear h-14 w-full text-left">
                         <div class="flex w-full items-center space-x-2">
                             <div
                                 class="bg-base-200 flex h-8 w-8 items-center justify-center rounded-full"
@@ -225,7 +231,7 @@ export interface AppLocale {
                     [content]="accessibility_tooltip"
                     [class.border-b!]="!locales().length || !desk_height()"
                 >
-                    <button btn matRipple class="clear h-14 w-full text-left">
+                    <button btn ripple class="clear h-14 w-full text-left">
                         <div class="flex w-full items-center space-x-2">
                             <div
                                 class="bg-base-200 flex h-8 w-8 items-center justify-center rounded-full"
@@ -250,7 +256,7 @@ export interface AppLocale {
                     [content]="desk_height_tooltip"
                     [class.border-b!]="!locales().length"
                 >
-                    <button btn matRipple class="clear h-14 w-full text-left">
+                    <button btn ripple class="clear h-14 w-full text-left">
                         <div class="flex w-full items-center space-x-2">
                             <div
                                 class="bg-base-200 flex h-8 w-8 items-center justify-center rounded-full"
@@ -277,7 +283,7 @@ export interface AppLocale {
                     [content]="parking_tooltip"
                     [class.border-b!]="!locales().length"
                 >
-                    <button btn matRipple class="clear h-14 w-full text-left">
+                    <button btn ripple class="clear h-14 w-full text-left">
                         <div class="flex w-full items-center space-x-2">
                             <div
                                 class="bg-base-200 flex h-8 w-8 items-center justify-center rounded-full"
@@ -300,7 +306,7 @@ export interface AppLocale {
                     [content]="language_tooltip"
                     class="border-b!"
                 >
-                    <button btn matRipple class="clear h-14 w-full text-left">
+                    <button btn ripple class="clear h-14 w-full text-left">
                         <div class="flex w-full items-center space-x-2">
                             <div
                                 class="bg-base-200 flex h-8 w-8 items-center justify-center rounded-full"
@@ -325,7 +331,7 @@ export interface AppLocale {
                                 </div>
                                 <div
                                     class="bg-base-200 max-w-24 truncate rounded-sm px-2 py-1 text-sm"
-                                    [matTooltip]="active_locale | translate"
+                                    [appTooltip]="active_locale | translate"
                                 >
                                     {{ active_locale | translate }}
                                 </div>
@@ -341,7 +347,7 @@ export interface AppLocale {
             @if (features().includes('support-ticket')) {
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="clear h-14 w-full text-left"
                     (click)="newSupportTicket()"
                 >
@@ -359,11 +365,11 @@ export interface AppLocale {
             }
             <div class="flex flex-col items-center p-4">
                 <div class="mb-4 flex items-center justify-center space-x-2">
-                    <button btn matRipple class="inverse" (click)="logout()">
+                    <button btn ripple class="inverse" (click)="logout()">
                         {{ 'COMMON.CONTROLS_SIGN_OUT' | translate }}
                     </button>
                     @if (has_new_version) {
-                        <button btn matRipple (click)="reloadPage()">
+                        <button btn ripple (click)="reloadPage()">
                             {{ 'COMMON.CONTROLS_NEW_VERSION' | translate }}
                         </button>
                     }
@@ -394,21 +400,21 @@ export interface AppLocale {
     styles: [``],
     imports: [
         CommonModule,
-        MatDialogModule,
-        MatRippleModule,
         TranslatePipe,
         IconComponent,
         CustomTooltipComponent,
-        MatTooltipModule,
+        TooltipDirective,
         UserAvatarComponent,
-        MatMenuModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
         DeskHeightPresetsComponent,
     ],
 })
 export class UserControlsComponent implements OnInit {
     private _settings = inject(SettingsService);
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _changelog = inject(ChangelogService);
     private _locale = inject(LocaleService);
     /** Labels read the user signal, so they update when the user reloads */

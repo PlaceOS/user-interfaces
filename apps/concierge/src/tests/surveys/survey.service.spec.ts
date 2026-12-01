@@ -1,13 +1,13 @@
 import { signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
     createServiceFactory,
     SpectatorService,
 } from '@ngneat/spectator/vitest';
-import { OrganisationService, setNotifyOutlet } from '@placeos/common';
+import { clearToasts, OrganisationService, toasts } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 import { NEVER, of } from 'rxjs';
 
+import { Dialog } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 import { SurveyService } from '../../app/surveys/survey.service';
 
@@ -15,10 +15,10 @@ vi.mock('@placeos/ts-client', { spy: true });
 
 const { Survey } = ts_client;
 
-/** Fake dialog ref shaped for `openConfirmModal` driven via MatDialog. */
+/** Fake dialog ref shaped for `openConfirmModal` driven via Dialog. */
 const makeConfirmRef = (reason: string) => ({
     componentInstance: { event: NEVER, loading: { set: vi.fn() } },
-    afterClosed: () => of({ reason }),
+    closed: of({ reason }),
     close: vi.fn(),
 });
 
@@ -26,12 +26,11 @@ describe('SurveyService', () => {
     let spectator: SpectatorService<SurveyService>;
     let building_list: ReturnType<typeof signal<unknown[] | null>>;
     let dialog_open: any;
-    let notify_open: ReturnType<typeof vi.fn>;
 
     const createService = createServiceFactory({
         service: SurveyService,
         providers: [
-            MockProvider(MatDialog, { open: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn() }),
             MockProvider(OrganisationService, {
                 waitUntilInitialised: vi.fn(() => Promise.resolve()),
                 building_list: null,
@@ -41,13 +40,9 @@ describe('SurveyService', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         vi.mocked(ts_client.removeSurvey).mockResolvedValue(undefined as never);
-        dialog_open = vi.fn(() => ({ afterClosed: () => of(true) }));
+        dialog_open = vi.fn(() => ({ closed: of(true) }));
         building_list = signal<unknown[] | null>(null);
         const org: unknown = {
             waitUntilInitialised: vi.fn(() => Promise.resolve()),
@@ -56,13 +51,13 @@ describe('SurveyService', () => {
         spectator = createService({
             providers: [
                 MockProvider(OrganisationService, org),
-                MockProvider(MatDialog, { open: dialog_open }),
+                MockProvider(Dialog, { open: dialog_open }),
             ],
         });
     });
 
     afterEach(() => {
-        setNotifyOutlet(null, true);
+        clearToasts();
     });
 
     it('should filter surveys by the active building', () => {
@@ -85,10 +80,8 @@ describe('SurveyService', () => {
 
         expect(ts_client.removeSurvey).toHaveBeenCalledWith('7');
         expect(ref.close).toHaveBeenCalled();
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            'OK',
-            expect.objectContaining({ panelClass: ['success'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'success', action: 'OK' }),
         );
     });
 
@@ -102,10 +95,12 @@ describe('SurveyService', () => {
         await spectator.service.removeSurvey(new Survey({ id: 7 }));
 
         expect(ref.close).toHaveBeenCalled();
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.stringContaining('Server down'),
-            'OK',
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: expect.stringContaining('Server down'),
+                action: 'OK',
+            }),
         );
     });
 
@@ -115,7 +110,7 @@ describe('SurveyService', () => {
         await spectator.service.removeSurvey(new Survey({ id: 7 }));
 
         expect(ts_client.removeSurvey).not.toHaveBeenCalled();
-        expect(notify_open).not.toHaveBeenCalled();
+        expect(toasts()).toEqual([]);
     });
 
     it('should load surveys at start and answers only on request, six at a time', async () => {

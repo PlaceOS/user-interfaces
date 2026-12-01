@@ -1,4 +1,4 @@
-import { MatDialog } from '@angular/material/dialog';
+import { Dialog } from '@angular/cdk/dialog';
 import { Router } from '@angular/router';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import {
@@ -39,7 +39,7 @@ describe('LandingDeskWeekComponent', () => {
         component: LandingDeskWeekComponent,
         detectChanges: false,
         providers: [
-            { provide: MatDialog, useValue: dialog },
+            { provide: Dialog, useValue: dialog },
             { provide: Router, useValue: router },
             { provide: BookingFormService, useValue: booking_form },
             { provide: ScheduleStateService, useValue: schedule },

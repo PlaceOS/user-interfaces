@@ -92,7 +92,7 @@ export async function navigateToSurveyShort(
 export async function waitForSurveyLoaded(page: Page): Promise<void> {
     // Wait for loading state to disappear
     await page
-        .locator('main[loading] mat-spinner')
+        .locator('main[loading] app-spinner')
         .waitFor({ state: 'hidden', timeout: LOAD_TIMEOUT })
         .catch(() => {});
     // Wait for the page content to be visible
@@ -200,12 +200,12 @@ export async function selectDropdownOption(
     page: Page,
     optionText: string,
 ): Promise<void> {
-    // Click the mat-select to open it
-    const select = page.locator('mat-select').first();
+    // Click the app-select to open it
+    const select = page.locator('app-select').first();
     await select.click();
     await page.waitForTimeout(200);
     // Select the option
-    const option = page.locator(`mat-option:has-text("${optionText}")`);
+    const option = page.locator(`app-option:has-text("${optionText}")`);
     await option.click();
     await page.waitForTimeout(200);
 }
@@ -217,7 +217,7 @@ export async function selectRadioOption(
     page: Page,
     optionText: string,
 ): Promise<void> {
-    const radio = page.locator(`mat-radio-button:has-text("${optionText}")`);
+    const radio = page.getByRole('radio', { name: optionText });
     await radio.click();
 }
 
@@ -228,10 +228,7 @@ export async function toggleCheckbox(
     page: Page,
     optionText: string,
 ): Promise<void> {
-    // Click on the label inside the mat-checkbox for more reliable toggle
-    const checkbox = page.locator(
-        `mat-checkbox:has-text("${optionText}") label`,
-    );
+    const checkbox = page.getByRole('checkbox', { name: optionText });
     await checkbox.click();
     // Wait for Angular to process the change
     await page.waitForTimeout(300);
@@ -250,7 +247,7 @@ export async function isSuccessMessageVisible(page: Page): Promise<boolean> {
     if (!isVisible) return false;
     // Verify the parent container is showing success state (not loading spinner)
     const hasSpinner = await page
-        .locator('main[loading] mat-spinner')
+        .locator('main[loading] app-spinner')
         .isVisible()
         .catch(() => false);
     return !hasSpinner;
@@ -284,7 +281,7 @@ export async function isLogoVisible(page: Page): Promise<boolean> {
  * Checks if the loading spinner is visible
  */
 export async function isLoadingVisible(page: Page): Promise<boolean> {
-    const spinner = page.locator('mat-spinner');
+    const spinner = page.locator('app-spinner');
     return spinner.isVisible().catch(() => false);
 }
 

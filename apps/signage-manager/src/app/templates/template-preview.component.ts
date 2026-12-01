@@ -9,9 +9,6 @@ import {
     viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import {
     computeTemplateLayout,
     parseWebUrl,
@@ -21,7 +18,10 @@ import {
 } from '@placeos/common';
 import {
     AuthenticatedImageDirective,
+    FormFieldComponent,
+    OptionComponent,
     SafePipe,
+    SelectComponent,
     SettingsToggleComponent,
     TranslatePipe,
 } from '@placeos/components';
@@ -66,7 +66,7 @@ const ASPECT_RATIOS: AspectRatioOption[] = [
                         <button
                             type="button"
                             role="radio"
-                            matRipple
+                            ripple
                             class="rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors"
                             [class.border-primary]="aspect().id === option.id"
                             [class.bg-primary]="aspect().id === option.id"
@@ -85,11 +85,8 @@ const ASPECT_RATIOS: AspectRatioOption[] = [
                     }
                 </div>
                 <div class="min-w-4 flex-1"></div>
-                <mat-form-field
-                    appearance="outline"
-                    class="no-subscript w-full sm:w-64"
-                >
-                    <mat-select
+                <app-form-field class="no-subscript w-full sm:w-64">
+                    <app-select
                         [(ngModel)]="selected_display_id"
                         [placeholder]="
                             'SIGNAGE_MANAGER.TEMPLATE_SELECT_DISPLAY'
@@ -101,12 +98,12 @@ const ASPECT_RATIOS: AspectRatioOption[] = [
                         "
                     >
                         @for (display of displays(); track display.id) {
-                            <mat-option [value]="display.id">
+                            <app-option [value]="display.id">
                                 {{ display.display_name || display.name }}
-                            </mat-option>
+                            </app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
+                    </app-select>
+                </app-form-field>
                 <settings-toggle
                     [toggle]="true"
                     [label]="'SIGNAGE_MANAGER.TEMPLATE_LIVE_MODE' | translate"
@@ -255,9 +252,9 @@ const ASPECT_RATIOS: AspectRatioOption[] = [
     ],
     imports: [
         FormsModule,
-        MatRippleModule,
-        MatFormFieldModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         SafePipe,
         SettingsToggleComponent,
         TranslatePipe,

@@ -1,18 +1,15 @@
-import {
-    MAT_DIALOG_DATA,
-    MatDialog,
-    MatDialogModule,
-} from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { MockModule } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
 import { Subject } from 'rxjs';
 
+import { Dialog, DIALOG_DATA } from '@angular/cdk/dialog';
 import { DialogEvent, User } from '@placeos/common';
 import { mockComponent } from '@placeos/common/tests';
-import { IconComponent } from '@placeos/components';
+import {
+    FormFieldComponent,
+    IconComponent,
+    SpinnerComponent,
+} from '@placeos/components';
 import {
     DurationFieldComponent,
     TimeFieldComponent,
@@ -29,19 +26,14 @@ describe('BookingModalComponent', () => {
     const host = new User({ email: 'j@b.com' });
     const createComponent = createComponentFactory({
         component: BookingModalComponent,
-        providers: [{ provide: MAT_DIALOG_DATA, useValue: dialog_data }],
+        providers: [{ provide: DIALOG_DATA, useValue: dialog_data }],
         declarations: [
             mockComponent(UserSearchFieldComponent),
             mockComponent(TimeFieldComponent),
             mockComponent(DurationFieldComponent),
             mockComponent(IconComponent),
         ],
-        imports: [
-            MockModule(MatDialogModule),
-            MockModule(MatFormFieldModule),
-            MockModule(MatInputModule),
-            MatProgressSpinnerModule,
-        ],
+        imports: [MockComponent(FormFieldComponent), SpinnerComponent],
     });
 
     beforeEach(() => {
@@ -80,7 +72,7 @@ describe('BookingModalComponent', () => {
         });
         spectator.detectChanges();
         expect('[form]').not.toExist();
-        expect('mat-spinner').toExist();
+        expect('app-spinner').toExist();
     });
 
     it('should keep the chosen start time for a future booking', async () => {
@@ -129,7 +121,7 @@ describe('openBookingModal', () => {
         const events = new Subject<DialogEvent>();
         const close = vi.fn();
         const ref = { close, componentInstance: { event: events } };
-        const dialog = { open: vi.fn(() => ref) } as unknown as MatDialog;
+        const dialog = { open: vi.fn(() => ref) } as unknown as Dialog;
         return { events, close, ref, result: openBookingModal({}, dialog) };
     };
 

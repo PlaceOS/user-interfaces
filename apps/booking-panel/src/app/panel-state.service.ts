@@ -6,7 +6,6 @@ import {
     signal,
     untracked,
 } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { OrganisationService, randomInt } from '@placeos/common';
 import {
@@ -32,6 +31,7 @@ import {
 } from '@placeos/common';
 import { EventFormService, updateEvent } from '@placeos/events';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { openConfirmModal } from '@placeos/components';
 import { SpacePipe } from '@placeos/events';
 import {
@@ -141,7 +141,7 @@ declare global {
     providedIn: 'root',
 })
 export class PanelStateService extends AsyncHandler {
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _events = inject(EventFormService);
     private _app_settings = inject(SettingsService);
     private _org = inject(OrganisationService);
@@ -639,8 +639,9 @@ export class PanelStateService extends AsyncHandler {
     private _openEmbedded(control_url: string | undefined, title: string) {
         if (!control_url) return;
         this._dialog.open<
-            EmbeddedControlModalComponent,
-            EmbeddedControlModalData
+            unknown,
+            EmbeddedControlModalData,
+            EmbeddedControlModalComponent
         >(EmbeddedControlModalComponent, {
             data: { control_url, title },
             ariaLabel: title,

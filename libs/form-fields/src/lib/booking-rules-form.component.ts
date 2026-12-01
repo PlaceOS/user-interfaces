@@ -16,9 +16,6 @@ import {
     ReactiveFormsModule,
     Validators,
 } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import {
     BookingRuleset,
     OrganisationService,
@@ -30,6 +27,9 @@ import {
 } from '@placeos/common';
 import { queryZones } from '@placeos/ts-client';
 import { endOfDay, set, startOfDay } from 'date-fns';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
 import { SettingsToggleComponent } from 'libs/components/src/lib/settings-toggle.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { filter, map, shareReplay, switchMap } from 'rxjs/operators';
@@ -51,37 +51,34 @@ const ITEM_LIST_CONDITIONS = ['groups', 'locations', 'tags', 'resource_ids'];
                     <label for="zone"
                         >{{ 'RESOURCE.ZONE' | translate }}<span>*</span>:</label
                     >
-                    <mat-form-field appearance="outline">
-                        <mat-select name="zone" formControlName="zone">
-                            <mat-option value="*">{{
+                    <app-form-field>
+                        <app-select name="zone" formControlName="zone">
+                            <app-option value="*">{{
                                 'COMMON.ZONE_ANY' | translate
-                            }}</mat-option>
+                            }}</app-option>
                             @for (zone of building_zones | async; track zone) {
-                                <mat-option [value]="zone.id">
+                                <app-option [value]="zone.id">
                                     {{ zone.display_name || zone.name }}
-                                </mat-option>
+                                </app-option>
                             }
-                        </mat-select>
-                        <mat-error>{{
-                            'COMMON.ZONE_REQUIRED' | translate
-                        }}</mat-error>
-                    </mat-form-field>
+                        </app-select>
+                        <div error>
+                            {{ 'COMMON.ZONE_REQUIRED' | translate }}
+                        </div>
+                    </app-form-field>
                 </div>
                 <div class="flex flex-1 flex-col">
                     <label for="name"
                         >{{ 'FORM.NAME' | translate }}<span>*</span></label
                     >
-                    <mat-form-field appearance="outline">
+                    <app-form-field>
                         <input
-                            matInput
                             name="name"
                             formControlName="name"
                             [placeholder]="'FORM.RULESET_NAME' | translate"
                         />
-                        <mat-error>{{
-                            'FORM.NAME_REQUIRED' | translate
-                        }}</mat-error>
-                    </mat-form-field>
+                        <div error>{{ 'FORM.NAME_REQUIRED' | translate }}</div>
+                    </app-form-field>
                 </div>
             </div>
             <div class="flex items-center space-x-4 pb-4" formGroupName="rules">
@@ -108,8 +105,8 @@ const ITEM_LIST_CONDITIONS = ['groups', 'locations', 'tags', 'resource_ids'];
                 <label for="zone">{{
                     'BOOKINGS.CONDITIONS' | translate
                 }}</label>
-                <mat-form-field appearance="outline">
-                    <mat-select
+                <app-form-field>
+                    <app-select
                         name="zone"
                         multiple
                         [(ngModel)]="available_conditions"
@@ -118,38 +115,38 @@ const ITEM_LIST_CONDITIONS = ['groups', 'locations', 'tags', 'resource_ids'];
                             'BOOKINGS.CONDITIONS_PLACEHOLDER' | translate
                         "
                     >
-                        <mat-option value="groups">
+                        <app-option value="groups">
                             {{ 'BOOKINGS.CONDITION_GROUPS' | translate }}
-                        </mat-option>
-                        <mat-option value="locations">
+                        </app-option>
+                        <app-option value="locations">
                             {{ 'BOOKINGS.CONDITION_LOCATION' | translate }}
-                        </mat-option>
-                        <mat-option value="tags">
+                        </app-option>
+                        <app-option value="tags">
                             {{ 'BOOKINGS.CONDITION_TAGS' | translate }}
-                        </mat-option>
-                        <mat-option value="min_length">
+                        </app-option>
+                        <app-option value="min_length">
                             {{ 'BOOKINGS.CONDITION_MIN_LENGTH' | translate }}
-                        </mat-option>
-                        <mat-option value="max_length">
+                        </app-option>
+                        <app-option value="max_length">
                             {{ 'BOOKINGS.CONDITION_MAX_LENGTH' | translate }}
-                        </mat-option>
-                        <mat-option value="is_before">
+                        </app-option>
+                        <app-option value="is_before">
                             {{ 'BOOKINGS.CONDITION_WITHIN' | translate }}
-                        </mat-option>
-                        <mat-option value="is_after">
+                        </app-option>
+                        <app-option value="is_after">
                             {{ 'BOOKINGS.CONDITION_AFTER' | translate }}
-                        </mat-option>
-                        <mat-option value="is_between">
+                        </app-option>
+                        <app-option value="is_between">
                             {{ 'BOOKINGS.CONDITION_BETWEEN_HOURS' | translate }}
-                        </mat-option>
-                        <mat-option value="is_period">
+                        </app-option>
+                        <app-option value="is_period">
                             {{ 'BOOKINGS.CONDITION_BETWEEN_DATES' | translate }}
-                        </mat-option>
-                        <mat-option value="resource_ids">
+                        </app-option>
+                        <app-option value="resource_ids">
                             {{ 'BOOKINGS.CONDITION_RESOURCES' | translate }}
-                        </mat-option>
-                    </mat-select>
-                </mat-form-field>
+                        </app-option>
+                    </app-select>
+                </app-form-field>
             </div>
             @if (available_conditions().includes('groups')) {
                 <div class="flex flex-col" formGroupName="conditions">
@@ -252,21 +249,21 @@ const ITEM_LIST_CONDITIONS = ['groups', 'locations', 'tags', 'resource_ids'];
                             ) | translate
                         }}
                     </label>
-                    <mat-form-field appearance="outline" class="flex-1">
-                        <mat-select
+                    <app-form-field class="flex-1">
+                        <app-select
                             name="is-before"
                             formControlName="is_before"
                         >
                             @for (time of duration_blocks; track time) {
-                                <mat-option [value]="time">
+                                <app-option [value]="time">
                                     {{ time }}
-                                </mat-option>
+                                </app-option>
                             }
-                        </mat-select>
-                        <mat-error>{{
-                            'BOOKINGS.BEFORE_REQUIRED' | translate
-                        }}</mat-error>
-                    </mat-form-field>
+                        </app-select>
+                        <div error>
+                            {{ 'BOOKINGS.BEFORE_REQUIRED' | translate }}
+                        </div>
+                    </app-form-field>
                 </div>
             }
             @if (available_conditions().includes('is_after')) {
@@ -279,18 +276,18 @@ const ITEM_LIST_CONDITIONS = ['groups', 'locations', 'tags', 'resource_ids'];
                             ) | translate
                         }}
                     </label>
-                    <mat-form-field appearance="outline" class="flex-1">
-                        <mat-select name="is-after" formControlName="is_after">
+                    <app-form-field class="flex-1">
+                        <app-select name="is-after" formControlName="is_after">
                             @for (time of duration_blocks; track time) {
-                                <mat-option [value]="time">
+                                <app-option [value]="time">
                                     {{ time }}
-                                </mat-option>
+                                </app-option>
                             }
-                        </mat-select>
-                        <mat-error>
+                        </app-select>
+                        <div error>
                             {{ 'BOOKINGS.AFTER_REQUIRED' | translate }}
-                        </mat-error>
-                    </mat-form-field>
+                        </div>
+                    </app-form-field>
                 </div>
             }
             @if (available_conditions().includes('is_period')) {
@@ -343,8 +340,8 @@ const ITEM_LIST_CONDITIONS = ['groups', 'locations', 'tags', 'resource_ids'];
                         }}
                     </label>
                     <div class="flex w-full items-center space-x-2">
-                        <mat-form-field appearance="outline" class="flex-1">
-                            <mat-select
+                        <app-form-field class="flex-1">
+                            <app-select
                                 name="start-time"
                                 [ngModel]="
                                     form.value.conditions.is_between[0] ?? 6
@@ -358,14 +355,14 @@ const ITEM_LIST_CONDITIONS = ['groups', 'locations', 'tags', 'resource_ids'];
                                 "
                             >
                                 @for (time of time_blocks; track time) {
-                                    <mat-option [value]="time.id">
+                                    <app-option [value]="time.id">
                                         {{ time.value | date: time_format() }}
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                        </mat-form-field>
-                        <mat-form-field appearance="outline" class="flex-1">
-                            <mat-select
+                            </app-select>
+                        </app-form-field>
+                        <app-form-field class="flex-1">
+                            <app-select
                                 name="end-time"
                                 [ngModel]="
                                     form.value.conditions.is_between[1] ?? 18
@@ -384,18 +381,21 @@ const ITEM_LIST_CONDITIONS = ['groups', 'locations', 'tags', 'resource_ids'];
                                         (form.value.conditions.is_between[0] ??
                                             6)
                                     ) {
-                                        <mat-option [value]="time.id">
+                                        <app-option [value]="time.id">
                                             {{
                                                 time.value | date: time_format()
                                             }}
-                                        </mat-option>
+                                        </app-option>
                                     }
                                 }
-                            </mat-select>
-                            <mat-error>{{
-                                'BOOKINGS.BETWEEN_HOURS_REQUIRED' | translate
-                            }}</mat-error>
-                        </mat-form-field>
+                            </app-select>
+                            <div error>
+                                {{
+                                    'BOOKINGS.BETWEEN_HOURS_REQUIRED'
+                                        | translate
+                                }}
+                            </div>
+                        </app-form-field>
                     </div>
                 </div>
             }
@@ -429,9 +429,9 @@ const ITEM_LIST_CONDITIONS = ['groups', 'locations', 'tags', 'resource_ids'];
     ],
     imports: [
         CommonModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         FormsModule,
         ReactiveFormsModule,
         ItemListFieldComponent,

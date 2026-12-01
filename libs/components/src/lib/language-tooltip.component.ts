@@ -1,5 +1,4 @@
 import { Component, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { LocaleService, SettingsService } from '@placeos/common';
 import { CustomTooltipData } from './custom-tooltip.component';
 import { IconComponent } from './icon.component';
@@ -15,7 +14,7 @@ import { TranslatePipe } from './translate.pipe';
             <button
                 back
                 type="button"
-                matRipple
+                ripple
                 class="border-base-300 flex w-full items-center space-x-2 border-b px-2 py-3 text-left"
             >
                 <icon class="text-2xl">arrow_back</icon>
@@ -26,7 +25,7 @@ import { TranslatePipe } from './translate.pipe';
             </div>
             @for (lang of locales; track lang.id) {
                 <button
-                    matRipple
+                    ripple
                     (click)="setLocale(lang.id)"
                     class="flex h-14 items-center justify-between space-x-8 px-2 text-left"
                 >
@@ -51,7 +50,7 @@ import { TranslatePipe } from './translate.pipe';
         </div>
     `,
     styles: [``],
-    imports: [TranslatePipe, MatRippleModule, IconComponent],
+    imports: [TranslatePipe, IconComponent],
 })
 export class LanguageSelectComponent {
     private _data = inject(CustomTooltipData);

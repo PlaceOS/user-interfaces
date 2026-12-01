@@ -1,7 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
 import { Router, RouterModule } from '@angular/router';
 import {
     OrganisationService,
@@ -30,13 +28,14 @@ import { CheckinStateService } from './checkin-state.service';
             >
                 {{ induction_details() }}
             </div>
-            <mat-checkbox [(ngModel)]="agree" class="my-4">
+            <label class="my-4 flex items-center gap-2">
+                <input type="checkbox" [(ngModel)]="agree" />
                 {{ 'APP.VISITOR_KIOSK.ACCEPT_TERMS' | translate }}
-            </mat-checkbox>
+            </label>
             <div class="flex items-center justify-center space-x-2">
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="clear w-32 underline"
                     [disabled]="loading()"
                     (click)="decline()"
@@ -45,7 +44,7 @@ import { CheckinStateService } from './checkin-state.service';
                 </button>
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="w-32"
                     [disabled]="!agree() || loading()"
                     (click)="continue()"
@@ -56,7 +55,7 @@ import { CheckinStateService } from './checkin-state.service';
             @if (!loading()) {
                 <a
                     icon
-                    matRipple
+                    ripple
                     class="absolute top-0 right-0"
                     [routerLink]="['/welcome']"
                     [attr.aria-label]="'COMMON.CLOSE' | translate"
@@ -71,8 +70,6 @@ import { CheckinStateService } from './checkin-state.service';
         PageHeadingDirective,
         TranslatePipe,
         IconComponent,
-        MatRippleModule,
-        MatCheckboxModule,
         FormsModule,
         RouterModule,
     ],

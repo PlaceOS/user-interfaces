@@ -6,13 +6,12 @@ import {
     input,
     linkedSignal,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { ParkingSpacePipe } from '@placeos/assets';
 import { downloadFile, jsonToCsv, OrganisationService } from '@placeos/common';
 import {
     IconComponent,
     SimpleTableComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { noShowReportBookings } from '../reports.utilities';
@@ -32,8 +31,8 @@ import { ParkingReportService } from './parking-report.service';
                     <button
                         icon
                         default
-                        matRipple
-                        [matTooltip]="
+                        ripple
+                        [appTooltip]="
                             'APP.CONCIERGE.REPORTS_DOWNLOAD_TABLE' | translate
                         "
                         (click)="download()"
@@ -95,7 +94,7 @@ import { ParkingReportService } from './parking-report.service';
                         icon
                         default
                         type="button"
-                        matRipple
+                        ripple
                         [attr.aria-expanded]="!!show_children()[row.id]"
                         (click)="toggleRow(row.id)"
                     >
@@ -185,8 +184,7 @@ import { ParkingReportService } from './parking-report.service';
         TranslatePipe,
         ParkingSpacePipe,
         IconComponent,
-        MatRippleModule,
-        MatTooltipModule,
+        TooltipDirective,
     ],
 })
 export class ParkingReportNoShowsComponent {

@@ -7,14 +7,17 @@ import {
     signal,
 } from '@angular/core';
 import { FormField, form, required } from '@angular/forms/signals';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatRippleModule } from '@angular/material/core';
-import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CateringItem, DialogEvent, randomInt } from '@placeos/common';
 
+import { DIALOG_DATA } from '@angular/cdk/dialog';
+import {
+    AutocompleteComponent,
+    AutocompleteTriggerDirective,
+} from 'libs/components/src/lib/controls/autocomplete.component';
+import { DialogCloseDirective } from 'libs/components/src/lib/controls/dialog';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { SettingsToggleComponent } from 'libs/components/src/lib/settings-toggle.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
@@ -44,8 +47,8 @@ export interface CateringItemOptionModalData {
                 <button
                     [attr.aria-label]="'COMMON.CLOSE' | translate"
                     icon
-                    matRipple
-                    mat-dialog-close
+                    ripple
+                    appDialogClose
                 >
                     <icon>close</icon>
                 </button>
@@ -63,16 +66,15 @@ export interface CateringItemOptionModalData {
                         >
                             {{ 'FORM.NAME' | translate }}<span>*</span>:
                         </label>
-                        <mat-form-field appearance="outline">
+                        <app-form-field>
                             <input
-                                matInput
                                 [placeholder]="'FORM.NAME' | translate"
                                 [formField]="form.name"
                             />
-                            <mat-error>{{
-                                'FORM.NAME_REQUIRED' | translate
-                            }}</mat-error>
-                        </mat-form-field>
+                            <div error>
+                                {{ 'FORM.NAME_REQUIRED' | translate }}
+                            </div>
+                        </app-form-field>
                     </div>
                 }
                 @if (form.group) {
@@ -85,20 +87,22 @@ export interface CateringItemOptionModalData {
                         >
                             {{ 'COMMON.TYPE' | translate }}<span>*</span>:
                         </label>
-                        <mat-form-field appearance="outline">
+                        <app-form-field>
                             <input
-                                matInput
                                 [placeholder]="
                                     'CATERING.ITEM_OPTION_TYPE_PLACEHOLDER'
                                         | translate
                                 "
                                 [formField]="form.group"
-                                [matAutocomplete]="auto"
+                                [appAutocomplete]="auto"
                             />
-                            <mat-error>{{
-                                'CATERING.ITEM_OPTION_TYPE_REQUIRED' | translate
-                            }}</mat-error>
-                        </mat-form-field>
+                            <div error>
+                                {{
+                                    'CATERING.ITEM_OPTION_TYPE_REQUIRED'
+                                        | translate
+                                }}
+                            </div>
+                        </app-form-field>
                     </div>
                 }
                 @if (form.multiple) {
@@ -118,22 +122,21 @@ export interface CateringItemOptionModalData {
                         <label for="title">{{
                             'CATERING.ITEM_PRICE' | translate
                         }}</label>
-                        <mat-form-field appearance="outline">
+                        <app-form-field>
                             <input
-                                matInput
                                 type="number"
                                 [placeholder]="
                                     'CATERING.ITEM_PRICE' | translate
                                 "
                                 [formField]="form.unit_price"
                             />
-                        </mat-form-field>
+                        </app-form-field>
                     </div>
                 }
             </form>
         } @else {
             <div loading class="flex w-64 flex-col items-center space-y-2 p-8">
-                <mat-spinner diameter="32"></mat-spinner>
+                <app-spinner diameter="32"></app-spinner>
                 <p>{{ 'CATREING.ITEM_OPTION_SAVING' | translate }}</p>
             </div>
         }
@@ -143,7 +146,7 @@ export interface CateringItemOptionModalData {
             >
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="w-32"
                     [disabled]="!form().dirty()"
                     (click)="saveChanges()"
@@ -152,30 +155,30 @@ export interface CateringItemOptionModalData {
                 </button>
             </footer>
         }
-        <mat-autocomplete #auto="matAutocomplete">
+        <app-autocomplete #auto="appAutocomplete">
             @for (option of types(); track option) {
-                <mat-option [value]="option">
+                <app-option [value]="option">
                     {{ option }}
-                </mat-option>
+                </app-option>
             }
-        </mat-autocomplete>
+        </app-autocomplete>
     `,
     styles: [``],
     imports: [
         TranslatePipe,
-        MatRippleModule,
-        MatProgressSpinnerModule,
-        MatAutocompleteModule,
-        MatFormFieldModule,
-        MatInputModule,
+        SpinnerComponent,
+        AutocompleteComponent,
+        AutocompleteTriggerDirective,
+        OptionComponent,
+        FormFieldComponent,
         SettingsToggleComponent,
-        MatDialogModule,
+        DialogCloseDirective,
         IconComponent,
         FormField,
     ],
 })
 export class CateringItemOptionModalComponent {
-    private _data = inject<CateringItemOptionModalData>(MAT_DIALOG_DATA);
+    private _data = inject<CateringItemOptionModalData>(DIALOG_DATA);
 
     /** Emitter for events on the modal */
     @Output() public event = new EventEmitter<DialogEvent>();

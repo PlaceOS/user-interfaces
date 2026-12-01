@@ -6,6 +6,7 @@ import {
     CdkDropList,
     moveItemInArray,
 } from '@angular/cdk/drag-drop';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import {
     afterNextRender,
     Component,
@@ -20,19 +21,17 @@ import {
     viewChildren,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { i18n, LocaleService, notifyWarn } from '@placeos/common';
 import {
     AuthenticatedImageDirective,
     buildFormFromFields,
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
     parseSchemaFields,
     SchemaFormComponent,
+    SelectComponent,
     TranslatePipe,
 } from '@placeos/components';
 import { CounterComponent } from '@placeos/form-fields';
@@ -94,9 +93,9 @@ import {
                             <button
                                 btn
                                 type="button"
-                                matRipple
+                                ripple
                                 class="bg-secondary text-secondary-content flex items-center rounded-lg py-1.5 pr-4 pl-2"
-                                [matMenuTriggerFor]="position_menu"
+                                [cdkMenuTriggerFor]="position_menu"
                                 [attr.aria-label]="
                                     'SIGNAGE_MANAGER.TEMPLATE_ADD_LAYOUT'
                                         | translate
@@ -108,25 +107,32 @@ import {
                                         | translate
                                 }}
                             </button>
-                            <mat-menu #position_menu="matMenu">
-                                @for (position of positions; track position) {
-                                    <button
-                                        type="button"
-                                        mat-menu-item
-                                        (click)="addLayout(position)"
-                                    >
-                                        <div class="flex items-center gap-2">
-                                            <icon class="text-2xl">{{
-                                                positionIcon(position)
-                                            }}</icon>
-                                            <span>{{
-                                                positionLabel(position)
-                                                    | translate
-                                            }}</span>
-                                        </div>
-                                    </button>
-                                }
-                            </mat-menu>
+                            <ng-template #position_menu
+                                ><div cdkMenu>
+                                    @for (
+                                        position of positions;
+                                        track position
+                                    ) {
+                                        <button
+                                            type="button"
+                                            cdkMenuItem
+                                            (click)="addLayout(position)"
+                                        >
+                                            <div
+                                                class="flex items-center gap-2"
+                                            >
+                                                <icon class="text-2xl">{{
+                                                    positionIcon(position)
+                                                }}</icon>
+                                                <span>{{
+                                                    positionLabel(position)
+                                                        | translate
+                                                }}</span>
+                                            </div>
+                                        </button>
+                                    }
+                                </div></ng-template
+                            >
                         </div>
                     }
                     <div
@@ -199,7 +205,7 @@ import {
                                             icon
                                             default
                                             type="button"
-                                            matRipple
+                                            ripple
                                             [disabled]="$first"
                                             (click)="moveLayout($index, -1)"
                                             [attr.aria-label]="
@@ -213,7 +219,7 @@ import {
                                             icon
                                             default
                                             type="button"
-                                            matRipple
+                                            ripple
                                             [disabled]="$last"
                                             (click)="moveLayout($index, 1)"
                                             [attr.aria-label]="
@@ -230,7 +236,7 @@ import {
                                             default
                                             error
                                             type="button"
-                                            matRipple
+                                            ripple
                                             (click)="
                                                 removeLayout($event, $index)
                                             "
@@ -258,11 +264,10 @@ import {
                                             'SIGNAGE_MANAGER.SELECT_PLUGIN'
                                                 | translate
                                         }}</label>
-                                        <mat-form-field
-                                            appearance="outline"
+                                        <app-form-field
                                             class="no-subscript w-full"
                                         >
-                                            <mat-select
+                                            <app-select
                                                 [id]="'plugin-' + $index"
                                                 [ngModel]="
                                                     layout.plugin_id || ''
@@ -276,23 +281,23 @@ import {
                                                         | translate
                                                 "
                                             >
-                                                <mat-option value="">{{
+                                                <app-option value="">{{
                                                     'SIGNAGE_MANAGER.TEMPLATE_NO_PLUGIN'
                                                         | translate
-                                                }}</mat-option>
+                                                }}</app-option>
                                                 @for (
                                                     plugin of widgets();
                                                     track plugin.id
                                                 ) {
-                                                    <mat-option
+                                                    <app-option
                                                         [value]="plugin.id"
                                                         >{{
                                                             plugin.name
-                                                        }}</mat-option
+                                                        }}</app-option
                                                     >
                                                 }
-                                            </mat-select>
-                                        </mat-form-field>
+                                            </app-select>
+                                        </app-form-field>
                                         <!-- Edge panels size along their
                                              consumed axis; floating panels
                                              position their top-left corner
@@ -639,7 +644,7 @@ import {
                                         ) {
                                             <li>
                                                 <a
-                                                    matRipple
+                                                    ripple
                                                     class="hover:bg-base-200 flex items-center gap-2 px-3 py-2 no-underline transition-colors"
                                                     [routerLink]="
                                                         mappingRoute(mapping)
@@ -728,7 +733,7 @@ import {
                     <button
                         btn
                         type="button"
-                        matRipple
+                        ripple
                         class="bg-base-200 flex-1 rounded-lg py-2"
                         [disabled]="saving()"
                         (click)="discard()"
@@ -739,7 +744,7 @@ import {
                         <button
                             btn
                             type="button"
-                            matRipple
+                            ripple
                             class="bg-secondary text-secondary-content flex-1 rounded-lg py-2"
                             [disabled]="saving()"
                             (click)="save()"
@@ -771,11 +776,12 @@ import {
         CdkDragHandle,
         FormsModule,
         RouterLink,
-        MatRippleModule,
-        MatFormFieldModule,
-        MatMenuModule,
-        MatSelectModule,
-        MatTooltipModule,
+        FormFieldComponent,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
+        SelectComponent,
+        OptionComponent,
         CounterComponent,
         AuthenticatedImageDirective,
         IconComponent,

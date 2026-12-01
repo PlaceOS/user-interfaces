@@ -3,9 +3,10 @@ import {
     SpectatorService,
 } from '@ngneat/spectator/vitest';
 import {
+    clearToasts,
     OrganisationService,
-    setNotifyOutlet,
     SettingsService,
+    toasts,
 } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 
@@ -19,7 +20,6 @@ describe('SiteAttendanceReportService', () => {
     let spectator: SpectatorService<SiteAttendanceReportService>;
     let features: string[];
     let attendance_include_weekends: boolean;
-    let notify_open: ReturnType<typeof vi.fn>;
     let downloads: ReturnType<typeof captureDownloads>;
     // Booking payloads keyed by the `type` passed to `queryAllBookings`, and
     // the event payload for `queryAllEvents`. Both aggregation functions run
@@ -66,11 +66,7 @@ describe('SiteAttendanceReportService', () => {
         vi.clearAllMocks();
         features = ['spaces', 'desks', 'parking', 'lockers', 'visitors'];
         attendance_include_weekends = false;
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         downloads = captureDownloads();
 
         booking_data = {
@@ -224,7 +220,7 @@ describe('SiteAttendanceReportService', () => {
 
     afterEach(() => {
         downloads.restore();
-        setNotifyOutlet(null, true);
+        clearToasts();
     });
 
     it('should aggregate bookings into site attendance cards', async () => {
@@ -351,10 +347,8 @@ describe('SiteAttendanceReportService', () => {
         const report = spectator.service.report();
 
         expect(report.total_bookings).toBe(0);
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'error' }),
         );
     });
 

@@ -1,6 +1,6 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import {
     OrganisationService,
     setCurrentUser,
@@ -43,7 +43,7 @@ describe('SignageZoneService zone search', () => {
                         organisation: { id: 'org-1' },
                     },
                 },
-                { provide: MatDialog, useValue: { open: vi.fn() } },
+                { provide: Dialog, useValue: { open: vi.fn() } },
             ],
         });
     });

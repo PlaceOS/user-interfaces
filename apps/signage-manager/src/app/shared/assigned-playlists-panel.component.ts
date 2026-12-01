@@ -1,10 +1,9 @@
 import { Component, inject, input, output } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import {
     IconComponent,
     LoadErrorComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { SignagePlaylist } from '@placeos/ts-client';
@@ -37,8 +36,8 @@ import { PlaylistThumbnailComponent } from './playlist-thumbnail.component';
                     icon
                     default
                     type="button"
-                    matRipple
-                    [matTooltip]="
+                    ripple
+                    [appTooltip]="
                         'SIGNAGE_MANAGER.ADD_PLAYLIST_TOOLTIP' | translate
                     "
                     (click)="add.emit()"
@@ -55,7 +54,7 @@ import { PlaylistThumbnailComponent } from './playlist-thumbnail.component';
                         class="border-base-300 bg-base-100 mb-2 flex items-center gap-3 rounded-lg border p-0.5 pr-2 pl-1"
                     >
                         <a
-                            matRipple
+                            ripple
                             class="hover:bg-base-200 flex min-w-0 flex-1 items-center gap-3 rounded-lg p-1 no-underline transition-colors"
                             [routerLink]="['/playlists', playlist.id]"
                             [attr.aria-label]="
@@ -105,8 +104,8 @@ import { PlaylistThumbnailComponent } from './playlist-thumbnail.component';
                                 default
                                 error
                                 type="button"
-                                matRipple
-                                [matTooltip]="
+                                ripple
+                                [appTooltip]="
                                     'SIGNAGE_MANAGER.REMOVE_PLAYLIST_TOOLTIP'
                                         | translate
                                 "
@@ -141,8 +140,7 @@ import { PlaylistThumbnailComponent } from './playlist-thumbnail.component';
     `,
     host: { class: 'block' },
     imports: [
-        MatRippleModule,
-        MatTooltipModule,
+        TooltipDirective,
         RouterLink,
         IconComponent,
         LoadErrorComponent,

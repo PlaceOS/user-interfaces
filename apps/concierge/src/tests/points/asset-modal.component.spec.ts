@@ -1,5 +1,4 @@
 import { signal } from '@angular/core';
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { mockComponent } from '@placeos/common/tests';
 import { IconComponent, SettingsToggleComponent } from '@placeos/components';
@@ -7,6 +6,7 @@ import { SpacesService } from '@placeos/events';
 import { CounterComponent, TimeFieldComponent } from '@placeos/form-fields';
 import { MockProvider } from 'ng-mocks';
 
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { DesksStateService } from '../../app/desks/desks-state.service';
 import { PointsAssetModalComponent } from '../../app/points/asset-modal.component';
 
@@ -28,7 +28,7 @@ describe('PointsAssetModalComponent', () => {
                     { id: 'd-2', name: 'Window Desk' },
                 ]),
             } as unknown as Partial<DesksStateService>),
-            { provide: MAT_DIALOG_DATA, useValue: {} },
+            { provide: DIALOG_DATA, useValue: {} },
         ],
         declarations: [
             mockComponent(CounterComponent),
@@ -41,7 +41,7 @@ describe('PointsAssetModalComponent', () => {
 
     const create = (asset?: Record<string, unknown>) =>
         (spectator = createComponent({
-            providers: [{ provide: MAT_DIALOG_DATA, useValue: { asset } }],
+            providers: [{ provide: DIALOG_DATA, useValue: { asset } }],
         }));
 
     it('should keep a 0% discount cap when editing an asset', () => {

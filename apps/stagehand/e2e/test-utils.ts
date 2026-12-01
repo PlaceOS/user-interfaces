@@ -254,12 +254,12 @@ export async function selectSeverityFilter(
 ): Promise<void> {
     // Find the severity filter select by its placeholder or current text
     const select = page
-        .locator('stagehand-alerts mat-select')
+        .locator('stagehand-alerts app-select')
         .filter({ hasText: /All Severities|Critical|Warning|Info/ })
         .first();
     await select.click();
     await page.waitForTimeout(300);
-    const option = page.locator(`mat-option:has-text("${severity}")`);
+    const option = page.locator(`app-option:has-text("${severity}")`);
     await option.click();
     await page.waitForTimeout(300);
 }
@@ -273,14 +273,14 @@ export async function selectDeviceTypeFilter(
 ): Promise<void> {
     // Find the device type filter select by its placeholder or current text
     const select = page
-        .locator('stagehand-alerts mat-select')
+        .locator('stagehand-alerts app-select')
         .filter({
             hasText: /All Devices|Display|Audio|Video|Network|Control System/,
         })
         .first();
     await select.click();
     await page.waitForTimeout(300);
-    const option = page.locator(`mat-option:has-text("${device_type}")`);
+    const option = page.locator(`app-option:has-text("${device_type}")`);
     await option.click();
     await page.waitForTimeout(300);
 }
@@ -294,12 +294,12 @@ export async function selectRoomStateFilter(
 ): Promise<void> {
     // Find the room state filter select by its placeholder or current text
     const select = page
-        .locator('stagehand-remote-support mat-select')
+        .locator('stagehand-remote-support app-select')
         .filter({ hasText: /All Rooms|In Use|Available|Has Issues/ })
         .first();
     await select.click();
     await page.waitForTimeout(300);
-    const option = page.locator(`mat-option:has-text("${state}")`);
+    const option = page.locator(`app-option:has-text("${state}")`);
     await option.click();
     await page.waitForTimeout(300);
 }
@@ -372,7 +372,7 @@ export async function fillDashboardForm(
  * Toggles the enabled switch in a form.
  */
 export async function toggleEnabledSwitch(page: Page): Promise<void> {
-    const toggle = page.locator('mat-slide-toggle');
+    const toggle = page.locator('input[role="switch"]');
     await toggle.click();
     await page.waitForTimeout(200);
 }
@@ -387,19 +387,19 @@ export async function clickSaveButton(page: Page): Promise<void> {
 }
 
 /**
- * Checks if the mat-dialog is visible.
+ * Checks if a dialog is visible.
  */
 export async function isDialogVisible(page: Page): Promise<boolean> {
-    const dialog = page.locator('mat-dialog-container');
+    const dialog = page.locator('.cdk-dialog-container');
     return dialog.isVisible().catch(() => false);
 }
 
 /**
- * Closes any open mat-dialog.
+ * Closes any open dialog.
  */
 export async function closeDialog(page: Page): Promise<void> {
     const close_button = page.locator(
-        'mat-dialog-container button:has(icon:has-text("close"))',
+        '.cdk-dialog-container button:has(icon:has-text("close"))',
     );
     const is_visible = await close_button.isVisible().catch(() => false);
     if (is_visible) {

@@ -1,5 +1,4 @@
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
     deleteCateringItem,
     queryCateringItems,
@@ -36,6 +35,7 @@ import {
 import { CateringOption } from './catering.interfaces';
 import { ChargeCodeListModalComponent } from './charge-code-list-modal.component';
 
+import { Dialog } from '@angular/cdk/dialog';
 import {
     AttachedResourceConfigModalComponent,
     AttachedResourceConfigModalData,
@@ -55,7 +55,7 @@ export interface CateringSettings {
 })
 export class CateringStateService extends AsyncHandler {
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _settings = inject(SettingsService);
     /** Active menu */
     private _menu = signal<CateringItem[]>([]);
@@ -131,8 +131,9 @@ export class CateringStateService extends AsyncHandler {
 
     public async addItem(item: CateringItem = new CateringItem()) {
         const ref = this._dialog.open<
-            CateringItemModalComponent,
-            CateringItemModalData
+            unknown,
+            CateringItemModalData,
+            CateringItemModalComponent
         >(CateringItemModalComponent, {
             data: {
                 item,
@@ -142,7 +143,7 @@ export class CateringStateService extends AsyncHandler {
         });
         const details = await Promise.race([
             this._doneEvent(ref.componentInstance.event),
-            this._closedEvent(ref.afterClosed()),
+            this._closedEvent(ref.closed),
         ]);
         if (details?.reason !== 'done') return;
         saveCateringItem(details.metadata.item, this._org.building.id).then(
@@ -252,8 +253,9 @@ export class CateringStateService extends AsyncHandler {
     ) {
         const types = unique(item.options.map((i) => i.group));
         const ref = this._dialog.open<
-            CateringItemOptionModalComponent,
-            CateringItemOptionModalData
+            unknown,
+            CateringItemOptionModalData,
+            CateringItemOptionModalComponent
         >(CateringItemOptionModalComponent, {
             data: {
                 parent: item,
@@ -263,7 +265,7 @@ export class CateringStateService extends AsyncHandler {
         });
         const details = await Promise.race([
             this._doneEvent(ref.componentInstance.event),
-            this._closedEvent(ref.afterClosed()),
+            this._closedEvent(ref.closed),
         ]);
         if (details?.reason !== 'done') return;
         saveCateringItem(details.metadata.item, this._org.building.id).then(
@@ -365,8 +367,9 @@ export class CateringStateService extends AsyncHandler {
         const menu = this._menu();
         const types = unique(flatten(menu.map((i) => [i.category, ...i.tags])));
         const ref = this._dialog.open<
-            AttachedResourceConfigModalComponent,
-            AttachedResourceConfigModalData
+            unknown,
+            AttachedResourceConfigModalData,
+            AttachedResourceConfigModalComponent
         >(AttachedResourceConfigModalComponent, {
             data: {
                 config,
@@ -383,14 +386,14 @@ export class CateringStateService extends AsyncHandler {
                 () => ref.componentInstance.loading.set(false),
             );
         });
-        ref.afterClosed().subscribe(() => sub.unsubscribe());
+        ref.closed.subscribe(() => sub.unsubscribe());
     }
 
     public async importMenu() {
         const ref = this._dialog.open(CateringImportMenuModalComponent);
         const details = await Promise.race([
             this._doneEvent(ref.componentInstance.event),
-            this._closedEvent(ref.afterClosed()),
+            this._closedEvent(ref.closed),
         ]);
         if (details?.reason !== 'done') return;
         ref.componentInstance.loading.set(i18n('CATERING.MENU_IMPORT_LOADING'));

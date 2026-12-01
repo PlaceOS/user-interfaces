@@ -1,5 +1,4 @@
 import { signal } from '@angular/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import {
     createRoutingFactory,
     SpectatorRouting,
@@ -11,6 +10,7 @@ import { MockPipe, MockProvider } from 'ng-mocks';
 import {
     AuthenticatedImageDirective,
     IconComponent,
+    SpinnerComponent,
     TranslatePipe,
 } from '@placeos/components';
 import { ControlStateService } from '../../app/control-state.service';
@@ -40,7 +40,7 @@ describe('ControlTabbedViewComponent', () => {
             mockDirective(AuthenticatedImageDirective),
             MockPipe(TranslatePipe, (v) => v),
         ],
-        imports: [MatProgressSpinnerModule],
+        imports: [SpinnerComponent],
         providers: [
             MockProvider(SettingsService, { get: vi.fn(), theme: 'light' }),
             MockProvider(OrganisationService, {

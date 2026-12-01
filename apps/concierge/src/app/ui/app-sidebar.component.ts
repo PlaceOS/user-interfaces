@@ -6,8 +6,6 @@ import {
     OnInit,
     signal,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterModule } from '@angular/router';
 import {
     AsyncHandler,
@@ -20,6 +18,7 @@ import {
 import {
     AuthenticatedImageDirective,
     IconComponent,
+    TooltipDirective,
     TranslatePipe,
     UserAvatarComponent,
     UserControlsSidebarComponent,
@@ -408,7 +407,7 @@ const SIDEBAR_GROUPS: readonly SidebarGroup[] = [
                     <hr class="border-base-200 mx-3 not-first:my-2" />
                 } @else {
                     <button
-                        matRipple
+                        ripple
                         class="hover:bg-base-200 flex w-full items-center rounded-r-full py-1 pr-1 pl-3 text-xs font-medium uppercase opacity-70 not-first:mt-3"
                         [attr.aria-expanded]="!collapsed()[group.id]"
                         [attr.aria-controls]="'nav-group-' + group.id"
@@ -440,7 +439,7 @@ const SIDEBAR_GROUPS: readonly SidebarGroup[] = [
                 >
                     @for (link of group.children; track link.id) {
                         <a
-                            matRipple
+                            ripple
                             class="hover:bg-base-200 my-0.5 flex w-full items-center gap-2 py-1 text-sm"
                             [class.rounded-r-full]="!rail()"
                             [class.pr-2]="!rail()"
@@ -458,8 +457,8 @@ const SIDEBAR_GROUPS: readonly SidebarGroup[] = [
                             [attr.aria-label]="
                                 rail() ? (link.name | translate) : null
                             "
-                            [matTooltip]="rail() ? (link.name | translate) : ''"
-                            matTooltipPosition="right"
+                            [appTooltip]="rail() ? (link.name | translate) : ''"
+                            appTooltipPosition="right"
                         >
                             <icon
                                 class="text-xl opacity-60"
@@ -484,7 +483,7 @@ const SIDEBAR_GROUPS: readonly SidebarGroup[] = [
             <!-- Mouse shortcut to the user controls. Keyboard users use the avatar -->
             <button
                 [class.hidden]="rail()"
-                matRipple
+                ripple
                 type="button"
                 tabindex="-1"
                 class="hover:bg-base-200 min-w-0 flex-1 rounded-lg px-2 py-1 text-left"
@@ -505,9 +504,9 @@ const SIDEBAR_GROUPS: readonly SidebarGroup[] = [
             <button
                 btn
                 icon
-                matRipple
+                ripple
                 [attr.aria-label]="'APP.CONCIERGE.SHORTCUTS_TITLE' | translate"
-                [matTooltip]="'APP.CONCIERGE.SHORTCUTS_TITLE' | translate"
+                [appTooltip]="'APP.CONCIERGE.SHORTCUTS_TITLE' | translate"
                 (click)="openShortcuts()"
             >
                 <icon class="text-2xl">keyboard</icon>
@@ -515,14 +514,14 @@ const SIDEBAR_GROUPS: readonly SidebarGroup[] = [
             <button
                 btn
                 icon
-                matRipple
+                ripple
                 [attr.aria-label]="
                     (rail()
                         ? 'APP.CONCIERGE.SIDEBAR_EXPAND'
                         : 'APP.CONCIERGE.SIDEBAR_COLLAPSE'
                     ) | translate
                 "
-                [matTooltip]="
+                [appTooltip]="
                     (rail()
                         ? 'APP.CONCIERGE.SIDEBAR_EXPAND'
                         : 'APP.CONCIERGE.SIDEBAR_COLLAPSE'
@@ -566,8 +565,7 @@ const SIDEBAR_GROUPS: readonly SidebarGroup[] = [
     ],
     imports: [
         RouterModule,
-        MatRippleModule,
-        MatTooltipModule,
+        TooltipDirective,
         AuthenticatedImageDirective,
         IconComponent,
         TranslatePipe,

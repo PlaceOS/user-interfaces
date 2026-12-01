@@ -6,17 +6,9 @@ import {
     output,
     signal,
 } from '@angular/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialog,
-    MatDialogModule,
-} from '@angular/material/dialog';
 import { getUnixTime } from 'date-fns';
 
 import { CommonModule, DatePipe } from '@angular/common';
-import { MatRippleModule } from '@angular/material/core';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     Building,
     BuildingLevel,
@@ -35,8 +27,13 @@ import {
 } from '@placeos/common';
 import { getModule } from '@placeos/ts-client';
 
+import { Dialog, DIALOG_DATA } from '@angular/cdk/dialog';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { OrganisationService } from '@placeos/common';
 import { BindingDirective } from 'libs/components/src/lib/binding.directive';
+import { DialogCloseDirective } from 'libs/components/src/lib/controls/dialog';
+import { MENU_POSITIONS_END } from 'libs/components/src/lib/controls/overlay';
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { ImageCarouselComponent } from 'libs/components/src/lib/image-carousel.component';
 import { InteractiveMapComponent } from 'libs/components/src/lib/interactive-map.component';
@@ -107,7 +104,7 @@ const EMPTY_ACTIONS: { id: string; name: string; icon: string }[] = [];
                             <icon
                                 class="text-2xl"
                                 [label]="recurr_tooltip()"
-                                [matTooltip]="recurr_tooltip()"
+                                [appTooltip]="recurr_tooltip()"
                                 >event_repeat</icon
                             >
                         }
@@ -124,7 +121,7 @@ const EMPTY_ACTIONS: { id: string; name: string; icon: string }[] = [];
                             ) {
                                 <button
                                     btn
-                                    matRipple
+                                    ripple
                                     class="h-10 flex-1"
                                     [class.bg-success]="
                                         room_status() !== 'pending'
@@ -163,8 +160,9 @@ const EMPTY_ACTIONS: { id: string; name: string; icon: string }[] = [];
                                         'COMMON.MORE_OPTIONS' | translate
                                     "
                                     icon
-                                    matRipple
-                                    [matMenuTriggerFor]="menu"
+                                    ripple
+                                    [cdkMenuTriggerFor]="menu"
+                                    [cdkMenuPosition]="menu_positions"
                                     class="bg-secondary h-12 w-12 rounded-sm text-white"
                                 >
                                     <icon>more_horiz</icon>
@@ -242,7 +240,7 @@ const EMPTY_ACTIONS: { id: string; name: string; icon: string }[] = [];
                                 [label]="
                                     'CALENDAR_EVENT.CREATED_BY' | translate
                                 "
-                                [matTooltip]="
+                                [appTooltip]="
                                     'CALENDAR_EVENT.CREATED_BY' | translate
                                 "
                                 >person</icon
@@ -256,7 +254,7 @@ const EMPTY_ACTIONS: { id: string; name: string; icon: string }[] = [];
                         event().visibility && event().visibility !== 'normal'
                     ) {
                         <div class="flex items-center space-x-2 px-2">
-                            <icon [matTooltip]="'COMMON.VISIBILITY' | translate"
+                            <icon [appTooltip]="'COMMON.VISIBILITY' | translate"
                                 >visibility</icon
                             >
                             <div>
@@ -279,7 +277,7 @@ const EMPTY_ACTIONS: { id: string; name: string; icon: string }[] = [];
                             {{ 'CALENDAR_EVENT.ATTENDEES' | translate }}
                         </h3>
                         <button
-                            matRipple
+                            ripple
                             show-attendees
                             class="clear text-xs underline print:hidden"
                             (click)="show_attendees.set(true)"
@@ -436,9 +434,9 @@ const EMPTY_ACTIONS: { id: string; name: string; icon: string }[] = [];
                                         </div>
                                         <button
                                             icon
-                                            matRipple
+                                            ripple
                                             class="print:hidden"
-                                            [matTooltip]="
+                                            [appTooltip]="
                                                 (show_order()[order.id]
                                                     ? 'CALENDAR_EVENT.CATERING_ORDER_HIDE'
                                                     : 'CALENDAR_EVENT.CATERING_ORDER_SHOW'
@@ -482,7 +480,7 @@ const EMPTY_ACTIONS: { id: string; name: string; icon: string }[] = [];
                                                     ) {
                                                         <span
                                                             class="ml-4 text-xs font-normal opacity-60"
-                                                            [matTooltip]="
+                                                            [appTooltip]="
                                                                 optionList(item)
                                                             "
                                                         >
@@ -578,7 +576,7 @@ const EMPTY_ACTIONS: { id: string; name: string; icon: string }[] = [];
                                     class="border-base-300 bg-base-100 overflow-hidden rounded-xl border"
                                 >
                                     <button
-                                        matRipple
+                                        ripple
                                         class="flex w-full items-center space-x-2 p-3"
                                         (click)="toggleRequest(request.id)"
                                     >
@@ -619,7 +617,7 @@ const EMPTY_ACTIONS: { id: string; name: string; icon: string }[] = [];
                                             [class.text-error-content]="
                                                 request.state === 'rejected'
                                             "
-                                            [matTooltip]="
+                                            [appTooltip]="
                                                 request.state || 'Tentative'
                                             "
                                         >
@@ -688,8 +686,8 @@ const EMPTY_ACTIONS: { id: string; name: string; icon: string }[] = [];
                     [attr.aria-label]="'COMMON.CLOSE' | translate"
                     icon
                     default
-                    matRipple
-                    mat-dialog-close
+                    ripple
+                    appDialogClose
                     class="absolute top-2 left-2 print:hidden"
                 >
                     <icon>close</icon>
@@ -704,65 +702,87 @@ const EMPTY_ACTIONS: { id: string; name: string; icon: string }[] = [];
                     </div>
                 }
             </div>
-            <mat-menu #menu="matMenu" xPosition="before">
-                @if (!hide_edit()) {
-                    <button
-                        mat-menu-item
-                        mat-dialog-close
-                        (click)="edit ? edit(event()) : ''"
-                        [matTooltip]="!can_edit() ? no_edit_message() : ''"
-                        [disabled]="!can_edit()"
-                    >
-                        <div class="flex items-center space-x-2 pr-2 text-base">
-                            <icon class="text-2xl">edit</icon>
-                            <div>
-                                {{ 'CALENDAR_EVENT.ACTION_EDIT' | translate }}
+            <ng-template #menu
+                ><div cdkMenu>
+                    @if (!hide_edit()) {
+                        <button
+                            cdkMenuItem
+                            appDialogClose
+                            (click)="edit ? edit(event()) : ''"
+                            [appTooltip]="!can_edit() ? no_edit_message() : ''"
+                            [disabled]="!can_edit()"
+                        >
+                            <div
+                                class="flex items-center space-x-2 pr-2 text-base"
+                            >
+                                <icon class="text-2xl">edit</icon>
+                                <div>
+                                    {{
+                                        'CALENDAR_EVENT.ACTION_EDIT' | translate
+                                    }}
+                                </div>
                             </div>
-                        </div>
-                    </button>
-                }
-                @if (can_cancel) {
-                    <button mat-menu-item (click)="remove(event(), false)">
-                        <div class="flex items-center space-x-2 pr-2 text-base">
-                            <icon class="text-error text-2xl">delete</icon>
-                            <div>
-                                {{ 'CALENDAR_EVENT.ACTION_DELETE' | translate }}
+                        </button>
+                    }
+                    @if (can_cancel) {
+                        <button cdkMenuItem (click)="remove(event(), false)">
+                            <div
+                                class="flex items-center space-x-2 pr-2 text-base"
+                            >
+                                <icon class="text-error text-2xl">delete</icon>
+                                <div>
+                                    {{
+                                        'CALENDAR_EVENT.ACTION_DELETE'
+                                            | translate
+                                    }}
+                                </div>
                             </div>
-                        </div>
-                    </button>
-                }
-                @if (is_concierge) {
-                    <button mat-menu-item (click)="printEvent()">
-                        <div class="flex items-center space-x-2 pr-2 text-base">
-                            <icon class="text-2xl">print</icon>
-                            <div>
-                                {{ 'CALENDAR_EVENT.ACTION_PRINT' | translate }}
+                        </button>
+                    }
+                    @if (is_concierge) {
+                        <button cdkMenuItem (click)="printEvent()">
+                            <div
+                                class="flex items-center space-x-2 pr-2 text-base"
+                            >
+                                <icon class="text-2xl">print</icon>
+                                <div>
+                                    {{
+                                        'CALENDAR_EVENT.ACTION_PRINT'
+                                            | translate
+                                    }}
+                                </div>
                             </div>
-                        </div>
-                    </button>
-                }
-                @if (event().state !== 'done' && event().recurring_event_id) {
-                    <button mat-menu-item (click)="remove(event(), true)">
-                        <div class="flex items-center space-x-2 pr-2 text-base">
-                            <icon class="text-error text-2xl">delete</icon>
-                            <div>
-                                {{
-                                    'CALENDAR_EVENT.ACTION_DELETE_SERIES'
-                                        | translate
-                                }}
+                        </button>
+                    }
+                    @if (
+                        event().state !== 'done' && event().recurring_event_id
+                    ) {
+                        <button cdkMenuItem (click)="remove(event(), true)">
+                            <div
+                                class="flex items-center space-x-2 pr-2 text-base"
+                            >
+                                <icon class="text-error text-2xl">delete</icon>
+                                <div>
+                                    {{
+                                        'CALENDAR_EVENT.ACTION_DELETE_SERIES'
+                                            | translate
+                                    }}
+                                </div>
                             </div>
-                        </div>
-                    </button>
-                }
-                @for (act of custom_actions(); track act) {
-                    <button mat-menu-item (click)="action.emit(act.id)">
-                        <div class="flex items-center space-x-2 pr-2 text-base">
-                            <icon class="text-2xl">{{ act.icon }}</icon>
-                            <div>{{ act.name }}</div>
-                        </div>
-                    </button>
-                }
-            </mat-menu>
+                        </button>
+                    }
+                    @for (act of custom_actions(); track act) {
+                        <button cdkMenuItem (click)="action.emit(act.id)">
+                            <div
+                                class="flex items-center space-x-2 pr-2 text-base"
+                            >
+                                <icon class="text-2xl">{{ act.icon }}</icon>
+                                <div>{{ act.name }}</div>
+                            </div>
+                        </button>
+                    }
+                </div></ng-template
+            >
         </div>
     `,
     styles: [``],
@@ -771,29 +791,31 @@ const EMPTY_ACTIONS: { id: string; name: string; icon: string }[] = [];
         CommonModule,
         TranslatePipe,
         IconComponent,
-        MatRippleModule,
-        MatMenuModule,
-        MatDialogModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
+        DialogCloseDirective,
         AttendeeListComponent,
         InteractiveMapComponent,
         UserAvatarComponent,
         StatusPillComponent,
         ImageCarouselComponent,
         BindingDirective,
-        MatTooltipModule,
+        TooltipDirective,
         UserPipe,
     ],
 })
 export class EventDetailsModalComponent implements OnInit {
+    public readonly menu_positions = MENU_POSITIONS_END;
     private _data = inject<{
         event: CalendarEvent;
         edit_fn: (i) => void;
         remove_fn: (i, s) => void;
-    }>(MAT_DIALOG_DATA);
+    }>(DIALOG_DATA);
     private _org = inject(OrganisationService);
     private _space_pipe = inject(SpacePipe);
     private _settings = inject(SettingsService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
 
     public readonly action = output<any>();
     public readonly edit = this._data.edit_fn;
@@ -1120,7 +1142,7 @@ export class EventDetailsModalComponent implements OnInit {
             panelClass: 'fullscreen-dialog',
             data: { item: this.space() },
         });
-        ref.afterClosed().subscribe(() => this.hide_map.set(false));
+        ref.closed.subscribe(() => this.hide_map.set(false));
     }
 
     public printEvent() {

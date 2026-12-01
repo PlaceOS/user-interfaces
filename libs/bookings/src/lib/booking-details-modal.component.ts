@@ -1,14 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialog,
-    MatDialogModule,
-} from '@angular/material/dialog';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     Booking,
     formatDuration,
@@ -23,8 +14,14 @@ import {
 } from '@placeos/common';
 import { addMinutes, format } from 'date-fns';
 
+import { Dialog, DIALOG_DATA } from '@angular/cdk/dialog';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { OrganisationService } from '@placeos/common';
 import { openConfirmModal } from 'libs/components/src/lib/confirm-modal.component';
+import { DialogCloseDirective } from 'libs/components/src/lib/controls/dialog';
+import { MENU_POSITIONS_END } from 'libs/components/src/lib/controls/overlay';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { ImageCarouselComponent } from 'libs/components/src/lib/image-carousel.component';
 import { InteractiveMapComponent } from 'libs/components/src/lib/interactive-map.component';
@@ -116,7 +113,7 @@ export function canEditBooking(booking: Booking) {
                             <icon
                                 class="text-2xl"
                                 [label]="recurr_tooltip()"
-                                [matTooltip]="recurr_tooltip()"
+                                [appTooltip]="recurr_tooltip()"
                                 >event_repeat</icon
                             >
                         }
@@ -135,7 +132,7 @@ export function canEditBooking(booking: Booking) {
                                 ) {
                                     <button
                                         btn
-                                        matRipple
+                                        ripple
                                         class="h-10 min-w-40 flex-1 border-none"
                                         [class.bg-success]="
                                             booking().checked_in
@@ -169,10 +166,10 @@ export function canEditBooking(booking: Booking) {
                                                 </div>
                                             </div>
                                         } @else {
-                                            <mat-spinner
+                                            <app-spinner
                                                 class="mx-auto"
                                                 [diameter]="32"
-                                            ></mat-spinner>
+                                            ></app-spinner>
                                         }
                                     </button>
                                 }
@@ -183,8 +180,9 @@ export function canEditBooking(booking: Booking) {
                                         'COMMON.MORE_OPTIONS' | translate
                                     "
                                     icon
-                                    matRipple
-                                    [matMenuTriggerFor]="menu"
+                                    ripple
+                                    [cdkMenuTriggerFor]="menu"
+                                    [cdkMenuPosition]="menu_positions"
                                     class="bg-secondary h-12 w-12 rounded-sm text-white"
                                 >
                                     <icon>more_horiz</icon>
@@ -202,17 +200,17 @@ export function canEditBooking(booking: Booking) {
                         {{ 'COMMON.DETAILS' | translate }}
                     </h3>
                     <div class="flex items-center space-x-2 px-2">
-                        <icon matTooltip="Date">event</icon>
+                        <icon appTooltip="Date">event</icon>
                         <div>
                             {{ booking().date | date: 'EEEE, dd LLLL y' }}
                         </div>
                     </div>
                     <div class="flex items-center space-x-2 px-2">
-                        <icon matTooltip="Time">schedule</icon>
+                        <icon appTooltip="Time">schedule</icon>
                         <div>{{ period() }}</div>
                     </div>
                     <div class="flex items-center space-x-2 px-2">
-                        <icon matTooltip="Level and Resource">{{
+                        <icon appTooltip="Level and Resource">{{
                             is_visitor() ? 'person' : 'place'
                         }}</icon>
                         <div>
@@ -230,7 +228,7 @@ export function canEditBooking(booking: Booking) {
                     </div>
                     @if (is_visitor()) {
                         <div class="flex items-center space-x-2 px-2">
-                            <icon matTooltip="Location">place</icon>
+                            <icon appTooltip="Location">place</icon>
                             <div>
                                 {{
                                     building()?.display_name || building()?.name
@@ -249,7 +247,7 @@ export function canEditBooking(booking: Booking) {
                                 [label]="
                                     'BOOKINGS.BOOKED_FOR_LABEL' | translate
                                 "
-                                [matTooltip]="
+                                [appTooltip]="
                                     'BOOKINGS.BOOKED_FOR_LABEL' | translate
                                 "
                                 >person</icon
@@ -266,7 +264,7 @@ export function canEditBooking(booking: Booking) {
                         <div class="flex items-center space-x-2 px-2">
                             <icon
                                 [label]="'COMMON.BOOKED_BY' | translate"
-                                [matTooltip]="'COMMON.BOOKED_BY' | translate"
+                                [appTooltip]="'COMMON.BOOKED_BY' | translate"
                                 >edit_calendar</icon
                             >
                             <div>
@@ -287,12 +285,12 @@ export function canEditBooking(booking: Booking) {
                         </h3>
                         <div class="flex flex-col space-y-2 px-3 text-sm">
                             <div class="flex items-center space-x-2">
-                                <icon matTooltip="Group Size">groups</icon>
+                                <icon appTooltip="Group Size">groups</icon>
                                 <div>{{ group.size }} people</div>
                             </div>
                             @if (group.resource_type) {
                                 <div class="flex items-center space-x-2">
-                                    <icon matTooltip="Resource Type"
+                                    <icon appTooltip="Resource Type"
                                         >category</icon
                                     >
                                     <div>{{ group.resource_type }}</div>
@@ -300,7 +298,7 @@ export function canEditBooking(booking: Booking) {
                             }
                             @if (group.name) {
                                 <div class="flex items-center space-x-2">
-                                    <icon matTooltip="Group Reference"
+                                    <icon appTooltip="Group Reference"
                                         >tag</icon
                                     >
                                     <div class="break-all">
@@ -330,7 +328,7 @@ export function canEditBooking(booking: Booking) {
                                     class="border-base-300 bg-base-100 overflow-hidden rounded-xl border"
                                 >
                                     <button
-                                        matRipple
+                                        ripple
                                         class="flex w-full items-center space-x-2 p-3"
                                         (click)="toggleRequest(request.id)"
                                     >
@@ -371,7 +369,7 @@ export function canEditBooking(booking: Booking) {
                                             [class.text-error-content]="
                                                 request.state === 'rejected'
                                             "
-                                            [matTooltip]="
+                                            [appTooltip]="
                                                 request.state || 'Tentative'
                                             "
                                         >
@@ -459,104 +457,115 @@ export function canEditBooking(booking: Booking) {
                 [attr.aria-label]="'COMMON.CLOSE' | translate"
                 icon
                 default
-                matRipple
-                mat-dialog-close
+                ripple
+                appDialogClose
                 class="absolute top-2 left-2"
             >
                 <icon>close</icon>
             </button>
         </div>
-        <mat-menu #menu="matMenu" xPosition="before">
-            @if (can_edit()) {
-                <button
-                    mat-menu-item
-                    mat-dialog-close
-                    (click)="edit(booking())"
-                >
-                    <div class="flex items-center space-x-2 text-base">
-                        <icon>edit</icon>
-                        <div>{{ 'BOOKINGS.ACTION_EDIT' | translate }}</div>
-                    </div>
-                </button>
-            }
-            @if (is_checked_in() && desk_height_enabled()) {
-                <button mat-menu-item (click)="setDeskHeight()">
-                    <div class="flex items-center space-x-2 text-base">
-                        <icon className="material-symbols-rounded">
-                            height
-                        </icon>
-                        <div>
-                            {{ 'BOOKINGS.ACTION_SET_DESK_HEIGHT' | translate }}
+        <ng-template #menu
+            ><div cdkMenu>
+                @if (can_edit()) {
+                    <button
+                        cdkMenuItem
+                        appDialogClose
+                        (click)="edit(booking())"
+                    >
+                        <div class="flex items-center space-x-2 text-base">
+                            <icon>edit</icon>
+                            <div>{{ 'BOOKINGS.ACTION_EDIT' | translate }}</div>
                         </div>
-                    </div>
-                </button>
-            }
-            @if (can_cancel()) {
-                <button mat-menu-item (click)="remove(booking(), false)">
-                    <div class="flex items-center space-x-2 text-base">
-                        <icon class="text-error">delete</icon>
-                        <div>{{ 'BOOKINGS.ACTION_DELETE' | translate }}</div>
-                    </div>
-                </button>
-            }
-            @if (can_manage_group()) {
-                <button
-                    mat-menu-item
-                    (click)="remove(group_parent_booking(), false)"
-                >
-                    <div class="flex items-center space-x-2 text-base">
-                        <icon class="text-error">delete</icon>
-                        <div>Delete group</div>
-                    </div>
-                </button>
-            }
-            @if (can_delete_series()) {
-                <button mat-menu-item (click)="remove(booking(), true)">
-                    <div class="flex items-center space-x-2 text-base">
-                        <icon class="text-error">delete</icon>
-                        <div>
-                            {{ 'BOOKINGS.ACTION_DELETE_SERIES' | translate }}
+                    </button>
+                }
+                @if (is_checked_in() && desk_height_enabled()) {
+                    <button cdkMenuItem (click)="setDeskHeight()">
+                        <div class="flex items-center space-x-2 text-base">
+                            <icon className="material-symbols-rounded">
+                                height
+                            </icon>
+                            <div>
+                                {{
+                                    'BOOKINGS.ACTION_SET_DESK_HEIGHT'
+                                        | translate
+                                }}
+                            </div>
                         </div>
-                    </div>
-                </button>
-            }
-            @if (is_in_progress()) {
-                <button mat-menu-item (click)="end(booking())">
-                    <div class="flex items-center space-x-2 text-base">
-                        <icon class="text-error">delete</icon>
-                        <div>{{ 'BOOKINGS.ACTION_END' | translate }}</div>
-                    </div>
-                </button>
-            }
-        </mat-menu>
+                    </button>
+                }
+                @if (can_cancel()) {
+                    <button cdkMenuItem (click)="remove(booking(), false)">
+                        <div class="flex items-center space-x-2 text-base">
+                            <icon class="text-error">delete</icon>
+                            <div>
+                                {{ 'BOOKINGS.ACTION_DELETE' | translate }}
+                            </div>
+                        </div>
+                    </button>
+                }
+                @if (can_manage_group()) {
+                    <button
+                        cdkMenuItem
+                        (click)="remove(group_parent_booking(), false)"
+                    >
+                        <div class="flex items-center space-x-2 text-base">
+                            <icon class="text-error">delete</icon>
+                            <div>Delete group</div>
+                        </div>
+                    </button>
+                }
+                @if (can_delete_series()) {
+                    <button cdkMenuItem (click)="remove(booking(), true)">
+                        <div class="flex items-center space-x-2 text-base">
+                            <icon class="text-error">delete</icon>
+                            <div>
+                                {{
+                                    'BOOKINGS.ACTION_DELETE_SERIES' | translate
+                                }}
+                            </div>
+                        </div>
+                    </button>
+                }
+                @if (is_in_progress()) {
+                    <button cdkMenuItem (click)="end(booking())">
+                        <div class="flex items-center space-x-2 text-base">
+                            <icon class="text-error">delete</icon>
+                            <div>{{ 'BOOKINGS.ACTION_END' | translate }}</div>
+                        </div>
+                    </button>
+                }
+            </div></ng-template
+        >
     `,
     styles: [``],
     imports: [
         CommonModule,
-        MatMenuModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
         TranslatePipe,
         IconComponent,
         InteractiveMapComponent,
-        MatDialogModule,
-        MatProgressSpinnerModule,
+        DialogCloseDirective,
+        SpinnerComponent,
         StatusPillComponent,
         ImageCarouselComponent,
-        MatRippleModule,
         UserPipe,
-        MatTooltipModule,
+        TooltipDirective,
     ],
 })
 export class BookingDetailsModalComponent {
+    public readonly menu_positions = MENU_POSITIONS_END;
     private _data = inject<{
         booking: Booking;
         edit_fn: (i) => void;
         remove_fn: (i, s?) => void;
         end_fn: (i) => void;
         refresh_fn?: () => void;
-    }>(MAT_DIALOG_DATA);
+    }>(DIALOG_DATA);
     private _settings = inject(SettingsService);
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
 
     public readonly hide_map = signal(false);
     public readonly checked_out = signal(false);
@@ -958,7 +967,7 @@ export class BookingDetailsModalComponent {
                 },
             },
         });
-        ref.afterClosed().subscribe(() => this.hide_map.set(false));
+        ref.closed.subscribe(() => this.hide_map.set(false));
     }
 
     public setDeskHeight() {

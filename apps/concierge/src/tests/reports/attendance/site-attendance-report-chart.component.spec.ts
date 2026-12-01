@@ -1,4 +1,4 @@
-import { MatDialog } from '@angular/material/dialog';
+import { Dialog } from '@angular/cdk/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import {
     SiteAttendanceReportChartCanvasComponent,
@@ -112,13 +112,13 @@ describe('SiteAttendanceReportChartComponent', () => {
     const createComponent = createComponentFactory({
         component: SiteAttendanceReportChartComponent,
         shallow: true,
-        providers: [MockProvider(MatDialog, { open: vi.fn() })],
+        providers: [MockProvider(Dialog, { open: vi.fn() })],
     });
 
     beforeEach(() => {
         dialog_open = vi.fn();
         spectator = createComponent({
-            providers: [MockProvider(MatDialog, { open: dialog_open } as any)],
+            providers: [MockProvider(Dialog, { open: dialog_open } as any)],
         });
         spectator.detectChanges();
     });

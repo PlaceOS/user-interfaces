@@ -8,19 +8,12 @@ import {
     viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatRadioModule } from '@angular/material/radio';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { errorMessage, i18n } from '@placeos/common';
 import { AnnounceDirective } from 'libs/components/src/lib/announce.directive';
-import { DIALOG_TITLE_STYLES } from 'libs/components/src/lib/confirm-modal.component';
+import { DialogTitleDirective } from 'libs/components/src/lib/controls/dialog';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { PaymentAmountPipe, unitKey } from './payment-amount.pipe';
@@ -92,7 +85,7 @@ const NEW_METHOD = '';
         <header
             class="bg-base-200 sticky top-0 z-10 m-2 flex h-14 w-[calc(100%-1rem)] min-w-[20rem] items-center rounded-sm p-2"
         >
-            <h2 mat-dialog-title class="px-2 text-xl font-medium">
+            <h2 appDialogTitle class="px-2 text-xl font-medium">
                 {{ 'PAYMENTS.CHECKOUT_TITLE' | translate }}
             </h2>
         </header>
@@ -153,33 +146,45 @@ const NEW_METHOD = '';
                         <legend class="mb-1 text-sm font-medium">
                             {{ 'PAYMENTS.PAY_WITH' | translate }}
                         </legend>
-                        <mat-radio-group
-                            class="flex flex-col"
-                            [(ngModel)]="method_id"
-                        >
+                        <div class="flex flex-col gap-1">
                             @for (method of data.methods; track method.id) {
-                                <mat-radio-button [value]="method.id">
-                                    <span class="capitalize">{{
-                                        method.brand || method.type
-                                    }}</span>
-                                    •••• {{ method.last4 }}
-                                    <span class="text-xs opacity-70">
-                                        {{ method.exp_month }}/{{
-                                            method.exp_year
-                                        }}
+                                <label class="flex items-center gap-2 py-2">
+                                    <input
+                                        type="radio"
+                                        name="payment-method"
+                                        [value]="method.id"
+                                        [(ngModel)]="method_id"
+                                    />
+                                    <span>
+                                        <span class="capitalize">{{
+                                            method.brand || method.type
+                                        }}</span>
+                                        •••• {{ method.last4 }}
+                                        <span class="text-xs opacity-70">
+                                            {{ method.exp_month }}/{{
+                                                method.exp_year
+                                            }}
+                                        </span>
                                     </span>
-                                </mat-radio-button>
+                                </label>
                             }
-                            <mat-radio-button [value]="new_method">
+                            <label class="flex items-center gap-2 py-2">
+                                <input
+                                    type="radio"
+                                    name="payment-method"
+                                    [value]="new_method"
+                                    [(ngModel)]="method_id"
+                                />
                                 {{ 'PAYMENTS.NEW_METHOD' | translate }}
-                            </mat-radio-button>
-                        </mat-radio-group>
+                            </label>
+                        </div>
                     </fieldset>
                 }
                 @if (data.can_save_method && method_id() === new_method) {
-                    <mat-checkbox [(ngModel)]="save_method">
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" [(ngModel)]="save_method" />
                         {{ 'PAYMENTS.SAVE_METHOD' | translate }}
-                    </mat-checkbox>
+                    </label>
                 }
                 @if (error()) {
                     <p
@@ -195,7 +200,7 @@ const NEW_METHOD = '';
             >
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="inverse bg-base-100 flex-1"
                     (click)="close()"
                 >
@@ -204,7 +209,7 @@ const NEW_METHOD = '';
                 <button
                     #pay_button
                     btn
-                    matRipple
+                    ripple
                     name="pay"
                     class="flex-1"
                     (click)="pay()"
@@ -237,7 +242,7 @@ const NEW_METHOD = '';
                 <button
                     #reopen_button
                     btn
-                    matRipple
+                    ripple
                     name="reopen"
                     [class.opacity-50]="cancelling()"
                     [attr.aria-disabled]="cancelling()"
@@ -248,7 +253,7 @@ const NEW_METHOD = '';
                 </button>
                 <button
                     btn
-                    matRipple
+                    ripple
                     name="cancel-payment"
                     class="clear"
                     [class.opacity-50]="cancelling()"
@@ -262,14 +267,14 @@ const NEW_METHOD = '';
             <main
                 class="flex w-md max-w-[85vw] flex-col items-center space-y-4 p-8 text-center"
             >
-                <mat-spinner diameter="32" aria-hidden="true"></mat-spinner>
+                <app-spinner diameter="32" aria-hidden="true"></app-spinner>
                 @if (hosted_url()) {
                     <p announce>
                         {{ 'PAYMENTS.COMPLETE_IN_WINDOW' | translate }}
                     </p>
                     <a
                         btn
-                        matRipple
+                        ripple
                         class="inverse"
                         target="_blank"
                         rel="noopener"
@@ -281,42 +286,30 @@ const NEW_METHOD = '';
                 } @else {
                     <p announce>{{ 'PAYMENTS.PROCESSING' | translate }}</p>
                 }
-                <button
-                    #stop_button
-                    btn
-                    matRipple
-                    class="clear"
-                    (click)="stop()"
-                >
+                <button #stop_button btn ripple class="clear" (click)="stop()">
                     {{ 'PAYMENTS.CANCEL_PAYMENT' | translate }}
                 </button>
             </main>
         }
     `,
-    styles: [DIALOG_TITLE_STYLES],
     imports: [
         AnnounceDirective,
         FormsModule,
         IconComponent,
-        MatCheckboxModule,
-        MatDialogModule,
-        MatProgressSpinnerModule,
-        MatRadioModule,
-        MatRippleModule,
+        DialogTitleDirective,
+        SpinnerComponent,
         PaymentAmountPipe,
         TranslatePipe,
     ],
 })
 export class PaymentCheckoutModalComponent implements OnDestroy {
     private _ref =
-        inject<MatDialogRef<PaymentCheckoutModalComponent, Payment>>(
-            MatDialogRef,
-        );
+        inject<DialogRef<Payment, PaymentCheckoutModalComponent>>(DialogRef);
     private _abort?: AbortController;
     /** Payment that is open after the user closed the hosted page */
     private _open_payment_id = '';
 
-    public readonly data = inject<PaymentCheckoutData>(MAT_DIALOG_DATA);
+    public readonly data = inject<PaymentCheckoutData>(DIALOG_DATA);
     public readonly new_method = NEW_METHOD;
     public readonly unit_key = unitKey;
     public readonly method_id = signal(

@@ -1,7 +1,5 @@
 import { inject, Injector } from '@angular/core';
 import { ComponentFixtureAutoDetect } from '@angular/core/testing';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import {
     BookingFormService,
@@ -9,11 +7,12 @@ import {
     ParkingService,
 } from '@placeos/bookings';
 import {
+    clearToasts,
     OrganisationService,
     setCurrentUser,
-    setNotifyOutlet,
     SettingsService,
     StaffUser,
+    toasts,
 } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 
@@ -21,6 +20,7 @@ import { ParkingRequestModalComponent } from '../../app/parking/parking-request-
 
 vi.mock('@placeos/ts-client', { spy: true });
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 
 describe('ParkingRequestModalComponent', () => {
@@ -36,12 +36,6 @@ describe('ParkingRequestModalComponent', () => {
             status: 'approved',
         }),
     );
-    const snackbar = {
-        open: vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        })),
-    };
     const clear_form = vi.fn();
     const close = vi.fn();
 
@@ -51,7 +45,7 @@ describe('ParkingRequestModalComponent', () => {
         detectChanges: false,
         providers: [
             { provide: ComponentFixtureAutoDetect, useValue: false },
-            { provide: MAT_DIALOG_DATA, useFactory: () => data },
+            { provide: DIALOG_DATA, useFactory: () => data },
             {
                 provide: BookingFormService,
                 useFactory: () => {
@@ -79,7 +73,7 @@ describe('ParkingRequestModalComponent', () => {
                 organisation: { id: 'org-1' },
                 region: { id: 'region-1' },
             } as any),
-            MockProvider(MatDialogRef, { close }),
+            MockProvider(DialogRef, { close }),
             MockProvider(SettingsService as any, {
                 get: vi.fn((key: string) => settings[key]),
                 saveUserSetting: vi.fn(),
@@ -100,8 +94,7 @@ describe('ParkingRequestModalComponent', () => {
         post_form.mockClear();
         clear_form.mockClear();
         close.mockClear();
-        snackbar.open.mockClear();
-        setNotifyOutlet(snackbar as unknown as MatSnackBar, true);
+        clearToasts();
         vi.mocked(ts_client.post).mockReset();
     });
 
@@ -184,10 +177,8 @@ describe('ParkingRequestModalComponent', () => {
             expect.stringContaining('/req-1/approve'),
             '',
         );
-        expect(snackbar.open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['success'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'success' }),
         );
         expect(close).toHaveBeenCalledWith('req-1');
     });
@@ -200,10 +191,8 @@ describe('ParkingRequestModalComponent', () => {
 
         await spectator.component.postForm();
 
-        expect(snackbar.open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['warn'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'warn' }),
         );
         expect(clear_form).toHaveBeenCalled();
         expect(close).toHaveBeenCalledWith('req-1');

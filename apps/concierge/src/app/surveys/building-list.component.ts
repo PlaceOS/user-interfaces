@@ -31,7 +31,7 @@ import { SurveyService } from './survey.service';
                 @for (building of buildings(); track building.id) {
                     @let stats = bld_stats()?.[building.id];
                     <a
-                        matRipple
+                        ripple
                         class="border-base-300 bg-base-100 hover:border-info relative flex space-x-4 overflow-hidden rounded-xl border shadow-sm"
                         [routerLink]="['/surveys', 'list', building.id]"
                     >

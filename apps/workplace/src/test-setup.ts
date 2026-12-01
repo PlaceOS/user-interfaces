@@ -1,5 +1,5 @@
 import { defineGlobalsInjections, Spectator } from '@ngneat/spectator';
-import { setNotifyOutlet } from '@placeos/common';
+import { setNotifyLogging } from '@placeos/common';
 import { TranslatePipe } from '@placeos/components';
 import { installTestStorage } from 'libs/common/src/test-storage';
 import { MockPipe } from 'ng-mocks';
@@ -35,7 +35,7 @@ _dom_spectator_proto.detectChanges = function () {
     return _original_detect_changes.apply(this, arguments);
 };
 
-setNotifyOutlet(null, true);
+setNotifyLogging(false);
 
 defineGlobalsInjections({
     declarations: [MockPipe(TranslatePipe)],

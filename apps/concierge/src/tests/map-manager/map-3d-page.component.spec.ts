@@ -1,4 +1,3 @@
-import { MatDialog } from '@angular/material/dialog';
 import {
     ActivatedRoute,
     convertToParamMap,
@@ -7,6 +6,7 @@ import {
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { BuildingLevel, OrganisationService } from '@placeos/common';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { Map3DPageComponent } from '../../app/map-manager/map-3d-page.component';
 import { MapManagementService } from '../../app/map-manager/map-management.service';
 
@@ -67,7 +67,7 @@ describe('Map3DPageComponent', () => {
                     },
                 },
             },
-            { provide: MatDialog, useValue: { open: vi.fn() } },
+            { provide: Dialog, useValue: { open: vi.fn() } },
             {
                 provide: OrganisationService,
                 useValue: {

@@ -1,14 +1,16 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import {
     Building,
     OrganisationService,
     SettingsService,
 } from '@placeos/common';
-import { TranslatePipe } from '@placeos/components';
+import {
+    FormFieldComponent,
+    OptionComponent,
+    SelectComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import { ApplicationSidebarComponent } from '../ui/app-sidebar.component';
 import { POIListComponent } from './poi-list.component';
 import { POIManagementService } from './poi-management.service';
@@ -26,14 +28,14 @@ import { POIManagementService } from './poi-management.service';
                     <h2 class="text-2xl font-medium">
                         {{ 'APP.CONCIERGE.POI_HEADER' | translate }}
                     </h2>
-                    <button btn matRipple data-shortcut="new" (click)="new()">
+                    <button btn ripple data-shortcut="new" (click)="new()">
                         {{ 'APP.CONCIERGE.POI_ADD' | translate }}
                     </button>
                 </header>
                 @if (use_region && buildings().length > 1) {
                     <div class="mb-2 flex items-center justify-between px-8">
-                        <mat-form-field appearance="outline" class="w-64">
-                            <mat-select
+                        <app-form-field class="w-64">
+                            <app-select
                                 name="building"
                                 [ngModel]="building"
                                 (ngModelChange)="building = $event"
@@ -43,12 +45,12 @@ import { POIManagementService } from './poi-management.service';
                                 "
                             >
                                 @for (bld of buildings(); track bld) {
-                                    <mat-option [value]="bld">
+                                    <app-option [value]="bld">
                                         {{ bld.display_name || bld.name }}
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                        </mat-form-field>
+                            </app-select>
+                        </app-form-field>
                     </div>
                 }
                 <poi-list class="relative block h-1/2 w-full flex-1"></poi-list>
@@ -77,9 +79,9 @@ import { POIManagementService } from './poi-management.service';
     imports: [
         ApplicationSidebarComponent,
         TranslatePipe,
-        MatRippleModule,
-        MatFormFieldModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         FormsModule,
         POIListComponent,
     ],

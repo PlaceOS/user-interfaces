@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { IconComponent, TranslatePipe } from '@placeos/components';
 import { addMonths, addWeeks } from 'date-fns';
 import { queryParamsWriter } from '../ui/page-transitions';
@@ -34,7 +33,7 @@ import { EventWeekViewComponent } from './event-week-view.component';
                 </div>
                 <button
                     icon
-                    matRipple
+                    ripple
                     (click)="previousPeriod()"
                     [attr.aria-label]="'COMMON.PREVIOUS' | translate"
                 >
@@ -42,7 +41,7 @@ import { EventWeekViewComponent } from './event-week-view.component';
                 </button>
                 <button
                     icon
-                    matRipple
+                    ripple
                     (click)="nextPeriod()"
                     [attr.aria-label]="'COMMON.NEXT' | translate"
                 >
@@ -52,7 +51,7 @@ import { EventWeekViewComponent } from './event-week-view.component';
             <div class="flex flex-1 items-center justify-end space-x-2 py-2">
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="rounded-3xl"
                     [class.inverse]="period() !== 'week'"
                     [attr.aria-pressed]="period() === 'week'"
@@ -62,7 +61,7 @@ import { EventWeekViewComponent } from './event-week-view.component';
                 </button>
                 <button
                     btn
-                    matRipple
+                    ripple
                     class="rounded-3xl"
                     [class.inverse]="period() !== 'month'"
                     [attr.aria-pressed]="period() === 'month'"
@@ -94,7 +93,6 @@ import { EventWeekViewComponent } from './event-week-view.component';
     imports: [
         CommonModule,
         TranslatePipe,
-        MatRippleModule,
         EventWeekViewComponent,
         EventMonthViewComponent,
         IconComponent,

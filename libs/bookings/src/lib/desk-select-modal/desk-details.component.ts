@@ -1,7 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 import { ViewerFeature } from '@placeos/common';
 
-import { MatRippleModule } from '@angular/material/core';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { ImageCarouselComponent } from 'libs/components/src/lib/image-carousel.component';
 import { InteractiveMapComponent } from 'libs/components/src/lib/interactive-map.component';
@@ -35,7 +34,7 @@ import { BookingAsset } from '../booking-form.types';
             <button
                 [attr.aria-label]="'COMMON.BACK' | translate"
                 icon
-                matRipple
+                ripple
                 name="close-desk-details"
                 (click)="close.emit()"
                 class="bg-base-200 text-base-content absolute top-2 left-2 z-20 lg:hidden"
@@ -50,7 +49,7 @@ import { BookingAsset } from '../booking-form.types';
                     ) | translate
                 "
                 icon
-                matRipple
+                ripple
                 name="toggle-desk-favourite-details"
                 class="bg-base-200 absolute top-2 right-2 z-20"
                 [class.text-info-content]="fav()"
@@ -159,7 +158,6 @@ import { BookingAsset } from '../booking-form.types';
         IconComponent,
         InteractiveMapComponent,
         ImageCarouselComponent,
-        MatRippleModule,
     ],
 })
 export class DeskDetailsComponent {

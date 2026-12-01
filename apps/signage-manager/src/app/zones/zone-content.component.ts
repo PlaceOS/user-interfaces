@@ -1,9 +1,8 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     IconComponent,
     LoadErrorComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { SignageDisplayService } from '../displays/signage-display.service';
@@ -70,8 +69,8 @@ import { SignageZoneService } from './signage-zone.service';
                                     icon
                                     default
                                     type="button"
-                                    matRipple
-                                    [matTooltip]="
+                                    ripple
+                                    [appTooltip]="
                                         'SIGNAGE_MANAGER.ADD_DISPLAY_TOOLTIP'
                                             | translate
                                     "
@@ -159,8 +158,7 @@ import { SignageZoneService } from './signage-zone.service';
         `,
     ],
     imports: [
-        MatRippleModule,
-        MatTooltipModule,
+        TooltipDirective,
         IconComponent,
         LoadErrorComponent,
         TranslatePipe,

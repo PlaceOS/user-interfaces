@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import {
     createServiceFactory,
     SpectatorService,
@@ -10,6 +9,7 @@ import { MockProvider } from 'ng-mocks';
 
 vi.mock('@placeos/ts-client', { spy: true });
 
+import { Dialog } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 import { DealDetailsModalComponent } from '../../app/deals/deal-details-modal.component';
 import { DealsService } from '../../app/deals/deals.service';
@@ -22,7 +22,7 @@ describe('DealsService', () => {
     const createService = createServiceFactory({
         service: DealsService,
         providers: [
-            MockProvider(MatDialog, { open: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn() }),
             MockProvider(OrganisationService, {
                 active_building,
             } as any),
@@ -120,7 +120,7 @@ describe('DealsService', () => {
     });
 
     it('should open the details modal with the deal as data when viewing', () => {
-        const dialog = spectator.inject(MatDialog);
+        const dialog = spectator.inject(Dialog);
         const deal: any = { id: 'x', name: 'View me' };
 
         spectator.service.viewDeal(deal);

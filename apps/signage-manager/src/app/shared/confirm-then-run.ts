@@ -1,4 +1,4 @@
-import { MatDialog } from '@angular/material/dialog';
+import { Dialog } from '@angular/cdk/dialog';
 import { i18n, notifyError } from '@placeos/common';
 import {
     type ConfirmModalData,
@@ -14,7 +14,7 @@ import {
  * @returns Whether the user confirmed and `action` succeeded
  */
 export async function confirmThenRun(
-    dialog: MatDialog,
+    dialog: Dialog,
     confirm: ConfirmModalData,
     options: {
         loading_key: string;

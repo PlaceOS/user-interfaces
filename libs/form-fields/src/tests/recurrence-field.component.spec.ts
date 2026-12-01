@@ -5,15 +5,16 @@
  * recalculated when the user changes the date."
  */
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { addDays, addMonths, addWeeks, endOfDay, getUnixTime } from 'date-fns';
-import { MockModule, MockProvider } from 'ng-mocks';
+import { MockComponent, MockProvider } from 'ng-mocks';
 import { of } from 'rxjs';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { BookingRecurrence, NO_RECURR, Recurrence } from '@placeos/common';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
 import { RecurrenceFieldComponent } from '../lib/recurrence-field.component';
 
 // ---------------------------------------------------------------------------
@@ -43,8 +44,12 @@ describe('RecurrenceFieldComponent – date change regression', () => {
 
     const createComponent = createComponentFactory({
         component: RecurrenceFieldComponent,
-        imports: [MockModule(MatFormFieldModule), MockModule(MatSelectModule)],
-        providers: [MockProvider(MatDialog, { open: vi.fn() })],
+        imports: [
+            MockComponent(FormFieldComponent),
+            MockComponent(SelectComponent),
+            MockComponent(OptionComponent),
+        ],
+        providers: [MockProvider(Dialog, { open: vi.fn() })],
     });
 
     /** Update the date signal input and flush effects. */
@@ -754,9 +759,9 @@ describe('RecurrenceFieldComponent – date change regression', () => {
     describe('custom recurrence modal', () => {
         /** Open the modal, close it with `result` and wait for the field to apply it */
         const closeModalWith = (result?: Recurrence) => {
-            const dialog = spectator.inject(MatDialog);
+            const dialog = spectator.inject(Dialog);
             vi.mocked(dialog.open).mockReturnValue({
-                afterClosed: () => of(result),
+                closed: of(result),
             } as any);
             vi.useFakeTimers();
             spectator.component.openCustomRecurrenceModal();

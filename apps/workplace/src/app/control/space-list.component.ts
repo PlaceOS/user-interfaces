@@ -2,11 +2,13 @@ import { Component, computed, inject, signal } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AsyncHandler, OrganisationService, Space } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    FormFieldComponent,
+    IconComponent,
+    SpinnerComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import { SpacesService } from '@placeos/events';
 import { ControlSpaceListItemComponent } from './list-item.component';
 
@@ -16,25 +18,20 @@ import { ControlSpaceListItemComponent } from './list-item.component';
         <div
             class="border-base-300 bg-base-100 flex w-full items-center justify-center border-b p-2"
         >
-            <mat-form-field
-                overlay
-                class="h-12 rounded-sm"
-                appearance="outline"
-            >
-                <icon class="text-xl" matPrefix>search</icon>
+            <app-form-field overlay class="h-12 rounded-sm">
+                <icon class="text-xl" prefix>search</icon>
                 <input
-                    matInput
                     [(ngModel)]="search"
                     [placeholder]="'COMMON.SEARCH' | translate"
                 />
                 @if (loading()) {
-                    <mat-spinner
-                        matSuffix
+                    <app-spinner
+                        suffix
                         class="top-2"
                         [diameter]="32"
-                    ></mat-spinner>
+                    ></app-spinner>
                 }
-            </mat-form-field>
+            </app-form-field>
         </div>
         @let spaces = filtered_spaces();
         @if (spaces.length) {
@@ -68,7 +65,7 @@ import { ControlSpaceListItemComponent } from './list-item.component';
                 width: 100%;
             }
 
-            mat-form-field {
+            app-form-field {
                 width: 48rem;
                 max-width: calc(100% - 2rem);
             }
@@ -77,11 +74,10 @@ import { ControlSpaceListItemComponent } from './list-item.component';
     imports: [
         CommonModule,
         FormsModule,
-        MatFormFieldModule,
-        MatInputModule,
+        FormFieldComponent,
         IconComponent,
         ControlSpaceListItemComponent,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
         TranslatePipe,
     ],
 })

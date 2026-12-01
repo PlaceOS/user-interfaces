@@ -8,11 +8,9 @@ import {
     viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatFormField, MatLabel } from '@angular/material/form-field';
-import { MatInput } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
 import { errorMessage } from '@placeos/common';
-import { IconComponent } from '@placeos/components';
+import { FormFieldComponent, IconComponent } from '@placeos/components';
 
 import { lastUpdated, StoreService } from '../data/store.service';
 import { Project } from '../data/types';
@@ -101,34 +99,32 @@ const formatDate = (iso: string) =>
                     (keydown.escape)="show_form.set(false)"
                 >
                     <div class="grid gap-4 sm:grid-cols-2">
-                        <mat-form-field
-                            appearance="outline"
-                            class="no-subscript w-full"
-                        >
-                            <mat-label>Project name</mat-label>
-                            <input
-                                #name_input
-                                matInput
-                                name="name"
-                                required
-                                placeholder="e.g. Sydney HQ"
-                                [(ngModel)]="form_name"
-                                [ngModelOptions]="{ standalone: true }"
-                            />
-                        </mat-form-field>
-                        <mat-form-field
-                            appearance="outline"
-                            class="no-subscript w-full"
-                        >
-                            <mat-label>Building name</mat-label>
-                            <input
-                                matInput
-                                name="building"
-                                placeholder="e.g. Tower A"
-                                [(ngModel)]="form_building"
-                                [ngModelOptions]="{ standalone: true }"
-                            />
-                        </mat-form-field>
+                        <div>
+                            <label for="project-name">Project name</label>
+                            <app-form-field class="no-subscript w-full">
+                                <input
+                                    #name_input
+                                    id="project-name"
+                                    name="name"
+                                    required
+                                    placeholder="e.g. Sydney HQ"
+                                    [(ngModel)]="form_name"
+                                    [ngModelOptions]="{ standalone: true }"
+                                />
+                            </app-form-field>
+                        </div>
+                        <div>
+                            <label for="project-building">Building name</label>
+                            <app-form-field class="no-subscript w-full">
+                                <input
+                                    id="project-building"
+                                    name="building"
+                                    placeholder="e.g. Tower A"
+                                    [(ngModel)]="form_building"
+                                    [ngModelOptions]="{ standalone: true }"
+                                />
+                            </app-form-field>
+                        </div>
                     </div>
                     <div class="mt-4 flex justify-end">
                         <button
@@ -236,14 +232,7 @@ const formatDate = (iso: string) =>
             }
         </div>
     `,
-    imports: [
-        FormsModule,
-        IconComponent,
-        MatFormField,
-        MatInput,
-        MatLabel,
-        RouterLink,
-    ],
+    imports: [FormsModule, IconComponent, FormFieldComponent, RouterLink],
 })
 export class ProjectsComponent {
     private readonly _store = inject(StoreService);

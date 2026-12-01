@@ -1,3 +1,4 @@
+import { Dialog } from '@angular/cdk/dialog';
 import {
     computed,
     debounced,
@@ -8,7 +9,6 @@ import {
     signal,
     untracked,
 } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
     i18n,
     mapWithLimit,
@@ -213,7 +213,7 @@ export class SignageMediaService {
     private readonly _org = inject(OrganisationService);
     private readonly _settings = inject(SettingsService);
     private readonly _uploads = inject(UploadsService);
-    private readonly _dialog = inject(MatDialog);
+    private readonly _dialog = inject(Dialog);
     private readonly _context = inject(SignageContextService);
     private readonly _playlist_service = inject(SignagePlaylistService);
     private readonly _plugin_service = inject(SignagePluginService);
@@ -1498,7 +1498,7 @@ export class SignageMediaService {
     public async openPlaylistSelectModal(media_id: string) {
         const { PlaylistSelectModalComponent } =
             await import('../shared/playlist-select-modal.component');
-        const ref = this._dialog.open(PlaylistSelectModalComponent, {
+        const ref = this._dialog.open<string>(PlaylistSelectModalComponent, {
             panelClass: 'mobile-fullscreen',
         });
         const playlist_id = await dialogClosed(ref);
@@ -1513,7 +1513,7 @@ export class SignageMediaService {
     public async openBulkPlaylistSelectModal(media_ids: string[]) {
         const { PlaylistSelectModalComponent } =
             await import('../shared/playlist-select-modal.component');
-        const ref = this._dialog.open(PlaylistSelectModalComponent, {
+        const ref = this._dialog.open<string>(PlaylistSelectModalComponent, {
             panelClass: 'mobile-fullscreen',
         });
         const playlist_id = await dialogClosed(ref);

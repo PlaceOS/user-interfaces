@@ -1,10 +1,10 @@
 import { signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { OrganisationService, SettingsService } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 import { Subject } from 'rxjs';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { AssetManagerStateService } from '../../app/asset-manager/asset-manager-state.service';
 import { AssetManagerTopbarComponent } from '../../app/asset-manager/asset-manager-topbar.component';
 
@@ -28,7 +28,7 @@ describe('AssetManagerTopbarComponent', () => {
             } as any),
             MockProvider(OrganisationService, {}),
             MockProvider(SettingsService, { get: vi.fn() }),
-            MockProvider(MatDialog, { open: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn() }),
         ],
     });
 
@@ -63,7 +63,7 @@ describe('AssetManagerTopbarComponent', () => {
     it('should save room availability changes from the modal', async () => {
         const change = new Subject<string[]>();
         const loading = { set: vi.fn() };
-        (spectator.inject(MatDialog).open as any).mockReturnValue({
+        (spectator.inject(Dialog).open as any).mockReturnValue({
             componentInstance: { change, loading },
         });
 

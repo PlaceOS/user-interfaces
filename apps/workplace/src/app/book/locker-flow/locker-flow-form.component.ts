@@ -1,13 +1,9 @@
+import { DialogRef } from '@angular/cdk/dialog';
 import { Component, OnInit, inject } from '@angular/core';
-import {
-    MatBottomSheet,
-    MatBottomSheetRef,
-} from '@angular/material/bottom-sheet';
-import { MatRippleModule } from '@angular/material/core';
 import { Router } from '@angular/router';
 import { BookingFormService } from '@placeos/bookings';
 import { OrganisationService } from '@placeos/common';
-import { TranslatePipe } from '@placeos/components';
+import { BottomSheet, TranslatePipe } from '@placeos/components';
 import { isBefore, startOfMinute } from 'date-fns';
 import { notifyInvalidBookingFields } from '../booking-invalid-fields';
 import { BookLockerFlowConfirmComponent } from './locker-flow-confirm.component';
@@ -36,7 +32,7 @@ import { LockerFormDetailsComponent } from './locker-form-details.component';
                     <button
                         btn
                         name="open-locker-confirm"
-                        matRipple
+                        ripple
                         confirm
                         class="w-full sm:w-auto"
                         (click)="viewConfirm()"
@@ -47,15 +43,15 @@ import { LockerFormDetailsComponent } from './locker-form-details.component';
             </div>
         </div>
     `,
-    imports: [MatRippleModule, TranslatePipe, LockerFormDetailsComponent],
+    imports: [TranslatePipe, LockerFormDetailsComponent],
 })
 export class BookLockerFlowFormComponent implements OnInit {
     private _state = inject(BookingFormService);
     private _router = inject(Router);
     private _org = inject(OrganisationService);
-    private _bottom_sheet = inject(MatBottomSheet);
+    private _bottom_sheet = inject(BottomSheet);
 
-    public sheet_ref: MatBottomSheetRef<BookLockerFlowConfirmComponent>;
+    public sheet_ref: DialogRef<unknown, BookLockerFlowConfirmComponent>;
     public level = '';
     public levels = [];
 
@@ -82,8 +78,8 @@ export class BookLockerFlowFormComponent implements OnInit {
         this.sheet_ref = this._bottom_sheet.open(
             BookLockerFlowConfirmComponent,
         );
-        this.sheet_ref.instance.show_close.set(true);
-        this.sheet_ref.afterDismissed().subscribe((value) => {
+        this.sheet_ref.componentInstance.show_close.set(true);
+        this.sheet_ref.closed.subscribe((value) => {
             if (value) {
                 this._router.navigate(['/book', 'locker', 'success']);
                 this._state.setView('success');

@@ -1,5 +1,5 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { TestBed } from '@angular/core/testing';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MediaTagsModalComponent } from '../../app/shared/media-tags-modal.component';
 
 describe('MediaTagsModalComponent', () => {
@@ -10,8 +10,8 @@ describe('MediaTagsModalComponent', () => {
         await TestBed.configureTestingModule({
             imports: [MediaTagsModalComponent],
             providers: [
-                { provide: MatDialogRef, useValue: dialog_ref },
-                { provide: MAT_DIALOG_DATA, useValue: { tags: ['lobby'] } },
+                { provide: DialogRef, useValue: dialog_ref },
+                { provide: DIALOG_DATA, useValue: { tags: ['lobby'] } },
             ],
         })
             .overrideComponent(MediaTagsModalComponent, {

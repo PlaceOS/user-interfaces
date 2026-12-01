@@ -65,3 +65,18 @@ export * from './lib/native-domain-overlay.component';
 export * from './lib/viewport-visibility.component';
 
 export * from './lib/binding-debug-panel.component';
+
+// Shared controls. They replace Angular Material
+export * from './lib/controls/autocomplete.component';
+export * from './lib/controls/chip-list.component';
+export * from './lib/controls/dialog';
+export * from './lib/controls/form-field.component';
+export * from './lib/controls/option.component';
+export * from './lib/controls/overlay';
+export * from './lib/controls/progress-bar.component';
+export * from './lib/controls/provide-controls';
+export * from './lib/controls/ripple';
+export * from './lib/controls/select.component';
+export * from './lib/controls/spinner.component';
+export * from './lib/controls/tabs.component';
+export * from './lib/controls/tooltip.directive';

@@ -197,7 +197,7 @@ async function deskForm(page: Page, audit: Audit, overrides: Settings) {
         .toBeGreaterThan(0);
     const list = page.locator('desk-flow-select-list');
     await expect(list).toBeVisible();
-    await expect(list.locator('mat-spinner')).toHaveCount(0);
+    await expect(list.locator('app-spinner')).toHaveCount(0);
     await expect(
         list.locator('li[item]').filter({ hasText: DESK + ' ' + LEVEL_A }),
     ).toHaveCount(1);
@@ -287,7 +287,7 @@ for (const { name, colors, colour } of [
             const canvas = map.locator('interactive-map dynamic-map canvas');
             await expect(canvas).toHaveCount(1);
             await expect(canvas).toBeVisible();
-            await expect(map.locator('dynamic-map mat-spinner')).toHaveCount(0);
+            await expect(map.locator('dynamic-map app-spinner')).toHaveCount(0);
             const colours = ['#123456', '#654321'];
             const pixels = () =>
                 canvas.evaluate((element, values) => {

@@ -1,8 +1,8 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { i18n, setNotifyOutlet } from '@placeos/common';
+import { clearToasts, i18n, toasts } from '@placeos/common';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ImageGenModalComponent } from '../../app/image-gen/image-gen-modal.component';
 import { ImageGenService } from '../../app/image-gen/image-gen.service';
 import {
@@ -75,11 +75,6 @@ function capabilities(
 }
 
 describe('ImageGenModalComponent', () => {
-    const notify_open = vi.fn(() => ({
-        onAction: () => ({ subscribe: () => ({ unsubscribe: () => {} }) }),
-        dismiss: vi.fn(),
-    }));
-
     // jsdom has no object URL support and the modal revokes on removal
     beforeAll(() => {
         URL.createObjectURL ??= vi.fn(() => 'blob:mock');
@@ -87,13 +82,7 @@ describe('ImageGenModalComponent', () => {
     });
 
     beforeEach(() => {
-        notify_open.mockClear();
-        setNotifyOutlet(
-            { open: notify_open } as unknown as Parameters<
-                typeof setNotifyOutlet
-            >[0],
-            true,
-        );
+        clearToasts();
     });
 
     async function make(data: Record<string, string> = {}) {
@@ -159,8 +148,8 @@ describe('ImageGenModalComponent', () => {
         await TestBed.configureTestingModule({
             imports: [ImageGenModalComponent],
             providers: [
-                { provide: MAT_DIALOG_DATA, useValue: data },
-                { provide: MatDialogRef, useValue: dialog_ref },
+                { provide: DIALOG_DATA, useValue: data },
+                { provide: DialogRef, useValue: dialog_ref },
                 { provide: ImageGenService, useValue: image_gen },
                 { provide: SignageContextService, useValue: context_stub },
                 { provide: SignageMediaService, useValue: media_stub },
@@ -187,7 +176,7 @@ describe('ImageGenModalComponent', () => {
     afterEach(() => {
         vi.useRealTimers();
         TestBed.resetTestingModule();
-        setNotifyOutlet(null, true);
+        clearToasts();
     });
 
     const pick = {
@@ -481,8 +470,7 @@ describe('ImageGenModalComponent', () => {
     it('names the action that failed, not the raw upload error', async () => {
         const { image_gen, component, context_stub, media_stub } = await make();
         const raw = new Error('Creating upload failed with status 500: {}');
-        const shown = () =>
-            notify_open.mock.calls.map((call: unknown[]) => call[0]);
+        const shown = () => toasts().map((toast) => toast.message);
         Object.assign(image_gen, {
             uploadReference: vi.fn().mockRejectedValue(raw),
             uploadBrandLogo: vi.fn().mockRejectedValue(raw),
@@ -589,10 +577,10 @@ describe('ImageGenModalComponent', () => {
         await component.select(pick);
 
         expect(component.selected()).toBeNull();
-        expect(notify_open).toHaveBeenCalledWith(
-            i18n('SIGNAGE_MANAGER.IMAGE_GEN_IMAGE_UNREADABLE'),
-            expect.anything(),
-            expect.anything(),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                message: i18n('SIGNAGE_MANAGER.IMAGE_GEN_IMAGE_UNREADABLE'),
+            }),
         );
     });
 
@@ -622,10 +610,10 @@ describe('ImageGenModalComponent', () => {
         TestBed.tick();
 
         expect(component.state()).toBe('compose');
-        expect(notify_open).toHaveBeenCalledWith(
-            i18n('SIGNAGE_MANAGER.IMAGE_GEN_NO_IMAGES'),
-            expect.anything(),
-            expect.anything(),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                message: i18n('SIGNAGE_MANAGER.IMAGE_GEN_NO_IMAGES'),
+            }),
         );
     });
 

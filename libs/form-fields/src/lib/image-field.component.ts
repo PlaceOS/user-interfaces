@@ -9,9 +9,6 @@ import {
     viewChild,
 } from '@angular/core';
 import { ControlValueAccessor } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import {
     i18n,
     notifyError,
@@ -20,6 +17,8 @@ import {
     UploadsService,
 } from '@placeos/common';
 import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticated-image.directive';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
+import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { checkFile } from './file-checks';
@@ -33,7 +32,7 @@ import { watchUpload } from './watch-upload';
             so the clear and copy buttons are not nested in another button
         -->
         <div
-            matRipple
+            ripple
             class="bg-base-200 relative h-48 w-full rounded-xl has-[>input:focus-visible]:ring-2"
             [class.ring-2]="dragging()"
             [class.ring-primary]="dragging()"
@@ -54,11 +53,10 @@ import { watchUpload } from './watch-upload';
                 <div
                     class="bg-base-100/60 absolute inset-0 z-30 flex items-center justify-center rounded-xl"
                 >
-                    <mat-progress-spinner
-                        mode="determinate"
+                    <app-spinner
                         [diameter]="48"
                         [value]="progress()"
-                    ></mat-progress-spinner>
+                    ></app-spinner>
                 </div>
             }
             @if (this.url()) {
@@ -71,11 +69,11 @@ import { watchUpload } from './watch-upload';
                 <button
                     icon
                     type="button"
-                    matRipple
+                    ripple
                     clear-image
-                    [matTooltip]="'FORM.IMAGE_CLEAR' | translate"
+                    [appTooltip]="'FORM.IMAGE_CLEAR' | translate"
                     [attr.aria-label]="'FORM.IMAGE_CLEAR' | translate"
-                    matTooltipPosition="left"
+                    appTooltipPosition="left"
                     class="border-base-300 bg-base-100 absolute top-2 right-2 z-20 rounded-full border"
                     [disabled]="disabled()"
                     (click)="clearImage($event)"
@@ -87,10 +85,10 @@ import { watchUpload } from './watch-upload';
                 >
                     <button
                         icon
-                        matRipple
-                        [matTooltip]="'COMMON.COPY_LINK' | translate"
+                        ripple
+                        [appTooltip]="'COMMON.COPY_LINK' | translate"
                         [attr.aria-label]="'COMMON.COPY_LINK' | translate"
-                        matTooltipPosition="right"
+                        appTooltipPosition="right"
                         (click)="copyLink()"
                     >
                         <icon>link</icon>
@@ -126,9 +124,8 @@ import { watchUpload } from './watch-upload';
     styles: [``],
     providers: [provideValueAccessor(() => ImageFieldComponent)],
     imports: [
-        MatRippleModule,
-        MatProgressSpinnerModule,
-        MatTooltipModule,
+        SpinnerComponent,
+        TooltipDirective,
         AuthenticatedImageDirective,
         IconComponent,
         TranslatePipe,

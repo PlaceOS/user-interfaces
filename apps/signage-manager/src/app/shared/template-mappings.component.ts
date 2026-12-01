@@ -1,12 +1,11 @@
 import { Component, computed, inject, input, resource } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { computeTemplateLayout, i18n, LocaleService } from '@placeos/common';
 import {
     AuthenticatedImageDirective,
     IconComponent,
+    SpinnerComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import {
@@ -47,8 +46,8 @@ export type TemplateMappingTargetType = 'display' | 'zone';
                         icon
                         default
                         type="button"
-                        matRipple
-                        [matTooltip]="
+                        ripple
+                        [appTooltip]="
                             'SIGNAGE_MANAGER.APPLY_TEMPLATE' | translate
                         "
                         (click)="editMapping()"
@@ -58,7 +57,7 @@ export type TemplateMappingTargetType = 'display' | 'zone';
                         "
                     >
                         @if (opening()) {
-                            <mat-spinner diameter="20" />
+                            <app-spinner diameter="20" />
                         } @else {
                             <icon>add</icon>
                         }
@@ -211,8 +210,8 @@ export type TemplateMappingTargetType = 'display' | 'zone';
                                                     icon
                                                     default
                                                     type="button"
-                                                    matRipple
-                                                    [matTooltip]="
+                                                    ripple
+                                                    [appTooltip]="
                                                         'COMMON.EDIT'
                                                             | translate
                                                     "
@@ -243,8 +242,8 @@ export type TemplateMappingTargetType = 'display' | 'zone';
                                                         default
                                                         error
                                                         type="button"
-                                                        matRipple
-                                                        [matTooltip]="
+                                                        ripple
+                                                        [appTooltip]="
                                                             'COMMON.REMOVE'
                                                                 | translate
                                                         "
@@ -289,10 +288,9 @@ export type TemplateMappingTargetType = 'display' | 'zone';
                                                         ? 0
                                                         : null
                                                 "
-                                                [matTooltip]="
+                                                [appTooltip]="
                                                     scheduleTooltip(schedule)
                                                 "
-                                                matTooltipClass="playlist-schedule-tooltip"
                                             >
                                                 {{ scheduleLabel(schedule) }}
                                             </div>
@@ -336,16 +334,11 @@ export type TemplateMappingTargetType = 'display' | 'zone';
                 min-height: 0;
                 height: 100%;
             }
-
-            ::ng-deep .playlist-schedule-tooltip .mdc-tooltip__surface {
-                white-space: pre-line;
-            }
         `,
     ],
     imports: [
-        MatRippleModule,
-        MatProgressSpinnerModule,
-        MatTooltipModule,
+        SpinnerComponent,
+        TooltipDirective,
         AuthenticatedImageDirective,
         IconComponent,
         RouterLink,

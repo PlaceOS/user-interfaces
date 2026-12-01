@@ -1,3 +1,4 @@
+import { Dialog } from '@angular/cdk/dialog';
 import {
     Injectable,
     Injector,
@@ -8,7 +9,6 @@ import {
     resource,
     signal,
 } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
     generateAssetForm,
     getGroupsWithAssets,
@@ -81,7 +81,7 @@ export interface AssetOptions {
 export class AssetManagerStateService extends AsyncHandler {
     private _spaces = inject(SpacesService);
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _settings = inject(SettingsService);
 
     private _options = signal<AssetOptions>({ view: 'grid' });
@@ -403,16 +403,17 @@ export class AssetManagerStateService extends AsyncHandler {
                 this._change.set(Date.now()),
             ),
         );
-        ref.afterClosed().subscribe(() => this.unsub('category_modal'));
+        ref.closed.subscribe(() => this.unsub('category_modal'));
     }
 
     public async editCategory(
         category: Partial<AssetCategory> = {},
     ): Promise<AssetCategory | null> {
-        const ref = this._dialog.open(AssetCategoryFormComponent, {
-            data: { category },
-        });
-        const result = await nextValueFrom(ref.afterClosed());
+        const ref = this._dialog.open<AssetCategory>(
+            AssetCategoryFormComponent,
+            { data: { category } },
+        );
+        const result = await nextValueFrom(ref.closed);
         if (!result) return null;
         this._change.set(Date.now());
         return result;
@@ -520,8 +521,9 @@ export class AssetManagerStateService extends AsyncHandler {
         const items = this.products();
         const types = unique(flatten(items.map((i) => [i.name])));
         const ref = this._dialog.open<
-            AttachedResourceConfigModalComponent,
-            AttachedResourceConfigModalData
+            unknown,
+            AttachedResourceConfigModalData,
+            AttachedResourceConfigModalComponent
         >(AttachedResourceConfigModalComponent, {
             data: {
                 resource_name: 'Assets',
@@ -538,7 +540,7 @@ export class AssetManagerStateService extends AsyncHandler {
                 () => ref.componentInstance.loading.set(false),
             );
         });
-        ref.afterClosed().subscribe(() => sub.unsubscribe());
+        ref.closed.subscribe(() => sub.unsubscribe());
     }
 
     public async getConfig(

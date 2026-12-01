@@ -66,7 +66,7 @@ const BANNER_ICONS: Record<NonNullable<BannerDetails['type']>, string> = {
                 }
                 <button
                     icon
-                    matRipple
+                    ripple
                     [attr.aria-label]="'COMMON.CLOSE' | translate"
                     (click)="close()"
                 >

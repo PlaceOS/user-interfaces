@@ -1,11 +1,13 @@
+import { CdkMenuTrigger } from '@angular/cdk/menu';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatTabsModule } from '@angular/material/tabs';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute } from '@angular/router';
 import { AsyncHandler, OrganisationService } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    TabsComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import { BuildingListComponent } from '../building-manager/building-list.component';
 import { BuildingManagementService } from '../building-manager/building-management.service';
 import { LevelListComponent } from '../level-manager/level-list.component';
@@ -33,9 +35,9 @@ import { queryParamsWriter } from '../ui/page-transitions';
                             <button
                                 icon
                                 default
-                                matRipple
-                                [matMenuTriggerFor]="app_settings_menu.menu()"
-                                [matTooltip]="'Organisation App Settings'"
+                                ripple
+                                [cdkMenuTriggerFor]="app_settings_menu.menu()"
+                                [appTooltip]="'Organisation App Settings'"
                                 [attr.aria-label]="'Organisation App Settings'"
                             >
                                 <icon>rule_settings</icon>
@@ -44,32 +46,27 @@ import { queryParamsWriter } from '../ui/page-transitions';
                         <button
                             icon
                             default
-                            matRipple
+                            ripple
                             data-shortcut="new"
                             (click)="addItem()"
-                            [matTooltip]="addButtonText() | translate"
+                            [appTooltip]="addButtonText() | translate"
                             [attr.aria-label]="addButtonText() | translate"
                         >
                             <icon>{{ addButtonIcon() }}</icon>
                         </button>
                     </div>
                 </header>
-                <mat-tab-group
+                <app-tabs
                     class="bg-base-200 mx-8 mb-4 overflow-hidden rounded-md"
+                    [labels]="[
+                        'APP.CONCIERGE.TAB_REGIONS' | translate,
+                        'APP.CONCIERGE.TAB_BUILDINGS' | translate,
+                        'APP.CONCIERGE.TAB_LEVELS' | translate,
+                    ]"
                     [(selectedIndex)]="selected_tab"
                     (selectedIndexChange)="onTabChange($event)"
-                >
-                    <mat-tab
-                        [label]="'APP.CONCIERGE.TAB_REGIONS' | translate"
-                    ></mat-tab>
-                    <mat-tab
-                        [label]="'APP.CONCIERGE.TAB_BUILDINGS' | translate"
-                    ></mat-tab>
-                    <mat-tab
-                        [label]="'APP.CONCIERGE.TAB_LEVELS' | translate"
-                    ></mat-tab>
-                </mat-tab-group>
-                <div class="content-area flex-1">
+                />
+                <div class="content-area flex-1" role="tabpanel">
                     @if (selected_tab() === 0) {
                         <region-list
                             class="relative block h-full w-full"
@@ -101,10 +98,9 @@ import { queryParamsWriter } from '../ui/page-transitions';
     ],
     imports: [
         ApplicationSidebarComponent,
-        MatTabsModule,
-        MatMenuModule,
-        MatRippleModule,
-        MatTooltipModule,
+        TabsComponent,
+        CdkMenuTrigger,
+        TooltipDirective,
         IconComponent,
         TranslatePipe,
         RegionListComponent,

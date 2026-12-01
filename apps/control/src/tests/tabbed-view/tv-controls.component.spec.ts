@@ -2,12 +2,10 @@ import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { mockDirective } from '@placeos/common/tests';
 import { getModule } from '@placeos/ts-client';
 
-import { MatRippleModule } from '@angular/material/core';
 import {
     AuthenticatedImageDirective,
     BindingDirective,
 } from '@placeos/components';
-import { MockModule } from 'ng-mocks';
 import { ControlStateService } from '../../app/control-state.service';
 import { TVControlsComponent } from '../../app/tabbed-view/tv-controls.component';
 
@@ -27,7 +25,7 @@ describe('TVControlsComponent', () => {
                 useValue: { id: 'sys-1' },
             },
         ],
-        imports: [MockModule(MatRippleModule)],
+        imports: [],
     });
 
     beforeEach(() => {

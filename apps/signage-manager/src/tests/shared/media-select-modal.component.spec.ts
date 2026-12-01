@@ -1,5 +1,5 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { TestBed } from '@angular/core/testing';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { SignageMedia } from '@placeos/ts-client';
 import { SignageMediaService } from '../../app/media/signage-media.service';
 import { MediaSelectModalComponent } from '../../app/shared/media-select-modal.component';
@@ -27,14 +27,14 @@ describe('MediaSelectModalComponent', () => {
             imports: [MediaSelectModalComponent],
             providers: [
                 {
-                    provide: MAT_DIALOG_DATA,
+                    provide: DIALOG_DATA,
                     useValue: { selected_id: 'media-2' },
                 },
                 {
                     provide: SignageMediaService,
                     useValue: { queryMedia },
                 },
-                { provide: MatDialogRef, useValue: { close } },
+                { provide: DialogRef, useValue: { close } },
             ],
         })
             .overrideComponent(MediaSelectModalComponent, {
@@ -66,7 +66,7 @@ describe('MediaSelectModalComponent', () => {
     });
 
     it('closes with every picked item when picking several', () => {
-        TestBed.overrideProvider(MAT_DIALOG_DATA, {
+        TestBed.overrideProvider(DIALOG_DATA, {
             useValue: { multiple: true },
         });
         const modal = TestBed.createComponent(

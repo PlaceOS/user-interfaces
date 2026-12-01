@@ -1,5 +1,4 @@
 import { Component, input } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { RouterLink } from '@angular/router';
 import { IconComponent, TranslatePipe } from '@placeos/components';
 
@@ -11,7 +10,7 @@ import { IconComponent, TranslatePipe } from '@placeos/components';
     selector: 'linked-item-row',
     template: `
         <a
-            matRipple
+            ripple
             class="border-base-300 bg-base-100 hover:bg-base-200 mb-2 flex items-center gap-3 rounded-lg border px-4 py-3 no-underline transition-colors"
             [routerLink]="link()"
             [attr.aria-label]="open_label() | translate: { name: name() }"
@@ -28,7 +27,7 @@ import { IconComponent, TranslatePipe } from '@placeos/components';
         </a>
     `,
     host: { class: 'block' },
-    imports: [MatRippleModule, RouterLink, IconComponent, TranslatePipe],
+    imports: [RouterLink, IconComponent, TranslatePipe],
 })
 export class LinkedItemRowComponent {
     /** Router link of the item */

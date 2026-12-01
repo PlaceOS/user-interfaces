@@ -1,6 +1,6 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { Router, RouterModule } from '@angular/router';
 import {
     BookingCardComponent,
@@ -120,7 +120,7 @@ export class LandingUpcomingComponent
     private _event_form = inject(EventFormService);
     private _booking_form = inject(BookingFormService);
     private _router = inject(Router);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _settings = inject(SettingsService);
 
     public readonly upcoming_events = this._state.upcoming_events;

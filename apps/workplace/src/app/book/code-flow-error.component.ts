@@ -1,5 +1,4 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { BookingFormService } from '@placeos/bookings';
 import { AsyncHandler } from '@placeos/common';
@@ -31,7 +30,7 @@ import { TranslatePipe } from '@placeos/components';
                 @if (type() === 'not_started') {
                     <a
                         btn
-                        matRipple
+                        ripple
                         class="w-full max-w-lg"
                         [routerLink]="['/book', 'code']"
                         [queryParams]="{ asset_id: asset_id() }"
@@ -42,7 +41,7 @@ import { TranslatePipe } from '@placeos/components';
                 @if (type() !== 'not_started' && type() !== 'space_error') {
                     <a
                         btn
-                        matRipple
+                        ripple
                         class="w-full max-w-lg"
                         [routerLink]="['/book', 'desk']"
                         [queryParams]="{ asset_id: asset_id() }"
@@ -52,7 +51,7 @@ import { TranslatePipe } from '@placeos/components';
                 }
                 <a
                     btn
-                    matRipple
+                    ripple
                     class="inverse w-full max-w-lg"
                     [routerLink]="['/']"
                 >
@@ -70,7 +69,7 @@ import { TranslatePipe } from '@placeos/components';
             }
         `,
     ],
-    imports: [MatRippleModule, TranslatePipe, RouterModule],
+    imports: [TranslatePipe, RouterModule],
 })
 export class CodeFlowErrorComponent extends AsyncHandler implements OnInit {
     private _route = inject(ActivatedRoute);

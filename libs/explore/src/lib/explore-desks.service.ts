@@ -10,7 +10,6 @@ import {
     untracked,
     WritableSignal,
 } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { showMetadata } from '@placeos/ts-client';
 import { addDays, endOfDay, getUnixTime, startOfDay } from 'date-fns';
 import {
@@ -39,6 +38,7 @@ import {
 } from '@placeos/common';
 import { BookingFormService } from 'libs/bookings/src/lib/booking-form.service';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { queryBookings } from 'libs/bookings/src/lib/bookings.fn';
 import { SetDatetimeModalComponent } from 'libs/explore/src/lib/set-datetime-modal.component';
 import { loadBookingRules } from './explore-booking-rules';
@@ -68,7 +68,7 @@ export class ExploreDesksService extends AsyncHandler implements OnDestroy {
     private _org = inject(OrganisationService);
     private _settings = inject(SettingsService);
     private _bookings = inject(BookingFormService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _injector = inject(Injector);
 
     private _org_initialised = this._org.initialised;
@@ -506,7 +506,7 @@ export class ExploreDesksService extends AsyncHandler implements OnDestroy {
                 },
             });
             const details = await new Promise<any>((resolve) =>
-                ref.afterClosed().subscribe(resolve),
+                ref.closed.subscribe(resolve),
             );
             if (!details) throw 'User cancelled';
             date = details.date;

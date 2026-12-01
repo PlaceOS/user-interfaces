@@ -5,9 +5,10 @@ import {
 } from '@ngneat/spectator/vitest';
 
 import {
+    clearToasts,
     OrganisationService,
-    setNotifyOutlet,
     SettingsService,
+    toasts,
 } from '@placeos/common';
 import { ContactTracingStateService } from 'apps/concierge/src/app/reports/contact-tracing/contact-tracing-state.service';
 import { ReportsStateService } from 'apps/concierge/src/app/reports/reports-state.service';
@@ -16,7 +17,6 @@ import { captureDownloads } from '../download-capture.helper';
 describe('ContactTracingStateService', () => {
     let spectator: SpectatorService<ContactTracingStateService>;
     let binding: unknown;
-    let notify_open: ReturnType<typeof vi.fn>;
     let downloads: ReturnType<typeof captureDownloads>;
     const createService = createServiceFactory({
         service: ContactTracingStateService,
@@ -40,18 +40,14 @@ describe('ContactTracingStateService', () => {
 
     beforeEach(() => {
         binding = { id: 'sys-1' };
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         downloads = captureDownloads();
         spectator = createService();
     });
 
     afterEach(() => {
         downloads.restore();
-        setNotifyOutlet(null, true);
+        clearToasts();
     });
 
     it('should merge partial option updates', () => {
@@ -77,10 +73,11 @@ describe('ContactTracingStateService', () => {
 
     it('should warn and skip download when there are no events', async () => {
         await spectator.service.downloadReport();
-        expect(notify_open).toHaveBeenCalledWith(
-            'No events to download.',
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['warn'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'warn',
+                message: 'No events to download.',
+            }),
         );
         expect(downloads.last).toBeNull();
     });

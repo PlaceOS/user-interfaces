@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { Component, input, output } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { IconComponent, TranslatePipe } from '@placeos/components';
 import { SignageMedia, SignagePlaylistMedia } from '@placeos/ts-client';
 import { playlistMediaThumbnailUrl } from '../signage-playlist.util';
@@ -99,7 +98,7 @@ import { MediaThumbnailComponent } from './media-thumbnail.component';
                 <button
                     type="button"
                     class="bg-base-200 relative h-10 w-10 shrink-0 overflow-hidden rounded-sm"
-                    matRipple
+                    ripple
                     (click)="preview.emit(item)"
                     [attr.aria-label]="
                         'SIGNAGE_MANAGER.PREVIEW_MEDIA'
@@ -133,7 +132,6 @@ import { MediaThumbnailComponent } from './media-thumbnail.component';
     imports: [
         CommonModule,
         IconComponent,
-        MatRippleModule,
         TranslatePipe,
         MediaThumbnailComponent,
     ],

@@ -1,6 +1,5 @@
 import { Component, effect, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
 import { AssetGroup } from '@placeos/common';
 
 import { IconComponent } from 'libs/components/src/lib/icon.component';
@@ -20,7 +19,7 @@ import { CounterComponent } from 'libs/form-fields/src/lib/counter.component';
                 <button
                     [attr.aria-label]="'COMMON.BACK' | translate"
                     icon
-                    matRipple
+                    ripple
                     close
                     (click)="close.emit()"
                     class="bg-base-100 absolute top-2 left-2 lg:hidden"
@@ -35,7 +34,7 @@ import { CounterComponent } from 'libs/form-fields/src/lib/counter.component';
                         ) | translate
                     "
                     icon
-                    matRipple
+                    ripple
                     fav
                     [class.text-info-content]="fav()"
                     (click)="toggleFav.emit()"
@@ -110,7 +109,6 @@ import { CounterComponent } from 'libs/form-fields/src/lib/counter.component';
         ImageCarouselComponent,
         IconComponent,
         TranslatePipe,
-        MatRippleModule,
         CounterComponent,
         FormsModule,
     ],

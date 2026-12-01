@@ -1,5 +1,5 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { inject, Injectable, Injector } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { loadLazyChunk } from '@placeos/common';
 import { SignageMedia } from '@placeos/ts-client';
 import { SignageContextService } from '../signage-context.service';
@@ -13,7 +13,7 @@ import { SignagePluginService } from '../signage-plugin.service';
     providedIn: 'root',
 })
 export class MediaPreviewService {
-    private readonly _dialog = inject(MatDialog);
+    private readonly _dialog = inject(Dialog);
     private readonly _context = inject(SignageContextService);
     private readonly _injector = inject(Injector);
 

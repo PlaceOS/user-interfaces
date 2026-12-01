@@ -1,6 +1,5 @@
 import { Injector, signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
     createRoutingFactory,
@@ -18,6 +17,7 @@ import { mockComponent } from '@placeos/common/tests';
 import { MockProvider } from 'ng-mocks';
 import { NEVER, of } from 'rxjs';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { VisitorFlowNewComponent } from '../../app/book/visitor-flow-new/visitor-flow.component';
 import { VisitorFlowComponent } from '../../app/book/visitor-flow.component';
 
@@ -97,7 +97,7 @@ describe('VisitorFlowNewComponent', () => {
                 },
             } as any,
             {
-                provide: MatDialog,
+                provide: Dialog,
                 useValue: {
                     open: (...args: any[]) => dialog_open(...args),
                 },
@@ -115,7 +115,7 @@ describe('VisitorFlowNewComponent', () => {
         dialog_close = vi.fn();
         dialog_open = vi.fn(() => ({
             componentInstance: { event: of({ reason: 'done' }) },
-            afterClosed: () => NEVER,
+            closed: NEVER,
             close: dialog_close,
         }));
         new_form = vi.fn(() =>
@@ -366,7 +366,7 @@ describe('VisitorFlowNewComponent', () => {
     it('should keep dirty edit state when navigation is cancelled', async () => {
         dialog_open.mockReturnValue({
             componentInstance: { event: NEVER },
-            afterClosed: () => of(null),
+            closed: of(null),
             close: vi.fn(),
         });
         model.update((m) => ({ ...m, id: 'visitor-booking-3' }));

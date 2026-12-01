@@ -8,9 +8,6 @@ import {
     signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import { MatRadioModule } from '@angular/material/radio';
 import { OrderCateringItem, unique } from '@placeos/common';
 
 import { IconComponent } from 'libs/components/src/lib/icon.component';
@@ -37,7 +34,7 @@ interface CateringOptionGroup {
                 <button
                     [attr.aria-label]="'COMMON.BACK' | translate"
                     icon
-                    matRipple
+                    ripple
                     name="close-catering-item-details"
                     (click)="close.emit()"
                     class="bg-base-100 absolute top-2 left-2 lg:hidden"
@@ -52,7 +49,7 @@ interface CateringOptionGroup {
                         ) | translate
                     "
                     icon
-                    matRipple
+                    ripple
                     name="toggle-catering-item-favourite-details"
                     [class.text-info]="fav()"
                     (click)="toggleFav.emit()"
@@ -112,21 +109,35 @@ interface CateringOptionGroup {
                                 </h3>
                                 <div class="flex flex-col">
                                     @if (!group.multiple) {
-                                        <mat-radio-group
+                                        <div
+                                            role="radiogroup"
                                             class="flex flex-col"
-                                            aria-label="Select an option"
-                                            [ngModel]="
-                                                group_state()[group.name]
-                                            "
-                                            (ngModelChange)="
-                                                updateGroupOption(group, $event)
-                                            "
-                                            [disabled]="item()?.in_order"
+                                            [attr.aria-label]="group.name"
                                         >
-                                            <mat-radio-button
-                                                class="m-0"
-                                                value=""
+                                            <label
+                                                class="flex items-center gap-2"
                                             >
+                                                <input
+                                                    type="radio"
+                                                    [attr.name]="
+                                                        'group-' + group.name
+                                                    "
+                                                    value=""
+                                                    [checked]="
+                                                        group_state()[
+                                                            group.name
+                                                        ] === ''
+                                                    "
+                                                    (change)="
+                                                        updateGroupOption(
+                                                            group,
+                                                            ''
+                                                        )
+                                                    "
+                                                    [disabled]="
+                                                        item()?.in_order
+                                                    "
+                                                />
                                                 <div
                                                     class="p-2 font-medium opacity-60"
                                                 >
@@ -135,15 +146,36 @@ interface CateringOptionGroup {
                                                             | translate
                                                     }}
                                                 </div>
-                                            </mat-radio-button>
+                                            </label>
                                             @for (
                                                 opt of group?.options;
                                                 track opt
                                             ) {
-                                                <mat-radio-button
-                                                    class="m-0"
-                                                    [value]="opt.id"
+                                                <label
+                                                    class="flex items-center gap-2"
                                                 >
+                                                    <input
+                                                        type="radio"
+                                                        [attr.name]="
+                                                            'group-' +
+                                                            group.name
+                                                        "
+                                                        [value]="opt.id"
+                                                        [checked]="
+                                                            group_state()[
+                                                                group.name
+                                                            ] === opt.id
+                                                        "
+                                                        (change)="
+                                                            updateGroupOption(
+                                                                group,
+                                                                opt.id
+                                                            )
+                                                        "
+                                                        [disabled]="
+                                                            item()?.in_order
+                                                        "
+                                                    />
                                                     <div
                                                         class="flex max-w-[calc(100vw-4rem)] items-center justify-center sm:max-w-60"
                                                     >
@@ -165,26 +197,32 @@ interface CateringOptionGroup {
                                                             </div>
                                                         }
                                                     </div>
-                                                </mat-radio-button>
+                                                </label>
                                             }
-                                        </mat-radio-group>
+                                        </div>
                                     } @else {
                                         @for (
                                             opt of group?.options;
                                             track opt
                                         ) {
-                                            <mat-checkbox
-                                                [ngModel]="
-                                                    option_state()[opt.id]
-                                                "
-                                                (ngModelChange)="
-                                                    updateCheckedState(
-                                                        opt.id,
-                                                        $event
-                                                    )
-                                                "
-                                                [disabled]="item()?.in_order"
+                                            <label
+                                                class="flex items-center gap-2"
                                             >
+                                                <input
+                                                    type="checkbox"
+                                                    [ngModel]="
+                                                        option_state()[opt.id]
+                                                    "
+                                                    (ngModelChange)="
+                                                        updateCheckedState(
+                                                            opt.id,
+                                                            $event
+                                                        )
+                                                    "
+                                                    [disabled]="
+                                                        item()?.in_order
+                                                    "
+                                                />
                                                 <div
                                                     class="flex items-center justify-center"
                                                 >
@@ -206,7 +244,7 @@ interface CateringOptionGroup {
                                                         </div>
                                                     }
                                                 </div>
-                                            </mat-checkbox>
+                                            </label>
                                         }
                                     }
                                 </div>
@@ -230,10 +268,7 @@ interface CateringOptionGroup {
     imports: [
         CommonModule,
         TranslatePipe,
-        MatRippleModule,
         IconComponent,
-        MatCheckboxModule,
-        MatRadioModule,
         FormsModule,
         CounterComponent,
         ImageCarouselComponent,

@@ -1,10 +1,11 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import {
+    clearToasts,
     OrganisationService,
-    setNotifyOutlet,
     SettingsService,
+    toasts,
 } from '@placeos/common';
 import {
     addSignagePlaylist,
@@ -34,11 +35,6 @@ type SignagePlaylistServiceTestAccess = SignagePlaylistService &
 
 vi.mock('@placeos/ts-client', { spy: true });
 
-const notify_open = vi.fn(() => ({
-    onAction: () => ({ subscribe: () => ({ unsubscribe: () => {} }) }),
-    dismiss: vi.fn(),
-}));
-
 describe('SignagePlaylistService', () => {
     const settings = {
         get: vi.fn(),
@@ -55,7 +51,7 @@ describe('SignagePlaylistService', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         settings.get.mockReturnValue(false);
         (listSignagePlaylistMedia as any).mockResolvedValue({
             items: [],
@@ -63,18 +59,18 @@ describe('SignagePlaylistService', () => {
         });
         (scheduleSignagePlaylistMedia as any).mockResolvedValue({});
         dialog.open.mockReturnValue({
-            afterClosed: () => ({
+            closed: {
                 subscribe: (handler: (value?: unknown) => void) => {
                     Promise.resolve().then(() => handler(undefined));
                     return { unsubscribe: vi.fn() };
                 },
-            }),
+            },
         });
         TestBed.configureTestingModule({
             providers: [
                 { provide: SettingsService, useValue: settings },
                 { provide: OrganisationService, useValue: org },
-                { provide: MatDialog, useValue: dialog },
+                { provide: Dialog, useValue: dialog },
             ],
         });
     });
@@ -94,7 +90,7 @@ describe('SignagePlaylistService', () => {
                 event: of({ reason: 'done' }),
                 loading: { set: vi.fn() },
             },
-            afterClosed: () => NEVER,
+            closed: NEVER,
             close: vi.fn(),
         });
     }
@@ -280,12 +276,12 @@ describe('SignagePlaylistService', () => {
         );
         let close: (value?: unknown) => void = () => {};
         dialog.open.mockReturnValueOnce({
-            afterClosed: () => ({
+            closed: {
                 subscribe: (handler: (value?: unknown) => void) => {
                     close = handler;
                     return { unsubscribe: vi.fn() };
                 },
-            }),
+            },
         });
         (updateSignagePlaylistMediaSchedule as any)
             .mockResolvedValueOnce({})
@@ -322,12 +318,12 @@ describe('SignagePlaylistService', () => {
         );
         let close: (value?: unknown) => void = () => {};
         dialog.open.mockReturnValueOnce({
-            afterClosed: () => ({
+            closed: {
                 subscribe: (handler: (value?: unknown) => void) => {
                     close = handler;
                     return { unsubscribe: vi.fn() };
                 },
-            }),
+            },
         });
         let finish: () => void = () => {};
         (updateSignagePlaylistMediaSchedule as any).mockImplementationOnce(
@@ -362,12 +358,12 @@ describe('SignagePlaylistService', () => {
         );
         let close: (value?: unknown) => void = () => {};
         dialog.open.mockReturnValueOnce({
-            afterClosed: () => ({
+            closed: {
                 subscribe: (handler: (value?: unknown) => void) => {
                     close = handler;
                     return { unsubscribe: vi.fn() };
                 },
-            }),
+            },
         });
         (updateSignagePlaylistMediaSchedule as any)
             .mockResolvedValueOnce({})
@@ -663,7 +659,7 @@ describe('SignagePlaylistService', () => {
             ]);
             await vi.advanceTimersByTimeAsync(31_000);
             // The first write timed out, but the second waits for it
-            expect(notify_open).toHaveBeenCalled();
+            expect(toasts()).not.toHaveLength(0);
             expect(updateSignagePlaylistMedia).toHaveBeenCalledTimes(1);
 
             finish_first();
@@ -715,7 +711,7 @@ describe('SignagePlaylistService', () => {
                 'b',
             ]);
             await vi.advanceTimersByTimeAsync(31_000);
-            expect(notify_open).toHaveBeenCalled();
+            expect(toasts()).not.toHaveLength(0);
             finish();
             await saving;
 
@@ -767,10 +763,11 @@ describe('SignagePlaylistService', () => {
             await service.reorderPlaylistMedia('pl-1', ['c', 'a', 'b']);
 
             expect(playlistMediaIdsShown(service)).toEqual(['a', 'b', 'c']);
-            expect(notify_open).toHaveBeenCalledWith(
-                'Error saving the playlist order',
-                expect.anything(),
-                expect.objectContaining({ panelClass: ['error'] }),
+            expect(toasts()).toContainEqual(
+                expect.objectContaining({
+                    type: 'error',
+                    message: 'Error saving the playlist order',
+                }),
             );
         });
     });
@@ -787,10 +784,11 @@ describe('SignagePlaylistService', () => {
         );
 
         expect(dialog.open.mock.results[0].value.close).toHaveBeenCalled();
-        expect(notify_open).toHaveBeenCalledWith(
-            'Error removing playlist',
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: 'Error removing playlist',
+            }),
         );
     });
 
@@ -817,7 +815,7 @@ describe('SignagePlaylistService', () => {
         const service = createService();
         dialog.open.mockReturnValue({
             componentInstance: { event: NEVER, loading: { set: vi.fn() } },
-            afterClosed: () => of(undefined),
+            closed: of(undefined),
             close: vi.fn(),
         });
 
@@ -856,10 +854,11 @@ describe('SignagePlaylistService', () => {
         expect(removed).toBe(false);
         expect(dialog.open.mock.results[0].value.close).toHaveBeenCalled();
         expect(playlistMediaIdsShown(service)).toEqual(['media-1', 'media-2']);
-        expect(notify_open).toHaveBeenCalledWith(
-            'Error removing playlist items',
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: 'Error removing playlist items',
+            }),
         );
     });
 
@@ -884,12 +883,12 @@ describe('SignagePlaylistService', () => {
     it('lists a new playlist before the search index returns it', async () => {
         const created = new SignagePlaylist({ id: 'pl-new', name: 'New' });
         dialog.open.mockReturnValue({
-            afterClosed: () => ({
+            closed: {
                 subscribe: (handler: (value?: unknown) => void) => {
                     Promise.resolve().then(() => handler(created));
                     return { unsubscribe: vi.fn() };
                 },
-            }),
+            },
         });
         const service = createService();
         TestBed.tick();
@@ -1082,7 +1081,7 @@ describe('SignagePlaylistService', () => {
         it('asks before a change that overlaps another takeover', async () => {
             dialog.open.mockReturnValue({
                 componentInstance: { event: NEVER, loading: { set: vi.fn() } },
-                afterClosed: () => of({ reason: '' }),
+                closed: of({ reason: '' }),
                 close: vi.fn(),
             });
             const service = createService();
@@ -1144,12 +1143,12 @@ describe('SignagePlaylistService', () => {
             value: () => [{ group: current_group }, { group: target_group }],
         });
         dialog.open.mockReturnValue({
-            afterClosed: () => ({
+            closed: {
                 subscribe: (handler: (value: string) => void) => {
                     Promise.resolve().then(() => handler(target_group.id));
                     return { unsubscribe: vi.fn() };
                 },
-            }),
+            },
         });
         const fixture = TestBed.createComponent(SignageSharedWithComponent);
         fixture.componentRef.setInput('type', 'playlists');
@@ -1206,12 +1205,12 @@ describe('SignagePlaylistService', () => {
                 new SignageMedia({ id: 'media-2' }),
             ];
             dialog.open.mockReturnValue({
-                afterClosed: () => ({
+                closed: {
                     subscribe: (handler: (value?: unknown) => void) => {
                         Promise.resolve().then(() => handler(picked));
                         return { unsubscribe: vi.fn() };
                     },
-                }),
+                },
             });
             vi.mocked(showSignagePlaylist).mockResolvedValue(
                 new SignagePlaylist({ id: 'pl-1' }),
@@ -1274,11 +1273,12 @@ describe('SignagePlaylistService', () => {
 
             expect(added).toBe(false);
             expect(updateSignagePlaylistMedia).not.toHaveBeenCalled();
-            expect(notify_open).toHaveBeenCalledTimes(2);
-            expect(notify_open).toHaveBeenCalledWith(
-                'Error adding media to the playlist',
-                expect.anything(),
-                expect.objectContaining({ panelClass: ['error'] }),
+            expect(toasts()).toHaveLength(2);
+            expect(toasts()).toContainEqual(
+                expect.objectContaining({
+                    type: 'error',
+                    message: 'Error adding media to the playlist',
+                }),
             );
         });
     });

@@ -1,11 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { i18n, notifyError } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    FormFieldComponent,
+    IconComponent,
+    SpinnerComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import { errorText } from '../error-text';
 import { MobileLayoutService } from '../mobile-layout';
 import { DialpadComponent } from '../ui/dialpad.component';
@@ -35,18 +36,14 @@ import { VideoCallStateService } from './video-call-state.service';
                             {{ 'APP.CONTROL.VC_ENTER_CODE' | translate }}
                         </p>
                         <div class="w-full p-2">
-                            <mat-form-field
-                                appearance="outline"
-                                class="h-12 w-full"
-                            >
+                            <app-form-field class="h-12 w-full">
                                 <input
-                                    matInput
                                     [(ngModel)]="dial_number"
                                     [placeholder]="
                                         'APP.CONTROL.VC_DIAL' | translate
                                     "
                                 />
-                            </mat-form-field>
+                            </app-form-field>
                         </div>
                         @if (mobile()) {
                             <dialpad
@@ -57,7 +54,7 @@ import { VideoCallStateService } from './video-call-state.service';
                         <div class="w-full p-2">
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 class="w-full"
                                 [disabled]="!dial_number()"
                                 (click)="joinConference()"
@@ -69,7 +66,7 @@ import { VideoCallStateService } from './video-call-state.service';
                             @let show_pip = show_camera_pip();
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 class="w-full"
                                 (click)="toggleCamera()"
                                 [class.inverse]="show_pip"
@@ -95,7 +92,7 @@ import { VideoCallStateService } from './video-call-state.service';
                     animate.enter="motion-fade-in"
                     class="flex flex-col items-center justify-center space-y-2 p-16"
                 >
-                    <mat-spinner [diameter]="32"></mat-spinner>
+                    <app-spinner [diameter]="32"></app-spinner>
                     <p>{{ 'APP.CONTROL.VC_JOINING' | translate }}</p>
                 </div>
             }
@@ -104,12 +101,10 @@ import { VideoCallStateService } from './video-call-state.service';
     styles: [``],
     imports: [
         FormsModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatProgressSpinnerModule,
+        FormFieldComponent,
+        SpinnerComponent,
         TranslatePipe,
         IconComponent,
-        MatRippleModule,
         DialpadComponent,
     ],
 })

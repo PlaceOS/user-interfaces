@@ -1,10 +1,10 @@
 import { signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockProvider } from 'ng-mocks';
 
 import { RemoteDebugCommandResult, RemoteLogsView } from '@placeos/common';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { RemoteDebugPanelComponent } from '../lib/remote-debug-panel.component';
 import { RemoteDebugViewService } from '../lib/remote-debug-view.service';
 
@@ -26,7 +26,7 @@ describe('RemoteDebugPanelComponent', () => {
 
     const createComponent = createComponentFactory({
         component: RemoteDebugPanelComponent,
-        providers: [MockProvider(MatDialog)],
+        providers: [MockProvider(Dialog)],
         detectChanges: false,
     });
 

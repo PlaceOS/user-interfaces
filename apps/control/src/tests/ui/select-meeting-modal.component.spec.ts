@@ -1,13 +1,16 @@
 import { signal } from '@angular/core';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { setNotifyOutlet } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import { clearToasts, toasts } from '@placeos/common';
+import {
+    IconComponent,
+    SpinnerComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import * as ts_client from '@placeos/ts-client';
 import { MockComponent, MockPipe } from 'ng-mocks';
 import { NEVER, of, tap } from 'rxjs';
 
+import { Dialog, DialogRef } from '@angular/cdk/dialog';
 import { ControlStateService } from '../../app/control-state.service';
 import { SelectMeetingModalComponent } from '../../app/ui/select-meeting-modal.component';
 
@@ -37,7 +40,6 @@ describe('SelectMeetingModalComponent', () => {
     let service: any;
     let dialog_ref: { close: unknown };
     let dialog_open: any;
-    let notify_open: any;
 
     const createComponent = createComponentFactory({
         component: SelectMeetingModalComponent,
@@ -45,7 +47,7 @@ describe('SelectMeetingModalComponent', () => {
             MockComponent(IconComponent),
             MockPipe(TranslatePipe, (v) => v),
         ],
-        imports: [MatProgressSpinnerModule],
+        imports: [SpinnerComponent],
         detectChanges: false,
     });
 
@@ -72,27 +74,19 @@ describe('SelectMeetingModalComponent', () => {
         };
         dialog_ref = { close: vi.fn() };
         dialog_open = vi.fn();
-        notify_open = vi.fn(() => ({
-            onAction: () => of(),
-            dismiss: vi.fn(),
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         spectator = createComponent({
             providers: [
                 { provide: ControlStateService, useValue: service },
                 {
-                    provide: MatDialog,
+                    provide: Dialog,
                     useValue: {
                         open: (...args: any[]) => dialog_open(...args),
                     },
                 },
-                { provide: MatDialogRef, useValue: dialog_ref },
+                { provide: DialogRef, useValue: dialog_ref },
             ],
         });
-    });
-
-    afterEach(() => {
-        setNotifyOutlet(null, true);
     });
 
     it('should not load events before the modal opens', () => {
@@ -121,7 +115,7 @@ describe('SelectMeetingModalComponent', () => {
     it('should show a loading spinner while loading', () => {
         respond(new Promise(() => {}));
         spectator.detectChanges();
-        expect('mat-spinner').toExist();
+        expect('app-spinner').toExist();
         expect(spectator.query('button[btn]')).not.toExist();
     });
 
@@ -136,7 +130,7 @@ describe('SelectMeetingModalComponent', () => {
             event: of({ reason: 'done' }),
             loading: signal(''),
         },
-        afterClosed: () => NEVER,
+        closed: NEVER,
         close: vi.fn(),
     });
 
@@ -148,7 +142,9 @@ describe('SelectMeetingModalComponent', () => {
         await spectator.component.select(event);
         expect(dialog_open).toHaveBeenCalled();
         expect(service.setEvent).toHaveBeenCalledWith(event);
-        expect(notify_open).toHaveBeenCalled();
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'success' }),
+        );
         expect(confirm_ref.close).toHaveBeenCalled();
         expect(dialog_ref.close).toHaveBeenCalled();
     });
@@ -159,26 +155,27 @@ describe('SelectMeetingModalComponent', () => {
         service.setEvent.mockRejectedValue(new Error('offline'));
         await open();
         await spectator.component.select(spectator.component.events()[0]);
-        expect(notify_open).toHaveBeenCalled();
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'error' }),
+        );
         expect(confirm_ref.close).toHaveBeenCalled();
         expect(dialog_ref.close).not.toHaveBeenCalled();
     });
 
     it('should not join a meeting when the confirmation is dismissed', async () => {
-        // Like MatDialogRef, the component instance is cleared once closed
+        // Like DialogRef, the component instance is cleared once closed
         const confirm_ref = {
             componentInstance: { event: NEVER, loading: signal('') },
-            afterClosed: () =>
-                of(undefined).pipe(
-                    tap(() => (confirm_ref.componentInstance = null)),
-                ),
+            closed: of(undefined).pipe(
+                tap(() => (confirm_ref.componentInstance = null)),
+            ),
             close: vi.fn(),
         };
         dialog_open.mockReturnValue(confirm_ref);
         await open();
         await spectator.component.select(spectator.component.events()[0]);
         expect(service.setEvent).not.toHaveBeenCalled();
-        expect(notify_open).not.toHaveBeenCalled();
+        expect(toasts()).toHaveLength(0);
         expect(dialog_ref.close).not.toHaveBeenCalled();
     });
 });

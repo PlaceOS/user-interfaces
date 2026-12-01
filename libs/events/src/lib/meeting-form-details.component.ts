@@ -8,10 +8,6 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import {
     AsyncHandler,
     currentUser,
@@ -39,6 +35,9 @@ import { RecurrenceFieldComponent } from 'libs/form-fields/src/lib/recurrence-fi
 import { TimeFieldComponent } from 'libs/form-fields/src/lib/time-field.component';
 import { UserSearchFieldComponent } from 'libs/form-fields/src/lib/user-search-field.component';
 
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
 import { queryCalendarPermission } from './calendar.fn';
 import { EventFormService } from './event-form.service';
 import { multipleSpacesSignal, organiserTimezone } from './utilities';
@@ -59,20 +58,19 @@ const ALLOWED_CALENDAR_ROLES = [
                         <label for="title">{{
                             'FORM.TITLE' | translate
                         }}</label>
-                        <mat-form-field appearance="outline" class="w-full">
+                        <app-form-field class="w-full">
                             <input
                                 id="title"
-                                matInput
                                 [formField]="form().title"
                                 [placeholder]="
                                     'CALENDAR_EVENT.TITLE_PLACEHOLDER'
                                         | translate
                                 "
                             />
-                            <mat-error>
+                            <div error>
                                 {{ 'FORM.TITLE_REQUIRED' | translate }}
-                            </mat-error>
-                        </mat-form-field>
+                            </div>
+                        </app-form-field>
                     </div>
                     @if (!allow_multiday()) {
                         <div class="relative min-w-[256px] flex-1">
@@ -89,12 +87,15 @@ const ALLOWED_CALENDAR_ROLES = [
                                 {{ 'FORM.DATE_ERROR' | translate }}
                             </a-date-field>
                             @if (allow_all_day()) {
-                                <mat-checkbox
-                                    [formField]="form().all_day"
-                                    class="absolute -top-2 right-2"
+                                <label
+                                    class="absolute -top-2 right-2 flex items-center gap-2"
                                 >
+                                    <input
+                                        type="checkbox"
+                                        [formField]="form().all_day"
+                                    />
                                     {{ 'COMMON.ALL_DAY' | translate }}
-                                </mat-checkbox>
+                                </label>
                             }
                         </div>
                     }
@@ -115,12 +116,15 @@ const ALLOWED_CALENDAR_ROLES = [
                                 {{ 'FORM.DATE_ERROR' | translate }}
                             </a-date-field>
                             @if (allow_all_day()) {
-                                <mat-checkbox
-                                    [formField]="form().all_day"
-                                    class="absolute -top-2 right-2"
+                                <label
+                                    class="absolute -top-2 right-2 flex items-center gap-2"
                                 >
+                                    <input
+                                        type="checkbox"
+                                        [formField]="form().all_day"
+                                    />
                                     {{ 'COMMON.ALL_DAY' | translate }}
-                                </mat-checkbox>
+                                </label>
                             }
                         </div>
                         <div class="relative min-w-[256px] flex-1">
@@ -272,9 +276,13 @@ const ALLOWED_CALENDAR_ROLES = [
                             [formField]="form().recurrence"
                         ></recurrence-field>
                         @if (model().id) {
-                            <mat-checkbox [formField]="form().update_master">
+                            <label class="flex items-center gap-2">
+                                <input
+                                    type="checkbox"
+                                    [formField]="form().update_master"
+                                />
                                 {{ 'FORM.UPDATE_FUTURE' | translate }}
-                            </mat-checkbox>
+                            </label>
                         }
                     </div>
                 }
@@ -283,21 +291,21 @@ const ALLOWED_CALENDAR_ROLES = [
                         <label for="visibility">
                             {{ 'COMMON.VISIBILITY' | translate }}<span>*</span>
                         </label>
-                        <mat-form-field appearance="outline">
-                            <mat-select [formField]="form().visibility">
+                        <app-form-field>
+                            <app-select [formField]="form().visibility">
                                 @for (
                                     option of visibility_options;
                                     track option.value
                                 ) {
-                                    <mat-option [value]="option.value">
+                                    <app-option [value]="option.value">
                                         {{
                                             'COMMON.VISIBILITY_' + option.label
                                                 | translate
                                         }}
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                        </mat-form-field>
+                            </app-select>
+                        </app-form-field>
                     </div>
                 }
                 @if (allow_online_meetings()) {
@@ -324,17 +332,15 @@ const ALLOWED_CALENDAR_ROLES = [
     styles: [],
     imports: [
         TranslatePipe,
-        MatFormFieldModule,
-        MatSelectModule,
-        MatCheckboxModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         RecurrenceFieldComponent,
         HostSelectFieldComponent,
         UserSearchFieldComponent,
         DurationFieldComponent,
         TimeFieldComponent,
         DateFieldComponent,
-        MatFormFieldModule,
-        MatInputModule,
         FormField,
         FormsModule,
         SettingsToggleComponent,

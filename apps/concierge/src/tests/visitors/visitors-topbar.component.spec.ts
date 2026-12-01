@@ -1,13 +1,15 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import {
     createRoutingFactory,
     SpectatorRouting,
 } from '@ngneat/spectator/vitest';
 import { OrganisationService } from '@placeos/common';
+import {
+    FormFieldComponent,
+    OptionComponent,
+    SelectComponent,
+} from '@placeos/components';
 import { DateOptionsComponent } from '@placeos/form-fields';
 import { MockComponent } from 'ng-mocks';
 import { SearchbarComponent } from '../../app/ui/searchbar.component';
@@ -43,10 +45,10 @@ describe('VisitorsTopbarComponent', () => {
             },
         ],
         imports: [
-            MatFormFieldModule,
-            MatSelectModule,
+            FormFieldComponent,
+            SelectComponent,
+            OptionComponent,
             FormsModule,
-            MatSlideToggleModule,
         ],
     });
 

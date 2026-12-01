@@ -1,7 +1,6 @@
 import { Component, input, output } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 
+import { TooltipDirective } from './controls/tooltip.directive';
 import { IconComponent } from './icon.component';
 import { TranslatePipe } from './translate.pipe';
 
@@ -29,8 +28,8 @@ import { TranslatePipe } from './translate.pipe';
                 <ng-content />
                 <button
                     icon
-                    matRipple
-                    [matTooltip]="'COMMON.CLEAR_SELECTION' | translate"
+                    ripple
+                    [appTooltip]="'COMMON.CLEAR_SELECTION' | translate"
                     [attr.aria-label]="'COMMON.CLEAR_SELECTION' | translate"
                     (click)="clear.emit()"
                 >
@@ -39,7 +38,7 @@ import { TranslatePipe } from './translate.pipe';
             </div>
         }
     `,
-    imports: [MatRippleModule, MatTooltipModule, IconComponent, TranslatePipe],
+    imports: [TooltipDirective, IconComponent, TranslatePipe],
 })
 export class BulkActionsBarComponent {
     /** Number of selected rows */

@@ -5,9 +5,10 @@ import {
     SpectatorService,
 } from '@ngneat/spectator/vitest';
 import {
+    clearToasts,
     OrganisationService,
-    setNotifyOutlet,
     SettingsService,
+    toasts,
 } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 
@@ -36,7 +37,6 @@ function makeBooking(overrides: any = {}) {
 
 describe('AssetsReportService', () => {
     let spectator: SpectatorService<AssetsReportService>;
-    let notify_open: ReturnType<typeof vi.fn>;
     let last_anchor: HTMLAnchorElement | null;
     let create_spy: any;
 
@@ -59,11 +59,7 @@ describe('AssetsReportService', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
 
         last_anchor = null;
         const real_create = Document.prototype.createElement;
@@ -101,7 +97,7 @@ describe('AssetsReportService', () => {
 
     afterEach(() => {
         create_spy?.mockRestore();
-        setNotifyOutlet(null, true);
+        clearToasts();
     });
 
     it('should merge partial options without dropping existing values', () => {
@@ -168,10 +164,8 @@ describe('AssetsReportService', () => {
         spectator.service.generateReport();
         await settle();
 
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'error' }),
         );
     });
 

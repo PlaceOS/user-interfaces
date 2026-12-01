@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import {
     OrganisationService,
     setCurrentUser,
@@ -27,6 +26,7 @@ import {
 
 import { NEVER, of } from 'rxjs';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { SignageGroupAdminService } from '../../app/groups/signage-group-admin.service';
 import { SignageContextService } from '../../app/signage-context.service';
 
@@ -52,7 +52,7 @@ describe('SignageGroupAdminService', () => {
                     provide: OrganisationService,
                     useValue: { initialised: signal(true), organisation: {} },
                 },
-                { provide: MatDialog, useValue: { open: vi.fn() } },
+                { provide: Dialog, useValue: { open: vi.fn() } },
             ],
         });
         return TestBed.inject(SignageGroupAdminService);
@@ -371,13 +371,13 @@ describe('SignageGroupAdminService', () => {
 
         /** Make the next confirm modal close, or confirm when `confirm` */
         function nextConfirm(confirm: boolean) {
-            const dialog = TestBed.inject(MatDialog);
+            const dialog = TestBed.inject(Dialog);
             vi.mocked(dialog.open).mockReturnValue({
                 componentInstance: {
                     event: confirm ? of({ reason: 'done' }) : NEVER,
                     loading: signal(''),
                 },
-                afterClosed: () => (confirm ? NEVER : of(undefined)),
+                closed: confirm ? NEVER : of(undefined),
                 close: vi.fn(),
             } as never);
             return dialog;
@@ -425,7 +425,7 @@ describe('SignageGroupAdminService', () => {
                 1,
             );
 
-            expect(TestBed.inject(MatDialog).open).not.toHaveBeenCalled();
+            expect(TestBed.inject(Dialog).open).not.toHaveBeenCalled();
             expect(updateGroupUser).toHaveBeenCalledWith('other', 'group-1', {
                 permissions: 1,
             });
@@ -453,7 +453,7 @@ describe('SignageGroupAdminService', () => {
 
             await service.removeSignageGroup(new PlaceGroup({ id: 'group-1' }));
 
-            expect(TestBed.inject(MatDialog).open).not.toHaveBeenCalled();
+            expect(TestBed.inject(Dialog).open).not.toHaveBeenCalled();
             expect(removeGroup).not.toHaveBeenCalled();
         });
     });

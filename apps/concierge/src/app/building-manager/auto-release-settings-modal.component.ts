@@ -1,11 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import {
-    MAT_DIALOG_DATA,
-    MatDialog,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import {
     SettingsService,
     WorktimePreference,
     i18n,
@@ -35,13 +29,14 @@ import { WFHSettingsModalComponent } from '@placeos/users';
 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
 import {
+    DialogCloseDirective,
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
     SettingsToggleComponent,
+    SpinnerComponent,
     TranslatePipe,
 } from '@placeos/components';
 import {
@@ -49,6 +44,7 @@ import {
     TimeFieldComponent,
 } from '@placeos/form-fields';
 
+import { DIALOG_DATA, Dialog, DialogRef } from '@angular/cdk/dialog';
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 import { appMetadataKey } from '../ui/app-settings/app-settings.utilities';
 import { errorText } from '../ui/modal-actions';
@@ -65,8 +61,8 @@ import { errorText } from '../ui/modal-actions';
             @if (!loading()) {
                 <button
                     icon
-                    matRipple
-                    mat-dialog-close
+                    ripple
+                    appDialogClose
                     [aria-label]="'COMMON.CLOSE' | translate"
                 >
                     <icon class="text-2xl">close</icon>
@@ -174,7 +170,7 @@ import { errorText } from '../ui/modal-actions';
                 </div>
                 <button
                     btn
-                    matRipple
+                    ripple
                     (click)="setDefaultWorkHourPreferences()"
                     class="mb-4 w-full"
                 >
@@ -186,8 +182,8 @@ import { errorText } from '../ui/modal-actions';
                 <label>{{
                     'APP.CONCIERGE.AUTO_RELEASE_TYPES' | translate
                 }}</label>
-                <mat-form-field appearance="outline" class="w-full">
-                    <mat-select
+                <app-form-field class="w-full">
+                    <app-select
                         multiple
                         [ngModel]="setting('resources')"
                         (ngModelChange)="setSetting('resources', $event)"
@@ -195,23 +191,23 @@ import { errorText } from '../ui/modal-actions';
                             'APP.CONCIERGE.AUTO_RELEASE_TYPES' | translate
                         "
                     >
-                        <!-- <mat-option value="room">
+                        <!-- <app-option value="room">
                 Rooms
-              </mat-option> -->
-                        <mat-option value="desk">
+              </app-option> -->
+                        <app-option value="desk">
                             {{ 'RESOURCE.DESKS' | translate }}
-                        </mat-option>
-                        <mat-option value="visitor">
+                        </app-option>
+                        <app-option value="visitor">
                             {{ 'RESOURCE.VISITORS' | translate }}
-                        </mat-option>
-                        <mat-option value="parking">
+                        </app-option>
+                        <app-option value="parking">
                             {{ 'RESOURCE.PARKING' | translate }}
-                        </mat-option>
-                        <mat-option value="locker">
+                        </app-option>
+                        <app-option value="locker">
                             {{ 'RESOURCE.LOCKERS' | translate }}
-                        </mat-option>
-                    </mat-select>
-                </mat-form-field>
+                        </app-option>
+                    </app-select>
+                </app-form-field>
                 @for (name of types; track name) {
                     @if (setting('resources')?.includes(name)) {
                         <div
@@ -265,13 +261,13 @@ import { errorText } from '../ui/modal-actions';
             <main
                 class="flex flex-col items-center justify-center space-y-2 p-32"
             >
-                <mat-spinner [diameter]="48"></mat-spinner>
+                <app-spinner [diameter]="48"></app-spinner>
                 <p>{{ loading() }}</p>
             </main>
         }
         @if (!loading()) {
             <footer class="border-base-200 flex justify-end border-t px-4 py-2">
-                <button btn matRipple class="w-32" (click)="save()">
+                <button btn ripple class="w-32" (click)="save()">
                     {{ 'COMMON.SAVE' | translate }}
                 </button>
             </footer>
@@ -281,23 +277,25 @@ import { errorText } from '../ui/modal-actions';
     imports: [
         CommonModule,
         DurationFieldComponent,
-        MatProgressSpinnerModule,
-        MatRippleModule,
+        SpinnerComponent,
         SettingsToggleComponent,
-        MatFormFieldModule,
-        MatSelectModule,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         TimeFieldComponent,
         FormsModule,
-        MatDialogModule,
+        DialogCloseDirective,
         TranslatePipe,
         IconComponent,
     ],
 })
 export class AutoReleaseSettingsModalComponent implements OnInit {
-    private _id = inject(MAT_DIALOG_DATA);
-    private _dialog = inject(MatDialog);
+    private _id = inject(DIALOG_DATA);
+    private _dialog = inject(Dialog);
     private _dialog_ref =
-        inject<MatDialogRef<AutoReleaseSettingsModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, AutoReleaseSettingsModalComponent>>(
+            DialogRef,
+        );
     private _settings = inject(SettingsService);
 
     public readonly types = ['desk', 'parking', 'locker', 'visitor'];
@@ -384,7 +382,7 @@ export class AutoReleaseSettingsModalComponent implements OnInit {
                 preferences: this.setting('default_work_preferences') || [],
             },
         });
-        const result = await nextValueFrom(ref.afterClosed());
+        const result = await nextValueFrom(ref.closed);
         if (!result) return;
         this.setSetting('default_work_preferences', result);
     }

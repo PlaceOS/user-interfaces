@@ -1,14 +1,10 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormField, form } from '@angular/forms/signals';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
 import { CalendarEvent, notifyError, notifySuccess } from '@placeos/common';
 
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+import { DialogCloseDirective } from 'libs/components/src/lib/controls/dialog';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { DurationFieldComponent } from 'libs/form-fields/src/lib/duration-field.component';
@@ -24,8 +20,8 @@ import { saveEvent, updateEventMetadata } from './events.fn';
                     [attr.aria-label]="'COMMON.CLOSE' | translate"
                     btn
                     icon
-                    mat-dialog-close
-                    matRipple
+                    appDialogClose
+                    ripple
                 >
                     <icon>close</icon>
                 </button>
@@ -58,7 +54,7 @@ import { saveEvent, updateEventMetadata } from './events.fn';
             </main>
         } @else {
             <div class="flex h-64 w-64 flex-col items-center justify-center">
-                <mat-spinner [diameter]="32"></mat-spinner>
+                <app-spinner [diameter]="32"></app-spinner>
                 <p class="p-4 text-center">
                     Saving setup and breakdown durations...
                 </p>
@@ -66,7 +62,7 @@ import { saveEvent, updateEventMetadata } from './events.fn';
         }
         @if (!loading()) {
             <footer class="border-base-200 flex justify-end border-t px-4 py-2">
-                <button btn matRipple (click)="save()">
+                <button btn ripple (click)="save()">
                     {{ 'COMMON.SAVE' | translate }}
                 </button>
             </footer>
@@ -74,19 +70,18 @@ import { saveEvent, updateEventMetadata } from './events.fn';
     `,
     styles: [``],
     imports: [
-        MatRippleModule,
         TranslatePipe,
         IconComponent,
-        MatDialogModule,
+        DialogCloseDirective,
         DurationFieldComponent,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
         FormField,
     ],
 })
 export class SetupBreakdownModalComponent {
-    private _event = inject<CalendarEvent>(MAT_DIALOG_DATA);
+    private _event = inject<CalendarEvent>(DIALOG_DATA);
     private _dialog_ref =
-        inject<MatDialogRef<SetupBreakdownModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, SetupBreakdownModalComponent>>(DialogRef);
 
     public loading = signal(false);
     public readonly model = signal({

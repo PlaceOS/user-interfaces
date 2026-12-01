@@ -7,11 +7,6 @@ import {
     model,
     signal,
 } from '@angular/core';
-import {
-    MatDialog,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
 import { addMinutes, endOfDay, startOfDay } from 'date-fns';
 
 import { validateAssetRequestsForResource } from '@placeos/assets';
@@ -31,12 +26,12 @@ import {
 } from '@placeos/common';
 import { EventFormService, multipleSpacesEnabled } from '@placeos/events';
 
-import { MatChipsModule } from '@angular/material/chips';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { Dialog, DialogRef } from '@angular/cdk/dialog';
 import {
+    DialogCloseDirective,
     IconComponent,
+    SpinnerComponent,
+    TooltipDirective,
     TranslatePipe,
     openConfirmModal,
 } from '@placeos/components';
@@ -54,18 +49,18 @@ import { SpacePipe } from '@placeos/events';
             @if (!loading()) {
                 <button
                     icon
-                    matRipple
-                    mat-dialog-close
+                    ripple
+                    appDialogClose
                     [attr.aria-label]="'COMMON.CLOSE' | translate"
                 >
                     <icon>close</icon>
                 </button>
             }
             @if (loading()) {
-                <mat-spinner
+                <app-spinner
                     diameter="32"
                     class="absolute top-1/2 right-2 -translate-y-1/2"
-                ></mat-spinner>
+                ></app-spinner>
             }
         </header>
         <main
@@ -162,16 +157,20 @@ import { SpacePipe } from '@placeos/events';
                         </h3>
                     </div>
                     <div class="pl-10" attendee-list>
-                        <mat-chip-set aria-label="User selection">
+                        <div
+                            class="flex flex-wrap gap-2"
+                            role="list"
+                            aria-label="User selection"
+                        >
                             @for (user of event.attendees; track user) {
-                                <mat-chip>
-                                    <div class="flex items-center">
-                                        <icon class="mr-2">business</icon>
+                                <span class="chip pr-3" role="listitem">
+                                    <icon class="mr-1">business</icon>
+                                    <span class="chip-text">
                                         {{ user.name || user.email }}
-                                    </div>
-                                </mat-chip>
+                                    </span>
+                                </span>
                             }
-                        </mat-chip-set>
+                        </div>
                     </div>
                 </div>
             }
@@ -235,7 +234,7 @@ import { SpacePipe } from '@placeos/events';
                                                 ) {
                                                     <div
                                                         class="bg-error text-error-content flex h-6 w-6 items-center justify-center rounded-full"
-                                                        [matTooltip]="
+                                                        [appTooltip]="
                                                             'CALENDAR_EVENT.CATERING_ORDER_TIME_ERROR'
                                                                 | translate
                                                         "
@@ -294,7 +293,7 @@ import { SpacePipe } from '@placeos/events';
                                                         ) {
                                                             <span
                                                                 class="ml-4 text-xs font-normal opacity-60"
-                                                                [matTooltip]="
+                                                                [appTooltip]="
                                                                     optionList(
                                                                         item
                                                                     )
@@ -396,7 +395,7 @@ import { SpacePipe } from '@placeos/events';
                                                 ) {
                                                     <div
                                                         class="bg-error text-error-content flex h-6 w-6 items-center justify-center rounded-full"
-                                                        [matTooltip]="
+                                                        [appTooltip]="
                                                             err_tooltip(request)
                                                         "
                                                     >
@@ -484,7 +483,7 @@ import { SpacePipe } from '@placeos/events';
                 <button
                     btn
                     name="confirm-meeting"
-                    matRipple
+                    ripple
                     class="w-32"
                     (click)="postForm()"
                 >
@@ -499,11 +498,9 @@ import { SpacePipe } from '@placeos/events';
         CommonModule,
         TranslatePipe,
         IconComponent,
-        MatRippleModule,
-        MatTooltipModule,
-        MatProgressSpinnerModule,
-        MatChipsModule,
-        MatDialogModule,
+        TooltipDirective,
+        SpinnerComponent,
+        DialogCloseDirective,
     ],
 })
 export class MeetingFlowConfirmModalComponent
@@ -514,9 +511,9 @@ export class MeetingFlowConfirmModalComponent
     private _org = inject(OrganisationService);
     private _space_pipe = inject(SpacePipe);
     private _dialog_ref = inject<
-        MatDialogRef<MeetingFlowConfirmModalComponent>
-    >(MatDialogRef, { optional: true });
-    private _dialog = inject(MatDialog);
+        DialogRef<unknown, MeetingFlowConfirmModalComponent>
+    >(DialogRef, { optional: true });
+    private _dialog = inject(Dialog);
     private _settings = inject(SettingsService);
 
     public readonly show_close = model(false);

@@ -1,4 +1,3 @@
-import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { createRoutingFactory, Spectator } from '@ngneat/spectator/vitest';
 import {
     CateringItem,
@@ -8,6 +7,7 @@ import {
 import { createSettingsServiceMock } from '@placeos/common/tests';
 import { MockComponent, MockProvider } from 'ng-mocks';
 
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { CateringOrderStateService } from '../lib/catering-order-modal/catering-order-state.service';
 import { CateringItemDetailsComponent } from '../lib/catering-select-modal/catering-item-details.component';
 import { CateringItemFiltersComponent } from '../lib/catering-select-modal/catering-item-filters.component';
@@ -21,7 +21,7 @@ describe('CateringSelectModalComponent', () => {
         component: CateringSelectModalComponent,
         providers: [
             MockProvider(SettingsService, settings),
-            MockProvider(MAT_DIALOG_DATA, { details: {} }),
+            MockProvider(DIALOG_DATA, { details: {} }),
             MockProvider(OrganisationService, {}),
             MockProvider(CateringOrderStateService, { setFilters: vi.fn() }),
         ],
@@ -30,7 +30,7 @@ describe('CateringSelectModalComponent', () => {
             MockComponent(CateringItemFiltersComponent),
             MockComponent(CateringItemListComponent),
         ],
-        imports: [MatDialogModule],
+        imports: [],
     });
 
     beforeEach(() => settings.get.mockImplementation(() => undefined));
@@ -51,7 +51,7 @@ describe('CateringSelectModalComponent', () => {
         spectator = createComponent({
             providers: [
                 {
-                    provide: MAT_DIALOG_DATA,
+                    provide: DIALOG_DATA,
                     useValue: { details: { duration: 60 }, offset },
                 },
             ],
@@ -63,7 +63,7 @@ describe('CateringSelectModalComponent', () => {
         spectator = createComponent({
             providers: [
                 {
-                    provide: MAT_DIALOG_DATA,
+                    provide: DIALOG_DATA,
                     useValue: { details: { duration: 60 }, caterer: 'Deli' },
                 },
             ],

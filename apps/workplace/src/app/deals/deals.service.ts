@@ -1,5 +1,5 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { effect, inject, Injectable, signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { Deal, OrganisationService } from '@placeos/common';
 import { showMetadata } from '@placeos/ts-client';
 import { DealDetailsModalComponent } from './deal-details-modal.component';
@@ -9,7 +9,7 @@ import { DealDetailsModalComponent } from './deal-details-modal.component';
 })
 export class DealsService {
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     public readonly loading = signal(false);
     /** Whether the last load failed */
     public readonly failed = signal(false);

@@ -9,7 +9,7 @@ import {
 import { AsyncHandler, flatten, OrganisationService } from '@placeos/common';
 import { showMetadata } from '@placeos/ts-client';
 
-import { MatDialog } from '@angular/material/dialog';
+import { Dialog } from '@angular/cdk/dialog';
 import { ExploreDeskInfoComponent } from './explore-desk-info.component';
 import {
     ExplorePointOfInterestModalComponent,
@@ -23,7 +23,7 @@ import { ExploreStateService } from './explore-state.service';
 export class ExplorePointOfInterestService extends AsyncHandler {
     private _org = inject(OrganisationService);
     private _explore = inject(ExploreStateService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
 
     private _building = this._org.active_building;
 

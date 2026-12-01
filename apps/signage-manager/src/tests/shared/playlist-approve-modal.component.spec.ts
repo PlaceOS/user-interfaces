@@ -1,7 +1,7 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { setNotifyOutlet } from '@placeos/common';
+import { clearToasts, toasts } from '@placeos/common';
 import {
     approveSignagePlaylist,
     listSignagePlaylistMediaRevisions,
@@ -13,11 +13,6 @@ import { PlaylistApproveModalComponent } from '../../app/shared/playlist-approve
 import { SignageContextService } from '../../app/signage-context.service';
 
 vi.mock('@placeos/ts-client', { spy: true });
-
-const notify_open = vi.fn(() => ({
-    onAction: () => ({ subscribe: () => ({ unsubscribe: () => {} }) }),
-    dismiss: vi.fn(),
-}));
 
 describe('PlaylistApproveModalComponent', () => {
     const dialog_ref = {
@@ -39,7 +34,7 @@ describe('PlaylistApproveModalComponent', () => {
 
     beforeEach(async () => {
         vi.clearAllMocks();
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         dialog_ref.disableClose = false;
         context.can_update.set(true);
         playlist_service.undoPlaylistChanges.mockResolvedValue(true);
@@ -72,10 +67,10 @@ describe('PlaylistApproveModalComponent', () => {
             imports: [PlaylistApproveModalComponent],
             providers: [
                 {
-                    provide: MAT_DIALOG_DATA,
+                    provide: DIALOG_DATA,
                     useValue: { playlist: { id: 'playlist-1' } },
                 },
-                { provide: MatDialogRef, useValue: dialog_ref },
+                { provide: DialogRef, useValue: dialog_ref },
                 { provide: SignageContextService, useValue: context },
                 { provide: MediaPreviewService, useValue: media_service },
                 { provide: SignagePlaylistService, useValue: playlist_service },
@@ -106,10 +101,11 @@ describe('PlaylistApproveModalComponent', () => {
             playlist_service.setPlaylistApprovalStatus,
         ).not.toHaveBeenCalled();
         expect(dialog_ref.close).not.toHaveBeenCalled();
-        expect(notify_open).toHaveBeenCalledWith(
-            'Error approving playlist',
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: 'Error approving playlist',
+            }),
         );
     });
 
@@ -143,10 +139,10 @@ describe('PlaylistApproveModalComponent', () => {
 
         expect(approveSignagePlaylist).not.toHaveBeenCalled();
         expect(dialog_ref.close).not.toHaveBeenCalled();
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.stringContaining('The playlist changed'),
-            expect.anything(),
-            expect.anything(),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                message: expect.stringContaining('The playlist changed'),
+            }),
         );
         expect(fixture.componentInstance.playlist_versions()[0].id).toBe(
             'newer-version',
@@ -208,10 +204,11 @@ describe('PlaylistApproveModalComponent', () => {
             'Could not load the playlist versions.',
         );
         expect(approve_button?.disabled).toBe(true);
-        expect(notify_open).toHaveBeenCalledWith(
-            'Could not load the playlist versions.',
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: 'Could not load the playlist versions.',
+            }),
         );
 
         await component.approve();

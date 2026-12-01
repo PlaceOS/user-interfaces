@@ -1,6 +1,9 @@
 import { Component, input } from '@angular/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { CustomTooltipComponent, IconComponent } from '@placeos/components';
+import {
+    CustomTooltipComponent,
+    IconComponent,
+    TooltipDirective,
+} from '@placeos/components';
 
 export interface ReportMetricGuideItem {
     label: string;
@@ -27,8 +30,8 @@ export interface ReportMetricGuideItem {
                 [content]="metric_guide_tooltip"
                 [xPosition]="'end'"
                 [yPosition]="'bottom'"
-                [matTooltip]="title()"
-                matTooltipPosition="left"
+                [appTooltip]="title()"
+                appTooltipPosition="left"
                 [attr.aria-label]="title()"
                 [class.-mr-2]="absolute()"
             >
@@ -53,7 +56,7 @@ export interface ReportMetricGuideItem {
             </div>
         </ng-template>
     `,
-    imports: [CustomTooltipComponent, IconComponent, MatTooltipModule],
+    imports: [CustomTooltipComponent, IconComponent, TooltipDirective],
 })
 export class ReportMetricGuideComponent {
     public readonly inline = input(false);

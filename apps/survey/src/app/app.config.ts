@@ -19,6 +19,7 @@ import {
     registerActiveLocale,
     reloadOnChunkLoadError,
 } from '@placeos/common';
+import { provideControls } from '@placeos/components';
 import { environment } from '../environments/environment';
 import { NotFoundComponent } from './not-found.component';
 
@@ -47,6 +48,7 @@ const appRoutes: Route[] = [
 
 export const appConfig: ApplicationConfig = {
     providers: [
+        provideControls(),
         provideBrowserGlobalErrorListeners(),
         provideServiceWorker('ngsw-worker.js', {
             enabled: environment.production,

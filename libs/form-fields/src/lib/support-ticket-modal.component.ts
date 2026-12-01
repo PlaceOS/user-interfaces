@@ -1,3 +1,4 @@
+import { DialogRef } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
 import {
     Component,
@@ -7,12 +8,6 @@ import {
     signal,
 } from '@angular/core';
 import { email, form, FormField, required } from '@angular/forms/signals';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
 import { DomSanitizer } from '@angular/platform-browser';
 import {
     currentUser,
@@ -22,6 +17,9 @@ import {
     OrganisationService,
     SettingsService,
 } from '@placeos/common';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
 import { FullscreenModalShellComponent } from 'libs/components/src/lib/fullscreen-modal-shell.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { escapeHtml } from './escape-html';
@@ -48,56 +46,54 @@ export interface SupportRequestType {
                         <label
                             >{{ 'FORM.NAME' | translate }}<span>*</span></label
                         >
-                        <mat-form-field appearance="outline">
+                        <app-form-field>
                             <input
-                                matInput
                                 [placeholder]="'FORM.NAME' | translate"
                                 [formField]="form.name"
                             />
-                            <mat-error>{{
-                                'FORM.NAME_REQUIRED' | translate
-                            }}</mat-error>
-                        </mat-form-field>
+                            <div error>
+                                {{ 'FORM.NAME_REQUIRED' | translate }}
+                            </div>
+                        </app-form-field>
                     </div>
                     <div class="flex flex-1 flex-col">
                         <label
                             >{{ 'FORM.EMAIL' | translate }}<span>*</span></label
                         >
-                        <mat-form-field appearance="outline">
+                        <app-form-field>
                             <input
-                                matInput
                                 type="email"
                                 [placeholder]="'FORM.EMAIL' | translate"
                                 [formField]="form.email"
                             />
-                            <mat-error>{{
-                                'FORM.EMAIL_REQUIRED' | translate
-                            }}</mat-error>
-                        </mat-form-field>
+                            <div error>
+                                {{ 'FORM.EMAIL_REQUIRED' | translate }}
+                            </div>
+                        </app-form-field>
                     </div>
                 </div>
                 <div class="flex flex-col">
                     <label>{{ 'COMMON.LOCATION' | translate }}</label>
-                    <mat-form-field appearance="outline" class="w-full">
-                        <mat-select
+                    <app-form-field class="w-full">
+                        <app-select
                             [placeholder]="'COMMON.LOCATION' | translate"
                             [formField]="form.location"
                         >
                             @for (bld of buildings(); track bld) {
-                                <mat-option
+                                <app-option
                                     [value]="bld.display_name || bld.name"
                                 >
                                     {{ bld.display_name || bld.name }}
-                                </mat-option>
+                                </app-option>
                             }
-                        </mat-select>
-                    </mat-form-field>
+                        </app-select>
+                    </app-form-field>
                 </div>
                 @if (support_request_types().length) {
                     <div class="flex flex-col">
                         <label>{{ 'COMMON.SUPPORT_TYPE' | translate }}</label>
-                        <mat-form-field appearance="outline" class="w-full">
-                            <mat-select
+                        <app-form-field class="w-full">
+                            <app-select
                                 [placeholder]="
                                     'COMMON.SUPPORT_TYPE' | translate
                                 "
@@ -107,12 +103,12 @@ export interface SupportRequestType {
                                     type of support_request_types();
                                     track type
                                 ) {
-                                    <mat-option [value]="type?.name || type">
+                                    <app-option [value]="type?.name || type">
                                         {{ type.name || type }}
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                        </mat-form-field>
+                            </app-select>
+                        </app-form-field>
                     </div>
                 }
                 <div class="">
@@ -125,9 +121,9 @@ export interface SupportRequestType {
                         [formField]="form.description"
                     ></rich-text-input>
                     @if (desc_error()) {
-                        <mat-error class="my-2 text-xs">
+                        <div error class="my-2 text-xs">
                             {{ 'COMMON.DESCRIPTION_REQUIRED' | translate }}
-                        </mat-error>
+                        </div>
                     }
                 </div>
                 @if (allow_images()) {
@@ -148,30 +144,26 @@ export interface SupportRequestType {
     `,
     styles: [
         `
-            mat-form-field {
+            app-form-field {
                 width: 100%;
             }
         `,
     ],
     imports: [
         CommonModule,
-        MatFormFieldModule,
-        MatInputModule,
+        FormFieldComponent,
         FormField,
-        MatProgressSpinnerModule,
-        MatRippleModule,
         RichTextInputComponent,
         ImageListFieldComponent,
-        MatSelectModule,
+        SelectComponent,
+        OptionComponent,
         TranslatePipe,
-        MatDialogModule,
-        MatRippleModule,
         FullscreenModalShellComponent,
     ],
 })
 export class SupportTicketModalComponent implements OnInit {
     private _dialog_ref =
-        inject<MatDialogRef<SupportTicketModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, SupportTicketModalComponent>>(DialogRef);
     private _org = inject(OrganisationService);
     private _settings = inject(SettingsService);
     private _sanitizer = inject(DomSanitizer);

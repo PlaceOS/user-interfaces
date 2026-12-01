@@ -53,14 +53,14 @@ describe('BuildingSelectComponent', () => {
     });
 
     it('should list an option for each building', () => {
-        const options = spectator.queryAll('mat-radio-button');
+        const options = spectator.queryAll('[role=radiogroup] label');
         expect(options).toHaveLength(2);
         expect(options[0]).toContainText('Alpha');
         expect(options[1]).toContainText('Beta Tower');
     });
 
     it('should set the active building when an option is selected', () => {
-        const options = spectator.queryAll('mat-radio-button');
+        const options = spectator.queryAll('input[type=radio]');
         spectator.click(options[1]);
         expect(org_mock.setBuilding).toHaveBeenCalledWith(buildings[1], true);
         expect(tooltip_mock.close).toHaveBeenCalled();
@@ -73,8 +73,8 @@ describe('BuildingSelectComponent', () => {
     });
 
     it('should only pick a building on Enter after arrow keys move the selection', () => {
-        const group = spectator.query('mat-radio-group');
-        const option = spectator.queryAll('mat-radio-button')[1];
+        const group = spectator.query('[role=radiogroup]');
+        const option = spectator.queryAll('input[type=radio]')[1];
         const key = (el: Element, type: string, key: string) =>
             el.dispatchEvent(new KeyboardEvent(type, { key, bubbles: true }));
         // Browsers click the radio that an arrow key moves to
@@ -96,7 +96,7 @@ describe('BuildingSelectComponent', () => {
         });
 
         it('should list the regions and show the active one', () => {
-            const options = spectator.queryAll('mat-radio-button');
+            const options = spectator.queryAll('[role=radiogroup] label');
             expect(options).toHaveLength(2);
             expect(options[0]).toContainText('Asia Pacific');
             expect(options[1]).toContainText('EMEA');
@@ -104,7 +104,7 @@ describe('BuildingSelectComponent', () => {
         });
 
         it('should change region and reload the building on selection', async () => {
-            spectator.click(spectator.queryAll('mat-radio-button')[1]);
+            spectator.click(spectator.queryAll('input[type=radio]')[1]);
             await spectator.fixture.whenStable();
             expect(org_mock.setRegion).toHaveBeenCalledWith(regions[1]);
             expect(org_mock.setBuilding).toHaveBeenCalledWith(

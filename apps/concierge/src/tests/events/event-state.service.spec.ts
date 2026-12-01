@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import {
     createServiceFactory,
@@ -8,9 +7,10 @@ import {
 } from '@ngneat/spectator/vitest';
 import {
     Building,
+    clearToasts,
     OrganisationService,
-    setNotifyOutlet,
     SettingsService,
+    toasts,
 } from '@placeos/common';
 import { endOfDay, getUnixTime, startOfDay } from 'date-fns';
 import { MockProvider } from 'ng-mocks';
@@ -19,6 +19,7 @@ import { EventStateService } from '../../app/events/event-state.service';
 
 vi.mock('@placeos/ts-client', { spy: true });
 
+import { Dialog } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -46,7 +47,7 @@ describe('EventStateService', () => {
                         : undefined,
                 ),
             } as any),
-            MockProvider(MatDialog, { open: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn() }),
             MockProvider(Router, { navigate: vi.fn() }),
         ],
     });
@@ -58,25 +59,17 @@ describe('EventStateService', () => {
 
     afterEach(() => {
         vi.clearAllMocks();
+        clearToasts();
     });
 
     it('should keep the event details open when removal fails', async () => {
-        setNotifyOutlet(
-            {
-                open: vi.fn(() => ({
-                    onAction: () => ({ subscribe: () => undefined }),
-                    dismiss: () => undefined,
-                })),
-            } as any,
-            true,
-        );
         const details = { close: vi.fn() };
         const confirm = {
             componentInstance: { event: NEVER, loading: { set: vi.fn() } },
-            afterClosed: () => of({ reason: 'done' }),
+            closed: of({ reason: 'done' }),
             close: vi.fn(),
         };
-        const open = vi.mocked(TestBed.inject(MatDialog).open);
+        const open = vi.mocked(TestBed.inject(Dialog).open);
         open.mockReturnValueOnce(details as any);
         open.mockReturnValueOnce(confirm as any);
         vi.mocked(ts_client.del).mockRejectedValueOnce(
@@ -91,7 +84,6 @@ describe('EventStateService', () => {
 
         expect(confirm.close).toHaveBeenCalled();
         expect(details.close).not.toHaveBeenCalled();
-        setNotifyOutlet(null, true);
     });
 
     it('should not re-request events when options are unchanged', async () => {
@@ -179,11 +171,6 @@ describe('EventStateService', () => {
         expect(eventQueryCount()).toBe(0);
     });
     it('should clear the loading state and show an error when events fail to load', async () => {
-        const open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open } as any, true);
         vi.mocked(ts_client.get).mockRejectedValueOnce(
             new Error('Server down'),
         );
@@ -195,7 +182,8 @@ describe('EventStateService', () => {
         TestBed.flushEffects();
         await wait(350);
         expect(spectator.service.loading()).toBe('');
-        expect(open).toHaveBeenCalled();
-        setNotifyOutlet(null, true);
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'error' }),
+        );
     });
 });

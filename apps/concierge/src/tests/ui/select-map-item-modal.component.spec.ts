@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { ComponentFixtureAutoDetect } from '@angular/core/testing';
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import {
     BuildingLevel,
@@ -9,6 +8,7 @@ import {
 } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { SelectMapItemModalComponent } from '../../app/ui/select-map-item-modal.component';
 
 describe('SelectMapItemModalComponent', () => {
@@ -24,7 +24,7 @@ describe('SelectMapItemModalComponent', () => {
         detectChanges: false,
         providers: [
             { provide: ComponentFixtureAutoDetect, useValue: false },
-            MockProvider(MAT_DIALOG_DATA, {}),
+            MockProvider(DIALOG_DATA, {}),
             MockProvider(MapsPeopleService, {
                 available: signal(false),
             }),
@@ -37,7 +37,7 @@ describe('SelectMapItemModalComponent', () => {
 
     const withData = (data: unknown) =>
         createComponent({
-            providers: [{ provide: MAT_DIALOG_DATA, useValue: data }],
+            providers: [{ provide: DIALOG_DATA, useValue: data }],
         });
 
     it('should map a maps-indoors item into a simplified entry', () => {

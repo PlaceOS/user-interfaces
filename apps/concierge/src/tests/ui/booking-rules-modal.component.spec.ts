@@ -1,9 +1,9 @@
 import { signal } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { OrganisationService } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 
+import { Dialog, DIALOG_DATA } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 import { BookingRulesModalComponent } from '../../app/ui/booking-rules-modal.component';
 
@@ -17,8 +17,8 @@ describe('BookingRulesModalComponent', () => {
         shallow: true,
         detectChanges: false,
         providers: [
-            MockProvider(MAT_DIALOG_DATA, { type: 'desk' }),
-            MockProvider(MatDialog, { open: vi.fn() }),
+            MockProvider(DIALOG_DATA, { type: 'desk' }),
+            MockProvider(Dialog, { open: vi.fn() }),
             MockProvider(OrganisationService, {
                 active_building: signal({ id: 'bld-1' }),
                 building: { id: 'bld-1' },

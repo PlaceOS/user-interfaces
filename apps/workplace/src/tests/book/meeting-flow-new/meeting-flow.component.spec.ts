@@ -4,7 +4,7 @@ import {
     createRoutingFactory,
     SpectatorRouting,
 } from '@ngneat/spectator/vitest';
-import { setNotifyOutlet } from '@placeos/common';
+import { clearToasts, toasts } from '@placeos/common';
 import { mockComponent } from '@placeos/common/tests';
 import { EventFormService } from '@placeos/events';
 import { MeetingFlowDetailsComponent } from '../../../app/book/meeting-flow-new/meeting-flow-details.component';
@@ -18,13 +18,6 @@ describe('MeetingFlowNewComponent', () => {
     let flow_view: ReturnType<typeof signal<string>>;
     let model: ReturnType<typeof signal<any>>;
     let unavailable_resources: ReturnType<typeof signal<any[]>>;
-    const snackbar = {
-        open: vi.fn(() => ({
-            dismiss: vi.fn(),
-            onAction: () => ({ subscribe: vi.fn() }),
-        })),
-    };
-
     const createComponent = createRoutingFactory({
         component: MeetingFlowNewComponent,
         declarations: [
@@ -49,7 +42,7 @@ describe('MeetingFlowNewComponent', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
-        setNotifyOutlet(snackbar as any, true);
+        clearToasts();
         flow_view = signal('form');
         model = signal({ title: 'Weekly Sync', resources: [] });
         unavailable_resources = signal([]);
@@ -88,13 +81,13 @@ describe('MeetingFlowNewComponent', () => {
     it('should block navigating to room selection without a title', () => {
         model.set({ title: '   ', resources: [] });
         spectator.component.navigateToView(1);
-        expect(snackbar.open).toHaveBeenCalled();
+        expect(toasts().length).toBeGreaterThan(0);
         expect(spectator.inject(Router).navigate).not.toHaveBeenCalled();
     });
 
     it('should allow navigating to room selection when a title is set', () => {
         spectator.component.navigateToView(1);
-        expect(snackbar.open).not.toHaveBeenCalled();
+        expect(toasts()).toHaveLength(0);
         expect(spectator.inject(Router).navigate).toHaveBeenCalledWith(
             [],
             expect.objectContaining({ queryParams: { view: 1 } }),
@@ -103,14 +96,14 @@ describe('MeetingFlowNewComponent', () => {
 
     it('should block navigating to confirm without a selected space', () => {
         spectator.component.navigateToView(2);
-        expect(snackbar.open).toHaveBeenCalled();
+        expect(toasts().length).toBeGreaterThan(0);
         expect(spectator.inject(Router).navigate).not.toHaveBeenCalled();
     });
 
     it('should allow navigating to confirm once a space is selected', () => {
         model.set({ title: 'Sync', resources: [{ id: 'space-1' }] });
         spectator.component.navigateToView(2);
-        expect(snackbar.open).not.toHaveBeenCalled();
+        expect(toasts()).toHaveLength(0);
         expect(spectator.inject(Router).navigate).toHaveBeenCalledWith(
             [],
             expect.objectContaining({ queryParams: { view: 2 } }),
@@ -121,7 +114,7 @@ describe('MeetingFlowNewComponent', () => {
         model.set({ title: 'Sync', resources: [{ id: 'space-1' }] });
         unavailable_resources.set([{ id: 'space-1' }]);
         spectator.component.navigateToView(2);
-        expect(snackbar.open).toHaveBeenCalled();
+        expect(toasts().length).toBeGreaterThan(0);
         expect(spectator.inject(Router).navigate).not.toHaveBeenCalled();
     });
 

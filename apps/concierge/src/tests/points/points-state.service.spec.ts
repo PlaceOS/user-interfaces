@@ -1,6 +1,5 @@
 import { EventEmitter } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import {
     createServiceFactory,
     SpectatorService,
@@ -8,6 +7,7 @@ import {
 import { DialogEvent } from '@placeos/common';
 import { NEVER, of } from 'rxjs';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { PointsAssetModalComponent } from '../../app/points/asset-modal.component';
 import { PointAsset } from '../../app/points/points-assets.component';
 import { PointsStateService } from '../../app/points/points-state.service';
@@ -19,7 +19,7 @@ describe('PointsStateService', () => {
     let dialog_open: ReturnType<typeof vi.fn>;
     const createService = createServiceFactory({
         service: PointsStateService,
-        providers: [{ provide: MatDialog, useValue: { open: vi.fn() } }],
+        providers: [{ provide: Dialog, useValue: { open: vi.fn() } }],
     });
 
     const asset = (id: string, name = id) =>
@@ -30,7 +30,7 @@ describe('PointsStateService', () => {
         const event = new EventEmitter<DialogEvent>();
         const ref = {
             componentInstance: { event },
-            afterClosed: () => NEVER,
+            closed: NEVER,
             close: vi.fn(),
         };
         dialog_open.mockReturnValue(ref);
@@ -44,7 +44,7 @@ describe('PointsStateService', () => {
                 event: reason === 'done' ? of({ reason }) : NEVER,
                 loading: { set: vi.fn() },
             },
-            afterClosed: () => of({ reason }),
+            closed: of({ reason }),
             close: vi.fn(),
         };
         dialog_open.mockReturnValue(ref);
@@ -58,9 +58,7 @@ describe('PointsStateService', () => {
 
     const create = () => {
         spectator = createService({
-            providers: [
-                { provide: MatDialog, useValue: { open: dialog_open } },
-            ],
+            providers: [{ provide: Dialog, useValue: { open: dialog_open } }],
         });
     };
 
@@ -117,7 +115,7 @@ describe('PointsStateService', () => {
         create();
         const ref = {
             componentInstance: { event: new EventEmitter<DialogEvent>() },
-            afterClosed: () => of(undefined),
+            closed: of(undefined),
             close: vi.fn(),
         };
         dialog_open.mockReturnValue(ref);

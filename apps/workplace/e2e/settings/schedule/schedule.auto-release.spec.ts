@@ -31,7 +31,7 @@
 // Each returned booking prompts only while
 // 0 <= start + time_after - now <= time_after + min(60, time_before), where an
 // all-day booking starts at all_day_start; the loop awaits each prompt before
-// checking the next booking. Closing the prompt with its mat-dialog-close
+// checking the next booking. Closing the prompt with its appDialogClose
 // button resolves without `done` (libs/components/src/lib/confirm-modal.component.ts),
 // so the booking is only added to _ignore_cancel; only Keep
 // calls setBookingCheckedIn. The bookings are returned in a fixed order with an
@@ -635,7 +635,7 @@ for (const scenario of SCENARIOS) {
             await expect(prompt.locator('header h2')).toHaveText(
                 'Keep desk booking',
             );
-            await prompt.locator('footer button[mat-dialog-close]').click();
+            await prompt.locator('footer button[appDialogClose]').click();
             await expect(prompt.filter({ hasText: name })).toHaveCount(0);
         }
         // Every returned booking has been handled, so no prompt remains.

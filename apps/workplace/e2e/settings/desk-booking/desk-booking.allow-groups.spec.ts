@@ -23,7 +23,7 @@ for (const enabled of [false, true]) {
                     ),
                 ).toBeVisible();
                 await expect(
-                    details.locator('a-user-list-field mat-chip-row'),
+                    details.locator('a-user-list-field .chip'),
                 ).toHaveCount(0);
                 await details
                     .getByRole('button', { name: 'Single', exact: true })

@@ -74,9 +74,7 @@ export async function bookDeskViaUI(
             .catch(async () => {
                 // The flow refuses a form that is not valid with a notice and
                 // sends nothing. Say so, rather than reporting a bare timeout.
-                const notices = await page
-                    .locator('mat-snack-bar-container')
-                    .allInnerTexts();
+                const notices = await page.locator('.toast').allInnerTexts();
                 throw new Error(
                     'Confirm sent no POST /bookings — the flow refused the form ' +
                         '(check the desk selection and the date/time fields). ' +

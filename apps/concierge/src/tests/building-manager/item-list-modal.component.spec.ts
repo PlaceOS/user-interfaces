@@ -1,34 +1,29 @@
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { setNotifyOutlet, SettingsService } from '@placeos/common';
+import { clearToasts, SettingsService, toasts } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 
 import { ItemListModalComponent } from '../../app/building-manager/item-list-modal.component';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 
 vi.mock('@placeos/ts-client', { spy: true });
 
 describe('ItemListModalComponent', () => {
     let spectator: Spectator<ItemListModalComponent>;
-    let notify_open: ReturnType<typeof vi.fn>;
 
     const createComponent = createComponentFactory({
         component: ItemListModalComponent,
         detectChanges: false,
         providers: [
-            MockProvider(MAT_DIALOG_DATA, 'bld-1' as any),
-            MockProvider(MatDialogRef, { close: vi.fn() }),
+            MockProvider(DIALOG_DATA, 'bld-1' as any),
+            MockProvider(DialogRef, { close: vi.fn() }),
             MockProvider(SettingsService, { get: vi.fn(() => undefined) }),
         ],
     });
 
     beforeEach(() => {
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         (ts_client.showMetadata as any).mockReset();
         (ts_client.updateMetadata as any).mockReset();
         (ts_client.showMetadata as any).mockResolvedValue({
@@ -39,11 +34,11 @@ describe('ItemListModalComponent', () => {
         });
         (ts_client.updateMetadata as any).mockResolvedValue({ id: 'meta' });
         spectator = createComponent();
-        spectator.inject(MatDialogRef).close.mockClear();
+        spectator.inject(DialogRef).close.mockClear();
     });
 
     afterEach(() => {
-        setNotifyOutlet(null, true);
+        clearToasts();
         vi.restoreAllMocks();
     });
 
@@ -123,7 +118,7 @@ describe('ItemListModalComponent', () => {
         expect(first_body.details.support_issue_types).toEqual([
             { name: 'IT', email: 'it@example.com' },
         ]);
-        expect(spectator.inject(MatDialogRef).close).toHaveBeenCalled();
+        expect(spectator.inject(DialogRef).close).toHaveBeenCalled();
         expect(spectator.component.loading()).toBe(false);
     });
 
@@ -149,12 +144,10 @@ describe('ItemListModalComponent', () => {
 
         await spectator.component.save();
 
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'error' }),
         );
-        expect(spectator.inject(MatDialogRef).close).not.toHaveBeenCalled();
+        expect(spectator.inject(DialogRef).close).not.toHaveBeenCalled();
         expect(spectator.component.loading()).toBe(false);
     });
 });

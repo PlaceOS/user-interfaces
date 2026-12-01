@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { i18n, setNotifyOutlet, UploadsService } from '@placeos/common';
+import { clearToasts, i18n, toasts, UploadsService } from '@placeos/common';
 import { del, get, post, updateMetadata } from '@placeos/ts-client';
 
 import {
@@ -42,21 +42,6 @@ function kitService(kit: ImageGenBrandKit = {}) {
     return service;
 }
 
-/** route notices to a mock, so a test can see what was shown */
-function captureNotices() {
-    const notify_open = vi.fn(() => ({
-        onAction: () => ({ subscribe: () => ({ unsubscribe: () => {} }) }),
-        dismiss: vi.fn(),
-    }));
-    setNotifyOutlet(
-        { open: notify_open } as unknown as Parameters<
-            typeof setNotifyOutlet
-        >[0],
-        true,
-    );
-    return notify_open;
-}
-
 /** the details of each brand kit write, in order */
 function writtenKits() {
     return vi
@@ -90,7 +75,7 @@ describe('ImageGenService', () => {
 
     afterEach(() => {
         vi.useRealTimers();
-        setNotifyOutlet(null, true);
+        clearToasts();
     });
 
     beforeEach(() => {
@@ -386,7 +371,7 @@ describe('ImageGenService', () => {
     });
 
     it('does not announce a finished job that an open screen shows', async () => {
-        const notify_open = captureNotices();
+        clearToasts();
         const done = { ...runningJob(), state: 'done' as const, version: 2 };
         json_get.mockResolvedValue({ ...done, images_produced: 1 });
         const service = TestBed.inject(ImageGenService);
@@ -399,16 +384,16 @@ describe('ImageGenService', () => {
         )._poll(done.id);
 
         expect(service.jobs()[done.id].state).toBe('done');
-        expect(notify_open).not.toHaveBeenCalledWith(
-            i18n('SIGNAGE_MANAGER.IMAGE_GEN_JOB_DONE'),
-            expect.anything(),
-            expect.anything(),
+        expect(toasts()).not.toContainEqual(
+            expect.objectContaining({
+                message: i18n('SIGNAGE_MANAGER.IMAGE_GEN_JOB_DONE'),
+            }),
         );
     });
 
     it('keeps watching a job it could not cancel, then clears it quietly', async () => {
         vi.useFakeTimers();
-        const notify_open = captureNotices();
+        clearToasts();
         json_post.mockRejectedValue(new Error('cancel refused'));
         vi.mocked(del).mockResolvedValue(undefined);
         const service = TestBed.inject(ImageGenService);
@@ -431,11 +416,11 @@ describe('ImageGenService', () => {
             expect.stringContaining('/uploads/inc-1'),
             expect.anything(),
         );
-        expect(notify_open).not.toHaveBeenCalled();
+        expect(toasts()).toEqual([]);
     });
 
     it('ignores a check that comes back after the job is unwatched', async () => {
-        const notify_open = captureNotices();
+        clearToasts();
         const job = runningJob();
         let answer: (value: ImageGenJob) => void = () => undefined;
         json_get.mockImplementation(
@@ -452,6 +437,6 @@ describe('ImageGenService', () => {
         answer({ ...job, state: 'done', images_produced: 1, version: 2 });
         await check;
 
-        expect(notify_open).not.toHaveBeenCalled();
+        expect(toasts()).toEqual([]);
     });
 });

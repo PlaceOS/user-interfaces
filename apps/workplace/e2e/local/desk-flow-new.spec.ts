@@ -45,7 +45,7 @@ test.describe('desk booking — the new flow', () => {
         // The refusal is an error notice. Assert that it shows, then that the
         // flow is still on the form: a notice alone does not prove no save.
         await expect(
-            staffPage.locator('mat-snack-bar-container.error'),
+            staffPage.locator('app-toast-stack .toast.error'),
         ).toBeVisible();
         await expect(staffPage).toHaveURL(/#\/book\/desk\/form/);
         await expect(flow.successContinue).toHaveCount(0);

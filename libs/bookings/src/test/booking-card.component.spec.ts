@@ -1,5 +1,4 @@
 import { signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
     createRoutingFactory,
     SpectatorRouting,
@@ -11,6 +10,7 @@ import { MockComponent, MockProvider } from 'ng-mocks';
 import { OrganisationService } from '@placeos/common';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { Booking, BuildingLevel, SettingsService } from '@placeos/common';
 import { StatusPillComponent } from 'libs/components/src/lib/status-pill.component';
 import { BookingCardComponent } from '../lib/booking-card.component';
@@ -33,7 +33,7 @@ describe('BookingCardComponent', () => {
                 building_list: signal([]),
                 buildingsForRegion: vi.fn(() => []),
             }),
-            MockProvider(MatDialog, { open: vi.fn() }),
+            MockProvider(Dialog, { open: vi.fn() }),
             MockProvider(SettingsService, settings_service),
         ],
     });
@@ -76,7 +76,7 @@ describe('BookingCardComponent', () => {
 
     it('should pass the refresh callback to booking details', () => {
         vi.useFakeTimers();
-        const dialog = spectator.inject(MatDialog);
+        const dialog = spectator.inject(Dialog);
         const refresh_fn = vi.fn();
         spectator.setInput({
             booking: new Booking({ id: 'booking-1' }),

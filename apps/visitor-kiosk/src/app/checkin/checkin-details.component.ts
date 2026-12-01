@@ -5,14 +5,13 @@ import {
     required,
     form as signalForm,
 } from '@angular/forms/signals';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router, RouterModule } from '@angular/router';
 import { notifyError, settingSignal } from '@placeos/common';
 import {
     AnnounceDirective,
+    FormFieldComponent,
     IconComponent,
+    SpinnerComponent,
     TranslatePipe,
     VirtualKeyboardComponent,
 } from '@placeos/components';
@@ -44,48 +43,43 @@ import { CheckinStateService } from './checkin-state.service';
                     <label for="details-name">
                         {{ 'FORM.NAME' | translate }}
                     </label>
-                    <mat-form-field appearance="outline">
+                    <app-form-field>
                         <input
                             id="details-name"
                             keyboard
-                            matInput
                             autocomplete="off"
                             [formField]="form.name"
                             [placeholder]="'FORM.NAME' | translate"
                         />
-                        <mat-error>
+                        <div error>
                             {{ 'FORM.NAME_REQUIRED' | translate }}
-                        </mat-error>
-                    </mat-form-field>
+                        </div>
+                    </app-form-field>
                 </div>
                 <div field class="flex flex-col">
                     <label for="details-email">
                         {{ 'FORM.EMAIL' | translate }}
                     </label>
-                    <mat-form-field appearance="outline">
+                    <app-form-field>
                         <input
                             id="details-email"
                             keyboard
-                            matInput
                             type="email"
                             autocomplete="off"
                             [formField]="form.email"
                             [placeholder]="'FORM.EMAIL' | translate"
                         />
-                        <mat-error>{{
-                            'FORM.EMAIL_REQUIRED' | translate
-                        }}</mat-error>
-                    </mat-form-field>
+                        <div error>{{ 'FORM.EMAIL_REQUIRED' | translate }}</div>
+                    </app-form-field>
                 </div>
                 <div field class="flex flex-col">
                     <label for="details-phone">
                         {{ 'APP.VISITOR_KIOSK.PHONE' | translate }}
                     </label>
-                    <mat-form-field appearance="outline">
+                    <app-form-field>
                         <input
                             id="details-phone"
                             keyboard
-                            matInput
                             type="tel"
                             autocomplete="off"
                             [formField]="form.phone"
@@ -93,33 +87,31 @@ import { CheckinStateService } from './checkin-state.service';
                                 'APP.VISITOR_KIOSK.PHONE' | translate
                             "
                         />
-                    </mat-form-field>
+                    </app-form-field>
                 </div>
                 <div field class="flex flex-col">
                     <label for="details-org">
                         {{ 'COMMON.ORGANISATION' | translate }}
                     </label>
-                    <mat-form-field appearance="outline">
+                    <app-form-field>
                         <input
                             id="details-org"
                             keyboard
-                            matInput
                             autocomplete="off"
                             [formField]="form.organisation"
                             [placeholder]="'COMMON.ORGANISATION' | translate"
                         />
-                    </mat-form-field>
+                    </app-form-field>
                 </div>
                 @if (allow_pass_number()) {
                     <div field class="flex flex-col">
                         <label for="details-pass">
                             {{ 'BOOKINGS.PASS_NUMBER' | translate }}
                         </label>
-                        <mat-form-field appearance="outline" class="w-full">
+                        <app-form-field class="w-full">
                             <input
                                 id="details-pass"
                                 keyboard
-                                matInput
                                 autocomplete="off"
                                 [formField]="form.pass_number"
                                 [placeholder]="
@@ -127,21 +119,15 @@ import { CheckinStateService } from './checkin-state.service';
                                         | translate
                                 "
                             />
-                        </mat-form-field>
+                        </app-form-field>
                     </div>
                 }
-                <button
-                    next
-                    type="button"
-                    btn
-                    matRipple
-                    (click)="updateGuest()"
-                >
+                <button next type="button" btn ripple (click)="updateGuest()">
                     {{ 'APP.VISITOR_KIOSK.CONTINUE' | translate }}
                 </button>
                 <a
                     icon
-                    matRipple
+                    ripple
                     class="absolute top-0 right-0"
                     [routerLink]="['/welcome']"
                     [attr.aria-label]="'COMMON.CLOSE' | translate"
@@ -158,10 +144,10 @@ import { CheckinStateService } from './checkin-state.service';
                     step-card
                     class="bg-base-100 flex flex-col items-center space-y-2 rounded-sm p-16 shadow-sm"
                 >
-                    <mat-spinner
+                    <app-spinner
                         [diameter]="48"
                         aria-hidden="true"
-                    ></mat-spinner>
+                    ></app-spinner>
                     <div class="my-4 text-lg" announce>
                         {{ 'APP.VISITOR_KIOSK.CHECKIN_LOADING' | translate }}
                     </div>
@@ -191,10 +177,9 @@ import { CheckinStateService } from './checkin-state.service';
         AnnounceDirective,
         TranslatePipe,
         IconComponent,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
         RouterModule,
-        MatFormFieldModule,
-        MatInputModule,
+        FormFieldComponent,
         FormField,
         VirtualKeyboardComponent,
     ],

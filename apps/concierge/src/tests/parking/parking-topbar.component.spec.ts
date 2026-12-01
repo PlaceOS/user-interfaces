@@ -1,8 +1,5 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import { Router } from '@angular/router';
 import {
     createRoutingFactory,
@@ -11,6 +8,12 @@ import {
 import { OrganisationService, SettingsService } from '@placeos/common';
 import { MockComponent, MockProvider } from 'ng-mocks';
 
+import { Dialog } from '@angular/cdk/dialog';
+import {
+    FormFieldComponent,
+    OptionComponent,
+    SelectComponent,
+} from '@placeos/components';
 import { DateOptionsComponent } from '@placeos/form-fields';
 import { ParkingStateService } from '../../app/parking/parking-state.service';
 import { ParkingTopbarComponent } from '../../app/parking/parking-topbar.component';
@@ -76,11 +79,16 @@ describe('ParkingTopbarComponent', () => {
                         : signal(default_value),
                 ),
             } as any),
-            MockProvider(MatDialog, {
+            MockProvider(Dialog, {
                 open: vi.fn(),
             }),
         ],
-        imports: [MatFormFieldModule, MatSelectModule, FormsModule],
+        imports: [
+            FormFieldComponent,
+            SelectComponent,
+            OptionComponent,
+            FormsModule,
+        ],
     });
 
     beforeEach(() => {

@@ -1,10 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router } from '@angular/router';
 import { BookingFormService } from '@placeos/bookings';
 import { notifyError, settingSignal } from '@placeos/common';
-import { TranslatePipe } from '@placeos/components';
+import { SpinnerComponent, TranslatePipe } from '@placeos/components';
 import { firstValueFrom, from, timeout } from 'rxjs';
 
 @Component({
@@ -18,7 +16,7 @@ import { firstValueFrom, from, timeout } from 'rxjs';
         >
             @if (features()?.includes('desks')) {
                 <button
-                    matRipple
+                    ripple
                     class="border-base-200 bg-base-100 flex w-64 min-w-64 snap-start items-center space-x-4 rounded-sm border p-2 shadow-sm"
                     (click)="book('desk')"
                 >
@@ -36,7 +34,7 @@ import { firstValueFrom, from, timeout } from 'rxjs';
                                 <div
                                     class="bg-base-100 absolute inset-0 opacity-50"
                                 ></div>
-                                <mat-spinner diameter="48"></mat-spinner>
+                                <app-spinner diameter="48"></app-spinner>
                             </div>
                         }
                     </div>
@@ -47,7 +45,7 @@ import { firstValueFrom, from, timeout } from 'rxjs';
             }
             @if (features().includes('parking')) {
                 <button
-                    matRipple
+                    ripple
                     class="border-base-200 bg-base-100 flex w-64 min-w-64 snap-start items-center space-x-4 rounded-sm border p-2 shadow-sm"
                     (click)="book('parking')"
                 >
@@ -65,7 +63,7 @@ import { firstValueFrom, from, timeout } from 'rxjs';
                                 <div
                                     class="bg-base-100 absolute inset-0 opacity-50"
                                 ></div>
-                                <mat-spinner diameter="48"></mat-spinner>
+                                <app-spinner diameter="48"></app-spinner>
                             </div>
                         }
                     </div>
@@ -77,7 +75,7 @@ import { firstValueFrom, from, timeout } from 'rxjs';
         </div>
     `,
     styles: [``],
-    imports: [TranslatePipe, MatRippleModule, MatProgressSpinnerModule],
+    imports: [TranslatePipe, SpinnerComponent],
 })
 export class LandingQuickBookComponent {
     private _router = inject(Router);

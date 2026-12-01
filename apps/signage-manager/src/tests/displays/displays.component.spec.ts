@@ -1,8 +1,7 @@
 import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
-import { setNotifyOutlet } from '@placeos/common';
+import { clearToasts, toasts } from '@placeos/common';
 import { TranslatePipe } from '@placeos/components';
 import { PlaceSystem, show } from '@placeos/ts-client';
 import { DisplaysSectionComponent } from '../../app/displays/displays.component';
@@ -214,11 +213,7 @@ describe('DisplaysSectionComponent', () => {
     });
 
     it('shows an error when a linked display cannot be loaded', async () => {
-        const notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => ({ unsubscribe: () => {} }) }),
-            dismiss: vi.fn(),
-        }));
-        setNotifyOutlet({ open: notify_open } as unknown as MatSnackBar, true);
+        clearToasts();
         vi.mocked(show).mockRejectedValue(new Error('Not found'));
         const [, fixture] = await make();
         fixture.componentRef.setInput('id', 'd-gone');
@@ -226,10 +221,11 @@ describe('DisplaysSectionComponent', () => {
         TestBed.flushEffects();
 
         await vi.waitFor(() =>
-            expect(notify_open).toHaveBeenCalledWith(
-                expect.any(String),
-                expect.anything(),
-                expect.objectContaining({ panelClass: ['error'] }),
+            expect(toasts()).toContainEqual(
+                expect.objectContaining({
+                    type: 'error',
+                    message: expect.any(String),
+                }),
             ),
         );
         expect(selected_display()).toBeNull();

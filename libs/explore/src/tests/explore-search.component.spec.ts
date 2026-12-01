@@ -1,12 +1,16 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Spectator, createComponentFactory } from '@ngneat/spectator/vitest';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
-import { MockComponent, MockModule, MockProvider } from 'ng-mocks';
+import { MockComponent, MockProvider } from 'ng-mocks';
 
+import {
+    AutocompleteComponent,
+    AutocompleteTriggerDirective,
+} from 'libs/components/src/lib/controls/autocomplete.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
 import { ExploreSearchComponent } from '../lib/explore-search.component';
 import {
     ExploreSearchService,
@@ -28,8 +32,10 @@ describe('ExploreSearchComponent', () => {
         ],
         declarations: [MockComponent(IconComponent)],
         imports: [
-            MockModule(MatProgressSpinnerModule),
-            MatAutocompleteModule,
+            MockComponent(SpinnerComponent),
+            AutocompleteComponent,
+            AutocompleteTriggerDirective,
+            OptionComponent,
             FormsModule,
         ],
     });
@@ -40,7 +46,7 @@ describe('ExploreSearchComponent', () => {
         const service = spectator.inject(ExploreSearchService);
         spectator.click('icon');
         expect(spectator.component.show()).toBeTruthy();
-        expect('mat-option').not.toExist();
+        expect('app-option').not.toExist();
         spectator.typeInElement('test', 'input');
         expect(service.setFilter).toHaveBeenCalledWith('test');
         (service.search_results as any).set([
@@ -48,7 +54,7 @@ describe('ExploreSearchComponent', () => {
             { id: '2', name: 'Second' },
         ]);
         spectator.detectChanges();
-        expect('mat-option').toExist();
+        expect('app-option').toExist();
     });
 
     it('should allow selecting options', () => {
@@ -61,9 +67,9 @@ describe('ExploreSearchComponent', () => {
             { id: '2', name: 'Second' },
         ]);
         spectator.detectChanges();
-        expect('mat-option').toExist();
+        expect('app-option').toExist();
         const spy = vi.spyOn(spectator.component, 'select');
-        spectator.click('mat-option');
+        spectator.click('app-option');
         spectator.detectChanges();
         expect(spy).toHaveBeenCalledWith({ id: '1', name: 'First' });
         expect(spectator.inject(Router).navigate).toHaveBeenCalledWith([], {
@@ -72,6 +78,24 @@ describe('ExploreSearchComponent', () => {
         });
         spectator.click('icon');
         expect(spectator.component.show()).toBeFalsy();
+    });
+
+    it('should select an option picked with the keyboard', () => {
+        spectator.component.show.set(true);
+        spectator.typeInElement('test', 'input');
+        const service = spectator.inject(ExploreSearchService);
+        (service.search_results as any).set([{ id: '1', name: 'First' }]);
+        spectator.detectChanges();
+        const spy = vi.spyOn(spectator.component, 'select');
+        const input = spectator.query('input')!;
+        // The CDK key manager reads `keyCode`
+        input.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'ArrowDown', keyCode: 40 }),
+        );
+        input.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13 }),
+        );
+        expect(spy).toHaveBeenCalledWith({ id: '1', name: 'First' });
     });
 
     it.each([

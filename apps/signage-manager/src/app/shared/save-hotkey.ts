@@ -1,10 +1,10 @@
+import { Dialog, DialogRef } from '@angular/cdk/dialog';
 import { DestroyRef, inject } from '@angular/core';
-import { MatDialog, type MatDialogRef } from '@angular/material/dialog';
 import { HotkeysService } from '@placeos/common';
 
 /** Focus targets where a plain key press belongs to the control, not a hotkey */
 const HOTKEY_BLOCKING_FOCUS =
-    'select, mat-select, [role="combobox"], [role="listbox"], [role="option"], [role="menu"], [role="menuitem"]';
+    'select, app-select, [role="combobox"], [role="listbox"], [role="option"], [role="menu"], [role="menuitem"]';
 
 /**
  * Run `save` when the user presses S in a modal. S is a plain key, so it
@@ -13,10 +13,10 @@ const HOTKEY_BLOCKING_FOCUS =
  * Call it in an injection context. It stops when that context is destroyed.
  */
 export function saveHotkey(
-    dialog_ref: MatDialogRef<unknown>,
+    dialog_ref: DialogRef<unknown, unknown>,
     save: () => unknown,
 ) {
-    const dialog = inject(MatDialog);
+    const dialog = inject(Dialog);
     const listener = inject(HotkeysService).listen(['KeyS'], () => {
         if (dialog.openDialogs.at(-1) !== dialog_ref) return;
         if (document.activeElement?.closest(HOTKEY_BLOCKING_FOCUS)) return;

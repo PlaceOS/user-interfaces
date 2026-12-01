@@ -4,8 +4,7 @@ import { lockerForm, test, untouchedLocker } from '../support/settings-harness';
 
 test.use({ readOnlyTimezone: 'Etc/UTC' });
 
-const allDayBox = (root: Locator) =>
-    root.locator('mat-checkbox input[type="checkbox"]');
+const allDayBox = (root: Locator) => root.locator('input[type="checkbox"]');
 const lockerStart = (root: Locator) =>
     root.locator('a-time-field[name="start-time"] button[time-field]');
 
@@ -35,7 +34,7 @@ test.describe('lockers.allow_all_day', () => {
         const root = await lockerForm(staffPage, audit, {
             'app.lockers.allow_all_day': false,
         });
-        await expect(root.locator('mat-checkbox')).toHaveCount(0);
+        await expect(root.locator('input[type="checkbox"]')).toHaveCount(0);
         await expect(lockerStart(root)).toHaveCount(1);
         await untouchedLocker(staffPage);
     });

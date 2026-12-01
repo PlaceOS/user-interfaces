@@ -214,14 +214,14 @@ readOnlyTest(
         await expect(flow.confirm).toHaveCount(1);
         await expect(flow.confirm).toBeEnabled();
         await expect(
-            staffPage.locator('mat-dialog-container, mat-snack-bar-container'),
+            staffPage.locator('.cdk-dialog-container, app-toast-stack .toast'),
         ).toHaveCount(0);
 
         // Confirm can submit in this UI. Click once only after the real validity,
         // roomless state and rejection setting are established. The HTTP/WS
         // guards remain active and fail the test on any attempted backend write.
         await flow.confirm.click();
-        const toast = staffPage.locator('mat-snack-bar-container');
+        const toast = staffPage.locator('app-toast-stack .toast');
         await expect(
             toast.getByText(ROOM_REQUIRED, { exact: true }),
         ).toBeVisible();
@@ -229,7 +229,7 @@ readOnlyTest(
         await expect(flow.options).toBeVisible();
         await expect(flow.success).toHaveCount(0);
         await expect(
-            staffPage.locator('mat-dialog-container, event-link-modal'),
+            staffPage.locator('.cdk-dialog-container, event-link-modal'),
         ).toHaveCount(0);
         await expect(staffPage).toHaveURL(/#\/book\/meeting\/form\?view=2$/);
         await expectValidRoomlessForm(flow, email);

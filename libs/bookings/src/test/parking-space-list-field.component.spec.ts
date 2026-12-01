@@ -1,4 +1,3 @@
-import { MatDialog } from '@angular/material/dialog';
 import { Spectator, createComponentFactory } from '@ngneat/spectator/vitest';
 import { SETTING_KEYS } from '@placeos/common';
 import { createSettingsServiceMock } from '@placeos/common/tests';
@@ -6,6 +5,7 @@ import { MockComponent, MockDirective, MockPipe } from 'ng-mocks';
 import { of } from 'rxjs';
 import type { Mock } from 'vitest';
 
+import { Dialog } from '@angular/cdk/dialog';
 import { SettingsService } from 'libs/common/src/lib/settings.service';
 import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticated-image.directive';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
@@ -18,10 +18,10 @@ describe('ParkingSpaceListFieldComponent', () => {
         component: ParkingSpaceListFieldComponent,
         providers: [
             {
-                provide: MatDialog,
+                provide: Dialog,
                 useValue: {
                     open: vi.fn(() => ({
-                        afterClosed: () => of([{ id: '1', name: 'Bay 1' }]),
+                        closed: of([{ id: '1', name: 'Bay 1' }]),
                     })),
                 },
             },
@@ -45,7 +45,7 @@ describe('ParkingSpaceListFieldComponent', () => {
     it('should allow adding spaces via the dialog', () => {
         expect(spectator.query('button[add-space]')).toExist();
         spectator.click('button[add-space]');
-        const dialog = spectator.inject(MatDialog);
+        const dialog = spectator.inject(Dialog);
         expect(dialog.open).toHaveBeenCalledTimes(1);
         const config = (dialog.open as Mock).mock.calls[0][1];
         expect(config.data.options.capacity).toBe(3);
@@ -61,9 +61,9 @@ describe('ParkingSpaceListFieldComponent', () => {
     });
 
     it('should not overwrite the value when the dialog is dismissed', () => {
-        const dialog = spectator.inject(MatDialog);
+        const dialog = spectator.inject(Dialog);
         (dialog.open as Mock).mockReturnValueOnce({
-            afterClosed: () => of(undefined),
+            closed: of(undefined),
         });
         spectator.component.setValue([{ id: 'existing' } as any]);
         spectator.detectChanges();

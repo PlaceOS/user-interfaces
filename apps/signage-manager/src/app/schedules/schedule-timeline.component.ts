@@ -1,8 +1,11 @@
 import { Component, computed, inject, input, LOCALE_ID } from '@angular/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { i18n } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import {
     displayLastSeen,
     displayStatusKey,
@@ -134,8 +137,8 @@ function dayPercent(minutes: number) {
                                     [class.bg-error]="!status.online"
                                     [class.text-error-content]="!status.online"
                                     [attr.aria-label]="status.label"
-                                    [matTooltip]="status.label"
-                                    matTooltipPosition="right"
+                                    [appTooltip]="status.label"
+                                    appTooltipPosition="right"
                                 >
                                     <icon class="text-base opacity-60">{{
                                         view.row.icon
@@ -187,7 +190,7 @@ function dayPercent(minutes: number) {
                                         '/playlists',
                                         block.playlist_id,
                                     ]"
-                                    [matTooltip]="block.tooltip"
+                                    [appTooltip]="block.tooltip"
                                     [attr.aria-label]="block.aria_label"
                                 >
                                     <div
@@ -357,7 +360,7 @@ function dayPercent(minutes: number) {
             }
         `,
     ],
-    imports: [MatTooltipModule, RouterLink, IconComponent, TranslatePipe],
+    imports: [TooltipDirective, RouterLink, IconComponent, TranslatePipe],
 })
 export class ScheduleTimelineComponent {
     private readonly _locale = inject(LOCALE_ID);

@@ -1,3 +1,5 @@
+import { Dialog } from '@angular/cdk/dialog';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import {
     Component,
     computed,
@@ -10,11 +12,6 @@ import {
     viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import {
     BuildingLevel,
@@ -25,7 +22,10 @@ import {
 } from '@placeos/common';
 import {
     IconComponent,
+    MENU_POSITIONS_END,
     openConfirmModal,
+    SpinnerComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { CounterComponent } from '@placeos/form-fields';
@@ -107,9 +107,9 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
         >
             <a
                 icon
-                matRipple
+                ripple
                 routerLink="/map-management"
-                [matTooltip]="'APP.CONCIERGE.MAPS_BACK' | translate"
+                [appTooltip]="'APP.CONCIERGE.MAPS_BACK' | translate"
                 [attr.aria-label]="'APP.CONCIERGE.MAPS_BACK' | translate"
             >
                 <icon>arrow_back</icon>
@@ -149,9 +149,9 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
                     <button
                         icon
                         default
-                        matRipple
+                        ripple
                         [disabled]="!can_undo()"
-                        [matTooltip]="'APP.CONCIERGE.MAPS_3D_UNDO' | translate"
+                        [appTooltip]="'APP.CONCIERGE.MAPS_3D_UNDO' | translate"
                         [attr.aria-label]="
                             'APP.CONCIERGE.MAPS_3D_UNDO' | translate
                         "
@@ -162,9 +162,9 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
                     <button
                         icon
                         default
-                        matRipple
+                        ripple
                         [disabled]="!can_redo()"
-                        [matTooltip]="'APP.CONCIERGE.MAPS_3D_REDO' | translate"
+                        [appTooltip]="'APP.CONCIERGE.MAPS_3D_REDO' | translate"
                         [attr.aria-label]="
                             'APP.CONCIERGE.MAPS_3D_REDO' | translate
                         "
@@ -175,44 +175,56 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
                     <button
                         icon
                         default
-                        matRipple
+                        ripple
                         more-actions
                         [disabled]="!!saving()"
-                        [matMenuTriggerFor]="more_menu"
-                        [matTooltip]="'COMMON.MORE_OPTIONS' | translate"
+                        [cdkMenuTriggerFor]="more_menu"
+                        [cdkMenuPosition]="menu_positions"
+                        [appTooltip]="'COMMON.MORE_OPTIONS' | translate"
                         [attr.aria-label]="'COMMON.MORE_OPTIONS' | translate"
                     >
                         <icon>more_vert</icon>
                     </button>
-                    <mat-menu #more_menu="matMenu" xPosition="before">
-                        <button mat-menu-item (click)="detect()">
-                            <div class="flex items-center gap-2">
-                                <icon class="text-2xl">auto_fix_high</icon>
-                                <span>{{
-                                    'APP.CONCIERGE.MAPS_3D_DETECT' | translate
-                                }}</span>
-                            </div>
-                        </button>
-                        @if (has_saved_3d()) {
-                            <button mat-menu-item remove-3d (click)="remove()">
-                                <div class="text-error flex items-center gap-2">
-                                    <icon class="text-2xl">layers_clear</icon>
+                    <ng-template #more_menu
+                        ><div cdkMenu>
+                            <button cdkMenuItem (click)="detect()">
+                                <div class="flex items-center gap-2">
+                                    <icon class="text-2xl">auto_fix_high</icon>
                                     <span>{{
-                                        'APP.CONCIERGE.MAPS_3D_REMOVE'
+                                        'APP.CONCIERGE.MAPS_3D_DETECT'
                                             | translate
                                     }}</span>
                                 </div>
                             </button>
-                        }
-                    </mat-menu>
+                            @if (has_saved_3d()) {
+                                <button
+                                    cdkMenuItem
+                                    remove-3d
+                                    (click)="remove()"
+                                >
+                                    <div
+                                        class="text-error flex items-center gap-2"
+                                    >
+                                        <icon class="text-2xl"
+                                            >layers_clear</icon
+                                        >
+                                        <span>{{
+                                            'APP.CONCIERGE.MAPS_3D_REMOVE'
+                                                | translate
+                                        }}</span>
+                                    </div>
+                                </button>
+                            }
+                        </div></ng-template
+                    >
                     <button
                         icon
                         default
                         error
-                        matRipple
+                        ripple
                         [disabled]="!dirty() || !!saving()"
                         (click)="discard()"
-                        [matTooltip]="'APP.CONCIERGE.MAPS_DISCARD' | translate"
+                        [appTooltip]="'APP.CONCIERGE.MAPS_DISCARD' | translate"
                         [attr.aria-label]="
                             'APP.CONCIERGE.MAPS_DISCARD' | translate
                         "
@@ -222,16 +234,16 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
                     <button
                         icon
                         default
-                        matRipple
+                        ripple
                         [disabled]="!dirty() || !!saving()"
                         (click)="save()"
-                        [matTooltip]="saving() || ('COMMON.SAVE' | translate)"
+                        [appTooltip]="saving() || ('COMMON.SAVE' | translate)"
                         [attr.aria-label]="
                             saving() || ('COMMON.SAVE' | translate)
                         "
                     >
                         @if (saving()) {
-                            <mat-spinner [diameter]="20" />
+                            <app-spinner [diameter]="20" />
                         } @else {
                             <icon>save</icon>
                         }
@@ -300,7 +312,7 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
                                             [attr.aria-pressed]="
                                                 isKindSelected(option.id)
                                             "
-                                            [matTooltip]="
+                                            [appTooltip]="
                                                 'APP.CONCIERGE.MAPS_3D_SELECT_KIND'
                                                     | translate
                                             "
@@ -378,7 +390,7 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
                                                 wall-tip
                                                 tabindex="0"
                                                 class="cursor-help text-base opacity-60"
-                                                [matTooltip]="
+                                                [appTooltip]="
                                                     'APP.CONCIERGE.MAPS_3D_WALL_TIP'
                                                         | translate
                                                 "
@@ -490,7 +502,7 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
                                         toggle-layer
                                         class="size-6 flex-none"
                                         [class.opacity-40]="layer.hidden"
-                                        [matTooltip]="
+                                        [appTooltip]="
                                             (layer.hidden
                                                 ? 'APP.CONCIERGE.MAPS_3D_SHOW'
                                                 : 'APP.CONCIERGE.MAPS_3D_HIDE'
@@ -632,7 +644,7 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
                     <div
                         class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 text-sm opacity-70"
                     >
-                        <mat-spinner [diameter]="32" />
+                        <app-spinner [diameter]="32" />
                         {{ loading() }}
                     </div>
                 }
@@ -677,10 +689,10 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
                         >
                             <button
                                 icon
-                                matRipple
+                                ripple
                                 class="hover:bg-base-200 rounded-lg"
-                                matTooltipPosition="left"
-                                [matTooltip]="'EXPLORE.ROTATE_LEFT' | translate"
+                                appTooltipPosition="left"
+                                [appTooltip]="'EXPLORE.ROTATE_LEFT' | translate"
                                 [attr.aria-label]="
                                     'EXPLORE.ROTATE_LEFT' | translate
                                 "
@@ -690,10 +702,10 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
                             </button>
                             <button
                                 icon
-                                matRipple
+                                ripple
                                 class="hover:bg-base-200 rounded"
-                                matTooltipPosition="left"
-                                [matTooltip]="
+                                appTooltipPosition="left"
+                                [appTooltip]="
                                     'EXPLORE.ROTATE_RIGHT' | translate
                                 "
                                 [attr.aria-label]="
@@ -705,10 +717,10 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
                             </button>
                             <button
                                 icon
-                                matRipple
+                                ripple
                                 class="hover:bg-base-200 rounded"
-                                matTooltipPosition="left"
-                                [matTooltip]="'EXPLORE.ZOOM_IN' | translate"
+                                appTooltipPosition="left"
+                                [appTooltip]="'EXPLORE.ZOOM_IN' | translate"
                                 [attr.aria-label]="
                                     'EXPLORE.ZOOM_IN' | translate
                                 "
@@ -718,10 +730,10 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
                             </button>
                             <button
                                 icon
-                                matRipple
+                                ripple
                                 class="hover:bg-base-200 rounded"
-                                matTooltipPosition="left"
-                                [matTooltip]="'EXPLORE.ZOOM_OUT' | translate"
+                                appTooltipPosition="left"
+                                [appTooltip]="'EXPLORE.ZOOM_OUT' | translate"
                                 [attr.aria-label]="
                                     'EXPLORE.ZOOM_OUT' | translate
                                 "
@@ -731,10 +743,10 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
                             </button>
                             <button
                                 icon
-                                matRipple
+                                ripple
                                 class="hover:bg-base-200 rounded"
-                                matTooltipPosition="left"
-                                [matTooltip]="'EXPLORE.ZOOM_RESET' | translate"
+                                appTooltipPosition="left"
+                                [appTooltip]="'EXPLORE.ZOOM_RESET' | translate"
                                 [attr.aria-label]="
                                     'EXPLORE.ZOOM_RESET' | translate
                                 "
@@ -785,7 +797,7 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
                             </div>
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 class="clear h-8 text-xs"
                                 (click)="selectSimilar()"
                             >
@@ -796,8 +808,8 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
                             <button
                                 clear-selection
                                 icon
-                                matRipple
-                                [matTooltip]="
+                                ripple
+                                [appTooltip]="
                                     'APP.CONCIERGE.MAPS_3D_CLEAR' | translate
                                 "
                                 [attr.aria-label]="
@@ -912,10 +924,11 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
     imports: [
         RouterModule,
         FormsModule,
-        MatMenuModule,
-        MatProgressSpinnerModule,
-        MatRippleModule,
-        MatTooltipModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
+        SpinnerComponent,
+        TooltipDirective,
         IconComponent,
         TranslatePipe,
         CounterComponent,
@@ -924,7 +937,7 @@ const RAISED_KINDS = MAP_3D_KIND_OPTIONS.filter(
 export class Map3DPageComponent implements OnInit, HasUnsavedChanges {
     private readonly _route = inject(ActivatedRoute);
     private readonly _org = inject(OrganisationService);
-    private readonly _dialog = inject(MatDialog);
+    private readonly _dialog = inject(Dialog);
     private readonly _manager = inject(MapManagementService);
     private readonly _zone = inject(NgZone);
     private readonly _map = viewChild<ElementRef<HTMLDivElement>>('map');
@@ -940,6 +953,8 @@ export class Map3DPageComponent implements OnInit, HasUnsavedChanges {
     /** Changes whenever the annotations do, so computed values read them again */
     private readonly _revision = signal(0);
 
+    /** The more actions menu opens at the end of its trigger */
+    public readonly menu_positions = MENU_POSITIONS_END;
     public readonly kinds = MAP_3D_KIND_OPTIONS;
     public readonly raised_kinds = RAISED_KINDS;
     public readonly kind_colours = KIND_COLOURS;

@@ -340,10 +340,10 @@ export async function waitForBootstrapPage(page: Page): Promise<void> {
         .waitFor({ state: 'attached', timeout: LOAD_TIMEOUT });
 
     // Wait for the bootstrap form content to be visible (not the loading spinner)
-    // The bootstrap component shows a mat-spinner while loading, then shows the form
+    // The bootstrap component shows an app-spinner while loading, then shows the form
     await Promise.race([
         page
-            .locator('[bootstrap] mat-form-field')
+            .locator('[bootstrap] app-form-field')
             .waitFor({ state: 'visible', timeout: LOAD_TIMEOUT }),
         page
             .locator('[bootstrap] button[btn]')
@@ -394,16 +394,16 @@ export async function selectDisplay(
     page: Page,
     display_name?: string,
 ): Promise<void> {
-    const select = page.locator('mat-select[name="display"]');
+    const select = page.locator('app-select[name="display"]');
     await select.click();
     await page.waitForTimeout(200);
 
     if (display_name) {
-        const option = page.locator(`mat-option:has-text("${display_name}")`);
+        const option = page.locator(`app-option:has-text("${display_name}")`);
         await option.click();
     } else {
         // Select first available option
-        const option = page.locator('mat-option').first();
+        const option = page.locator('app-option').first();
         await option.click();
     }
     await page.waitForTimeout(200);

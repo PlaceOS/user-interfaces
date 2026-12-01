@@ -1,16 +1,15 @@
+import { Dialog } from '@angular/cdk/dialog';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { i18n, notifyError } from '@placeos/common';
 import {
     CustomTooltipComponent,
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { SignagePlugin } from '@placeos/ts-client';
@@ -66,14 +65,14 @@ import { SignageMediaService } from './signage-media.service';
                     <button
                         icon
                         type="button"
-                        matRipple
+                        ripple
                         class="h-10 w-10 rounded-md"
                         [class.bg-base-100]="view_mode() === option.mode"
                         [class.shadow]="view_mode() === option.mode"
                         [class.text-base-content/60]="
                             view_mode() !== option.mode
                         "
-                        [matTooltip]="option.label | translate"
+                        [appTooltip]="option.label | translate"
                         [attr.aria-pressed]="view_mode() === option.mode"
                         [attr.aria-label]="option.label | translate"
                         (click)="view_mode.set(option.mode)"
@@ -86,10 +85,10 @@ import { SignageMediaService } from './signage-media.service';
                 icon
                 default
                 type="button"
-                matRipple
+                ripple
                 class="relative text-xl"
-                [matMenuTriggerFor]="view_menu"
-                [matTooltip]="'SIGNAGE_MANAGER.MEDIA_SORT_FILTER' | translate"
+                [cdkMenuTriggerFor]="view_menu"
+                [appTooltip]="'SIGNAGE_MANAGER.MEDIA_SORT_FILTER' | translate"
                 [attr.aria-label]="
                     'SIGNAGE_MANAGER.MEDIA_SORT_FILTER' | translate
                 "
@@ -101,104 +100,109 @@ import { SignageMediaService } from './signage-media.service';
                     ></span>
                 }
             </button>
-            <mat-menu #view_menu="matMenu">
-                <div class="px-4 pt-2 text-xs font-medium opacity-60">
-                    {{ 'SIGNAGE_MANAGER.MEDIA_SORT' | translate }}
-                </div>
-                @for (sort of sorts; track sort) {
-                    <button
-                        mat-menu-item
-                        role="menuitemradio"
-                        [attr.aria-checked]="view().sort === sort"
-                        (click)="setView({ sort })"
-                    >
-                        <div class="flex items-center gap-2">
-                            <icon class="text-xl">{{
-                                view().sort === sort ? 'check' : ''
-                            }}</icon>
-                            {{ sort_labels[sort] | translate }}
-                        </div>
-                    </button>
-                }
-                <div class="px-4 pt-2 text-xs font-medium opacity-60">
-                    {{ 'COMMON.TYPE' | translate }}
-                </div>
-                @for (type of type_filters; track type) {
-                    <button
-                        mat-menu-item
-                        role="menuitemcheckbox"
-                        [attr.aria-checked]="view().type === type"
-                        (click)="
-                            setView({
-                                type: view().type === type ? null : type,
-                            })
-                        "
-                    >
-                        <div class="flex items-center gap-2">
-                            <icon class="text-xl">{{
-                                view().type === type ? 'check' : ''
-                            }}</icon>
-                            {{ type_labels[type] | translate }}
-                        </div>
-                    </button>
-                }
-                <div class="px-4 pt-2 text-xs font-medium opacity-60">
-                    {{ 'SIGNAGE_MANAGER.MEDIA_FILTER_EXPIRY' | translate }}
-                </div>
-                @for (expiry of expiry_filters; track expiry) {
-                    <button
-                        mat-menu-item
-                        role="menuitemcheckbox"
-                        [attr.aria-checked]="view().expiry === expiry"
-                        (click)="
-                            setView({
-                                expiry:
-                                    view().expiry === expiry ? null : expiry,
-                            })
-                        "
-                    >
-                        <div class="flex items-center gap-2">
-                            <icon class="text-xl">{{
-                                view().expiry === expiry ? 'check' : ''
-                            }}</icon>
-                            {{ expiry_labels[expiry] | translate }}
-                        </div>
-                    </button>
-                }
-                @if (view_active()) {
-                    <button mat-menu-item (click)="resetView()">
-                        <div class="flex items-center gap-2">
-                            <icon class="text-xl">restart_alt</icon>
-                            {{ 'SIGNAGE_MANAGER.MEDIA_VIEW_RESET' | translate }}
-                        </div>
-                    </button>
-                }
-            </mat-menu>
-            <mat-form-field
-                appearance="outline"
+            <ng-template #view_menu
+                ><div cdkMenu>
+                    <div class="px-4 pt-2 text-xs font-medium opacity-60">
+                        {{ 'SIGNAGE_MANAGER.MEDIA_SORT' | translate }}
+                    </div>
+                    @for (sort of sorts; track sort) {
+                        <button
+                            cdkMenuItem
+                            role="menuitemradio"
+                            [attr.aria-checked]="view().sort === sort"
+                            (click)="setView({ sort })"
+                        >
+                            <div class="flex items-center gap-2">
+                                <icon class="text-xl">{{
+                                    view().sort === sort ? 'check' : ''
+                                }}</icon>
+                                {{ sort_labels[sort] | translate }}
+                            </div>
+                        </button>
+                    }
+                    <div class="px-4 pt-2 text-xs font-medium opacity-60">
+                        {{ 'COMMON.TYPE' | translate }}
+                    </div>
+                    @for (type of type_filters; track type) {
+                        <button
+                            cdkMenuItem
+                            role="menuitemcheckbox"
+                            [attr.aria-checked]="view().type === type"
+                            (click)="
+                                setView({
+                                    type: view().type === type ? null : type,
+                                })
+                            "
+                        >
+                            <div class="flex items-center gap-2">
+                                <icon class="text-xl">{{
+                                    view().type === type ? 'check' : ''
+                                }}</icon>
+                                {{ type_labels[type] | translate }}
+                            </div>
+                        </button>
+                    }
+                    <div class="px-4 pt-2 text-xs font-medium opacity-60">
+                        {{ 'SIGNAGE_MANAGER.MEDIA_FILTER_EXPIRY' | translate }}
+                    </div>
+                    @for (expiry of expiry_filters; track expiry) {
+                        <button
+                            cdkMenuItem
+                            role="menuitemcheckbox"
+                            [attr.aria-checked]="view().expiry === expiry"
+                            (click)="
+                                setView({
+                                    expiry:
+                                        view().expiry === expiry
+                                            ? null
+                                            : expiry,
+                                })
+                            "
+                        >
+                            <div class="flex items-center gap-2">
+                                <icon class="text-xl">{{
+                                    view().expiry === expiry ? 'check' : ''
+                                }}</icon>
+                                {{ expiry_labels[expiry] | translate }}
+                            </div>
+                        </button>
+                    }
+                    @if (view_active()) {
+                        <button cdkMenuItem (click)="resetView()">
+                            <div class="flex items-center gap-2">
+                                <icon class="text-xl">restart_alt</icon>
+                                {{
+                                    'SIGNAGE_MANAGER.MEDIA_VIEW_RESET'
+                                        | translate
+                                }}
+                            </div>
+                        </button>
+                    }
+                </div></ng-template
+            >
+            <app-form-field
                 class="no-subscript toolbar-field white order-last w-full sm:order-0 sm:w-80"
             >
                 <input
-                    matInput
                     [placeholder]="'SIGNAGE_MANAGER.MEDIA_SEARCH' | translate"
                     [(ngModel)]="search"
                     [attr.aria-label]="
                         'SIGNAGE_MANAGER.SEARCH_MEDIA_ARIA' | translate
                     "
                 />
-            </mat-form-field>
+            </app-form-field>
             @if (can_create()) {
                 @if (image_gen_enabled()) {
                     <button
                         icon
                         default
                         type="button"
-                        matRipple
+                        ripple
                         class="text-xl max-sm:hidden"
-                        [matTooltip]="
+                        [appTooltip]="
                             'SIGNAGE_MANAGER.IMAGE_GEN_CREATE_IMAGE' | translate
                         "
-                        matTooltipPosition="left"
+                        appTooltipPosition="left"
                         [attr.aria-label]="
                             'SIGNAGE_MANAGER.IMAGE_GEN_CREATE_IMAGE' | translate
                         "
@@ -211,12 +215,12 @@ import { SignageMediaService } from './signage-media.service';
                     icon
                     default
                     type="button"
-                    matRipple
+                    ripple
                     customTooltip
                     [content]="add_plugin_template"
                     class="text-xl max-sm:hidden"
-                    [matTooltip]="'SIGNAGE_MANAGER.ADD_PLUGIN' | translate"
-                    matTooltipPosition="left"
+                    [appTooltip]="'SIGNAGE_MANAGER.ADD_PLUGIN' | translate"
+                    appTooltipPosition="left"
                     [attr.aria-label]="
                         'SIGNAGE_MANAGER.ADD_PLUGIN_ARIA' | translate
                     "
@@ -228,11 +232,8 @@ import { SignageMediaService } from './signage-media.service';
                         class="border-base-300 bg-base-100 my-2 flex w-[20rem] flex-col space-y-4 rounded-lg border p-4 shadow-sm"
                     >
                         @if (available_plugins().length) {
-                            <mat-form-field
-                                appearance="outline"
-                                class="no-subscript"
-                            >
-                                <mat-select
+                            <app-form-field class="no-subscript">
+                                <app-select
                                     [(ngModel)]="selected_plugin"
                                     [placeholder]="
                                         'SIGNAGE_MANAGER.SELECT_PLUGIN'
@@ -247,16 +248,16 @@ import { SignageMediaService } from './signage-media.service';
                                         plugin of available_plugins();
                                         track plugin.id
                                     ) {
-                                        <mat-option [value]="plugin">
+                                        <app-option [value]="plugin">
                                             {{ plugin.name }}
-                                        </mat-option>
+                                        </app-option>
                                     }
-                                </mat-select>
-                            </mat-form-field>
+                                </app-select>
+                            </app-form-field>
                             <button
                                 btn
                                 type="button"
-                                matRipple
+                                ripple
                                 class="w-full"
                                 [disabled]="!selected_plugin()"
                                 (click)="addFromPlugin()"
@@ -276,11 +277,11 @@ import { SignageMediaService } from './signage-media.service';
                     default
                     class="text-xl max-sm:hidden"
                     type="button"
-                    matRipple
+                    ripple
                     customTooltip
                     [content]="add_link_template"
-                    [matTooltip]="'SIGNAGE_MANAGER.ADD_FROM_LINK' | translate"
-                    matTooltipPosition="left"
+                    [appTooltip]="'SIGNAGE_MANAGER.ADD_FROM_LINK' | translate"
+                    appTooltipPosition="left"
                     [attr.aria-label]="
                         'SIGNAGE_MANAGER.ADD_FROM_LINK_ARIA' | translate
                     "
@@ -291,23 +292,19 @@ import { SignageMediaService } from './signage-media.service';
                     <div
                         class="border-base-300 bg-base-100 my-2 flex w-[20rem] flex-col space-y-4 rounded-lg border p-4 shadow-sm"
                     >
-                        <mat-form-field
-                            appearance="outline"
-                            class="no-subscript"
-                        >
+                        <app-form-field class="no-subscript">
                             <input
-                                matInput
                                 [placeholder]="'COMMON.URL' | translate"
                                 [(ngModel)]="link"
                                 [attr.aria-label]="
                                     'SIGNAGE_MANAGER.MEDIA_URL_ARIA' | translate
                                 "
                             />
-                        </mat-form-field>
+                        </app-form-field>
                         <button
                             btn
                             type="button"
-                            matRipple
+                            ripple
                             class="w-full"
                             (click)="addFromLink()"
                         >
@@ -320,10 +317,10 @@ import { SignageMediaService } from './signage-media.service';
                     icon
                     default
                     type="button"
-                    matRipple
+                    ripple
                     class="text-xl max-sm:hidden"
-                    [matTooltip]="'SIGNAGE_MANAGER.UPLOAD_MEDIA' | translate"
-                    matTooltipPosition="left"
+                    [appTooltip]="'SIGNAGE_MANAGER.UPLOAD_MEDIA' | translate"
+                    appTooltipPosition="left"
                     [attr.aria-label]="
                         'SIGNAGE_MANAGER.UPLOAD_MEDIA_ARIA' | translate
                     "
@@ -335,74 +332,82 @@ import { SignageMediaService } from './signage-media.service';
                     icon
                     default
                     type="button"
-                    matRipple
+                    ripple
                     class="desktop-hidden text-xl"
-                    [matMenuTriggerFor]="actions_menu"
-                    [matTooltip]="'SIGNAGE_MANAGER.MEDIA_ACTIONS' | translate"
-                    matTooltipPosition="left"
+                    [cdkMenuTriggerFor]="actions_menu"
+                    [appTooltip]="'SIGNAGE_MANAGER.MEDIA_ACTIONS' | translate"
+                    appTooltipPosition="left"
                     [attr.aria-label]="
                         'SIGNAGE_MANAGER.MEDIA_ACTIONS' | translate
                     "
                 >
                     <icon>add</icon>
                 </button>
-                <mat-menu #actions_menu="matMenu">
-                    @if (image_gen_enabled()) {
+                <ng-template #actions_menu
+                    ><div cdkMenu>
+                        @if (image_gen_enabled()) {
+                            <button
+                                cdkMenuItem
+                                type="button"
+                                (click)="generateWithImageGen()"
+                            >
+                                <div class="flex items-center gap-2">
+                                    <icon class="text-2xl">auto_awesome</icon>
+                                    <div>
+                                        {{
+                                            'SIGNAGE_MANAGER.IMAGE_GEN_CREATE_IMAGE'
+                                                | translate
+                                        }}
+                                    </div>
+                                </div>
+                            </button>
+                        }
                         <button
-                            mat-menu-item
+                            cdkMenuItem
                             type="button"
-                            (click)="generateWithImageGen()"
+                            (click)="openAdd('plugin')"
                         >
                             <div class="flex items-center gap-2">
-                                <icon class="text-2xl">auto_awesome</icon>
+                                <icon class="text-2xl">extension</icon>
                                 <div>
                                     {{
-                                        'SIGNAGE_MANAGER.IMAGE_GEN_CREATE_IMAGE'
+                                        'SIGNAGE_MANAGER.ADD_PLUGIN' | translate
+                                    }}
+                                </div>
+                            </div>
+                        </button>
+                        <button
+                            cdkMenuItem
+                            type="button"
+                            (click)="openAdd('link')"
+                        >
+                            <div class="flex items-center gap-2">
+                                <icon class="text-2xl">link</icon>
+                                <div>
+                                    {{
+                                        'SIGNAGE_MANAGER.ADD_FROM_LINK'
                                             | translate
                                     }}
                                 </div>
                             </div>
                         </button>
-                    }
-                    <button
-                        mat-menu-item
-                        type="button"
-                        (click)="openAdd('plugin')"
-                    >
-                        <div class="flex items-center gap-2">
-                            <icon class="text-2xl">extension</icon>
-                            <div>
-                                {{ 'SIGNAGE_MANAGER.ADD_PLUGIN' | translate }}
+                        <button
+                            cdkMenuItem
+                            type="button"
+                            (click)="upload_input.click()"
+                        >
+                            <div class="flex items-center gap-2">
+                                <icon class="text-2xl">upload</icon>
+                                <div>
+                                    {{
+                                        'SIGNAGE_MANAGER.UPLOAD_MEDIA'
+                                            | translate
+                                    }}
+                                </div>
                             </div>
-                        </div>
-                    </button>
-                    <button
-                        mat-menu-item
-                        type="button"
-                        (click)="openAdd('link')"
-                    >
-                        <div class="flex items-center gap-2">
-                            <icon class="text-2xl">link</icon>
-                            <div>
-                                {{
-                                    'SIGNAGE_MANAGER.ADD_FROM_LINK' | translate
-                                }}
-                            </div>
-                        </div>
-                    </button>
-                    <button
-                        mat-menu-item
-                        type="button"
-                        (click)="upload_input.click()"
-                    >
-                        <div class="flex items-center gap-2">
-                            <icon class="text-2xl">upload</icon>
-                            <div>
-                                {{ 'SIGNAGE_MANAGER.UPLOAD_MEDIA' | translate }}
-                            </div>
-                        </div>
-                    </button>
-                </mat-menu>
+                        </button>
+                    </div></ng-template
+                >
                 <input
                     #upload_input
                     type="file"
@@ -421,12 +426,13 @@ import { SignageMediaService } from './signage-media.service';
     `,
     imports: [
         FormsModule,
-        MatRippleModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatMenuModule,
-        MatSelectModule,
-        MatTooltipModule,
+        FormFieldComponent,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
+        SelectComponent,
+        OptionComponent,
+        TooltipDirective,
         CustomTooltipComponent,
         IconComponent,
         TranslatePipe,
@@ -437,7 +443,7 @@ export class MediaListHeaderComponent {
     private readonly _context = inject(SignageContextService);
     private readonly _media_service = inject(SignageMediaService);
     private readonly _plugin_service = inject(SignagePluginService);
-    private readonly _dialog = inject(MatDialog);
+    private readonly _dialog = inject(Dialog);
     private readonly _image_gen = inject(ImageGenService);
     public readonly link = signal('');
     public readonly selected_plugin = signal<SignagePlugin | null>(null);

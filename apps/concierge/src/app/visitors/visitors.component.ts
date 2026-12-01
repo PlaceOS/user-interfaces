@@ -1,13 +1,16 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { Component, computed, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute } from '@angular/router';
 import { OrganisationService, SettingsService } from '@placeos/common';
-import { BuildingPipe, TranslatePipe } from '@placeos/components';
+import {
+    BuildingPipe,
+    FormFieldComponent,
+    OptionComponent,
+    ProgressBarComponent,
+    SelectComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import { DateOptionsComponent } from '@placeos/form-fields';
 import { parse } from 'date-fns';
 import { ApplicationSidebarComponent } from '../ui/app-sidebar.component';
@@ -34,7 +37,7 @@ import { VisitorsStateService } from './visitors-state.service';
                     ></searchbar>
                     <button
                         btn
-                        matRipple
+                        ripple
                         class="w-40"
                         data-shortcut="new"
                         (click)="inviteVisitor()"
@@ -43,18 +46,15 @@ import { VisitorsStateService } from './visitors-state.service';
                     </button>
                 </div>
                 <div class="flex items-center px-8 pb-4 print:hidden">
-                    <mat-form-field
-                        appearance="outline"
-                        class="no-subscript w-60"
-                    >
-                        <mat-select
+                    <app-form-field class="no-subscript w-60">
+                        <app-select
                             [ngModel]="filters()?.zones"
                             (ngModelChange)="updateZones($event)"
                             [placeholder]="'COMMON.LEVEL_ALL' | translate"
                             multiple
                         >
                             @for (level of levels(); track level.id) {
-                                <mat-option [value]="level.id">
+                                <app-option [value]="level.id">
                                     <div class="flex flex-col-reverse">
                                         @if (use_region) {
                                             <div class="text-xs opacity-70">
@@ -73,10 +73,10 @@ import { VisitorsStateService } from './visitors-state.service';
                                             }}
                                         </div>
                                     </div>
-                                </mat-option>
+                                </app-option>
                             }
-                        </mat-select>
-                    </mat-form-field>
+                        </app-select>
+                    </app-form-field>
                     <div class="w-2 flex-1"></div>
                     <date-options (dateChange)="setDate($event)"></date-options>
                 </div>
@@ -86,11 +86,10 @@ import { VisitorsStateService } from './visitors-state.service';
                 <!-- Keeps the space of the bar, so the content does not move -->
                 <div class="h-1 w-full print:hidden">
                     @if (loading()) {
-                        <mat-progress-bar
+                        <app-progress-bar
                             class="w-full"
-                            mode="indeterminate"
                             animate.enter="motion-fade-in"
-                        ></mat-progress-bar>
+                        ></app-progress-bar>
                     }
                 </div>
             </main>
@@ -108,13 +107,13 @@ import { VisitorsStateService } from './visitors-state.service';
         `,
     ],
     imports: [
-        MatProgressBarModule,
-        MatFormFieldModule,
-        MatSelectModule,
+        ProgressBarComponent,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         DateOptionsComponent,
         GuestListingComponent,
         FormsModule,
-        MatRippleModule,
         SearchbarComponent,
         ApplicationSidebarComponent,
         TranslatePipe,
@@ -127,7 +126,7 @@ export class VisitorsComponent implements OnInit, OnDestroy {
     /** Writes filters to the URL after the page transition */
     private readonly _setQueryParams = queryParamsWriter();
     private _route = inject(ActivatedRoute);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _settings = inject(SettingsService);
 
     public readonly loading = this._state.loading;
@@ -167,7 +166,7 @@ export class VisitorsComponent implements OnInit, OnDestroy {
             },
         });
         // The modal can invite several visitors, so reload once it closes
-        ref.afterClosed().subscribe(() => this._state.poll());
+        ref.closed.subscribe(() => this._state.poll());
     }
 
     public ngOnInit() {

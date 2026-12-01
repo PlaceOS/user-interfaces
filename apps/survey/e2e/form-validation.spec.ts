@@ -159,7 +159,7 @@ test.describe('US-12: Allow Optional Fields', () => {
         await selectRating(page, 19, 3);
         await enterText(page, 'name', 'Bob Wilson');
 
-        const textarea = page.locator('mat-form-field textarea[matinput]');
+        const textarea = page.locator('app-form-field textarea');
         await textarea.fill('This is an optional comment');
 
         // Navigate to page 2
@@ -170,13 +170,13 @@ test.describe('US-12: Allow Optional Fields', () => {
         await selectRadioOption(page, 'Evening');
 
         // Toggle some checkboxes
-        const checkbox1 = page.locator(
-            'mat-checkbox:has-text("Workplace improvements")',
-        );
+        const checkbox1 = page.getByRole('checkbox', {
+            name: 'Workplace improvements',
+        });
         await checkbox1.click();
-        const checkbox2 = page.locator(
-            'mat-checkbox:has-text("Training opportunities")',
-        );
+        const checkbox2 = page.getByRole('checkbox', {
+            name: 'Training opportunities',
+        });
         await checkbox2.click();
 
         // Submit

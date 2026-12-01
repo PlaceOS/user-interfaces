@@ -37,8 +37,8 @@ describe('SettingsSelectComponent', () => {
     });
 
     const openOptions = () => {
-        spectator.click('.mat-mdc-select-trigger');
-        return Array.from(document.querySelectorAll('mat-option'));
+        spectator.click('app-select');
+        return Array.from(document.querySelectorAll('app-option'));
     };
 
     beforeEach(() => {
@@ -52,11 +52,11 @@ describe('SettingsSelectComponent', () => {
         expect(label).toHaveText('Available Period');
         expect(
             spectator
-                .query('mat-select')
+                .query('app-select')
                 ?.getAttribute('aria-labelledby')
                 ?.trim(),
         ).toBe('test-period-label');
-        expect(spectator.query('mat-hint')).toHaveText(
+        expect(spectator.query('[hint]')).toHaveText(
             'Days ahead users can book',
         );
     });

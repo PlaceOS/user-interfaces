@@ -1,14 +1,14 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import {
     createServiceFactory,
     SpectatorService,
 } from '@ngneat/spectator/vitest';
-import { OrganisationService, setNotifyOutlet } from '@placeos/common';
+import { clearToasts, OrganisationService, toasts } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 import { NEVER, of } from 'rxjs';
 
+import { Dialog } from '@angular/cdk/dialog';
 import * as ts_client_mod from '@placeos/ts-client';
 import {
     POIManagementService,
@@ -22,7 +22,6 @@ describe('POIManagementService', () => {
     let spectator: SpectatorService<POIManagementService>;
     let dialog_open: any;
     let active_building: any;
-    let notify_open: ReturnType<typeof vi.fn>;
 
     const organisation_service: any = {
         organisation: { id: 'org-1' },
@@ -36,20 +35,16 @@ describe('POIManagementService', () => {
         service: POIManagementService,
         providers: [
             MockProvider(OrganisationService, organisation_service),
-            MockProvider(MatDialog, {}),
+            MockProvider(Dialog, {}),
         ],
     });
 
     beforeEach(() => {
         active_building = signal({ id: 'bld-1' });
         organisation_service.active_building = active_building;
-        dialog_open = vi.fn(() => ({ afterClosed: () => of(true) }));
+        dialog_open = vi.fn(() => ({ closed: of(true) }));
         vi.clearAllMocks();
-        notify_open = vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        }));
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         (ts_client_mod.showMetadata as any).mockResolvedValue({
             details: {},
         });
@@ -57,16 +52,16 @@ describe('POIManagementService', () => {
             id: 'meta-1',
         });
         spectator = createService();
-        (spectator.inject(MatDialog) as any).open = dialog_open;
+        (spectator.inject(Dialog) as any).open = dialog_open;
     });
 
-    afterEach(() => setNotifyOutlet(null, true));
+    afterEach(() => clearToasts());
 
     const confirmRef = (reason: string) => {
         const close = vi.fn();
         dialog_open.mockReturnValue({
             componentInstance: { event: NEVER, loading: { set: vi.fn() } },
-            afterClosed: () => of({ reason }),
+            closed: of({ reason }),
             close,
         });
         return close;
@@ -140,10 +135,8 @@ describe('POIManagementService', () => {
                 },
             }),
         );
-        expect(notify_open).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['success'] }),
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'success' }),
         );
     });
 

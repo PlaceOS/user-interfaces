@@ -10,7 +10,6 @@ import {
     viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
 import {
     AsyncHandler,
     CalendarEvent,
@@ -27,7 +26,7 @@ import { EventsStateService } from './events-state.service';
         <div class="relative">
             <button
                 icon
-                matRipple
+                ripple
                 data-shortcut="search"
                 [attr.aria-label]="'COMMON.SEARCH' | translate"
                 (click)="showSearch()"
@@ -82,7 +81,7 @@ import { EventsStateService } from './events-state.service';
                     <div class="-mt-2 px-2 pb-2">
                         @for (event of filtered(); track event) {
                             <button
-                                matRipple
+                                ripple
                                 class="hover:bg-base-200 relative z-0 flex w-full items-center space-x-2 rounded-sm p-2 text-left"
                                 (click)="selected.emit(event)"
                             >
@@ -142,7 +141,6 @@ import { EventsStateService } from './events-state.service';
     imports: [
         CommonModule,
         UserPipe,
-        MatRippleModule,
         FormsModule,
         IconComponent,
         TranslatePipe,

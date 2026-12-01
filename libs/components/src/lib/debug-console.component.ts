@@ -12,7 +12,6 @@ import {
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
 import { SettingsService } from '@placeos/common';
 import { AsyncHandler } from 'libs/common/src/lib/async-handler.class';
 import {
@@ -85,7 +84,7 @@ function logSearchText(event: ClientEvent): string {
                     <button
                         [attr.aria-label]="'COMMON.CLOSE' | translate"
                         icon
-                        matRipple
+                        ripple
                         (click)="show.set(false)"
                     >
                         <icon>close</icon>
@@ -216,7 +215,6 @@ function logSearchText(event: ClientEvent): string {
     styles: [``],
     imports: [
         ScrollingModule,
-        MatRippleModule,
         FormsModule,
         DatePipe,
         TranslatePipe,

@@ -1,3 +1,4 @@
+import { Dialog } from '@angular/cdk/dialog';
 import {
     computed,
     debounced,
@@ -10,7 +11,6 @@ import {
     untracked,
     type WritableSignal,
 } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
     errorStatus,
     i18n,
@@ -219,7 +219,7 @@ export function groupHierarchy(
 export class SignageContextService {
     private readonly _org = inject(OrganisationService);
     private readonly _settings = inject(SettingsService);
-    private readonly _dialog = inject(MatDialog);
+    private readonly _dialog = inject(Dialog);
     // Counters, not timestamps: two saves in the same millisecond must still
     // change the value
     private readonly _change = signal(0);

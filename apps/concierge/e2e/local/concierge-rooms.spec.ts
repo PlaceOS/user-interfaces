@@ -170,7 +170,7 @@ test.describe('concierge room management', () => {
             // page: a bare text match here hits the row's tooltip instead and
             // waits on an element that never becomes visible.
             await adminPage
-                .locator('.mat-mdc-menu-panel button, [role=menuitem]')
+                .locator('.cdk-menu-item')
                 .filter({ hasText: 'Edit Room' })
                 .first()
                 .click();
@@ -265,7 +265,7 @@ test.describe('concierge room management', () => {
             const cell = await rowCell(adminPage, row, actions, width);
             await cell.locator('button, [matripple]').first().click();
             await adminPage
-                .locator('.mat-mdc-menu-panel button, [role=menuitem]')
+                .locator('.cdk-menu-item')
                 .filter({ hasText: 'Edit Room' })
                 .first()
                 .click();

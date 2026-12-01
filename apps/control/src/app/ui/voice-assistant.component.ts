@@ -8,7 +8,6 @@ import {
     input,
     viewChildren,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { IconComponent } from '@placeos/components';
 import { MIC_LEVEL_BARS } from './mic-levels';
 import { VoiceAssistantService } from './voice-assistant.service';
@@ -66,7 +65,7 @@ const PROGRESS_ICONS: Record<string, string> = {
                     >
                 }
                 <button
-                    matRipple
+                    ripple
                     class="absolute inset-0 rounded-full opacity-0"
                     [disabled]="!ready()"
                     [attr.aria-label]="
@@ -108,7 +107,7 @@ const PROGRESS_ICONS: Record<string, string> = {
             }
         `,
     ],
-    imports: [MatRippleModule, IconComponent],
+    imports: [IconComponent],
 })
 export class VoiceAssistantComponent {
     private _service = inject(VoiceAssistantService);

@@ -1,14 +1,9 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { TestBed } from '@angular/core/testing';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { setNotifyOutlet } from '@placeos/common';
+import { clearToasts } from '@placeos/common';
 import { SignageTemplate } from '@placeos/ts-client';
 import { TemplateMappingModalComponent } from '../../app/shared/template-mapping-modal.component';
 import { HydratedSignageTemplateMapping } from '../../app/signage-template-mapping';
-
-const notify_open = vi.fn(() => ({
-    onAction: () => ({ subscribe: () => ({ unsubscribe: () => {} }) }),
-    dismiss: vi.fn(),
-}));
 
 describe('TemplateMappingModalComponent', () => {
     const dialog_ref = { close: vi.fn(), disableClose: false };
@@ -21,7 +16,7 @@ describe('TemplateMappingModalComponent', () => {
             imports: [TemplateMappingModalComponent],
             providers: [
                 {
-                    provide: MAT_DIALOG_DATA,
+                    provide: DIALOG_DATA,
                     useValue: {
                         mapping,
                         templates: [
@@ -34,7 +29,7 @@ describe('TemplateMappingModalComponent', () => {
                         save,
                     },
                 },
-                { provide: MatDialogRef, useValue: dialog_ref },
+                { provide: DialogRef, useValue: dialog_ref },
             ],
         })
             .overrideComponent(TemplateMappingModalComponent, {
@@ -47,7 +42,7 @@ describe('TemplateMappingModalComponent', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         dialog_ref.disableClose = false;
         save.mockResolvedValue(undefined);
         TestBed.resetTestingModule();

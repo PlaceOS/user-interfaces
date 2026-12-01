@@ -1,6 +1,6 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { PlaceZone } from '@placeos/ts-client';
 import {
     ZoneEditModalComponent,
@@ -27,8 +27,8 @@ describe('ZoneEditModalComponent', () => {
         await TestBed.configureTestingModule({
             imports: [ZoneEditModalComponent],
             providers: [
-                { provide: MAT_DIALOG_DATA, useValue: data },
-                { provide: MatDialogRef, useValue: dialog_ref },
+                { provide: DIALOG_DATA, useValue: data },
+                { provide: DialogRef, useValue: dialog_ref },
             ],
         })
             .overrideComponent(ZoneEditModalComponent, {

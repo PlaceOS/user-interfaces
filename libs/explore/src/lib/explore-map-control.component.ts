@@ -3,9 +3,10 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AsyncHandler } from '@placeos/common';
 
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import { Building, BuildingLevel, OrganisationService } from '@placeos/common';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
 import { ExploreStateService } from './explore-state.service';
 
 @Component({
@@ -13,63 +14,66 @@ import { ExploreStateService } from './explore-state.service';
     template: `
         <div class="flex w-full space-x-2">
             @if (buildings().length > 1) {
-                <mat-form-field
+                <app-form-field
                     overlay
                     buildings
                     class="no-subscript min-w-42 flex-1"
                     has-bld="true"
-                    appearance="outline"
                 >
-                    <mat-select
+                    <app-select
                         placeholder="Select Building..."
                         [ngModel]="building()"
                         [compareWith]="compareZones"
                         (ngModelChange)="setBuilding($event)"
                     >
                         @for (bld of buildings(); track bld.id) {
-                            <mat-option [value]="bld">
+                            <app-option [value]="bld">
                                 {{ bld.display_name || bld.name }}
-                            </mat-option>
+                            </app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
+                    </app-select>
+                </app-form-field>
             }
             @if (levels().length) {
-                <mat-form-field
+                <app-form-field
                     overlay
                     levels
                     class="no-subscript min-w-41 flex-1"
                     [attr.has-bld]="buildings().length > 1"
-                    appearance="outline"
                 >
-                    <mat-select
+                    <app-select
                         placeholder="Select Level..."
                         [ngModel]="level()"
                         [compareWith]="compareZones"
                         (ngModelChange)="setLevel($event)"
                     >
                         @for (lvl of levels(); track lvl.id) {
-                            <mat-option [value]="lvl">
+                            <app-option [value]="lvl">
                                 {{ lvl.display_name || lvl.name }}
-                            </mat-option>
+                            </app-option>
                         }
-                    </mat-select>
-                </mat-form-field>
+                    </app-select>
+                </app-form-field>
             }
         </div>
     `,
     styles: [
         `
-            mat-form-field[has-bld='true'] {
+            app-form-field[has-bld='true'] {
                 max-width: calc(50vw - 2.5rem);
             }
 
-            :host[full] mat-form-field {
+            :host[full] app-form-field {
                 max-width: calc(50% - 2.5rem);
             }
         `,
     ],
-    imports: [MatFormFieldModule, MatSelectModule, FormsModule],
+    imports: [
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
+        FormsModule,
+    ],
 })
 export class ExploreMapControlComponent extends AsyncHandler implements OnInit {
     private _org = inject(OrganisationService);

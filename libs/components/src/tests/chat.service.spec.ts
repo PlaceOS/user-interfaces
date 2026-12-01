@@ -7,7 +7,7 @@ import {
 import {
     OrganisationService,
     setCurrentUser,
-    setNotifyOutlet,
+    setNotifyFilter,
     SettingsService,
     StaffUser,
 } from '@placeos/common';
@@ -58,18 +58,14 @@ describe('ChatService', () => {
         ],
     });
 
-    // Workspace modules cannot be mocked here, so spy on the snackbar outlet
-    // that `notifyError` uses
-    const snackbar = {
-        open: vi.fn(() => ({
-            onAction: () => ({ subscribe: () => undefined }),
-            dismiss: () => undefined,
-        })),
-    };
+    // Workspace modules cannot be mocked here, so record the notifications
+    // that `notifyError` makes with a filter. It hides them, so no toast
+    // timers are left
+    const notified = vi.fn(() => false);
 
     beforeEach(() => {
-        snackbar.open.mockClear();
-        setNotifyOutlet(snackbar as never);
+        notified.mockClear();
+        setNotifyFilter(notified);
         FakeSocket.instances = [];
         (window as unknown as { WebSocket: unknown }).WebSocket = FakeSocket;
         vi.mocked(client.getModule).mockImplementation(
@@ -87,6 +83,7 @@ describe('ChatService', () => {
     });
 
     afterEach(() => {
+        setNotifyFilter(null);
         window.WebSocket = original_socket;
         vi.useRealTimers();
     });
@@ -124,7 +121,7 @@ describe('ChatService', () => {
 
         expect(FakeSocket.instances).toHaveLength(0);
         expect(spectator.service.messages()).toEqual([]);
-        expect(snackbar.open).toHaveBeenCalled();
+        expect(notified).toHaveBeenCalled();
     });
 
     it('should show an error and give the text back if the chat closes before it opens', () => {
@@ -137,7 +134,7 @@ describe('ChatService', () => {
         socket.onclose?.();
 
         expect(socket.send).not.toHaveBeenCalled();
-        expect(snackbar.open).toHaveBeenCalledTimes(1);
+        expect(notified).toHaveBeenCalledTimes(1);
         expect(spectator.service.unsent()).toBe('Hello');
         expect(spectator.service.messages()).toEqual([]);
     });
@@ -146,7 +143,7 @@ describe('ChatService', () => {
         spectator.service.sendMessage('Book a room');
         FakeSocket.instances[0].onclose?.();
 
-        expect(snackbar.open).toHaveBeenCalled();
+        expect(notified).toHaveBeenCalled();
         expect(spectator.service.unsent()).toBe('Book a room');
         expect(spectator.service.messages()).toEqual([]);
         expect(spectator.service.connected).toBe(false);
@@ -160,7 +157,7 @@ describe('ChatService', () => {
         vi.advanceTimersByTime(10 * 60 * 1000);
 
         expect(socket.close).toHaveBeenCalled();
-        expect(snackbar.open).toHaveBeenCalledTimes(1);
+        expect(notified).toHaveBeenCalledTimes(1);
         expect(vi.getTimerCount()).toBe(0);
     });
 
@@ -203,7 +200,7 @@ describe('ChatService', () => {
 
         expect(socket.send).toHaveBeenCalledWith('Hello');
         expect(socket.listeners['close']).toBeUndefined();
-        expect(snackbar.open).not.toHaveBeenCalled();
+        expect(notified).not.toHaveBeenCalled();
     });
 
     it('should show images and raw HTML from the assistant as text', () => {

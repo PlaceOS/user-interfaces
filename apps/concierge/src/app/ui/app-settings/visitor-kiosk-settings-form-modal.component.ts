@@ -2,11 +2,6 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
 import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import {
     notifyError,
     notifySuccess,
     OrganisationService,
@@ -14,10 +9,9 @@ import {
 } from '@placeos/common';
 import { PlaceZone } from '@placeos/ts-client';
 
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
+    FormFieldComponent,
     FullscreenModalShellComponent,
     SettingsToggleComponent,
 } from '@placeos/components';
@@ -67,16 +61,12 @@ const DEVICE_FIELD_OPTIONS = [
                             >Light Mode Logo</label
                         >
                         <div class="mb-4 flex items-center space-x-2">
-                            <mat-form-field
-                                appearance="outline"
-                                class="no-subscript w-full"
-                            >
+                            <app-form-field class="no-subscript w-full">
                                 <input
                                     id="visitor-kiosk-settings-form-modal-logo_light"
-                                    matInput
                                     [formField]="form.logo_light"
                                 />
-                            </mat-form-field>
+                            </app-form-field>
                             <upload-button
                                 ngModel
                                 (ngModelChange)="
@@ -94,16 +84,12 @@ const DEVICE_FIELD_OPTIONS = [
                             >Dark Mode Logo</label
                         >
                         <div class="mb-4 flex items-center space-x-2">
-                            <mat-form-field
-                                appearance="outline"
-                                class="no-subscript w-full"
-                            >
+                            <app-form-field class="no-subscript w-full">
                                 <input
                                     id="visitor-kiosk-settings-form-modal-logo_dark"
-                                    matInput
                                     [formField]="form.logo_dark"
                                 />
-                            </mat-form-field>
+                            </app-form-field>
                             <upload-button
                                 ngModel
                                 (ngModelChange)="
@@ -123,16 +109,12 @@ const DEVICE_FIELD_OPTIONS = [
                             Welcome Background
                         </label>
                         <div class="mb-4 flex items-center space-x-2">
-                            <mat-form-field
-                                appearance="outline"
-                                class="no-subscript w-full"
-                            >
+                            <app-form-field class="no-subscript w-full">
                                 <input
                                     id="visitor-kiosk-settings-form-modal-welcome-background"
-                                    matInput
                                     [formField]="form.welcome_background"
                                 />
-                            </mat-form-field>
+                            </app-form-field>
                             <upload-button
                                 ngModel
                                 (ngModelChange)="
@@ -150,14 +132,13 @@ const DEVICE_FIELD_OPTIONS = [
                             for="visitor-kiosk-settings-form-modal-default-route"
                             >Welcome Message</label
                         >
-                        <mat-form-field appearance="outline" class="w-full">
+                        <app-form-field class="w-full">
                             <textarea
                                 id="visitor-kiosk-settings-form-modal-default-route"
-                                matInput
                                 [formField]="form.welcome_message"
                                 placeholder="Welcome to PlaceOS Self Service Kiosk"
                             ></textarea>
-                        </mat-form-field>
+                        </app-form-field>
                     </div>
                     <div class="-mx-2 flex flex-wrap items-center">
                         <settings-toggle
@@ -210,14 +191,13 @@ const DEVICE_FIELD_OPTIONS = [
                             >
                                 Induction Details
                             </label>
-                            <mat-form-field appearance="outline" class="w-full">
+                            <app-form-field class="w-full">
                                 <textarea
                                     id="visitor-kiosk-settings-form-modal-induction-details"
-                                    matInput
                                     [formField]="form.induction_details"
                                     placeholder="Site rules for visitors to accept"
                                 ></textarea>
-                            </mat-form-field>
+                            </app-form-field>
                         </div>
                     }
                     <div>
@@ -226,14 +206,13 @@ const DEVICE_FIELD_OPTIONS = [
                         >
                             Standalone Visitor Location
                         </label>
-                        <mat-form-field appearance="outline" class="w-full">
+                        <app-form-field class="w-full">
                             <input
                                 id="visitor-kiosk-settings-form-modal-standalone-visitor-location"
-                                matInput
                                 [formField]="form.standalone_visitor_location"
                                 placeholder="zone-system-id"
                             />
-                        </mat-form-field>
+                        </app-form-field>
                     </div>
                     <div>
                         <label
@@ -241,14 +220,13 @@ const DEVICE_FIELD_OPTIONS = [
                         >
                             Checked In Template
                         </label>
-                        <mat-form-field appearance="outline" class="w-full">
+                        <app-form-field class="w-full">
                             <textarea
                                 id="visitor-kiosk-settings-form-modal-checked-in-template"
-                                matInput
                                 [formField]="form.checked_in_template"
                                 placeholder="Welcome &gt;visitor_name&lt;"
                             ></textarea>
-                        </mat-form-field>
+                        </app-form-field>
                     </div>
                     <div
                         class="border-base-300 relative rounded-sm border px-4 pt-4 pb-2"
@@ -264,57 +242,45 @@ const DEVICE_FIELD_OPTIONS = [
                                     for="visitor-kiosk-settings-form-modal-label-width"
                                     >Width (em)</label
                                 >
-                                <mat-form-field
-                                    appearance="outline"
-                                    class="w-full"
-                                >
+                                <app-form-field class="w-full">
                                     <input
                                         id="visitor-kiosk-settings-form-modal-label-width"
-                                        matInput
                                         type="number"
                                         [formField]="
                                             form.visitor_label_size.width
                                         "
                                     />
-                                </mat-form-field>
+                                </app-form-field>
                             </div>
                             <div>
                                 <label
                                     for="visitor-kiosk-settings-form-modal-label-height"
                                     >Height (em)</label
                                 >
-                                <mat-form-field
-                                    appearance="outline"
-                                    class="w-full"
-                                >
+                                <app-form-field class="w-full">
                                     <input
                                         id="visitor-kiosk-settings-form-modal-label-height"
-                                        matInput
                                         type="number"
                                         [formField]="
                                             form.visitor_label_size.height
                                         "
                                     />
-                                </mat-form-field>
+                                </app-form-field>
                             </div>
                             <div>
                                 <label
                                     for="visitor-kiosk-settings-form-modal-label-scale"
                                     >Font Size (mm)</label
                                 >
-                                <mat-form-field
-                                    appearance="outline"
-                                    class="w-full"
-                                >
+                                <app-form-field class="w-full">
                                     <input
                                         id="visitor-kiosk-settings-form-modal-label-scale"
-                                        matInput
                                         type="number"
                                         [formField]="
                                             form.visitor_label_size.scale
                                         "
                                     />
-                                </mat-form-field>
+                                </app-form-field>
                             </div>
                         </div>
                     </div>
@@ -442,11 +408,8 @@ const DEVICE_FIELD_OPTIONS = [
     ],
     imports: [
         FullscreenModalShellComponent,
-        MatDialogModule,
-        MatProgressSpinnerModule,
         SettingsToggleComponent,
-        MatFormFieldModule,
-        MatInputModule,
+        FormFieldComponent,
         UploadButtonComponent,
         FormField,
         FormsModule,
@@ -456,10 +419,10 @@ const DEVICE_FIELD_OPTIONS = [
 export class VisitorKioskSettingsFormModalComponent implements OnInit {
     private _data = inject<{
         zone: PlaceZone;
-    }>(MAT_DIALOG_DATA);
+    }>(DIALOG_DATA);
     private _dialog_ref =
-        inject<MatDialogRef<VisitorKioskSettingsFormModalComponent>>(
-            MatDialogRef,
+        inject<DialogRef<unknown, VisitorKioskSettingsFormModalComponent>>(
+            DialogRef,
         );
     private _settings = inject(SettingsService);
     private _org = inject(OrganisationService);

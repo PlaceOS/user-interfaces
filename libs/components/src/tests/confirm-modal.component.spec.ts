@@ -1,20 +1,16 @@
-import {
-    MAT_DIALOG_DATA,
-    MatDialog,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Spectator, createComponentFactory } from '@ngneat/spectator/vitest';
 import { MockComponent } from 'ng-mocks';
 
 import { EventEmitter, signal } from '@angular/core';
 import { NEVER, Observable, of } from 'rxjs';
 
+import { DIALOG_DATA, Dialog, DialogRef } from '@angular/cdk/dialog';
 import {
     ConfirmModalComponent,
     filterConfirmContent,
     openConfirmModal,
 } from '../lib/confirm-modal.component';
+import { SpinnerComponent } from '../lib/controls/spinner.component';
 import { IconComponent } from '../lib/icon.component';
 import { SafePipe } from '../lib/safe.pipe';
 
@@ -24,20 +20,20 @@ describe('ConfirmModalComponent', () => {
         component: ConfirmModalComponent,
         declarations: [MockComponent(IconComponent), SafePipe],
         providers: [
-            { provide: MatDialogRef, useValue: { close: vi.fn() } },
-            { provide: MAT_DIALOG_DATA, useValue: {} },
+            { provide: DialogRef, useValue: { close: vi.fn() } },
+            { provide: DIALOG_DATA, useValue: {} },
         ],
-        imports: [MatProgressSpinnerModule],
+        imports: [SpinnerComponent],
     });
 
     beforeEach(() => (spectator = createComponent()));
 
     it('should allow showing a loading state', () => {
-        expect('mat-spinner').not.toExist();
+        expect('app-spinner').not.toExist();
         expect('[loading]').not.toExist();
         spectator.component.loading.set('Testing loading...');
         spectator.detectChanges();
-        expect('mat-spinner').toExist();
+        expect('app-spinner').toExist();
         expect('[loading]').toExist();
         expect('[loading] p').toContainText('Testing loading...');
     });
@@ -65,11 +61,11 @@ describe('ConfirmModalComponent', () => {
                 event: new EventEmitter<{ reason: string }>(),
                 loading: signal(''),
             },
-            afterClosed: () => afterClosed,
+            closed: afterClosed,
             close: vi.fn(),
             disableClose: false,
         };
-        const dialog = { open: () => ref } as unknown as MatDialog;
+        const dialog = { open: () => ref } as unknown as Dialog;
         return {
             ref,
             result: openConfirmModal(

@@ -2,11 +2,6 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { form, FormField, min } from '@angular/forms/signals';
 import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import {
     notifyError,
     notifySuccess,
     OrganisationService,
@@ -17,13 +12,13 @@ import { PlaceZone } from '@placeos/ts-client';
 import { DEFAULT_SETTINGS } from 'apps/concierge/src/environments/settings';
 import { format } from 'date-fns';
 
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
+    FormFieldComponent,
     FullscreenModalShellComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
     SettingsToggleComponent,
     TranslatePipe,
 } from '@placeos/components';
@@ -72,16 +67,12 @@ import { UploadButtonComponent } from './upload-button.component';
                             >Light Mode Logo</label
                         >
                         <div class="mb-4 flex items-center space-x-2">
-                            <mat-form-field
-                                appearance="outline"
-                                class="no-subscript w-full"
-                            >
+                            <app-form-field class="no-subscript w-full">
                                 <input
                                     id="concierge-settings-form-modal-logo_light"
-                                    matInput
                                     [formField]="form.logo_light"
                                 />
-                            </mat-form-field>
+                            </app-form-field>
                             <upload-button
                                 ngModel
                                 (ngModelChange)="
@@ -99,16 +90,12 @@ import { UploadButtonComponent } from './upload-button.component';
                             >Dark Mode Logo</label
                         >
                         <div class="mb-4 flex items-center space-x-2">
-                            <mat-form-field
-                                appearance="outline"
-                                class="no-subscript w-full"
-                            >
+                            <app-form-field class="no-subscript w-full">
                                 <input
                                     id="concierge-settings-form-modal-logo_dark"
-                                    matInput
                                     [formField]="form.logo_dark"
                                 />
-                            </mat-form-field>
+                            </app-form-field>
                             <upload-button
                                 ngModel
                                 (ngModelChange)="
@@ -127,99 +114,99 @@ import { UploadButtonComponent } from './upload-button.component';
                             id="concierge-settings-form-modal-features-label"
                             >Features</label
                         >
-                        <mat-form-field appearance="outline" class="w-full">
-                            <mat-select
+                        <app-form-field class="w-full">
+                            <app-select
                                 aria-labelledby="concierge-settings-form-modal-features-label"
                                 [formField]="form.features"
                                 multiple
                             >
-                                <mat-option value="zones"> Zones </mat-option>
-                                <mat-option value="maps"> Maps </mat-option>
-                                <mat-option value="spaces"> Rooms </mat-option>
-                                <mat-option value="assets">Assets</mat-option>
-                                <mat-option value="desks">Desks</mat-option>
-                                <mat-option value="lockers">
+                                <app-option value="zones"> Zones </app-option>
+                                <app-option value="maps"> Maps </app-option>
+                                <app-option value="spaces"> Rooms </app-option>
+                                <app-option value="assets">Assets</app-option>
+                                <app-option value="desks">Desks</app-option>
+                                <app-option value="lockers">
                                     Lockers
-                                </mat-option>
-                                <mat-option value="parking">Parking</mat-option>
-                                <mat-option value="parking-bookings"
-                                    >Parking Bookings</mat-option
+                                </app-option>
+                                <app-option value="parking">Parking</app-option>
+                                <app-option value="parking-bookings"
+                                    >Parking Bookings</app-option
                                 >
-                                <mat-option value="parking-manage"
-                                    >Parking Management</mat-option
+                                <app-option value="parking-manage"
+                                    >Parking Management</app-option
                                 >
-                                <mat-option value="visitors">
+                                <app-option value="visitors">
                                     Visitors
-                                </mat-option>
-                                <mat-option value="visitor-rules">
+                                </app-option>
+                                <app-option value="visitor-rules">
                                     Visitor Rules
-                                </mat-option>
-                                <mat-option value="internal-users">
+                                </app-option>
+                                <app-option value="internal-users">
                                     User Directory
-                                </mat-option>
-                                <mat-option value="surveys">
+                                </app-option>
+                                <app-option value="surveys">
                                     Surveys
-                                </mat-option>
-                                <mat-option value="catering">
+                                </app-option>
+                                <app-option value="catering">
                                     Catering
-                                </mat-option>
-                                <mat-option value="points-of-interest">
+                                </app-option>
+                                <app-option value="points-of-interest">
                                     Points of Interest
-                                </mat-option>
-                                <mat-option value="url-management">
+                                </app-option>
+                                <app-option value="url-management">
                                     URL Management
-                                </mat-option>
-                                <mat-option value="remote-setup">
+                                </app-option>
+                                <app-option value="remote-setup">
                                     Remote Setup
-                                </mat-option>
-                                <mat-option value="remote-debug">
+                                </app-option>
+                                <app-option value="remote-debug">
                                     Remote Debugging
-                                </mat-option>
-                                <mat-option value="events">
+                                </app-option>
+                                <app-option value="events">
                                     Group Events
-                                </mat-option>
-                                <mat-option value="points"> Points </mat-option>
-                                <mat-option value="emergency-contacts">
+                                </app-option>
+                                <app-option value="points"> Points </app-option>
+                                <app-option value="emergency-contacts">
                                     Emergency Contacts
-                                </mat-option>
-                                <mat-option value="email-templates">
+                                </app-option>
+                                <app-option value="email-templates">
                                     Email Templates
-                                </mat-option>
-                                <mat-option value="deals-n-offers">
+                                </app-option>
+                                <app-option value="deals-n-offers">
                                     Deals & Offers
-                                </mat-option>
-                                <mat-option value="attendance-report">
+                                </app-option>
+                                <app-option value="attendance-report">
                                     Site Attendance Report
-                                </mat-option>
-                                <mat-option value="booking-report">
+                                </app-option>
+                                <app-option value="booking-report">
                                     Room Report
-                                </mat-option>
-                                <mat-option value="desk-report">
+                                </app-option>
+                                <app-option value="desk-report">
                                     Desk Report
-                                </mat-option>
-                                <mat-option value="catering-report">
+                                </app-option>
+                                <app-option value="catering-report">
                                     Catering Report
-                                </mat-option>
-                                <mat-option value="parking-report">
+                                </app-option>
+                                <app-option value="parking-report">
                                     Parking Report
-                                </mat-option>
-                                <mat-option value="lockers-report">
+                                </app-option>
+                                <app-option value="lockers-report">
                                     Lockers Report
-                                </mat-option>
-                                <mat-option value="contact-tracing-report">
+                                </app-option>
+                                <app-option value="contact-tracing-report">
                                     Contact Tracing Report
-                                </mat-option>
-                                <mat-option value="assets-report">
+                                </app-option>
+                                <app-option value="assets-report">
                                     Assets Report
-                                </mat-option>
-                                <mat-option value="visitors-report">
+                                </app-option>
+                                <app-option value="visitors-report">
                                     Visitors Report
-                                </mat-option>
-                                <mat-option value="user-report">
+                                </app-option>
+                                <app-option value="user-report">
                                     User Report
-                                </mat-option>
-                            </mat-select>
-                        </mat-form-field>
+                                </app-option>
+                            </app-select>
+                        </app-form-field>
                     </div>
                     <div
                         class="border-base-300 relative rounded-sm border px-4 pt-4 pb-2"
@@ -236,11 +223,8 @@ import { UploadButtonComponent } from './upload-button.component';
                                     id="concierge-settings-form-modal-banner-type-label"
                                     >Type</label
                                 >
-                                <mat-form-field
-                                    appearance="outline"
-                                    class="w-full"
-                                >
-                                    <mat-select
+                                <app-form-field class="w-full">
+                                    <app-select
                                         aria-labelledby="concierge-settings-form-modal-banner-type-label"
                                         name="banner-type"
                                         [ngModel]="model().banner?.type || ''"
@@ -263,25 +247,21 @@ import { UploadButtonComponent } from './upload-button.component';
                                             opt of BANNER_TYPE;
                                             track opt.value
                                         ) {
-                                            <mat-option [value]="opt.value">{{
+                                            <app-option [value]="opt.value">{{
                                                 opt.label
-                                            }}</mat-option>
+                                            }}</app-option>
                                         }
-                                    </mat-select>
-                                </mat-form-field>
+                                    </app-select>
+                                </app-form-field>
                             </div>
                             <div class="flex-1">
                                 <label
                                     for="concierge-settings-form-modal-banner-type-2"
                                     >Message</label
                                 >
-                                <mat-form-field
-                                    appearance="outline"
-                                    class="w-full"
-                                >
+                                <app-form-field class="w-full">
                                     <input
                                         id="concierge-settings-form-modal-banner-type-2"
-                                        matInput
                                         placeholder="Banner Message"
                                         [ngModel]="
                                             model().banner?.content || ''
@@ -300,7 +280,7 @@ import { UploadButtonComponent } from './upload-button.component';
                                             standalone: true,
                                         }"
                                     />
-                                </mat-form-field>
+                                </app-form-field>
                             </div>
                         </div>
                     </div>
@@ -308,15 +288,14 @@ import { UploadButtonComponent } from './upload-button.component';
                         <label for="concierge-settings-form-modal-default-route"
                             >Default Route</label
                         >
-                        <mat-form-field appearance="outline" class="w-full">
+                        <app-form-field class="w-full">
                             <input
                                 id="concierge-settings-form-modal-default-route"
-                                matInput
                                 [formField]="form.default_route"
                                 placeholder="/book/rooms/new"
                             />
-                            <mat-hint> Main page of the application </mat-hint>
-                        </mat-form-field>
+                            <div hint>Main page of the application</div>
+                        </app-form-field>
                     </div>
                     @if (model().features.includes('events')) {
                         <div>
@@ -325,17 +304,16 @@ import { UploadButtonComponent } from './upload-button.component';
                             >
                                 Group Events Calendar
                             </label>
-                            <mat-form-field appearance="outline" class="w-full">
+                            <app-form-field class="w-full">
                                 <input
                                     id="concierge-settings-form-modal-group-events-calendar"
-                                    matInput
                                     [formField]="form.group_events_calendar"
                                     placeholder="shared.events@calendar.acme.tech"
                                 />
-                                <mat-hint>
+                                <div hint>
                                     Calendar to add all group events to
-                                </mat-hint>
-                            </mat-form-field>
+                                </div>
+                            </app-form-field>
                         </div>
                     }
                     <div class="grid gap-4 md:grid-cols-2">
@@ -344,42 +322,39 @@ import { UploadButtonComponent } from './upload-button.component';
                                 for="concierge-settings-form-modal-workplace-url-path"
                                 >Workplace URL Path</label
                             >
-                            <mat-form-field appearance="outline" class="w-full">
+                            <app-form-field class="w-full">
                                 <input
                                     id="concierge-settings-form-modal-workplace-url-path"
-                                    matInput
                                     [formField]="form.workplace_url_path"
                                     placeholder="/workplace"
                                 />
-                            </mat-form-field>
+                            </app-form-field>
                         </div>
                         <div>
                             <label
                                 for="concierge-settings-form-modal-public-url-path"
                                 >Public URL Path</label
                             >
-                            <mat-form-field appearance="outline" class="w-full">
+                            <app-form-field class="w-full">
                                 <input
                                     id="concierge-settings-form-modal-public-url-path"
-                                    matInput
                                     [formField]="form.public_url_path"
                                     placeholder="/public"
                                 />
-                            </mat-form-field>
+                            </app-form-field>
                         </div>
                         <div>
                             <label
                                 for="concierge-settings-form-modal-kiosk-url-path"
                                 >Map Kiosk URL Path</label
                             >
-                            <mat-form-field appearance="outline" class="w-full">
+                            <app-form-field class="w-full">
                                 <input
                                     id="concierge-settings-form-modal-kiosk-url-path"
-                                    matInput
                                     [formField]="form.kiosk_url_path"
                                     placeholder="/map-kiosk"
                                 />
-                            </mat-form-field>
+                            </app-form-field>
                         </div>
                     </div>
                     <div class="grid gap-4 md:grid-cols-2">
@@ -388,14 +363,13 @@ import { UploadButtonComponent } from './upload-button.component';
                                 for="concierge-settings-form-modal-control-path"
                                 >Control URL Path</label
                             >
-                            <mat-form-field appearance="outline" class="w-full">
+                            <app-form-field class="w-full">
                                 <input
                                     id="concierge-settings-form-modal-control-path"
-                                    matInput
                                     [formField]="form.control_path"
                                     placeholder="/control"
                                 />
-                            </mat-form-field>
+                            </app-form-field>
                         </div>
                     </div>
                     <div>
@@ -403,14 +377,13 @@ import { UploadButtonComponent } from './upload-button.component';
                             for="concierge-settings-form-modal-short-url-public-key"
                             >Short URL Public Key</label
                         >
-                        <mat-form-field appearance="outline" class="w-full">
+                        <app-form-field class="w-full">
                             <input
                                 id="concierge-settings-form-modal-short-url-public-key"
-                                matInput
                                 [formField]="form.short_url_public_key"
                                 placeholder="your-short-url-public-key"
                             />
-                        </mat-form-field>
+                        </app-form-field>
                     </div>
                     <settings-select
                         field_id="concierge-settings-form-modal-week-start"
@@ -467,7 +440,7 @@ import { UploadButtonComponent } from './upload-button.component';
                         </h3>
                         <button
                             icon
-                            matRipple
+                            ripple
                             class="bg-base-100 absolute top-0 right-4 -translate-y-1/2"
                             aria-label="Room Bookings"
                             [attr.aria-expanded]="shown_group() === 'spaces'"
@@ -677,7 +650,7 @@ import { UploadButtonComponent } from './upload-button.component';
                         </h3>
                         <button
                             icon
-                            matRipple
+                            ripple
                             class="bg-base-100 absolute top-0 right-4 -translate-y-1/2"
                             aria-label="Desk Assignments"
                             [attr.aria-expanded]="shown_group() === 'desks'"
@@ -700,24 +673,20 @@ import { UploadButtonComponent } from './upload-button.component';
                                     >
                                         Max Assigned Desks Per User
                                     </label>
-                                    <mat-form-field
-                                        appearance="outline"
-                                        class="w-full"
-                                    >
+                                    <app-form-field class="w-full">
                                         <input
                                             id="concierge-settings-form-modal-desks-max-assigned-count"
-                                            matInput
                                             type="number"
                                             [formField]="
                                                 form.desks.max_assigned_count
                                             "
                                         />
-                                        <mat-hint>
+                                        <div hint>
                                             Maximum number of desk assignments a
                                             user can have at one time. Set to 0
                                             for unlimited.
-                                        </mat-hint>
-                                    </mat-form-field>
+                                        </div>
+                                    </app-form-field>
                                 </div>
                             </div>
                         </div>
@@ -736,7 +705,7 @@ import { UploadButtonComponent } from './upload-button.component';
                         </h3>
                         <button
                             icon
-                            matRipple
+                            ripple
                             class="bg-base-100 absolute top-0 right-4 -translate-y-1/2"
                             aria-label="Visitors"
                             [attr.aria-expanded]="shown_group() === 'visitors'"
@@ -780,75 +749,68 @@ import { UploadButtonComponent } from './upload-button.component';
                                     id="concierge-settings-form-modal-hide-fields-label"
                                     >Hide Guest List fields</label
                                 >
-                                <mat-form-field
-                                    appearance="outline"
-                                    class="w-full"
-                                >
-                                    <mat-select
+                                <app-form-field class="w-full">
+                                    <app-select
                                         aria-labelledby="concierge-settings-form-modal-hide-fields-label"
                                         [formField]="form.visitors.hide_fields"
                                         placeholder="No fields selected"
                                         multiple
                                     >
-                                        <mat-option value="checked_in_at">
+                                        <app-option value="checked_in_at">
                                             {{
                                                 'COMMON.CHECKED_IN_AT'
                                                     | translate
                                             }}
-                                        </mat-option>
-                                        <mat-option value="checked_out_at">
+                                        </app-option>
+                                        <app-option value="checked_out_at">
                                             {{
                                                 'COMMON.CHECKED_OUT_AT'
                                                     | translate
                                             }}
-                                        </mat-option>
-                                        <mat-option value="state">
+                                        </app-option>
+                                        <app-option value="state">
                                             {{
                                                 'COMMON.CHECKED_IN' | translate
                                             }}
-                                        </mat-option>
-                                        <mat-option value="date">
+                                        </app-option>
+                                        <app-option value="date">
                                             {{ 'COMMON.TIME' | translate }}
-                                        </mat-option>
-                                        <mat-option value="user_name">
+                                        </app-option>
+                                        <app-option value="user_name">
                                             {{ 'FORM.HOST' | translate }}
-                                        </mat-option>
-                                        <mat-option value="status">
+                                        </app-option>
+                                        <app-option value="status">
                                             {{ 'COMMON.STATE' | translate }}
-                                        </mat-option>
-                                        <mat-option value="notes">
+                                        </app-option>
+                                        <app-option value="notes">
                                             {{ 'FORM.NOTES' | translate }}
-                                        </mat-option>
-                                    </mat-select>
-                                    <mat-hint>
+                                        </app-option>
+                                    </app-select>
+                                    <div hint>
                                         Hide selected columns on the visitor
                                         listing table
-                                    </mat-hint>
-                                </mat-form-field>
+                                    </div>
+                                </app-form-field>
                                 <label
                                     for="concierge-settings-form-modal-all-visitors-action-window"
                                 >
                                     Check-in/out all visitors action window
                                 </label>
-                                <mat-form-field
-                                    appearance="outline"
-                                    class="w-full"
-                                >
+                                <app-form-field class="w-full">
                                     <input
                                         id="concierge-settings-form-modal-all-visitors-action-window"
-                                        matInput
                                         type="number"
                                         [formField]="
                                             form.visitors
                                                 .all_visitors_action_window
                                         "
                                     />
-                                    <mat-hint>
+                                    <div hint>
                                         Minutes before and after the booking
                                         time to show all visitor check-in/out
                                         actions
-                                    </mat-hint>
-                                </mat-form-field>
+                                    </div>
+                                </app-form-field>
                                 <div class="-mx-2 flex flex-wrap items-center">
                                     <settings-toggle
                                         label="Allow booking parking for visitors"
@@ -907,7 +869,7 @@ import { UploadButtonComponent } from './upload-button.component';
                         </h3>
                         <button
                             icon
-                            matRipple
+                            ripple
                             class="bg-base-100 absolute top-0 right-4 -translate-y-1/2"
                             aria-label="PlaceOS Bookings"
                             [attr.aria-expanded]="shown_group() === 'bookings'"
@@ -1014,7 +976,7 @@ import { UploadButtonComponent } from './upload-button.component';
                         </h3>
                         <button
                             icon
-                            matRipple
+                            ripple
                             class="bg-base-100 absolute top-0 right-4 -translate-y-1/2"
                             aria-label="Parking"
                             [attr.aria-expanded]="shown_group() === 'parking'"
@@ -1051,24 +1013,20 @@ import { UploadButtonComponent } from './upload-button.component';
                                     >
                                         Max Assigned Parking Spaces Per User
                                     </label>
-                                    <mat-form-field
-                                        appearance="outline"
-                                        class="w-full"
-                                    >
+                                    <app-form-field class="w-full">
                                         <input
                                             id="concierge-settings-form-modal-parking-max-assigned-count"
-                                            matInput
                                             type="number"
                                             [formField]="
                                                 form.parking.max_assigned_count
                                             "
                                         />
-                                        <mat-hint>
+                                        <div hint>
                                             Maximum number of parking space
                                             assignments a user can have at one
                                             time. Set to 0 for unlimited.
-                                        </mat-hint>
-                                    </mat-form-field>
+                                        </div>
+                                    </app-form-field>
                                 </div>
                                 <div
                                     class="grid grid-cols-1 gap-4 md:grid-cols-2"
@@ -1195,7 +1153,7 @@ import { UploadButtonComponent } from './upload-button.component';
                         </h3>
                         <button
                             icon
-                            matRipple
+                            ripple
                             class="bg-base-100 absolute top-0 right-4 -translate-y-1/2"
                             aria-label="Locker Bookings"
                             [attr.aria-expanded]="shown_group() === 'lockers'"
@@ -1289,16 +1247,14 @@ import { UploadButtonComponent } from './upload-button.component';
         `,
     ],
     imports: [
-        MatDialogModule,
         FullscreenModalShellComponent,
         SettingsToggleComponent,
         FormField,
-        MatRippleModule,
         IconComponent,
         TranslatePipe,
-        MatSelectModule,
-        MatFormFieldModule,
-        MatInputModule,
+        SelectComponent,
+        OptionComponent,
+        FormFieldComponent,
         FormsModule,
         UploadButtonComponent,
         SettingsSelectComponent,
@@ -1308,9 +1264,11 @@ import { UploadButtonComponent } from './upload-button.component';
 export class ConciergeSettingsFormModalComponent implements OnInit {
     private _data = inject<{
         zone: PlaceZone;
-    }>(MAT_DIALOG_DATA);
+    }>(DIALOG_DATA);
     private _dialog_ref =
-        inject<MatDialogRef<ConciergeSettingsFormModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, ConciergeSettingsFormModalComponent>>(
+            DialogRef,
+        );
     private _settings = inject(SettingsService);
     private _org = inject(OrganisationService);
 

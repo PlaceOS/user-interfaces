@@ -1,10 +1,11 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import {
+    clearToasts,
     OrganisationService,
-    setNotifyOutlet,
     SettingsService,
+    toasts,
 } from '@placeos/common';
 import {
     PlaceSystem,
@@ -25,11 +26,6 @@ import { SignageTemplateService } from '../../app/templates/signage-template.ser
 
 vi.mock('@placeos/ts-client', { spy: true });
 
-const notify_open = vi.fn(() => ({
-    onAction: () => ({ subscribe: () => ({ unsubscribe: () => {} }) }),
-    dismiss: vi.fn(),
-}));
-
 describe('SignageDisplayService', () => {
     const settings = {
         get: vi.fn(),
@@ -46,13 +42,13 @@ describe('SignageDisplayService', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
-        setNotifyOutlet({ open: notify_open } as any, true);
+        clearToasts();
         settings.get.mockReturnValue(false);
         TestBed.configureTestingModule({
             providers: [
                 { provide: SettingsService, useValue: settings },
                 { provide: OrganisationService, useValue: org },
-                { provide: MatDialog, useValue: dialog },
+                { provide: Dialog, useValue: dialog },
             ],
         });
     });
@@ -68,12 +64,12 @@ describe('SignageDisplayService', () => {
 
     function closeNextDialogWith(value: unknown) {
         dialog.open.mockReturnValue({
-            afterClosed: () => ({
+            closed: {
                 subscribe: (handler: (result: unknown) => void) => {
                     Promise.resolve().then(() => handler(value));
                     return { unsubscribe: vi.fn() };
                 },
-            }),
+            },
         });
     }
 
@@ -111,11 +107,13 @@ describe('SignageDisplayService', () => {
 
             await assign();
 
-            expect(notify_open).toHaveBeenCalledExactlyOnceWith(
-                'Could not add the playlist to the display. Please try again.',
-                expect.anything(),
-                expect.objectContaining({ panelClass: ['error'] }),
-            );
+            expect(toasts()).toEqual([
+                expect.objectContaining({
+                    type: 'error',
+                    message:
+                        'Could not add the playlist to the display. Please try again.',
+                }),
+            ]);
             expect(service.selected_display()).toBe(display);
             expect(changed).not.toHaveBeenCalled();
 
@@ -134,10 +132,11 @@ describe('SignageDisplayService', () => {
             );
             expect(service.selected_display()).toEqual(updated);
             expect(changed).toHaveBeenCalledOnce();
-            expect(notify_open).toHaveBeenLastCalledWith(
-                expect.any(String),
-                expect.anything(),
-                expect.objectContaining({ panelClass: ['success'] }),
+            expect(toasts().at(-1)).toEqual(
+                expect.objectContaining({
+                    type: 'success',
+                    message: expect.any(String),
+                }),
             );
         },
     );
@@ -209,11 +208,13 @@ describe('SignageDisplayService', () => {
             new SignagePlaylist({ id: 'playlist-1' }),
         );
 
-        expect(notify_open).toHaveBeenCalledExactlyOnceWith(
-            'Could not add the playlist to the display. Please try again.',
-            expect.anything(),
-            expect.objectContaining({ panelClass: ['error'] }),
-        );
+        expect(toasts()).toEqual([
+            expect.objectContaining({
+                type: 'error',
+                message:
+                    'Could not add the playlist to the display. Please try again.',
+            }),
+        ]);
         expect(update).not.toHaveBeenCalled();
         expect(changed).not.toHaveBeenCalled();
     });
@@ -250,10 +251,11 @@ describe('SignageDisplayService', () => {
                     },
                 }),
             );
-            expect(notify_open).toHaveBeenLastCalledWith(
-                'Display added to zone',
-                expect.anything(),
-                expect.objectContaining({ panelClass: ['success'] }),
+            expect(toasts().at(-1)).toEqual(
+                expect.objectContaining({
+                    type: 'success',
+                    message: 'Display added to zone',
+                }),
             );
         });
 
@@ -267,11 +269,12 @@ describe('SignageDisplayService', () => {
             await service.addDisplayToZone(zone);
 
             expect(update).not.toHaveBeenCalled();
-            expect(notify_open).toHaveBeenCalledExactlyOnceWith(
-                'Display already assigned to this zone.',
-                expect.anything(),
-                expect.objectContaining({ panelClass: ['error'] }),
-            );
+            expect(toasts()).toEqual([
+                expect.objectContaining({
+                    type: 'error',
+                    message: 'Display already assigned to this zone.',
+                }),
+            ]);
         });
     });
 
@@ -282,7 +285,7 @@ describe('SignageDisplayService', () => {
                 event: of({ reason: 'done' }),
                 loading: { set: vi.fn() },
             },
-            afterClosed: () => NEVER,
+            closed: NEVER,
             close: vi.fn(),
         });
     }

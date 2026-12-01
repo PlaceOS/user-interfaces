@@ -1,21 +1,17 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { OrganisationService, userSignal } from '@placeos/common';
 import {
     CustomTooltipComponent,
+    DialogCloseDirective,
+    FormFieldComponent,
     IconComponent,
+    OptionComponent,
+    SelectComponent,
+    SpinnerComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { UserSearchFieldComponent } from '@placeos/form-fields';
@@ -41,8 +37,8 @@ import {
             @if (!loading()) {
                 <button
                     icon
-                    matRipple
-                    mat-dialog-close
+                    ripple
+                    appDialogClose
                     [aria-label]="'COMMON.CLOSE' | translate"
                 >
                     <icon>close</icon>
@@ -62,38 +58,35 @@ import {
                         <label for="emergency-contact-modal-name">{{
                             'FORM.NAME' | translate
                         }}</label>
-                        <mat-form-field appearance="outline">
+                        <app-form-field>
                             <input
                                 id="emergency-contact-modal-name"
-                                matInput
                                 [formField]="form.name"
                                 placeholder="Full name"
                             />
-                        </mat-form-field>
+                        </app-form-field>
                     </div>
                     <div class="flex items-center space-x-4">
                         <div class="flex flex-1 flex-col">
                             <label for="emergency-contact-modal-email">{{
                                 'FORM.EMAIL' | translate
                             }}</label>
-                            <mat-form-field appearance="outline">
+                            <app-form-field>
                                 <input
                                     id="emergency-contact-modal-email"
-                                    matInput
                                     [formField]="form.email"
                                     type="email"
                                     [placeholder]="'FORM.EMAIL' | translate"
                                 />
-                            </mat-form-field>
+                            </app-form-field>
                         </div>
                         <div class="flex flex-1 flex-col">
                             <label for="emergency-contact-modal-email-2">{{
                                 'FORM.PHONE' | translate
                             }}</label>
-                            <mat-form-field appearance="outline">
+                            <app-form-field>
                                 <input
                                     id="emergency-contact-modal-email-2"
-                                    matInput
                                     [formField]="form.phone"
                                     type="tel"
                                     [placeholder]="
@@ -101,7 +94,7 @@ import {
                                             | translate
                                     "
                                 />
-                            </mat-form-field>
+                            </app-form-field>
                         </div>
                     </div>
                     <div class="flex flex-col">
@@ -110,24 +103,24 @@ import {
                             id="emergency-contact-modal-zone-label"
                             >{{ 'RESOURCE.LEVEL' | translate }}</label
                         >
-                        <mat-form-field appearance="outline">
-                            <mat-select
+                        <app-form-field>
+                            <app-select
                                 aria-labelledby="emergency-contact-modal-zone-label"
                                 [formField]="form.zone"
                                 [placeholder]="
                                     'COMMON.LEVEL_SELECT' | translate
                                 "
                             >
-                                <mat-option value="">{{
+                                <app-option value="">{{
                                     'COMMON.LEVEL_ANY' | translate
-                                }}</mat-option>
+                                }}</app-option>
                                 @for (level of levels(); track level.id) {
-                                    <mat-option [value]="level.id">
+                                    <app-option [value]="level.id">
                                         {{ level.display_name || level.name }}
-                                    </mat-option>
+                                    </app-option>
                                 }
-                            </mat-select>
-                        </mat-form-field>
+                            </app-select>
+                        </app-form-field>
                     </div>
                     <div class="flex flex-col">
                         <label
@@ -138,11 +131,8 @@ import {
                             }}</label
                         >
                         <div class="flex items-center space-x-4">
-                            <mat-form-field
-                                class="no-subscript flex-1"
-                                appearance="outline"
-                            >
-                                <mat-select
+                            <app-form-field class="no-subscript flex-1">
+                                <app-select
                                     aria-labelledby="emergency-contact-modal-roles-label"
                                     multiple
                                     [formField]="form.roles"
@@ -153,16 +143,16 @@ import {
                                 >
                                     @for (role of roles(); track $index) {
                                         @if (role) {
-                                            <mat-option [value]="role">
+                                            <app-option [value]="role">
                                                 {{ role }}
-                                            </mat-option>
+                                            </app-option>
                                         }
                                     }
-                                </mat-select>
-                            </mat-form-field>
+                                </app-select>
+                            </app-form-field>
                             @if (can_manage_roles()) {
                                 <div
-                                    [matTooltip]="
+                                    [appTooltip]="
                                         'APP.CONCIERGE.CONTACTS_ROLES_ADD'
                                             | translate
                                     "
@@ -170,7 +160,7 @@ import {
                                     <button
                                         icon
                                         default
-                                        matRipple
+                                        ripple
                                         customTooltip
                                         [content]="role_form"
                                         [attr.aria-label]="
@@ -191,7 +181,7 @@ import {
                 loading
                 class="flex h-64 flex-col items-center justify-center"
             >
-                <mat-spinner [diameter]="48" class="mb-4"></mat-spinner>
+                <app-spinner [diameter]="48" class="mb-4"></app-spinner>
                 <p>{{ 'APP.CONCIERGE.CONTACTS_SAVING' | translate }}</p>
             </main>
         }
@@ -199,23 +189,22 @@ import {
             <footer
                 class="border-base-200 flex items-center justify-end border-t px-4 py-2"
             >
-                <button btn matRipple class="w-48" (click)="save()">
+                <button btn ripple class="w-48" (click)="save()">
                     {{ 'COMMON.SAVE' | translate }}
                 </button>
             </footer>
         }
         <ng-template #role_form>
             <div class="bg-base-100 rounded-sm p-4">
-                <mat-form-field appearance="outline">
+                <app-form-field>
                     <input
-                        matInput
                         [(ngModel)]="role_name"
                         [placeholder]="
                             'APP.CONCIERGE.CONTACTS_ROLES_NAME' | translate
                         "
                     />
-                </mat-form-field>
-                <button btn matRipple class="w-full" (click)="addRole()">
+                </app-form-field>
+                <button btn ripple class="w-full" (click)="addRole()">
                     {{ 'APP.CONCIERGE.CONTACTS_ROLES_SAVE' | translate }}
                 </button>
             </div>
@@ -225,23 +214,22 @@ import {
     imports: [
         TranslatePipe,
         IconComponent,
-        MatDialogModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatSelectModule,
-        MatRippleModule,
+        DialogCloseDirective,
+        FormFieldComponent,
+        SelectComponent,
+        OptionComponent,
         FormsModule,
         FormField,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
         CustomTooltipComponent,
         UserSearchFieldComponent,
-        MatTooltipModule,
+        TooltipDirective,
     ],
 })
 export class EmergencyContactModalComponent {
-    private _data = inject<EmergencyContact | undefined>(MAT_DIALOG_DATA);
+    private _data = inject<EmergencyContact | undefined>(DIALOG_DATA);
     private _dialog_ref =
-        inject<MatDialogRef<EmergencyContactModalComponent>>(MatDialogRef);
+        inject<DialogRef<unknown, EmergencyContactModalComponent>>(DialogRef);
     private _org = inject(OrganisationService);
     private _contacts_service = inject(EmergencyContactsService);
 

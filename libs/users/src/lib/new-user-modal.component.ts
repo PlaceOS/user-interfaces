@@ -1,9 +1,9 @@
 import { Component, inject, output, signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { AsyncHandler, DialogEvent, User } from '@placeos/common';
 
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { DIALOG_DATA } from '@angular/cdk/dialog';
+import { DialogCloseDirective } from 'libs/components/src/lib/controls/dialog';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { UserFormComponent } from './user-form.component';
@@ -25,8 +25,8 @@ import { generateUserForm } from './user.utilities';
                 <button
                     [attr.aria-label]="'COMMON.CLOSE' | translate"
                     icon
-                    matRipple
-                    mat-dialog-close
+                    ripple
+                    appDialogClose
                 >
                     <icon>close</icon>
                 </button>
@@ -38,7 +38,7 @@ import { generateUserForm } from './user.utilities';
             </main>
         } @else {
             <main class="flex w-full flex-col items-center space-y-2 p-2">
-                <mat-spinner diameter="32"></mat-spinner>
+                <app-spinner diameter="32"></app-spinner>
                 <p>{{ 'COMMON.USER_SAVING' | translate }}</p>
             </main>
         }
@@ -46,10 +46,10 @@ import { generateUserForm } from './user.utilities';
             <footer
                 class="border-base-200 flex w-full items-center justify-end space-x-2 border-t p-2"
             >
-                <button btn matRipple class="inverse" mat-dialog-close>
+                <button btn ripple class="inverse" appDialogClose>
                     {{ 'COMMON.CANCEL' | translate }}
                 </button>
-                <button btn matRipple (click)="saveChanges()">
+                <button btn ripple (click)="saveChanges()">
                     {{ 'COMMON.SAVE' | translate }}
                 </button>
             </footer>
@@ -69,15 +69,14 @@ import { generateUserForm } from './user.utilities';
     ],
     imports: [
         TranslatePipe,
-        MatRippleModule,
         UserFormComponent,
-        MatDialogModule,
+        DialogCloseDirective,
         IconComponent,
-        MatProgressSpinnerModule,
+        SpinnerComponent,
     ],
 })
 export class NewUserModalComponent extends AsyncHandler {
-    private _data = inject(MAT_DIALOG_DATA);
+    private _data = inject(DIALOG_DATA);
 
     /** Emitter for user action on the modal */
     public readonly event = output<DialogEvent>();

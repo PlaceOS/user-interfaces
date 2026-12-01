@@ -1,3 +1,4 @@
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import {
     afterNextRender,
     Component,
@@ -9,9 +10,6 @@ import {
     signal,
     viewChild,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterModule } from '@angular/router';
 import {
     i18n,
@@ -22,6 +20,7 @@ import {
 import {
     AuthenticatedImageDirective,
     IconComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { CommandPaletteService } from './command-palette.service';
@@ -68,15 +67,15 @@ class NavScrollState {
             </a>
             <button
                 type="button"
-                matRipple
+                ripple
                 class="hover:bg-base-100/30 focus-visible:bg-base-100/30 mx-auto mt-2 flex h-10 w-18 shrink-0 items-center justify-center gap-1 rounded-xl"
-                [matTooltip]="
+                [appTooltip]="
                     ('SIGNAGE_MANAGER.PALETTE_OPEN' | translate) +
                     ' (' +
                     palette_shortcut +
                     ')'
                 "
-                matTooltipPosition="right"
+                appTooltipPosition="right"
                 [attr.aria-label]="'SIGNAGE_MANAGER.PALETTE_OPEN' | translate"
                 [attr.aria-keyshortcuts]="palette_aria_shortcut"
                 (click)="openPalette()"
@@ -86,7 +85,7 @@ class NavScrollState {
             @if (overflowing()) {
                 <button
                     type="button"
-                    matRipple
+                    ripple
                     scroll-up
                     class="hover:bg-base-100/30 mx-auto mt-2 flex h-6 w-18 shrink-0 items-center justify-center rounded-lg disabled:opacity-30"
                     aria-hidden="true"
@@ -128,7 +127,7 @@ class NavScrollState {
             @if (overflowing()) {
                 <button
                     type="button"
-                    matRipple
+                    ripple
                     scroll-down
                     class="hover:bg-base-100/30 mx-auto mb-2 flex h-6 w-18 shrink-0 items-center justify-center rounded-lg disabled:opacity-30"
                     aria-hidden="true"
@@ -143,11 +142,11 @@ class NavScrollState {
                 @if (show_locale_selector() && locales().length > 1) {
                     <button
                         type="button"
-                        matRipple
+                        ripple
                         class="hover:bg-base-100/30 focus-visible:bg-base-100/30 mb-2 flex h-18 w-18 flex-col items-center justify-center rounded-xl text-center"
-                        [matMenuTriggerFor]="language_menu"
-                        [matTooltip]="active_locale_details()"
-                        matTooltipPosition="right"
+                        [cdkMenuTriggerFor]="language_menu"
+                        [appTooltip]="active_locale_details()"
+                        appTooltipPosition="right"
                         [attr.aria-label]="
                             ('COMMON.LANGUAGE' | translate) +
                             ': ' +
@@ -161,50 +160,54 @@ class NavScrollState {
                             {{ active_locale_label() | translate }}
                         </div>
                     </button>
-                    <mat-menu #language_menu="matMenu" xPosition="after">
-                        @for (lang of locales(); track lang.id) {
-                            <button
-                                type="button"
-                                mat-menu-item
-                                role="menuitemradio"
-                                [attr.aria-checked]="
-                                    active_locale() === lang.id
-                                "
-                                (click)="setLocale(lang.id)"
-                                [matTooltip]="localeDetails(lang)"
-                                matTooltipPosition="right"
-                                [class.font-semibold]="
-                                    active_locale() === lang.id
-                                "
-                            >
-                                <div
-                                    class="flex max-w-64 min-w-44 items-center gap-3"
+                    <ng-template #language_menu
+                        ><div cdkMenu>
+                            @for (lang of locales(); track lang.id) {
+                                <button
+                                    type="button"
+                                    cdkMenuItem
+                                    role="menuitemradio"
+                                    [attr.aria-checked]="
+                                        active_locale() === lang.id
+                                    "
+                                    (click)="setLocale(lang.id)"
+                                    [appTooltip]="localeDetails(lang)"
+                                    appTooltipPosition="right"
+                                    [class.font-semibold]="
+                                        active_locale() === lang.id
+                                    "
                                 >
-                                    <icon class="text-xl">
-                                        {{
-                                            active_locale() === lang.id
-                                                ? 'check'
-                                                : 'language'
-                                        }}
-                                    </icon>
-                                    <div class="min-w-0 leading-tight">
-                                        <div>{{ lang.name | translate }}</div>
-                                        @if (
-                                            lang.local &&
-                                            (lang.name | translate) !==
-                                                lang.local
-                                        ) {
-                                            <div
-                                                class="text-base-content/60 truncate text-xs"
-                                            >
-                                                {{ lang.local }}
+                                    <div
+                                        class="flex max-w-64 min-w-44 items-center gap-3"
+                                    >
+                                        <icon class="text-xl">
+                                            {{
+                                                active_locale() === lang.id
+                                                    ? 'check'
+                                                    : 'language'
+                                            }}
+                                        </icon>
+                                        <div class="min-w-0 leading-tight">
+                                            <div>
+                                                {{ lang.name | translate }}
                                             </div>
-                                        }
+                                            @if (
+                                                lang.local &&
+                                                (lang.name | translate) !==
+                                                    lang.local
+                                            ) {
+                                                <div
+                                                    class="text-base-content/60 truncate text-xs"
+                                                >
+                                                    {{ lang.local }}
+                                                </div>
+                                            }
+                                        </div>
                                     </div>
-                                </div>
-                            </button>
-                        }
-                    </mat-menu>
+                                </button>
+                            }
+                        </div></ng-template
+                    >
                 }
                 <signage-group-selector />
             </div>
@@ -235,9 +238,10 @@ class NavScrollState {
     ],
     imports: [
         RouterModule,
-        MatMenuModule,
-        MatRippleModule,
-        MatTooltipModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
+        TooltipDirective,
         IconComponent,
         AuthenticatedImageDirective,
         SignageGroupSelectorComponent,
@@ -322,7 +326,7 @@ export class NavSidebarComponent {
         );
     }
 
-    /** Scroll the nav list by a third of its height, like mat-tabs. */
+    /** Scroll the nav list by a third of its height. */
     public scrollNav(direction: 1 | -1) {
         const el = this._scroller()?.nativeElement;
         if (!el) return;

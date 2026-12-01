@@ -9,13 +9,6 @@ import {
     OnInit,
     signal,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialog,
-    MatDialogModule,
-} from '@angular/material/dialog';
-import { MatMenuModule } from '@angular/material/menu';
 import {
     Building,
     BuildingLevel,
@@ -33,7 +26,10 @@ import {
 import { MapLocateModalComponent } from 'libs/components/src/lib/map-locate-modal.component';
 import { MapPinComponent } from 'libs/components/src/lib/map-pin.component';
 
+import { Dialog, DIALOG_DATA } from '@angular/cdk/dialog';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticated-image.directive';
+import { DialogCloseDirective } from 'libs/components/src/lib/controls/dialog';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { InteractiveMapComponent } from 'libs/components/src/lib/interactive-map.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
@@ -98,7 +94,7 @@ export function publicEventLink(
                 <button
                     [attr.aria-label]="'COMMON.CLOSE' | translate"
                     icon
-                    mat-dialog-close
+                    appDialogClose
                     class="absolute top-1 right-1 overflow-hidden"
                 >
                     <div
@@ -159,113 +155,118 @@ export function publicEventLink(
                     <button
                         [attr.aria-label]="'COMMON.MORE_OPTIONS' | translate"
                         btn
-                        matRipple
+                        ripple
                         class="clear bg-base-200 text-base-content w-11"
                         [disabled]="event().state === 'done'"
-                        [matMenuTriggerFor]="
+                        [cdkMenuTriggerFor]="
                             concierge() ? concierge_menu : menu
                         "
                     >
                         <icon class="text-2xl">more_horiz</icon>
                     </button>
-                    <mat-menu #concierge_menu="matMenu">
-                        <button mat-menu-item [disabled]="true">
-                            <div class="flex items-center space-x-2">
-                                <icon class="text-2xl">
-                                    confirmation_number
-                                </icon>
-                                <div class="mr-2">
-                                    {{
-                                        'CALENDAR_EVENT.GROUP_PROMOTE'
-                                            | translate
-                                    }}
-                                </div>
-                            </div>
-                        </button>
-                        <button
-                            mat-menu-item
-                            (click)="edit ? edit(event()) : ''"
-                            mat-dialog-close
-                        >
-                            <div class="flex items-center space-x-2">
-                                <icon class="text-2xl">edit</icon>
-                                <div class="mr-2">
-                                    {{
-                                        'CALENDAR_EVENT.ACTION_EDIT' | translate
-                                    }}
-                                </div>
-                            </div>
-                        </button>
-                        <button
-                            mat-menu-item
-                            [disabled]="!public_event_link()"
-                            (click)="copyPublicEventLink()"
-                        >
-                            <div class="flex items-center space-x-2">
-                                <icon class="text-2xl">content_copy</icon>
-                                <div class="mr-2">
-                                    {{
-                                        'CALENDAR_EVENT.GROUP_COPY_URL'
-                                            | translate
-                                    }}
-                                </div>
-                            </div>
-                        </button>
-                        @if (event().state !== 'done') {
-                            <button
-                                mat-menu-item
-                                (click)="remove(event(), false)"
-                            >
+                    <ng-template #concierge_menu
+                        ><div cdkMenu>
+                            <button cdkMenuItem [disabled]="true">
                                 <div class="flex items-center space-x-2">
-                                    <icon class="text-error text-2xl">
-                                        delete
+                                    <icon class="text-2xl">
+                                        confirmation_number
                                     </icon>
                                     <div class="mr-2">
                                         {{
-                                            'CALENDAR_EVENT.GROUP_DELETE'
+                                            'CALENDAR_EVENT.GROUP_PROMOTE'
                                                 | translate
                                         }}
                                     </div>
                                 </div>
                             </button>
-                        }
-                    </mat-menu>
-                    <mat-menu #menu="matMenu">
-                        <button
-                            mat-menu-item
-                            class="flex items-center space-x-2"
-                            (click)="toggleInterest()"
-                        >
-                            <div class="flex items-center space-x-2">
-                                <icon [class.text-error]="is_interested()">
-                                    star
-                                </icon>
-                                <span>
-                                    {{
-                                        (is_interested()
-                                            ? 'CALENDAR_EVENT.GROUP_INTEREST_REMOVE'
-                                            : 'CALENDAR_EVENT.GROUP_INTEREST_ADD'
-                                        ) | translate
-                                    }}
-                                </span>
-                            </div>
-                        </button>
-                        <button mat-menu-item (click)="toggleAttendance()">
-                            <div class="flex items-center space-x-2">
-                                <icon [class.text-error]="is_going()">
-                                    help
-                                </icon>
-                                <span>
-                                    {{
-                                        (is_going()
-                                            ? 'CALENDAR_EVENT.GROUP_GOING_REMOVE'
-                                            : 'CALENDAR_EVENT.GROUP_GOING_ADD'
-                                        ) | translate
-                                    }}
-                                </span>
-                            </div>
-                        </button>
-                    </mat-menu>
+                            <button
+                                cdkMenuItem
+                                (click)="edit ? edit(event()) : ''"
+                                appDialogClose
+                            >
+                                <div class="flex items-center space-x-2">
+                                    <icon class="text-2xl">edit</icon>
+                                    <div class="mr-2">
+                                        {{
+                                            'CALENDAR_EVENT.ACTION_EDIT'
+                                                | translate
+                                        }}
+                                    </div>
+                                </div>
+                            </button>
+                            <button
+                                cdkMenuItem
+                                [disabled]="!public_event_link()"
+                                (click)="copyPublicEventLink()"
+                            >
+                                <div class="flex items-center space-x-2">
+                                    <icon class="text-2xl">content_copy</icon>
+                                    <div class="mr-2">
+                                        {{
+                                            'CALENDAR_EVENT.GROUP_COPY_URL'
+                                                | translate
+                                        }}
+                                    </div>
+                                </div>
+                            </button>
+                            @if (event().state !== 'done') {
+                                <button
+                                    cdkMenuItem
+                                    (click)="remove(event(), false)"
+                                >
+                                    <div class="flex items-center space-x-2">
+                                        <icon class="text-error text-2xl">
+                                            delete
+                                        </icon>
+                                        <div class="mr-2">
+                                            {{
+                                                'CALENDAR_EVENT.GROUP_DELETE'
+                                                    | translate
+                                            }}
+                                        </div>
+                                    </div>
+                                </button>
+                            }
+                        </div></ng-template
+                    >
+                    <ng-template #menu
+                        ><div cdkMenu>
+                            <button
+                                cdkMenuItem
+                                class="flex items-center space-x-2"
+                                (click)="toggleInterest()"
+                            >
+                                <div class="flex items-center space-x-2">
+                                    <icon [class.text-error]="is_interested()">
+                                        star
+                                    </icon>
+                                    <span>
+                                        {{
+                                            (is_interested()
+                                                ? 'CALENDAR_EVENT.GROUP_INTEREST_REMOVE'
+                                                : 'CALENDAR_EVENT.GROUP_INTEREST_ADD'
+                                            ) | translate
+                                        }}
+                                    </span>
+                                </div>
+                            </button>
+                            <button cdkMenuItem (click)="toggleAttendance()">
+                                <div class="flex items-center space-x-2">
+                                    <icon [class.text-error]="is_going()">
+                                        help
+                                    </icon>
+                                    <span>
+                                        {{
+                                            (is_going()
+                                                ? 'CALENDAR_EVENT.GROUP_GOING_REMOVE'
+                                                : 'CALENDAR_EVENT.GROUP_GOING_ADD'
+                                            ) | translate
+                                        }}
+                                    </span>
+                                </div>
+                            </button>
+                        </div></ng-template
+                    >
                 </div>
             </div>
             <div
@@ -348,7 +349,7 @@ export function publicEventLink(
                         </div>
                     </div>
                     <button
-                        matRipple
+                        ripple
                         (click)="show_attendees.set(!is_limited() && true)"
                         class="flex min-h-12 items-center space-x-4 rounded-sm"
                     >
@@ -385,7 +386,7 @@ export function publicEventLink(
                         <div class="flex w-[20rem]">
                             <div class="border-base-300 w-full border">
                                 <button
-                                    matRipple
+                                    ripple
                                     class="bg-base-200 relative h-40 w-full"
                                     [attr.aria-label]="'COMMON.MAP' | translate"
                                     (click)="viewLocation()"
@@ -490,11 +491,12 @@ export function publicEventLink(
         CommonModule,
         TranslatePipe,
         IconComponent,
-        MatRippleModule,
         AttendeeListComponent,
         InteractiveMapComponent,
-        MatMenuModule,
-        MatDialogModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
+        DialogCloseDirective,
         AuthenticatedImageDirective,
         CdkTrapFocus,
     ],
@@ -505,9 +507,9 @@ export class GroupEventDetailsModalComponent implements OnInit {
         edit_fn: (i) => void;
         remove_fn: (i, s) => void;
         concierge: boolean;
-    }>(MAT_DIALOG_DATA, { optional: true });
+    }>(DIALOG_DATA, { optional: true });
     private _org = inject(OrganisationService);
-    private _dialog = inject(MatDialog);
+    private _dialog = inject(Dialog);
     private _clipboard = inject(Clipboard);
 
     public readonly edit = this._data?.edit_fn;
@@ -656,7 +658,7 @@ export class GroupEventDetailsModalComponent implements OnInit {
             panelClass: 'fullscreen-dialog',
             data: { item: this.space },
         });
-        ref.afterClosed().subscribe(() => this.showing_map.set(false));
+        ref.closed.subscribe(() => this.showing_map.set(false));
     }
 
     public async toggleInterest() {

@@ -1,8 +1,7 @@
+import { DialogRef } from '@angular/cdk/dialog';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialogRef } from '@angular/material/dialog';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { AsyncHandler, i18n, log, notifyError } from '@placeos/common';
 import {
@@ -46,7 +45,7 @@ import { TVControlsComponent } from './tv-controls.component';
                 <nav tabs class="flex min-w-0 flex-1 overflow-x-auto">
                     @for (tab of tabs(); track tab) {
                         <a
-                            matRipple
+                            ripple
                             class="bg-base-100 text-base-content mx-1 flex h-16 w-20 shrink-0 flex-col items-center justify-center overflow-hidden rounded-t rounded-b-none leading-tight opacity-60 shadow-sm transition duration-(--motion-fast) sm:h-24 sm:w-32"
                             [routerLink]="['/tabbed', id(), tab.id || tab.name]"
                             [class.opacity-100!]="
@@ -137,7 +136,7 @@ import { TVControlsComponent } from './tv-controls.component';
                                     @let shown = shown_on()[input.id];
                                     <button
                                         source
-                                        matRipple
+                                        ripple
                                         class="border-base-200 flex w-full items-center space-x-4 border-t px-4 py-3 text-left transition-colors duration-(--motion-fast)"
                                         [class.text-secondary]="selected"
                                         [attr.aria-pressed]="selected"
@@ -239,7 +238,7 @@ import { TVControlsComponent } from './tv-controls.component';
                                             @if (display.source) {
                                                 <button
                                                     icon
-                                                    matRipple
+                                                    ripple
                                                     clear-display
                                                     [attr.aria-label]="
                                                         'APP.CONTROL.DISPLAY_CLEAR'
@@ -268,7 +267,7 @@ import { TVControlsComponent } from './tv-controls.component';
                                         >
                                             <button
                                                 btn
-                                                matRipple
+                                                ripple
                                                 clear-all
                                                 class="inverse w-full space-x-2"
                                                 [disabled]="!has_routes()"
@@ -302,7 +301,7 @@ import { TVControlsComponent } from './tv-controls.component';
                                 <div class="flex justify-end p-2">
                                     <button
                                         btn
-                                        matRipple
+                                        ripple
                                         class="inverse black w-32"
                                         (click)="viewHelp()"
                                     >
@@ -346,7 +345,7 @@ import { TVControlsComponent } from './tv-controls.component';
                             @for (input of inputs(); track input) {
                                 <button
                                     btn
-                                    matRipple
+                                    ripple
                                     class="w-full transition-colors duration-(--motion-fast)"
                                     [class.inverse]="
                                         system()?.selected_input !==
@@ -367,7 +366,7 @@ import { TVControlsComponent } from './tv-controls.component';
                         @if (tab()?.help && tab()?.controls) {
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 class="inverse black absolute top-4 right-4 w-32"
                                 (click)="viewHelp()"
                             >
@@ -404,7 +403,7 @@ import { TVControlsComponent } from './tv-controls.component';
                             @if (hide_present_all() !== true) {
                                 <button
                                     btn
-                                    matRipple
+                                    ripple
                                     present-all
                                     class="w-full flex-1 justify-start! gap-2"
                                     [attr.aria-label]="
@@ -423,7 +422,7 @@ import { TVControlsComponent } from './tv-controls.component';
                             }
                             <button
                                 btn
-                                matRipple
+                                ripple
                                 clear-all
                                 class="inverse w-full flex-1 justify-start! gap-2"
                                 [attr.aria-label]="
@@ -508,7 +507,6 @@ import { TVControlsComponent } from './tv-controls.component';
     ],
     imports: [
         BindingDirective,
-        MatRippleModule,
         IconComponent,
         DeviceOutputListComponent,
         TranslatePipe,
@@ -527,8 +525,10 @@ export class TabOutletComponent extends AsyncHandler {
     private _vc_state = inject(VideoCallStateService);
     private _route = inject(ActivatedRoute);
     private _router = inject(Router);
-    private _display_ref: MatDialogRef<DisplaySelectModalComponent> | null =
-        null;
+    private _display_ref: DialogRef<
+        unknown,
+        DisplaySelectModalComponent
+    > | null = null;
 
     public hearing_tloop = false;
     public readonly icons = ICON_MAP;

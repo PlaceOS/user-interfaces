@@ -2,18 +2,17 @@ import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { addMinutes, format, startOfDay } from 'date-fns';
 import { MockComponent } from 'ng-mocks';
 
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TimeFieldComponent } from '../lib/time-field.component';
-
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatMenuModule } from '@angular/material/menu';
 
 describe('TimeFieldComponent', () => {
     let spectator: Spectator<TimeFieldComponent>;
     const createComponent = createComponentFactory({
         component: TimeFieldComponent,
         declarations: [MockComponent(IconComponent)],
-        imports: [MatMenuModule, MatFormFieldModule],
+        imports: [CdkMenu, CdkMenuItem, CdkMenuTrigger, FormFieldComponent],
     });
 
     beforeEach(() => (spectator = createComponent()));
@@ -75,7 +74,7 @@ describe('TimeFieldComponent', () => {
 
     it('should allow the user to select a time', () => {
         spectator.click('button[time-field]');
-        const option_elements = document.querySelectorAll('[mat-menu-item]');
+        const option_elements = document.querySelectorAll('[cdkMenuItem]');
         expect(option_elements.length).toBeGreaterThan(0);
         option_elements[0].dispatchEvent(new Event('click'));
         spectator.detectChanges();

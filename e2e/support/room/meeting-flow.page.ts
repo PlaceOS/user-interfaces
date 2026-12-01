@@ -97,7 +97,7 @@ export class MeetingFlow {
     /** The inline error of the title. Shows when a search is refused for no title. */
     get titleError(): Locator {
         return this.details.locator(
-            'mat-form-field:has(input[name$=".title"]) mat-error',
+            'app-form-field:has(input[name$=".title"]) [error]:visible',
         );
     }
 
@@ -144,7 +144,7 @@ export class MeetingFlow {
 
     /** The recurrence select. Needs `app.events.allow_recurrence`. */
     get recurrence(): Locator {
-        return this.details.locator('recurrence-field mat-select');
+        return this.details.locator('recurrence-field app-select');
     }
 
     /** "Search available rooms" — goes from the details to the room list. */
@@ -175,9 +175,7 @@ export class MeetingFlow {
                 '`app.events.allow_all_day` is set',
         ).toHaveCount(1, { timeout: 10_000 });
         if ((await this.allDay.isChecked()) !== want) {
-            await this.details
-                .locator('mat-checkbox:has(input[name$=".all_day"])')
-                .click();
+            await this.allDay.click();
         }
         const check = expect(
             this.allDay,
@@ -274,7 +272,7 @@ export class MeetingFlow {
         ).toBeVisible({ timeout: 20_000 });
         const input = this.hostInput;
         const option = this.page
-            .locator('mat-option')
+            .locator('app-option')
             .filter({ has: this.page.locator('a-user-avatar') })
             .filter({ hasText: email })
             .first();
@@ -299,7 +297,7 @@ export class MeetingFlow {
             ).toBeVisible();
             return input.inputValue();
         }
-        const offered = await this.page.locator('mat-option').allInnerTexts();
+        const offered = await this.page.locator('app-option').allInnerTexts();
         throw new Error(
             `no host option for ${email} after ${MAX_HOST_ATTEMPTS} tries. The panel ` +
                 `offered ${offered.length}: ${JSON.stringify(
@@ -333,7 +331,7 @@ export class MeetingFlow {
     get filters(): Locator {
         return this.roomSelect
             .locator('[cdkscrollable]')
-            .filter({ has: this.page.locator('mat-select[name="capacity"]') });
+            .filter({ has: this.page.locator('app-select[name="capacity"]') });
     }
 
     /**
@@ -617,7 +615,7 @@ export class MeetingFlow {
     }
 
     get attendeeChips(): Locator {
-        return this.options.locator('a-user-list-field mat-chip-row[user]');
+        return this.options.locator('a-user-list-field .chip');
     }
 
     /**

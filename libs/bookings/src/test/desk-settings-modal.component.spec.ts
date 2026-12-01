@@ -1,18 +1,14 @@
 import { FormsModule } from '@angular/forms';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
-import { MatSliderModule } from '@angular/material/slider';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { OrganisationService, SettingsService } from '@placeos/common';
 import { createSettingsServiceMock } from '@placeos/common/tests';
-import { MockModule, MockProvider } from 'ng-mocks';
+import { MockComponent, MockProvider } from 'ng-mocks';
 import type { Mock } from 'vitest';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
 import { DeskSettingsModalComponent } from '../lib/desk-settings-modal.component';
 
 describe('DeskSettingsModalComponent', () => {
@@ -26,8 +22,8 @@ describe('DeskSettingsModalComponent', () => {
         component: DeskSettingsModalComponent,
         shallow: true,
         providers: [
-            { provide: MAT_DIALOG_DATA, useValue: { id: 'desk-1' } },
-            { provide: MatDialogRef, useValue: dialog_ref },
+            { provide: DIALOG_DATA, useValue: { id: 'desk-1' } },
+            { provide: DialogRef, useValue: dialog_ref },
             MockProvider(OrganisationService, org as any),
             {
                 provide: SettingsService,
@@ -36,10 +32,9 @@ describe('DeskSettingsModalComponent', () => {
         ],
         imports: [
             FormsModule,
-            MockModule(MatDialogModule),
-            MockModule(MatFormFieldModule),
-            MockModule(MatSelectModule),
-            MockModule(MatSliderModule),
+            MockComponent(FormFieldComponent),
+            MockComponent(SelectComponent),
+            MockComponent(OptionComponent),
         ],
     });
 
@@ -110,7 +105,7 @@ describe('DeskSettingsModalComponent', () => {
         expect(dialog_ref.close).toHaveBeenCalled();
     });
 
-    it('should format slider labels with a cm suffix', () => {
+    it('should format desk heights with a cm suffix', () => {
         expect(spectator.component.formatLabel(72)).toBe('72.0cm');
     });
 });

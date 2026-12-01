@@ -12,6 +12,7 @@ import {
 import { provideServiceWorker } from '@angular/service-worker';
 
 import { reloadOnChunkLoadError } from '@placeos/common';
+import { provideControls } from '@placeos/components';
 import { environment } from '../environments/environment';
 import { routes } from './app.routes';
 import { PlaceOSService } from './data/placeos.service';
@@ -33,6 +34,7 @@ async function initialisePlaceOS() {
 
 export const appConfig: ApplicationConfig = {
     providers: [
+        provideControls(),
         provideZonelessChangeDetection(),
         provideAppInitializer(initialisePlaceOS),
         provideRouter(

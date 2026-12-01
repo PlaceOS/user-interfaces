@@ -1,8 +1,10 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { Component, computed, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    IconComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import { GroupBreadcrumbsComponent } from '../shared/group-breadcrumbs.component';
 import { SignageContextService } from '../signage-context.service';
 import { SignageGroupAdminService } from './signage-group-admin.service';
@@ -38,14 +40,14 @@ import { SignageGroupEditModalComponent } from './signage-group-edit-modal.compo
                     default
                     type="button"
                     class="text-xl"
-                    matRipple
+                    ripple
                     [attr.aria-label]="
                         'SIGNAGE_MANAGER.GROUPS_NEW_TOOLTIP' | translate
                     "
-                    [matTooltip]="
+                    [appTooltip]="
                         'SIGNAGE_MANAGER.GROUPS_NEW_TOOLTIP' | translate
                     "
-                    matTooltipPosition="left"
+                    appTooltipPosition="left"
                     (click)="editGroup()"
                 >
                     <icon>add</icon>
@@ -55,8 +57,7 @@ import { SignageGroupEditModalComponent } from './signage-group-edit-modal.compo
     `,
     imports: [
         IconComponent,
-        MatRippleModule,
-        MatTooltipModule,
+        TooltipDirective,
         TranslatePipe,
         GroupBreadcrumbsComponent,
     ],
@@ -64,7 +65,7 @@ import { SignageGroupEditModalComponent } from './signage-group-edit-modal.compo
 export class SignageGroupHeaderComponent {
     private readonly _context = inject(SignageContextService);
     private readonly _group_admin = inject(SignageGroupAdminService);
-    private readonly _dialog = inject(MatDialog);
+    private readonly _dialog = inject(Dialog);
 
     public readonly groups = this._group_admin.manageable_signage_groups;
     public readonly group_count = computed(() => this.groups().length);

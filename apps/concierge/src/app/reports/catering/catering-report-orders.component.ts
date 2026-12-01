@@ -1,11 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, input } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { OrganisationService, SettingsService } from '@placeos/common';
 import {
     IconComponent,
     SimpleTableComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import {
@@ -49,10 +48,10 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                 <button
                     icon
                     default
-                    matRipple
+                    ripple
                     (click)="download()"
                     class="print:hidden"
-                    [matTooltip]="
+                    [appTooltip]="
                         'APP.CONCIERGE.REPORTS_DOWNLOAD_TABLE' | translate
                     "
                     [attr.aria-label]="
@@ -111,8 +110,7 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
         CommonModule,
         TranslatePipe,
         SimpleTableComponent,
-        MatTooltipModule,
-        MatRippleModule,
+        TooltipDirective,
         IconComponent,
         ReportMetricGuideComponent,
     ],

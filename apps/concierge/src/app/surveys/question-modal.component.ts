@@ -1,12 +1,11 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject, OnInit, signal, viewChild } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import {
-    MAT_DIALOG_DATA,
-    MatDialogModule,
-    MatDialogRef,
-} from '@angular/material/dialog';
 import { notifySuccess } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    DialogCloseDirective,
+    IconComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import {
     addQuestion,
     SurveyQuestion,
@@ -31,8 +30,8 @@ import { QuestionComponent } from './question.component';
             </h2>
             <button
                 icon
-                matRipple
-                mat-dialog-close
+                ripple
+                appDialogClose
                 [aria-label]="'COMMON.CLOSE' | translate"
             >
                 <icon>close</icon>
@@ -48,7 +47,7 @@ import { QuestionComponent } from './question.component';
         <footer class="flex flex-row justify-end space-x-2 px-4 py-2">
             <button
                 btn
-                matRipple
+                ripple
                 [disabled]="!question_el?.valid()"
                 (click)="save()"
             >
@@ -59,14 +58,13 @@ import { QuestionComponent } from './question.component';
     imports: [
         QuestionComponent,
         TranslatePipe,
-        MatRippleModule,
         IconComponent,
-        MatDialogModule,
+        DialogCloseDirective,
     ],
 })
 export class QuestionModalComponent implements OnInit {
-    private _data: SurveyQuestion = inject(MAT_DIALOG_DATA);
-    private _dialog_ref = inject(MatDialogRef<QuestionModalComponent>);
+    private _data: SurveyQuestion = inject(DIALOG_DATA);
+    private _dialog_ref = inject(DialogRef<unknown, QuestionModalComponent>);
 
     public readonly question_el = viewChild<QuestionComponent>('question_el');
 

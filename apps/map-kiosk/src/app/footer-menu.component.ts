@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { RouterModule } from '@angular/router';
 import { IconComponent } from '@placeos/components';
 
@@ -11,7 +10,7 @@ import { IconComponent } from '@placeos/components';
         >
             <a
                 btn
-                matRipple
+                ripple
                 class="h-16 flex-1 rounded-none!"
                 [routerLink]="['/desks']"
                 routerLinkActive="bg-primary! text-white!"
@@ -23,7 +22,7 @@ import { IconComponent } from '@placeos/components';
             </a>
             <a
                 btn
-                matRipple
+                ripple
                 class="h-16 flex-1 rounded-none!"
                 [routerLink]="['/explore']"
                 routerLinkActive="bg-primary! text-white!"
@@ -35,6 +34,6 @@ import { IconComponent } from '@placeos/components';
             </a>
         </div>
     `,
-    imports: [MatRippleModule, RouterModule, IconComponent],
+    imports: [RouterModule, IconComponent],
 })
 export class FooterMenuComponent {}

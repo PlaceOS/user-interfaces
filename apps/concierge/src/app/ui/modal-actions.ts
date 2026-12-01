@@ -1,5 +1,5 @@
+import { Dialog, DialogRef } from '@angular/cdk/dialog';
 import { WritableSignal } from '@angular/core';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { DialogEvent, errorMessage, notifyError } from '@placeos/common';
 import { ConfirmModalData, openConfirmModal } from '@placeos/components';
 
@@ -31,7 +31,7 @@ interface SaveModal {
  * Resolves true when a save succeeded and the dialog was closed.
  */
 export function saveFromModal(
-    ref: MatDialogRef<SaveModal>,
+    ref: DialogRef<unknown, SaveModal>,
     save: (event: DialogEvent) => Promise<unknown>,
 ): Promise<boolean> {
     return new Promise((resolve) => {
@@ -60,8 +60,8 @@ export function saveFromModal(
                 saving = false;
             }
         });
-        close_sub = ref.afterClosed().subscribe(() => finish(false));
-        // afterClosed can emit before `close_sub` is assigned.
+        close_sub = ref.closed.subscribe(() => finish(false));
+        // `closed` can emit before `close_sub` is assigned.
         if (finished) close_sub.unsubscribe();
     });
 }
@@ -72,7 +72,7 @@ export function saveFromModal(
  * Resolves true when the action ran and succeeded.
  */
 export async function confirmAction(
-    dialog: MatDialog,
+    dialog: Dialog,
     confirm: ConfirmModalData,
     options: {
         loading: string;

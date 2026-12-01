@@ -1,5 +1,4 @@
 import { signal } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { mockComponent } from '@placeos/common/tests';
 import { MockPipe } from 'ng-mocks';
@@ -34,7 +33,7 @@ describe('DeviceOutputListComponent', () => {
                 },
             },
         ],
-        imports: [MatRippleModule],
+        imports: [],
     });
 
     beforeEach(() => (spectator = createComponent()));

@@ -250,7 +250,7 @@ export class SchedulePage extends YourBookingsPage {
 
     /** The loading bar the schedule shows while its per-type requests are out. */
     get loadingBar(): Locator {
-        return this.page.locator('mat-progress-bar');
+        return this.page.locator('app-progress-bar');
     }
 
     /** Wait for the schedule to stop loading, so a count is worth reading. */

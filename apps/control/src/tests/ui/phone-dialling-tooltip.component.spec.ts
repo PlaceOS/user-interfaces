@@ -1,13 +1,11 @@
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { MockComponent, MockModule } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
 
 vi.mock('@placeos/ts-client', { spy: true });
 
-import { IconComponent } from '@placeos/components';
+import { FormFieldComponent, IconComponent } from '@placeos/components';
 import * as client from '@placeos/ts-client';
 import { ControlStateService } from '../../app/control-state.service';
 import { DialpadComponent } from '../../app/ui/dialpad.component';
@@ -31,11 +29,7 @@ describe('PhoneDiallingTooltipComponent', () => {
                 },
             },
         ],
-        imports: [
-            MockModule(MatFormFieldModule),
-            MockModule(MatInputModule),
-            FormsModule,
-        ],
+        imports: [MockComponent(FormFieldComponent), FormsModule],
     });
 
     beforeEach(() => {

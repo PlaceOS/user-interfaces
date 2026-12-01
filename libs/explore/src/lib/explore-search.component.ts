@@ -11,9 +11,12 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AsyncHandler } from '@placeos/common';
 
 import { FormsModule } from '@angular/forms';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatRippleModule } from '@angular/material/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import {
+    AutocompleteComponent,
+    AutocompleteTriggerDirective,
+} from 'libs/components/src/lib/controls/autocomplete.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { VirtualKeyboardComponent } from 'libs/components/src/lib/virtual-keyboard.component';
@@ -29,7 +32,7 @@ import { ExploreSearchService, SearchResult } from './explore-search.service';
             "
             #button
             icon
-            matRipple
+            ripple
             class="bg-base-200 m-2"
             (window:resize)="checkButtonPosition()"
             (click)="show() ? closeSearch($event) : showSearch()"
@@ -39,7 +42,7 @@ import { ExploreSearchService, SearchResult } from './explore-search.service';
         <div
             role="search"
             tabindex="0"
-            matRipple
+            ripple
             class="bg-base-100 absolute top-1/2 z-10 flex max-w-[calc(100vw-7rem)] -translate-y-1/2 items-center overflow-hidden px-4 outline-hidden"
             [class.right-0]="right_size()"
             [class.-translate-x-14]="right_size()"
@@ -47,8 +50,7 @@ import { ExploreSearchService, SearchResult } from './explore-search.service';
             [class.translate-x-14]="!right_size()"
             [class.show]="show() || search_str()"
             (click)="focusInput()"
-            matAutocompleteOrigin
-            #origin="matAutocompleteOrigin"
+            #origin
         >
             <input
                 #input
@@ -59,22 +61,22 @@ import { ExploreSearchService, SearchResult } from './explore-search.service';
                 [placeholder]="'COMMON.SEARCH' | translate"
                 (focus)="cancelClear()"
                 (blur)="clear()"
-                [matAutocomplete]="auto"
-                [matAutocompleteConnectedTo]="origin"
+                [appAutocomplete]="auto"
+                [appAutocompleteConnectedTo]="origin"
             />
             @if (loading()) {
-                <mat-spinner class="mr-2" [diameter]="32"></mat-spinner>
+                <app-spinner class="mr-2" [diameter]="32"></app-spinner>
             }
         </div>
-        <mat-autocomplete #auto="matAutocomplete">
+        <app-autocomplete #auto="appAutocomplete">
             @if (loading() !== true && (show() || search_str())) {
                 @if (!results_list().length) {
-                    <mat-option class="pointer-events-none">
+                    <app-option class="pointer-events-none">
                         {{ 'COMMON.SEARCH_EMPTY' | translate }}
-                    </mat-option>
+                    </app-option>
                 }
                 @for (option of results_list().slice(0, 5); track option.name) {
-                    <mat-option [value]="option.name" (click)="select(option)">
+                    <app-option [value]="option.name" (click)="select(option)">
                         <div
                             class="flex w-88 max-w-[calc(100vw-2rem)] items-center leading-tight"
                         >
@@ -92,10 +94,10 @@ import { ExploreSearchService, SearchResult } from './explore-search.service';
                                 {{ option.type }}
                             </div>
                         </div>
-                    </mat-option>
+                    </app-option>
                 }
             }
-        </mat-autocomplete>
+        </app-autocomplete>
     `,
     styles: [
         `
@@ -124,9 +126,10 @@ import { ExploreSearchService, SearchResult } from './explore-search.service';
     imports: [
         IconComponent,
         TranslatePipe,
-        MatRippleModule,
-        MatProgressSpinnerModule,
-        MatAutocompleteModule,
+        SpinnerComponent,
+        AutocompleteComponent,
+        AutocompleteTriggerDirective,
+        OptionComponent,
         VirtualKeyboardComponent,
         FormsModule,
     ],

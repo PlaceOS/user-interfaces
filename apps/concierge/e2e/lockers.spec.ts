@@ -27,7 +27,7 @@ test.describe('Locker Management Page', () => {
         });
 
         await page.getByRole('button', { name: /Add Bank/ }).click();
-        await page.locator('mat-dialog-container').waitFor();
+        await page.locator('.cdk-dialog-container').waitFor();
         const bank_dialog = page.getByRole('dialog');
         await bank_dialog
             .getByRole('textbox', { name: 'Name' })
@@ -42,7 +42,7 @@ test.describe('Locker Management Page', () => {
             .click();
         await page.getByRole('button', { name: 'Save' }).click();
         await page
-            .locator('mat-dialog-container')
+            .locator('.cdk-dialog-container')
             .waitFor({ state: 'detached', timeout: 10000 });
 
         await expect(page.getByText(bank_name)).toBeVisible();
@@ -55,14 +55,14 @@ test.describe('Locker Management Page', () => {
             )
             .click();
         await page.getByRole('menuitem', { name: /Add Locker/ }).click();
-        await page.locator('mat-dialog-container').waitFor();
+        await page.locator('.cdk-dialog-container').waitFor();
         await page
             .getByRole('dialog')
             .getByRole('textbox', { name: 'Name' })
             .fill(locker_name);
         await page.getByRole('button', { name: 'Save' }).click();
         await page
-            .locator('mat-dialog-container')
+            .locator('.cdk-dialog-container')
             .waitFor({ state: 'detached', timeout: 10000 });
 
         await page.getByRole('button', { name: 'chevron_right' }).click();

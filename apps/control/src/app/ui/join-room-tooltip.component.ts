@@ -1,5 +1,4 @@
 import { Component, computed, inject } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
 import { TranslatePipe } from '@placeos/components';
 import { ControlStateService } from '../control-state.service';
 
@@ -17,7 +16,7 @@ import { ControlStateService } from '../control-state.service';
             @for (mode of modes(); track mode) {
                 <button
                     btn
-                    matRipple
+                    ripple
                     (click)="join(mode.id)"
                     [class.inverse]="mode.id !== active()"
                     class="w-64 max-sm:w-full"
@@ -28,7 +27,7 @@ import { ControlStateService } from '../control-state.service';
         </div>
     `,
     styles: [``],
-    imports: [TranslatePipe, MatRippleModule],
+    imports: [TranslatePipe],
 })
 export class JoinRoomTooltipComponent {
     private _state = inject(ControlStateService);

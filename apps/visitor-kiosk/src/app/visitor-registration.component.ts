@@ -17,16 +17,13 @@ import {
 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { BookingFormService } from '@placeos/bookings';
 import {
     AnnounceDirective,
     AuthenticatedImageDirective,
+    FormFieldComponent,
     IconComponent,
+    SpinnerComponent,
     TranslatePipe,
     VirtualKeyboardComponent,
 } from '@placeos/components';
@@ -69,7 +66,7 @@ import { minuteClock } from './minute-clock';
                         </h1>
                         <a
                             icon
-                            matRipple
+                            ripple
                             [routerLink]="['/welcome']"
                             [attr.aria-label]="'COMMON.CLOSE' | translate"
                         >
@@ -80,36 +77,31 @@ import { minuteClock } from './minute-clock';
                         <label for="register-name">
                             {{ 'FORM.NAME' | translate }}
                         </label>
-                        <mat-form-field appearance="outline" class="w-full">
+                        <app-form-field class="w-full">
                             <input
                                 id="register-name"
                                 keyboard
-                                matInput
                                 autocomplete="off"
                                 [formField]="form.asset_name"
                                 [placeholder]="'FORM.NAME' | translate"
                             />
-                        </mat-form-field>
+                        </app-form-field>
                         <label for="register-email">
                             {{ 'FORM.EMAIL' | translate }}
                         </label>
-                        <mat-form-field
-                            appearance="outline"
-                            class="mb-0 w-full"
-                        >
+                        <app-form-field class="mb-0 w-full">
                             <input
                                 id="register-email"
                                 keyboard
-                                matInput
                                 type="email"
                                 autocomplete="off"
                                 [formField]="form.asset_id"
                                 [placeholder]="'FORM.EMAIL' | translate"
                             />
-                            <mat-error>
+                            <div error>
                                 {{ 'FORM.EMAIL_REQUIRED' | translate }}
-                            </mat-error>
-                        </mat-form-field>
+                            </div>
+                        </app-form-field>
                         <label id="register-host-label">{{
                             'FORM.HOST' | translate
                         }}</label>
@@ -124,11 +116,10 @@ import { minuteClock } from './minute-clock';
                         <label for="register-phone">
                             {{ 'APP.VISITOR_KIOSK.PHONE' | translate }}
                         </label>
-                        <mat-form-field appearance="outline" class="w-full">
+                        <app-form-field class="w-full">
                             <input
                                 id="register-phone"
                                 keyboard
-                                matInput
                                 type="tel"
                                 autocomplete="off"
                                 [formField]="form.phone"
@@ -136,33 +127,28 @@ import { minuteClock } from './minute-clock';
                                     'APP.VISITOR_KIOSK.PHONE' | translate
                                 "
                             />
-                        </mat-form-field>
+                        </app-form-field>
                         <label for="register-org">
                             {{ 'COMMON.ORGANISATION' | translate }}
                         </label>
-                        <mat-form-field appearance="outline" class="w-full">
+                        <app-form-field class="w-full">
                             <input
                                 id="register-org"
                                 keyboard
-                                matInput
                                 autocomplete="off"
                                 [formField]="form.company"
                                 [placeholder]="
                                     'COMMON.ORGANISATION' | translate
                                 "
                             />
-                        </mat-form-field>
+                        </app-form-field>
                         <label for="register-reason">
                             {{ 'BOOKINGS.VISITOR_REASON' | translate }}
                         </label>
-                        <mat-form-field
-                            appearance="outline"
-                            class="no-subscript mb-4 w-full"
-                        >
+                        <app-form-field class="no-subscript mb-4 w-full">
                             <input
                                 id="register-reason"
                                 keyboard
-                                matInput
                                 autocomplete="off"
                                 [formField]="form.title"
                                 [placeholder]="
@@ -170,19 +156,15 @@ import { minuteClock } from './minute-clock';
                                         | translate
                                 "
                             />
-                        </mat-form-field>
+                        </app-form-field>
                         @if (allow_pass_number()) {
                             <label for="register-pass">
                                 {{ 'BOOKINGS.PASS_NUMBER' | translate }}
                             </label>
-                            <mat-form-field
-                                appearance="outline"
-                                class="no-subscript mb-4 w-full"
-                            >
+                            <app-form-field class="no-subscript mb-4 w-full">
                                 <input
                                     id="register-pass"
                                     keyboard
-                                    matInput
                                     autocomplete="off"
                                     [formField]="form.pass_number"
                                     [placeholder]="
@@ -190,17 +172,20 @@ import { minuteClock } from './minute-clock';
                                             | translate
                                     "
                                 />
-                            </mat-form-field>
+                            </app-form-field>
                         }
                         @if (allow_registration_time_options()) {
                             @if (allow_all_day()) {
                                 <div class="relative mt-4 flex justify-end">
-                                    <mat-checkbox
-                                        class="absolute -top-2 right-0"
-                                        [formField]="form.all_day"
+                                    <label
+                                        class="absolute -top-2 right-0 flex items-center gap-2"
                                     >
+                                        <input
+                                            type="checkbox"
+                                            [formField]="form.all_day"
+                                        />
                                         {{ 'COMMON.ALL_DAY' | translate }}
-                                    </mat-checkbox>
+                                    </label>
                                 </div>
                             }
                             <label id="register-duration-label">
@@ -221,7 +206,7 @@ import { minuteClock } from './minute-clock';
                     <div
                         class="bg-base-200 sticky bottom-0 z-10 m-2 flex w-[calc(100%-1rem)] items-center justify-end rounded-sm border-none p-2"
                     >
-                        <button btn matRipple class="w-40" (click)="register()">
+                        <button btn ripple class="w-40" (click)="register()">
                             {{ 'APP.VISITOR_KIOSK.REGISTER' | translate }}
                         </button>
                     </div>
@@ -232,7 +217,7 @@ import { minuteClock } from './minute-clock';
                     animate.enter="motion-fade-in"
                     class="bg-base-100 absolute top-1/2 left-4 flex w-[24rem] -translate-y-1/2 flex-col items-center justify-center space-y-4 rounded-sm p-16 shadow-sm"
                 >
-                    <mat-spinner diameter="32" aria-hidden="true"></mat-spinner>
+                    <app-spinner diameter="32" aria-hidden="true"></app-spinner>
                     <p announce>
                         {{ 'APP.VISITOR_KIOSK.REGISTERING' | translate }}
                     </p>
@@ -252,11 +237,8 @@ import { minuteClock } from './minute-clock';
         FormsModule,
         TranslatePipe,
         IconComponent,
-        MatRippleModule,
-        MatCheckboxModule,
-        MatProgressSpinnerModule,
-        MatFormFieldModule,
-        MatInputModule,
+        SpinnerComponent,
+        FormFieldComponent,
         FormField,
         UserSearchFieldComponent,
         DurationFieldComponent,

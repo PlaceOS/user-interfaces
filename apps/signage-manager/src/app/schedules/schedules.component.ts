@@ -9,13 +9,14 @@ import {
     signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatRippleModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { i18n, withTimeout } from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import {
+    FormFieldComponent,
+    IconComponent,
+    SpinnerComponent,
+    TooltipDirective,
+    TranslatePipe,
+} from '@placeos/components';
 import { DateFieldComponent } from '@placeos/form-fields';
 import { addDays, isSameDay, startOfDay } from 'date-fns';
 import { SignagePlaylistService } from '../playlists/signage-playlist.service';
@@ -146,8 +147,8 @@ const INVENTORY_REFRESH_TIMEOUT_MS = 60 * 1000;
                             <button
                                 icon
                                 type="button"
-                                matRipple
-                                [matTooltip]="'COMMON.PREVIOUS_DAY' | translate"
+                                ripple
+                                [appTooltip]="'COMMON.PREVIOUS_DAY' | translate"
                                 (click)="previousDay()"
                                 [attr.aria-label]="
                                     'SIGNAGE_MANAGER.SHOW_PREVIOUS_DAY'
@@ -159,8 +160,8 @@ const INVENTORY_REFRESH_TIMEOUT_MS = 60 * 1000;
                             <button
                                 icon
                                 type="button"
-                                matRipple
-                                [matTooltip]="'COMMON.TODAY' | translate"
+                                ripple
+                                [appTooltip]="'COMMON.TODAY' | translate"
                                 (click)="goToToday()"
                                 [attr.aria-label]="
                                     'SIGNAGE_MANAGER.SHOW_TODAY' | translate
@@ -171,8 +172,8 @@ const INVENTORY_REFRESH_TIMEOUT_MS = 60 * 1000;
                             <button
                                 icon
                                 type="button"
-                                matRipple
-                                [matTooltip]="'COMMON.NEXT_DAY' | translate"
+                                ripple
+                                [appTooltip]="'COMMON.NEXT_DAY' | translate"
                                 (click)="nextDay()"
                                 [attr.aria-label]="
                                     'SIGNAGE_MANAGER.SHOW_NEXT_DAY' | translate
@@ -201,13 +202,9 @@ const INVENTORY_REFRESH_TIMEOUT_MS = 60 * 1000;
                                 </div>
                             </div>
                         </div>
-                        <mat-form-field
-                            appearance="outline"
-                            class="no-subscript min-w-1/2"
-                        >
-                            <icon matPrefix class="text-2xl">search</icon>
+                        <app-form-field class="no-subscript min-w-1/2">
+                            <icon prefix class="text-2xl">search</icon>
                             <input
-                                matInput
                                 type="search"
                                 [(ngModel)]="search_term"
                                 [placeholder]="search_placeholder() | translate"
@@ -218,9 +215,9 @@ const INVENTORY_REFRESH_TIMEOUT_MS = 60 * 1000;
                             @if (search_term()) {
                                 <button
                                     icon
-                                    matSuffix
+                                    suffix
                                     type="button"
-                                    matRipple
+                                    ripple
                                     (click)="clearSearch()"
                                     [attr.aria-label]="
                                         'SIGNAGE_MANAGER.CLEAR_SCHEDULE_SEARCH'
@@ -230,7 +227,7 @@ const INVENTORY_REFRESH_TIMEOUT_MS = 60 * 1000;
                                     <icon>close</icon>
                                 </button>
                             }
-                        </mat-form-field>
+                        </app-form-field>
                     </div>
                 </div>
 
@@ -252,7 +249,7 @@ const INVENTORY_REFRESH_TIMEOUT_MS = 60 * 1000;
                                 </p>
                                 <button
                                     btn
-                                    matRipple
+                                    ripple
                                     type="button"
                                     class="inverse"
                                     (click)="reload()"
@@ -265,7 +262,7 @@ const INVENTORY_REFRESH_TIMEOUT_MS = 60 * 1000;
                                 class="flex flex-1 flex-col items-center justify-center gap-3 opacity-70"
                                 role="status"
                             >
-                                <mat-spinner diameter="32" aria-hidden="true" />
+                                <app-spinner diameter="32" aria-hidden="true" />
                                 <p class="text-sm">
                                     {{ 'COMMON.LOADING' | translate }}
                                 </p>
@@ -320,14 +317,12 @@ const INVENTORY_REFRESH_TIMEOUT_MS = 60 * 1000;
     imports: [
         DatePipe,
         FormsModule,
-        MatRippleModule,
-        MatTooltipModule,
+        TooltipDirective,
         IconComponent,
         GroupBreadcrumbsComponent,
         ScheduleTimelineComponent,
-        MatFormFieldModule,
-        MatInputModule,
-        MatProgressSpinnerModule,
+        FormFieldComponent,
+        SpinnerComponent,
         TranslatePipe,
         DateFieldComponent,
     ],

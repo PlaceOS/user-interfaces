@@ -1,4 +1,5 @@
 import { A11yModule } from '@angular/cdk/a11y';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { CommonModule } from '@angular/common';
 import {
     Component,
@@ -9,8 +10,6 @@ import {
     output,
     signal,
 } from '@angular/core';
-import { MatRippleModule } from '@angular/material/core';
-import { MatMenuModule } from '@angular/material/menu';
 import { SettingsService } from '@placeos/common';
 import {
     DurationPipe,
@@ -51,7 +50,7 @@ import { SplitJoinPipe } from './split-join.pipe';
                 >
                     <button
                         icon
-                        matRipple
+                        ripple
                         (click)="close()"
                         class="absolute top-1 right-1"
                         [attr.aria-label]="'COMMON.CLOSE' | translate"
@@ -186,7 +185,7 @@ import { SplitJoinPipe } from './split-join.pipe';
                         </div>
                         <div class="absolute top-4 right-4 text-sm">
                             <button
-                                matRipple
+                                ripple
                                 class="!bg-opacity-20 mb-4 flex w-full items-center space-x-2 rounded-3xl px-2 py-1 text-left"
                                 [class.bg-success]="
                                     request().status === 'approved'
@@ -197,7 +196,7 @@ import { SplitJoinPipe } from './split-join.pipe';
                                 [class.bg-warning]="
                                     request().status === 'tentative'
                                 "
-                                [matMenuTriggerFor]="menu"
+                                [cdkMenuTriggerFor]="menu"
                                 [disabled]="loading()"
                             >
                                 <icon
@@ -225,24 +224,26 @@ import { SplitJoinPipe } from './split-join.pipe';
                                 </div>
                                 <icon class="text-2xl">expand_more</icon>
                             </button>
-                            <mat-menu #menu="matMenu" class="w-36">
-                                <button
-                                    mat-menu-item
-                                    (click)="setStatus('approved')"
-                                >
-                                    {{ 'COMMON.APPROVE' | translate }}
-                                </button>
-                                <button
-                                    mat-menu-item
-                                    (click)="setStatus('declined')"
-                                >
-                                    {{ 'COMMON.DECLINE' | translate }}
-                                </button>
-                            </mat-menu>
+                            <ng-template #menu
+                                ><div cdkMenu class="w-36">
+                                    <button
+                                        cdkMenuItem
+                                        (click)="setStatus('approved')"
+                                    >
+                                        {{ 'COMMON.APPROVE' | translate }}
+                                    </button>
+                                    <button
+                                        cdkMenuItem
+                                        (click)="setStatus('declined')"
+                                    >
+                                        {{ 'COMMON.DECLINE' | translate }}
+                                    </button>
+                                </div></ng-template
+                            >
                             <button
-                                matRipple
+                                ripple
                                 class="border-base-200 flex w-full items-center rounded-none border bg-none px-2 py-1 text-left"
-                                [matMenuTriggerFor]="tracking_menu"
+                                [cdkMenuTriggerFor]="tracking_menu"
                                 [disabled]="loading()"
                             >
                                 <div class="flex-1 capitalize">
@@ -253,35 +254,37 @@ import { SplitJoinPipe } from './split-join.pipe';
                                 </div>
                                 <icon class="text-2xl">expand_more</icon>
                             </button>
-                            <mat-menu #tracking_menu="matMenu" class="w-36">
-                                <button
-                                    mat-menu-item
-                                    (click)="setTracking('in_storage')"
-                                >
-                                    {{
-                                        'APP.CONCIERGE.ASSETS_REQUESTS_TRACKING_STORAGE'
-                                            | translate
-                                    }}
-                                </button>
-                                <button
-                                    mat-menu-item
-                                    (click)="setTracking('in_transit')"
-                                >
-                                    {{
-                                        'APP.CONCIERGE.ASSETS_REQUESTS_TRACKING_TRANSIT'
-                                            | translate
-                                    }}
-                                </button>
-                                <button
-                                    mat-menu-item
-                                    (click)="setTracking('at_location')"
-                                >
-                                    {{
-                                        'APP.CONCIERGE.ASSETS_REQUESTS_TRACKING_LOCATION'
-                                            | translate
-                                    }}
-                                </button>
-                            </mat-menu>
+                            <ng-template #tracking_menu
+                                ><div cdkMenu class="w-36">
+                                    <button
+                                        cdkMenuItem
+                                        (click)="setTracking('in_storage')"
+                                    >
+                                        {{
+                                            'APP.CONCIERGE.ASSETS_REQUESTS_TRACKING_STORAGE'
+                                                | translate
+                                        }}
+                                    </button>
+                                    <button
+                                        cdkMenuItem
+                                        (click)="setTracking('in_transit')"
+                                    >
+                                        {{
+                                            'APP.CONCIERGE.ASSETS_REQUESTS_TRACKING_TRANSIT'
+                                                | translate
+                                        }}
+                                    </button>
+                                    <button
+                                        cdkMenuItem
+                                        (click)="setTracking('at_location')"
+                                    >
+                                        {{
+                                            'APP.CONCIERGE.ASSETS_REQUESTS_TRACKING_LOCATION'
+                                                | translate
+                                        }}
+                                    </button>
+                                </div></ng-template
+                            >
                         </div>
                     </div>
                 </div>
@@ -292,10 +295,11 @@ import { SplitJoinPipe } from './split-join.pipe';
     imports: [
         A11yModule,
         CommonModule,
-        MatMenuModule,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
         TranslatePipe,
         SplitJoinPipe,
-        MatRippleModule,
         IconComponent,
         LevelPipe,
         UserAvatarComponent,

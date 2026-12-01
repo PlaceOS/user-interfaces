@@ -1,5 +1,5 @@
+import { DialogConfig } from '@angular/cdk/dialog';
 import { Injectable, signal } from '@angular/core';
-import { MatDialogConfig } from '@angular/material/dialog';
 
 /**
  * Viewports narrower than 40rem or shorter than 30rem use the phone layout.
@@ -8,7 +8,7 @@ import { MatDialogConfig } from '@angular/material/dialog';
 const PHONE_MEDIA = '(width < 40rem), (height < 30rem)';
 
 /** Dialog options that make a dialog cover the whole screen */
-export const FULLSCREEN_DIALOG: MatDialogConfig = {
+export const FULLSCREEN_DIALOG: DialogConfig = {
     panelClass: 'fullscreen-dialog',
     width: '100vw',
     height: '100dvh',
@@ -19,15 +19,15 @@ export const FULLSCREEN_DIALOG: MatDialogConfig = {
 };
 
 /**
- * Dialog options that show a short list as a sheet at the bottom of the screen.
- * The sheet keeps the view behind it in sight, and a tap on that view closes it.
+ * Options for `BottomSheet.open()` that show a short list as a sheet at the
+ * bottom of the screen. The sheet keeps the view behind it in sight, and a
+ * tap on that view closes it.
  */
-export const BOTTOM_SHEET_DIALOG: MatDialogConfig = {
+export const BOTTOM_SHEET_DIALOG: DialogConfig = {
     panelClass: 'bottom-sheet-dialog',
     width: '100vw',
     maxWidth: '100vw',
     maxHeight: '85dvh',
-    position: { bottom: '0' },
     autoFocus: 'dialog',
 };
 

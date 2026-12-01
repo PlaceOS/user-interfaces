@@ -1,8 +1,8 @@
 import { signal } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockProvider } from 'ng-mocks';
 
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import * as ts_client from '@placeos/ts-client';
 import { AssetCategoryManagementModalComponent } from '../../app/asset-manager/asset-category-management-modal.component';
 
@@ -15,7 +15,7 @@ describe('AssetCategoryManagementModalComponent', () => {
     const createComponent = createComponentFactory({
         component: AssetCategoryManagementModalComponent,
         detectChanges: false,
-        providers: [MockProvider(MatDialogRef, { close: vi.fn() })],
+        providers: [MockProvider(DialogRef, { close: vi.fn() })],
     });
 
     beforeEach(() => {
@@ -24,7 +24,7 @@ describe('AssetCategoryManagementModalComponent', () => {
         spectator = createComponent({
             providers: [
                 {
-                    provide: MAT_DIALOG_DATA,
+                    provide: DIALOG_DATA,
                     useValue: {
                         list: signal([
                             { id: 'c1', name: 'Furniture' },

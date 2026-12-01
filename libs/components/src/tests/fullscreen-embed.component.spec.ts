@@ -1,7 +1,7 @@
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockComponent } from 'ng-mocks';
 
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { FullscreenEmbedComponent } from '../lib/fullscreen-embed.component';
 import { IconComponent } from '../lib/icon.component';
 import { SafePipe } from '../lib/safe.pipe';
@@ -13,12 +13,12 @@ describe('FullscreenEmbedComponent', () => {
         component: FullscreenEmbedComponent,
         imports: [SafePipe],
         declarations: [MockComponent(IconComponent)],
-        providers: [{ provide: MAT_DIALOG_DATA, useValue: '' }],
+        providers: [{ provide: DIALOG_DATA, useValue: '' }],
     });
 
     const create = (url: string) =>
         (spectator = createComponent({
-            providers: [{ provide: MAT_DIALOG_DATA, useValue: url }],
+            providers: [{ provide: DIALOG_DATA, useValue: url }],
         }));
 
     it('renders an iframe pointing at the embedded url', () => {

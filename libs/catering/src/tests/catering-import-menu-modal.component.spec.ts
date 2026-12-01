@@ -1,9 +1,9 @@
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { CateringItem, DialogEvent } from '@placeos/common';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { MockComponent } from 'ng-mocks';
 
+import { SpinnerComponent } from 'libs/components/src/lib/controls/spinner.component';
 import { CateringImportMenuModalComponent } from '../lib/catering-import-menu-modal.component';
 
 describe('CateringImportMenuModalComponent', () => {
@@ -11,7 +11,7 @@ describe('CateringImportMenuModalComponent', () => {
     const createComponent = createComponentFactory({
         component: CateringImportMenuModalComponent,
         declarations: [MockComponent(IconComponent)],
-        imports: [MatProgressSpinnerModule],
+        imports: [SpinnerComponent],
     });
 
     beforeEach(() => (spectator = createComponent()));
