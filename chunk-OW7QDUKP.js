@@ -5986,15 +5986,15 @@ function isEmptyUser(user) {
 // libs/common/src/lib/version.ts
 var VERSION = {
   "dirty": false,
-  "raw": "5187d76",
-  "hash": "5187d76",
+  "raw": "7fafed3",
+  "hash": "7fafed3",
   "distance": null,
   "tag": null,
   "semver": null,
-  "suffix": "5187d76",
+  "suffix": "7fafed3",
   "semverString": null,
   "version": "1.12.0",
-  "time": 1796090169715
+  "time": 1796091723201
 };
 
 // libs/common/src/lib/placeos.ts
@@ -7860,5 +7860,5 @@ export {
   settingSignal,
   SettingsService
 };
-//# debugId=848257a9-1f2c-59cb-8a80-c52f400eae57
-//# sourceMappingURL=chunk-GKOECNWY.js.map
+//# debugId=bd620dcd-21dd-54ed-85bd-935d378eb568
+//# sourceMappingURL=chunk-OW7QDUKP.js.map

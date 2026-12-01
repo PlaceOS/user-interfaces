@@ -4,10 +4,10 @@ import {
   ProgressBarComponent,
   generateMockSpace,
   subDays
-} from "./chunk-TPDVVKUN.js";
+} from "./chunk-UYSIJBJD.js";
 import {
   TranslatePipe
-} from "./chunk-V7EELLWE.js";
+} from "./chunk-7QKUMFCO.js";
 import "./chunk-KKLYI7EZ.js";
 import "./chunk-VCWQKJEP.js";
 import "./chunk-QS575AXT.js";
@@ -35,7 +35,7 @@ import {
   serviceWorkerUpdate,
   setMocks,
   toQueryString
-} from "./chunk-6WCS4HPQ.js";
+} from "./chunk-S2DR6YW5.js";
 import {
   AsyncHandler,
   Bp,
@@ -73,7 +73,7 @@ import {
   user_groups_failed,
   user_groups_loaded,
   xi
-} from "./chunk-GKOECNWY.js";
+} from "./chunk-OW7QDUKP.js";
 import {
   toasts
 } from "./chunk-IEWRU5F6.js";
@@ -1403,6 +1403,7 @@ var AuthorisedUserGuard = class _AuthorisedUserGuard {
 // libs/components/src/lib/controls/ripple.ts
 var RIPPLE_MS = 500;
 var _installed = /* @__PURE__ */ new WeakSet();
+var _timers = /* @__PURE__ */ new WeakMap();
 function installRipple(doc) {
   if (_installed.has(doc))
     return;
@@ -1416,13 +1417,14 @@ function installRipple(doc) {
     }
     const rect = host.getBoundingClientRect();
     const size = Math.hypot(rect.width, rect.height) * 2;
-    const wave = doc.createElement("span");
-    wave.className = "ripple-wave";
-    wave.style.width = wave.style.height = `${size}px`;
-    wave.style.left = `${event.clientX - rect.left - size / 2}px`;
-    wave.style.top = `${event.clientY - rect.top - size / 2}px`;
-    host.appendChild(wave);
-    setTimeout(() => wave.remove(), RIPPLE_MS);
+    host.style.setProperty("--ripple-size", `${size}px`);
+    host.style.setProperty("--ripple-x", `${event.clientX - rect.left - size / 2}px`);
+    host.style.setProperty("--ripple-y", `${event.clientY - rect.top - size / 2}px`);
+    host.classList.remove("rippling");
+    void host.offsetWidth;
+    host.classList.add("rippling");
+    clearTimeout(_timers.get(host));
+    _timers.set(host, setTimeout(() => host.classList.remove("rippling"), RIPPLE_MS));
   }, { passive: true });
 }
 
@@ -11014,11 +11016,11 @@ function mocksInit() {
 // apps/caterer-ui/src/app/app.component.ts
 var AppComponent_Defer_6_DepsFn = () => [
   /* @ts-ignore */
-  import("./chat.component-6UTM5BUX.js").then((m) => m.ChatComponent)
+  import("./chat.component-XL3FT37K.js").then((m) => m.ChatComponent)
 ];
 var AppComponent_Defer_11_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-QMOD7LQT.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-DS3XWEOU.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
 function AppComponent_Defer_4_Template(rf, ctx) {
   if (rf & 1) {
@@ -11083,9 +11085,9 @@ var AppComponent = class _AppComponent {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./chat.component-6UTM5BUX.js").then((m) => m.ChatComponent),
+    import("./chat.component-XL3FT37K.js").then((m) => m.ChatComponent),
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-QMOD7LQT.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-DS3XWEOU.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (ChatComponent, SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -11133,7 +11135,7 @@ var environment = {
 };
 
 // apps/caterer-ui/src/app/app.routes.ts
-var loadCatering = () => import("./catering.component-RVZNWOHQ.js").then((m) => m.CateringComponent);
+var loadCatering = () => import("./catering.component-Z24UUJUZ.js").then((m) => m.CateringComponent);
 var routes = [
   {
     path: "unauthorised",
@@ -11173,5 +11175,5 @@ if (environment.production) {
   enableProdMode();
 }
 bootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err));
-//# debugId=9f7f9735-176e-5486-8047-45c4534b6d72
+//# debugId=d9ad51e0-4b9c-5080-9cfa-23ee95988114
 //# sourceMappingURL=main.js.map
