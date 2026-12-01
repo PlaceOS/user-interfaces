@@ -4,10 +4,10 @@ import {
   ProgressBarComponent,
   generateMockSpace,
   subDays
-} from "./chunk-ZCBIQCDS.js";
+} from "./chunk-JS4CB7UU.js";
 import {
   TranslatePipe
-} from "./chunk-S3SOQHEL.js";
+} from "./chunk-AHQUYITB.js";
 import "./chunk-KKLYI7EZ.js";
 import "./chunk-VCWQKJEP.js";
 import "./chunk-QS575AXT.js";
@@ -35,7 +35,7 @@ import {
   serviceWorkerUpdate,
   setMocks,
   toQueryString
-} from "./chunk-WMFECITC.js";
+} from "./chunk-2G2KVFB7.js";
 import {
   AsyncHandler,
   Bp,
@@ -73,7 +73,7 @@ import {
   user_groups_failed,
   user_groups_loaded,
   xi
-} from "./chunk-M7EFLJZ5.js";
+} from "./chunk-HWHPU6TA.js";
 import {
   toasts
 } from "./chunk-IEWRU5F6.js";
@@ -11016,11 +11016,11 @@ function mocksInit() {
 // apps/caterer-ui/src/app/app.component.ts
 var AppComponent_Defer_6_DepsFn = () => [
   /* @ts-ignore */
-  import("./chat.component-VUC5CCD6.js").then((m) => m.ChatComponent)
+  import("./chat.component-7OTXACSO.js").then((m) => m.ChatComponent)
 ];
 var AppComponent_Defer_11_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-HWL5G4HG.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-ZZOJXKJF.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
 function AppComponent_Defer_4_Template(rf, ctx) {
   if (rf & 1) {
@@ -11085,9 +11085,9 @@ var AppComponent = class _AppComponent {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./chat.component-VUC5CCD6.js").then((m) => m.ChatComponent),
+    import("./chat.component-7OTXACSO.js").then((m) => m.ChatComponent),
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-HWL5G4HG.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-ZZOJXKJF.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (ChatComponent, SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -11135,7 +11135,7 @@ var environment = {
 };
 
 // apps/caterer-ui/src/app/app.routes.ts
-var loadCatering = () => import("./catering.component-BPRDP2EU.js").then((m) => m.CateringComponent);
+var loadCatering = () => import("./catering.component-GEJCUHDR.js").then((m) => m.CateringComponent);
 var routes = [
   {
     path: "unauthorised",

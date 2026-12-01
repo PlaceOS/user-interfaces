@@ -21,6 +21,7 @@ import {
   inject,
   input,
   setClassMetadata,
+  signal,
   ɵsetClassDebugInfo,
   ɵɵdefineComponent,
   ɵɵdefineDirective,
@@ -89,7 +90,13 @@ var FALLBACK = {
 };
 var TooltipPanelComponent = class _TooltipPanelComponent {
   constructor() {
-    this.text = "";
+    this.text = signal(
+      "",
+      ...ngDevMode ? [{ debugName: "text" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
   }
   static {
     this.\u0275fac = function TooltipPanelComponent_Factory(__ngFactoryType__) {
@@ -102,7 +109,7 @@ var TooltipPanelComponent = class _TooltipPanelComponent {
         \u0275\u0275text(0);
       }
       if (rf & 2) {
-        \u0275\u0275textInterpolate(ctx.text);
+        \u0275\u0275textInterpolate(ctx.text());
       }
     }, encapsulation: 2 });
   }
@@ -112,13 +119,13 @@ var TooltipPanelComponent = class _TooltipPanelComponent {
     type: Component,
     args: [{
       selector: "app-tooltip-panel",
-      template: `{{ text }}`,
+      template: `{{ text() }}`,
       host: { class: "tooltip-panel", "aria-hidden": "true" }
     }]
   }], null, null);
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(TooltipPanelComponent, { className: "TooltipPanelComponent", filePath: "libs/components/src/lib/controls/tooltip.directive.ts", lineNumber: 88 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(TooltipPanelComponent, { className: "TooltipPanelComponent", filePath: "libs/components/src/lib/controls/tooltip.directive.ts", lineNumber: 89 });
 })();
 var TooltipDirective = class _TooltipDirective {
   constructor() {
@@ -184,7 +191,6 @@ var TooltipDirective = class _TooltipDirective {
     }
     this._panel = this._overlay_ref.attach(new ComponentPortal(TooltipPanelComponent));
     this._setText(text);
-    this._overlay_ref.updatePosition();
   }
   hide() {
     this._overlay_ref?.detach();
@@ -198,8 +204,9 @@ var TooltipDirective = class _TooltipDirective {
     this._overlay_ref?.dispose();
   }
   _setText(text) {
-    this._panel.instance.text = text;
+    this._panel.instance.text.set(text);
     this._panel.changeDetectorRef.detectChanges();
+    this._overlay_ref.updatePosition();
   }
   static {
     this.\u0275fac = function TooltipDirective_Factory(__ngFactoryType__) {
@@ -241,5 +248,5 @@ var TooltipDirective = class _TooltipDirective {
 export {
   TooltipDirective
 };
-//# debugId=7d845e16-9f9a-5636-8871-951bfbd1c49e
-//# sourceMappingURL=chunk-2GN4ZFZ2.js.map
+//# debugId=a3950864-f042-52a6-a5cd-92250d4e4023
+//# sourceMappingURL=chunk-PCWBJF4F.js.map
