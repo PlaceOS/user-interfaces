@@ -509,6 +509,26 @@ describe('ExploreParkingService', () => {
         expect(bookings.confirmPost).toHaveBeenCalled();
     });
 
+    it('should name a parking space asset by its identifier', async () => {
+        clearToasts();
+        const bookings = spectator.inject(BookingFormService);
+        (bookings.model as any).set({});
+        const space = { id: 'asset-1', identifier: 'Bay 7', zone_id: 'lvl-1' };
+
+        await internals()._bookSpace(space, 'free');
+
+        expect(bookings.model()).toEqual(
+            expect.objectContaining({
+                asset_id: 'asset-1',
+                asset_name: 'Bay 7',
+                description: 'Bay 7',
+            }),
+        );
+        expect(toasts().map(({ message }) => message)).toEqual([
+            'EXPLORE.PARKING_BOOKING_SUCCESS',
+        ]);
+    });
+
     it('should show a failed booking and pass the error on', async () => {
         clearToasts();
         const error = { message: 'Conflicting booking' };
