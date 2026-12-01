@@ -3,13 +3,13 @@ import {
   execute_messages,
   installBindingDebugHooks,
   records_by_key
-} from "./chunk-2NT6AXXP.js";
+} from "./chunk-4SYC3LOK.js";
 import {
   DebugPanelResize
 } from "./chunk-TS35A66M.js";
 import {
   TooltipDirective
-} from "./chunk-MPGNJ6DJ.js";
+} from "./chunk-P3UU2FHS.js";
 import "./chunk-GTFL6VP5.js";
 import "./chunk-3MB5JKS4.js";
 import "./chunk-ITMH4PWK.js";
@@ -17,12 +17,12 @@ import "./chunk-EMTKG6LU.js";
 import "./chunk-QWD2RBH6.js";
 import {
   Clipboard
-} from "./chunk-JWZGOHJM.js";
+} from "./chunk-KW42ROGJ.js";
 import {
   AsyncHandler,
   HotkeysService,
   Ua
-} from "./chunk-7VOSEZG6.js";
+} from "./chunk-4KTQF4WK.js";
 import "./chunk-SH3SXK3M.js";
 import {
   IconComponent
@@ -1909,4 +1909,4 @@ export {
   pairExecuteMessages
 };
 //# debugId=9d39df5a-f078-5a19-8148-55ddac43a12e
-//# sourceMappingURL=binding-debug-panel.component-NLZ5XUCW.js.map
+//# sourceMappingURL=binding-debug-panel.component-25FRQOQM.js.map
