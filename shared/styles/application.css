@@ -1534,8 +1534,14 @@ app-progress-bar {
     overflow: hidden;
 }
 
-.ripple-wave {
+/* The ripple is a pseudo-element, so the children of the element do not change */
+:where([ripple]).rippling::after {
+    content: '';
     position: absolute;
+    top: var(--ripple-y);
+    left: var(--ripple-x);
+    width: var(--ripple-size);
+    height: var(--ripple-size);
     border-radius: 50%;
     background-color: currentColor;
     opacity: 0.12;

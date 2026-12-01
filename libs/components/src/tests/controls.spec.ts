@@ -12,6 +12,7 @@ import {
 
 import { ChipListComponent } from '../lib/controls/chip-list.component';
 import { OptionComponent } from '../lib/controls/option.component';
+import { installRipple } from '../lib/controls/ripple';
 import { SelectComponent } from '../lib/controls/select.component';
 import { attachToastOutlet } from '../lib/controls/toast-outlet';
 
@@ -95,5 +96,22 @@ describe('attachToastOutlet', () => {
         TestBed.inject(Dialog).open(EmptyDialogComponent);
         const host = document.querySelector('.toast-pane')!.parentElement!;
         expect(host.parentElement!.lastElementChild).toBe(host);
+    });
+});
+
+describe('installRipple', () => {
+    it('should show the ripple without a new child element', () => {
+        installRipple(document);
+        const button = document.createElement('button');
+        button.setAttribute('ripple', '');
+        button.innerHTML = '<span>Label</span><span>Box</span>';
+        document.body.append(button);
+        button.lastElementChild!.dispatchEvent(
+            new MouseEvent('pointerdown', { bubbles: true }),
+        );
+        // A new last child would change `space-x-*` margins during the press
+        expect(button.classList).toContain('rippling');
+        expect(button.children).toHaveLength(2);
+        button.remove();
     });
 });
