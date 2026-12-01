@@ -3,7 +3,7 @@ import {
   OptionComponent,
   SpinnerComponent,
   toSignal
-} from "./chunk-ABS6O7PY.js";
+} from "./chunk-R76JNTDV.js";
 import {
   FormFieldComponent
 } from "./chunk-SG3ANL33.js";
@@ -17,23 +17,23 @@ import {
 } from "./chunk-AVB434PZ.js";
 import {
   RemoteSetupService
-} from "./chunk-POZQ4ROD.js";
+} from "./chunk-574U6FTL.js";
 import {
   AnnounceDirective,
   CONTROL_STORE_KEY
-} from "./chunk-JHQRJ6EF.js";
+} from "./chunk-J6E7HC5D.js";
 import {
   TranslatePipe
-} from "./chunk-WPFALRQQ.js";
+} from "./chunk-4Y7JTXBK.js";
 import "./chunk-BK752FLA.js";
 import {
   OrganisationService
-} from "./chunk-TQUOGCB6.js";
+} from "./chunk-MQUQZQSU.js";
 import {
   Ra,
   Space,
   VERSION
-} from "./chunk-3XZVMM46.js";
+} from "./chunk-464MFBHK.js";
 import {
   ActiveDescendantKeyManager
 } from "./chunk-VDB2KPKK.js";
@@ -1358,7 +1358,7 @@ var _AutocompleteTriggerDirective = class _AutocompleteTriggerDirective {
       this.close();
     } else if (event.key === "Enter" && ((_a = this._key_manager) == null ? void 0 : _a.activeItem)) {
       event.preventDefault();
-      this._key_manager.activeItem.pickOption();
+      this._key_manager.activeItem.click();
     } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       this.open();
       (_b = this._key_manager) == null ? void 0 : _b.onKeydown(event);
@@ -2091,5 +2091,5 @@ var BootstrapComponent = _BootstrapComponent;
 export {
   BootstrapComponent
 };
-//# debugId=e70741e9-09eb-5d61-b57a-8cb9f3d539d6
-//# sourceMappingURL=bootstrap.component-SDGZ76WE.js.map
+//# debugId=f6d38121-cfdf-56fa-8ff5-72944a003a01
+//# sourceMappingURL=bootstrap.component-DZGXPPED.js.map

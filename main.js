@@ -3,15 +3,15 @@ import {
   REMOTE_SETUP_MODULE,
   RemoteSetupService,
   remoteSetupCommandBinding
-} from "./chunk-POZQ4ROD.js";
-import "./chunk-I5ZCX3IC.js";
+} from "./chunk-574U6FTL.js";
+import "./chunk-CAFLUT7Q.js";
 import {
   AnnounceDirective,
   CONTROL_STORE_KEY
-} from "./chunk-JHQRJ6EF.js";
+} from "./chunk-J6E7HC5D.js";
 import {
   TranslatePipe
-} from "./chunk-WPFALRQQ.js";
+} from "./chunk-4Y7JTXBK.js";
 import "./chunk-BK752FLA.js";
 import {
   LazySentryErrorHandler,
@@ -36,7 +36,7 @@ import {
   serviceWorkerUpdate,
   setMocks,
   toQueryString
-} from "./chunk-TQUOGCB6.js";
+} from "./chunk-MQUQZQSU.js";
 import {
   AsyncHandler,
   Bp,
@@ -71,7 +71,7 @@ import {
   unique,
   user_groups_failed,
   user_groups_loaded
-} from "./chunk-3XZVMM46.js";
+} from "./chunk-464MFBHK.js";
 import "./chunk-VDB2KPKK.js";
 import {
   toasts
@@ -1242,7 +1242,7 @@ function provideControls() {
         if (!toasts().length)
           return;
         watcher.destroy();
-        import("./toast-outlet-AQ3PYRB7.js").then(({ attachToastOutlet }) => attachToastOutlet(injector), (error) => console.error("Failed to load the toasts", error));
+        import("./toast-outlet-ESN7PWFA.js").then(({ attachToastOutlet }) => attachToastOutlet(injector), (error) => console.error("Failed to load the toasts", error));
       }, __spreadProps(__spreadValues({}, ngDevMode ? { debugName: "watcher" } : (
         /* istanbul ignore next */
         {}
@@ -10923,7 +10923,7 @@ function controlRemoteSetup(router) {
 // apps/control/src/app/app.component.ts
 var AppComponent_Defer_2_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-4JLLSMRC.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-BPF7P62P.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
 function AppComponent_Defer_0_Template(rf, ctx) {
   if (rf & 1) {
@@ -10967,7 +10967,7 @@ var AppComponent = _AppComponent;
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-4JLLSMRC.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-BPF7P62P.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -11040,22 +11040,22 @@ var routes = [
   { path: "unauthorised", component: UnauthorisedComponent },
   {
     path: "bootstrap",
-    loadComponent: () => import("./bootstrap.component-SDGZ76WE.js").then((m) => m.BootstrapComponent),
+    loadComponent: () => import("./bootstrap.component-DZGXPPED.js").then((m) => m.BootstrapComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "panel/:system",
-    loadComponent: () => import("./main-view.component-DKSHJBTT.js").then((m) => m.ControlMainViewComponent),
+    loadComponent: () => import("./main-view.component-RI5UIRHY.js").then((m) => m.ControlMainViewComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     matcher: tabbedRouteMatcher,
-    loadComponent: () => import("./tabbed-view.component-GLNCYMDR.js").then((m) => m.ControlTabbedViewComponent),
+    loadComponent: () => import("./tabbed-view.component-76VF6LT4.js").then((m) => m.ControlTabbedViewComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "panel/:system/call",
-    loadComponent: () => import("./video-call-view.component-PWA75CD2.js").then((m) => m.ControlVideoCallViewComponent),
+    loadComponent: () => import("./video-call-view.component-RZHKLWSQ.js").then((m) => m.ControlVideoCallViewComponent),
     canActivate: [AuthorisedUserGuard]
   },
   { path: "**", redirectTo: "bootstrap" }

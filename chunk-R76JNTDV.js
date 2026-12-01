@@ -1,6 +1,6 @@
 import {
   i18n
-} from "./chunk-3XZVMM46.js";
+} from "./chunk-464MFBHK.js";
 import {
   Component,
   DestroyRef,
@@ -280,6 +280,13 @@ var _OptionComponent = class _OptionComponent {
     if (!this.disabled)
       this._host.pick(this);
   }
+  /**
+   * Pick the option from the keyboard. It clicks the option, so a
+   * `(click)` handler on the `app-option` runs as it does for the mouse.
+   */
+  click() {
+    this._element.nativeElement.click();
+  }
   setActiveStyles() {
     var _a, _b;
     this.active.set(true);
@@ -355,5 +362,5 @@ export {
   OptionComponent,
   toSignal
 };
-//# debugId=fcacbedf-5d9b-5732-aea2-14fe3b1c9da3
-//# sourceMappingURL=chunk-ABS6O7PY.js.map
+//# debugId=5cbf9e64-13c4-517c-af55-1e0f34192662
+//# sourceMappingURL=chunk-R76JNTDV.js.map

@@ -5597,15 +5597,15 @@ var DEFAULT_SETTINGS = {
 // libs/common/src/lib/version.ts
 var VERSION = {
   "dirty": false,
-  "raw": "93b32a9",
-  "hash": "93b32a9",
+  "raw": "5187d76",
+  "hash": "5187d76",
   "distance": null,
   "tag": null,
   "semver": null,
-  "suffix": "93b32a9",
+  "suffix": "5187d76",
   "semverString": null,
   "version": "1.12.0",
-  "time": 1796022095154
+  "time": 1796090296812
 };
 
 // libs/common/src/lib/placeos.ts
@@ -7581,5 +7581,5 @@ export {
   themedLogo,
   SettingsService
 };
-//# debugId=9d131e82-dcad-5900-a62e-d670e6833154
-//# sourceMappingURL=chunk-3XZVMM46.js.map
+//# debugId=65435ef6-db97-5491-8120-cf592ae287b6
+//# sourceMappingURL=chunk-464MFBHK.js.map
