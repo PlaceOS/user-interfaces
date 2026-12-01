@@ -1,1 +1,0 @@
-import{t as Io}from"./main-5FOMAFXR.js";function n(){Io(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
