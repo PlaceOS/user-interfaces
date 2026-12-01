@@ -1,0 +1,1 @@
+import{t as Io}from"./main-ALFGCHW7.js";function n(){Io(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
