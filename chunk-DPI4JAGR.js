@@ -1,11 +1,11 @@
 import {
   OrganisationService
-} from "./chunk-XLAIXH25.js";
+} from "./chunk-KN5Q4F6Z.js";
 import {
   Ia,
   Space,
   Ua
-} from "./chunk-WQTX2YM4.js";
+} from "./chunk-G4OW6CUH.js";
 import {
   Pipe,
   setClassMetadata,
@@ -151,4 +151,4 @@ export {
   SpacePipe
 };
 //# debugId=6b7c9328-7b5c-50ed-952e-f8c9619b44d9
-//# sourceMappingURL=chunk-4Z7LG5BK.js.map
+//# sourceMappingURL=chunk-DPI4JAGR.js.map

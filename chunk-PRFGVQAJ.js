@@ -1,6 +1,6 @@
 import {
   LocaleService
-} from "./chunk-WQTX2YM4.js";
+} from "./chunk-G4OW6CUH.js";
 import {
   LiveAnnouncer
 } from "./chunk-VDB2KPKK.js";
@@ -67,4 +67,4 @@ export {
   CONTROL_STORE_KEY
 };
 //# debugId=da5c3109-98c2-5b4c-ba2e-d4610602744a
-//# sourceMappingURL=chunk-TSPFHNOS.js.map
+//# sourceMappingURL=chunk-PRFGVQAJ.js.map
