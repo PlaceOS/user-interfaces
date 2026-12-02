@@ -1,16 +1,22 @@
 import {
   onPageTransitionCreated
-} from "./chunk-HZPDZPAY.js";
+} from "./chunk-VDBVUDJR.js";
 import {
-  MatProgressBar,
-  MatProgressBarModule
-} from "./chunk-BHKTOFB6.js";
+  ProgressBarComponent
+} from "./chunk-4JVTFDR3.js";
 import {
   AnnounceDirective
-} from "./chunk-34Y3PJP6.js";
+} from "./chunk-QCCXYXBX.js";
 import {
   KeyboardShortcutsService
-} from "./chunk-OJM52QKU.js";
+} from "./chunk-YO6FSZ44.js";
+import "./chunk-BTODXMEH.js";
+import "./chunk-7JR6FFZI.js";
+import "./chunk-ZNCJ4HYY.js";
+import "./chunk-STTMLIJ6.js";
+import {
+  TranslatePipe
+} from "./chunk-UVGGKRO6.js";
 import {
   AsyncHandler,
   GroupPermission,
@@ -43,20 +49,20 @@ import {
   user_groups_loaded,
   waitForOnline,
   watchUserGroupSync
-} from "./chunk-CQDP6TCH.js";
-import {
-  TranslatePipe
-} from "./chunk-V6W6KLSG.js";
-import {
-  IconComponent
-} from "./chunk-OCRUIWUS.js";
-import "./chunk-XCUQAAEL.js";
+} from "./chunk-HPWTR5KO.js";
 import {
   LocaleService,
   firstTruthyValueFrom,
   log
-} from "./chunk-JX26TFGZ.js";
-import "./chunk-C474S4JC.js";
+} from "./chunk-65UQMLW5.js";
+import {
+  IconComponent
+} from "./chunk-N4PG4TT5.js";
+import "./chunk-DUD4XUF7.js";
+import {
+  toasts
+} from "./chunk-TSI22YJE.js";
+import "./chunk-5IEOQCCI.js";
 import {
   Router,
   RouterLink,
@@ -66,9 +72,11 @@ import {
   withHashLocation,
   withNavigationErrorHandler,
   withViewTransitions
-} from "./chunk-EWNKJBAV.js";
+} from "./chunk-FWZSCTN4.js";
 import {
   Component,
+  DOCUMENT,
+  EnvironmentInjector,
   ErrorHandler,
   Injectable,
   Injector,
@@ -78,7 +86,9 @@ import {
   effect,
   enableProdMode,
   inject,
+  makeEnvironmentProviders,
   provideAppInitializer,
+  provideEnvironmentInitializer,
   provideHttpClient,
   provideZonelessChangeDetection,
   setClassMetadata,
@@ -119,8 +129,11 @@ import {
   ɵɵtext,
   ɵɵtextInterpolate,
   ɵɵtextInterpolate1
-} from "./chunk-J4V3B3VF.js";
-import "./chunk-RQBZITXC.js";
+} from "./chunk-KJTKPT5M.js";
+import {
+  __spreadProps,
+  __spreadValues
+} from "./chunk-RQBZITXC.js";
 
 // libs/components/src/lib/global-banner.component.ts
 function GlobalBannerComponent_Conditional_0_Template(rf, ctx) {
@@ -264,7 +277,7 @@ var GlobalBannerComponent = class _GlobalBannerComponent {
     };
   }
   static {
-    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _GlobalBannerComponent, selectors: [["global-banner"]], decls: 2, vars: 2, consts: [[1, "flex", "w-full", "items-center", "space-x-4", "p-4", "print:hidden", 3, "bg-info", "text-info-content", "bg-warning", "text-warning-content", "bg-error", "text-error-content"], ["aria-hidden", "true", 1, "environment-bar", "top-0", "print:hidden"], ["aria-hidden", "true", 1, "environment-bar", "bottom-0", "print:hidden"], [1, "flex", "w-full", "items-center", "space-x-4", "p-4", "print:hidden"], ["aria-hidden", "true", 1, "text-2xl"], ["role", "alert", 1, "flex-1"], ["announce", "", 1, "flex-1"], ["icon", "", "matRipple", "", 3, "click"]], template: function GlobalBannerComponent_Template(rf, ctx) {
+    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _GlobalBannerComponent, selectors: [["global-banner"]], decls: 2, vars: 2, consts: [[1, "flex", "w-full", "items-center", "space-x-4", "p-4", "print:hidden", 3, "bg-info", "text-info-content", "bg-warning", "text-warning-content", "bg-error", "text-error-content"], ["aria-hidden", "true", 1, "environment-bar", "top-0", "print:hidden"], ["aria-hidden", "true", 1, "environment-bar", "bottom-0", "print:hidden"], [1, "flex", "w-full", "items-center", "space-x-4", "p-4", "print:hidden"], ["aria-hidden", "true", 1, "text-2xl"], ["role", "alert", 1, "flex-1"], ["announce", "", 1, "flex-1"], ["icon", "", "ripple", "", 3, "click"]], template: function GlobalBannerComponent_Template(rf, ctx) {
       if (rf & 1) {
         \u0275\u0275conditionalCreate(0, GlobalBannerComponent_Conditional_0_Template, 2, 4);
         \u0275\u0275conditionalCreate(1, GlobalBannerComponent_Conditional_1_Template, 9, 17, "div", 0);
@@ -320,7 +333,7 @@ var GlobalBannerComponent = class _GlobalBannerComponent {
                 }
                 <button
                     icon
-                    matRipple
+                    ripple
                     [attr.aria-label]="'COMMON.CLOSE' | translate"
                     (click)="close()"
                 >
@@ -459,7 +472,7 @@ var ServiceWorkerUpdateCardComponent = class _ServiceWorkerUpdateCardComponent {
 // libs/components/src/lib/global-loading.component.ts
 var NativeDomainOverlayLoaderComponent_Conditional_0_Defer_1_DepsFn = () => [
   /* @ts-ignore */
-  import("./native-domain-overlay.component-ZT7AW5H5.js").then((m) => m.NativeDomainOverlayComponent)
+  import("./native-domain-overlay.component-USW3G7OI.js").then((m) => m.NativeDomainOverlayComponent)
 ];
 function NativeDomainOverlayLoaderComponent_Conditional_0_Defer_0_Template(rf, ctx) {
   if (rf & 1) {
@@ -523,7 +536,7 @@ function GlobalLoadingComponent_Conditional_2_Conditional_2_Template(rf, ctx) {
     \u0275\u0275text(2);
     \u0275\u0275elementEnd()();
     \u0275\u0275elementStart(3, "div", 8);
-    \u0275\u0275element(4, "mat-progress-bar", 9);
+    \u0275\u0275element(4, "app-progress-bar", 9);
     \u0275\u0275pipe(5, "translate");
     \u0275\u0275elementEnd();
   }
@@ -587,7 +600,7 @@ var NativeDomainOverlayLoaderComponent = class _NativeDomainOverlayLoaderCompone
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(NativeDomainOverlayLoaderComponent, () => [
     /* @ts-ignore */
-    import("./native-domain-overlay.component-ZT7AW5H5.js").then((m) => m.NativeDomainOverlayComponent)
+    import("./native-domain-overlay.component-USW3G7OI.js").then((m) => m.NativeDomainOverlayComponent)
   ], (NativeDomainOverlayComponent) => {
     setClassMetadata(NativeDomainOverlayLoaderComponent, [{
       type: Component,
@@ -718,7 +731,7 @@ var GlobalLoadingComponent = class _GlobalLoadingComponent extends AsyncHandler 
     })();
   }
   static {
-    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _GlobalLoadingComponent, selectors: [["global-loading"]], features: [\u0275\u0275InheritDefinitionFeature], decls: 4, vars: 2, consts: [["role", "alert", 1, "bg-error", "fixed", "top-2", "left-1/2", "z-9999", "-translate-x-1/2", "rounded-3xl", "px-4", "py-2", "text-xs", "text-white", "shadow-sm"], ["loader", "", 1, "bg-base-300", "pointer-events-auto", "fixed", "inset-0", "z-9998", "flex", "flex-col", "items-center", "justify-end", "space-y-2", "p-4", 3, "background-image"], ["loader", "", 1, "bg-base-300", "pointer-events-auto", "fixed", "inset-0", "z-9998", "flex", "flex-col", "items-center", "justify-end", "space-y-2", "p-4"], [1, "border-base-300", "bg-base-100", "w-[24rem]", "max-w-[calc(100vw-2rem)]", "rounded-lg", "border", "p-4", "text-center", "text-xs", "shadow-sm"], ["initialisation-error", "", "role", "alert"], ["type", "button", 1, "bg-primary", "text-primary-content", "mt-3", "rounded", "px-4", "py-2", 3, "click"], [1, "border-base-300", "bg-base-100", "w-[24rem]", "max-w-[calc(100vw-2rem)]", "rounded-lg", "border", "p-2", "text-center", "text-xs", "shadow-sm"], ["role", "status", 1, "text-center", "font-mono"], [1, "border-base-300", "w-[24rem]", "max-w-[calc(100vw-2rem)]", "overflow-hidden", "rounded-full", "border", "shadow-sm"], ["mode", "indeterminate", 1, "scale-150", "rounded-sm"]], template: function GlobalLoadingComponent_Template(rf, ctx) {
+    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _GlobalLoadingComponent, selectors: [["global-loading"]], features: [\u0275\u0275InheritDefinitionFeature], decls: 4, vars: 2, consts: [["role", "alert", 1, "bg-error", "fixed", "top-2", "left-1/2", "z-9999", "-translate-x-1/2", "rounded-3xl", "px-4", "py-2", "text-xs", "text-white", "shadow-sm"], ["loader", "", 1, "bg-base-300", "pointer-events-auto", "fixed", "inset-0", "z-9998", "flex", "flex-col", "items-center", "justify-end", "space-y-2", "p-4", 3, "background-image"], ["loader", "", 1, "bg-base-300", "pointer-events-auto", "fixed", "inset-0", "z-9998", "flex", "flex-col", "items-center", "justify-end", "space-y-2", "p-4"], [1, "border-base-300", "bg-base-100", "w-[24rem]", "max-w-[calc(100vw-2rem)]", "rounded-lg", "border", "p-4", "text-center", "text-xs", "shadow-sm"], ["initialisation-error", "", "role", "alert"], ["type", "button", 1, "bg-primary", "text-primary-content", "mt-3", "rounded", "px-4", "py-2", 3, "click"], [1, "border-base-300", "bg-base-100", "w-[24rem]", "max-w-[calc(100vw-2rem)]", "rounded-lg", "border", "p-2", "text-center", "text-xs", "shadow-sm"], ["role", "status", 1, "text-center", "font-mono"], [1, "border-base-300", "w-[24rem]", "max-w-[calc(100vw-2rem)]", "overflow-hidden", "rounded-full", "border", "shadow-sm"], [1, "scale-150", "rounded-sm"]], template: function GlobalLoadingComponent_Template(rf, ctx) {
       if (rf & 1) {
         \u0275\u0275element(0, "native-domain-overlay-loader");
         \u0275\u0275conditionalCreate(1, GlobalLoadingComponent_Conditional_1_Template, 3, 3, "div", 0);
@@ -732,8 +745,7 @@ var GlobalLoadingComponent = class _GlobalLoadingComponent extends AsyncHandler 
         \u0275\u0275conditional(ctx.visible() ? 2 : -1);
       }
     }, dependencies: [
-      MatProgressBarModule,
-      MatProgressBar,
+      ProgressBarComponent,
       NativeDomainOverlayLoaderComponent,
       ServiceWorkerUpdateCardComponent,
       TranslatePipe
@@ -785,18 +797,17 @@ var GlobalLoadingComponent = class _GlobalLoadingComponent extends AsyncHandler 
                     <div
                         class="border-base-300 w-[24rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-full border shadow-sm"
                     >
-                        <mat-progress-bar
-                            mode="indeterminate"
+                        <app-progress-bar
                             class="scale-150 rounded-sm"
                             [attr.aria-label]="'COMMON.LOADING' | translate"
-                        ></mat-progress-bar>
+                        ></app-progress-bar>
                     </div>
                 }
             </div>
         }
         <placeos-service-worker-update-card />
     `, imports: [
-      MatProgressBarModule,
+      ProgressBarComponent,
       NativeDomainOverlayLoaderComponent,
       ServiceWorkerUpdateCardComponent,
       TranslatePipe
@@ -804,7 +815,7 @@ var GlobalLoadingComponent = class _GlobalLoadingComponent extends AsyncHandler 
   }], null, null);
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(GlobalLoadingComponent, { className: "GlobalLoadingComponent", filePath: "libs/components/src/lib/global-loading.component.ts", lineNumber: 164 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(GlobalLoadingComponent, { className: "GlobalLoadingComponent", filePath: "libs/components/src/lib/global-loading.component.ts", lineNumber: 163 });
 })();
 
 // libs/components/src/lib/redirect.component.ts
@@ -1063,14 +1074,61 @@ var AuthorisedUserGuard = class _AuthorisedUserGuard {
   }], null, null);
 })();
 
+// libs/components/src/lib/controls/ripple.ts
+var RIPPLE_MS = 500;
+var _installed = /* @__PURE__ */ new WeakSet();
+var _timers = /* @__PURE__ */ new WeakMap();
+function installRipple(doc) {
+  if (_installed.has(doc))
+    return;
+  _installed.add(doc);
+  const reduce_motion = doc.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)");
+  doc.addEventListener("pointerdown", (event) => {
+    const target = event.target;
+    const host = target?.closest?.("[ripple]");
+    if (!host || host.getAttribute("ripple") === "false" || host.matches(':disabled, [disabled]:not([disabled="false"])') || reduce_motion?.matches) {
+      return;
+    }
+    const rect = host.getBoundingClientRect();
+    const size = Math.hypot(rect.width, rect.height) * 2;
+    host.style.setProperty("--ripple-size", `${size}px`);
+    host.style.setProperty("--ripple-x", `${event.clientX - rect.left - size / 2}px`);
+    host.style.setProperty("--ripple-y", `${event.clientY - rect.top - size / 2}px`);
+    host.classList.remove("rippling");
+    void host.offsetWidth;
+    host.classList.add("rippling");
+    clearTimeout(_timers.get(host));
+    _timers.set(host, setTimeout(() => host.classList.remove("rippling"), RIPPLE_MS));
+  }, { passive: true });
+}
+
+// libs/components/src/lib/controls/provide-controls.ts
+function provideControls() {
+  return makeEnvironmentProviders([
+    provideEnvironmentInitializer(() => {
+      installRipple(inject(DOCUMENT));
+      const injector = inject(EnvironmentInjector);
+      const watcher = effect(() => {
+        if (!toasts().length)
+          return;
+        watcher.destroy();
+        import("./toast-outlet-EI45Q2IY.js").then(({ attachToastOutlet }) => attachToastOutlet(injector), (error) => console.error("Failed to load the toasts", error));
+      }, __spreadProps(__spreadValues({}, ngDevMode ? { debugName: "watcher" } : (
+        /* istanbul ignore next */
+        {}
+      )), { injector }));
+    })
+  ]);
+}
+
 // apps/concierge/src/app/app.component.ts
 var AppComponent_Defer_5_DepsFn = () => [
   /* @ts-ignore */
-  import("./chat.component-I5MJKV2D.js").then((m) => m.ChatComponent)
+  import("./chat.component-ET2KEM2V.js").then((m) => m.ChatComponent)
 ];
 var AppComponent_Defer_10_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-4XE7WXBG.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-IHF63XQ6.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
 function AppComponent_Defer_3_Template(rf, ctx) {
   if (rf & 1) {
@@ -1092,7 +1150,7 @@ function AppComponent_DeferError_9_Template(rf, ctx) {
 }
 var AppComponent = class _AppComponent {
   constructor() {
-    this.load_settings_schema = () => import("./settings.schema-UMGQSCKT.js");
+    this.load_settings_schema = () => import("./settings.schema-JXZOP5KJ.js");
     this._placeos = inject(PlaceOS_Service);
     this._uploads = inject(UploadsService);
     this.shortcuts = inject(KeyboardShortcutsService);
@@ -1106,7 +1164,7 @@ var AppComponent = class _AppComponent {
     watchUserGroupSync();
   }
   async ngOnInit() {
-    setMocks(() => import("./src-PPPOA34T.js").then(({ mocksInit }) => mocksInit()));
+    setMocks(() => import("./src-LPZ26BDW.js").then(({ mocksInit }) => mocksInit()));
     await this._placeos.init();
     this.has_chat.set(this._placeos.has_chat);
     if (this._placeos.has_uploads)
@@ -1151,9 +1209,9 @@ var AppComponent = class _AppComponent {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./chat.component-I5MJKV2D.js").then((m) => m.ChatComponent),
+    import("./chat.component-ET2KEM2V.js").then((m) => m.ChatComponent),
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-4XE7WXBG.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-IHF63XQ6.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (ChatComponent, SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -1211,112 +1269,112 @@ var routes = [
   {
     path: "book/rooms",
     title: "Room Bookings",
-    loadChildren: () => import("./day-view.routes-M4FMLUFS.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./day-view.routes-IBMFWQUW.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "facilities",
     title: "Facilities",
-    loadChildren: () => import("./facilities.routes-Z7M3KVSQ.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./facilities.routes-VP6RGGVG.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "book/visitors",
     title: "Visitors",
-    loadChildren: () => import("./visitors.routes-2OJORTWQ.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./visitors.routes-HD2R2GFB.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "book/assets",
     title: "Assets",
-    loadChildren: () => import("./asset-manager.routes-POFQ5KZQ.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./asset-manager.routes-KTTXVBBD.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "book/desks",
     title: "Desk Bookings",
-    loadChildren: () => import("./desks.routes-5DNLCJBX.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./desks.routes-VZBS3IEY.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "book/lockers",
     title: "Locker Bookings",
-    loadChildren: () => import("./lockers.routes-NIJF56BL.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./lockers.routes-N5VH5FVO.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "reports",
     title: "Reports",
-    loadChildren: () => import("./reports.routes-CJPY6AT3.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./reports.routes-OVTDBTR2.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "entertainment/events",
     title: "Events",
-    loadChildren: () => import("./events.routes-WJWPI73Z.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./events.routes-NJWPOH2Y.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "users/staff",
     title: "Staff",
-    loadChildren: () => import("./staff.routes-3WYVCTZT.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./staff.routes-BUN3G6X5.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "book/catering",
     title: "Catering",
-    loadChildren: () => import("./catering.routes-SG5K6MAC.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./catering.routes-VZGM4QS6.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "points-management",
     title: "Points Management",
-    loadChildren: () => import("./points.routes-GPTE2ES7.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./points.routes-J5IQQNOE.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "book/parking",
     title: "Parking Bookings",
-    loadChildren: () => import("./parking.routes-WW6KLGE3.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./parking.routes-2JNACJ3R.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "surveys",
     title: "Surveys",
-    loadChildren: () => import("./surveys.routes-FCYF3AM4.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./surveys.routes-EBBJ2WQE.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "room-management",
     title: "Room Management",
-    loadChildren: () => import("./room-manager.routes-YSD4I43E.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./room-manager.routes-DDIKEDRE.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "map-management",
     title: "Map Management",
-    loadChildren: () => import("./map-manager.routes-3RB5J2ZG.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./map-manager.routes-DHT7KN5G.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "zone-management",
     title: "Zone Management",
-    loadChildren: () => import("./zone-manager.routes-IBIAYSW5.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./zone-manager.routes-GE4QNT5T.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
@@ -1335,48 +1393,48 @@ var routes = [
   {
     path: "email-templates",
     title: "Email Templates",
-    loadChildren: () => import("./email-templates.routes-I2MRJOWL.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./email-templates.routes-5SYIFAJA.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "deals-n-offers",
     title: "Deals & Offers",
-    loadChildren: () => import("./deals.routes-NLUXBKCK.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./deals.routes-C37MPXHW.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "points-of-interest",
     title: "Points of Interest",
-    loadChildren: () => import("./poi-manager.routes-R2EMTYYB.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./poi-manager.routes-2NCVJRNV.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "url-management",
     title: "URL Management",
-    loadChildren: () => import("./url-manager.routes-4LAVVFIO.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./url-manager.routes-HZ5EZ4DO.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "payments",
     title: "Payments",
-    loadChildren: () => import("./payments.routes-4U3TKRE5.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./payments.routes-WMGL7BX6.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "remote-setup",
     title: "Remote Setup",
-    loadComponent: () => import("./remote-setup.component-CTJGNNBM.js").then((m) => m.RemoteSetupComponent),
+    loadComponent: () => import("./remote-setup.component-6FNFGNYP.js").then((m) => m.RemoteSetupComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "remote-debug",
     title: "Remote Debugging",
-    loadComponent: () => import("./remote-debug.component-64XRBQST.js").then((m) => m.RemoteDebugComponent),
+    loadComponent: () => import("./remote-debug.component-W2XWU4VX.js").then((m) => m.RemoteDebugComponent),
     canActivate: [AuthorisedUserGuard]
   },
   { path: "**", redirectTo: "-" }
@@ -1385,6 +1443,7 @@ var routes = [
 // apps/concierge/src/app/app.config.ts
 var appConfig = {
   providers: [
+    provideControls(),
     provideZonelessChangeDetection(),
     provideAppInitializer(() => registerActiveLocale(inject(LocaleService).locale)),
     // Wraps ngsw-worker.js so video and audio skip it, see the script
@@ -1420,5 +1479,5 @@ if (environment.production) {
   enableProdMode();
 }
 bootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err));
-//# debugId=9d10f925-b4ab-5ea8-a24c-909ebe7a4244
+//# debugId=789e448c-d502-5ac2-88de-71b500da4a99
 //# sourceMappingURL=main.js.map
