@@ -182,6 +182,30 @@ describe('InteractiveMapComponent', () => {
             spectator.component.setIsometric(false);
         });
 
+        it('should start each kiosk visitor in 2D and not save their choice', async () => {
+            localStorage.setItem('PLACEOS.map_view_mode', '3d');
+            localStorage.setItem('PLACEOS.map_view_isometric', 'true');
+            spectator = createComponent({
+                props: { options: CONTROLS, rememberView: false },
+            });
+            await show(`/maps/${run}/raised.svg`);
+            expect(spectator.component.mode()).toBe('2d');
+            expect(spectator.component.isometric()).toBe(false);
+
+            spectator.component.setMode('3d');
+            spectator.component.setIsometric(true);
+            expect(spectator.component.mode()).toBe('3d');
+            localStorage.removeItem('PLACEOS.map_view_mode');
+            spectator.component.resetView();
+            expect(spectator.component.mode()).toBe('2d');
+            expect(spectator.component.isometric()).toBe(false);
+            expect(localStorage.getItem('PLACEOS.map_view_mode')).toBeNull();
+            expect(localStorage.getItem('PLACEOS.map_view_isometric')).toBe(
+                'true',
+            );
+            localStorage.removeItem('PLACEOS.map_view_isometric');
+        });
+
         it('should stay in 2D on a fixed map and where 3D cannot start', async () => {
             await show(`/maps/${run}/raised.svg`);
             spectator.component.setMode('3d');

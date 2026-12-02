@@ -4,6 +4,7 @@ import {
     effect,
     inject,
     input,
+    linkedSignal,
     model,
     output,
     signal,
@@ -143,6 +144,12 @@ export class InteractiveMapComponent {
      * applies to the dynamic map renderer.
      */
     public fixedResolution = input(0);
+    /**
+     * Whether the 2D/3D choice and the isometric lock are kept for the next
+     * visit. Kiosks set `false`: each visitor starts in 2D, and a visitor's
+     * choice does not change the saved one.
+     */
+    public rememberView = input(true);
     public mapInfo = output<Record<string, MapElementBounds>>();
 
     public readonly use_mapsindoors = this._mapspeople.available;
@@ -152,9 +159,13 @@ export class InteractiveMapComponent {
     /** Set when this device could not start the 3D view */
     public readonly unsupported_3d = signal(false);
     /** The view the user last chose, kept for their next visit */
-    public readonly preferred_mode = signal<'2d' | '3d'>(storedMode());
+    public readonly preferred_mode = linkedSignal<'2d' | '3d'>(() =>
+        this.rememberView() ? storedMode() : '2d',
+    );
     /** Whether the user has the 3D view locked to an isometric one */
-    public readonly isometric = signal(storedIsometric());
+    public readonly isometric = linkedSignal(
+        () => this.rememberView() && storedIsometric(),
+    );
     /**
      * Whether this map can show 3D at all: an SVG map with our zoom controls,
      * which hold the switch back to 2D
@@ -211,6 +222,7 @@ export class InteractiveMapComponent {
 
     public setMode(mode: '2d' | '3d') {
         this.preferred_mode.set(mode);
+        if (!this.rememberView()) return;
         try {
             localStorage.setItem(MODE_KEY, mode);
         } catch {
@@ -220,11 +232,18 @@ export class InteractiveMapComponent {
 
     public setIsometric(isometric: boolean) {
         this.isometric.set(isometric);
+        if (!this.rememberView()) return;
         try {
             localStorage.setItem(ISOMETRIC_KEY, `${isometric}`);
         } catch {
             // Storage can be unavailable, the choice then lasts for the page
         }
+    }
+
+    /** Back to the 2D view with no isometric lock. Kiosks call this between visitors. */
+    public resetView() {
+        this.setMode('2d');
+        this.setIsometric(false);
     }
 
     public rotate(degrees: number) {
