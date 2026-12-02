@@ -1835,63 +1835,128 @@ app-progress-bar {
     }
 }
 
-/* Toasts. Made with `notify()` and its variants */
+/* Toasts. Made with `notify()` and its variants. Same look as backoffice */
+.cdk-overlay-pane.toast-pane {
+    /* The pane stays attached when it is empty. Only the toasts catch clicks.
+       Two classes, so it wins over the CDK style that loads later */
+    pointer-events: none;
+}
+
 .toast-stack {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem;
+    /* Each toast has a top margin. 2px of the bottom is for its shadow */
+    padding: 0 0.5rem calc(0.5rem - 2px);
+}
+
+/*
+ * Space of one toast. Its single grid row animates between 0fr and 1fr, so
+ * the toast grows in and shrinks out, and the other toasts slide to their
+ * new positions. `animate.enter` and `animate.leave` add the classes.
+ */
+.toast-slot {
+    display: grid;
+    grid-template-rows: 1fr;
+
+    > div {
+        min-height: 0;
+        overflow-y: clip;
+    }
+
+    &.toast-enter {
+        animation: toast-enter 200ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    &.toast-leave {
+        pointer-events: none;
+        animation: toast-leave 160ms cubic-bezier(0.3, 0, 1, 1) forwards;
+    }
+
+    /* Fade only. The other toasts move at once */
+    @media (prefers-reduced-motion: reduce) {
+        &.toast-enter {
+            animation-name: toast-fade-in;
+        }
+
+        &.toast-leave {
+            animation-name: toast-fade-out;
+        }
+    }
 }
 
 .toast {
+    /* Accent of the border and icon strip. Each toast type sets its own */
+    --toast-accent: var(--neutral-focus);
+    --toast-accent-content: var(--neutral-content);
     display: flex;
-    align-items: center;
-    gap: 1rem;
+    align-items: stretch;
+    gap: 0.5rem;
     min-width: min(20rem, calc(100vw - 1rem));
     max-width: min(42rem, calc(100vw - 1rem));
     min-height: 3rem;
-    padding: 0.375rem 0.5rem 0.375rem 1rem;
-    border-radius: 4px;
-    background-color: #323232;
-    color: #fff;
+    /* Space between toasts and below the last one, for the shadow */
+    margin: 0.5rem 0 2px;
+    overflow: hidden;
+    border: 1px solid var(--toast-accent);
+    /* The icon strip is the left edge, so a border there shows as a seam */
+    border-left: none;
+    border-radius: 5px;
+    /* Opaque tint, so the content below does not show through */
+    background-color: color-mix(
+        in srgb,
+        var(--toast-accent) 10%,
+        var(--base-100)
+    );
+    color: var(--base-content);
     font-size: 0.875rem;
-    animation: toast-enter 150ms ease-out;
-    box-shadow:
-        0 3px 5px -1px rgb(0 0 0 / 0.2),
-        0 6px 10px 0 rgb(0 0 0 / 0.14),
-        0 1px 18px 0 rgb(0 0 0 / 0.12);
+    pointer-events: auto;
+    /* Solid darker base below, like a raised button */
+    box-shadow: 0 2px 0 0 color-mix(in srgb, var(--toast-accent) 55%, black);
 
     &.success {
-        background-color: var(--success);
-        color: var(--success-content);
+        --toast-accent: var(--success);
+        --toast-accent-content: var(--success-content);
     }
 
     &.info {
-        background-color: var(--info);
-        color: var(--info-content);
+        --toast-accent: var(--info);
+        --toast-accent-content: var(--info-content);
     }
 
     &.error {
-        background-color: var(--error);
-        color: var(--error-content);
+        --toast-accent: var(--error);
+        --toast-accent-content: var(--error-content);
     }
 
     &.warning,
     &.warn,
     &.pending {
-        background-color: var(--warn);
-        color: var(--warn-content);
+        --toast-accent: var(--warn);
+        --toast-accent-content: var(--warn-content);
+    }
+
+    .toast-icon {
+        display: flex;
+        align-items: center;
+        padding: 0.25rem;
+        background-color: var(--toast-accent);
+        color: var(--toast-accent-content);
+        font-size: 1.5rem;
     }
 
     .toast-message {
         flex: 1;
         min-width: 0;
+        align-self: center;
+        padding: 0.75rem 0.5rem 0.75rem 0;
         user-select: text;
     }
 
     button {
+        align-self: center;
         margin-left: auto;
+        margin-right: 0.375rem;
         padding: 0.5rem;
         border-radius: 4px;
         font-weight: 500;
@@ -1905,8 +1970,27 @@ app-progress-bar {
 
 @keyframes toast-enter {
     from {
+        grid-template-rows: 0fr;
         opacity: 0;
-        transform: scale(0.9);
+    }
+}
+
+@keyframes toast-leave {
+    to {
+        grid-template-rows: 0fr;
+        opacity: 0;
+    }
+}
+
+@keyframes toast-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes toast-fade-out {
+    to {
+        opacity: 0;
     }
 }
 
