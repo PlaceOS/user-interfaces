@@ -1,0 +1,1 @@
+{"version":3,"file":"chunk-C8j34QsQ.js","names":["mocksInit","log"],"sources":["../libs/mocks/src/empty.ts"],"sourcesContent":["import { log } from '@placeos/common';\n\nexport function mocksInit() {\n    log('MOCKS', 'No mocks available in production');\n}\n"],"mappings":"iGAEM,SAAUA,GAAS,CACrBC,GAAI,QAAS,kCAAkC,CACnD","debugId":"900e34dd-e34a-5f01-8d82-0f52c8d588d1"}
