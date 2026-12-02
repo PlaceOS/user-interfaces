@@ -1,20 +1,66 @@
 import {
-  MatProgressBar,
-  MatProgressBarModule
-} from "./chunk-P4SSHA6W.js";
+  ProgressBarComponent
+} from "./chunk-IVJLPUSB.js";
 import {
   legacyFlowsGuard
-} from "./chunk-Q5QSKPVR.js";
+} from "./chunk-I4SXJAXI.js";
+import {
+  NavLayoutService,
+  SEARCH_SHORTCUT,
+  UserControlsSidebarComponent,
+  navRoutes,
+  openSearchPalette,
+  searchPaletteOpen
+} from "./chunk-2BJZUZXS.js";
+import "./chunk-PSBVXSUY.js";
+import "./chunk-XSTZANEJ.js";
+import "./chunk-MCQMETAQ.js";
+import "./chunk-JPKCUMAV.js";
+import {
+  toSignal
+} from "./chunk-Y7V5YGGX.js";
+import "./chunk-DQTHW53B.js";
+import "./chunk-P7PZCGUX.js";
+import "./chunk-YF42TFXT.js";
+import {
+  AuthenticatedImageDirective,
+  UserAvatarComponent
+} from "./chunk-DED2BLAZ.js";
+import "./chunk-XXMAYUSN.js";
+import "./chunk-7MVFDQF3.js";
+import "./chunk-TCW5RZUM.js";
+import "./chunk-EBH45M35.js";
 import {
   AnnounceDirective,
   PAYMENT_CHECKOUT
-} from "./chunk-CWTPLDS6.js";
+} from "./chunk-DAWB2P2L.js";
+import {
+  Dialog
+} from "./chunk-3XURTBTD.js";
+import "./chunk-TVDVTXO6.js";
+import "./chunk-7DNFJEGM.js";
+import "./chunk-XKLET5UH.js";
+import "./chunk-DWCIQIE5.js";
 import {
   TranslatePipe
-} from "./chunk-E6W2FBEZ.js";
+} from "./chunk-BIQLTGGV.js";
+import "./chunk-6QWEV37P.js";
+import "./chunk-OCFGTODD.js";
+import {
+  TooltipDirective
+} from "./chunk-MI3LN6QR.js";
+import "./chunk-GGBVG5WL.js";
+import "./chunk-GTFL6VP5.js";
+import {
+  BreakpointObserver
+} from "./chunk-IW4JMWCQ.js";
+import {
+  Overlay
+} from "./chunk-TQUX4RW7.js";
 import {
   IconComponent
-} from "./chunk-E57Z7P2L.js";
+} from "./chunk-A2OXQWF6.js";
+import "./chunk-WM734DXH.js";
 import {
   AsyncHandler,
   GroupPermission,
@@ -46,45 +92,64 @@ import {
   setMocks,
   settingSignal,
   teamsSignInRequired,
+  themedLogo,
   token,
+  userSignal,
   user_groups_failed,
   user_groups_loaded,
   waitForOnline,
   watchUserGroupSync
-} from "./chunk-NBEZ5STC.js";
+} from "./chunk-EZ7CJKJZ.js";
 import {
   LocaleService,
   firstTruthyValueFrom,
+  i18n,
   log
-} from "./chunk-5FYRTGWS.js";
-import "./chunk-YS6B7LAQ.js";
+} from "./chunk-DB6PRS5B.js";
+import {
+  toasts
+} from "./chunk-B2CDTQMA.js";
+import "./chunk-5IEOQCCI.js";
 import {
   Router,
   RouterLink,
+  RouterLinkActive,
+  RouterModule,
   RouterOutlet,
   TitleStrategy,
   provideRouter,
   withHashLocation,
   withNavigationErrorHandler,
-  withRouterConfig
-} from "./chunk-UQJ4NR33.js";
+  withRouterConfig,
+  withViewTransitions
+} from "./chunk-4YY5GWUA.js";
 import {
   Component,
+  DOCUMENT,
+  EnvironmentInjector,
   ErrorHandler,
   Injectable,
   Injector,
   LOCALE_ID,
+  NgModule,
+  NgTemplateOutlet,
+  ViewChild,
+  afterEveryRender,
   bootstrapApplication,
   computed,
   effect,
   enableProdMode,
   inject,
+  makeEnvironmentProviders,
+  map,
   provideAppInitializer,
+  provideEnvironmentInitializer,
   provideZonelessChangeDetection,
   setClassMetadata,
   setClassMetadataAsync,
   signal,
   untracked,
+  viewChild,
   ɵsetClassDebugInfo,
   ɵɵInheritDefinitionFeature,
   ɵɵadvance,
@@ -98,10 +163,13 @@ import {
   ɵɵdeferWhen,
   ɵɵdefineComponent,
   ɵɵdefineInjectable,
+  ɵɵdefineInjector,
+  ɵɵdefineNgModule,
   ɵɵdomElementEnd,
   ɵɵdomElementStart,
   ɵɵdomTemplate,
   ɵɵelement,
+  ɵɵelementContainer,
   ɵɵelementEnd,
   ɵɵelementStart,
   ɵɵgetCurrentView,
@@ -112,14 +180,26 @@ import {
   ɵɵpipeBind1,
   ɵɵproperty,
   ɵɵpureFunction0,
+  ɵɵpureFunction1,
+  ɵɵqueryAdvance,
+  ɵɵreference,
+  ɵɵrepeater,
+  ɵɵrepeaterCreate,
   ɵɵresetView,
   ɵɵrestoreView,
+  ɵɵsanitizeUrl,
   ɵɵstyleProp,
+  ɵɵtemplate,
+  ɵɵtemplateRefExtractor,
   ɵɵtext,
   ɵɵtextInterpolate,
-  ɵɵtextInterpolate1
-} from "./chunk-JFVDZBHZ.js";
-import "./chunk-RQBZITXC.js";
+  ɵɵtextInterpolate1,
+  ɵɵviewQuerySignal
+} from "./chunk-NZQEE6TC.js";
+import {
+  __spreadProps,
+  __spreadValues
+} from "./chunk-RQBZITXC.js";
 
 // libs/components/src/lib/global-banner.component.ts
 function GlobalBannerComponent_Conditional_0_Template(rf, ctx) {
@@ -263,7 +343,7 @@ var GlobalBannerComponent = class _GlobalBannerComponent {
     };
   }
   static {
-    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _GlobalBannerComponent, selectors: [["global-banner"]], decls: 2, vars: 2, consts: [[1, "flex", "w-full", "items-center", "space-x-4", "p-4", "print:hidden", 3, "bg-info", "text-info-content", "bg-warning", "text-warning-content", "bg-error", "text-error-content"], ["aria-hidden", "true", 1, "environment-bar", "top-0", "print:hidden"], ["aria-hidden", "true", 1, "environment-bar", "bottom-0", "print:hidden"], [1, "flex", "w-full", "items-center", "space-x-4", "p-4", "print:hidden"], ["aria-hidden", "true", 1, "text-2xl"], ["role", "alert", 1, "flex-1"], ["announce", "", 1, "flex-1"], ["icon", "", "matRipple", "", 3, "click"]], template: function GlobalBannerComponent_Template(rf, ctx) {
+    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _GlobalBannerComponent, selectors: [["global-banner"]], decls: 2, vars: 2, consts: [[1, "flex", "w-full", "items-center", "space-x-4", "p-4", "print:hidden", 3, "bg-info", "text-info-content", "bg-warning", "text-warning-content", "bg-error", "text-error-content"], ["aria-hidden", "true", 1, "environment-bar", "top-0", "print:hidden"], ["aria-hidden", "true", 1, "environment-bar", "bottom-0", "print:hidden"], [1, "flex", "w-full", "items-center", "space-x-4", "p-4", "print:hidden"], ["aria-hidden", "true", 1, "text-2xl"], ["role", "alert", 1, "flex-1"], ["announce", "", 1, "flex-1"], ["icon", "", "ripple", "", 3, "click"]], template: function GlobalBannerComponent_Template(rf, ctx) {
       if (rf & 1) {
         \u0275\u0275conditionalCreate(0, GlobalBannerComponent_Conditional_0_Template, 2, 4);
         \u0275\u0275conditionalCreate(1, GlobalBannerComponent_Conditional_1_Template, 9, 17, "div", 0);
@@ -319,7 +399,7 @@ var GlobalBannerComponent = class _GlobalBannerComponent {
                 }
                 <button
                     icon
-                    matRipple
+                    ripple
                     [attr.aria-label]="'COMMON.CLOSE' | translate"
                     (click)="close()"
                 >
@@ -458,7 +538,7 @@ var ServiceWorkerUpdateCardComponent = class _ServiceWorkerUpdateCardComponent {
 // libs/components/src/lib/global-loading.component.ts
 var NativeDomainOverlayLoaderComponent_Conditional_0_Defer_1_DepsFn = () => [
   /* @ts-ignore */
-  import("./native-domain-overlay.component-UG2CDAYT.js").then((m) => m.NativeDomainOverlayComponent)
+  import("./native-domain-overlay.component-YY2IHIRJ.js").then((m) => m.NativeDomainOverlayComponent)
 ];
 function NativeDomainOverlayLoaderComponent_Conditional_0_Defer_0_Template(rf, ctx) {
   if (rf & 1) {
@@ -522,7 +602,7 @@ function GlobalLoadingComponent_Conditional_2_Conditional_2_Template(rf, ctx) {
     \u0275\u0275text(2);
     \u0275\u0275elementEnd()();
     \u0275\u0275elementStart(3, "div", 8);
-    \u0275\u0275element(4, "mat-progress-bar", 9);
+    \u0275\u0275element(4, "app-progress-bar", 9);
     \u0275\u0275pipe(5, "translate");
     \u0275\u0275elementEnd();
   }
@@ -586,7 +666,7 @@ var NativeDomainOverlayLoaderComponent = class _NativeDomainOverlayLoaderCompone
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(NativeDomainOverlayLoaderComponent, () => [
     /* @ts-ignore */
-    import("./native-domain-overlay.component-UG2CDAYT.js").then((m) => m.NativeDomainOverlayComponent)
+    import("./native-domain-overlay.component-YY2IHIRJ.js").then((m) => m.NativeDomainOverlayComponent)
   ], (NativeDomainOverlayComponent) => {
     setClassMetadata(NativeDomainOverlayLoaderComponent, [{
       type: Component,
@@ -717,7 +797,7 @@ var GlobalLoadingComponent = class _GlobalLoadingComponent extends AsyncHandler 
     })();
   }
   static {
-    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _GlobalLoadingComponent, selectors: [["global-loading"]], features: [\u0275\u0275InheritDefinitionFeature], decls: 4, vars: 2, consts: [["role", "alert", 1, "bg-error", "fixed", "top-2", "left-1/2", "z-9999", "-translate-x-1/2", "rounded-3xl", "px-4", "py-2", "text-xs", "text-white", "shadow-sm"], ["loader", "", 1, "bg-base-300", "pointer-events-auto", "fixed", "inset-0", "z-9998", "flex", "flex-col", "items-center", "justify-end", "space-y-2", "p-4", 3, "background-image"], ["loader", "", 1, "bg-base-300", "pointer-events-auto", "fixed", "inset-0", "z-9998", "flex", "flex-col", "items-center", "justify-end", "space-y-2", "p-4"], [1, "border-base-300", "bg-base-100", "w-[24rem]", "max-w-[calc(100vw-2rem)]", "rounded-lg", "border", "p-4", "text-center", "text-xs", "shadow-sm"], ["initialisation-error", "", "role", "alert"], ["type", "button", 1, "bg-primary", "text-primary-content", "mt-3", "rounded", "px-4", "py-2", 3, "click"], [1, "border-base-300", "bg-base-100", "w-[24rem]", "max-w-[calc(100vw-2rem)]", "rounded-lg", "border", "p-2", "text-center", "text-xs", "shadow-sm"], ["role", "status", 1, "text-center", "font-mono"], [1, "border-base-300", "w-[24rem]", "max-w-[calc(100vw-2rem)]", "overflow-hidden", "rounded-full", "border", "shadow-sm"], ["mode", "indeterminate", 1, "scale-150", "rounded-sm"]], template: function GlobalLoadingComponent_Template(rf, ctx) {
+    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _GlobalLoadingComponent, selectors: [["global-loading"]], features: [\u0275\u0275InheritDefinitionFeature], decls: 4, vars: 2, consts: [["role", "alert", 1, "bg-error", "fixed", "top-2", "left-1/2", "z-9999", "-translate-x-1/2", "rounded-3xl", "px-4", "py-2", "text-xs", "text-white", "shadow-sm"], ["loader", "", 1, "bg-base-300", "pointer-events-auto", "fixed", "inset-0", "z-9998", "flex", "flex-col", "items-center", "justify-end", "space-y-2", "p-4", 3, "background-image"], ["loader", "", 1, "bg-base-300", "pointer-events-auto", "fixed", "inset-0", "z-9998", "flex", "flex-col", "items-center", "justify-end", "space-y-2", "p-4"], [1, "border-base-300", "bg-base-100", "w-[24rem]", "max-w-[calc(100vw-2rem)]", "rounded-lg", "border", "p-4", "text-center", "text-xs", "shadow-sm"], ["initialisation-error", "", "role", "alert"], ["type", "button", 1, "bg-primary", "text-primary-content", "mt-3", "rounded", "px-4", "py-2", 3, "click"], [1, "border-base-300", "bg-base-100", "w-[24rem]", "max-w-[calc(100vw-2rem)]", "rounded-lg", "border", "p-2", "text-center", "text-xs", "shadow-sm"], ["role", "status", 1, "text-center", "font-mono"], [1, "border-base-300", "w-[24rem]", "max-w-[calc(100vw-2rem)]", "overflow-hidden", "rounded-full", "border", "shadow-sm"], [1, "scale-150", "rounded-sm"]], template: function GlobalLoadingComponent_Template(rf, ctx) {
       if (rf & 1) {
         \u0275\u0275element(0, "native-domain-overlay-loader");
         \u0275\u0275conditionalCreate(1, GlobalLoadingComponent_Conditional_1_Template, 3, 3, "div", 0);
@@ -731,8 +811,7 @@ var GlobalLoadingComponent = class _GlobalLoadingComponent extends AsyncHandler 
         \u0275\u0275conditional(ctx.visible() ? 2 : -1);
       }
     }, dependencies: [
-      MatProgressBarModule,
-      MatProgressBar,
+      ProgressBarComponent,
       NativeDomainOverlayLoaderComponent,
       ServiceWorkerUpdateCardComponent,
       TranslatePipe
@@ -784,18 +863,17 @@ var GlobalLoadingComponent = class _GlobalLoadingComponent extends AsyncHandler 
                     <div
                         class="border-base-300 w-[24rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-full border shadow-sm"
                     >
-                        <mat-progress-bar
-                            mode="indeterminate"
+                        <app-progress-bar
                             class="scale-150 rounded-sm"
                             [attr.aria-label]="'COMMON.LOADING' | translate"
-                        ></mat-progress-bar>
+                        ></app-progress-bar>
                     </div>
                 }
             </div>
         }
         <placeos-service-worker-update-card />
     `, imports: [
-      MatProgressBarModule,
+      ProgressBarComponent,
       NativeDomainOverlayLoaderComponent,
       ServiceWorkerUpdateCardComponent,
       TranslatePipe
@@ -803,7 +881,7 @@ var GlobalLoadingComponent = class _GlobalLoadingComponent extends AsyncHandler 
   }], null, null);
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(GlobalLoadingComponent, { className: "GlobalLoadingComponent", filePath: "libs/components/src/lib/global-loading.component.ts", lineNumber: 164 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(GlobalLoadingComponent, { className: "GlobalLoadingComponent", filePath: "libs/components/src/lib/global-loading.component.ts", lineNumber: 163 });
 })();
 
 // libs/components/src/lib/misconfigured.component.ts
@@ -1119,31 +1197,506 @@ var AuthorisedUserGuard = class _AuthorisedUserGuard {
   }], null, null);
 })();
 
+// libs/components/src/lib/controls/ripple.ts
+var RIPPLE_MS = 500;
+var _installed = /* @__PURE__ */ new WeakSet();
+var _timers = /* @__PURE__ */ new WeakMap();
+function installRipple(doc) {
+  if (_installed.has(doc))
+    return;
+  _installed.add(doc);
+  const reduce_motion = doc.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)");
+  doc.addEventListener("pointerdown", (event) => {
+    const target = event.target;
+    const host = target?.closest?.("[ripple]");
+    if (!host || host.getAttribute("ripple") === "false" || host.matches(':disabled, [disabled]:not([disabled="false"])') || reduce_motion?.matches) {
+      return;
+    }
+    const rect = host.getBoundingClientRect();
+    const size = Math.hypot(rect.width, rect.height) * 2;
+    host.style.setProperty("--ripple-size", `${size}px`);
+    host.style.setProperty("--ripple-x", `${event.clientX - rect.left - size / 2}px`);
+    host.style.setProperty("--ripple-y", `${event.clientY - rect.top - size / 2}px`);
+    host.classList.remove("rippling");
+    void host.offsetWidth;
+    host.classList.add("rippling");
+    clearTimeout(_timers.get(host));
+    _timers.set(host, setTimeout(() => host.classList.remove("rippling"), RIPPLE_MS));
+  }, { passive: true });
+}
+
+// libs/components/src/lib/controls/provide-controls.ts
+function provideControls() {
+  return makeEnvironmentProviders([
+    provideEnvironmentInitializer(() => {
+      installRipple(inject(DOCUMENT));
+      const injector = inject(EnvironmentInjector);
+      const watcher = effect(() => {
+        if (!toasts().length)
+          return;
+        watcher.destroy();
+        import("./toast-outlet-V7CVGD3I.js").then(({ attachToastOutlet }) => attachToastOutlet(injector), (error) => console.error("Failed to load the toasts", error));
+      }, __spreadProps(__spreadValues({}, ngDevMode ? { debugName: "watcher" } : (
+        /* istanbul ignore next */
+        {}
+      )), { injector }));
+    })
+  ]);
+}
+
+// node_modules/@angular/cdk/fesm2022/layout.mjs
+var LayoutModule = class _LayoutModule {
+  static \u0275fac = function LayoutModule_Factory(__ngFactoryType__) {
+    return new (__ngFactoryType__ || _LayoutModule)();
+  };
+  static \u0275mod = /* @__PURE__ */ \u0275\u0275defineNgModule({
+    type: _LayoutModule
+  });
+  static \u0275inj = /* @__PURE__ */ \u0275\u0275defineInjector({});
+};
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(LayoutModule, [{
+    type: NgModule,
+    args: [{}]
+  }], null, null);
+})();
+
+// apps/workplace/src/app/components/sidebar.component.ts
+var _c02 = ["nav"];
+var _c1 = () => ["/-"];
+var _c2 = (a0) => ({ route: a0 });
+var _forTrack0 = ($index, $item) => $item.id;
+function SidebarComponent_Conditional_2_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "span", 5);
+    \u0275\u0275text(1);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext();
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate(ctx_r1.title());
+  }
+}
+function SidebarComponent_Conditional_3_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r3 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 6)(1, "button", 13);
+    \u0275\u0275pipe(2, "translate");
+    \u0275\u0275listener("click", function SidebarComponent_Conditional_3_Template_button_click_1_listener() {
+      \u0275\u0275restoreView(_r3);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.openSearch());
+    });
+    \u0275\u0275elementStart(3, "icon", 14);
+    \u0275\u0275text(4, "search");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(5, "span", 15);
+    \u0275\u0275text(6);
+    \u0275\u0275pipe(7, "translate");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(8, "kbd", 16);
+    \u0275\u0275text(9);
+    \u0275\u0275elementEnd()()();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext();
+    \u0275\u0275advance();
+    \u0275\u0275classProp("bg-base-200", !ctx_r1.search_active())("hover:bg-base-300", !ctx_r1.search_active())("bg-secondary", ctx_r1.search_active())("text-secondary-content", ctx_r1.search_active());
+    \u0275\u0275property("appTooltip", ctx_r1.search_tooltip())("appTooltipDisabled", ctx_r1.wide());
+    \u0275\u0275attribute("aria-expanded", ctx_r1.search_active())("aria-label", \u0275\u0275pipeBind1(2, 14, "APP.WORKPLACE.GLOBAL_SEARCH_LABEL"));
+    \u0275\u0275advance(5);
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(7, 16, "APP.WORKPLACE.SEARCH_OPEN"));
+    \u0275\u0275advance(3);
+    \u0275\u0275textInterpolate(ctx_r1.shortcut);
+  }
+}
+function SidebarComponent_For_8_Conditional_0_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "a", 17);
+    \u0275\u0275elementContainer(1, 19);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const route_r4 = \u0275\u0275nextContext().$implicit;
+    const ctx_r1 = \u0275\u0275nextContext();
+    const link_contents_r5 = \u0275\u0275reference(17);
+    \u0275\u0275property("name", "nav-" + route_r4.id)("href", route_r4.url, \u0275\u0275sanitizeUrl)("appTooltip", route_r4.name)("appTooltipDisabled", ctx_r1.wide());
+    \u0275\u0275advance();
+    \u0275\u0275property("ngTemplateOutlet", link_contents_r5)("ngTemplateOutletContext", \u0275\u0275pureFunction1(6, _c2, route_r4));
+  }
+}
+function SidebarComponent_For_8_Conditional_1_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "a", 18);
+    \u0275\u0275elementContainer(1, 19);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const route_r4 = \u0275\u0275nextContext().$implicit;
+    const ctx_r1 = \u0275\u0275nextContext();
+    const link_contents_r5 = \u0275\u0275reference(17);
+    \u0275\u0275property("name", "nav-" + route_r4.id)("routerLink", route_r4.route)("appTooltip", route_r4.name)("appTooltipDisabled", ctx_r1.wide());
+    \u0275\u0275advance();
+    \u0275\u0275property("ngTemplateOutlet", link_contents_r5)("ngTemplateOutletContext", \u0275\u0275pureFunction1(6, _c2, route_r4));
+  }
+}
+function SidebarComponent_For_8_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275conditionalCreate(0, SidebarComponent_For_8_Conditional_0_Template, 2, 8, "a", 17)(1, SidebarComponent_For_8_Conditional_1_Template, 2, 8, "a", 18);
+  }
+  if (rf & 2) {
+    const route_r4 = ctx.$implicit;
+    \u0275\u0275conditional(route_r4.external ? 0 : 1);
+  }
+}
+function SidebarComponent_ng_template_16_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "icon", 20);
+    \u0275\u0275text(1);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(2, "icon", 21);
+    \u0275\u0275text(3);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(4, "span", 5);
+    \u0275\u0275text(5);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const route_r7 = ctx.route;
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate(route_r7.icon);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(route_r7.icon);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(route_r7.name);
+  }
+}
+var WIDE_QUERY = "(min-width: 1024px)";
+var SidebarComponent = class _SidebarComponent {
+  constructor() {
+    this._settings = inject(SettingsService);
+    this._dialog = inject(Dialog);
+    this._overlay = inject(Overlay);
+    this.visible_routes = navRoutes().visible_routes;
+    this.user = userSignal();
+    this.logo = themedLogo();
+    this._global_search = settingSignal("global_search", true);
+    this.search = computed(
+      () => this._global_search() !== false,
+      ...ngDevMode ? [{ debugName: "search" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.menu_label = computed(
+      () => i18n("APP.WORKPLACE.MENU"),
+      ...ngDevMode ? [{ debugName: "menu_label" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.shortcut = SEARCH_SHORTCUT;
+    this.search_active = searchPaletteOpen();
+    this.search_tooltip = computed(
+      () => `${i18n("APP.WORKPLACE.SEARCH_OPEN")} (${this.shortcut})`,
+      ...ngDevMode ? [{ debugName: "search_tooltip" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.wide = toSignal(inject(BreakpointObserver).observe(WIDE_QUERY).pipe(map((state) => state.matches)), { initialValue: false });
+    this.indicator = signal({ top: 0, height: 0, visible: false, animate: false }, __spreadProps(__spreadValues({}, ngDevMode ? { debugName: "indicator" } : (
+      /* istanbul ignore next */
+      {}
+    )), { equal: (a, b) => a.top === b.top && a.height === b.height && a.visible === b.visible && a.animate === b.animate }));
+    this._nav = viewChild.required(
+      "nav",
+      ...ngDevMode ? [{ debugName: "_nav" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    afterEveryRender({
+      read: () => {
+        const link = this._nav().nativeElement.querySelector("a.active");
+        const last = this.indicator();
+        this.indicator.set(link ? {
+          top: link.offsetTop,
+          height: link.offsetHeight,
+          visible: true,
+          // With no last place, show the first place at once
+          animate: last.height > 0
+        } : __spreadProps(__spreadValues({}, last), { visible: false }));
+      }
+    });
+  }
+  /** ⌘K and Ctrl+K are handled by the search button of the hidden topbar */
+  openSearch() {
+    openSearchPalette(this._dialog, this._overlay);
+  }
+  /** Text of the page title setting */
+  title() {
+    return this._settings.value("page_title");
+  }
+  static {
+    this.\u0275fac = function SidebarComponent_Factory(__ngFactoryType__) {
+      return new (__ngFactoryType__ || _SidebarComponent)();
+    };
+  }
+  static {
+    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _SidebarComponent, selectors: [["workplace-sidebar"]], viewQuery: function SidebarComponent_Query(rf, ctx) {
+      if (rf & 1) {
+        \u0275\u0275viewQuerySignal(ctx._nav, _c02, 5);
+      }
+      if (rf & 2) {
+        \u0275\u0275queryAdvance();
+      }
+    }, hostAttrs: [1, "border-base-200", "bg-base-100", "relative", "z-50", "hidden", "h-full", "w-16", "shrink-0", "flex-col", "border-r", "pt-[env(safe-area-inset-top)]", "pb-[env(safe-area-inset-bottom)]", "pl-[env(safe-area-inset-left)]", "shadow-sm", "sm:flex", "lg:w-60"], decls: 18, vars: 16, consts: [["nav", ""], ["user_controls", ""], ["link_contents", ""], ["name", "nav-logo", 1, "flex", "min-h-14", "items-center", "gap-2", "px-3", "py-2", 3, "routerLink"], ["auth", "", "alt", "Logo", 1, "max-h-10", "max-w-full", "object-contain", "lg:max-w-36", 3, "source"], [1, "hidden", "truncate", "lg:block"], [1, "px-2", "pb-1"], [1, "relative", "isolate", "flex", "flex-1", "flex-col", "gap-1", "overflow-y-auto", "px-2", "py-2"], ["nav-indicator", "", "aria-hidden", "true"], ["ripple", "", 1, "border-base-200", "hover:bg-base-200", "flex", "items-center", "gap-3", "border-t", "p-3", "transition-colors"], [1, "relative", "z-10"], [3, "user"], ["type", "button", "tabindex", "-1", "aria-hidden", "true", "name", "user-section", 1, "min-w-0", "flex-1", "cursor-pointer", "text-left", "text-sm", "before:absolute", "before:inset-0", 3, "click"], ["ripple", "", "type", "button", "name", "global-search", "aria-haspopup", "dialog", "appTooltipPosition", "right", 1, "flex", "h-10", "w-full", "items-center", "justify-center", "gap-2", "rounded-lg", "lg:justify-start", "lg:px-3", 3, "click", "appTooltip", "appTooltipDisabled"], ["aria-hidden", "true", 1, "text-xl", "opacity-70"], [1, "hidden", "flex-1", "text-left", "text-sm", "opacity-60", "lg:block"], [1, "hidden", "rounded", "border", "border-current", "px-1.5", "text-xs", "opacity-60", "lg:block"], ["ripple", "", "target", "_blank", "rel", "noopener noreferrer", "appTooltipPosition", "right", 3, "name", "href", "appTooltip", "appTooltipDisabled"], ["ripple", "", "routerLinkActive", "active", "ariaCurrentWhenActive", "page", "appTooltipPosition", "right", 3, "name", "routerLink", "appTooltip", "appTooltipDisabled"], [3, "ngTemplateOutlet", "ngTemplateOutletContext"], ["filled", "", "aria-hidden", "true", 1, "text-xl"], ["outline", "", "className", "material-symbols-outlined", "aria-hidden", "true", 1, "text-xl"]], template: function SidebarComponent_Template(rf, ctx) {
+      if (rf & 1) {
+        const _r1 = \u0275\u0275getCurrentView();
+        \u0275\u0275elementStart(0, "a", 3);
+        \u0275\u0275element(1, "img", 4);
+        \u0275\u0275conditionalCreate(2, SidebarComponent_Conditional_2_Template, 2, 1, "span", 5);
+        \u0275\u0275elementEnd();
+        \u0275\u0275conditionalCreate(3, SidebarComponent_Conditional_3_Template, 10, 18, "div", 6);
+        \u0275\u0275elementStart(4, "nav", 7, 0);
+        \u0275\u0275element(6, "span", 8);
+        \u0275\u0275repeaterCreate(7, SidebarComponent_For_8_Template, 2, 1, null, null, _forTrack0);
+        \u0275\u0275elementEnd();
+        \u0275\u0275elementStart(9, "div", 9)(10, "user-controls-sidebar", 10, 1);
+        \u0275\u0275element(12, "a-user-avatar", 11);
+        \u0275\u0275elementEnd();
+        \u0275\u0275elementStart(13, "button", 12);
+        \u0275\u0275listener("click", function SidebarComponent_Template_button_click_13_listener() {
+          \u0275\u0275restoreView(_r1);
+          const user_controls_r6 = \u0275\u0275reference(11);
+          return \u0275\u0275resetView(user_controls_r6.open());
+        });
+        \u0275\u0275elementStart(14, "span", 5);
+        \u0275\u0275text(15);
+        \u0275\u0275elementEnd()()();
+        \u0275\u0275template(16, SidebarComponent_ng_template_16_Template, 6, 3, "ng-template", null, 2, \u0275\u0275templateRefExtractor);
+      }
+      if (rf & 2) {
+        \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(15, _c1));
+        \u0275\u0275advance();
+        \u0275\u0275property("source", ctx.logo());
+        \u0275\u0275advance();
+        \u0275\u0275conditional(ctx.title() ? 2 : -1);
+        \u0275\u0275advance();
+        \u0275\u0275conditional(ctx.search() ? 3 : -1);
+        \u0275\u0275advance();
+        \u0275\u0275attribute("aria-label", ctx.menu_label());
+        \u0275\u0275advance(2);
+        \u0275\u0275styleProp("transform", "translateY(" + ctx.indicator().top + "px)")("height", ctx.indicator().height, "px")("opacity", ctx.indicator().visible ? 1 : 0)("transition", ctx.indicator().animate ? null : "none");
+        \u0275\u0275advance();
+        \u0275\u0275repeater(ctx.visible_routes());
+        \u0275\u0275advance(5);
+        \u0275\u0275property("user", ctx.user());
+        \u0275\u0275advance(3);
+        \u0275\u0275textInterpolate(ctx.user().name);
+      }
+    }, dependencies: [
+      AuthenticatedImageDirective,
+      IconComponent,
+      NgTemplateOutlet,
+      RouterModule,
+      RouterLink,
+      RouterLinkActive,
+      TooltipDirective,
+      UserAvatarComponent,
+      UserControlsSidebarComponent,
+      TranslatePipe
+    ], styles: ["\n[nav-indicator][_ngcontent-%COMP%] {\n  position: absolute;\n  top: 0;\n  inset-inline: 0.5rem;\n  z-index: -1;\n  border-radius: 0.5rem;\n  background-color: color-mix(in srgb, var(--%NS%secondary) 12%, transparent);\n  transition:\n    transform 200ms cubic-bezier(0.2, 0, 0, 1),\n    height 200ms cubic-bezier(0.2, 0, 0, 1),\n    opacity 150ms;\n}\n@media (prefers-reduced-motion: reduce) {\n  [nav-indicator][_ngcontent-%COMP%] {\n    transition: none !important;\n  }\n}\nnav[_ngcontent-%COMP%]   a[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 0.75rem;\n  min-height: 2.75rem;\n  padding: 0 0.75rem;\n  border-radius: 0.5rem;\n  opacity: 0.7;\n  transition: color 150ms, opacity 150ms;\n}\nnav[_ngcontent-%COMP%]   a[_ngcontent-%COMP%]:hover {\n  background-color: var(--%NS%base-200);\n  opacity: 1;\n}\nnav[_ngcontent-%COMP%]   a.active[_ngcontent-%COMP%] {\n  background-color: transparent;\n  color: var(--%NS%secondary);\n  font-weight: 500;\n  opacity: 1;\n}\n@media (min-width: 1024px) {\n  nav[_ngcontent-%COMP%]   a[_ngcontent-%COMP%] {\n    justify-content: flex-start;\n  }\n}\nnav[_ngcontent-%COMP%]   a[_ngcontent-%COMP%]:not(.active)   [filled][_ngcontent-%COMP%], \nnav[_ngcontent-%COMP%]   a.active[_ngcontent-%COMP%]   [outline][_ngcontent-%COMP%] {\n  display: none;\n}\n/*# sourceMappingURL=sidebar.component.css.map */"] });
+  }
+};
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(SidebarComponent, [{
+    type: Component,
+    args: [{ selector: "workplace-sidebar", host: {
+      class: "border-base-200 bg-base-100 relative z-50 hidden h-full w-16 shrink-0 flex-col border-r pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] shadow-sm sm:flex lg:w-60"
+    }, template: `
+        <a
+            name="nav-logo"
+            class="flex min-h-14 items-center gap-2 px-3 py-2"
+            [routerLink]="['/-']"
+        >
+            <img
+                auth
+                class="max-h-10 max-w-full object-contain lg:max-w-36"
+                alt="Logo"
+                [source]="logo()"
+            />
+            @if (title()) {
+                <span class="hidden truncate lg:block">{{ title() }}</span>
+            }
+        </a>
+        @if (search()) {
+            <div class="px-2 pb-1">
+                <button
+                    ripple
+                    type="button"
+                    name="global-search"
+                    aria-haspopup="dialog"
+                    class="flex h-10 w-full items-center justify-center gap-2 rounded-lg lg:justify-start lg:px-3"
+                    [class.bg-base-200]="!search_active()"
+                    [class.hover:bg-base-300]="!search_active()"
+                    [class.bg-secondary]="search_active()"
+                    [class.text-secondary-content]="search_active()"
+                    [attr.aria-expanded]="search_active()"
+                    [attr.aria-label]="
+                        'APP.WORKPLACE.GLOBAL_SEARCH_LABEL' | translate
+                    "
+                    [appTooltip]="search_tooltip()"
+                    [appTooltipDisabled]="wide()"
+                    appTooltipPosition="right"
+                    (click)="openSearch()"
+                >
+                    <icon class="text-xl opacity-70" aria-hidden="true"
+                        >search</icon
+                    >
+                    <span
+                        class="hidden flex-1 text-left text-sm opacity-60 lg:block"
+                        >{{ 'APP.WORKPLACE.SEARCH_OPEN' | translate }}</span
+                    >
+                    <kbd
+                        class="hidden rounded border border-current px-1.5 text-xs opacity-60 lg:block"
+                        >{{ shortcut }}</kbd
+                    >
+                </button>
+            </div>
+        }
+        <nav
+            #nav
+            class="relative isolate flex flex-1 flex-col gap-1 overflow-y-auto px-2 py-2"
+            [attr.aria-label]="menu_label()"
+        >
+            <!-- Slides behind the links to the active link. It stays when no
+                 link is active, so it can slide from where it was. -->
+            <span
+                nav-indicator
+                aria-hidden="true"
+                [style.transform]="'translateY(' + indicator().top + 'px)'"
+                [style.height.px]="indicator().height"
+                [style.opacity]="indicator().visible ? 1 : 0"
+                [style.transition]="indicator().animate ? null : 'none'"
+            ></span>
+            @for (route of visible_routes(); track route.id) {
+                @if (route.external) {
+                    <a
+                        ripple
+                        [name]="'nav-' + route.id"
+                        [href]="route.url"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        [appTooltip]="route.name"
+                        [appTooltipDisabled]="wide()"
+                        appTooltipPosition="right"
+                    >
+                        <ng-container
+                            [ngTemplateOutlet]="link_contents"
+                            [ngTemplateOutletContext]="{ route }"
+                        />
+                    </a>
+                } @else {
+                    <a
+                        ripple
+                        [name]="'nav-' + route.id"
+                        [routerLink]="route.route"
+                        routerLinkActive="active"
+                        ariaCurrentWhenActive="page"
+                        [appTooltip]="route.name"
+                        [appTooltipDisabled]="wide()"
+                        appTooltipPosition="right"
+                    >
+                        <ng-container
+                            [ngTemplateOutlet]="link_contents"
+                            [ngTemplateOutletContext]="{ route }"
+                        />
+                    </a>
+                }
+            }
+        </nav>
+        <div
+            ripple
+            class="border-base-200 hover:bg-base-200 flex items-center gap-3 border-t p-3 transition-colors"
+        >
+            <user-controls-sidebar #user_controls class="relative z-10">
+                <a-user-avatar [user]="user()" />
+            </user-controls-sidebar>
+            <!-- Mouse target that covers the whole section. Keyboard and
+                 screen reader users use the avatar button -->
+            <button
+                type="button"
+                tabindex="-1"
+                aria-hidden="true"
+                name="user-section"
+                class="min-w-0 flex-1 cursor-pointer text-left text-sm before:absolute before:inset-0"
+                (click)="user_controls.open()"
+            >
+                <span class="hidden truncate lg:block">{{ user().name }}</span>
+            </button>
+        </div>
+        <ng-template #link_contents let-route="route">
+            <icon filled class="text-xl" aria-hidden="true">{{
+                route.icon
+            }}</icon>
+            <icon
+                outline
+                className="material-symbols-outlined"
+                class="text-xl"
+                aria-hidden="true"
+                >{{ route.icon }}</icon
+            >
+            <span class="hidden truncate lg:block">{{ route.name }}</span>
+        </ng-template>
+    `, imports: [
+      AuthenticatedImageDirective,
+      IconComponent,
+      NgTemplateOutlet,
+      RouterModule,
+      TooltipDirective,
+      TranslatePipe,
+      UserAvatarComponent,
+      UserControlsSidebarComponent
+    ], styles: ["/* angular:styles/component:css;c18a845cad9090d2f36ee87f14f1a19fd1a51f25eb46182c649fb78d92b3f80b;/home/runner/work/user-interfaces/user-interfaces/apps/workplace/src/app/components/sidebar.component.ts */\n[nav-indicator] {\n  position: absolute;\n  top: 0;\n  inset-inline: 0.5rem;\n  z-index: -1;\n  border-radius: 0.5rem;\n  background-color: color-mix(in srgb, var(--secondary) 12%, transparent);\n  transition:\n    transform 200ms cubic-bezier(0.2, 0, 0, 1),\n    height 200ms cubic-bezier(0.2, 0, 0, 1),\n    opacity 150ms;\n}\n@media (prefers-reduced-motion: reduce) {\n  [nav-indicator] {\n    transition: none !important;\n  }\n}\nnav a {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 0.75rem;\n  min-height: 2.75rem;\n  padding: 0 0.75rem;\n  border-radius: 0.5rem;\n  opacity: 0.7;\n  transition: color 150ms, opacity 150ms;\n}\nnav a:hover {\n  background-color: var(--base-200);\n  opacity: 1;\n}\nnav a.active {\n  background-color: transparent;\n  color: var(--secondary);\n  font-weight: 500;\n  opacity: 1;\n}\n@media (min-width: 1024px) {\n  nav a {\n    justify-content: flex-start;\n  }\n}\nnav a:not(.active) [filled],\nnav a.active [outline] {\n  display: none;\n}\n/*# sourceMappingURL=sidebar.component.css.map */\n"] }]
+  }], () => [], { _nav: [{ type: ViewChild, args: ["nav", { isSignal: true }] }] });
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(SidebarComponent, { className: "SidebarComponent", filePath: "apps/workplace/src/app/components/sidebar.component.ts", lineNumber: 272 });
+})();
+
 // apps/workplace/src/app/app.component.ts
-var AppComponent_Defer_5_DepsFn = () => [
+var AppComponent_Defer_7_DepsFn = () => [
   /* @ts-ignore */
-  import("./chat.component-BRSZZHXR.js").then((m) => m.ChatComponent)
+  import("./chat.component-EM7SRQU3.js").then((m) => m.ChatComponent)
 ];
-var AppComponent_Defer_11_DepsFn = () => [
+var AppComponent_Defer_13_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-ZFDZ3EKS.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-42XBCZ7A.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
-function AppComponent_Defer_3_Template(rf, ctx) {
+function AppComponent_Conditional_2_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275element(0, "workplace-sidebar");
+  }
+}
+function AppComponent_Defer_5_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275element(0, "global-chat");
   }
 }
-function AppComponent_DeferError_4_Template(rf, ctx) {
+function AppComponent_DeferError_6_Template(rf, ctx) {
 }
-function AppComponent_Conditional_8_Template(rf, ctx) {
+function AppComponent_Conditional_10_Template(rf, ctx) {
   if (rf & 1) {
     const _r1 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 1)(1, "div", 2)(2, "p");
+    \u0275\u0275elementStart(0, "div", 2)(1, "div", 3)(2, "p");
     \u0275\u0275text(3);
     \u0275\u0275pipe(4, "translate");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(5, "button", 3);
-    \u0275\u0275listener("click", function AppComponent_Conditional_8_Template_button_click_5_listener() {
+    \u0275\u0275elementStart(5, "button", 4);
+    \u0275\u0275listener("click", function AppComponent_Conditional_10_Template_button_click_5_listener() {
       \u0275\u0275restoreView(_r1);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.signInWithTeams());
@@ -1159,28 +1712,29 @@ function AppComponent_Conditional_8_Template(rf, ctx) {
     \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(7, 4, "COMMON.SIGN_IN"), " ");
   }
 }
-function AppComponent_Defer_9_Template(rf, ctx) {
+function AppComponent_Defer_11_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275element(0, "settings-debug-panel-launcher", 4);
+    \u0275\u0275element(0, "settings-debug-panel-launcher", 5);
   }
   if (rf & 2) {
     const ctx_r1 = \u0275\u0275nextContext();
     \u0275\u0275property("loadSchema", ctx_r1.load_settings_schema);
   }
 }
-function AppComponent_DeferError_10_Template(rf, ctx) {
+function AppComponent_DeferError_12_Template(rf, ctx) {
 }
 var AppComponent = class _AppComponent {
   constructor() {
     this._placeos = inject(PlaceOS_Service);
     this._uploads = inject(UploadsService);
     this.has_chat = settingSignal("chat.enabled", false);
+    this.show_sidebar = inject(NavLayoutService).show_sidebar;
     this.teams_sign_in_required = teamsSignInRequired();
-    this.load_settings_schema = () => import("./settings.schema-GKNLUMCH.js");
+    this.load_settings_schema = () => import("./settings.schema-KK3Q57EV.js");
     watchUserGroupSync();
   }
   async ngOnInit() {
-    setMocks(() => import("./src-NDTLL7W6.js").then(({ mocksInit }) => mocksInit()));
+    setMocks(() => import("./src-RJRUADRK.js").then(({ mocksInit }) => mocksInit()));
     await this._placeos.init();
     if (this._placeos.has_uploads)
       this._uploads.init();
@@ -1195,30 +1749,35 @@ var AppComponent = class _AppComponent {
     };
   }
   static {
-    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _AppComponent, selectors: [["app-root"]], decls: 13, vars: 2, consts: [[1, "relative", "h-1/2", "w-full", "flex-1"], [1, "fixed", "inset-0", "z-9999", "flex", "items-center", "justify-center", "p-4"], [1, "border-base-300", "bg-base-100", "w-[24rem]", "max-w-full", "rounded-lg", "border", "p-4", "text-center", "text-sm", "shadow-sm"], ["btn", "", "type", "button", 1, "mt-3", "w-full", 3, "click"], [3, "loadSchema"]], template: function AppComponent_Template(rf, ctx) {
+    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _AppComponent, selectors: [["app-root"]], decls: 15, vars: 3, consts: [[1, "relative", "flex", "h-1/2", "w-full", "flex-1"], ["page-transition", "", 1, "relative", "h-full", "w-1/2", "flex-1"], [1, "fixed", "inset-0", "z-9999", "flex", "items-center", "justify-center", "p-4"], [1, "border-base-300", "bg-base-100", "w-[24rem]", "max-w-full", "rounded-lg", "border", "p-4", "text-center", "text-sm", "shadow-sm"], ["btn", "", "type", "button", 1, "mt-3", "w-full", 3, "click"], [3, "loadSchema"]], template: function AppComponent_Template(rf, ctx) {
       if (rf & 1) {
         \u0275\u0275element(0, "global-banner");
         \u0275\u0275elementStart(1, "div", 0);
-        \u0275\u0275element(2, "router-outlet");
-        \u0275\u0275elementEnd();
-        \u0275\u0275domTemplate(3, AppComponent_Defer_3_Template, 1, 0)(4, AppComponent_DeferError_4_Template, 0, 0);
-        \u0275\u0275defer(5, 3, AppComponent_Defer_5_DepsFn, null, null, 4);
-        \u0275\u0275element(7, "global-loading");
-        \u0275\u0275conditionalCreate(8, AppComponent_Conditional_8_Template, 8, 6, "div", 1);
-        \u0275\u0275domTemplate(9, AppComponent_Defer_9_Template, 1, 1)(10, AppComponent_DeferError_10_Template, 0, 0);
-        \u0275\u0275defer(11, 9, AppComponent_Defer_11_DepsFn, null, null, 10);
+        \u0275\u0275conditionalCreate(2, AppComponent_Conditional_2_Template, 1, 0, "workplace-sidebar");
+        \u0275\u0275elementStart(3, "div", 1);
+        \u0275\u0275element(4, "router-outlet");
+        \u0275\u0275elementEnd()();
+        \u0275\u0275domTemplate(5, AppComponent_Defer_5_Template, 1, 0)(6, AppComponent_DeferError_6_Template, 0, 0);
+        \u0275\u0275defer(7, 5, AppComponent_Defer_7_DepsFn, null, null, 6);
+        \u0275\u0275element(9, "global-loading");
+        \u0275\u0275conditionalCreate(10, AppComponent_Conditional_10_Template, 8, 6, "div", 2);
+        \u0275\u0275domTemplate(11, AppComponent_Defer_11_Template, 1, 1)(12, AppComponent_DeferError_12_Template, 0, 0);
+        \u0275\u0275defer(13, 11, AppComponent_Defer_13_DepsFn, null, null, 12);
         \u0275\u0275deferOnIdle();
       }
       if (rf & 2) {
+        \u0275\u0275advance(2);
+        \u0275\u0275conditional(ctx.show_sidebar() ? 2 : -1);
         \u0275\u0275advance(5);
         \u0275\u0275deferWhen(ctx.has_chat());
         \u0275\u0275advance(3);
-        \u0275\u0275conditional(ctx.teams_sign_in_required() ? 8 : -1);
+        \u0275\u0275conditional(ctx.teams_sign_in_required() ? 10 : -1);
       }
     }, dependencies: [
       RouterOutlet,
       GlobalBannerComponent,
       GlobalLoadingComponent,
+      SidebarComponent,
       TranslatePipe
     ], styles: ["\n[_nghost-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  height: 100%;\n  width: 100%;\n}\n/*# sourceMappingURL=app.component.css.map */"] });
   }
@@ -1226,9 +1785,9 @@ var AppComponent = class _AppComponent {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./chat.component-BRSZZHXR.js").then((m) => m.ChatComponent),
+    import("./chat.component-EM7SRQU3.js").then((m) => m.ChatComponent),
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-ZFDZ3EKS.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-42XBCZ7A.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (ChatComponent, SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -1238,11 +1797,18 @@ var AppComponent = class _AppComponent {
         GlobalLoadingComponent,
         SettingsDebugPanelLauncherComponent,
         ChatComponent,
-        TranslatePipe
+        TranslatePipe,
+        SidebarComponent
       ], template: `
         <global-banner />
-        <div class="relative h-1/2 w-full flex-1">
-            <router-outlet></router-outlet>
+        <div class="relative flex h-1/2 w-full flex-1">
+            @if (show_sidebar()) {
+                <workplace-sidebar />
+            }
+            <!-- Cross-fades on page changes (styles.css) -->
+            <div page-transition class="relative h-full w-1/2 flex-1">
+                <router-outlet></router-outlet>
+            </div>
         </div>
         @defer (when has_chat()) {
             <global-chat />
@@ -1285,7 +1851,7 @@ var AppComponent = class _AppComponent {
   });
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(AppComponent, { className: "AppComponent", filePath: "apps/workplace/src/app/app.component.ts", lineNumber: 85 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(AppComponent, { className: "AppComponent", filePath: "apps/workplace/src/app/app.component.ts", lineNumber: 94 });
 })();
 
 // apps/workplace/src/environments/environment.ts
@@ -1312,56 +1878,56 @@ var routes = [
     title: "Book",
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard],
-    loadChildren: () => import("./book.routes-D7VM25TY.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./book.routes-VKZBBKES.js").then((m) => m.ROUTES)
   },
   {
     path: "explore",
     title: "Explore",
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard],
-    loadChildren: () => import("./explore.routes-KMXBE3QT.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./explore.routes-Q3S3O4AG.js").then((m) => m.ROUTES)
   },
   {
     path: "control",
     title: "Control",
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard],
-    loadChildren: () => import("./control.routes-NDIU327V.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./control.routes-PCVSEDWW.js").then((m) => m.ROUTES)
   },
   {
     path: "directory",
     title: "Directory",
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard],
-    loadChildren: () => import("./directory.routes-4ZICCQKT.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./directory.routes-RL3BHK3S.js").then((m) => m.ROUTES)
   },
   {
     path: "your-bookings",
     title: "Your Bookings",
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard],
-    loadChildren: () => import("./schedule.routes-MQOP55H2.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./schedule.routes-3WXG5HPO.js").then((m) => m.ROUTES)
   },
   {
     path: "group-events",
     title: "Group Events",
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard],
-    loadChildren: () => import("./group-events.routes-KJOJBUEZ.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./group-events.routes-DCFMAHK7.js").then((m) => m.ROUTES)
   },
   {
     path: "deals-n-offers",
     title: "Deals & Offers",
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard],
-    loadChildren: () => import("./deals.routes-HM7NJJIC.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./deals.routes-O5HDMJBF.js").then((m) => m.ROUTES)
   },
   {
     path: "payments",
     title: "Payments",
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard],
-    loadChildren: () => import("./payments.routes-A7IZFIH6.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./payments.routes-IDCAJSLZ.js").then((m) => m.ROUTES)
   },
   {
     path: "landing",
@@ -1369,36 +1935,63 @@ var routes = [
     canMatch: [legacyFlowsGuard],
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard],
-    loadChildren: () => import("./landing.routes-C5AJZ5O3.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./landing.routes-OWOKKYYT.js").then((m) => m.ROUTES)
   },
   {
     path: "landing",
     title: "Home",
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard],
-    loadComponent: () => import("./landing-new.component-2MEEL5CG.js").then((m) => m.LandingNewComponent)
+    loadComponent: () => import("./landing-new.component-OOCSZY66.js").then((m) => m.LandingNewComponent)
   },
   {
     path: "team-schedule",
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard],
-    loadComponent: () => import("./team-schedule.component-7ARUKEOC.js").then((m) => m.TeamScheduleComponent)
+    loadComponent: () => import("./team-schedule.component-ZKOKLROZ.js").then((m) => m.TeamScheduleComponent)
   },
   {
     path: "embedded/:id",
     title: "Embedded Page",
     canActivate: [AuthorisedUserGuard],
-    loadComponent: () => import("./embedded-url.component-M6U6QKCI.js").then((m) => m.EmbeddedUrlComponent)
+    loadComponent: () => import("./embedded-url.component-U6USSFGK.js").then((m) => m.EmbeddedUrlComponent)
   },
   { path: "**", redirectTo: "-", pathMatch: "full" }
 ];
 
+// apps/workplace/src/app/page-transitions.ts
+var MAX_ROUTE_DEPTH = 16;
+function routePath(root) {
+  const segments = [];
+  let route = root;
+  for (let depth = 0; route && depth < MAX_ROUTE_DEPTH; depth++) {
+    segments.push(...route.url.map(({ path }) => path));
+    route = route.firstChild;
+  }
+  return segments.join("/");
+}
+function onPageTransitionCreated({ transition, from, to }) {
+  if (routePath(from) === routePath(to))
+    transition.skipTransition();
+}
+
 // apps/workplace/src/app/app.config.ts
 var appConfig = {
   providers: [
+    provideControls(),
     provideZonelessChangeDetection(),
     provideAppInitializer(() => registerActiveLocale(inject(LocaleService).locale)),
-    provideRouter(routes, withHashLocation(), withRouterConfig({ paramsInheritanceStrategy: "always" }), withNavigationErrorHandler((e) => reloadOnChunkLoadError(e.error))),
+    provideRouter(
+      routes,
+      withHashLocation(),
+      withRouterConfig({ paramsInheritanceStrategy: "always" }),
+      withNavigationErrorHandler((e) => reloadOnChunkLoadError(e.error)),
+      // Page change animations are in styles.css
+      withViewTransitions({
+        skipInitialTransition: true,
+        onViewTransitionCreated: onPageTransitionCreated
+      })
+    ),
     // Wraps ngsw-worker.js so video and audio skip it, see the script
     provideServiceWorker("service-worker.js", {
       enabled: environment.production && environment.service_worker
@@ -1423,5 +2016,5 @@ if (environment.production) {
   enableProdMode();
 }
 bootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err));
-//# debugId=0f1c03ad-7cf8-5b8d-b3da-6f1900c671cb
+//# debugId=fa398079-8ac3-5730-acec-57997c5b3596
 //# sourceMappingURL=main.js.map
