@@ -1,10 +1,14 @@
 import { signal } from '@angular/core';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { OrganisationService, SettingsService } from '@placeos/common';
+import { Desk, OrganisationService, SettingsService } from '@placeos/common';
+import { PlaceZone } from '@placeos/ts-client';
 import { MockComponent, MockProvider } from 'ng-mocks';
 
 import { ItemListFieldComponent } from '@placeos/form-fields';
-import { DesksManageComponent } from '../../app/desks/desks-manage.component';
+import {
+    deskRowKey,
+    DesksManageComponent,
+} from '../../app/desks/desks-manage.component';
 import {
     DeskQrItem,
     DesksStateService,
@@ -101,5 +105,17 @@ describe('DesksManageComponent', () => {
         window.dispatchEvent(new Event('afterprint'));
 
         expect(print_desk()).toBeNull();
+    });
+
+    it('should give a desk listed on two levels a row key for each level', () => {
+        const on_level = (id: string) =>
+            new Desk({ id: 'desk-1', zone: new PlaceZone({ id }) });
+
+        expect(deskRowKey(on_level('lvl-1'))).not.toBe(
+            deskRowKey(on_level('lvl-2')),
+        );
+        expect(deskRowKey(on_level('lvl-1'))).toBe(
+            deskRowKey(on_level('lvl-1')),
+        );
     });
 });

@@ -27,6 +27,14 @@ import {
 } from '@placeos/components';
 import { DeskQrItem, DesksStateService } from './desks-state.service';
 
+/**
+ * Row key of a desk in the management table. Desk metadata is per level, so
+ * two levels can list a desk with the same id. The level makes the key unique.
+ */
+export function deskRowKey(desk: Desk): string {
+    return `${desk.zone?.id ?? ''}|${desk.id}`;
+}
+
 @Component({
     selector: 'desks-manage',
     template: `
@@ -40,6 +48,7 @@ import { DeskQrItem, DesksStateService } from './desks-state.service';
                 min_width="72rem"
                 [filter]="filters().search"
                 [data]="desks()"
+                [row_key]="row_key"
                 [virtual_scroll]="true"
                 [columns]="[
                     {
@@ -300,6 +309,7 @@ export class DesksManageComponent extends AsyncHandler {
     );
 
     public readonly editDesk = (desk?: Desk) => this._state.editDesk(desk);
+    public readonly row_key = deskRowKey;
 
     public readonly copyToClipboard = (id: string) => {
         const success = this._clipboard.copy(id);

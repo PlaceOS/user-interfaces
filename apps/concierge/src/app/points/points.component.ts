@@ -95,7 +95,9 @@ export class PointsComponent extends AsyncHandler {
     /** Page being displayed */
     public readonly page = computed(() => {
         this._url();
-        const url_parts = this._router.url?.split('/') || [''];
+        // The path only: a query, such as `?mock=true`, is not a page
+        const path = this._router.url?.split('?')[0] || '';
+        const url_parts = path.split('/');
         return url_parts[url_parts.length - 1];
     });
 
