@@ -1,1 +1,0 @@
-import{t as jo}from"./main-VLT4HIPP.js";function n(){jo(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
