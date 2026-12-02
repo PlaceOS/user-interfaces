@@ -62,6 +62,25 @@ describe('detectMap3D', () => {
         expect(kindOf(map.svg, '#glyph')).toBe('label');
     });
 
+    it('makes the marks against the edge of a desk chairs, not labels', () => {
+        const map =
+            parseMap(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">
+            <g id="Desk">
+                <rect x="100" y="50" width="40" height="20" fill="#fff"/>
+                <rect x="200" y="50" width="40" height="20" fill="#fff"/>
+            </g>
+            <g id="Layer_15">
+                <rect id="chair-1" x="110" y="66" width="8" height="8" fill="#9cf"/>
+                <rect id="chair-2" x="250" y="150" width="8" height="8" fill="#9cf"/>
+            </g>
+            <path id="letter" d="M115 55 h4 v6 h-4 z" fill="#06a"/>
+        </svg>`);
+        detectMap3D(map);
+        expect(kindOf(map.svg, '#chair-1')).toBe('seat');
+        expect(kindOf(map.svg, '#chair-2')).toBe('seat');
+        expect(kindOf(map.svg, '#letter')).toBe('label');
+    });
+
     it('tells areas painted over furniture from the marks on it', () => {
         const map =
             parseMap(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">

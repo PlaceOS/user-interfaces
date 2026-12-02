@@ -419,9 +419,11 @@ export function detectMap3D(
         }
     }
 
-    // Small solid elements painted over a raised one no smaller than
+    // Small solid elements painted on a raised one no smaller than
     // themselves are labels and icons, which go to the label layer. So do
     // the rest of the marks drawn with them, such as the other letters of a name.
+    // A mark that only reaches over the edge of a raised one, such as a
+    // chair against a desk, is not on it.
     // A see-through element painted over raised ones it is larger than is
     // the area of a space.
     const raised: MapShape[] = [];
@@ -465,7 +467,7 @@ export function detectMap3D(
         if (!isMark(shape)) continue;
         if (
             raised.some(
-                (other) => overlaps(shape, other) && size <= boxArea(other),
+                (other) => covers(other, shape) && size <= boxArea(other),
             )
         ) {
             kinds.set(shape.element, 'label');
@@ -484,6 +486,41 @@ export function detectMap3D(
             boxArea(shape) <= largest * MARK_SIZE_RANGE
         ) {
             kinds.set(shape.element, 'label');
+        }
+    }
+
+    // A solid mark that reaches over the edge of a desk no smaller than
+    // itself, and is on nothing raised, is a chair pulled up to it. So are
+    // the marks of its size drawn in its group, such as chairs at other tables.
+    const desks = raised.filter((shape) => kinds.get(shape.element) === 'desk');
+    /** Bounding box area of the largest chair found in each parent */
+    const seat_parents = new Map<Element | null, number>();
+    for (const shape of shapes) {
+        if (!isMark(shape)) continue;
+        const size = boxArea(shape);
+        if (
+            desks.some(
+                (desk) => overlaps(shape, desk) && size <= boxArea(desk),
+            ) &&
+            !raised.some((other) => covers(other, shape))
+        ) {
+            kinds.set(shape.element, 'seat');
+            const parent = shape.element.parentElement;
+            seat_parents.set(
+                parent,
+                Math.max(seat_parents.get(parent) || 0, size),
+            );
+        }
+    }
+    seat_parents.delete(svg);
+    for (const shape of shapes) {
+        const largest = seat_parents.get(shape.element.parentElement);
+        if (
+            largest &&
+            isMark(shape) &&
+            boxArea(shape) <= largest * MARK_SIZE_RANGE
+        ) {
+            kinds.set(shape.element, 'seat');
         }
     }
 
