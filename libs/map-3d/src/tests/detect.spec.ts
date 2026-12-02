@@ -100,6 +100,42 @@ describe('detectMap3D', () => {
         expect(kindOf(map.svg, '#ghost')).toBe('label');
     });
 
+    it('keeps a group named for its room inside a label layer as labels', () => {
+        const map =
+            parseMap(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">
+            <g id="room id names">
+                <g id="Focus Room"><path id="letter" d="M20 20 h4 v6 h-4 z" fill="#06a"/></g>
+            </g>
+            <g id="Meeting Room"><rect id="area" x="200" y="20" width="50" height="40" fill="#eee"/></g>
+        </svg>`);
+        detectMap3D(map);
+        expect(kindOf(map.svg, '#letter')).toBe('label');
+        expect(kindOf(map.svg, '#area')).toBe('flat');
+    });
+
+    it('moves text on the floor in a layer with no telling name to the label layer', () => {
+        const map =
+            parseMap(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">
+            <rect id="table-1" x="100" y="50" width="40" height="20" fill="#fff"/>
+            <g id="names"><path d="M110 55 h4 v6 h-4 z" fill="#06a"/></g>
+            <g id="Layer_11">
+                <path id="letter-1" d="M300 150 h4 v6 h-4 z" fill="#06a"/>
+                <path id="letter-2" d="M306 150 h4 v6 h-4 z" fill="#06a"/>
+            </g>
+            <g id="Layer_12">
+                <path id="dot" d="M300 20 h4 v6 h-4 z" fill="#c00"/>
+            </g>
+            <g id="Layer_13">
+                <path id="outlined" d="M200 150 h4 v6 h-4 z" fill="#06a" stroke="#000"/>
+            </g>
+        </svg>`);
+        detectMap3D(map);
+        expect(kindOf(map.svg, '#letter-1')).toBe('label');
+        expect(kindOf(map.svg, '#letter-2')).toBe('label');
+        expect(kindOf(map.svg, '#dot')).toBe('flat');
+        expect(kindOf(map.svg, '#outlined')).toBe('flat');
+    });
+
     it('annotates a group once when everything in it is one kind', () => {
         const map = parseMap(SMALL_MAP);
         detectMap3D(map);

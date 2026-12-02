@@ -340,28 +340,42 @@ export function detectMap3D(
     const diagonal = Math.hypot(view_box.width, view_box.height);
 
     const named = new Map<Element, Map3DKind | null>();
+    /** Elements whose name, not a PlaceOS ID, makes them flat */
+    const flat_names = new Set<Element>();
+    const ownKind = (element: Element): Map3DKind | null => {
+        let kind = named.get(element);
+        if (kind !== undefined) return kind;
+        kind = null;
+        const id = element.getAttribute('id') || '';
+        if (desk_ids.has(id)) kind = 'desk';
+        else if (space_ids.has(id) || SPACE_ID.test(id)) kind = 'space';
+        else if (area_ids.has(id)) kind = 'flat';
+        else {
+            for (const name of namesOf(element)) {
+                kind = kindFromName(name);
+                if (kind) break;
+            }
+            if (kind === 'flat') flat_names.add(element);
+        }
+        named.set(element, kind);
+        return kind;
+    };
+    // The nearest name wins, except that a group in a label layer named for
+    // the room or area its text names, such as "Focus Room", is a label.
     const nameKind = (element: Element): Map3DKind | null => {
+        let found: Map3DKind | null = null;
         let current: Element | null = element;
         while (current && current !== svg) {
-            let kind = named.get(current);
-            if (kind === undefined) {
-                kind = null;
-                const id = current.getAttribute('id') || '';
-                if (desk_ids.has(id)) kind = 'desk';
-                else if (space_ids.has(id) || SPACE_ID.test(id)) kind = 'space';
-                else if (area_ids.has(id)) kind = 'flat';
-                else {
-                    for (const name of namesOf(current)) {
-                        kind = kindFromName(name);
-                        if (kind) break;
-                    }
-                }
-                named.set(current, kind);
+            const kind = ownKind(current);
+            if (!found && kind) {
+                if (kind !== 'flat' || !flat_names.has(current)) return kind;
+                found = kind;
+            } else if (found && kind === 'label') {
+                return kind;
             }
-            if (kind) return kind;
             current = current.parentElement;
         }
-        return null;
+        return found;
     };
 
     const kinds = new Map<Element, Map3DKind>();
@@ -459,6 +473,41 @@ export function detectMap3D(
         ) {
             kinds.set(shape.element, 'label');
         }
+    }
+
+    // Text drawn as outlined letters on the floor, in a layer with no name
+    // that tells what it is, such as "Layer_11": a group of only unstroked
+    // marks in a colour the labels found above use is labels too.
+    const fillOf = (shape: MapShape) =>
+        map.styles.inherited(shape.element, 'fill', 'black');
+    const label_fills = new Set<string>();
+    for (const shape of shapes) {
+        if (
+            kinds.get(shape.element) === 'label' &&
+            shape.has_fill &&
+            fillOpacity(shape) >= MIN_OPACITY
+        ) {
+            label_fills.add(fillOf(shape));
+        }
+    }
+    const unnamed_groups = new Map<Element, MapShape[]>();
+    for (const shape of shapes) {
+        const group = shape.element.parentElement;
+        if (!group || group === svg || nameKind(group)) continue;
+        const members = unnamed_groups.get(group);
+        if (members) members.push(shape);
+        else unnamed_groups.set(group, [shape]);
+    }
+    for (const members of unnamed_groups.values()) {
+        const is_text = members.every(
+            (shape) =>
+                kinds.get(shape.element) === 'label' ||
+                (isMark(shape) &&
+                    !shape.has_stroke &&
+                    label_fills.has(fillOf(shape))),
+        );
+        if (!is_text) continue;
+        for (const shape of members) kinds.set(shape.element, 'label');
     }
 
     // A see-through fill drawn behind labels, and a line drawn around that

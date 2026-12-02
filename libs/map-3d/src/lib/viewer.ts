@@ -205,6 +205,7 @@ const _corner_point = new Vector3();
 const _view_point = new Vector3();
 /** Scratch vectors for the screen boxes of the labels */
 const _label_point = new Vector3();
+const _label_centre = new Vector3();
 const _label_right = new Vector3();
 const _label_up = new Vector3();
 /** Metres a highlight is drawn above the top of what it marks */
@@ -231,8 +232,6 @@ const FLOOR_LIGHTEN = 0.3;
 const TONE_COLOUR = [0.85, 0.87, 0.91];
 /** Colour of the outline of the element under the pointer that can be acted on */
 const POINTED_COLOUR = 0x1f2937;
-/** Share of a label's box that counts when labels are checked for overlap */
-const LABEL_BOX = 0.8;
 const SELECT_COLOUR = 0x2563eb;
 const HOVER_COLOUR = 0xf59e0b;
 /** Colours of debug marks, as the 2D map viewer draws them */
@@ -343,6 +342,11 @@ function stylesReferTo3D(svg: Element, styles: string): boolean {
 interface LabelPart {
     /** Where it is, as a part of the map's width and depth: `[left, top, right, bottom]` */
     region: [number, number, number, number];
+    /**
+     * Where its own marks are, without the space cut around them, in the
+     * same units as `region`. Labels are checked for overlap with it.
+     */
+    text?: [number, number, number, number];
     texture: CanvasTexture;
     /** Whether it is the whole layer, lying on the floor */
     flat?: boolean;
@@ -2975,9 +2979,19 @@ export class Map3DViewer {
             texture.premultiplyAlpha = true;
             parts = [{ region: [0, 0, 1, 1], texture, flat: true }];
         } else {
-            parts = cuts.map((cut, id) =>
-                this._cutLabel(canvas, scan, membership, cut, id),
-            );
+            parts = cuts.map((cut, id) => {
+                const [first_column, first_row, last_column, last_row] =
+                    boxes[id];
+                return {
+                    ...this._cutLabel(canvas, scan, membership, cut, id),
+                    text: [
+                        (first_column * block) / width,
+                        (first_row * block) / height,
+                        Math.min(width, (last_column + 1) * block) / width,
+                        Math.min(height, (last_row + 1) * block) / height,
+                    ],
+                };
+            });
         }
         this._clearLabels();
         this._label_parts = parts;
@@ -3173,9 +3187,9 @@ export class Map3DViewer {
     }
 
     /**
-     * Hide each label that would be drawn over a larger one. The larger
-     * labels are placed first, and a label shows again once the view has
-     * room for it.
+     * Hide each label whose text would be drawn over the text of a larger
+     * one. The larger labels are placed first, and a label shows again once
+     * the view has room for it.
      */
     private _cullLabels() {
         const labels = this._labels.children;
@@ -3186,22 +3200,37 @@ export class Map3DViewer {
         _label_up.setFromMatrixColumn(camera.matrixWorld, 1);
         const boxes: { label: (typeof labels)[number]; box: number[] }[] = [];
         for (const label of labels) {
-            if ((label.userData['part'] as LabelPart).flat) continue;
-            const centre = _label_point.copy(label.position).project(camera);
+            const part = label.userData['part'] as LabelPart;
+            if (part.flat) continue;
+            // The text, which can be off the middle of the cut at the map's edge
+            const [left, top, right, bottom] = part.text ?? part.region;
+            const [cut_left, cut_top, cut_right, cut_bottom] = part.region;
+            _label_centre
+                .copy(label.position)
+                .addScaledVector(
+                    _label_right,
+                    ((left + right - cut_left - cut_right) / 2) * this._width,
+                )
+                .addScaledVector(
+                    _label_up,
+                    ((cut_top + cut_bottom - top - bottom) / 2) * this._depth,
+                );
+            const centre = _label_point.copy(_label_centre).project(camera);
             const x = ((centre.x + 1) / 2) * width;
             const y = ((1 - centre.y) / 2) * height;
             const side = _label_point
-                .copy(label.position)
-                .addScaledVector(_label_right, label.scale.x / 2)
+                .copy(_label_centre)
+                .addScaledVector(
+                    _label_right,
+                    ((right - left) / 2) * this._width,
+                )
                 .project(camera);
-            const half_width =
-                Math.abs(((side.x + 1) / 2) * width - x) * LABEL_BOX;
-            const top = _label_point
-                .copy(label.position)
-                .addScaledVector(_label_up, label.scale.y / 2)
+            const half_width = Math.abs(((side.x + 1) / 2) * width - x);
+            const edge = _label_point
+                .copy(_label_centre)
+                .addScaledVector(_label_up, ((bottom - top) / 2) * this._depth)
                 .project(camera);
-            const half_height =
-                Math.abs(((1 - top.y) / 2) * height - y) * LABEL_BOX;
+            const half_height = Math.abs(((1 - edge.y) / 2) * height - y);
             boxes.push({
                 label,
                 box: [
@@ -3537,6 +3566,9 @@ export class Map3DViewer {
         this._applyPixelRatio();
         this._fitClipPlanes();
         this._chooseLayerGeometry();
+        // The labels are placed for this frame's view, which `render` would
+        // only apply to the camera after they are checked
+        this._camera.updateMatrixWorld();
         this._faceLabels();
         this._cullLabels();
         this._renderer.render(this._scene, this._camera);
