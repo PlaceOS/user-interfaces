@@ -3,8 +3,8 @@ import {
     AuthenticatedImageDirective,
     BindingDirective,
 } from '@placeos/components';
-import { getModule } from '@placeos/ts-client';
 import { ControlStateService } from '../control-state.service';
+import { execCommand } from '../exec-command';
 
 @Component({
     selector: 'tv-controls',
@@ -81,7 +81,6 @@ export class TVControlsComponent {
     }
 
     public setChannel(url: string) {
-        const mod = getModule(this._state.id, this.mod());
-        mod.execute('channel', [url]);
+        return execCommand(this._state.id, this.mod(), 'channel', [url]);
     }
 }

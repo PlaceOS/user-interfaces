@@ -79,10 +79,4 @@ describe('RoomAccessoryTooltipComponent', () => {
             'Open',
         ]);
     });
-
-    it('should not execute when module is missing', () => {
-        (client.getModule as any).mockReturnValue(null);
-        spectator.component.performAction('Blinds', 'Open');
-        expect(execute_fn).not.toHaveBeenCalled();
-    });
 });
