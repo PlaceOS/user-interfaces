@@ -216,17 +216,19 @@ import { MapManagementService } from './map-management.service';
                 >
                     <icon>edit</icon>
                 </button>
-                <button
-                    icon
-                    default
-                    ripple
-                    convert-3d
-                    (click)="convertTo3D(row)"
-                    [appTooltip]="convertLabel(row) | translate"
-                    [attr.aria-label]="convertLabel(row) | translate"
-                >
-                    <icon>view_in_ar</icon>
-                </button>
+                @if (can_convert_3d()) {
+                    <button
+                        icon
+                        default
+                        ripple
+                        convert-3d
+                        (click)="convertTo3D(row)"
+                        [appTooltip]="convertLabel(row) | translate"
+                        [attr.aria-label]="convertLabel(row) | translate"
+                    >
+                        <icon>view_in_ar</icon>
+                    </button>
+                }
                 <button
                     icon
                     default
@@ -346,6 +348,7 @@ export class MapManagerComponent implements OnDestroy {
     public readonly options = this._manager.options;
     public readonly buildings = this._manager.buildings;
     public readonly broken = signal<ReadonlySet<string>>(new Set());
+    public readonly can_convert_3d = this._manager.can_convert_3d;
     /** Map URLs of the maps that have a 3D view */
     public readonly has_3d = signal<ReadonlySet<string>>(new Set());
 
@@ -366,6 +369,7 @@ export class MapManagerComponent implements OnDestroy {
     }
 
     public convertTo3D(row: MapRow) {
+        if (!this.can_convert_3d()) return;
         this._router.navigate(['/map-management', row.id, '3d']);
     }
 

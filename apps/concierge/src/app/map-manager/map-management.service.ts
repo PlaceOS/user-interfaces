@@ -5,6 +5,7 @@ import {
     BuildingLevel,
     currentUser,
     OrganisationService,
+    settingSignal,
     SettingsService,
     UploadsService,
 } from '@placeos/common';
@@ -50,6 +51,16 @@ export class MapManagementService {
 
     public readonly options = this._options.asReadonly();
     public readonly buildings = this._org.building_list;
+
+    private readonly _disable_3d = settingSignal<boolean>(
+        'maps.disable_3d_conversion',
+        false,
+    );
+    /**
+     * Whether maps can be converted to 3D, and their 3D views edited. Off
+     * when the `app.maps.disable_3d_conversion` setting is on.
+     */
+    public readonly can_convert_3d = computed(() => !this._disable_3d());
 
     /** File names of upload-backed maps, by map URL, read from each level's map history. */
     private readonly _map_names = signal<ReadonlyMap<string, string>>(
