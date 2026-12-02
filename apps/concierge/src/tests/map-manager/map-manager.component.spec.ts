@@ -23,6 +23,7 @@ async function settle() {
 describe('MapManagerComponent', () => {
     let spectator: Spectator<MapManagerComponent>;
     let rows: ReturnType<typeof signal<MapRow[]>>;
+    let can_convert_3d: ReturnType<typeof signal<boolean>>;
     let fetch_mock: ReturnType<typeof vi.fn>;
     let next_object_url = 0;
     // The map store caches by URL for the whole run, so every test uses new URLs
@@ -51,10 +52,12 @@ describe('MapManagerComponent', () => {
         URL.createObjectURL = vi.fn(() => `blob:${++next_object_url}`);
         URL.revokeObjectURL = vi.fn();
         rows = signal<MapRow[]>([]);
+        can_convert_3d = signal(true);
         spectator = createComponent({
             providers: [
                 MockProvider(MapManagementService, {
                     rows,
+                    can_convert_3d,
                     options: signal({}),
                     buildings: signal([]),
                 } as Partial<MapManagementService>),
@@ -134,6 +137,15 @@ describe('MapManagerComponent', () => {
             'lvl-9',
             '3d',
         ]);
+    });
+
+    it('should not open the 3D page when converting to 3D is turned off', () => {
+        const navigate = vi
+            .spyOn(spectator.inject(Router), 'navigate')
+            .mockResolvedValue(true);
+        can_convert_3d.set(false);
+        spectator.component.convertTo3D(row('lvl-9', '/maps/a.svg'));
+        expect(navigate).not.toHaveBeenCalled();
     });
 
     it('should release the loaded map images when destroyed', async () => {

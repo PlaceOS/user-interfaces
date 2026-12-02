@@ -74,6 +74,16 @@
             "type": "string",
             "description": "Where Map Management's `Open in Map Studio` link goes. Defaults to `/map-studio/`"
         },
+        "maps": {
+            "type": "object",
+            "description": "Settings associated with Map Management",
+            "properties": {
+                "disable_3d_conversion": {
+                    "type": "boolean",
+                    "description": "Whether converting maps to 3D is turned off. Hides `Convert to 3D` and `Edit 3D view` in Map Management and closes the 3D page of a level. Maps that already have a 3D view keep it. Defaults to `false`"
+                }
+            }
+        },
         "has_uploads": {
             "type": "boolean",
             "description": "Whether file upload support (S3/cloud storage) is available in the app"

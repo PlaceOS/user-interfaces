@@ -6,6 +6,7 @@ import {
 import {
     BuildingLevel,
     OrganisationService,
+    settingSignal,
     SettingsService,
     UploadsService,
 } from '@placeos/common';
@@ -193,6 +194,14 @@ describe('MapManagementService', () => {
         expect(spectator.service.studioUrl()).toBe(
             'https://studio.example.com/',
         );
+    });
+
+    it('allows converting maps to 3D unless the setting turns it off', () => {
+        const disabled = settingSignal('maps.disable_3d_conversion', false);
+        expect(spectator.service.can_convert_3d()).toBe(true);
+        disabled.set(true);
+        expect(spectator.service.can_convert_3d()).toBe(false);
+        disabled.set(false);
     });
 
     it('protects desk asset map ids when desks use assets', async () => {
