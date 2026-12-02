@@ -2025,8 +2025,12 @@ app-progress-bar {
     }
 }
 
-/* Tooltips. Made with the `appTooltip` directive */
-.tooltip-pane {
+/* Tooltips. Made with the `appTooltip` directive. A tooltip must not take
+   the clicks of the controls that it covers. The CDK adds its overlay styles
+   at run time, after this file, so the pane selector needs both classes to
+   win over the `pointer-events: auto` of `.cdk-overlay-pane`. */
+.cdk-overlay-pane.tooltip-pane,
+.tooltip-panel {
     pointer-events: none;
 }
 

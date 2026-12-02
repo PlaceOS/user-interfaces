@@ -1,5 +1,6 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Dialog } from '@angular/cdk/dialog';
+import { CdkMenu, CdkMenuItem } from '@angular/cdk/menu';
 import { Component, EnvironmentInjector, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
@@ -11,6 +12,7 @@ import {
 } from 'libs/common/src/lib/notifications';
 
 import { ChipListComponent } from '../lib/controls/chip-list.component';
+import { installMenuEscapeGuard } from '../lib/controls/menu-escape';
 import { OptionComponent } from '../lib/controls/option.component';
 import { installRipple } from '../lib/controls/ripple';
 import { SelectComponent } from '../lib/controls/select.component';
@@ -156,5 +158,46 @@ describe('TooltipDirective', () => {
             .querySelector('[add]')
             .dispatchEvent(new MouseEvent('mouseleave'));
         expect(press('[menu]')).toBeUndefined();
+    });
+});
+
+@Component({
+    template: `
+        <button close>Close</button>
+        <div cdkMenu><button cdkMenuItem>Edit</button></div>
+    `,
+    imports: [CdkMenu, CdkMenuItem],
+})
+class MenuDialogComponent {}
+
+describe('installMenuEscapeGuard', () => {
+    // Before the first dialog, as provideControls() does at startup
+    beforeEach(() => installMenuEscapeGuard(document));
+
+    /** Whether Escape on an element of a dialog with a menu closes the dialog. */
+    function escapeClosesDialog(selector: string) {
+        const ref = TestBed.inject(Dialog).open(MenuDialogComponent);
+        TestBed.tick();
+        let closed = false;
+        ref.closed.subscribe(() => (closed = true));
+        document.querySelector(selector)!.dispatchEvent(
+            new KeyboardEvent('keydown', {
+                key: 'Escape',
+                keyCode: 27,
+                bubbles: true,
+                cancelable: true,
+            }),
+        );
+        const result = closed;
+        ref.close();
+        return result;
+    }
+
+    it('should keep the dialog open when Escape is for a menu in it', () => {
+        expect(escapeClosesDialog('[cdkMenuItem]')).toBe(false);
+    });
+
+    it('should still close the dialog on Escape outside a menu', () => {
+        expect(escapeClosesDialog('[close]')).toBe(true);
     });
 });
