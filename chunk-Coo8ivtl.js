@@ -1,1 +1,0 @@
-import{t as Io}from"./main-WRVFD4GH.js";function n(){Io(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
