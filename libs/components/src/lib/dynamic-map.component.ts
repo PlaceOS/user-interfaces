@@ -36,6 +36,7 @@ import type { Map3DViewer } from 'libs/map-3d/src/lib/viewer';
 
 import { SpinnerComponent } from './controls/spinner.component';
 import {
+    fittedMapHeight,
     getMapDetails,
     MapAction,
     MapOverlay,
@@ -50,6 +51,27 @@ import { TranslatePipe } from './translate.pipe';
 
 /** Milliseconds a step of the zoom takes */
 const ZOOM_DURATION = 220;
+/** Longest in milliseconds a picture of the last view covers a view that is not drawn yet */
+const COVER_TIMEOUT = 4000;
+
+function reducedMotion(): boolean {
+    return (
+        typeof window !== 'undefined' &&
+        !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    );
+}
+
+/** A copy of a canvas as it is drawn now, or `null` when it cannot be copied. */
+function copyOf(canvas: HTMLCanvasElement): HTMLCanvasElement | null {
+    if (!canvas.width || !canvas.height) return null;
+    const copy = document.createElement('canvas');
+    copy.width = canvas.width;
+    copy.height = canvas.height;
+    const context = copy.getContext('2d');
+    if (!context) return null;
+    context.drawImage(canvas, 0, 0);
+    return copy;
+}
 
 type DebugSection = 'styles' | 'features' | 'labels' | 'actions';
 
@@ -265,6 +287,8 @@ export class DynamicMapComponent implements OnInit, OnDestroy {
     private _zoom_frame: number | null = null;
     /** Zoom the animation is going to */
     private _zoom_target = 1;
+    /** Picture of the last view, shown over a viewer that has not drawn its map yet */
+    private _cover: HTMLCanvasElement | null = null;
     /** Counts viewer replacements, to drop a 3D viewer that loads after another change */
     private _viewer_request = 0;
     /** Previously loaded map URL, used to reset the view on map changes */
@@ -659,10 +683,7 @@ export class DynamicMapComponent implements OnInit, OnDestroy {
         const viewer = this._map_viewer;
         this._cancelZoom();
         const from = viewer?.zoom ?? 0;
-        const still =
-            typeof window !== 'undefined' &&
-            !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-        if (!viewer || still || !(from > 0) || !(zoom > 0)) {
+        if (!viewer || reducedMotion() || !(from > 0) || !(zoom > 0)) {
             return this.zoom.set(zoom);
         }
         const start = performance.now();
@@ -711,12 +732,24 @@ export class DynamicMapComponent implements OnInit, OnDestroy {
         // A newer request replaces a download still going
         this._setLoading3d(false);
         if (!this._map_viewer) this._setViewer(() => new MapViewer(container));
-        const is_3d = 'setAngles' in this._map_viewer;
-        if (is_3d === (mode === '3d')) return;
-        if (mode === '2d') {
+        const current = this._map_viewer;
+        if ('setAngles' in current) {
+            if (mode === '3d') {
+                // A change to 2D that this one replaces may have flattened the map
+                if (!this._cover) current.raise();
+                return;
+            }
+            let cover: HTMLCanvasElement | null = null;
+            if (this._canAnimate(current)) {
+                await current.lower(this._flatHeight(container, current));
+                if (request !== this._viewer_request) return;
+                cover = current.snapshot();
+            }
             this._setViewer(() => new MapViewer(container));
+            this._coverUntilDrawn(cover);
             return;
         }
+        if (mode === '2d') return;
         this._setLoading3d(true);
         let Map3DViewer: typeof import('libs/map-3d/src/lib/viewer').Map3DViewer;
         try {
@@ -729,10 +762,19 @@ export class DynamicMapComponent implements OnInit, OnDestroy {
         }
         if (request !== this._viewer_request) return;
         this._setLoading3d(false);
+        const last = this._map_viewer;
+        const animate = !!last && this._canAnimate(last);
+        const cover = animate ? copyOf(last.canvas) : null;
+        const flat_height = this._flatHeight(container, last);
         try {
-            this._setViewer(
-                () => new Map3DViewer(container, { load: getMapDetails }),
-            );
+            this._setViewer(() => {
+                const viewer = new Map3DViewer(container, {
+                    load: getMapDetails,
+                });
+                if (cover) viewer.flatten(flat_height);
+                return viewer;
+            });
+            this._coverUntilDrawn(cover);
         } catch (error) {
             console.warn('[MAP] 3D view failed to start.', error);
             if (!this._map_viewer) {
@@ -740,6 +782,76 @@ export class DynamicMapComponent implements OnInit, OnDestroy {
             }
             this.mode3dFailed.emit('unsupported');
         }
+    }
+
+    /**
+     * Whether a change of view from a viewer can be animated: it has the
+     * map of this component drawn, and the user has not asked for less motion.
+     */
+    private _canAnimate(viewer: MapViewer | Map3DViewer): boolean {
+        return (
+            !reducedMotion() &&
+            !!viewer.map_image &&
+            !this.loading() &&
+            !this.error()
+        );
+    }
+
+    /** Height in CSS pixels at which the 2D view shows the whole map at zoom 1 */
+    private _flatHeight(
+        container: HTMLElement,
+        viewer: MapViewer | Map3DViewer | null,
+    ): number {
+        return fittedMapHeight(
+            container.clientWidth || 1,
+            container.clientHeight || 1,
+            viewer?.map?.aspect_ratio || 1,
+        );
+    }
+
+    /**
+     * Keep a picture of the last view over the new viewer until it has
+     * drawn its map, so the map does not blink out between the two. A 3D
+     * view that was flattened to match the picture is then raised.
+     */
+    private _coverUntilDrawn(cover: HTMLCanvasElement | null) {
+        this._cover?.remove();
+        this._cover = null;
+        const viewer = this._map_viewer;
+        if (!viewer) return;
+        const uncover = () => {
+            if (this._cover === cover) this._cover = null;
+            cover?.remove();
+            if (this._map_viewer === viewer && 'raise' in viewer)
+                viewer.raise();
+        };
+        if (!cover) return uncover();
+        cover.style.cssText =
+            'position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;';
+        viewer.container.insertBefore(cover, viewer.overlays);
+        this._cover = cover;
+        const deadline = performance.now() + COVER_TIMEOUT;
+        const check = () => {
+            if (this._cover !== cover) return;
+            const late = performance.now() > deadline;
+            if (this._map_viewer !== viewer || this.error() || late) {
+                return uncover();
+            }
+            if (!viewer.map_image || this.loading()) {
+                return requestAnimationFrame(check);
+            }
+            // The map is drawn on the frame after its image is ready, and a
+            // 3D view shows its labels some time after that
+            const drawn =
+                'ready' in viewer
+                    ? Promise.race([
+                          viewer.ready(),
+                          new Promise((done) => setTimeout(done, 1000)),
+                      ])
+                    : Promise.resolve();
+            drawn.then(() => requestAnimationFrame(uncover));
+        };
+        requestAnimationFrame(check);
     }
 
     private _setLoading3d(loading: boolean) {

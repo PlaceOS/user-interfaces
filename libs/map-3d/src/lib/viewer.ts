@@ -145,6 +145,10 @@ const ISOMETRIC_BEARING = 45;
 const ISOMETRIC_FIELD_OF_VIEW = 2;
 /** Milliseconds a turn of the view takes */
 const TURN_DURATION = 300;
+/** Milliseconds the change between the flat drawing of a map and its 3D view takes */
+const FLATTEN_DURATION = 800;
+/** Least share of their height the raised elements are drawn at */
+const MIN_LIFT = 0.001;
 /** Furthest the camera tilts from straight down, in degrees */
 const MAX_TILT = 78;
 /** Highest pixel ratio the view is drawn at */
@@ -847,6 +851,48 @@ export function multisampled(device: number): boolean {
  * is moving when a frame after a move follows another within `delay`. It
  * stops `delay` after the last of them, when `onSettle` is called.
  */
+/**
+ * Distance from the centre of the view at which a map seen from straight
+ * above is as large on screen as a flat drawing of it.
+ * @param depth Depth of the map in metres
+ * @param view_height Height of the view in CSS pixels
+ * @param field_of_view Vertical field of view of the camera in degrees
+ * @param map_height Height in CSS pixels the flat drawing gives the whole map
+ */
+export function flatDistance(
+    depth: number,
+    view_height: number,
+    field_of_view: number,
+    map_height: number,
+): number {
+    const half_fov = (field_of_view * Math.PI) / 360;
+    return (depth * view_height) / (2 * Math.tan(half_fov) * map_height);
+}
+
+/**
+ * Where the camera is part of the way between the 3D view of a map and the
+ * flat drawing of it, which is seen from straight above with no turn.
+ * @param view Tilt and bearing in degrees and distance of the 3D view
+ * @param flat_distance Distance of the camera for the flat drawing
+ * @param amount How flat the map is, from 0 for the 3D view to 1
+ */
+export function flattenedView(
+    view: { tilt: number; bearing: number; distance: number },
+    flat_distance: number,
+    amount: number,
+): { tilt: number; bearing: number; distance: number } {
+    const part = 1 - Math.max(0, Math.min(1, amount));
+    const bearing = view.bearing - Math.round(view.bearing / 360) * 360;
+    return {
+        tilt: view.tilt * part,
+        bearing: bearing * part,
+        distance:
+            view.distance > 0 && flat_distance > 0
+                ? flat_distance * Math.pow(view.distance / flat_distance, part)
+                : view.distance,
+    };
+}
+
 export class ViewMotion {
     public moving = false;
     private _last_frame = -Infinity;
@@ -1233,6 +1279,33 @@ export class Map3DViewer {
         start: number;
     } | null = null;
     private _turn_frame_id: number | null = null;
+    /**
+     * Set while the map is flattened or changing between the flat drawing
+     * and the 3D view: how flat it is, from 0 to 1, the angles in degrees of
+     * the 3D view, and the height in CSS pixels the flat drawing gives the
+     * whole map at zoom 1
+     */
+    private _flat: {
+        amount: number;
+        tilt: number;
+        bearing: number;
+        height: number;
+    } | null = null;
+    /** The change of `_flat.amount` being animated */
+    private _flat_move: {
+        from: number;
+        to: number;
+        start: number;
+        duration: number;
+        done: () => void;
+    } | null = null;
+    private _flat_frame_id: number | null = null;
+    /** Share of their height the raised elements are drawn at */
+    private _lift = 1;
+    /** How far the floor is paled and the raised elements toned, from 0 to 1 */
+    private _mute = { value: 1 };
+    /** Settles once the labels of the textures on show are cut out */
+    private _labelled: Promise<void> = Promise.resolve();
     /** Bearing in degrees the view had when its centre was last set */
     private _pivot_bearing = 0;
     private _destroyed = false;
@@ -1276,13 +1349,14 @@ export class Map3DViewer {
 
         const floor = new MeshBasicMaterial({ transparent: true });
         floor.onBeforeCompile = (shader) => {
-            shader.fragmentShader = shader.fragmentShader.replace(
+            shader.uniforms['mute'] = this._mute;
+            shader.fragmentShader = `uniform float mute;\n${shader.fragmentShader.replace(
                 '#include <map_fragment>',
                 `#include <map_fragment>
                 float floor_grey = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-                diffuseColor.rgb = mix(vec3(floor_grey), diffuseColor.rgb, ${FLOOR_SATURATION.toFixed(3)});
-                diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), ${FLOOR_LIGHTEN.toFixed(3)});`,
-            );
+                diffuseColor.rgb = mix(vec3(floor_grey), diffuseColor.rgb, mix(1.0, ${FLOOR_SATURATION.toFixed(3)}, mute));
+                diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), ${FLOOR_LIGHTEN.toFixed(3)} * mute);`,
+            )}`;
         };
         this._floor = new Mesh(new BufferGeometry(), floor);
         // Only the side of a face towards the camera is drawn: tops face up
@@ -1295,12 +1369,13 @@ export class Map3DViewer {
         // darker than MIN_SIDE_COLOUR are drawn at it, so the faces of
         // black walls show.
         solid.onBeforeCompile = (shader) => {
-            shader.fragmentShader = shader.fragmentShader.replace(
+            shader.uniforms['mute'] = this._mute;
+            shader.fragmentShader = `uniform float mute;\n${shader.fragmentShader.replace(
                 '#include <color_fragment>',
-                `diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${TONE_COLOUR.map((_) => _.toFixed(3)).join(', ')}), vColor.g);
+                `diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${TONE_COLOUR.map((_) => _.toFixed(3)).join(', ')}), vColor.g * mute);
                 if (vColor.r < 0.99) diffuseColor.rgb = max(diffuseColor.rgb, vec3(${MIN_SIDE_COLOUR.toFixed(3)}));
                 diffuseColor.rgb *= vColor.r;`,
-            );
+            )}`;
         };
         this._solid = new Mesh(new BufferGeometry(), solid);
         this._glass = new Mesh(
@@ -1463,8 +1538,12 @@ export class Map3DViewer {
         this._placeCamera(DEFAULT_TILT, 0);
     }
 
-    /** Degrees the camera is tilted from straight down */
+    /**
+     * Degrees the camera is tilted from straight down. For a flattened map,
+     * the tilt of its 3D view.
+     */
     public get tilt(): number {
+        if (this._flat) return this._flat.tilt;
         const offset = this._camera.position.clone().sub(this._controls.target);
         return (
             (Math.atan2(Math.hypot(offset.x, offset.z), offset.y) * 180) /
@@ -1474,6 +1553,7 @@ export class Map3DViewer {
 
     /** Degrees the view is rotated clockwise from the map's own orientation */
     public get bearing(): number {
+        if (this._flat) return this._flat.bearing;
         const offset = this._camera.position.clone().sub(this._controls.target);
         return (-Math.atan2(offset.x, offset.z) * 180) / Math.PI;
     }
@@ -1693,9 +1773,7 @@ export class Map3DViewer {
         new_zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, new_zoom));
         if (Math.abs(new_zoom - this.zoom) < 1e-6) return;
         this.zoom = new_zoom;
-        const offset = this._camera.position.clone().sub(this._controls.target);
-        offset.setLength(this._fitDistance() / new_zoom);
-        this._camera.position.copy(this._controls.target).add(offset);
+        this._applyZoom();
         this._moved();
     }
 
@@ -1771,6 +1849,75 @@ export class Map3DViewer {
         this._placeCamera(isometric ? ISOMETRIC_TILT : DEFAULT_TILT, bearing);
         this._moved();
         this._notifyViewChange();
+    }
+
+    /**
+     * Show the map as a flat drawing of it: seen from straight above with
+     * no turn, nothing raised, and in the colours of the drawing. It stays
+     * so until `raise` is called, and takes no input meanwhile.
+     * @param height Height in CSS pixels at which the flat drawing shows the
+     * whole map at zoom 1
+     */
+    public flatten(height: number) {
+        this._cancelFlatMove();
+        const { tilt, bearing } = this;
+        this._flat = { amount: 1, tilt, bearing, height };
+        this._applyFlat(tilt, bearing);
+    }
+
+    /**
+     * Raise a flattened map into its 3D view, as an animation. Resolves once
+     * the map is in its 3D view, or when another change takes over.
+     */
+    public raise(): Promise<void> {
+        if (!this._flat) return Promise.resolve();
+        return this._moveFlat(0);
+    }
+
+    /**
+     * Flatten the 3D view into the flat drawing of the map, as an animation.
+     * The map then stays flat. Resolves once it is flat, or when another
+     * change takes over.
+     * @param height Height in CSS pixels at which the flat drawing shows the
+     * whole map at zoom 1
+     */
+    public lower(height: number): Promise<void> {
+        this._cancelTurn();
+        const { tilt, bearing } = this;
+        this._flat = { amount: this._flat?.amount ?? 0, tilt, bearing, height };
+        return this._moveFlat(1);
+    }
+
+    /** Whether the map is flattened, or changing to or from its flat drawing */
+    public get flattened(): boolean {
+        return !!this._flat;
+    }
+
+    /**
+     * Resolves once the labels of the map as it was last drawn are on show,
+     * which is some time after its textures are.
+     */
+    public ready(): Promise<void> {
+        return this._labelled;
+    }
+
+    /**
+     * A copy of the view as it is drawn now, without the content placed over
+     * the map, or `null` when it cannot be copied.
+     */
+    public snapshot(): HTMLCanvasElement | null {
+        if (this._destroyed || !this.canvas.width || !this.canvas.height) {
+            return null;
+        }
+        const copy = document.createElement('canvas');
+        copy.width = this.canvas.width;
+        copy.height = this.canvas.height;
+        const context = copy.getContext('2d');
+        if (!context) return null;
+        // The canvas keeps its drawing only until the browser next shows it
+        this._drawFrame(performance.now());
+        context.drawImage(this.canvas, 0, 0);
+        return copy;
     }
 
     public setFixedResolution(_megapixels: number) {}
@@ -1987,6 +2134,7 @@ export class Map3DViewer {
         ]) {
             if (id !== null) cancelAnimationFrame(id);
         }
+        this._cancelFlatMove();
         for (const instance of this._overlay_instances) {
             instance.element.remove();
         }
@@ -2028,6 +2176,106 @@ export class Map3DViewer {
         this._renderer.forceContextLoss();
         this.map_image = null;
         this.container.innerHTML = '';
+    }
+
+    /** Animate how flat the map is to an amount, from where it is now. */
+    private _moveFlat(to: number): Promise<void> {
+        this._cancelFlatMove();
+        const flat = this._flat;
+        if (!flat) return Promise.resolve();
+        const from = flat.amount;
+        if (reducedMotion() || from === to) {
+            this._endFlatMove(to);
+            return Promise.resolve();
+        }
+        return new Promise<void>((done) => {
+            this._flat_move = {
+                from,
+                to,
+                start: performance.now(),
+                duration: FLATTEN_DURATION * Math.abs(to - from),
+                done,
+            };
+            this._stepFlat();
+        });
+    }
+
+    private _stepFlat() {
+        const move = this._flat_move;
+        const flat = this._flat;
+        if (!move || !flat || this._destroyed) return;
+        const progress = Math.min(
+            1,
+            (performance.now() - move.start) / move.duration,
+        );
+        if (progress >= 1) {
+            this._flat_move = null;
+            this._endFlatMove(move.to);
+            return move.done();
+        }
+        const eased =
+            progress < 0.5
+                ? 4 * progress ** 3
+                : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+        flat.amount = move.from + (move.to - move.from) * eased;
+        this._applyFlat(flat.tilt, flat.bearing);
+        this._flat_frame_id = requestAnimationFrame(() => {
+            this._flat_frame_id = null;
+            this._stepFlat();
+        });
+    }
+
+    /** Leave the map as flat as an amount. At 0 it is the 3D view again. */
+    private _endFlatMove(amount: number) {
+        const flat = this._flat;
+        if (!flat) return;
+        const { tilt, bearing } = flat;
+        flat.amount = amount;
+        if (amount <= 0) this._flat = null;
+        this._applyFlat(tilt, bearing);
+        if (!this._flat) {
+            this._notifyViewChange();
+            this._queueHoverCheck();
+        }
+    }
+
+    private _cancelFlatMove() {
+        if (this._flat_frame_id !== null) {
+            cancelAnimationFrame(this._flat_frame_id);
+        }
+        this._flat_frame_id = null;
+        const move = this._flat_move;
+        this._flat_move = null;
+        move?.done();
+    }
+
+    /**
+     * Draw the map as flat as it now is: the height of what is raised, the
+     * colours, and the camera, for a 3D view at the angles given in degrees.
+     */
+    private _applyFlat(tilt: number, bearing: number) {
+        const amount = this._flat?.amount ?? 0;
+        this._lift = Math.max(MIN_LIFT, 1 - amount);
+        for (const object of [
+            this._solid,
+            this._glass,
+            this._glass_depth,
+            this._selection,
+            this._selection_fill,
+            this._hover,
+            this._hover_fill,
+            this._pointed,
+            this._pointed_fill,
+            this._debug_bounds,
+            this._debug_highlight,
+            this._debug_highlight_fill,
+        ]) {
+            object.scale.y = this._lift;
+        }
+        this._mute.value = 1 - amount;
+        this._controls.enabled = !this._flat;
+        this._placeCamera(tilt, bearing);
+        this._moved();
     }
 
     private _stepTurn() {
@@ -2304,12 +2552,43 @@ export class Map3DViewer {
         this._controls.maxDistance = fit / MIN_ZOOM;
     }
 
+    /** Put the camera at the distance the zoom gives, at the angles it has. */
+    private _applyZoom() {
+        // A flattened map has its own distance, between its two views
+        if (this._flat) return this._placeCamera(this.tilt, this.bearing);
+        const offset = this._camera.position.clone().sub(this._controls.target);
+        if (!(offset.lengthSq() > 0)) return;
+        offset.setLength(this._fitDistance() / this.zoom);
+        this._camera.position.copy(this._controls.target).add(offset);
+    }
+
+    /**
+     * Place the camera for a tilt and bearing of the 3D view, in degrees. A
+     * flattened map keeps them as the angles of its 3D view, and its camera
+     * goes part of the way to straight above.
+     */
     private _placeCamera(tilt: number, bearing: number) {
-        const polar =
-            (Math.max(0.01, Math.min(MAX_TILT, tilt)) * Math.PI) / 180;
-        const azimuth = (-bearing * Math.PI) / 180;
-        const distance = this._fitDistance() / this.zoom;
+        tilt = Math.max(0.01, Math.min(MAX_TILT, tilt));
+        let view = { tilt, bearing, distance: this._fitDistance() / this.zoom };
         this._pivot(bearing);
+        const flat = this._flat;
+        if (flat) {
+            flat.tilt = tilt;
+            flat.bearing = bearing;
+            view = flattenedView(
+                view,
+                flatDistance(
+                    this._depth,
+                    this._view_size.height,
+                    this._camera.fov,
+                    flat.height * this.zoom,
+                ),
+                flat.amount,
+            );
+        }
+        const polar = (Math.max(0.01, view.tilt) * Math.PI) / 180;
+        const azimuth = (-view.bearing * Math.PI) / 180;
+        const distance = view.distance;
         const target = this._controls.target.set(
             this.center.x * this._width,
             0,
@@ -2395,11 +2674,7 @@ export class Map3DViewer {
         this._camera.aspect = width / height;
         this._camera.updateProjectionMatrix();
         // Keep the zoom level, which is relative to the size of the view
-        const offset = this._camera.position.clone().sub(this._controls.target);
-        if (offset.lengthSq() > 0) {
-            offset.setLength(this._fitDistance() / this.zoom);
-            this._camera.position.copy(this._controls.target).add(offset);
-        }
+        this._applyZoom();
         this._applyLimits();
         this._invalidate();
     }
@@ -2541,11 +2816,10 @@ export class Map3DViewer {
                 labels.width = 0;
                 labels.height = 0;
             };
-            this._findLabels(labels, current).then(
-                (kept) => kept || release(),
-                release,
-            );
-        }
+            this._labelled = this._findLabels(labels, current).then((kept) => {
+                if (!kept) release();
+            }, release);
+        } else this._labelled = Promise.resolve();
     }
 
     /** The cells of a grid over a drawn layer that it has anything in, as runs */
@@ -3254,16 +3528,20 @@ export class Map3DViewer {
         if (this._draw_frame_id !== null || this._destroyed) return;
         this._draw_frame_id = requestAnimationFrame((now) => {
             this._draw_frame_id = null;
-            this._noteMove(now);
-            this._applyPixelRatio();
-            this._fitClipPlanes();
-            this._chooseLayerGeometry();
-            this._faceLabels();
-            this._cullLabels();
-            this._renderer.render(this._scene, this._camera);
-            this._updateOverlayPositions();
-            if (this.debug) this._countDebugFrame(now);
+            this._drawFrame(now);
         });
+    }
+
+    private _drawFrame(now: number) {
+        this._noteMove(now);
+        this._applyPixelRatio();
+        this._fitClipPlanes();
+        this._chooseLayerGeometry();
+        this._faceLabels();
+        this._cullLabels();
+        this._renderer.render(this._scene, this._camera);
+        this._updateOverlayPositions();
+        if (this.debug) this._countDebugFrame(now);
     }
 
     /** Note the time and size of a frame that started at `start`, for debug mode */
@@ -3342,7 +3620,7 @@ export class Map3DViewer {
             let top = 0;
             if (typeof overlay.ref === 'string') {
                 bounds = this.map.element_bounds.get(overlay.ref);
-                top = this._top_by_id.get(overlay.ref) || 0;
+                top = (this._top_by_id.get(overlay.ref) || 0) * this._lift;
             } else {
                 bounds = { w: 0, h: 0, ...overlay.ref };
             }
@@ -3540,6 +3818,7 @@ export class Map3DViewer {
     }
 
     private _onClick(e: Event) {
+        if (this._flat) return;
         const event = e as MouseEvent;
         if (this.debug && !this._dragged) {
             const hit = this._hit(event, true);
@@ -3595,6 +3874,8 @@ export class Map3DViewer {
             this._actions.length ||
             this.debug;
         if (!wanted || this._hover_frame_id !== null || this._destroyed) return;
+        // A flattened map takes no input
+        if (this._flat) return;
         this._hover_frame_id = requestAnimationFrame(() => {
             this._hover_frame_id = null;
             const pointer = this._hover_pointer;
@@ -3826,7 +4107,7 @@ export class Map3DViewer {
         event_name: string,
         e: PointerEvent | TouchEvent,
     ) {
-        if (!this.map?.element_bounds) return;
+        if (!this.map?.element_bounds || this._flat) return;
         // A press that moved the map is a drag, so its release is not an action
         if (RELEASE_EVENTS.has(event_name) && this._dragged) return;
         // A touch event has its position on the touch that changed

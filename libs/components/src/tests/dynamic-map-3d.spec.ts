@@ -35,8 +35,18 @@ class Fake3DViewer {
     public setOptions = vi.fn();
     public setFixedResolution = vi.fn();
     public setDebug = vi.fn();
-    constructor() {
+    public map_image: unknown = null;
+    public container: HTMLElement;
+    public overlays = document.createElement('div');
+    public flatten = vi.fn();
+    public raise = vi.fn(async () => undefined);
+    public lower = vi.fn(async () => undefined);
+    public ready = vi.fn(async () => undefined);
+    public snapshot = vi.fn(() => document.createElement('canvas'));
+    constructor(container: HTMLElement) {
         if (state.fail_3d) throw new Error('No WebGL');
+        this.container = container;
+        container.appendChild(this.overlays);
         state.viewer_3d = this as unknown as Record<string, unknown>;
     }
 }
@@ -157,6 +167,102 @@ describe('DynamicMapComponent in 3D', () => {
         expect(failed).toHaveBeenCalledWith('load');
         expect(component['_map_viewer']).toBeInstanceOf(MapViewer);
         component.ngOnDestroy();
+    });
+
+    describe('with the map drawn', () => {
+        /** Let the frames that wait for the new view to draw go by. */
+        const frames = () => new Promise((done) => setTimeout(done, 150));
+
+        function drawn(component: DynamicMapComponent) {
+            component.loading.set(false);
+            component.error.set(false);
+            const viewer = component['_map_viewer'] as { map_image: unknown };
+            const image = document.createElement('canvas');
+            image.width = image.height = 10;
+            viewer.map_image = image;
+        }
+
+        beforeEach(() => {
+            vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValue({
+                drawImage: vi.fn(),
+            } as never);
+        });
+
+        it('should start the 3D view flat under a picture of the 2D one, then raise it', async () => {
+            const component = createMap();
+            await settle();
+            const flat = component['_map_viewer'] as MapViewer;
+            flat.canvas.width = flat.canvas.height = 10;
+            drawn(component);
+
+            mode.set('3d');
+            await settle();
+            const viewer = state.viewer_3d as unknown as Fake3DViewer;
+            expect(viewer.flatten).toHaveBeenCalledTimes(1);
+            const cover = viewer.container.querySelector('canvas');
+            expect(cover).toBeTruthy();
+            expect(cover?.nextSibling).toBe(viewer.overlays);
+            await frames();
+            // Not raised until the 3D view has drawn the map
+            expect(viewer.raise).not.toHaveBeenCalled();
+
+            drawn(component);
+            await frames();
+            expect(viewer.raise).toHaveBeenCalledTimes(1);
+            expect(viewer.container.querySelector('canvas')).toBeNull();
+            component.ngOnDestroy();
+        });
+
+        it('should flatten the 3D view before the 2D one takes over', async () => {
+            const component = createMap();
+            mode.set('3d');
+            await settle();
+            const viewer = state.viewer_3d as unknown as Fake3DViewer;
+            let flattened!: () => void;
+            viewer.lower.mockReturnValue(
+                new Promise<undefined>(
+                    (done) => (flattened = () => done(undefined)),
+                ),
+            );
+            drawn(component);
+
+            mode.set('2d');
+            await settle();
+            expect(viewer.lower).toHaveBeenCalledTimes(1);
+            expect(viewer.destroy).not.toHaveBeenCalled();
+
+            flattened();
+            await settle();
+            expect(viewer.snapshot).toHaveBeenCalledTimes(1);
+            expect(viewer.destroy).toHaveBeenCalled();
+            expect(component['_map_viewer']).toBeInstanceOf(MapViewer);
+            component.ngOnDestroy();
+        });
+
+        it('should raise the 3D view again when 3D is chosen while it flattens', async () => {
+            const component = createMap();
+            mode.set('3d');
+            await settle();
+            const viewer = state.viewer_3d as unknown as Fake3DViewer;
+            let flattened!: () => void;
+            viewer.lower.mockReturnValue(
+                new Promise<undefined>(
+                    (done) => (flattened = () => done(undefined)),
+                ),
+            );
+            drawn(component);
+
+            mode.set('2d');
+            await settle();
+            mode.set('3d');
+            await settle();
+            flattened();
+            await settle();
+            expect(viewer.raise).toHaveBeenCalled();
+            expect(viewer.destroy).not.toHaveBeenCalled();
+            expect(component['_map_viewer']).toBe(viewer);
+            component.ngOnDestroy();
+        });
     });
 
     it('should turn only the 3D view', async () => {
