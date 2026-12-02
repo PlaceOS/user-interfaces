@@ -239,6 +239,10 @@ const LABEL_SPAN = 0.12;
 const MARK_SIZE_RANGE = 4;
 /** Furthest apart the sides of two boxes that count as the same are, as a share of the shorter side */
 const BOX_TOLERANCE = 0.1;
+/** Most two stroke widths drawn with the same pen differ, as a share of the wider */
+const PEN_TOLERANCE = 0.1;
+/** A name a drawing app gives a layer or group, which tells nothing of what is in it */
+const GENERIC_NAME = /^(layer|group|g)?[\s_-]*[\d_.-]*$/i;
 
 /** The kind a layer or element name suggests, or `null`. */
 export function kindFromName(
@@ -304,6 +308,16 @@ function covers(outer: MapShape, inner: MapShape): boolean {
     );
 }
 
+/** Whether one element's bounding box is wholly inside another's. */
+function holds(outer: MapShape, inner: MapShape): boolean {
+    return (
+        inner.bbox[0] >= outer.bbox[0] &&
+        inner.bbox[1] >= outer.bbox[1] &&
+        inner.bbox[2] <= outer.bbox[2] &&
+        inner.bbox[3] <= outer.bbox[3]
+    );
+}
+
 /** Whether the bounding boxes of two elements are the same, to within `BOX_TOLERANCE`. */
 function sameBox(a: MapShape, b: MapShape): boolean {
     const tolerance =
@@ -340,28 +354,44 @@ export function detectMap3D(
     const diagonal = Math.hypot(view_box.width, view_box.height);
 
     const named = new Map<Element, Map3DKind | null>();
+    /** Groups whose name, not a PlaceOS ID, makes them flat */
+    const flat_names = new Set<Element>();
+    const ownKind = (element: Element): Map3DKind | null => {
+        let kind = named.get(element);
+        if (kind !== undefined) return kind;
+        kind = null;
+        const id = element.getAttribute('id') || '';
+        if (desk_ids.has(id)) kind = 'desk';
+        else if (space_ids.has(id) || SPACE_ID.test(id)) kind = 'space';
+        else if (area_ids.has(id)) kind = 'flat';
+        else {
+            for (const name of namesOf(element)) {
+                kind = kindFromName(name);
+                if (kind) break;
+            }
+            if (kind === 'flat' && element.children.length) {
+                flat_names.add(element);
+            }
+        }
+        named.set(element, kind);
+        return kind;
+    };
+    // The nearest name wins, except that a group in a label layer named for
+    // the room or area its text names, such as "Focus Room", is a label.
     const nameKind = (element: Element): Map3DKind | null => {
+        let found: Map3DKind | null = null;
         let current: Element | null = element;
         while (current && current !== svg) {
-            let kind = named.get(current);
-            if (kind === undefined) {
-                kind = null;
-                const id = current.getAttribute('id') || '';
-                if (desk_ids.has(id)) kind = 'desk';
-                else if (space_ids.has(id) || SPACE_ID.test(id)) kind = 'space';
-                else if (area_ids.has(id)) kind = 'flat';
-                else {
-                    for (const name of namesOf(current)) {
-                        kind = kindFromName(name);
-                        if (kind) break;
-                    }
-                }
-                named.set(current, kind);
+            const kind = ownKind(current);
+            if (!found && kind) {
+                if (kind !== 'flat' || !flat_names.has(current)) return kind;
+                found = kind;
+            } else if (found && kind === 'label') {
+                return kind;
             }
-            if (kind) return kind;
             current = current.parentElement;
         }
-        return null;
+        return found;
     };
 
     const kinds = new Map<Element, Map3DKind>();
@@ -393,9 +423,11 @@ export function detectMap3D(
         }
     }
 
-    // Small solid elements painted over a raised one no smaller than
+    // Small solid elements painted on a raised one no smaller than
     // themselves are labels and icons, which go to the label layer. So do
     // the rest of the marks drawn with them, such as the other letters of a name.
+    // A mark that only reaches over the edge of a raised one, such as a
+    // chair against a desk, is not on it.
     // A see-through element painted over raised ones it is larger than is
     // the area of a space.
     const raised: MapShape[] = [];
@@ -439,7 +471,7 @@ export function detectMap3D(
         if (!isMark(shape)) continue;
         if (
             raised.some(
-                (other) => overlaps(shape, other) && size <= boxArea(other),
+                (other) => covers(other, shape) && size <= boxArea(other),
             )
         ) {
             kinds.set(shape.element, 'label');
@@ -459,6 +491,83 @@ export function detectMap3D(
         ) {
             kinds.set(shape.element, 'label');
         }
+    }
+
+    // A solid mark that reaches over the edge of a desk no smaller than
+    // itself, and is on nothing raised, is a chair pulled up to it. So are
+    // the marks of its size drawn in its group, such as chairs at other tables.
+    const desks = raised.filter((shape) => kinds.get(shape.element) === 'desk');
+    /** Bounding box area of the largest chair found in each parent */
+    const seat_parents = new Map<Element | null, number>();
+    for (const shape of shapes) {
+        if (!isMark(shape)) continue;
+        const size = boxArea(shape);
+        if (
+            desks.some(
+                (desk) => overlaps(shape, desk) && size <= boxArea(desk),
+            ) &&
+            !raised.some((other) => covers(other, shape))
+        ) {
+            kinds.set(shape.element, 'seat');
+            const parent = shape.element.parentElement;
+            seat_parents.set(
+                parent,
+                Math.max(seat_parents.get(parent) || 0, size),
+            );
+        }
+    }
+    seat_parents.delete(svg);
+    for (const shape of shapes) {
+        const largest = seat_parents.get(shape.element.parentElement);
+        if (
+            largest &&
+            isMark(shape) &&
+            boxArea(shape) <= largest * MARK_SIZE_RANGE
+        ) {
+            kinds.set(shape.element, 'seat');
+        }
+    }
+
+    // Text drawn as outlined letters on the floor, in a layer with no name
+    // that tells what it is, such as "Layer_11": a group of only unstroked
+    // marks in a colour the labels found above use is labels too.
+    const fillOf = (shape: MapShape) =>
+        map.styles.inherited(shape.element, 'fill', 'black');
+    const label_fills = new Set<string>();
+    for (const shape of shapes) {
+        if (
+            kinds.get(shape.element) === 'label' &&
+            shape.has_fill &&
+            fillOpacity(shape) >= MIN_OPACITY
+        ) {
+            label_fills.add(fillOf(shape));
+        }
+    }
+    const unnamed_groups = new Map<Element, MapShape[]>();
+    for (const shape of shapes) {
+        const group = shape.element.parentElement;
+        if (
+            !group ||
+            group === svg ||
+            nameKind(group) ||
+            !namesOf(group).every((name) => GENERIC_NAME.test(name))
+        ) {
+            continue;
+        }
+        const members = unnamed_groups.get(group);
+        if (members) members.push(shape);
+        else unnamed_groups.set(group, [shape]);
+    }
+    for (const members of unnamed_groups.values()) {
+        const is_text = members.every(
+            (shape) =>
+                kinds.get(shape.element) === 'label' ||
+                (isMark(shape) &&
+                    !shape.has_stroke &&
+                    label_fills.has(fillOf(shape))),
+        );
+        if (!is_text) continue;
+        for (const shape of members) kinds.set(shape.element, 'label');
     }
 
     // A see-through fill drawn behind labels, and a line drawn around that
@@ -487,6 +596,37 @@ export function detectMap3D(
         ) {
             kinds.set(shape.element, 'flat');
         }
+    }
+
+    // Labels are drawn filled. A line in a label layer that is not inside
+    // a filled label, and is drawn with the pen of the walls, is a wall,
+    // such as the walls of a room drawn with the icons.
+    const filled_labels = labels.filter(
+        (shape) =>
+            kinds.get(shape.element) === 'label' &&
+            shape.has_fill &&
+            fillOpacity(shape) >= MIN_OPACITY,
+    );
+    const penOf = (shape: MapShape) =>
+        map.styles.inherited(shape.element, 'stroke', '');
+    const wall_pens = shapes.filter(
+        (shape) => kinds.get(shape.element) === 'wall' && shape.has_stroke,
+    );
+    const samePen = (a: MapShape, b: MapShape) =>
+        penOf(a) === penOf(b) &&
+        Math.abs(a.stroke_width - b.stroke_width) <=
+            Math.max(a.stroke_width, b.stroke_width) * PEN_TOLERANCE;
+    for (const shape of labels) {
+        if (
+            kinds.get(shape.element) !== 'label' ||
+            shape.has_fill ||
+            !shape.has_stroke ||
+            filled_labels.some((label) => holds(label, shape)) ||
+            !wall_pens.some((wall) => samePen(wall, shape))
+        ) {
+            continue;
+        }
+        kinds.set(shape.element, 'wall');
     }
     for (const text of Array.from(svg.querySelectorAll('text'))) {
         kinds.set(text, 'label');
