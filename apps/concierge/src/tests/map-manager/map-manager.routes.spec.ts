@@ -8,6 +8,7 @@ import { convert3dGuard } from '../../app/map-manager/map-manager.routes';
 
 describe('convert3dGuard', () => {
     const can_convert_3d = signal(true);
+    const active_settings_ready = signal(false);
     let initialised: () => void;
 
     const visit = () =>
@@ -17,6 +18,7 @@ describe('convert3dGuard', () => {
 
     beforeEach(() => {
         can_convert_3d.set(true);
+        active_settings_ready.set(true);
         const loading = new Promise<void>((done) => (initialised = done));
         TestBed.configureTestingModule({
             providers: [
@@ -24,7 +26,10 @@ describe('convert3dGuard', () => {
                 { provide: MapManagementService, useValue: { can_convert_3d } },
                 {
                     provide: OrganisationService,
-                    useValue: { waitUntilInitialised: () => loading },
+                    useValue: {
+                        waitUntilInitialised: () => loading,
+                        active_settings_ready,
+                    },
                 },
             ],
         });
@@ -45,11 +50,19 @@ describe('convert3dGuard', () => {
         );
     });
 
-    it('reads the setting once the organisation has loaded', async () => {
-        const result = visit();
-        // The building's settings arrive with the organisation
-        can_convert_3d.set(false);
+    it('reads the setting once the settings of the building are in effect', async () => {
+        active_settings_ready.set(false);
+        let result: boolean | UrlTree | undefined;
+        visit().then((value) => (result = value));
         initialised();
-        expect(await result).toBeInstanceOf(UrlTree);
+        await new Promise((done) => setTimeout(done, 20));
+        TestBed.tick();
+        expect(result).toBeUndefined();
+
+        can_convert_3d.set(false);
+        active_settings_ready.set(true);
+        TestBed.tick();
+        await new Promise((done) => setTimeout(done, 20));
+        expect(result).toBeInstanceOf(UrlTree);
     });
 });
