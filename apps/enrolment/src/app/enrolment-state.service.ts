@@ -263,22 +263,45 @@ export class EnrolmentStateService {
             return this.setError('cancelled');
         }
         const ext = booking.extension_data || {};
+        const guest = booking.attendees.find(
+            (attendee) =>
+                attendee.email?.toLowerCase() ===
+                booking.asset_id.toLowerCase(),
+        );
+        const beverage = (ext.beverage_preference ?? ext.welcome_beverage ?? '')
+            .trim()
+            .toLowerCase();
         this.vip_form.patchValue({
-            vip_title: ext.vip_title || '',
-            vip_full_name: ext.vip_full_name || booking.asset_name || '',
-            vip_contact_number: ext.vip_contact_number || ext.phone || '',
-            assistant_name: ext.assistant_name || ext.vip_assistant_name || '',
+            vip_title: ext.vip_title ?? '',
+            vip_full_name:
+                ext.vip_full_name ?? (guest?.name || booking.asset_name || ''),
+            vip_contact_number:
+                ext.vip_contact_number ??
+                ext.vip_mobile_number ??
+                (ext.phone || guest?.phone || ''),
+            assistant_name: ext.assistant_name ?? ext.vip_assistant_name ?? '',
             assistant_contact_number:
-                ext.assistant_contact_number || ext.vip_assistant_email || '',
-            protocol_officer_name: ext.protocol_officer_name || '',
+                ext.assistant_contact_number ??
+                ext.vip_assistant_mobile_number ??
+                '',
+            protocol_officer_name: ext.protocol_officer_name ?? '',
             protocol_officer_contact_number:
-                ext.protocol_officer_contact_number || '',
-            vehicle_plate_number: ext.vehicle_plate_number || '',
-            vehicle_plate_type: ext.vehicle_plate_type || '',
+                ext.protocol_officer_contact_number ??
+                ext.protocol_officer_mobile_number ??
+                '',
+            vehicle_plate_number: ext.vehicle_plate_number ?? '',
+            vehicle_plate_type: ext.vehicle_plate_type ?? '',
             beverage_preference:
-                ext.beverage_preference || ext.welcome_beverage || 'none',
+                beverage === 'standard' || beverage === 'custom'
+                    ? beverage
+                    : 'none',
             beverage_notes:
-                ext.beverage_notes || ext.welcome_beverage_custom || '',
+                beverage === 'custom'
+                    ? (ext.beverage_notes ??
+                      ext.welcome_beverage_custom ??
+                      ext.welcome_beverage_notes ??
+                      '')
+                    : '',
         });
         this._view.set('vip-guest');
         this._loading.set('');
