@@ -115,7 +115,7 @@ describe('detectMap3D', () => {
         expect(kindOf(map.svg, '#frame')).toBe('flat');
         expect(kindOf(map.svg, '#badge')).toBe('label');
         expect(kindOf(map.svg, '#glyph')).toBe('label');
-        expect(kindOf(map.svg, '#line')).toBe('flat');
+        expect(kindOf(map.svg, '#line')).toBe('label');
         expect(kindOf(map.svg, '#ghost')).toBe('label');
     });
 
@@ -124,13 +124,13 @@ describe('detectMap3D', () => {
             parseMap(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">
             <g id="walls"><path d="M0 0 h400" fill="none" stroke="#06a" stroke-width="2"/></g>
             <g id="icons">
-                <path id="room" d="M100 50 h80 v60 h-80 z" fill="none" stroke="#06a" stroke-width="2"/>
+                <path id="outline" d="M100 50 h80 v60 h-80 z" fill="none" stroke="#06a" stroke-width="2"/>
                 <circle id="badge" cx="140" cy="80" r="6" fill="#06a"/>
                 <path id="arrow" d="M137 80 h6" fill="none" stroke="#fff" stroke-width="2"/>
             </g>
         </svg>`);
         detectMap3D(map);
-        expect(kindOf(map.svg, '#room')).toBe('wall');
+        expect(kindOf(map.svg, '#outline')).toBe('wall');
         expect(kindOf(map.svg, '#badge')).toBe('label');
         expect(kindOf(map.svg, '#arrow')).toBe('label');
     });
@@ -140,11 +140,13 @@ describe('detectMap3D', () => {
             parseMap(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">
             <g id="room id names">
                 <g id="Focus Room"><path id="letter" d="M20 20 h4 v6 h-4 z" fill="#06a"/></g>
+                <rect id="area-entry" x="100" y="20" width="30" height="20" fill="#06a"/>
             </g>
             <g id="Meeting Room"><rect id="area" x="200" y="20" width="50" height="40" fill="#eee"/></g>
         </svg>`);
         detectMap3D(map);
         expect(kindOf(map.svg, '#letter')).toBe('label');
+        expect(kindOf(map.svg, '#area-entry')).toBe('flat');
         expect(kindOf(map.svg, '#area')).toBe('flat');
     });
 
@@ -163,12 +165,14 @@ describe('detectMap3D', () => {
             <g id="Layer_13">
                 <path id="outlined" d="M200 150 h4 v6 h-4 z" fill="#06a" stroke="#000"/>
             </g>
+            <g id="door_6"><rect id="door-gap" x="200" y="20" width="4" height="20" fill="#06a"/></g>
         </svg>`);
         detectMap3D(map);
         expect(kindOf(map.svg, '#letter-1')).toBe('label');
         expect(kindOf(map.svg, '#letter-2')).toBe('label');
         expect(kindOf(map.svg, '#dot')).toBe('flat');
         expect(kindOf(map.svg, '#outlined')).toBe('flat');
+        expect(kindOf(map.svg, '#door-gap')).toBe('flat');
     });
 
     it('annotates a group once when everything in it is one kind', () => {

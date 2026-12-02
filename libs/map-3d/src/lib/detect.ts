@@ -241,6 +241,8 @@ const MARK_SIZE_RANGE = 4;
 const BOX_TOLERANCE = 0.1;
 /** Most two stroke widths drawn with the same pen differ, as a share of the wider */
 const PEN_TOLERANCE = 0.1;
+/** A name a drawing app gives a layer or group, which tells nothing of what is in it */
+const GENERIC_NAME = /^(layer|group|g)?[\s_-]*[\d_.-]*$/i;
 
 /** The kind a layer or element name suggests, or `null`. */
 export function kindFromName(
@@ -352,7 +354,7 @@ export function detectMap3D(
     const diagonal = Math.hypot(view_box.width, view_box.height);
 
     const named = new Map<Element, Map3DKind | null>();
-    /** Elements whose name, not a PlaceOS ID, makes them flat */
+    /** Groups whose name, not a PlaceOS ID, makes them flat */
     const flat_names = new Set<Element>();
     const ownKind = (element: Element): Map3DKind | null => {
         let kind = named.get(element);
@@ -367,7 +369,9 @@ export function detectMap3D(
                 kind = kindFromName(name);
                 if (kind) break;
             }
-            if (kind === 'flat') flat_names.add(element);
+            if (kind === 'flat' && element.children.length) {
+                flat_names.add(element);
+            }
         }
         named.set(element, kind);
         return kind;
@@ -542,7 +546,14 @@ export function detectMap3D(
     const unnamed_groups = new Map<Element, MapShape[]>();
     for (const shape of shapes) {
         const group = shape.element.parentElement;
-        if (!group || group === svg || nameKind(group)) continue;
+        if (
+            !group ||
+            group === svg ||
+            nameKind(group) ||
+            !namesOf(group).every((name) => GENERIC_NAME.test(name))
+        ) {
+            continue;
+        }
         const members = unnamed_groups.get(group);
         if (members) members.push(shape);
         else unnamed_groups.set(group, [shape]);
@@ -588,9 +599,8 @@ export function detectMap3D(
     }
 
     // Labels are drawn filled. A line in a label layer that is not inside
-    // a filled label, such as the walls of a room drawn with the icons, is
-    // not part of a label. It is a wall when the walls are drawn with the
-    // same pen, or else stays on the floor.
+    // a filled label, and is drawn with the pen of the walls, is a wall,
+    // such as the walls of a room drawn with the icons.
     const filled_labels = labels.filter(
         (shape) =>
             kinds.get(shape.element) === 'label' &&
@@ -611,12 +621,12 @@ export function detectMap3D(
             kinds.get(shape.element) !== 'label' ||
             shape.has_fill ||
             !shape.has_stroke ||
-            filled_labels.some((label) => holds(label, shape))
+            filled_labels.some((label) => holds(label, shape)) ||
+            !wall_pens.some((wall) => samePen(wall, shape))
         ) {
             continue;
         }
-        const is_wall = wall_pens.some((wall) => samePen(wall, shape));
-        kinds.set(shape.element, is_wall ? 'wall' : 'flat');
+        kinds.set(shape.element, 'wall');
     }
     for (const text of Array.from(svg.querySelectorAll('text'))) {
         kinds.set(text, 'label');
