@@ -1,13 +1,18 @@
 import {
   CateringOrderDocketsComponent,
-  MatProgressBar,
-  MatProgressBarModule,
+  ProgressBarComponent,
   generateMockSpace,
   subDays
-} from "./chunk-HXWLHTIL.js";
+} from "./chunk-4W3ODOU7.js";
 import {
   AnnounceDirective
-} from "./chunk-O2GWJOFJ.js";
+} from "./chunk-BRCXXXWD.js";
+import {
+  TranslatePipe
+} from "./chunk-47DKR4KQ.js";
+import "./chunk-CUVTL2HS.js";
+import "./chunk-VCWQKJEP.js";
+import "./chunk-QS575AXT.js";
 import {
   LazySentryErrorHandler,
   MAX_REMOTE_DEBUG_COMMANDS,
@@ -33,8 +38,9 @@ import {
   serviceWorkerUpdate,
   setMocks,
   toQueryString
-} from "./chunk-A2RNZ6JF.js";
+} from "./chunk-WRQ6GMII.js";
 import {
+  AsyncHandler,
   GroupPermission,
   SettingsService,
   addMonths,
@@ -51,12 +57,8 @@ import {
   user_groups_failed,
   user_groups_loaded,
   waitForOnline
-} from "./chunk-H3ZW6WJV.js";
+} from "./chunk-M5ILNLC3.js";
 import {
-  TranslatePipe
-} from "./chunk-FHLLKAVB.js";
-import {
-  AsyncHandler,
   addDays,
   addMinutes,
   capitalizeFirstLetter,
@@ -74,17 +76,19 @@ import {
   timePeriodsIntersect,
   toDate,
   unique
-} from "./chunk-MPKWKRGC.js";
-import "./chunk-CCPVKGTT.js";
+} from "./chunk-PPDOY6LK.js";
+import {
+  toasts
+} from "./chunk-KCZFPOA5.js";
+import "./chunk-5IEOQCCI.js";
 import {
   getNativeSystemId,
   syncNativeManagedConfig
 } from "./chunk-COFQG2BS.js";
-import "./chunk-C6AMB2L4.js";
+import "./chunk-BOYFRK22.js";
 import {
   IconComponent
-} from "./chunk-S6NHHHRE.js";
-import "./chunk-LU4225SH.js";
+} from "./chunk-QKDFT4QR.js";
 import {
   Router,
   RouterLink,
@@ -92,9 +96,11 @@ import {
   provideRouter,
   withHashLocation,
   withNavigationErrorHandler
-} from "./chunk-N7PKOLRV.js";
+} from "./chunk-LMNXNPKB.js";
 import {
   Component,
+  DOCUMENT,
+  EnvironmentInjector,
   ErrorHandler,
   Injectable,
   Injector,
@@ -103,6 +109,8 @@ import {
   effect,
   enableProdMode,
   inject,
+  makeEnvironmentProviders,
+  provideEnvironmentInitializer,
   provideZonelessChangeDetection,
   setClassMetadata,
   setClassMetadataAsync,
@@ -139,7 +147,7 @@ import {
   ɵɵtext,
   ɵɵtextInterpolate,
   ɵɵtextInterpolate1
-} from "./chunk-XSYX7GOC.js";
+} from "./chunk-BEBUXNQQ.js";
 import {
   __objRest,
   __restKey,
@@ -646,7 +654,7 @@ var GlobalBannerComponent = class _GlobalBannerComponent {
     };
   }
   static {
-    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _GlobalBannerComponent, selectors: [["global-banner"]], decls: 2, vars: 2, consts: [[1, "flex", "w-full", "items-center", "space-x-4", "p-4", "print:hidden", 3, "bg-info", "text-info-content", "bg-warning", "text-warning-content", "bg-error", "text-error-content"], ["aria-hidden", "true", 1, "environment-bar", "top-0", "print:hidden"], ["aria-hidden", "true", 1, "environment-bar", "bottom-0", "print:hidden"], [1, "flex", "w-full", "items-center", "space-x-4", "p-4", "print:hidden"], ["aria-hidden", "true", 1, "text-2xl"], ["role", "alert", 1, "flex-1"], ["announce", "", 1, "flex-1"], ["icon", "", "matRipple", "", 3, "click"]], template: function GlobalBannerComponent_Template(rf, ctx) {
+    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _GlobalBannerComponent, selectors: [["global-banner"]], decls: 2, vars: 2, consts: [[1, "flex", "w-full", "items-center", "space-x-4", "p-4", "print:hidden", 3, "bg-info", "text-info-content", "bg-warning", "text-warning-content", "bg-error", "text-error-content"], ["aria-hidden", "true", 1, "environment-bar", "top-0", "print:hidden"], ["aria-hidden", "true", 1, "environment-bar", "bottom-0", "print:hidden"], [1, "flex", "w-full", "items-center", "space-x-4", "p-4", "print:hidden"], ["aria-hidden", "true", 1, "text-2xl"], ["role", "alert", 1, "flex-1"], ["announce", "", 1, "flex-1"], ["icon", "", "ripple", "", 3, "click"]], template: function GlobalBannerComponent_Template(rf, ctx) {
       if (rf & 1) {
         \u0275\u0275conditionalCreate(0, GlobalBannerComponent_Conditional_0_Template, 2, 4);
         \u0275\u0275conditionalCreate(1, GlobalBannerComponent_Conditional_1_Template, 9, 17, "div", 0);
@@ -702,7 +710,7 @@ var GlobalBannerComponent = class _GlobalBannerComponent {
                 }
                 <button
                     icon
-                    matRipple
+                    ripple
                     [attr.aria-label]="'COMMON.CLOSE' | translate"
                     (click)="close()"
                 >
@@ -841,7 +849,7 @@ var ServiceWorkerUpdateCardComponent = class _ServiceWorkerUpdateCardComponent {
 // libs/components/src/lib/global-loading.component.ts
 var NativeDomainOverlayLoaderComponent_Conditional_0_Defer_1_DepsFn = () => [
   /* @ts-ignore */
-  import("./native-domain-overlay.component-E7VN7JGS.js").then((m) => m.NativeDomainOverlayComponent)
+  import("./native-domain-overlay.component-NIJLJNMQ.js").then((m) => m.NativeDomainOverlayComponent)
 ];
 function NativeDomainOverlayLoaderComponent_Conditional_0_Defer_0_Template(rf, ctx) {
   if (rf & 1) {
@@ -905,7 +913,7 @@ function GlobalLoadingComponent_Conditional_2_Conditional_2_Template(rf, ctx) {
     \u0275\u0275text(2);
     \u0275\u0275elementEnd()();
     \u0275\u0275elementStart(3, "div", 8);
-    \u0275\u0275element(4, "mat-progress-bar", 9);
+    \u0275\u0275element(4, "app-progress-bar", 9);
     \u0275\u0275pipe(5, "translate");
     \u0275\u0275elementEnd();
   }
@@ -969,7 +977,7 @@ var NativeDomainOverlayLoaderComponent = class _NativeDomainOverlayLoaderCompone
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(NativeDomainOverlayLoaderComponent, () => [
     /* @ts-ignore */
-    import("./native-domain-overlay.component-E7VN7JGS.js").then((m) => m.NativeDomainOverlayComponent)
+    import("./native-domain-overlay.component-NIJLJNMQ.js").then((m) => m.NativeDomainOverlayComponent)
   ], (NativeDomainOverlayComponent) => {
     setClassMetadata(NativeDomainOverlayLoaderComponent, [{
       type: Component,
@@ -1100,7 +1108,7 @@ var GlobalLoadingComponent = class _GlobalLoadingComponent extends AsyncHandler 
     })();
   }
   static {
-    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _GlobalLoadingComponent, selectors: [["global-loading"]], features: [\u0275\u0275InheritDefinitionFeature], decls: 4, vars: 2, consts: [["role", "alert", 1, "bg-error", "fixed", "top-2", "left-1/2", "z-9999", "-translate-x-1/2", "rounded-3xl", "px-4", "py-2", "text-xs", "text-white", "shadow-sm"], ["loader", "", 1, "bg-base-300", "pointer-events-auto", "fixed", "inset-0", "z-9998", "flex", "flex-col", "items-center", "justify-end", "space-y-2", "p-4", 3, "background-image"], ["loader", "", 1, "bg-base-300", "pointer-events-auto", "fixed", "inset-0", "z-9998", "flex", "flex-col", "items-center", "justify-end", "space-y-2", "p-4"], [1, "border-base-300", "bg-base-100", "w-[24rem]", "max-w-[calc(100vw-2rem)]", "rounded-lg", "border", "p-4", "text-center", "text-xs", "shadow-sm"], ["initialisation-error", "", "role", "alert"], ["type", "button", 1, "bg-primary", "text-primary-content", "mt-3", "rounded", "px-4", "py-2", 3, "click"], [1, "border-base-300", "bg-base-100", "w-[24rem]", "max-w-[calc(100vw-2rem)]", "rounded-lg", "border", "p-2", "text-center", "text-xs", "shadow-sm"], ["role", "status", 1, "text-center", "font-mono"], [1, "border-base-300", "w-[24rem]", "max-w-[calc(100vw-2rem)]", "overflow-hidden", "rounded-full", "border", "shadow-sm"], ["mode", "indeterminate", 1, "scale-150", "rounded-sm"]], template: function GlobalLoadingComponent_Template(rf, ctx) {
+    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _GlobalLoadingComponent, selectors: [["global-loading"]], features: [\u0275\u0275InheritDefinitionFeature], decls: 4, vars: 2, consts: [["role", "alert", 1, "bg-error", "fixed", "top-2", "left-1/2", "z-9999", "-translate-x-1/2", "rounded-3xl", "px-4", "py-2", "text-xs", "text-white", "shadow-sm"], ["loader", "", 1, "bg-base-300", "pointer-events-auto", "fixed", "inset-0", "z-9998", "flex", "flex-col", "items-center", "justify-end", "space-y-2", "p-4", 3, "background-image"], ["loader", "", 1, "bg-base-300", "pointer-events-auto", "fixed", "inset-0", "z-9998", "flex", "flex-col", "items-center", "justify-end", "space-y-2", "p-4"], [1, "border-base-300", "bg-base-100", "w-[24rem]", "max-w-[calc(100vw-2rem)]", "rounded-lg", "border", "p-4", "text-center", "text-xs", "shadow-sm"], ["initialisation-error", "", "role", "alert"], ["type", "button", 1, "bg-primary", "text-primary-content", "mt-3", "rounded", "px-4", "py-2", 3, "click"], [1, "border-base-300", "bg-base-100", "w-[24rem]", "max-w-[calc(100vw-2rem)]", "rounded-lg", "border", "p-2", "text-center", "text-xs", "shadow-sm"], ["role", "status", 1, "text-center", "font-mono"], [1, "border-base-300", "w-[24rem]", "max-w-[calc(100vw-2rem)]", "overflow-hidden", "rounded-full", "border", "shadow-sm"], [1, "scale-150", "rounded-sm"]], template: function GlobalLoadingComponent_Template(rf, ctx) {
       if (rf & 1) {
         \u0275\u0275element(0, "native-domain-overlay-loader");
         \u0275\u0275conditionalCreate(1, GlobalLoadingComponent_Conditional_1_Template, 3, 3, "div", 0);
@@ -1114,8 +1122,7 @@ var GlobalLoadingComponent = class _GlobalLoadingComponent extends AsyncHandler 
         \u0275\u0275conditional(ctx.visible() ? 2 : -1);
       }
     }, dependencies: [
-      MatProgressBarModule,
-      MatProgressBar,
+      ProgressBarComponent,
       NativeDomainOverlayLoaderComponent,
       ServiceWorkerUpdateCardComponent,
       TranslatePipe
@@ -1167,18 +1174,17 @@ var GlobalLoadingComponent = class _GlobalLoadingComponent extends AsyncHandler 
                     <div
                         class="border-base-300 w-[24rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-full border shadow-sm"
                     >
-                        <mat-progress-bar
-                            mode="indeterminate"
+                        <app-progress-bar
                             class="scale-150 rounded-sm"
                             [attr.aria-label]="'COMMON.LOADING' | translate"
-                        ></mat-progress-bar>
+                        ></app-progress-bar>
                     </div>
                 }
             </div>
         }
         <placeos-service-worker-update-card />
     `, imports: [
-      MatProgressBarModule,
+      ProgressBarComponent,
       NativeDomainOverlayLoaderComponent,
       ServiceWorkerUpdateCardComponent,
       TranslatePipe
@@ -1186,7 +1192,7 @@ var GlobalLoadingComponent = class _GlobalLoadingComponent extends AsyncHandler 
   }], null, null);
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(GlobalLoadingComponent, { className: "GlobalLoadingComponent", filePath: "libs/components/src/lib/global-loading.component.ts", lineNumber: 164 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(GlobalLoadingComponent, { className: "GlobalLoadingComponent", filePath: "libs/components/src/lib/global-loading.component.ts", lineNumber: 163 });
 })();
 
 // libs/components/src/lib/unauthorised.component.ts
@@ -1410,6 +1416,53 @@ var AuthorisedUserGuard = class _AuthorisedUserGuard {
     }]
   }], null, null);
 })();
+
+// libs/components/src/lib/controls/ripple.ts
+var RIPPLE_MS = 500;
+var _installed = /* @__PURE__ */ new WeakSet();
+var _timers = /* @__PURE__ */ new WeakMap();
+function installRipple(doc) {
+  if (_installed.has(doc))
+    return;
+  _installed.add(doc);
+  const reduce_motion = doc.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)");
+  doc.addEventListener("pointerdown", (event) => {
+    const target = event.target;
+    const host = target?.closest?.("[ripple]");
+    if (!host || host.getAttribute("ripple") === "false" || host.matches(':disabled, [disabled]:not([disabled="false"])') || reduce_motion?.matches) {
+      return;
+    }
+    const rect = host.getBoundingClientRect();
+    const size = Math.hypot(rect.width, rect.height) * 2;
+    host.style.setProperty("--ripple-size", `${size}px`);
+    host.style.setProperty("--ripple-x", `${event.clientX - rect.left - size / 2}px`);
+    host.style.setProperty("--ripple-y", `${event.clientY - rect.top - size / 2}px`);
+    host.classList.remove("rippling");
+    void host.offsetWidth;
+    host.classList.add("rippling");
+    clearTimeout(_timers.get(host));
+    _timers.set(host, setTimeout(() => host.classList.remove("rippling"), RIPPLE_MS));
+  }, { passive: true });
+}
+
+// libs/components/src/lib/controls/provide-controls.ts
+function provideControls() {
+  return makeEnvironmentProviders([
+    provideEnvironmentInitializer(() => {
+      installRipple(inject(DOCUMENT));
+      const injector = inject(EnvironmentInjector);
+      const watcher = effect(() => {
+        if (!toasts().length)
+          return;
+        watcher.destroy();
+        import("./toast-outlet-JGBBJ5DQ.js").then(({ attachToastOutlet }) => attachToastOutlet(injector), (error) => console.error("Failed to load the toasts", error));
+      }, __spreadProps(__spreadValues({}, ngDevMode ? { debugName: "watcher" } : (
+        /* istanbul ignore next */
+        {}
+      )), { injector }));
+    })
+  ]);
+}
 
 // libs/mocks/src/lib/session.ts
 var MOCK_SESSION_PREFIX = "PLACEOS.mock.";
@@ -11008,11 +11061,11 @@ function mocksInit() {
 // apps/caterer-ui/src/app/app.component.ts
 var AppComponent_Defer_6_DepsFn = () => [
   /* @ts-ignore */
-  import("./chat.component-SJQBM6E7.js").then((m) => m.ChatComponent)
+  import("./chat.component-D3G6SCIU.js").then((m) => m.ChatComponent)
 ];
 var AppComponent_Defer_11_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-BESKTITE.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-MHSGM5Z4.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
 function AppComponent_Defer_4_Template(rf, ctx) {
   if (rf & 1) {
@@ -11077,9 +11130,9 @@ var AppComponent = class _AppComponent {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./chat.component-SJQBM6E7.js").then((m) => m.ChatComponent),
+    import("./chat.component-D3G6SCIU.js").then((m) => m.ChatComponent),
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-BESKTITE.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-MHSGM5Z4.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (ChatComponent, SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -11127,7 +11180,7 @@ var environment = {
 };
 
 // apps/caterer-ui/src/app/app.routes.ts
-var loadCatering = () => import("./catering.component-XRACIXXW.js").then((m) => m.CateringComponent);
+var loadCatering = () => import("./catering.component-WWEWAONO.js").then((m) => m.CateringComponent);
 var routes = [
   {
     path: "unauthorised",
@@ -11149,6 +11202,7 @@ var routes = [
 // apps/caterer-ui/src/app/app.config.ts
 var appConfig = {
   providers: [
+    provideControls(),
     provideZonelessChangeDetection(),
     provideRouter(routes, withHashLocation(), withNavigationErrorHandler((e) => reloadOnChunkLoadError(e.error))),
     provideServiceWorker("ngsw-worker.js", {
@@ -11166,5 +11220,5 @@ if (environment.production) {
   enableProdMode();
 }
 bootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err));
-//# debugId=33891b2e-9bba-586c-a2c7-df4e4c43e42d
+//# debugId=5dfc32c0-0e94-5378-8145-c109cc386678
 //# sourceMappingURL=main.js.map
