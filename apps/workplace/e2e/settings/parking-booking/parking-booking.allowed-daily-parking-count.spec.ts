@@ -37,6 +37,7 @@ import {
     prepare,
     test,
 } from '../support/settings-harness';
+import { fulfillV7 } from '../support/v7-fixtures';
 
 test.use({ readOnlyTimezone: 'Etc/UTC' });
 
@@ -82,7 +83,7 @@ for (const scenario of SCENARIOS) {
                             maxRetries: 0,
                         });
                         if (!response.ok())
-                            return await route.fulfill({ response });
+                            return await fulfillV7(route, { response });
                         const body = await response.json();
                         const rows: { parent_id?: string }[] = Array.isArray(
                             body,
@@ -107,7 +108,7 @@ for (const scenario of SCENARIOS) {
                             (audit.fixtures['synthetic parking levels'] ?? 0) +
                             extra.length;
                         const json = [...rows, ...extra];
-                        await route.fulfill({
+                        await fulfillV7(route, {
                             response,
                             json: Array.isArray(body)
                                 ? json

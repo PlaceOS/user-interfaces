@@ -6,7 +6,7 @@
 //   || host, where `space` is the first selected room's email. postForm sends
 //   that as `host` and, when it differs from the form's host, sets
 //   extension_data.host_override = the form's host. The same value is the host
-//   whose booking rules are checked (looked up once through UserPipe).
+//   whose booking rules are checked (its engine user is read once).
 // - libs/common/src/lib/types/event.class.ts: the sent `organiser` is the
 //   attendee whose email equals `host`. Rooms are not attendees there, so a
 //   room or forced host sends no organiser; `creator` is kept from the form.
@@ -29,14 +29,14 @@ import {
     MEETING_ROOMS,
     MEETING_USER,
     meetingGet,
-    meetingPersonPath,
+    meetingRulesHostPath,
     openSubmissionMeeting,
     submitMeeting,
     meetingTest as test,
 } from '../support/settings-harness';
 
 const ROOM = MEETING_ROOMS[0];
-const ROOM_PATH = meetingPersonPath(ROOM.email);
+const ROOM_PATH = meetingRulesHostPath(ROOM.email);
 const FORCED = {
     id: 'e2e-meeting-submission-forced-host',
     name: 'Synthetic Forced Host',
@@ -44,7 +44,7 @@ const FORCED = {
     groups: [] as string[],
     department: '',
 };
-const FORCED_PATH = meetingPersonPath(FORCED.email);
+const FORCED_PATH = meetingRulesHostPath(FORCED.email);
 
 const SCENARIOS = [
     {
@@ -67,7 +67,7 @@ for (const scenario of SCENARIOS) {
     test(
         'events.room_as_host ' + scenario.label,
         async ({ meeting: { page, audit } }) => {
-            // Rules-host lookups (UserPipe), served locally for either possible host.
+            // Rules-host lookups, served locally for either possible host.
             meetingGet(
                 page,
                 (url) => url.pathname === ROOM_PATH && !url.search,

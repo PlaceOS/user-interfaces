@@ -18,6 +18,7 @@ import {
     stubBootstrap,
     test,
 } from '../support/settings-harness';
+import { fulfillV7 } from '../support/v7-fixtures';
 
 // Test-local only: the shared fixture remains unchanged. Authentication is
 // established by that fixture; these guards cover browser activity afterwards.
@@ -164,14 +165,14 @@ test('feature_groups limiting desks to a group the user is in keeps the Quick Ac
                 maxRedirects: 0,
                 maxRetries: 0,
             });
-            if (!response.ok()) return route.fulfill({ response });
+            if (!response.ok()) return fulfillV7(route, { response });
             const original = (await response.json()) as Identity;
             const rewritten = {
                 ...original,
                 groups: [...(original.groups ?? []), MEMBER_GROUP],
             };
             served.push({ original, rewritten });
-            await route.fulfill({ response, json: rewritten });
+            await fulfillV7(route, { response, json: rewritten });
         },
     );
     await openLanding(staffPage, {

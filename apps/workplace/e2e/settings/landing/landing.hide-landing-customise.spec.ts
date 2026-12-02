@@ -19,6 +19,7 @@ import {
     stubBootstrap,
     test,
 } from '../support/settings-harness';
+import { fulfillV7 } from '../support/v7-fixtures';
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -61,7 +62,7 @@ async function servedSavedLayout(page: Page) {
                 route.request().method() === 'GET' ? await identity : null;
             if (!user || id !== user.id) return route.fallback();
             served++;
-            await route.fulfill({
+            await fulfillV7(route, {
                 json: {
                     settings: {
                         id,

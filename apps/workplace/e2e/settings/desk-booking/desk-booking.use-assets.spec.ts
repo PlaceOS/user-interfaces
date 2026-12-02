@@ -7,6 +7,7 @@ import {
     test,
     untouchedDesk,
 } from '../support/settings-harness';
+import { fulfillV7 } from '../support/v7-fixtures';
 
 test.use({ readOnlyTimezone: 'Etc/UTC' });
 const CATEGORY = 'e2e-readonly-desks-category';
@@ -216,7 +217,7 @@ async function prepareSources(page: Page, audit: Audit) {
         }
         audit.fixtures['desk sources'] =
             (audit.fixtures['desk sources'] ?? 0) + 1;
-        await route.fulfill({
+        await fulfillV7(route, {
             status: 200,
             contentType: 'application/json',
             body: JSON.stringify(body),

@@ -17,6 +17,7 @@ import {
     type Settings,
     test,
 } from '../support/settings-harness';
+import { fulfillV7 } from '../support/v7-fixtures';
 
 const BUILDING_TIMEZONE = 'Australia/Sydney';
 
@@ -62,7 +63,7 @@ async function visitor(page: Page, audit: Audit, overrides: Settings) {
                         : body;
                     audit.fixtures['timezone buildings'] =
                         (audit.fixtures['timezone buildings'] ?? 0) + 1;
-                    await route.fulfill({ response, json });
+                    await fulfillV7(route, { response, json });
                 }),
             );
         },

@@ -54,6 +54,7 @@ import {
     syntheticOrgRoutes,
     guardedStaffTest as test,
 } from '../support/settings-harness';
+import { fulfillV7 } from '../support/v7-fixtures';
 
 test.use({ readOnlyTimezone: 'Etc/UTC' });
 
@@ -167,7 +168,7 @@ async function syntheticGets(page: Page) {
                 url.searchParams.get('type_id') === CATERING_TYPE_ID &&
                 url.searchParams.get('zone_id') === BUILDING;
             catering_item_requests += Number(menu);
-            await route.fulfill({
+            await fulfillV7(route, {
                 json: menu
                     ? [
                           {

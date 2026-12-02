@@ -21,6 +21,7 @@ import {
     stubBootstrap,
     test,
 } from '../support/settings-harness';
+import { fulfillV7 } from '../support/v7-fixtures';
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -166,7 +167,7 @@ async function orgDarkVariables(page: Page) {
             const real: Record<string, { details?: Record<string, unknown> }> =
                 response.ok() ? await response.json() : {};
             served++;
-            await route.fulfill({
+            await fulfillV7(route, {
                 status: 200,
                 json: Object.fromEntries(
                     ids.map((id) => [

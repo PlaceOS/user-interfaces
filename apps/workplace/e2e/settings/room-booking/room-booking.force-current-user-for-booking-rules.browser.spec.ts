@@ -4,13 +4,13 @@
  * Coverage: 1 unique Setting / 2 scenarios
  * Docs: docs/settings/workplace.md. No booking reaches any backend.
  *
- * Both scenarios book Synthetic Room A for the SAME delegate as host and organiser.
+ * Both scenarios book Synthetic Room A for the SAME delegate as host.
  * The fixture rule hides every room from the delegate's group, and only the
  * delegate is in that group, so the outcome shows whose rules were applied:
- * - true: rules use the signed-in staff user (no delegate UserPipe GET); the
- *   booking is permitted and the event is submitted with the delegate as host
- *   and organiser.
- * - false: rules use the delegate (resolved through its exact synthetic GET);
+ * - true: rules use the signed-in staff user (no delegate engine user GET); the
+ *   booking is permitted and the event is submitted with the delegate as host.
+ * - false: rules use the delegate, with the groups of its engine user
+ *   (one exact synthetic GET /api/engine/v2/users/<email>);
  *   Confirm is refused with CALENDAR_EVENT.SPACE_BOOKING_RULES_HIDDEN for
  *   Synthetic Room A and nothing is submitted.
  * The draft is seeded before navigation, so no unrelated host-picker lookup occurs.
@@ -34,6 +34,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
     armMeetingSubmission,
+    eventRoomEmails,
     expectSimulatedSuccess,
     fakeBearer,
     meetingFormSnapshot as formSnapshot,
@@ -124,8 +125,8 @@ test("events.force_current_user_for_booking_rules=true applies the signed-in use
     // was never resolved, so the signed-in user's (unrestricted) rules applied.
     expect(audit.fixtures[HOST_PATH] ?? 0).toBe(0);
     expect(body.host).toBe(DELEGATE.email);
-    expect((body.organiser as Json).email).toBe(DELEGATE.email);
-    expect((body.resources as Json[]).map((r) => r.id)).toEqual([ROOMS[0].id]);
+    expect(body.system_id).toBe(ROOMS[0].id);
+    expect(eventRoomEmails(body)).toEqual([ROOMS[0].email]);
 });
 
 test("events.force_current_user_for_booking_rules=false applies the delegate's rules and refuses the hidden room", async ({

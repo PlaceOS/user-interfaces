@@ -35,6 +35,7 @@ import {
     prepare,
     test,
 } from '../support/settings-harness';
+import { fulfillV7 } from '../support/v7-fixtures';
 
 test.use({ readOnlyTimezone: 'Etc/UTC' });
 const ORIGINS = new Set([new URL(APP_URL).origin, new URL(BACKEND_URL).origin]);
@@ -60,7 +61,7 @@ async function assignedDesk(
                     maxRedirects: 0,
                     maxRetries: 0,
                 });
-                if (!response.ok()) return await route.fulfill({ response });
+                if (!response.ok()) return await fulfillV7(route, { response });
                 const rows: {
                     zone?: { id?: string };
                     metadata?: Record<string, unknown>;
@@ -99,7 +100,7 @@ async function assignedDesk(
                 audit.fixtures['assigned desk levels'] =
                     (audit.fixtures['assigned desk levels'] ?? 0) +
                     rows.filter((row) => row.zone?.id).length;
-                await route.fulfill({ response, json });
+                await fulfillV7(route, { response, json });
             } catch (error) {
                 audit.monitoring_errors.push(
                     'assigned desk fixture: ' + String(error),
@@ -207,7 +208,7 @@ async function assignedDeskBooking(page: Page, audit: Audit, email: string) {
             served.push({ period_start, period_end });
             return [
                 {
-                    id: 'e2e-assigned-existing-desk',
+                    id: 910_301,
                     booking_type: 'desk',
                     asset_id: OTHER_DESK,
                     asset_name: 'E2E assigned other desk',

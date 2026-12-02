@@ -144,8 +144,14 @@ for (const scenario of SCENARIOS) {
                 // positioned), so check its visible heading and continue link.
                 const success = staffPage.locator('desk-flow-success');
                 await expect(success.locator('h2')).toBeVisible();
+                // The Staff API booking has no `asset_name`; a desk booking
+                // sends the desk name as extension_data.assigned_asset_name.
+                const ext = armed!.bodies[0].extension_data as
+                    | { assigned_asset_name?: string }
+                    | undefined;
+                expect(ext?.assigned_asset_name).toBeTruthy();
                 await expect(success.locator('h2')).toContainText(
-                    String(armed!.bodies[0].asset_name),
+                    String(ext?.assigned_asset_name),
                 );
                 await expect(
                     success.locator('a[name="desk-confirm-continue"]'),
