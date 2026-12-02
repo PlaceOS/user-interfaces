@@ -18,6 +18,15 @@ body {
 }
 
 /*
+ * The base font size follows the screen, so keep buttons at least 44px high
+ * to touch. `html` wins over the shared button style, which loads later.
+ */
+html button[btn]:not([icon]),
+html a[btn] {
+    min-height: max(3rem, 44px);
+}
+
+/*
  * Interface motion. Use these tokens for every interface animation, so that
  * the reduced motion setting stops all of them. A duration of 0 also makes
  * Angular remove an `animate.leave` element at once.
