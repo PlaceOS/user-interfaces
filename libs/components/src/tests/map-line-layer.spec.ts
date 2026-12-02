@@ -28,4 +28,19 @@ describe('MapLineLayer', () => {
         expect(end.getAttribute('d')).toBe('M100 100h0');
         expect(line.style.stroke).toBe('red');
     });
+
+    it('fades a line as one group, so the casing does not show through', () => {
+        const layer = new MapLineLayer(false);
+        const points = [
+            { x: 0, y: 0 },
+            { x: 1, y: 0 },
+        ];
+        layer.setLines([{ points, opacity: 0.5 }, { points }]);
+        const groups = Array.from(layer.element.querySelectorAll('g'));
+        expect(groups.map((group) => group.getAttribute('opacity'))).toEqual([
+            '0.5',
+            null,
+        ]);
+        expect(groups[0].querySelectorAll('path').length).toBe(3);
+    });
 });

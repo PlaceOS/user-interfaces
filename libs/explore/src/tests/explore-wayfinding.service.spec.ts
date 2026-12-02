@@ -178,6 +178,45 @@ describe('ExploreWayfindingService', () => {
         expect(service.lines()[0].color).toContain('--error');
     });
 
+    it('shows the routes to further fire exits faded, under the nearest', async () => {
+        const [first, ground] = METADATA;
+        const details = ground.metadata.wayfinding.details;
+        const far_exit = {
+            id: 'f1',
+            kind: 'fire-exit',
+            name: 'Far exit',
+            x: 0.05,
+            y: 0.5,
+        } as const;
+        vi.mocked(ts_client.listChildMetadata).mockResolvedValue([
+            first,
+            {
+                ...ground,
+                metadata: {
+                    wayfinding: {
+                        details: {
+                            ...details,
+                            points: [...details.points, far_exit],
+                        },
+                    },
+                },
+            },
+        ] as never);
+        localStorage.setItem('KIOSK.level', 'l1');
+        localStorage.setItem('KIOSK.location', 'kiosk-spot');
+        const { service } = spectator;
+        await service.evacuate();
+        expect(service.route()?.end_point?.name).toBe('Fire exit');
+        expect(
+            service.further_exits().map((route) => route.end_point?.name),
+        ).toEqual(['Far exit']);
+        // Both routes take the stairs from level 1, the further one drawn first
+        expect(service.lines().map((line) => line.opacity)).toEqual([
+            0.45,
+            undefined,
+        ]);
+    });
+
     it('uses the latest saved data, and not a level whose map changed', async () => {
         localStorage.setItem('KIOSK.level', 'l1');
         localStorage.setItem('KIOSK.location', 'kiosk-spot');

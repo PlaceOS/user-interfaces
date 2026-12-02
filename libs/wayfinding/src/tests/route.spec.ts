@@ -75,12 +75,40 @@ describe('NavBuilding', () => {
     });
 
     it('evacuates to the nearest fire exit by stairs, never by lift', () => {
-        const route = building().evacuationRoute({
+        const [route] = building().evacuationRoutes({
             level_id: '1',
             position: { x: 0.05, y: 0.5 },
-        })!;
+        });
         expect(route.end_point?.name).toBe('North exit');
         expect(route.transfers.map((item) => item.kind)).toEqual(['stairs']);
+    });
+
+    it('gives routes to the nearest fire exits, nearest first', () => {
+        const exit = (id: string, col: number) => ({
+            id,
+            kind: 'fire-exit' as const,
+            name: id,
+            col,
+            row: 0,
+        });
+        const level = new NavBuilding([
+            {
+                id: 'g',
+                data: levelFrom(`\n${'.'.repeat(40)}\n`, 0, [
+                    exit('Far', 39),
+                    exit('Near', 2),
+                    exit('Middle', 20),
+                    exit('Next', 10),
+                ]),
+            },
+        ]);
+        const from = { level_id: 'g', position: { x: 5.5 / 40, y: 0.5 } };
+        const routes = level.evacuationRoutes(from, 3);
+        expect(routes.map((route) => route.end_point?.name)).toEqual([
+            'Near',
+            'Next',
+            'Middle',
+        ]);
     });
 
     it('evacuates by the stairs when the lift is nearer', () => {
@@ -123,7 +151,7 @@ describe('NavBuilding', () => {
         expect(evacuation.routeToNearest(from, is_exit)?.end_point?.name).toBe(
             'By lift',
         );
-        const route = evacuation.evacuationRoute(from)!;
+        const [route] = evacuation.evacuationRoutes(from);
         expect(route.end_point?.name).toBe('By stairs');
         expect(route.transfers.map((item) => item.kind)).toEqual(['stairs']);
     });
@@ -153,7 +181,7 @@ describe('NavBuilding', () => {
         const is_exit = (point: { kind: string }) => point.kind === 'fire-exit';
         // The corridor costs more to walk, as it is near the walls
         expect(level.routeToNearest(from, is_exit)?.end_point?.name).toBe('B');
-        expect(level.evacuationRoute(from)?.end_point?.name).toBe('A');
+        expect(level.evacuationRoutes(from)[0].end_point?.name).toBe('A');
     });
 
     it('walks the shortest way to the exit, also past a wall', () => {
@@ -174,7 +202,7 @@ describe('NavBuilding', () => {
         ]);
         const start = { level_id: 'g', position: at(grid, 2, 4) };
         const shortest = findPath(grid, start.position, exit, true)!;
-        const route = level.evacuationRoute(start)!;
+        const [route] = level.evacuationRoutes(start);
         expect(route.distance_m).toBeCloseTo(pathLength(grid, shortest), 5);
     });
 
@@ -187,11 +215,11 @@ describe('NavBuilding', () => {
             ),
         ).toBeNull();
         expect(
-            alone.evacuationRoute({
+            alone.evacuationRoutes({
                 level_id: '1',
                 position: { x: 0.5, y: 0.5 },
             }),
-        ).toBeNull();
+        ).toEqual([]);
     });
 });
 

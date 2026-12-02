@@ -25,7 +25,7 @@ Files:
 - `generate.ts`: makes a grid from the walls and furniture of a map.
 - `path.ts`: A\* over a grid, and straightening of the result.
 - `route.ts`: `NavBuilding` finds routes across levels, and evacuation routes
-  by stairs to the fire exit that is nearest by metres walked.
+  by stairs to the fire exits that are nearest by metres walked, nearest first.
 - `directions.ts`: turns a route into steps.
 
 Users:
@@ -38,7 +38,9 @@ Users:
   is the kiosk location, the location service result, or a place that the
   user taps on the map. The map draws the route as a dotted line in screen pixels, so the
   line is the same in 2D and 3D (`libs/components/src/lib/map-line-layer.ts`).
-  Arrows on the line show the direction of travel. For a route on many
+  Arrows on the line show the direction of travel. An evacuation also shows
+  faded routes to the next two nearest fire exits, for when the nearest is
+  blocked. The steps are for the nearest fire exit only. For a route on many
   levels, an overview shows the levels as a stack, joined by the lifts and
   stairs (`libs/explore/src/lib/route-stack.ts`). Levels that a lift or stairs
   only passes are faint.

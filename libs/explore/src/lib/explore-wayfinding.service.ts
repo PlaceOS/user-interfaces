@@ -99,6 +99,10 @@ const WALK_M_PER_MIN = 72;
 const ARROW_SPACING_M = 5;
 /** Most arrows drawn for one level, to bound the number of map overlays */
 const MAX_ARROWS = 150;
+/** Most fire exits an evacuation shows routes to, the nearest included */
+const EVACUATION_EXITS = 3;
+/** Opacity of the routes to fire exits that are not the nearest */
+const FURTHER_EXIT_OPACITY = 0.45;
 
 /**
  * Directions on the explore map: finds where the user is, works out the
@@ -131,6 +135,11 @@ export class ExploreWayfindingService {
     /** Name of the place the directions go to */
     public readonly destination = signal('');
     public readonly route = signal<Route | null>(null);
+    /**
+     * Routes to further fire exits in an evacuation, nearest first. The map
+     * shows them faded. The steps are for `route` only.
+     */
+    public readonly further_exits = signal<readonly Route[]>([]);
     public readonly steps = signal<readonly WayfindingStepView[]>([]);
     public readonly active = computed(() => this.status() !== 'idle');
     /** Levels of a route over many levels, drawn as a stack */
@@ -140,16 +149,28 @@ export class ExploreWayfindingService {
     });
     /** Whether the stack of levels shows instead of the map */
     public readonly overview = signal(false);
-    /** Route on the level on show, for the map to draw */
+    /**
+     * Routes on the level on show, for the map to draw. Routes to further
+     * fire exits come first, so the route to follow draws on top.
+     */
     public readonly lines = computed<ViewerLine[]>(() => {
         const level_id = this._state.level()?.id;
         const color =
             this.variant() === 'evacuation'
                 ? 'var(--error, #dc2626)'
                 : 'var(--secondary, #2563eb)';
-        return (this.route()?.legs || [])
-            .filter((leg) => leg.level_id === level_id)
-            .map((leg) => ({ points: leg.points, color }));
+        const legs = (route: Route | null) =>
+            (route?.legs || []).filter((leg) => leg.level_id === level_id);
+        return [
+            ...this.further_exits()
+                .flatMap(legs)
+                .map((leg) => ({
+                    points: leg.points,
+                    color,
+                    opacity: FURTHER_EXIT_OPACITY,
+                })),
+            ...legs(this.route()).map((leg) => ({ points: leg.points, color })),
+        ];
     });
     public readonly picking = computed(() => this.status() === 'picking');
     /** Text of the length and walking time of the route */
@@ -225,6 +246,7 @@ export class ExploreWayfindingService {
         if (!this.active()) return;
         this._request++;
         this.route.set(null);
+        this.further_exits.set([]);
         this.steps.set([]);
         this.overview.set(false);
         this.status.set('picking');
@@ -241,6 +263,7 @@ export class ExploreWayfindingService {
         this.variant.set(variant);
         this.destination.set('');
         this.route.set(null);
+        this.further_exits.set([]);
         this.steps.set([]);
         this.overview.set(false);
         this.status.set('idle');
@@ -256,14 +279,13 @@ export class ExploreWayfindingService {
         if (request !== this._request) return;
         if (!building) return this.status.set('unavailable');
         const end = this._end();
-        const route =
+        const [route, ...further] =
             this.variant() === 'evacuation'
-                ? building.evacuationRoute(start)
-                : end
-                  ? building.route(start, end)
-                  : null;
+                ? building.evacuationRoutes(start, EVACUATION_EXITS)
+                : [end ? building.route(start, end) : null];
         if (!route) {
             this.route.set(null);
+            this.further_exits.set([]);
             this.steps.set([]);
             return this.status.set('no-route');
         }
@@ -271,6 +293,7 @@ export class ExploreWayfindingService {
             new Map(building.levels.map((item) => [item.id, item.data])),
         );
         this.route.set(route);
+        this.further_exits.set(further.filter((item) => item !== null));
         // Show the route at once. The rooms to name in the steps come from
         // the maps of the levels, which can take a while to load.
         const points = this._pointLandmarks(route, building);

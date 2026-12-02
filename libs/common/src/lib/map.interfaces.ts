@@ -68,6 +68,8 @@ export interface ViewerLine {
     readonly points: readonly Point[];
     /** CSS colour of the line */
     readonly color?: string;
+    /** Opacity of the line, from 0 to 1. Full when not set. */
+    readonly opacity?: number;
 }
 
 export type ViewActionTypes =

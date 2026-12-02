@@ -41,6 +41,11 @@ export class MapLineLayer {
             const line = this._path(color, 5);
             const end = this._path(color, 14);
             line.setAttribute('stroke-dasharray', DASH.join(' '));
+            // One opacity for the group, so the casing does not show through the line
+            const group = document.createElementNS(SVG_NS, 'g');
+            if (item.opacity !== undefined) {
+                group.setAttribute('opacity', `${item.opacity}`);
+            }
             if (this._animate) {
                 const flow = document.createElementNS(SVG_NS, 'animate');
                 flow.setAttribute('attributeName', 'stroke-dashoffset');
@@ -50,7 +55,8 @@ export class MapLineLayer {
                 flow.setAttribute('repeatCount', 'indefinite');
                 line.appendChild(flow);
             }
-            this.element.append(casing, line, end);
+            group.append(casing, line, end);
+            this.element.append(group);
             return { casing, line, end };
         });
     }

@@ -123,31 +123,28 @@ export class NavBuilding {
         if (!grid) return null;
         const cell = grid.nearestWalkable(to.position, SNAP_M);
         if (cell < 0) return null;
-        return this._search(
-            from,
-            [
-                {
-                    level_id: to.level_id,
-                    cell,
-                    position: to.position,
-                    point: null,
-                    goal: true,
-                },
-            ],
-            options,
-        );
+        const goal: Node = {
+            level_id: to.level_id,
+            cell,
+            position: to.position,
+            point: null,
+            goal: true,
+        };
+        return this._search(from, [goal], options, 1)[0] ?? null;
     }
 
     /**
-     * Route from a position to the nearest fire exit, by stairs, never by
-     * lift. Nearest is by the metres walked, plus the cost of the stairs.
-     * Answers `null` when no fire exit can be reached.
+     * Routes from a position to the nearest fire exits, by stairs, never by
+     * lift, nearest first. Nearest is by the metres walked, plus the cost of
+     * the stairs. Answers no routes when no fire exit can be reached.
+     * @param limit Most routes to give, one for each fire exit
      */
-    public evacuationRoute(from: RouteEnd): Route | null {
-        return this.routeToNearest(
+    public evacuationRoutes(from: RouteEnd, limit = 1): Route[] {
+        return this._toMatches(
             from,
             (point) => point.kind === 'fire-exit',
             { avoid_lifts: true, by_distance: true },
+            limit,
         );
     }
 
@@ -157,6 +154,16 @@ export class NavBuilding {
         match: (point: NavPoint, level: NavLevel) => boolean,
         options: RouteOptions = {},
     ): Route | null {
+        return this._toMatches(from, match, options, 1)[0] ?? null;
+    }
+
+    /** Routes to the `limit` points that match with the lowest cost, lowest first */
+    private _toMatches(
+        from: RouteEnd,
+        match: (point: NavPoint, level: NavLevel) => boolean,
+        options: RouteOptions,
+        limit: number,
+    ): Route[] {
         const goals: Node[] = [];
         for (const level of this._levels.values()) {
             for (const point of level.data.points) {
@@ -165,7 +172,7 @@ export class NavBuilding {
                 if (node) goals.push({ ...node, goal: true });
             }
         }
-        return goals.length ? this._search(from, goals, options) : null;
+        return goals.length ? this._search(from, goals, options, limit) : [];
     }
 
     private _pointNode(level: NavLevel, point: NavPoint): Node | null {
@@ -188,16 +195,20 @@ export class NavBuilding {
         return true;
     }
 
-    /** Dijkstra over the start, goals, and lifts and stairs of every level */
+    /**
+     * Dijkstra over the start, goals, and lifts and stairs of every level.
+     * Answers routes to the first `limit` goals it reaches, lowest cost first.
+     */
     private _search(
         from: RouteEnd,
         goals: Node[],
         options: RouteOptions,
-    ): Route | null {
+        limit: number,
+    ): Route[] {
         const start_grid = this.grid(from.level_id);
         const start_cell =
             start_grid?.nearestWalkable(from.position, SNAP_M) ?? -1;
-        if (start_cell < 0) return null;
+        if (start_cell < 0) return [];
         const nodes: Node[] = [
             {
                 level_id: from.level_id,
@@ -233,7 +244,7 @@ export class NavBuilding {
         const previous = new Array<number>(nodes.length).fill(-1);
         const done = new Array<boolean>(nodes.length).fill(false);
         cost[0] = 0;
-        let found = -1;
+        const found: number[] = [];
         for (
             let step = 0;
             step < Math.min(nodes.length, MAX_EXPANSIONS);
@@ -252,9 +263,11 @@ export class NavBuilding {
             if (current < 0) break;
             done[current] = true;
             const node = nodes[current];
+            // A route ends at a goal, so the search does not go on from it
             if (node.goal) {
-                found = current;
-                break;
+                found.push(current);
+                if (found.length >= limit) break;
+                continue;
             }
             const relax = (next: number, extra: number) => {
                 if (cost[current] + extra < cost[next]) {
@@ -298,21 +311,22 @@ export class NavBuilding {
                 }
             }
         }
-        if (found < 0) return null;
-
-        const chain: number[] = [];
-        for (
-            let i = found;
-            i >= 0 && chain.length <= nodes.length;
-            i = previous[i]
-        ) {
-            chain.push(i);
-        }
-        chain.reverse();
-        return this._build(
-            chain.map((i) => nodes[i]),
-            !!options.by_distance,
-        );
+        return found.flatMap((goal) => {
+            const chain: number[] = [];
+            for (
+                let i = goal;
+                i >= 0 && chain.length <= nodes.length;
+                i = previous[i]
+            ) {
+                chain.push(i);
+            }
+            chain.reverse();
+            const route = this._build(
+                chain.map((i) => nodes[i]),
+                !!options.by_distance,
+            );
+            return route ? [route] : [];
+        });
     }
 
     /** Turn the nodes a search passed into legs and transfers, by the same cost */

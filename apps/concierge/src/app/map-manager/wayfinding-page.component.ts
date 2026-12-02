@@ -1134,7 +1134,10 @@ export class WayfindingPageComponent
         this.route_variant.set('evacuation');
         this.marker.set(null);
         this.preview.set(
-            building.evacuationRoute({ level_id: this.level_id(), position }),
+            building.evacuationRoutes({
+                level_id: this.level_id(),
+                position,
+            })[0] ?? null,
         );
     }
 
