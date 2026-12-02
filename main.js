@@ -1,57 +1,61 @@
 import {
   takeUntilDestroyed
-} from "./chunk-JFSL2YEN.js";
+} from "./chunk-NLJPUIA7.js";
 import {
   CommandPaletteService,
   injectNavItems
-} from "./chunk-NEQZ7PFK.js";
+} from "./chunk-SLADMW3P.js";
 import {
   SignageTemplateService
-} from "./chunk-7FNE4BWH.js";
+} from "./chunk-SFBHE5KL.js";
 import {
   blockMissedFileDrop
-} from "./chunk-TPCIIJYP.js";
+} from "./chunk-ZPC543K7.js";
 import {
-  MatMenu,
-  MatMenuItem,
-  MatMenuModule,
-  MatMenuTrigger
-} from "./chunk-ZIWTZUG3.js";
-import "./chunk-MXBJPZYH.js";
-import "./chunk-JM46ZSYS.js";
+  CdkMenu,
+  CdkMenuItem,
+  CdkMenuTrigger
+} from "./chunk-6PMWHJLE.js";
+import "./chunk-FHVYQYR7.js";
+import "./chunk-LO5AJCZR.js";
 import {
   AuthenticatedImageDirective
-} from "./chunk-ZIEPO4RK.js";
-import "./chunk-I3V5FVMV.js";
-import "./chunk-UYNFSJPM.js";
+} from "./chunk-UNQFOVZ2.js";
+import "./chunk-OA2UO2S6.js";
+import "./chunk-NN7WPPPT.js";
 import {
   openConfirmModal
-} from "./chunk-UCZZJXZU.js";
+} from "./chunk-H4RRYCZA.js";
 import {
   AnnounceDirective
-} from "./chunk-JYQ72FU7.js";
-import "./chunk-MNAOEVWZ.js";
+} from "./chunk-KDDQKCDB.js";
+import "./chunk-QF2XLYXW.js";
 import {
   SignageContextService
-} from "./chunk-MISMLHOL.js";
-import "./chunk-EZBJJTUH.js";
-import "./chunk-ODGOXJUO.js";
-import {
-  MatDialog
-} from "./chunk-4MZUVPXU.js";
+} from "./chunk-U6L4SUOD.js";
+import "./chunk-QDNN4ARW.js";
+import "./chunk-WV55COPN.js";
+import "./chunk-45ZLNGQB.js";
 import {
   TranslatePipe
-} from "./chunk-MMKJAMQW.js";
-import "./chunk-NXFWFAR7.js";
+} from "./chunk-W4ETV2VN.js";
 import {
-  MatTooltip,
-  MatTooltipModule
-} from "./chunk-M4R2OMQ3.js";
+  Dialog
+} from "./chunk-BI5DQZ6H.js";
+import "./chunk-Z4Q54TWZ.js";
 import {
   CustomTooltipComponent
-} from "./chunk-KKDPMLDX.js";
-import "./chunk-WG7PJTZZ.js";
-import "./chunk-ENFA7HCT.js";
+} from "./chunk-BCKBJWZO.js";
+import {
+  TooltipDirective
+} from "./chunk-35FDWZ44.js";
+import "./chunk-GTFL6VP5.js";
+import "./chunk-W4UOUIRC.js";
+import "./chunk-3DR3G2UD.js";
+import "./chunk-MFZODCF3.js";
+import "./chunk-IFYNPNJK.js";
+import "./chunk-VXSE7T3N.js";
+import "./chunk-RQXZIDM6.js";
 import {
   AsyncHandler,
   GroupPermission,
@@ -97,10 +101,7 @@ import {
   user_groups_failed,
   user_groups_loaded,
   waitForOnline
-} from "./chunk-PPWL6EK3.js";
-import {
-  IconComponent
-} from "./chunk-BQWZIAG6.js";
+} from "./chunk-EHUATLQH.js";
 import {
   LocaleService,
   addDays,
@@ -121,15 +122,14 @@ import {
   timePeriodsIntersect,
   toDate,
   unique
-} from "./chunk-7EYRGQZR.js";
-import "./chunk-TYLQ2T3C.js";
-import "./chunk-7NEE74GJ.js";
+} from "./chunk-RXDJIZOA.js";
 import {
-  BidiModule,
-  MatRipple,
-  MatRippleModule,
-  _getAnimationsState
-} from "./chunk-AVEVXYGF.js";
+  IconComponent
+} from "./chunk-E3VFKPL4.js";
+import {
+  toasts
+} from "./chunk-K32YRTJR.js";
+import "./chunk-5IEOQCCI.js";
 import {
   NavigationEnd,
   Router,
@@ -143,36 +143,30 @@ import {
   withHashLocation,
   withNavigationErrorHandler,
   withViewTransitions
-} from "./chunk-7H4OKNBG.js";
+} from "./chunk-CLJ7BHKV.js";
 import {
-  ChangeDetectorRef,
   Component,
   DOCUMENT,
   DestroyRef,
-  ElementRef,
+  EnvironmentInjector,
   ErrorHandler,
-  EventEmitter,
   Injectable,
-  InjectionToken,
   Injector,
   Input,
   LOCALE_ID,
-  NgModule,
-  NgZone,
-  Output,
-  Renderer2,
   Title,
   ViewChild,
-  ViewEncapsulation,
   afterEveryRender,
   afterNextRender,
   bootstrapApplication,
   computed,
   effect,
   inject,
-  numberAttribute,
+  input,
+  makeEnvironmentProviders,
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
+  provideEnvironmentInitializer,
   provideZonelessChangeDetection,
   setClassMetadata,
   setClassMetadataAsync,
@@ -183,7 +177,6 @@ import {
   ɵɵInheritDefinitionFeature,
   ɵɵadvance,
   ɵɵattribute,
-  ɵɵclassMap,
   ɵɵclassProp,
   ɵɵconditional,
   ɵɵconditionalCreate,
@@ -192,11 +185,7 @@ import {
   ɵɵdeferOnImmediate,
   ɵɵdefineComponent,
   ɵɵdefineInjectable,
-  ɵɵdefineInjector,
-  ɵɵdefineNgModule,
   ɵɵdomElement,
-  ɵɵdomElementEnd,
-  ɵɵdomElementStart,
   ɵɵdomTemplate,
   ɵɵelement,
   ɵɵelementEnd,
@@ -226,7 +215,7 @@ import {
   ɵɵtextInterpolate,
   ɵɵtextInterpolate1,
   ɵɵviewQuerySignal
-} from "./chunk-Y6KAMZVN.js";
+} from "./chunk-AJK4Y3T6.js";
 import {
   __objRest,
   __restKey,
@@ -442,7 +431,7 @@ var GlobalBannerComponent = class _GlobalBannerComponent {
     };
   }
   static {
-    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _GlobalBannerComponent, selectors: [["global-banner"]], decls: 2, vars: 2, consts: [[1, "flex", "w-full", "items-center", "space-x-4", "p-4", "print:hidden", 3, "bg-info", "text-info-content", "bg-warning", "text-warning-content", "bg-error", "text-error-content"], ["aria-hidden", "true", 1, "environment-bar", "top-0", "print:hidden"], ["aria-hidden", "true", 1, "environment-bar", "bottom-0", "print:hidden"], [1, "flex", "w-full", "items-center", "space-x-4", "p-4", "print:hidden"], ["aria-hidden", "true", 1, "text-2xl"], ["role", "alert", 1, "flex-1"], ["announce", "", 1, "flex-1"], ["icon", "", "matRipple", "", 3, "click"]], template: function GlobalBannerComponent_Template(rf, ctx) {
+    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _GlobalBannerComponent, selectors: [["global-banner"]], decls: 2, vars: 2, consts: [[1, "flex", "w-full", "items-center", "space-x-4", "p-4", "print:hidden", 3, "bg-info", "text-info-content", "bg-warning", "text-warning-content", "bg-error", "text-error-content"], ["aria-hidden", "true", 1, "environment-bar", "top-0", "print:hidden"], ["aria-hidden", "true", 1, "environment-bar", "bottom-0", "print:hidden"], [1, "flex", "w-full", "items-center", "space-x-4", "p-4", "print:hidden"], ["aria-hidden", "true", 1, "text-2xl"], ["role", "alert", 1, "flex-1"], ["announce", "", 1, "flex-1"], ["icon", "", "ripple", "", 3, "click"]], template: function GlobalBannerComponent_Template(rf, ctx) {
       if (rf & 1) {
         \u0275\u0275conditionalCreate(0, GlobalBannerComponent_Conditional_0_Template, 2, 4);
         \u0275\u0275conditionalCreate(1, GlobalBannerComponent_Conditional_1_Template, 9, 17, "div", 0);
@@ -498,7 +487,7 @@ var GlobalBannerComponent = class _GlobalBannerComponent {
                 }
                 <button
                     icon
-                    matRipple
+                    ripple
                     [attr.aria-label]="'COMMON.CLOSE' | translate"
                     (click)="close()"
                 >
@@ -513,253 +502,53 @@ var GlobalBannerComponent = class _GlobalBannerComponent {
   (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(GlobalBannerComponent, { className: "GlobalBannerComponent", filePath: "libs/components/src/lib/global-banner.component.ts", lineNumber: 97 });
 })();
 
-// node_modules/@angular/material/fesm2022/progress-bar.mjs
-function MatProgressBar_Conditional_2_Template(rf, ctx) {
-  if (rf & 1) {
-    \u0275\u0275domElement(0, "div", 2);
+// libs/components/src/lib/controls/progress-bar.component.ts
+var ProgressBarComponent = class _ProgressBarComponent {
+  constructor() {
+    this.label = input(
+      void 0,
+      ...ngDevMode ? [{ debugName: "label" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
   }
-}
-var MAT_PROGRESS_BAR_DEFAULT_OPTIONS = new InjectionToken("MAT_PROGRESS_BAR_DEFAULT_OPTIONS");
-var MAT_PROGRESS_BAR_LOCATION = new InjectionToken("mat-progress-bar-location", {
-  providedIn: "root",
-  factory: () => {
-    const _document = inject(DOCUMENT);
-    const _location = _document ? _document.location : null;
-    return {
-      getPathname: () => _location ? _location.pathname + _location.search : ""
+  /** Read on each check, as translations can load after the first render */
+  get default_label() {
+    return i18n("COMMON.LOADING");
+  }
+  static {
+    this.\u0275fac = function ProgressBarComponent_Factory(__ngFactoryType__) {
+      return new (__ngFactoryType__ || _ProgressBarComponent)();
     };
   }
-});
-var MatProgressBar = class _MatProgressBar {
-  _elementRef = inject(ElementRef);
-  _ngZone = inject(NgZone);
-  _changeDetectorRef = inject(ChangeDetectorRef);
-  _renderer = inject(Renderer2);
-  _cleanupTransitionEnd;
-  constructor() {
-    const animationsState = _getAnimationsState();
-    const defaults = inject(MAT_PROGRESS_BAR_DEFAULT_OPTIONS, {
-      optional: true
-    });
-    this._isNoopAnimation = animationsState === "di-disabled";
-    if (animationsState === "reduced-motion") {
-      this._elementRef.nativeElement.classList.add("mat-progress-bar-reduced-motion");
-    }
-    if (defaults) {
-      if (defaults.color) {
-        this.color = this._defaultColor = defaults.color;
-      }
-      this.mode = defaults.mode || this.mode;
-    }
-  }
-  _isNoopAnimation;
-  get color() {
-    return this._color || this._defaultColor;
-  }
-  set color(value) {
-    this._color = value;
-  }
-  _color;
-  _defaultColor = "primary";
-  get value() {
-    return this._value;
-  }
-  set value(v) {
-    this._value = clamp(v || 0);
-    this._changeDetectorRef.markForCheck();
-  }
-  _value = 0;
-  get bufferValue() {
-    return this._bufferValue || 0;
-  }
-  set bufferValue(v) {
-    this._bufferValue = clamp(v || 0);
-    this._changeDetectorRef.markForCheck();
-  }
-  _bufferValue = 0;
-  animationEnd = new EventEmitter();
-  get mode() {
-    return this._mode;
-  }
-  set mode(value) {
-    this._mode = value;
-    this._changeDetectorRef.markForCheck();
-  }
-  _mode = "determinate";
-  ngAfterViewInit() {
-    this._ngZone.runOutsideAngular(() => {
-      this._cleanupTransitionEnd = this._renderer.listen(this._elementRef.nativeElement, "transitionend", this._transitionendHandler);
-    });
-  }
-  ngOnDestroy() {
-    this._cleanupTransitionEnd?.();
-  }
-  _getPrimaryBarTransform() {
-    return `scaleX(${this._isIndeterminate() ? 1 : this.value / 100})`;
-  }
-  _getBufferBarFlexBasis() {
-    return `${this.mode === "buffer" ? this.bufferValue : 100}%`;
-  }
-  _isIndeterminate() {
-    return this.mode === "indeterminate" || this.mode === "query";
-  }
-  _transitionendHandler = (event) => {
-    if (this.animationEnd.observers.length === 0 || !event.target || !event.target.classList.contains("mdc-linear-progress__primary-bar")) {
-      return;
-    }
-    if (this.mode === "determinate" || this.mode === "buffer") {
-      this._ngZone.run(() => this.animationEnd.next({
-        value: this.value
-      }));
-    }
-  };
-  static \u0275fac = function MatProgressBar_Factory(__ngFactoryType__) {
-    return new (__ngFactoryType__ || _MatProgressBar)();
-  };
-  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({
-    type: _MatProgressBar,
-    selectors: [["mat-progress-bar"]],
-    hostAttrs: ["role", "progressbar", "aria-valuemin", "0", "aria-valuemax", "100", "tabindex", "-1", 1, "mat-mdc-progress-bar", "mdc-linear-progress"],
-    hostVars: 10,
-    hostBindings: function MatProgressBar_HostBindings(rf, ctx) {
+  static {
+    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _ProgressBarComponent, selectors: [["app-progress-bar"]], hostAttrs: ["role", "progressbar"], hostVars: 1, hostBindings: function ProgressBarComponent_HostBindings(rf, ctx) {
       if (rf & 2) {
-        \u0275\u0275attribute("aria-valuenow", ctx._isIndeterminate() ? null : ctx.value)("mode", ctx.mode);
-        \u0275\u0275classMap("mat-" + ctx.color);
-        \u0275\u0275classProp("_mat-animation-noopable", ctx._isNoopAnimation)("mdc-linear-progress--animation-ready", !ctx._isNoopAnimation)("mdc-linear-progress--indeterminate", ctx._isIndeterminate());
+        \u0275\u0275attribute("aria-label", ctx.label() || ctx.default_label);
       }
-    },
-    inputs: {
-      color: "color",
-      value: [2, "value", "value", numberAttribute],
-      bufferValue: [2, "bufferValue", "bufferValue", numberAttribute],
-      mode: "mode"
-    },
-    outputs: {
-      animationEnd: "animationEnd"
-    },
-    exportAs: ["matProgressBar"],
-    decls: 7,
-    vars: 5,
-    consts: [["aria-hidden", "true", 1, "mdc-linear-progress__buffer"], [1, "mdc-linear-progress__buffer-bar"], [1, "mdc-linear-progress__buffer-dots"], ["aria-hidden", "true", 1, "mdc-linear-progress__bar", "mdc-linear-progress__primary-bar"], [1, "mdc-linear-progress__bar-inner"], ["aria-hidden", "true", 1, "mdc-linear-progress__bar", "mdc-linear-progress__secondary-bar"]],
-    template: function MatProgressBar_Template(rf, ctx) {
+    }, inputs: { label: [1, "label"] }, decls: 1, vars: 0, consts: [[1, "progress-loop"]], template: function ProgressBarComponent_Template(rf, ctx) {
       if (rf & 1) {
-        \u0275\u0275domElementStart(0, "div", 0);
-        \u0275\u0275domElement(1, "div", 1);
-        \u0275\u0275conditionalCreate(2, MatProgressBar_Conditional_2_Template, 1, 0, "div", 2);
-        \u0275\u0275domElementEnd();
-        \u0275\u0275domElementStart(3, "div", 3);
-        \u0275\u0275domElement(4, "span", 4);
-        \u0275\u0275domElementEnd();
-        \u0275\u0275domElementStart(5, "div", 5);
-        \u0275\u0275domElement(6, "span", 4);
-        \u0275\u0275domElementEnd();
+        \u0275\u0275domElement(0, "div", 0);
       }
-      if (rf & 2) {
-        \u0275\u0275advance();
-        \u0275\u0275styleProp("flex-basis", ctx._getBufferBarFlexBasis());
-        \u0275\u0275advance();
-        \u0275\u0275conditional(ctx.mode === "buffer" ? 2 : -1);
-        \u0275\u0275advance();
-        \u0275\u0275styleProp("transform", ctx._getPrimaryBarTransform());
-      }
-    },
-    styles: [".mat-mdc-progress-bar {\n  --%NS%mat-progress-bar-animation-multiplier: 1;\n  display: block;\n  text-align: start;\n}\n.mat-mdc-progress-bar[mode=query] {\n  transform: scaleX(-1);\n}\n.mat-mdc-progress-bar._mat-animation-noopable .mdc-linear-progress__buffer-dots,\n.mat-mdc-progress-bar._mat-animation-noopable .mdc-linear-progress__primary-bar,\n.mat-mdc-progress-bar._mat-animation-noopable .mdc-linear-progress__secondary-bar,\n.mat-mdc-progress-bar._mat-animation-noopable .mdc-linear-progress__bar-inner.mdc-linear-progress__bar-inner {\n  animation: none;\n}\n.mat-mdc-progress-bar._mat-animation-noopable .mdc-linear-progress__primary-bar,\n.mat-mdc-progress-bar._mat-animation-noopable .mdc-linear-progress__buffer-bar {\n  transition: transform 1ms;\n}\n\n.mat-progress-bar-reduced-motion {\n  --%NS%mat-progress-bar-animation-multiplier: 2;\n}\n\n.mdc-linear-progress {\n  position: relative;\n  width: 100%;\n  transform: translateZ(0);\n  outline: 1px solid transparent;\n  overflow-x: hidden;\n  transition: opacity 250ms 0ms cubic-bezier(0.4, 0, 0.6, 1);\n  height: max(var(--%NS%mat-progress-bar-track-height, 4px), var(--%NS%mat-progress-bar-active-indicator-height, 4px));\n}\n@media (forced-colors: active) {\n  .mdc-linear-progress {\n    outline-color: CanvasText;\n  }\n}\n\n.mdc-linear-progress__bar {\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  margin: auto 0;\n  width: 100%;\n  animation: none;\n  transform-origin: top left;\n  transition: transform 250ms 0ms cubic-bezier(0.4, 0, 0.6, 1);\n  height: var(--%NS%mat-progress-bar-active-indicator-height, 4px);\n}\n.mdc-linear-progress--indeterminate .mdc-linear-progress__bar {\n  transition: none;\n}\n[dir=rtl] .mdc-linear-progress__bar {\n  right: 0;\n  transform-origin: center right;\n}\n\n.mdc-linear-progress__bar-inner {\n  display: inline-block;\n  position: absolute;\n  width: 100%;\n  animation: none;\n  border-top-style: solid;\n  border-color: var(--%NS%mat-progress-bar-active-indicator-color, var(--%NS%mat-sys-primary));\n  border-top-width: var(--%NS%mat-progress-bar-active-indicator-height, 4px);\n}\n\n.mdc-linear-progress__buffer {\n  display: flex;\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  margin: auto 0;\n  width: 100%;\n  overflow: hidden;\n  height: var(--%NS%mat-progress-bar-track-height, 4px);\n  border-radius: var(--%NS%mat-progress-bar-track-shape, var(--%NS%mat-sys-corner-none));\n}\n\n.mdc-linear-progress__buffer-dots {\n  background-image: radial-gradient(circle, var(--%NS%mat-progress-bar-track-color, var(--%NS%mat-sys-surface-variant)) calc(var(--%NS%mat-progress-bar-track-height, 4px) / 2), transparent 0);\n  background-repeat: repeat-x;\n  background-size: calc(calc(var(--%NS%mat-progress-bar-track-height, 4px) / 2) * 5);\n  background-position: left;\n  flex: auto;\n  transform: rotate(180deg);\n  animation: mdc-linear-progress-buffering calc(250ms * var(--%NS%mat-progress-bar-animation-multiplier)) infinite linear;\n}\n@media (forced-colors: active) {\n  .mdc-linear-progress__buffer-dots {\n    background-color: ButtonBorder;\n  }\n}\n[dir=rtl] .mdc-linear-progress__buffer-dots {\n  animation: mdc-linear-progress-buffering-reverse calc(250ms * var(--%NS%mat-progress-bar-animation-multiplier)) infinite linear;\n  transform: rotate(0);\n}\n\n.mdc-linear-progress__buffer-bar {\n  flex: 0 1 100%;\n  transition: flex-basis 250ms 0ms cubic-bezier(0.4, 0, 0.6, 1);\n  background-color: var(--%NS%mat-progress-bar-track-color, var(--%NS%mat-sys-surface-variant));\n}\n\n.mdc-linear-progress__primary-bar {\n  transform: scaleX(0);\n}\n.mdc-linear-progress--indeterminate .mdc-linear-progress__primary-bar {\n  left: -145.166611%;\n}\n.mdc-linear-progress--indeterminate.mdc-linear-progress--animation-ready .mdc-linear-progress__primary-bar {\n  animation: mdc-linear-progress-primary-indeterminate-translate calc(2s * var(--%NS%mat-progress-bar-animation-multiplier)) infinite linear;\n}\n.mdc-linear-progress--indeterminate.mdc-linear-progress--animation-ready .mdc-linear-progress__primary-bar > .mdc-linear-progress__bar-inner {\n  animation: mdc-linear-progress-primary-indeterminate-scale calc(2s * var(--%NS%mat-progress-bar-animation-multiplier)) infinite linear;\n}\n[dir=rtl] .mdc-linear-progress.mdc-linear-progress--animation-ready .mdc-linear-progress__primary-bar {\n  animation-name: mdc-linear-progress-primary-indeterminate-translate-reverse;\n}\n[dir=rtl] .mdc-linear-progress.mdc-linear-progress--indeterminate .mdc-linear-progress__primary-bar {\n  right: -145.166611%;\n  left: auto;\n}\n\n.mdc-linear-progress__secondary-bar {\n  display: none;\n}\n.mdc-linear-progress--indeterminate .mdc-linear-progress__secondary-bar {\n  left: -54.888891%;\n  display: block;\n}\n.mdc-linear-progress--indeterminate.mdc-linear-progress--animation-ready .mdc-linear-progress__secondary-bar {\n  animation: mdc-linear-progress-secondary-indeterminate-translate calc(2s * var(--%NS%mat-progress-bar-animation-multiplier)) infinite linear;\n}\n.mdc-linear-progress--indeterminate.mdc-linear-progress--animation-ready .mdc-linear-progress__secondary-bar > .mdc-linear-progress__bar-inner {\n  animation: mdc-linear-progress-secondary-indeterminate-scale calc(2s * var(--%NS%mat-progress-bar-animation-multiplier)) infinite linear;\n}\n[dir=rtl] .mdc-linear-progress.mdc-linear-progress--animation-ready .mdc-linear-progress__secondary-bar {\n  animation-name: mdc-linear-progress-secondary-indeterminate-translate-reverse;\n}\n[dir=rtl] .mdc-linear-progress.mdc-linear-progress--indeterminate .mdc-linear-progress__secondary-bar {\n  right: -54.888891%;\n  left: auto;\n}\n\n@keyframes mdc-linear-progress-buffering {\n  from {\n    transform: rotate(180deg) translateX(calc(var(--%NS%mat-progress-bar-track-height, 4px) * -2.5));\n  }\n}\n@keyframes mdc-linear-progress-primary-indeterminate-translate {\n  0% {\n    transform: translateX(0);\n  }\n  20% {\n    animation-timing-function: cubic-bezier(0.5, 0, 0.701732, 0.495819);\n    transform: translateX(0);\n  }\n  59.15% {\n    animation-timing-function: cubic-bezier(0.302435, 0.381352, 0.55, 0.956352);\n    transform: translateX(83.67142%);\n  }\n  100% {\n    transform: translateX(200.611057%);\n  }\n}\n@keyframes mdc-linear-progress-primary-indeterminate-scale {\n  0% {\n    transform: scaleX(0.08);\n  }\n  36.65% {\n    animation-timing-function: cubic-bezier(0.334731, 0.12482, 0.785844, 1);\n    transform: scaleX(0.08);\n  }\n  69.15% {\n    animation-timing-function: cubic-bezier(0.06, 0.11, 0.6, 1);\n    transform: scaleX(0.661479);\n  }\n  100% {\n    transform: scaleX(0.08);\n  }\n}\n@keyframes mdc-linear-progress-secondary-indeterminate-translate {\n  0% {\n    animation-timing-function: cubic-bezier(0.15, 0, 0.515058, 0.409685);\n    transform: translateX(0);\n  }\n  25% {\n    animation-timing-function: cubic-bezier(0.31033, 0.284058, 0.8, 0.733712);\n    transform: translateX(37.651913%);\n  }\n  48.35% {\n    animation-timing-function: cubic-bezier(0.4, 0.627035, 0.6, 0.902026);\n    transform: translateX(84.386165%);\n  }\n  100% {\n    transform: translateX(160.277782%);\n  }\n}\n@keyframes mdc-linear-progress-secondary-indeterminate-scale {\n  0% {\n    animation-timing-function: cubic-bezier(0.205028, 0.057051, 0.57661, 0.453971);\n    transform: scaleX(0.08);\n  }\n  19.15% {\n    animation-timing-function: cubic-bezier(0.152313, 0.196432, 0.648374, 1.004315);\n    transform: scaleX(0.457104);\n  }\n  44.15% {\n    animation-timing-function: cubic-bezier(0.257759, -0.003163, 0.211762, 1.38179);\n    transform: scaleX(0.72796);\n  }\n  100% {\n    transform: scaleX(0.08);\n  }\n}\n@keyframes mdc-linear-progress-primary-indeterminate-translate-reverse {\n  0% {\n    transform: translateX(0);\n  }\n  20% {\n    animation-timing-function: cubic-bezier(0.5, 0, 0.701732, 0.495819);\n    transform: translateX(0);\n  }\n  59.15% {\n    animation-timing-function: cubic-bezier(0.302435, 0.381352, 0.55, 0.956352);\n    transform: translateX(-83.67142%);\n  }\n  100% {\n    transform: translateX(-200.611057%);\n  }\n}\n@keyframes mdc-linear-progress-secondary-indeterminate-translate-reverse {\n  0% {\n    animation-timing-function: cubic-bezier(0.15, 0, 0.515058, 0.409685);\n    transform: translateX(0);\n  }\n  25% {\n    animation-timing-function: cubic-bezier(0.31033, 0.284058, 0.8, 0.733712);\n    transform: translateX(-37.651913%);\n  }\n  48.35% {\n    animation-timing-function: cubic-bezier(0.4, 0.627035, 0.6, 0.902026);\n    transform: translateX(-84.386165%);\n  }\n  100% {\n    transform: translateX(-160.277782%);\n  }\n}\n@keyframes mdc-linear-progress-buffering-reverse {\n  from {\n    transform: translateX(-10px);\n  }\n}\n"],
-    encapsulation: 2
-  });
+    }, encapsulation: 2 });
+  }
 };
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(MatProgressBar, [{
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(ProgressBarComponent, [{
     type: Component,
     args: [{
-      selector: "mat-progress-bar",
-      exportAs: "matProgressBar",
+      selector: "app-progress-bar",
+      template: `<div class="progress-loop"></div>`,
       host: {
-        "role": "progressbar",
-        "aria-valuemin": "0",
-        "aria-valuemax": "100",
-        "tabindex": "-1",
-        "[attr.aria-valuenow]": "_isIndeterminate() ? null : value",
-        "[attr.mode]": "mode",
-        "class": "mat-mdc-progress-bar mdc-linear-progress",
-        "[class]": '"mat-" + color',
-        "[class._mat-animation-noopable]": "_isNoopAnimation",
-        "[class.mdc-linear-progress--animation-ready]": "!_isNoopAnimation",
-        "[class.mdc-linear-progress--indeterminate]": "_isIndeterminate()"
-      },
-      encapsulation: ViewEncapsulation.None,
-      template: `<!--
-  All children need to be hidden for screen readers in order to support ChromeVox.
-  More context in the issue: https://github.com/angular/components/issues/22165.
--->
-<div class="mdc-linear-progress__buffer" aria-hidden="true">
-  <div
-    class="mdc-linear-progress__buffer-bar"
-    [style.flex-basis]="_getBufferBarFlexBasis()"></div>
-  <!-- Remove the dots outside of buffer mode since they can cause CSP issues (see #28938) -->
-  @if (mode === 'buffer') {
-    <div class="mdc-linear-progress__buffer-dots"></div>
-  }
-</div>
-<div
-  class="mdc-linear-progress__bar mdc-linear-progress__primary-bar"
-  aria-hidden="true"
-  [style.transform]="_getPrimaryBarTransform()">
-  <span class="mdc-linear-progress__bar-inner"></span>
-</div>
-<div class="mdc-linear-progress__bar mdc-linear-progress__secondary-bar" aria-hidden="true">
-  <span class="mdc-linear-progress__bar-inner"></span>
-</div>
-`,
-      styles: [".mat-mdc-progress-bar {\n  --mat-progress-bar-animation-multiplier: 1;\n  display: block;\n  text-align: start;\n}\n.mat-mdc-progress-bar[mode=query] {\n  transform: scaleX(-1);\n}\n.mat-mdc-progress-bar._mat-animation-noopable .mdc-linear-progress__buffer-dots,\n.mat-mdc-progress-bar._mat-animation-noopable .mdc-linear-progress__primary-bar,\n.mat-mdc-progress-bar._mat-animation-noopable .mdc-linear-progress__secondary-bar,\n.mat-mdc-progress-bar._mat-animation-noopable .mdc-linear-progress__bar-inner.mdc-linear-progress__bar-inner {\n  animation: none;\n}\n.mat-mdc-progress-bar._mat-animation-noopable .mdc-linear-progress__primary-bar,\n.mat-mdc-progress-bar._mat-animation-noopable .mdc-linear-progress__buffer-bar {\n  transition: transform 1ms;\n}\n\n.mat-progress-bar-reduced-motion {\n  --mat-progress-bar-animation-multiplier: 2;\n}\n\n.mdc-linear-progress {\n  position: relative;\n  width: 100%;\n  transform: translateZ(0);\n  outline: 1px solid transparent;\n  overflow-x: hidden;\n  transition: opacity 250ms 0ms cubic-bezier(0.4, 0, 0.6, 1);\n  height: max(var(--mat-progress-bar-track-height, 4px), var(--mat-progress-bar-active-indicator-height, 4px));\n}\n@media (forced-colors: active) {\n  .mdc-linear-progress {\n    outline-color: CanvasText;\n  }\n}\n\n.mdc-linear-progress__bar {\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  margin: auto 0;\n  width: 100%;\n  animation: none;\n  transform-origin: top left;\n  transition: transform 250ms 0ms cubic-bezier(0.4, 0, 0.6, 1);\n  height: var(--mat-progress-bar-active-indicator-height, 4px);\n}\n.mdc-linear-progress--indeterminate .mdc-linear-progress__bar {\n  transition: none;\n}\n[dir=rtl] .mdc-linear-progress__bar {\n  right: 0;\n  transform-origin: center right;\n}\n\n.mdc-linear-progress__bar-inner {\n  display: inline-block;\n  position: absolute;\n  width: 100%;\n  animation: none;\n  border-top-style: solid;\n  border-color: var(--mat-progress-bar-active-indicator-color, var(--mat-sys-primary));\n  border-top-width: var(--mat-progress-bar-active-indicator-height, 4px);\n}\n\n.mdc-linear-progress__buffer {\n  display: flex;\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  margin: auto 0;\n  width: 100%;\n  overflow: hidden;\n  height: var(--mat-progress-bar-track-height, 4px);\n  border-radius: var(--mat-progress-bar-track-shape, var(--mat-sys-corner-none));\n}\n\n.mdc-linear-progress__buffer-dots {\n  background-image: radial-gradient(circle, var(--mat-progress-bar-track-color, var(--mat-sys-surface-variant)) calc(var(--mat-progress-bar-track-height, 4px) / 2), transparent 0);\n  background-repeat: repeat-x;\n  background-size: calc(calc(var(--mat-progress-bar-track-height, 4px) / 2) * 5);\n  background-position: left;\n  flex: auto;\n  transform: rotate(180deg);\n  animation: mdc-linear-progress-buffering calc(250ms * var(--mat-progress-bar-animation-multiplier)) infinite linear;\n}\n@media (forced-colors: active) {\n  .mdc-linear-progress__buffer-dots {\n    background-color: ButtonBorder;\n  }\n}\n[dir=rtl] .mdc-linear-progress__buffer-dots {\n  animation: mdc-linear-progress-buffering-reverse calc(250ms * var(--mat-progress-bar-animation-multiplier)) infinite linear;\n  transform: rotate(0);\n}\n\n.mdc-linear-progress__buffer-bar {\n  flex: 0 1 100%;\n  transition: flex-basis 250ms 0ms cubic-bezier(0.4, 0, 0.6, 1);\n  background-color: var(--mat-progress-bar-track-color, var(--mat-sys-surface-variant));\n}\n\n.mdc-linear-progress__primary-bar {\n  transform: scaleX(0);\n}\n.mdc-linear-progress--indeterminate .mdc-linear-progress__primary-bar {\n  left: -145.166611%;\n}\n.mdc-linear-progress--indeterminate.mdc-linear-progress--animation-ready .mdc-linear-progress__primary-bar {\n  animation: mdc-linear-progress-primary-indeterminate-translate calc(2s * var(--mat-progress-bar-animation-multiplier)) infinite linear;\n}\n.mdc-linear-progress--indeterminate.mdc-linear-progress--animation-ready .mdc-linear-progress__primary-bar > .mdc-linear-progress__bar-inner {\n  animation: mdc-linear-progress-primary-indeterminate-scale calc(2s * var(--mat-progress-bar-animation-multiplier)) infinite linear;\n}\n[dir=rtl] .mdc-linear-progress.mdc-linear-progress--animation-ready .mdc-linear-progress__primary-bar {\n  animation-name: mdc-linear-progress-primary-indeterminate-translate-reverse;\n}\n[dir=rtl] .mdc-linear-progress.mdc-linear-progress--indeterminate .mdc-linear-progress__primary-bar {\n  right: -145.166611%;\n  left: auto;\n}\n\n.mdc-linear-progress__secondary-bar {\n  display: none;\n}\n.mdc-linear-progress--indeterminate .mdc-linear-progress__secondary-bar {\n  left: -54.888891%;\n  display: block;\n}\n.mdc-linear-progress--indeterminate.mdc-linear-progress--animation-ready .mdc-linear-progress__secondary-bar {\n  animation: mdc-linear-progress-secondary-indeterminate-translate calc(2s * var(--mat-progress-bar-animation-multiplier)) infinite linear;\n}\n.mdc-linear-progress--indeterminate.mdc-linear-progress--animation-ready .mdc-linear-progress__secondary-bar > .mdc-linear-progress__bar-inner {\n  animation: mdc-linear-progress-secondary-indeterminate-scale calc(2s * var(--mat-progress-bar-animation-multiplier)) infinite linear;\n}\n[dir=rtl] .mdc-linear-progress.mdc-linear-progress--animation-ready .mdc-linear-progress__secondary-bar {\n  animation-name: mdc-linear-progress-secondary-indeterminate-translate-reverse;\n}\n[dir=rtl] .mdc-linear-progress.mdc-linear-progress--indeterminate .mdc-linear-progress__secondary-bar {\n  right: -54.888891%;\n  left: auto;\n}\n\n@keyframes mdc-linear-progress-buffering {\n  from {\n    transform: rotate(180deg) translateX(calc(var(--mat-progress-bar-track-height, 4px) * -2.5));\n  }\n}\n@keyframes mdc-linear-progress-primary-indeterminate-translate {\n  0% {\n    transform: translateX(0);\n  }\n  20% {\n    animation-timing-function: cubic-bezier(0.5, 0, 0.701732, 0.495819);\n    transform: translateX(0);\n  }\n  59.15% {\n    animation-timing-function: cubic-bezier(0.302435, 0.381352, 0.55, 0.956352);\n    transform: translateX(83.67142%);\n  }\n  100% {\n    transform: translateX(200.611057%);\n  }\n}\n@keyframes mdc-linear-progress-primary-indeterminate-scale {\n  0% {\n    transform: scaleX(0.08);\n  }\n  36.65% {\n    animation-timing-function: cubic-bezier(0.334731, 0.12482, 0.785844, 1);\n    transform: scaleX(0.08);\n  }\n  69.15% {\n    animation-timing-function: cubic-bezier(0.06, 0.11, 0.6, 1);\n    transform: scaleX(0.661479);\n  }\n  100% {\n    transform: scaleX(0.08);\n  }\n}\n@keyframes mdc-linear-progress-secondary-indeterminate-translate {\n  0% {\n    animation-timing-function: cubic-bezier(0.15, 0, 0.515058, 0.409685);\n    transform: translateX(0);\n  }\n  25% {\n    animation-timing-function: cubic-bezier(0.31033, 0.284058, 0.8, 0.733712);\n    transform: translateX(37.651913%);\n  }\n  48.35% {\n    animation-timing-function: cubic-bezier(0.4, 0.627035, 0.6, 0.902026);\n    transform: translateX(84.386165%);\n  }\n  100% {\n    transform: translateX(160.277782%);\n  }\n}\n@keyframes mdc-linear-progress-secondary-indeterminate-scale {\n  0% {\n    animation-timing-function: cubic-bezier(0.205028, 0.057051, 0.57661, 0.453971);\n    transform: scaleX(0.08);\n  }\n  19.15% {\n    animation-timing-function: cubic-bezier(0.152313, 0.196432, 0.648374, 1.004315);\n    transform: scaleX(0.457104);\n  }\n  44.15% {\n    animation-timing-function: cubic-bezier(0.257759, -0.003163, 0.211762, 1.38179);\n    transform: scaleX(0.72796);\n  }\n  100% {\n    transform: scaleX(0.08);\n  }\n}\n@keyframes mdc-linear-progress-primary-indeterminate-translate-reverse {\n  0% {\n    transform: translateX(0);\n  }\n  20% {\n    animation-timing-function: cubic-bezier(0.5, 0, 0.701732, 0.495819);\n    transform: translateX(0);\n  }\n  59.15% {\n    animation-timing-function: cubic-bezier(0.302435, 0.381352, 0.55, 0.956352);\n    transform: translateX(-83.67142%);\n  }\n  100% {\n    transform: translateX(-200.611057%);\n  }\n}\n@keyframes mdc-linear-progress-secondary-indeterminate-translate-reverse {\n  0% {\n    animation-timing-function: cubic-bezier(0.15, 0, 0.515058, 0.409685);\n    transform: translateX(0);\n  }\n  25% {\n    animation-timing-function: cubic-bezier(0.31033, 0.284058, 0.8, 0.733712);\n    transform: translateX(-37.651913%);\n  }\n  48.35% {\n    animation-timing-function: cubic-bezier(0.4, 0.627035, 0.6, 0.902026);\n    transform: translateX(-84.386165%);\n  }\n  100% {\n    transform: translateX(-160.277782%);\n  }\n}\n@keyframes mdc-linear-progress-buffering-reverse {\n  from {\n    transform: translateX(-10px);\n  }\n}\n"]
+        role: "progressbar",
+        "[attr.aria-label]": "label() || default_label"
+      }
     }]
-  }], () => [], {
-    color: [{
-      type: Input
-    }],
-    value: [{
-      type: Input,
-      args: [{
-        transform: numberAttribute
-      }]
-    }],
-    bufferValue: [{
-      type: Input,
-      args: [{
-        transform: numberAttribute
-      }]
-    }],
-    animationEnd: [{
-      type: Output
-    }],
-    mode: [{
-      type: Input
-    }]
-  });
+  }], null, { label: [{ type: Input, args: [{ isSignal: true, alias: "label", required: false }] }] });
 })();
-function clamp(v, min = 0, max = 100) {
-  return Math.max(min, Math.min(max, v));
-}
-var MatProgressBarModule = class _MatProgressBarModule {
-  static \u0275fac = function MatProgressBarModule_Factory(__ngFactoryType__) {
-    return new (__ngFactoryType__ || _MatProgressBarModule)();
-  };
-  static \u0275mod = /* @__PURE__ */ \u0275\u0275defineNgModule({
-    type: _MatProgressBarModule,
-    imports: [MatProgressBar],
-    exports: [MatProgressBar, BidiModule]
-  });
-  static \u0275inj = /* @__PURE__ */ \u0275\u0275defineInjector({
-    imports: [BidiModule]
-  });
-};
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(MatProgressBarModule, [{
-    type: NgModule,
-    args: [{
-      imports: [MatProgressBar],
-      exports: [MatProgressBar, BidiModule]
-    }]
-  }], null, null);
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(ProgressBarComponent, { className: "ProgressBarComponent", filePath: "libs/components/src/lib/controls/progress-bar.component.ts", lineNumber: 15 });
 })();
 
 // libs/components/src/lib/service-worker-update-card.component.ts
@@ -886,7 +675,7 @@ var ServiceWorkerUpdateCardComponent = class _ServiceWorkerUpdateCardComponent {
 // libs/components/src/lib/global-loading.component.ts
 var NativeDomainOverlayLoaderComponent_Conditional_0_Defer_1_DepsFn = () => [
   /* @ts-ignore */
-  import("./native-domain-overlay.component-CUYDJGZU.js").then((m) => m.NativeDomainOverlayComponent)
+  import("./native-domain-overlay.component-P4YJZQ3J.js").then((m) => m.NativeDomainOverlayComponent)
 ];
 function NativeDomainOverlayLoaderComponent_Conditional_0_Defer_0_Template(rf, ctx) {
   if (rf & 1) {
@@ -950,7 +739,7 @@ function GlobalLoadingComponent_Conditional_2_Conditional_2_Template(rf, ctx) {
     \u0275\u0275text(2);
     \u0275\u0275elementEnd()();
     \u0275\u0275elementStart(3, "div", 8);
-    \u0275\u0275element(4, "mat-progress-bar", 9);
+    \u0275\u0275element(4, "app-progress-bar", 9);
     \u0275\u0275pipe(5, "translate");
     \u0275\u0275elementEnd();
   }
@@ -1014,7 +803,7 @@ var NativeDomainOverlayLoaderComponent = class _NativeDomainOverlayLoaderCompone
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(NativeDomainOverlayLoaderComponent, () => [
     /* @ts-ignore */
-    import("./native-domain-overlay.component-CUYDJGZU.js").then((m) => m.NativeDomainOverlayComponent)
+    import("./native-domain-overlay.component-P4YJZQ3J.js").then((m) => m.NativeDomainOverlayComponent)
   ], (NativeDomainOverlayComponent) => {
     setClassMetadata(NativeDomainOverlayLoaderComponent, [{
       type: Component,
@@ -1145,7 +934,7 @@ var GlobalLoadingComponent = class _GlobalLoadingComponent extends AsyncHandler 
     })();
   }
   static {
-    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _GlobalLoadingComponent, selectors: [["global-loading"]], features: [\u0275\u0275InheritDefinitionFeature], decls: 4, vars: 2, consts: [["role", "alert", 1, "bg-error", "fixed", "top-2", "left-1/2", "z-9999", "-translate-x-1/2", "rounded-3xl", "px-4", "py-2", "text-xs", "text-white", "shadow-sm"], ["loader", "", 1, "bg-base-300", "pointer-events-auto", "fixed", "inset-0", "z-9998", "flex", "flex-col", "items-center", "justify-end", "space-y-2", "p-4", 3, "background-image"], ["loader", "", 1, "bg-base-300", "pointer-events-auto", "fixed", "inset-0", "z-9998", "flex", "flex-col", "items-center", "justify-end", "space-y-2", "p-4"], [1, "border-base-300", "bg-base-100", "w-[24rem]", "max-w-[calc(100vw-2rem)]", "rounded-lg", "border", "p-4", "text-center", "text-xs", "shadow-sm"], ["initialisation-error", "", "role", "alert"], ["type", "button", 1, "bg-primary", "text-primary-content", "mt-3", "rounded", "px-4", "py-2", 3, "click"], [1, "border-base-300", "bg-base-100", "w-[24rem]", "max-w-[calc(100vw-2rem)]", "rounded-lg", "border", "p-2", "text-center", "text-xs", "shadow-sm"], ["role", "status", 1, "text-center", "font-mono"], [1, "border-base-300", "w-[24rem]", "max-w-[calc(100vw-2rem)]", "overflow-hidden", "rounded-full", "border", "shadow-sm"], ["mode", "indeterminate", 1, "scale-150", "rounded-sm"]], template: function GlobalLoadingComponent_Template(rf, ctx) {
+    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _GlobalLoadingComponent, selectors: [["global-loading"]], features: [\u0275\u0275InheritDefinitionFeature], decls: 4, vars: 2, consts: [["role", "alert", 1, "bg-error", "fixed", "top-2", "left-1/2", "z-9999", "-translate-x-1/2", "rounded-3xl", "px-4", "py-2", "text-xs", "text-white", "shadow-sm"], ["loader", "", 1, "bg-base-300", "pointer-events-auto", "fixed", "inset-0", "z-9998", "flex", "flex-col", "items-center", "justify-end", "space-y-2", "p-4", 3, "background-image"], ["loader", "", 1, "bg-base-300", "pointer-events-auto", "fixed", "inset-0", "z-9998", "flex", "flex-col", "items-center", "justify-end", "space-y-2", "p-4"], [1, "border-base-300", "bg-base-100", "w-[24rem]", "max-w-[calc(100vw-2rem)]", "rounded-lg", "border", "p-4", "text-center", "text-xs", "shadow-sm"], ["initialisation-error", "", "role", "alert"], ["type", "button", 1, "bg-primary", "text-primary-content", "mt-3", "rounded", "px-4", "py-2", 3, "click"], [1, "border-base-300", "bg-base-100", "w-[24rem]", "max-w-[calc(100vw-2rem)]", "rounded-lg", "border", "p-2", "text-center", "text-xs", "shadow-sm"], ["role", "status", 1, "text-center", "font-mono"], [1, "border-base-300", "w-[24rem]", "max-w-[calc(100vw-2rem)]", "overflow-hidden", "rounded-full", "border", "shadow-sm"], [1, "scale-150", "rounded-sm"]], template: function GlobalLoadingComponent_Template(rf, ctx) {
       if (rf & 1) {
         \u0275\u0275element(0, "native-domain-overlay-loader");
         \u0275\u0275conditionalCreate(1, GlobalLoadingComponent_Conditional_1_Template, 3, 3, "div", 0);
@@ -1159,8 +948,7 @@ var GlobalLoadingComponent = class _GlobalLoadingComponent extends AsyncHandler 
         \u0275\u0275conditional(ctx.visible() ? 2 : -1);
       }
     }, dependencies: [
-      MatProgressBarModule,
-      MatProgressBar,
+      ProgressBarComponent,
       NativeDomainOverlayLoaderComponent,
       ServiceWorkerUpdateCardComponent,
       TranslatePipe
@@ -1212,18 +1000,17 @@ var GlobalLoadingComponent = class _GlobalLoadingComponent extends AsyncHandler 
                     <div
                         class="border-base-300 w-[24rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-full border shadow-sm"
                     >
-                        <mat-progress-bar
-                            mode="indeterminate"
+                        <app-progress-bar
                             class="scale-150 rounded-sm"
                             [attr.aria-label]="'COMMON.LOADING' | translate"
-                        ></mat-progress-bar>
+                        ></app-progress-bar>
                     </div>
                 }
             </div>
         }
         <placeos-service-worker-update-card />
     `, imports: [
-      MatProgressBarModule,
+      ProgressBarComponent,
       NativeDomainOverlayLoaderComponent,
       ServiceWorkerUpdateCardComponent,
       TranslatePipe
@@ -1231,7 +1018,7 @@ var GlobalLoadingComponent = class _GlobalLoadingComponent extends AsyncHandler 
   }], null, null);
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(GlobalLoadingComponent, { className: "GlobalLoadingComponent", filePath: "libs/components/src/lib/global-loading.component.ts", lineNumber: 164 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(GlobalLoadingComponent, { className: "GlobalLoadingComponent", filePath: "libs/components/src/lib/global-loading.component.ts", lineNumber: 163 });
 })();
 
 // libs/components/src/lib/unauthorised.component.ts
@@ -1455,6 +1242,53 @@ var AuthorisedUserGuard = class _AuthorisedUserGuard {
     }]
   }], null, null);
 })();
+
+// libs/components/src/lib/controls/ripple.ts
+var RIPPLE_MS = 500;
+var _installed = /* @__PURE__ */ new WeakSet();
+var _timers = /* @__PURE__ */ new WeakMap();
+function installRipple(doc) {
+  if (_installed.has(doc))
+    return;
+  _installed.add(doc);
+  const reduce_motion = doc.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)");
+  doc.addEventListener("pointerdown", (event) => {
+    const target = event.target;
+    const host = target?.closest?.("[ripple]");
+    if (!host || host.getAttribute("ripple") === "false" || host.matches(':disabled, [disabled]:not([disabled="false"])') || reduce_motion?.matches) {
+      return;
+    }
+    const rect = host.getBoundingClientRect();
+    const size = Math.hypot(rect.width, rect.height) * 2;
+    host.style.setProperty("--ripple-size", `${size}px`);
+    host.style.setProperty("--ripple-x", `${event.clientX - rect.left - size / 2}px`);
+    host.style.setProperty("--ripple-y", `${event.clientY - rect.top - size / 2}px`);
+    host.classList.remove("rippling");
+    void host.offsetWidth;
+    host.classList.add("rippling");
+    clearTimeout(_timers.get(host));
+    _timers.set(host, setTimeout(() => host.classList.remove("rippling"), RIPPLE_MS));
+  }, { passive: true });
+}
+
+// libs/components/src/lib/controls/provide-controls.ts
+function provideControls() {
+  return makeEnvironmentProviders([
+    provideEnvironmentInitializer(() => {
+      installRipple(inject(DOCUMENT));
+      const injector = inject(EnvironmentInjector);
+      const watcher = effect(() => {
+        if (!toasts().length)
+          return;
+        watcher.destroy();
+        import("./toast-outlet-23RIY54A.js").then(({ attachToastOutlet }) => attachToastOutlet(injector), (error) => console.error("Failed to load the toasts", error));
+      }, __spreadProps(__spreadValues({}, ngDevMode ? { debugName: "watcher" } : (
+        /* istanbul ignore next */
+        {}
+      )), { injector }));
+    })
+  ]);
+}
 
 // libs/mocks/src/lib/session.ts
 var MOCK_SESSION_PREFIX = "PLACEOS.mock.";
@@ -8866,27 +8700,27 @@ Plug your laptop into the HDMI to stream it to the screen, or access the CMS to 
    * be interacting with an audio DSP to add a microphone feed to an output zone, or
    * connecting a USB HID input device with a specific output.
    **/
-  $route(input, output) {
-    if (this.inputs.includes(input) && this.outputs.includes(output)) {
-      this.$updateState(input, {
+  $route(input2, output) {
+    if (this.inputs.includes(input2) && this.outputs.includes(output)) {
+      this.$updateState(input2, {
         routes: unique([
-          ...this.input_list[input].routes || [],
+          ...this.input_list[input2].routes || [],
           output
         ])
       });
       this.$updateState(output, {
-        source: input,
-        following: input
+        source: input2,
+        following: input2
       });
     }
   }
   /** Connect a signal source to every output */
-  $route_all(input) {
-    this.outputs.forEach((output) => this.$route(input, output));
+  $route_all(input2) {
+    this.outputs.forEach((output) => this.$route(input2, output));
   }
   /** Set the input that the panel shows controls for */
-  $selected_input(input) {
-    this.selected_input = input;
+  $selected_input(input2) {
+    this.selected_input = input2;
   }
   /**
    * Remove a signal source from a signal output.
@@ -8894,12 +8728,12 @@ Plug your laptop into the HDMI to stream it to the screen, or access the CMS to 
    * (mixed audio zone, or display capable of compositing multiple video sources).
    **/
   $unroute(output) {
-    const input = this.output_list[output]?.source;
-    if (!input)
+    const input2 = this.output_list[output]?.source;
+    if (!input2)
       return;
-    if (this.input_list[input]) {
-      this.$updateState(input, {
-        routes: (this.input_list[input].routes || []).filter((_) => _ !== output)
+    if (this.input_list[input2]) {
+      this.$updateState(input2, {
+        routes: (this.input_list[input2].routes || []).filter((_) => _ !== output)
       });
     }
     this.$updateState(output, { source: "", following: "" });
@@ -10117,13 +9951,13 @@ var PaymentsModule = class {
   $list_products(query) {
     return this._products.filter((p) => (query.include_inactive || p.active) && (!query.resource_type || p.resource_type === query.resource_type));
   }
-  $save_product(input) {
-    const existing = this._products.find((_) => _.id === input.id);
+  $save_product(input2) {
+    const existing = this._products.find((_) => _.id === input2.id);
     if (existing) {
-      Object.assign(existing, input, { updated_at: now2() });
+      Object.assign(existing, input2, { updated_at: now2() });
       return existing;
     }
-    const item = product(__spreadProps(__spreadValues({}, input), { id: `prod-${randomString(8)}` }));
+    const item = product(__spreadProps(__spreadValues({}, input2), { id: `prod-${randomString(8)}` }));
     this._products.push(item);
     return item;
   }
@@ -11063,7 +10897,7 @@ function NavFooterComponent_For_4_Template(rf, ctx) {
     \u0275\u0275text(5);
     \u0275\u0275pipe(6, "translate");
     \u0275\u0275elementEnd();
-    \u0275\u0275element(7, "div", 8);
+    \u0275\u0275element(7, "div", 7);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
@@ -11076,9 +10910,9 @@ function NavFooterComponent_For_4_Template(rf, ctx) {
     \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(6, 6, item_r1.label), " ");
   }
 }
-function NavFooterComponent_For_15_Template(rf, ctx) {
+function NavFooterComponent_ng_template_12_For_2_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "a", 7)(1, "div", 9)(2, "icon", 10);
+    \u0275\u0275elementStart(0, "a", 9)(1, "div", 10)(2, "icon", 11);
     \u0275\u0275text(3);
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(4, "span");
@@ -11095,37 +10929,52 @@ function NavFooterComponent_For_15_Template(rf, ctx) {
     \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(6, 3, item_r2.label));
   }
 }
-function NavFooterComponent_Conditional_16_Template(rf, ctx) {
+function NavFooterComponent_ng_template_12_Conditional_3_Template(rf, ctx) {
   if (rf & 1) {
     const _r3 = \u0275\u0275getCurrentView();
-    \u0275\u0275element(0, "div", 11);
-    \u0275\u0275elementStart(1, "button", 12);
+    \u0275\u0275element(0, "div", 12);
+    \u0275\u0275elementStart(1, "button", 13);
     \u0275\u0275pipe(2, "translate");
-    \u0275\u0275listener("click", function NavFooterComponent_Conditional_16_Template_button_click_1_listener() {
+    \u0275\u0275listener("click", function NavFooterComponent_ng_template_12_Conditional_3_Template_button_click_1_listener() {
       \u0275\u0275restoreView(_r3);
-      const ctx_r3 = \u0275\u0275nextContext();
+      const ctx_r3 = \u0275\u0275nextContext(2);
       return \u0275\u0275resetView(ctx_r3.selectGroup());
     });
-    \u0275\u0275elementStart(3, "div", 13)(4, "icon", 10);
+    \u0275\u0275elementStart(3, "div", 14)(4, "icon", 11);
     \u0275\u0275text(5, "group");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(6, "div", 14)(7, "div", 15);
+    \u0275\u0275elementStart(6, "div", 15)(7, "div", 16);
     \u0275\u0275text(8);
     \u0275\u0275pipe(9, "translate");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(10, "div", 16);
+    \u0275\u0275elementStart(10, "div", 17);
     \u0275\u0275text(11);
     \u0275\u0275pipe(12, "translate");
     \u0275\u0275elementEnd()()()();
   }
   if (rf & 2) {
-    const ctx_r3 = \u0275\u0275nextContext();
+    const ctx_r3 = \u0275\u0275nextContext(2);
     \u0275\u0275advance();
     \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(2, 3, "SIGNAGE_MANAGER.SELECT_SIGNAGE_GROUP"));
     \u0275\u0275advance(7);
     \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(9, 5, "SIGNAGE_MANAGER.SELECT_GROUP"), " ");
     \u0275\u0275advance(3);
     \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(12, 7, ctx_r3.selected_label()), " ");
+  }
+}
+function NavFooterComponent_ng_template_12_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 8);
+    \u0275\u0275repeaterCreate(1, NavFooterComponent_ng_template_12_For_2_Template, 7, 5, "a", 9, _forTrack0);
+    \u0275\u0275conditionalCreate(3, NavFooterComponent_ng_template_12_Conditional_3_Template, 13, 9);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r3 = \u0275\u0275nextContext();
+    \u0275\u0275advance();
+    \u0275\u0275repeater(ctx_r3.more_nav_items());
+    \u0275\u0275advance(2);
+    \u0275\u0275conditional(ctx_r3.show_selector() && (ctx_r3.can_manage_all_groups() || ctx_r3.groups().length) ? 3 : -1);
   }
 }
 var NavFooterComponent = class _NavFooterComponent {
@@ -11173,7 +11022,7 @@ var NavFooterComponent = class _NavFooterComponent {
     };
   }
   static {
-    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _NavFooterComponent, selectors: [["nav-footer"]], decls: 17, vars: 11, consts: [["more_menu", "matMenu"], [1, "bg-secondary", "text-secondary-content", "border-base-100", "border-t", "px-2", "py-2", "shadow-[0_-8px_24px_rgba(0,0,0,0.18)]", "sm:hidden"], [1, "mx-auto", "flex", "max-w-screen-sm", "items-center", "justify-around", "gap-1"], ["routerLinkActive", "active bg-primary/30", "ariaCurrentWhenActive", "page", 1, "hover:bg-base-100/30", "focus-visible:bg-base-100/30", "relative", "flex", "h-14", "min-w-0", "flex-1", "flex-col", "items-center", "justify-center", "rounded-lg", "px-1", "text-xs", 3, "routerLink"], ["icon", "", "type", "button", "matRipple", "", 1, "hover:bg-base-100/30", "focus-visible:bg-base-100/30", "relative", "flex", "h-14", "min-w-0", "flex-1", "flex-col", "items-center", "justify-center", "rounded-lg", "px-1", "text-xs", 3, "matMenuTriggerFor"], [1, "text-2xl"], [1, "truncate", "font-medium"], ["mat-menu-item", "", 3, "routerLink"], ["active", "", 1, "bg-base-100", "absolute", "inset-x-2", "-top-2", "left-1", "h-1", "rounded-b"], [1, "flex", "items-center", "gap-2"], [1, "mr-2", "text-2xl"], ["role", "separator", 1, "border-base-300", "my-1", "border-t"], ["type", "button", "mat-menu-item", "", 3, "click"], [1, "flex", "items-center", "gap-2", "py-1"], [1, "min-w-0", "leading-tight"], [1, "font-medium"], [1, "text-base-content/70", "truncate", "text-xs"]], template: function NavFooterComponent_Template(rf, ctx) {
+    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _NavFooterComponent, selectors: [["nav-footer"]], decls: 14, vars: 10, consts: [["more_menu", ""], [1, "bg-secondary", "text-secondary-content", "border-base-100", "border-t", "px-2", "py-2", "shadow-[0_-8px_24px_rgba(0,0,0,0.18)]", "sm:hidden"], [1, "mx-auto", "flex", "max-w-screen-sm", "items-center", "justify-around", "gap-1"], ["routerLinkActive", "active bg-primary/30", "ariaCurrentWhenActive", "page", 1, "hover:bg-base-100/30", "focus-visible:bg-base-100/30", "relative", "flex", "h-14", "min-w-0", "flex-1", "flex-col", "items-center", "justify-center", "rounded-lg", "px-1", "text-xs", 3, "routerLink"], ["icon", "", "type", "button", "ripple", "", 1, "hover:bg-base-100/30", "focus-visible:bg-base-100/30", "relative", "flex", "h-14", "min-w-0", "flex-1", "flex-col", "items-center", "justify-center", "rounded-lg", "px-1", "text-xs", 3, "cdkMenuTriggerFor"], [1, "text-2xl"], [1, "truncate", "font-medium"], ["active", "", 1, "bg-base-100", "absolute", "inset-x-2", "-top-2", "left-1", "h-1", "rounded-b"], ["cdkMenu", ""], ["cdkMenuItem", "", 3, "routerLink"], [1, "flex", "items-center", "gap-2"], [1, "mr-2", "text-2xl"], ["role", "separator", 1, "border-base-300", "my-1", "border-t"], ["type", "button", "cdkMenuItem", "", 3, "click"], [1, "flex", "items-center", "gap-2", "py-1"], [1, "min-w-0", "leading-tight"], [1, "font-medium"], [1, "text-base-content/70", "truncate", "text-xs"]], template: function NavFooterComponent_Template(rf, ctx) {
       if (rf & 1) {
         \u0275\u0275elementStart(0, "nav", 1);
         \u0275\u0275pipe(1, "translate");
@@ -11188,36 +11037,27 @@ var NavFooterComponent = class _NavFooterComponent {
         \u0275\u0275text(10);
         \u0275\u0275pipe(11, "translate");
         \u0275\u0275elementEnd()();
-        \u0275\u0275elementStart(12, "mat-menu", null, 0);
-        \u0275\u0275repeaterCreate(14, NavFooterComponent_For_15_Template, 7, 5, "a", 7, _forTrack0);
-        \u0275\u0275conditionalCreate(16, NavFooterComponent_Conditional_16_Template, 13, 9);
-        \u0275\u0275elementEnd()()();
+        \u0275\u0275template(12, NavFooterComponent_ng_template_12_Template, 4, 1, "ng-template", null, 0, \u0275\u0275templateRefExtractor);
+        \u0275\u0275elementEnd()();
       }
       if (rf & 2) {
         const more_menu_r5 = \u0275\u0275reference(13);
-        \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(1, 5, "SIGNAGE_MANAGER.PRIMARY_NAV"));
+        \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(1, 4, "SIGNAGE_MANAGER.PRIMARY_NAV"));
         \u0275\u0275advance(3);
         \u0275\u0275repeater(ctx.primary_nav_items());
         \u0275\u0275advance(2);
-        \u0275\u0275property("matMenuTriggerFor", more_menu_r5);
-        \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(6, 7, "SIGNAGE_MANAGER.MORE_NAV_OPTIONS"));
+        \u0275\u0275property("cdkMenuTriggerFor", more_menu_r5);
+        \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(6, 6, "SIGNAGE_MANAGER.MORE_NAV_OPTIONS"));
         \u0275\u0275advance(5);
-        \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(11, 9, "SIGNAGE_MANAGER.MORE"), " ");
-        \u0275\u0275advance(4);
-        \u0275\u0275repeater(ctx.more_nav_items());
-        \u0275\u0275advance(2);
-        \u0275\u0275conditional(ctx.show_selector() && (ctx.can_manage_all_groups() || ctx.groups().length) ? 16 : -1);
+        \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(11, 8, "SIGNAGE_MANAGER.MORE"), " ");
       }
     }, dependencies: [
       RouterModule,
       RouterLink,
       RouterLinkActive,
-      MatMenuModule,
-      MatMenu,
-      MatMenuItem,
-      MatMenuTrigger,
-      MatRippleModule,
-      MatRipple,
+      CdkMenu,
+      CdkMenuItem,
+      CdkMenuTrigger,
       IconComponent,
       TranslatePipe
     ], styles: ["\na[_ngcontent-%COMP%]   [active][_ngcontent-%COMP%] {\n  transition: opacity 300ms;\n}\na[_ngcontent-%COMP%]:not(.active)   [active][_ngcontent-%COMP%] {\n  opacity: 0;\n}\nnav[_ngcontent-%COMP%] {\n  view-transition-name: nav-footer;\n}\na.active[_ngcontent-%COMP%]   [active][_ngcontent-%COMP%] {\n  opacity: 1;\n  view-transition-name: nav-marker;\n}\n/*# sourceMappingURL=nav-footer.component.css.map */"] });
@@ -11255,9 +11095,9 @@ var NavFooterComponent = class _NavFooterComponent {
                 <button
                     icon
                     type="button"
-                    matRipple
+                    ripple
                     class="hover:bg-base-100/30 focus-visible:bg-base-100/30 relative flex h-14 min-w-0 flex-1 flex-col items-center justify-center rounded-lg px-1 text-xs"
-                    [matMenuTriggerFor]="more_menu"
+                    [cdkMenuTriggerFor]="more_menu"
                     [attr.aria-label]="
                         'SIGNAGE_MANAGER.MORE_NAV_OPTIONS' | translate
                     "
@@ -11267,66 +11107,69 @@ var NavFooterComponent = class _NavFooterComponent {
                         {{ 'SIGNAGE_MANAGER.MORE' | translate }}
                     </div>
                 </button>
-                <mat-menu #more_menu="matMenu">
-                    @for (item of more_nav_items(); track item.route) {
-                        <a mat-menu-item [routerLink]="item.route">
-                            <div class="flex items-center gap-2">
-                                <icon class="mr-2 text-2xl">{{
-                                    item.icon
-                                }}</icon>
-                                <span>{{ item.label | translate }}</span>
-                            </div>
-                        </a>
-                    }
-                    @if (
-                        show_selector() &&
-                        (can_manage_all_groups() || groups().length)
-                    ) {
-                        <div
-                            class="border-base-300 my-1 border-t"
-                            role="separator"
-                        ></div>
-                        <button
-                            type="button"
-                            mat-menu-item
-                            [attr.aria-label]="
-                                'SIGNAGE_MANAGER.SELECT_SIGNAGE_GROUP'
-                                    | translate
-                            "
-                            (click)="selectGroup()"
-                        >
-                            <div class="flex items-center gap-2 py-1">
-                                <icon class="mr-2 text-2xl">group</icon>
-                                <div class="min-w-0 leading-tight">
-                                    <div class="font-medium">
-                                        {{
-                                            'SIGNAGE_MANAGER.SELECT_GROUP'
-                                                | translate
-                                        }}
-                                    </div>
-                                    <div
-                                        class="text-base-content/70 truncate text-xs"
-                                    >
-                                        {{ selected_label() | translate }}
+                <ng-template #more_menu
+                    ><div cdkMenu>
+                        @for (item of more_nav_items(); track item.route) {
+                            <a cdkMenuItem [routerLink]="item.route">
+                                <div class="flex items-center gap-2">
+                                    <icon class="mr-2 text-2xl">{{
+                                        item.icon
+                                    }}</icon>
+                                    <span>{{ item.label | translate }}</span>
+                                </div>
+                            </a>
+                        }
+                        @if (
+                            show_selector() &&
+                            (can_manage_all_groups() || groups().length)
+                        ) {
+                            <div
+                                class="border-base-300 my-1 border-t"
+                                role="separator"
+                            ></div>
+                            <button
+                                type="button"
+                                cdkMenuItem
+                                [attr.aria-label]="
+                                    'SIGNAGE_MANAGER.SELECT_SIGNAGE_GROUP'
+                                        | translate
+                                "
+                                (click)="selectGroup()"
+                            >
+                                <div class="flex items-center gap-2 py-1">
+                                    <icon class="mr-2 text-2xl">group</icon>
+                                    <div class="min-w-0 leading-tight">
+                                        <div class="font-medium">
+                                            {{
+                                                'SIGNAGE_MANAGER.SELECT_GROUP'
+                                                    | translate
+                                            }}
+                                        </div>
+                                        <div
+                                            class="text-base-content/70 truncate text-xs"
+                                        >
+                                            {{ selected_label() | translate }}
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        </button>
-                    }
-                </mat-menu>
+                            </button>
+                        }
+                    </div></ng-template
+                >
             </div>
         </nav>
     `, imports: [
       RouterModule,
-      MatMenuModule,
-      MatRippleModule,
+      CdkMenu,
+      CdkMenuItem,
+      CdkMenuTrigger,
       IconComponent,
       TranslatePipe
     ], styles: ["/* angular:styles/component:css;e2ddf474d11cf580f4fa5254742e72798e2cf55439b48b434304511fa555c470;/home/runner/work/user-interfaces/user-interfaces/apps/signage-manager/src/app/shared/nav-footer.component.ts */\na [active] {\n  transition: opacity 300ms;\n}\na:not(.active) [active] {\n  opacity: 0;\n}\nnav {\n  view-transition-name: nav-footer;\n}\na.active [active] {\n  opacity: 1;\n  view-transition-name: nav-marker;\n}\n/*# sourceMappingURL=nav-footer.component.css.map */\n"] }]
   }], null, null);
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(NavFooterComponent, { className: "NavFooterComponent", filePath: "apps/signage-manager/src/app/shared/nav-footer.component.ts", lineNumber: 132 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(NavFooterComponent, { className: "NavFooterComponent", filePath: "apps/signage-manager/src/app/shared/nav-footer.component.ts", lineNumber: 134 });
 })();
 
 // apps/signage-manager/src/app/shared/signage-group-selector.component.ts
@@ -11467,20 +11310,14 @@ var SignageGroupSelectorComponent = class _SignageGroupSelectorComponent {
     };
   }
   static {
-    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _SignageGroupSelectorComponent, selectors: [["signage-group-selector"]], decls: 1, vars: 1, consts: [["group_hierarchy_tooltip", ""], ["customTooltip", "", "xPosition", "start", "yPosition", "center", 3, "content", "hover", "backdrop", "xOffset"], ["icon", "", "type", "button", "matRipple", "", 1, "hover:bg-base-100/30", "focus-visible:bg-base-100/30", "relative", "flex", "h-18", "w-18", "flex-col", "items-center", "justify-center", "rounded-xl", 3, "click"], [1, "text-3xl"], [1, "line-clamp-3", "max-w-14", "text-xs", "font-medium"], [1, "border-base-300", "bg-base-100", "text-base-content", "my-2", "w-72", "rounded-xl", "border", "p-3", "text-left", "shadow-xl"], [1, "m-0", "space-y-1", "p-0"], [1, "bg-base-200", "rounded-lg", "px-3", "py-2", "text-sm"], [1, "relative", "flex", "w-full", "items-center", "gap-2"], [1, "relative", "z-10", "h-3", "w-3", "shrink-0", "rounded-full", "border"], [1, "bg-base-300", "absolute", "top-3.5", "left-1/2", "h-1.5", "w-0.5", "-translate-x-1/2", "rounded"], [1, "flex", "min-w-0", "flex-1", "items-center", "justify-between", "gap-2", "rounded-md", "px-1"], [1, "flex-1", "truncate", "text-sm"], [1, "text-base-content/60", "text-xs"]], template: function SignageGroupSelectorComponent_Template(rf, ctx) {
+    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _SignageGroupSelectorComponent, selectors: [["signage-group-selector"]], decls: 1, vars: 1, consts: [["group_hierarchy_tooltip", ""], ["customTooltip", "", "xPosition", "start", "yPosition", "center", 3, "content", "hover", "backdrop", "xOffset"], ["icon", "", "type", "button", "ripple", "", 1, "hover:bg-base-100/30", "focus-visible:bg-base-100/30", "relative", "flex", "h-18", "w-18", "flex-col", "items-center", "justify-center", "rounded-xl", 3, "click"], [1, "text-3xl"], [1, "line-clamp-3", "max-w-14", "text-xs", "font-medium"], [1, "border-base-300", "bg-base-100", "text-base-content", "my-2", "w-72", "rounded-xl", "border", "p-3", "text-left", "shadow-xl"], [1, "m-0", "space-y-1", "p-0"], [1, "bg-base-200", "rounded-lg", "px-3", "py-2", "text-sm"], [1, "relative", "flex", "w-full", "items-center", "gap-2"], [1, "relative", "z-10", "h-3", "w-3", "shrink-0", "rounded-full", "border"], [1, "bg-base-300", "absolute", "top-3.5", "left-1/2", "h-1.5", "w-0.5", "-translate-x-1/2", "rounded"], [1, "flex", "min-w-0", "flex-1", "items-center", "justify-between", "gap-2", "rounded-md", "px-1"], [1, "flex-1", "truncate", "text-sm"], [1, "text-base-content/60", "text-xs"]], template: function SignageGroupSelectorComponent_Template(rf, ctx) {
       if (rf & 1) {
         \u0275\u0275conditionalCreate(0, SignageGroupSelectorComponent_Conditional_0_Template, 11, 15);
       }
       if (rf & 2) {
         \u0275\u0275conditional(ctx.show_selector() && (ctx.can_manage_all_groups() || ctx.groups().length) ? 0 : -1);
       }
-    }, dependencies: [
-      MatRippleModule,
-      MatRipple,
-      CustomTooltipComponent,
-      IconComponent,
-      TranslatePipe
-    ], encapsulation: 2 });
+    }, dependencies: [CustomTooltipComponent, IconComponent, TranslatePipe], encapsulation: 2 });
   }
 };
 (() => {
@@ -11503,7 +11340,7 @@ var SignageGroupSelectorComponent = class _SignageGroupSelectorComponent {
                 <button
                     icon
                     type="button"
-                    matRipple
+                    ripple
                     class="hover:bg-base-100/30 focus-visible:bg-base-100/30 relative flex h-18 w-18 flex-col items-center justify-center rounded-xl"
                     [attr.aria-label]="
                         'SIGNAGE_MANAGER.SIGNAGE_GROUP_LABEL'
@@ -11579,17 +11416,12 @@ var SignageGroupSelectorComponent = class _SignageGroupSelectorComponent {
             </ng-template>
         }
     `,
-      imports: [
-        MatRippleModule,
-        CustomTooltipComponent,
-        IconComponent,
-        TranslatePipe
-      ]
+      imports: [CustomTooltipComponent, IconComponent, TranslatePipe]
     }]
   }], null, null);
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(SignageGroupSelectorComponent, { className: "SignageGroupSelectorComponent", filePath: "apps/signage-manager/src/app/shared/signage-group-selector.component.ts", lineNumber: 110 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(SignageGroupSelectorComponent, { className: "SignageGroupSelectorComponent", filePath: "apps/signage-manager/src/app/shared/signage-group-selector.component.ts", lineNumber: 104 });
 })();
 
 // apps/signage-manager/src/app/shared/nav-sidebar.component.ts
@@ -11686,7 +11518,7 @@ function NavSidebarComponent_Conditional_18_Template(rf, ctx) {
     \u0275\u0275property("disabled", !ctx_r1.can_scroll_down());
   }
 }
-function NavSidebarComponent_Conditional_20_For_11_Conditional_8_Template(rf, ctx) {
+function NavSidebarComponent_Conditional_20_ng_template_8_For_2_Conditional_8_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "div", 30);
     \u0275\u0275text(1);
@@ -11698,13 +11530,13 @@ function NavSidebarComponent_Conditional_20_For_11_Conditional_8_Template(rf, ct
     \u0275\u0275textInterpolate1(" ", lang_r8.local, " ");
   }
 }
-function NavSidebarComponent_Conditional_20_For_11_Template(rf, ctx) {
+function NavSidebarComponent_Conditional_20_ng_template_8_For_2_Template(rf, ctx) {
   if (rf & 1) {
     const _r7 = \u0275\u0275getCurrentView();
     \u0275\u0275elementStart(0, "button", 26);
-    \u0275\u0275listener("click", function NavSidebarComponent_Conditional_20_For_11_Template_button_click_0_listener() {
+    \u0275\u0275listener("click", function NavSidebarComponent_Conditional_20_ng_template_8_For_2_Template_button_click_0_listener() {
       const lang_r8 = \u0275\u0275restoreView(_r7).$implicit;
-      const ctx_r1 = \u0275\u0275nextContext(2);
+      const ctx_r1 = \u0275\u0275nextContext(3);
       return \u0275\u0275resetView(ctx_r1.setLocale(lang_r8.id));
     });
     \u0275\u0275elementStart(1, "div", 27)(2, "icon", 28);
@@ -11714,22 +11546,34 @@ function NavSidebarComponent_Conditional_20_For_11_Template(rf, ctx) {
     \u0275\u0275text(6);
     \u0275\u0275pipe(7, "translate");
     \u0275\u0275elementEnd();
-    \u0275\u0275conditionalCreate(8, NavSidebarComponent_Conditional_20_For_11_Conditional_8_Template, 2, 1, "div", 30);
+    \u0275\u0275conditionalCreate(8, NavSidebarComponent_Conditional_20_ng_template_8_For_2_Conditional_8_Template, 2, 1, "div", 30);
     \u0275\u0275pipe(9, "translate");
     \u0275\u0275elementEnd()()();
   }
   if (rf & 2) {
     const lang_r8 = ctx.$implicit;
-    const ctx_r1 = \u0275\u0275nextContext(2);
+    const ctx_r1 = \u0275\u0275nextContext(3);
     \u0275\u0275classProp("font-semibold", ctx_r1.active_locale() === lang_r8.id);
-    \u0275\u0275property("matTooltip", ctx_r1.localeDetails(lang_r8));
+    \u0275\u0275property("appTooltip", ctx_r1.localeDetails(lang_r8));
     \u0275\u0275attribute("aria-checked", ctx_r1.active_locale() === lang_r8.id);
     \u0275\u0275advance(3);
     \u0275\u0275textInterpolate1(" ", ctx_r1.active_locale() === lang_r8.id ? "check" : "language", " ");
     \u0275\u0275advance(3);
-    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(7, 7, lang_r8.name));
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(7, 7, lang_r8.name), " ");
     \u0275\u0275advance(2);
     \u0275\u0275conditional(lang_r8.local && \u0275\u0275pipeBind1(9, 9, lang_r8.name) !== lang_r8.local ? 8 : -1);
+  }
+}
+function NavSidebarComponent_Conditional_20_ng_template_8_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 24);
+    \u0275\u0275repeaterCreate(1, NavSidebarComponent_Conditional_20_ng_template_8_For_2_Template, 10, 11, "button", 25, _forTrack1);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext(2);
+    \u0275\u0275advance();
+    \u0275\u0275repeater(ctx_r1.locales());
   }
 }
 function NavSidebarComponent_Conditional_20_Template(rf, ctx) {
@@ -11744,19 +11588,15 @@ function NavSidebarComponent_Conditional_20_Template(rf, ctx) {
     \u0275\u0275text(6);
     \u0275\u0275pipe(7, "translate");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(8, "mat-menu", 24, 3);
-    \u0275\u0275repeaterCreate(10, NavSidebarComponent_Conditional_20_For_11_Template, 10, 11, "button", 25, _forTrack1);
-    \u0275\u0275elementEnd();
+    \u0275\u0275template(8, NavSidebarComponent_Conditional_20_ng_template_8_Template, 3, 0, "ng-template", null, 3, \u0275\u0275templateRefExtractor);
   }
   if (rf & 2) {
     const language_menu_r9 = \u0275\u0275reference(9);
     const ctx_r1 = \u0275\u0275nextContext();
-    \u0275\u0275property("matMenuTriggerFor", language_menu_r9)("matTooltip", ctx_r1.active_locale_details());
+    \u0275\u0275property("cdkMenuTriggerFor", language_menu_r9)("appTooltip", ctx_r1.active_locale_details());
     \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(1, 4, "COMMON.LANGUAGE") + ": " + \u0275\u0275pipeBind1(2, 6, ctx_r1.active_locale_label()));
     \u0275\u0275advance(6);
     \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(7, 8, ctx_r1.active_locale_label()), " ");
-    \u0275\u0275advance(4);
-    \u0275\u0275repeater(ctx_r1.locales());
   }
 }
 var NavScrollState = class _NavScrollState {
@@ -11884,7 +11724,7 @@ var NavSidebarComponent = class _NavSidebarComponent {
     this.can_scroll_up.set(el.scrollTop > 1);
     this.can_scroll_down.set(el.scrollTop + el.clientHeight < el.scrollHeight - 1);
   }
-  /** Scroll the nav list by a third of its height, like mat-tabs. */
+  /** Scroll the nav list by a third of its height. */
   scrollNav(direction) {
     const el = this._scroller()?.nativeElement;
     if (!el)
@@ -11946,7 +11786,7 @@ var NavSidebarComponent = class _NavSidebarComponent {
       if (rf & 2) {
         \u0275\u0275queryAdvance(2);
       }
-    }, decls: 22, vars: 19, consts: [["scroller", ""], ["scroll_content", ""], ["nav_link", ""], ["language_menu", "matMenu"], [1, "bg-secondary", "text-secondary-content", "border-base-100", "relative", "z-30", "hidden", "h-full", "flex-col", "border-r", "p-2", "shadow-lg", "sm:flex"], ["logo", "", 1, "bg-base-100/80", "mx-auto", "flex", "h-20", "w-20", "shrink-0", "items-center", "justify-center", "rounded-2xl", "shadow-xl", 3, "routerLink"], ["auth", "", 1, "max-h-18", "max-w-18", "object-contain", 3, "alt", "source"], [1, "opacity-20"], ["type", "button", "matRipple", "", "matTooltipPosition", "right", 1, "hover:bg-base-100/30", "focus-visible:bg-base-100/30", "mx-auto", "mt-2", "flex", "h-10", "w-18", "shrink-0", "items-center", "justify-center", "gap-1", "rounded-xl", 3, "click", "matTooltip"], [1, "text-2xl"], ["type", "button", "matRipple", "", "scroll-up", "", "aria-hidden", "true", "tabindex", "-1", 1, "hover:bg-base-100/30", "mx-auto", "mt-2", "flex", "h-6", "w-18", "shrink-0", "items-center", "justify-center", "rounded-lg", "disabled:opacity-30", 3, "disabled"], [1, "no-scrollbar", "min-h-0", "w-[calc(100%+0.5rem)]", "flex-1", "overflow-x-hidden", "overflow-y-auto", "p-2", 3, "scroll"], [1, "flex", "flex-col", "gap-4"], ["routerLinkActive", "active bg-primary/30", "ariaCurrentWhenActive", "page", 1, "hover:bg-base-100/30", "focus-visible:bg-base-100/30", "relative", "flex", "h-18", "w-18", "shrink-0", "flex-col", "items-center", "justify-center", "rounded-xl", 3, "routerLink"], ["type", "button", "matRipple", "", "scroll-down", "", "aria-hidden", "true", "tabindex", "-1", 1, "hover:bg-base-100/30", "mx-auto", "mb-2", "flex", "h-6", "w-18", "shrink-0", "items-center", "justify-center", "rounded-lg", "disabled:opacity-30", 3, "disabled"], [1, "shrink-0", "p-2"], ["type", "button", "matRipple", "", "scroll-up", "", "aria-hidden", "true", "tabindex", "-1", 1, "hover:bg-base-100/30", "mx-auto", "mt-2", "flex", "h-6", "w-18", "shrink-0", "items-center", "justify-center", "rounded-lg", "disabled:opacity-30", 3, "click", "disabled"], ["routerLinkActive", "active bg-primary/30", "ariaCurrentWhenActive", "page", 1, "hover:bg-base-100/30", "focus-visible:bg-base-100/30", "relative", "flex", "h-18", "w-18", "shrink-0", "flex-col", "items-center", "justify-center", "rounded-xl", 3, "isActiveChange", "routerLink"], [1, "text-3xl"], [1, "text-center", "text-xs", "font-medium"], ["active", "", 1, "bg-base-100", "absolute", "inset-y-0", "top-0", "-right-4", "w-2", "rounded-l-lg"], ["type", "button", "matRipple", "", "scroll-down", "", "aria-hidden", "true", "tabindex", "-1", 1, "hover:bg-base-100/30", "mx-auto", "mb-2", "flex", "h-6", "w-18", "shrink-0", "items-center", "justify-center", "rounded-lg", "disabled:opacity-30", 3, "click", "disabled"], ["type", "button", "matRipple", "", "matTooltipPosition", "right", 1, "hover:bg-base-100/30", "focus-visible:bg-base-100/30", "mb-2", "flex", "h-18", "w-18", "flex-col", "items-center", "justify-center", "rounded-xl", "text-center", 3, "matMenuTriggerFor", "matTooltip"], [1, "mt-1", "line-clamp-2", "w-full", "px-1", "text-xs", "leading-tight", "font-medium"], ["xPosition", "after"], ["type", "button", "mat-menu-item", "", "role", "menuitemradio", "matTooltipPosition", "right", 3, "matTooltip", "font-semibold"], ["type", "button", "mat-menu-item", "", "role", "menuitemradio", "matTooltipPosition", "right", 3, "click", "matTooltip"], [1, "flex", "max-w-64", "min-w-44", "items-center", "gap-3"], [1, "text-xl"], [1, "min-w-0", "leading-tight"], [1, "text-base-content/60", "truncate", "text-xs"]], template: function NavSidebarComponent_Template(rf, ctx) {
+    }, decls: 22, vars: 19, consts: [["scroller", ""], ["scroll_content", ""], ["nav_link", ""], ["language_menu", ""], [1, "bg-secondary", "text-secondary-content", "border-base-100", "relative", "z-30", "hidden", "h-full", "flex-col", "border-r", "p-2", "shadow-lg", "sm:flex"], ["logo", "", 1, "bg-base-100/80", "mx-auto", "flex", "h-20", "w-20", "shrink-0", "items-center", "justify-center", "rounded-2xl", "shadow-xl", 3, "routerLink"], ["auth", "", 1, "max-h-18", "max-w-18", "object-contain", 3, "alt", "source"], [1, "opacity-20"], ["type", "button", "ripple", "", "appTooltipPosition", "right", 1, "hover:bg-base-100/30", "focus-visible:bg-base-100/30", "mx-auto", "mt-2", "flex", "h-10", "w-18", "shrink-0", "items-center", "justify-center", "gap-1", "rounded-xl", 3, "click", "appTooltip"], [1, "text-2xl"], ["type", "button", "ripple", "", "scroll-up", "", "aria-hidden", "true", "tabindex", "-1", 1, "hover:bg-base-100/30", "mx-auto", "mt-2", "flex", "h-6", "w-18", "shrink-0", "items-center", "justify-center", "rounded-lg", "disabled:opacity-30", 3, "disabled"], [1, "no-scrollbar", "min-h-0", "w-[calc(100%+0.5rem)]", "flex-1", "overflow-x-hidden", "overflow-y-auto", "p-2", 3, "scroll"], [1, "flex", "flex-col", "gap-4"], ["routerLinkActive", "active bg-primary/30", "ariaCurrentWhenActive", "page", 1, "hover:bg-base-100/30", "focus-visible:bg-base-100/30", "relative", "flex", "h-18", "w-18", "shrink-0", "flex-col", "items-center", "justify-center", "rounded-xl", 3, "routerLink"], ["type", "button", "ripple", "", "scroll-down", "", "aria-hidden", "true", "tabindex", "-1", 1, "hover:bg-base-100/30", "mx-auto", "mb-2", "flex", "h-6", "w-18", "shrink-0", "items-center", "justify-center", "rounded-lg", "disabled:opacity-30", 3, "disabled"], [1, "shrink-0", "p-2"], ["type", "button", "ripple", "", "scroll-up", "", "aria-hidden", "true", "tabindex", "-1", 1, "hover:bg-base-100/30", "mx-auto", "mt-2", "flex", "h-6", "w-18", "shrink-0", "items-center", "justify-center", "rounded-lg", "disabled:opacity-30", 3, "click", "disabled"], ["routerLinkActive", "active bg-primary/30", "ariaCurrentWhenActive", "page", 1, "hover:bg-base-100/30", "focus-visible:bg-base-100/30", "relative", "flex", "h-18", "w-18", "shrink-0", "flex-col", "items-center", "justify-center", "rounded-xl", 3, "isActiveChange", "routerLink"], [1, "text-3xl"], [1, "text-center", "text-xs", "font-medium"], ["active", "", 1, "bg-base-100", "absolute", "inset-y-0", "top-0", "-right-4", "w-2", "rounded-l-lg"], ["type", "button", "ripple", "", "scroll-down", "", "aria-hidden", "true", "tabindex", "-1", 1, "hover:bg-base-100/30", "mx-auto", "mb-2", "flex", "h-6", "w-18", "shrink-0", "items-center", "justify-center", "rounded-lg", "disabled:opacity-30", 3, "click", "disabled"], ["type", "button", "ripple", "", "appTooltipPosition", "right", 1, "hover:bg-base-100/30", "focus-visible:bg-base-100/30", "mb-2", "flex", "h-18", "w-18", "flex-col", "items-center", "justify-center", "rounded-xl", "text-center", 3, "cdkMenuTriggerFor", "appTooltip"], [1, "mt-1", "line-clamp-2", "w-full", "px-1", "text-xs", "leading-tight", "font-medium"], ["cdkMenu", ""], ["type", "button", "cdkMenuItem", "", "role", "menuitemradio", "appTooltipPosition", "right", 3, "appTooltip", "font-semibold"], ["type", "button", "cdkMenuItem", "", "role", "menuitemradio", "appTooltipPosition", "right", 3, "click", "appTooltip"], [1, "flex", "max-w-64", "min-w-44", "items-center", "gap-3"], [1, "text-xl"], [1, "min-w-0", "leading-tight"], [1, "text-base-content/60", "truncate", "text-xs"]], template: function NavSidebarComponent_Template(rf, ctx) {
       if (rf & 1) {
         \u0275\u0275elementStart(0, "nav", 4);
         \u0275\u0275pipe(1, "translate");
@@ -11973,7 +11813,7 @@ var NavSidebarComponent = class _NavSidebarComponent {
         \u0275\u0275elementEnd()();
         \u0275\u0275conditionalCreate(18, NavSidebarComponent_Conditional_18_Template, 3, 1, "button", 14);
         \u0275\u0275elementStart(19, "div", 15);
-        \u0275\u0275conditionalCreate(20, NavSidebarComponent_Conditional_20_Template, 12, 10);
+        \u0275\u0275conditionalCreate(20, NavSidebarComponent_Conditional_20_Template, 10, 10);
         \u0275\u0275element(21, "signage-group-selector");
         \u0275\u0275elementEnd()();
       }
@@ -11986,7 +11826,7 @@ var NavSidebarComponent = class _NavSidebarComponent {
         \u0275\u0275advance(2);
         \u0275\u0275conditional((tmp_5_0 = ctx.logo_src()) ? 4 : 5, tmp_5_0);
         \u0275\u0275advance(2);
-        \u0275\u0275property("matTooltip", \u0275\u0275pipeBind1(7, 14, "SIGNAGE_MANAGER.PALETTE_OPEN") + " (" + ctx.palette_shortcut + ")");
+        \u0275\u0275property("appTooltip", \u0275\u0275pipeBind1(7, 14, "SIGNAGE_MANAGER.PALETTE_OPEN") + " (" + ctx.palette_shortcut + ")");
         \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(8, 16, "SIGNAGE_MANAGER.PALETTE_OPEN"))("aria-keyshortcuts", ctx.palette_aria_shortcut);
         \u0275\u0275advance(5);
         \u0275\u0275conditional(ctx.overflowing() ? 11 : -1);
@@ -12001,14 +11841,10 @@ var NavSidebarComponent = class _NavSidebarComponent {
       RouterModule,
       RouterLink,
       RouterLinkActive,
-      MatMenuModule,
-      MatMenu,
-      MatMenuItem,
-      MatMenuTrigger,
-      MatRippleModule,
-      MatRipple,
-      MatTooltipModule,
-      MatTooltip,
+      CdkMenu,
+      CdkMenuItem,
+      CdkMenuTrigger,
+      TooltipDirective,
       IconComponent,
       AuthenticatedImageDirective,
       SignageGroupSelectorComponent,
@@ -12045,15 +11881,15 @@ var NavSidebarComponent = class _NavSidebarComponent {
             </a>
             <button
                 type="button"
-                matRipple
+                ripple
                 class="hover:bg-base-100/30 focus-visible:bg-base-100/30 mx-auto mt-2 flex h-10 w-18 shrink-0 items-center justify-center gap-1 rounded-xl"
-                [matTooltip]="
+                [appTooltip]="
                     ('SIGNAGE_MANAGER.PALETTE_OPEN' | translate) +
                     ' (' +
                     palette_shortcut +
                     ')'
                 "
-                matTooltipPosition="right"
+                appTooltipPosition="right"
                 [attr.aria-label]="'SIGNAGE_MANAGER.PALETTE_OPEN' | translate"
                 [attr.aria-keyshortcuts]="palette_aria_shortcut"
                 (click)="openPalette()"
@@ -12063,7 +11899,7 @@ var NavSidebarComponent = class _NavSidebarComponent {
             @if (overflowing()) {
                 <button
                     type="button"
-                    matRipple
+                    ripple
                     scroll-up
                     class="hover:bg-base-100/30 mx-auto mt-2 flex h-6 w-18 shrink-0 items-center justify-center rounded-lg disabled:opacity-30"
                     aria-hidden="true"
@@ -12105,7 +11941,7 @@ var NavSidebarComponent = class _NavSidebarComponent {
             @if (overflowing()) {
                 <button
                     type="button"
-                    matRipple
+                    ripple
                     scroll-down
                     class="hover:bg-base-100/30 mx-auto mb-2 flex h-6 w-18 shrink-0 items-center justify-center rounded-lg disabled:opacity-30"
                     aria-hidden="true"
@@ -12120,11 +11956,11 @@ var NavSidebarComponent = class _NavSidebarComponent {
                 @if (show_locale_selector() && locales().length > 1) {
                     <button
                         type="button"
-                        matRipple
+                        ripple
                         class="hover:bg-base-100/30 focus-visible:bg-base-100/30 mb-2 flex h-18 w-18 flex-col items-center justify-center rounded-xl text-center"
-                        [matMenuTriggerFor]="language_menu"
-                        [matTooltip]="active_locale_details()"
-                        matTooltipPosition="right"
+                        [cdkMenuTriggerFor]="language_menu"
+                        [appTooltip]="active_locale_details()"
+                        appTooltipPosition="right"
                         [attr.aria-label]="
                             ('COMMON.LANGUAGE' | translate) +
                             ': ' +
@@ -12138,59 +11974,64 @@ var NavSidebarComponent = class _NavSidebarComponent {
                             {{ active_locale_label() | translate }}
                         </div>
                     </button>
-                    <mat-menu #language_menu="matMenu" xPosition="after">
-                        @for (lang of locales(); track lang.id) {
-                            <button
-                                type="button"
-                                mat-menu-item
-                                role="menuitemradio"
-                                [attr.aria-checked]="
-                                    active_locale() === lang.id
-                                "
-                                (click)="setLocale(lang.id)"
-                                [matTooltip]="localeDetails(lang)"
-                                matTooltipPosition="right"
-                                [class.font-semibold]="
-                                    active_locale() === lang.id
-                                "
-                            >
-                                <div
-                                    class="flex max-w-64 min-w-44 items-center gap-3"
+                    <ng-template #language_menu
+                        ><div cdkMenu>
+                            @for (lang of locales(); track lang.id) {
+                                <button
+                                    type="button"
+                                    cdkMenuItem
+                                    role="menuitemradio"
+                                    [attr.aria-checked]="
+                                        active_locale() === lang.id
+                                    "
+                                    (click)="setLocale(lang.id)"
+                                    [appTooltip]="localeDetails(lang)"
+                                    appTooltipPosition="right"
+                                    [class.font-semibold]="
+                                        active_locale() === lang.id
+                                    "
                                 >
-                                    <icon class="text-xl">
-                                        {{
-                                            active_locale() === lang.id
-                                                ? 'check'
-                                                : 'language'
-                                        }}
-                                    </icon>
-                                    <div class="min-w-0 leading-tight">
-                                        <div>{{ lang.name | translate }}</div>
-                                        @if (
-                                            lang.local &&
-                                            (lang.name | translate) !==
-                                                lang.local
-                                        ) {
-                                            <div
-                                                class="text-base-content/60 truncate text-xs"
-                                            >
-                                                {{ lang.local }}
+                                    <div
+                                        class="flex max-w-64 min-w-44 items-center gap-3"
+                                    >
+                                        <icon class="text-xl">
+                                            {{
+                                                active_locale() === lang.id
+                                                    ? 'check'
+                                                    : 'language'
+                                            }}
+                                        </icon>
+                                        <div class="min-w-0 leading-tight">
+                                            <div>
+                                                {{ lang.name | translate }}
                                             </div>
-                                        }
+                                            @if (
+                                                lang.local &&
+                                                (lang.name | translate) !==
+                                                    lang.local
+                                            ) {
+                                                <div
+                                                    class="text-base-content/60 truncate text-xs"
+                                                >
+                                                    {{ lang.local }}
+                                                </div>
+                                            }
+                                        </div>
                                     </div>
-                                </div>
-                            </button>
-                        }
-                    </mat-menu>
+                                </button>
+                            }
+                        </div></ng-template
+                    >
                 }
                 <signage-group-selector />
             </div>
         </nav>
     `, imports: [
       RouterModule,
-      MatMenuModule,
-      MatRippleModule,
-      MatTooltipModule,
+      CdkMenu,
+      CdkMenuItem,
+      CdkMenuTrigger,
+      TooltipDirective,
       IconComponent,
       AuthenticatedImageDirective,
       SignageGroupSelectorComponent,
@@ -12199,14 +12040,14 @@ var NavSidebarComponent = class _NavSidebarComponent {
   }], () => [], { _scroller: [{ type: ViewChild, args: ["scroller", { isSignal: true }] }], _scroll_content: [{ type: ViewChild, args: ["scroll_content", { isSignal: true }] }] });
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(NavSidebarComponent, { className: "NavSidebarComponent", filePath: "apps/signage-manager/src/app/shared/nav-sidebar.component.ts", lineNumber: 247 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(NavSidebarComponent, { className: "NavSidebarComponent", filePath: "apps/signage-manager/src/app/shared/nav-sidebar.component.ts", lineNumber: 251 });
 })();
 
 // apps/signage-manager/src/app/app.component.ts
 var _c04 = ["main"];
 var AppComponent_Defer_14_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-4BIPJMVD.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-UG2VTTLL.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
 function AppComponent_Conditional_4_Template(rf, ctx) {
   if (rf & 1) {
@@ -12329,7 +12170,7 @@ var AppComponent = class _AppComponent {
       const active = document.activeElement;
       if (active && active !== document.body && active !== last)
         return;
-      const dialogs = document.querySelectorAll("mat-dialog-container");
+      const dialogs = document.querySelectorAll(".cdk-dialog-container");
       const target = dialogs[dialogs.length - 1] ?? this._main().nativeElement;
       target.focus({ preventScroll: true });
     });
@@ -12351,7 +12192,7 @@ var AppComponent = class _AppComponent {
     setMocks(mocksInit);
     await this._placeos.init();
     this._uploads.init();
-    const { ImageGenService } = await import("./image-gen.service-KLR6LNQY.js");
+    const { ImageGenService } = await import("./image-gen.service-XHOR7QLF.js");
     const image_gen = this._injector.get(ImageGenService);
     const org_zone = authority()?.config?.["org_zone"];
     await image_gen.load(typeof org_zone === "string" ? org_zone : "");
@@ -12383,7 +12224,7 @@ var AppComponent = class _AppComponent {
           return ctx.blockMissedFileDrop($event);
         }, \u0275\u0275resolveWindow);
       }
-    }, decls: 16, vars: 6, consts: [["main", ""], ["href", "#main-content", 1, "skip-link", 3, "click"], ["role", "alert", 1, "bg-error/10", "border-error/30", "flex", "items-center", "gap-3", "border-b", "px-4", "py-2", "text-sm"], [1, "flex", "h-1/2", "w-full", "flex-1", "flex-col", "sm:flex-row"], [1, "sm:h-full"], ["id", "main-content", "tabindex", "-1", 1, "relative", "min-h-0", "min-w-0", "flex-1"], [1, "text-error", "text-xl"], [1, "min-w-0", "flex-1"], ["btn", "", "matRipple", "", "type", "button", 1, "inverse", 3, "click"], [3, "loadSchema"]], template: function AppComponent_Template(rf, ctx) {
+    }, decls: 16, vars: 6, consts: [["main", ""], ["href", "#main-content", 1, "skip-link", 3, "click"], ["role", "alert", 1, "bg-error/10", "border-error/30", "flex", "items-center", "gap-3", "border-b", "px-4", "py-2", "text-sm"], [1, "flex", "h-1/2", "w-full", "flex-1", "flex-col", "sm:flex-row"], [1, "sm:h-full"], ["id", "main-content", "tabindex", "-1", 1, "relative", "min-h-0", "min-w-0", "flex-1"], [1, "text-error", "text-xl"], [1, "min-w-0", "flex-1"], ["btn", "", "ripple", "", "type", "button", 1, "inverse", 3, "click"], [3, "loadSchema"]], template: function AppComponent_Template(rf, ctx) {
       if (rf & 1) {
         \u0275\u0275elementStart(0, "a", 1);
         \u0275\u0275listener("click", function AppComponent_Template_a_click_0_listener($event) {
@@ -12418,8 +12259,6 @@ var AppComponent = class _AppComponent {
       }
     }, dependencies: [
       GlobalBannerComponent,
-      MatRippleModule,
-      MatRipple,
       IconComponent,
       RouterOutlet,
       GlobalLoadingComponent,
@@ -12432,7 +12271,7 @@ var AppComponent = class _AppComponent {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-4BIPJMVD.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-UG2VTTLL.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -12455,7 +12294,7 @@ var AppComponent = class _AppComponent {
                 </p>
                 <button
                     btn
-                    matRipple
+                    ripple
                     type="button"
                     class="inverse"
                     (click)="retryGroups()"
@@ -12497,7 +12336,6 @@ var AppComponent = class _AppComponent {
         "(window:drop)": "blockMissedFileDrop($event)"
       }, imports: [
         GlobalBannerComponent,
-        MatRippleModule,
         IconComponent,
         RouterOutlet,
         GlobalLoadingComponent,
@@ -12510,7 +12348,7 @@ var AppComponent = class _AppComponent {
   });
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(AppComponent, { className: "AppComponent", filePath: "apps/signage-manager/src/app/app.component.ts", lineNumber: 127 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(AppComponent, { className: "AppComponent", filePath: "apps/signage-manager/src/app/app.component.ts", lineNumber: 125 });
 })();
 function showsNav(route) {
   for (let depth = 0; route && depth < 32; depth++) {
@@ -12613,7 +12451,7 @@ var templatesEnabledGuard = async () => {
 // apps/signage-manager/src/app/templates/template-unsaved.guard.ts
 var templateUnsavedGuard = async () => {
   const service = inject(SignageTemplateService);
-  const dialog = inject(MatDialog);
+  const dialog = inject(Dialog);
   if (!service.template_layout_dirty())
     return true;
   const result = await openConfirmModal({
@@ -12686,58 +12524,58 @@ var APP_ROUTES = [
       {
         path: "media",
         title: "SIGNAGE_MANAGER.NAV_MEDIA",
-        loadComponent: () => import("./media.component-62KI7O3A.js").then((m) => m.MediaSectionComponent)
+        loadComponent: () => import("./media.component-3C6PDCSI.js").then((m) => m.MediaSectionComponent)
       },
       {
         matcher: listOrItem("playlists"),
         title: "SIGNAGE_MANAGER.NAV_PLAYLISTS",
-        loadComponent: () => import("./playlists.component-6XDARFR2.js").then((m) => m.PlaylistsSectionComponent)
+        loadComponent: () => import("./playlists.component-SQRN5FMY.js").then((m) => m.PlaylistsSectionComponent)
       },
       {
         path: "templates/:id",
         canActivate: [templatesEnabledGuard],
         canDeactivate: [templateUnsavedGuard],
         title: "SIGNAGE_MANAGER.NAV_TEMPLATES",
-        loadComponent: () => import("./templates.component-3GV2AMV7.js").then((m) => m.TemplatesSectionComponent)
+        loadComponent: () => import("./templates.component-4FA27RGO.js").then((m) => m.TemplatesSectionComponent)
       },
       {
         path: "templates",
         canActivate: [templatesEnabledGuard],
         title: "SIGNAGE_MANAGER.NAV_TEMPLATES",
-        loadComponent: () => import("./templates.component-3GV2AMV7.js").then((m) => m.TemplatesSectionComponent)
+        loadComponent: () => import("./templates.component-4FA27RGO.js").then((m) => m.TemplatesSectionComponent)
       },
       {
         path: "schedules",
         title: "SIGNAGE_MANAGER.NAV_SCHEDULES",
-        loadComponent: () => import("./schedules.component-5362DEFN.js").then((m) => m.SchedulesSectionComponent)
+        loadComponent: () => import("./schedules.component-EZ5TUL4U.js").then((m) => m.SchedulesSectionComponent)
       },
       {
         matcher: listOrItem("displays"),
         title: "SIGNAGE_MANAGER.NAV_DISPLAYS",
-        loadComponent: () => import("./displays.component-45M6XZUH.js").then((m) => m.DisplaysSectionComponent)
+        loadComponent: () => import("./displays.component-6ZSLHYYM.js").then((m) => m.DisplaysSectionComponent)
       },
       {
         path: "manage",
         title: "SIGNAGE_MANAGER.NAV_MANAGE",
-        loadComponent: () => import("./manage.component-XEFWKDB2.js").then((m) => m.ManageSectionComponent),
+        loadComponent: () => import("./manage.component-3IHSGU66.js").then((m) => m.ManageSectionComponent),
         children: [
           { path: "", pathMatch: "full", redirectTo: "report" },
           {
             path: "report",
             title: "SIGNAGE_MANAGER.NAV_REPORT",
-            loadComponent: () => import("./content-report.component-XIVCIRTF.js").then((m) => m.ContentReportComponent)
+            loadComponent: () => import("./content-report.component-NWI6S5G4.js").then((m) => m.ContentReportComponent)
           },
           {
             path: "branding",
             title: "SIGNAGE_MANAGER.NAV_BRANDING",
-            loadComponent: () => import("./branding.component-EAFTOOGF.js").then((m) => m.BrandingComponent)
+            loadComponent: () => import("./branding.component-GPNJHIQR.js").then((m) => m.BrandingComponent)
           }
         ]
       },
       {
         path: "remote-setup",
         data: { nav: false },
-        loadComponent: () => import("./remote-setup.component-FYLJW344.js").then((m) => m.RemoteSetupComponent)
+        loadComponent: () => import("./remote-setup.component-S7SO2HYX.js").then((m) => m.RemoteSetupComponent)
       },
       // Old addresses of the pages now under Manage
       { path: "report", redirectTo: "manage/report" },
@@ -12746,12 +12584,12 @@ var APP_ROUTES = [
         path: "groups",
         canActivate: [manageGroupsGuard],
         title: "COMMON.GROUPS",
-        loadComponent: () => import("./groups.component-BV7KMJFM.js").then((m) => m.GroupsSectionComponent)
+        loadComponent: () => import("./groups.component-YCHZYJHS.js").then((m) => m.GroupsSectionComponent)
       },
       {
         matcher: listOrItem("zones"),
         title: "SIGNAGE_MANAGER.NAV_ZONES",
-        loadComponent: () => import("./zones.component-UJWZBRUR.js").then((m) => m.ZonesSectionComponent)
+        loadComponent: () => import("./zones.component-LKJGOFNJ.js").then((m) => m.ZonesSectionComponent)
       },
       { path: "**", redirectTo: "media" }
     ]
@@ -12759,6 +12597,7 @@ var APP_ROUTES = [
 ];
 var APP_CONFIG = {
   providers: [
+    provideControls(),
     provideBrowserGlobalErrorListeners(),
     // Wraps ngsw-worker.js so video and audio skip it, see the script
     provideServiceWorker("service-worker.js", {
@@ -12785,5 +12624,5 @@ var APP_CONFIG = {
 
 // apps/signage-manager/src/main.ts
 bootstrapApplication(AppComponent, APP_CONFIG).catch((err) => console.error(err));
-//# debugId=ec83a8aa-6431-5cc8-80ff-84125eb21778
+//# debugId=0c6b0542-bcf1-5bcb-bb32-9a7be54d51d6
 //# sourceMappingURL=main.js.map
