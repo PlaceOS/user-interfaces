@@ -1,0 +1,1 @@
+import{t as jo}from"./main-3NEQJ5N4.js";function n(){jo(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
