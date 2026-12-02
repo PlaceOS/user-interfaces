@@ -121,6 +121,7 @@ export class EnrolmentComponent extends AsyncHandler implements OnInit {
                 }
             }),
         );
+        this.timeout('check', () => this._state.setError('guest'), 5000);
         this.subscription(
             'route.query',
             this._route.queryParamMap.subscribe((params) => {
@@ -131,6 +132,5 @@ export class EnrolmentComponent extends AsyncHandler implements OnInit {
                 }
             }),
         );
-        this.timeout('check', () => this._state.setError('guest'), 5000);
     }
 }

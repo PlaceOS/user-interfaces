@@ -181,6 +181,17 @@ describe('EnrolmentComponent', () => {
             expect(ts_client.setToken).toHaveBeenCalledWith(token);
         });
 
+        it('should keep an invitation opened with a uid in the initial URL', () => {
+            spectator.fixture.destroy();
+            const token = userToken();
+            query_params = new BehaviorSubject(param_map({ uid: token }));
+            spectator = createComponent();
+            spectator.detectChanges();
+            vi.advanceTimersByTime(5000);
+            expect(ts_client.setToken).toHaveBeenCalledWith(token);
+            expect(spectator.inject(EnrolmentStateService).error()).toBe('');
+        });
+
         it('should error when no uid arrives in time', () => {
             vi.advanceTimersByTime(5000);
             expect(state.error()).toBe('guest');
