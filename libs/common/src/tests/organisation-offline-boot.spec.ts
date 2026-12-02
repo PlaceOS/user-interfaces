@@ -7,7 +7,10 @@ import {
 import { MockProvider } from 'ng-mocks';
 
 import { SettingsService } from 'libs/common/src/lib/settings.service';
-import { setInitReloadHandler } from '../lib/application';
+import {
+    initialisationFailure,
+    setInitReloadHandler,
+} from '../lib/application';
 import { setNotifyFilter } from '../lib/notifications';
 import { OrganisationService } from '../lib/org/organisation.service';
 
@@ -100,6 +103,25 @@ describe('OrganisationService offline boot', () => {
         await vi.advanceTimersByTimeAsync(20_000);
 
         expect(shown).toHaveBeenCalled();
+    });
+
+    it('should stop and show an error when the zones do not match the schema', async () => {
+        vi.mocked(ts_client.zones.query).mockResolvedValue({
+            ok: false,
+            error: {
+                kind: 'response_invalid',
+                status: 200,
+                path: '$[0].update_systems',
+                expected: 'boolean',
+            },
+        });
+
+        spectator = createService();
+        await vi.advanceTimersByTimeAsync(60_000);
+
+        expect(ts_client.zones.query).toHaveBeenCalledTimes(1);
+        expect(initialisationFailure()()).toContain('not valid');
+        expect(spectator.service.initialised()).toBe(false);
     });
 
     it('should keep querying without an authority while offline', async () => {

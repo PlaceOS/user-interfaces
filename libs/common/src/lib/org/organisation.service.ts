@@ -14,9 +14,9 @@ import {
     zones as zones_v7,
     type Zone,
 } from '@placeos/ts-client';
-import { orThrow, orThrowPage } from '@placeos/ts-client/compat';
+import { CallFailed, orThrow, orThrowPage } from '@placeos/ts-client/compat';
 
-import { requestInitReload } from '../application';
+import { failInitialisation, requestInitReload } from '../application';
 import { scoped_log, unique } from '../general';
 import { notifyError } from '../notifications';
 import {
@@ -607,6 +607,18 @@ export class OrganisationService implements OnDestroy {
             try {
                 await this.load();
             } catch (err) {
+                // A body that does not match the API schema fails the same
+                // way on each try, so stop and show the error.
+                if (
+                    err instanceof CallFailed &&
+                    err.error.kind === 'response_invalid'
+                ) {
+                    log.error('Organisation data is not valid', err.error);
+                    failInitialisation(
+                        'The organisation data from the server is not valid. Contact your administrator.',
+                    );
+                    return;
+                }
                 // Offline, a failed load is expected rather than an error:
                 // there is nothing to fix and nobody at an unattended screen
                 // to read about it. Keep retrying quietly until the network
