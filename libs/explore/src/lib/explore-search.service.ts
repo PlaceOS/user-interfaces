@@ -381,7 +381,7 @@ export class ExploreSearchService {
                         type: 'feature',
                         name: feature.name,
                         description: '',
-                        zone: item.zone,
+                        zone: item.zone?.id,
                     });
                 }
             }

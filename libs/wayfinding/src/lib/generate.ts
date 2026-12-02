@@ -112,6 +112,7 @@ function fillRings(
             for (let i = 0; i < ring.length; i++) {
                 const [x1, y1] = ring[i];
                 const [x2, y2] = ring[(i + 1) % ring.length];
+                // Edges on one side of the scan line do not cross it
                 if (y1 <= y === y2 <= y) continue;
                 crossings.push(x1 + ((y - y1) / (y2 - y1)) * (x2 - x1));
             }

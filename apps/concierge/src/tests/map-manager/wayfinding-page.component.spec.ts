@@ -115,6 +115,76 @@ describe('WayfindingPageComponent', () => {
         expect(component.dirty()).toBe(false);
     });
 
+    it('keeps an edit made while the save is in progress as not saved', async () => {
+        await mount();
+        const { component } = spectator;
+        await component.generate();
+        let finish: () => void = () => undefined;
+        vi.mocked(ts_client.updateMetadata).mockReturnValue(
+            new Promise((resolve) => (finish = () => resolve({} as never))),
+        );
+        const saving = component.save();
+        component.setTool('blocked');
+        component.pointerDown({ x: 0.9, y: 0.9 });
+        component.pointerUp();
+        finish();
+        await saving;
+        const [, form] = vi.mocked(ts_client.updateMetadata).mock.calls[0];
+        const saved = parseLevelNavData(form.details)!;
+        // The request has the grid before the edit, and the edit stays
+        expect(saved.cells).not.toBe(component.grid()!.toData(0, []).cells);
+        expect(saved.map_id).toBe('/maps/l1.svg');
+        expect(component.dirty()).toBe(true);
+    });
+
+    it('does not open the editor when the saved data does not load', async () => {
+        vi.mocked(ts_client.listChildMetadata).mockRejectedValue(
+            new Error('offline'),
+        );
+        spectator = createComponent();
+        await spectator.component.ngOnInit();
+        expect(spectator.component.ready()).toBe(false);
+        expect(spectator.component.error()).toContain('offline');
+    });
+
+    it('keeps the old map with an old grid until the grid is made again', async () => {
+        await mount();
+        await spectator.component.generate();
+        const saved = {
+            ...spectator.component.grid()!.toData(0, []),
+            map_id: '/maps/old.svg',
+        };
+        await mount([
+            {
+                zone: { id: 'l1' },
+                metadata: { wayfinding: { details: saved } },
+            },
+        ]);
+        const { component } = spectator;
+        const saved_map = () =>
+            parseLevelNavData(
+                vi.mocked(ts_client.updateMetadata).mock.lastCall?.[1].details,
+            )?.map_id;
+        expect(component.map_changed()).toBe(true);
+        // Other edits do not make the old grid fit the new map
+        component.setTool('blocked');
+        component.pointerDown({ x: 0.9, y: 0.9 });
+        component.pointerUp();
+        expect(component.dirty()).toBe(true);
+        await component.save();
+        expect(saved_map()).toBe('/maps/old.svg');
+        expect(component.map_changed()).toBe(true);
+
+        const confirm = component as unknown as {
+            _confirm: () => Promise<boolean>;
+        };
+        vi.spyOn(confirm, '_confirm').mockResolvedValue(true);
+        await component.generate();
+        await component.save();
+        expect(saved_map()).toBe('/maps/l1.svg');
+        expect(component.map_changed()).toBe(false);
+    });
+
     it('previews a route through the door and an evacuation route', async () => {
         await mount();
         const { component } = spectator;

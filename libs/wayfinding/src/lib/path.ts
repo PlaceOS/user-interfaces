@@ -72,18 +72,23 @@ export interface GridSearch {
  *
  * With `goal`, runs A* and stops on reaching it. Without, runs Dijkstra and
  * stops once every cell in `targets` has its lowest cost, or every cell is reached.
+ * With `by_distance`, the cost is the metres walked only.
  */
 export function searchGrid(
     grid: NavGrid,
     start: number,
-    options: { goal?: number; targets?: readonly number[] } = {},
+    options: {
+        goal?: number;
+        targets?: readonly number[];
+        by_distance?: boolean;
+    } = {},
 ): GridSearch {
     const { cols, rows, walkable, cell_w, cell_h } = grid;
     const size = grid.size;
     const cost = new Float64Array(size).fill(Infinity);
     const from = new Int32Array(size).fill(-1);
     const done = new Uint8Array(size);
-    const walk_cost = grid.walkCost();
+    const walk_cost = options.by_distance ? null : grid.walkCost();
     const diagonal_m = Math.hypot(cell_w, cell_h);
     const { goal } = options;
     const targets = new Set(options.targets || []);
@@ -128,7 +133,8 @@ export function searchGrid(
                         continue;
                 }
                 const step = dx && dy ? diagonal_m : dx ? cell_w : cell_h;
-                const next_cost = cost[cell] + step * walk_cost[next];
+                const next_cost =
+                    cost[cell] + step * (walk_cost ? walk_cost[next] : 1);
                 if (next_cost < cost[next]) {
                     cost[next] = next_cost;
                     from[next] = cell;
@@ -157,7 +163,9 @@ export function cellsTo(search: GridSearch, cell: number): number[] {
 
 /**
  * Whether a straight line between two positions crosses only walkable cells
- * with at least `min_clearance` (half cells) of room.
+ * with at least `min_clearance` (half cells) of room. Checks each cell that
+ * the line crosses. A line through the exact corner of cells needs both
+ * cells beside the corner.
  */
 function lineOfSight(
     grid: NavGrid,
@@ -165,21 +173,57 @@ function lineOfSight(
     b: NavPosition,
     min_clearance: number,
 ): boolean {
+    const { cols, rows } = grid;
     const clearance = grid.clearance();
-    const dx = (b.x - a.x) * grid.cols;
-    const dy = (b.y - a.y) * grid.rows;
-    // Four samples per cell crossed
-    const steps = Math.max(
-        1,
-        Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) * 4),
-    );
-    for (let i = 0; i <= steps; i++) {
-        const t = i / steps;
-        const cell = grid.cellAt({
-            x: a.x + (b.x - a.x) * t,
-            y: a.y + (b.y - a.y) * t,
-        });
-        if (clearance[cell] < min_clearance) return false;
+    const open = (col: number, row: number) =>
+        col >= 0 &&
+        col < cols &&
+        row >= 0 &&
+        row < rows &&
+        clearance[row * cols + col] >= min_clearance;
+    // In cells, from the start
+    const x = a.x * cols;
+    const y = a.y * rows;
+    const dx = b.x * cols - x;
+    const dy = b.y * rows - y;
+    let col = Math.min(cols - 1, Math.floor(x));
+    let row = Math.min(rows - 1, Math.floor(y));
+    const end_col = Math.min(cols - 1, Math.floor(x + dx));
+    const end_row = Math.min(rows - 1, Math.floor(y + dy));
+    const step_col = Math.sign(dx);
+    const step_row = Math.sign(dy);
+    // Part of the line to cross one cell, and to reach the next cell edge
+    const t_col = step_col ? 1 / Math.abs(dx) : Infinity;
+    const t_row = step_row ? 1 / Math.abs(dy) : Infinity;
+    let next_col = step_col
+        ? (step_col > 0 ? col + 1 - x : x - col) * t_col
+        : Infinity;
+    let next_row = step_row
+        ? (step_row > 0 ? row + 1 - y : y - row) * t_row
+        : Infinity;
+    if (!open(col, row)) return false;
+    // Each move goes to the next column or row, so the moves are bounded
+    let moves = Math.abs(end_col - col) + Math.abs(end_row - row);
+    while (moves > 0) {
+        if (Math.abs(next_col - next_row) < 1e-9 && moves > 1) {
+            if (!open(col + step_col, row) || !open(col, row + step_row)) {
+                return false;
+            }
+            col += step_col;
+            row += step_row;
+            next_col += t_col;
+            next_row += t_row;
+            moves -= 2;
+        } else if (next_col < next_row) {
+            col += step_col;
+            next_col += t_col;
+            moves--;
+        } else {
+            row += step_row;
+            next_row += t_row;
+            moves--;
+        }
+        if (!open(col, row)) return false;
     }
     return true;
 }
@@ -205,8 +249,8 @@ export function smoothPath(
     while (anchor < points.length - 1) {
         let next = anchor + 1;
         let lowest = Math.min(clearance[cells[anchor]], clearance[cells[next]]);
-        // Extend the line while it stays clear. Stops at the first failure,
-        // so each cell is passed by at most one line check.
+        // Extend the line from the anchor while it stays clear, and stop at
+        // the first point it cannot reach
         for (let j = anchor + 2; j < points.length; j++) {
             const room = Math.min(lowest, clearance[cells[j]]);
             if (
@@ -244,26 +288,38 @@ export function pathLength(
  * The walking path between two positions on one level, from the exact
  * start to the exact end. Positions off the walkable cells, such as a desk,
  * join the path at the nearest walkable cell. Answers `null` when there is
- * no way through.
+ * no way through. With `by_distance`, see `searchGrid`.
  */
 export function findPath(
     grid: NavGrid,
     start: NavPosition,
     end: NavPosition,
+    by_distance = false,
 ): NavPosition[] | null {
     const from = grid.nearestWalkable(start);
     const to = grid.nearestWalkable(end);
     if (from < 0 || to < 0) return null;
-    const search = searchGrid(grid, from, { goal: to });
+    const search = searchGrid(grid, from, { goal: to, by_distance });
     const cells = cellsTo(search, to);
     if (!cells.length) return null;
     const points = smoothPath(grid, cells);
     if (points.length === 1) points.push(points[0]);
-    // Start and end exactly where asked. A position off the walkable cells
-    // keeps the line to the cell it joins at, so it does not cross walls.
-    if (from === grid.cellAt(start)) points[0] = start;
-    else points.unshift(start);
-    if (to === grid.cellAt(end)) points[points.length - 1] = end;
-    else points.push(end);
+    // Start and end exactly where asked. The centre of the end cell stays
+    // when the position is off the walkable cells, or when the shorter line
+    // from the position would cut a blocked corner.
+    if (from === grid.cellAt(start) && lineOfSight(grid, start, points[1], 1)) {
+        points[0] = start;
+    } else {
+        points.unshift(start);
+    }
+    const last = points.length - 1;
+    if (
+        to === grid.cellAt(end) &&
+        lineOfSight(grid, points[last - 1], end, 1)
+    ) {
+        points[last] = end;
+    } else {
+        points.push(end);
+    }
     return points;
 }

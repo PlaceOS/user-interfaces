@@ -165,6 +165,67 @@ describe('ExploreComponent', () => {
         expect(spectator.inject(OrganisationService).building).toBe(building);
     });
 
+    /** Open the kiosk with a `locate` link. Only levels in `known` exist. */
+    async function locate(params: Record<string, string>, known: string[]) {
+        const level = signal<{ id: string } | null>({ id: 'lvl-1' });
+        spectator = createComponent({
+            providers: [
+                MockProvider(ExploreStateService, {
+                    level,
+                    positions: { zoom: 1, center: { x: 0.5, y: 0.5 } },
+                    // As the real service, which ignores unknown levels
+                    setLevel: vi.fn((id: string) => {
+                        if (known.includes(id)) level.set({ id });
+                    }),
+                    setFeatures: vi.fn(),
+                    setPositions: vi.fn(),
+                } as never),
+                MockProvider(OrganisationService, {
+                    active_region: signal(null),
+                    active_building: signal(null),
+                    buildings: [{ id: 'bld-1' }],
+                    levelsForBuilding: vi.fn(() => []),
+                    levelWithID: vi.fn(([id]: string[]) =>
+                        known.includes(id) ? { id, parent_id: 'bld-1' } : null,
+                    ),
+                } as never),
+                {
+                    provide: ActivatedRoute,
+                    useValue: { queryParamMap: of(convertToParamMap(params)) },
+                },
+            ],
+        });
+        await init();
+        TestBed.tick();
+        await vi.advanceTimersByTimeAsync(1000);
+        return spectator.component.located();
+    }
+
+    it('should pin a search result on another level, so directions can go to it', async () => {
+        // As the search sends a feature on another level
+        const params = { locate: '0.2,0.3', zone: 'lvl-2', name: 'Lift lobby' };
+        expect(await locate(params, ['lvl-1', 'lvl-2'])).toEqual({
+            level_id: 'lvl-2',
+            location: { x: 0.2, y: 0.3 },
+            name: 'Lift lobby',
+        });
+    });
+
+    it('should pin a map element when the level is not known', async () => {
+        const params = { locate: 'desk-1', zone: 'lvl-x', name: 'Desk 1' };
+        expect(await locate(params, ['lvl-1'])).toEqual({
+            level_id: 'lvl-1',
+            location: 'desk-1',
+            name: 'Desk 1',
+        });
+    });
+
+    it('should not pin a position when its level is not known', async () => {
+        // On the level on show, directions would go to the wrong place
+        const params = { locate: '0.2,0.3', zone: 'lvl-x', name: 'Desk 1' };
+        expect(await locate(params, ['lvl-1'])).toBeNull();
+    });
+
     it('should list the levels of every building in the region when set', () => {
         spectator = createComponent({
             providers: [

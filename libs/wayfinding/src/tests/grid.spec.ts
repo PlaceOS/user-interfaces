@@ -24,7 +24,13 @@ describe('parseLevelNavData', () => {
         ]);
         const parsed = parseLevelNavData({
             ...data,
-            points: [...data.points, { kind: 'lift', x: 2, y: 0 }, null],
+            points: [
+                ...data.points,
+                { kind: 'lift', x: 2, y: 0 },
+                null,
+                // Valid JSON that is not text, which must not throw
+                { id: 'b', kind: 'lift', name: { toString: null }, x: 0, y: 0 },
+            ],
         });
         expect(parsed?.points).toEqual([
             { id: 'a', kind: 'lift', name: 'Lift A', x: 0.5, y: 0.5 },
@@ -121,4 +127,3 @@ describe('NavGrid', () => {
         expect(grid.inMainArea(at(grid, 6, 1), 0)).toBe(true);
     });
 });
-

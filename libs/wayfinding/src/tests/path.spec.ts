@@ -61,6 +61,28 @@ describe('findPath', () => {
         expect(path[path.length - 1]).toEqual(end);
         expect(grid.walkable[grid.cellAt(path[path.length - 2])]).toBe(1);
     });
+
+    it('does not cut a blocked corner to reach the exact start and end', () => {
+        const grid = gridFrom(`
+            .#
+            ..
+        `);
+        // All in walkable cells, near the blocked cell. The last two lines
+        // cross the blocked cell for less than a quarter of a cell.
+        const ends = [
+            [0.45, 0.05, 0.95, 0.55],
+            [0.41, 0.26, 0.75, 0.75],
+            [0.3, 0.25, 0.75, 0.75],
+        ];
+        for (const [x1, y1, x2, y2] of ends) {
+            const start = { x: x1, y: y1 };
+            const end = { x: x2, y: y2 };
+            const path = findPath(grid, start, end)!;
+            expect(path[0]).toEqual(start);
+            expect(path[path.length - 1]).toEqual(end);
+            expect(crossesOnlyWalkable(grid, path)).toBe(true);
+        }
+    });
 });
 
 describe('generateGrid', () => {

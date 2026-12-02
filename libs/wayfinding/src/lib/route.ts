@@ -36,6 +36,11 @@ export interface RouteOptions {
     avoid_stairs?: boolean;
     /** Never use lifts, as in an evacuation */
     avoid_lifts?: boolean;
+    /**
+     * Rank walks by metres only, without the cost of walking near walls, as
+     * in an evacuation, where the nearest exit is best.
+     */
+    by_distance?: boolean;
 }
 
 /** Walk on one level */
@@ -106,7 +111,11 @@ export class NavBuilding {
     }
 
     /**
-     * Shortest route between two positions, on one level or across levels.
+     * Route between two positions, on one level or across levels. The route
+     * has the lowest cost: the metres walked, plus a cost for each lift or
+     * stairs trip, plus a small cost for walking within `COMFORT_M` of a
+     * wall. Thus a slightly longer route along the middle of a corridor can
+     * win.
      * Answers `null` when there is no way, or a level has no data.
      */
     public route(from: RouteEnd, to: RouteEnd, options: RouteOptions = {}) {
@@ -131,19 +140,18 @@ export class NavBuilding {
 
     /**
      * Route from a position to the nearest fire exit, by stairs, never by
-     * lift. Answers `null` when no fire exit can be reached.
+     * lift. Nearest is by the metres walked, plus the cost of the stairs.
+     * Answers `null` when no fire exit can be reached.
      */
     public evacuationRoute(from: RouteEnd): Route | null {
         return this.routeToNearest(
             from,
             (point) => point.kind === 'fire-exit',
-            {
-                avoid_lifts: true,
-            },
+            { avoid_lifts: true, by_distance: true },
         );
     }
 
-    /** Route from a position to the nearest point that matches */
+    /** Route from a position to the point that matches with the lowest cost, see `route` */
     public routeToNearest(
         from: RouteEnd,
         match: (point: NavPoint, level: NavLevel) => boolean,
@@ -262,6 +270,7 @@ export class NavBuilding {
             if (grid && others.length) {
                 const search = searchGrid(grid, node.cell, {
                     targets: others.map((i) => nodes[i].cell),
+                    by_distance: options.by_distance,
                 });
                 for (const i of others) {
                     const walk = search.cost[nodes[i].cell];
@@ -300,11 +309,14 @@ export class NavBuilding {
             chain.push(i);
         }
         chain.reverse();
-        return this._build(chain.map((i) => nodes[i]));
+        return this._build(
+            chain.map((i) => nodes[i]),
+            !!options.by_distance,
+        );
     }
 
-    /** Turn the nodes a search passed into legs and transfers */
-    private _build(chain: Node[]): Route | null {
+    /** Turn the nodes a search passed into legs and transfers, by the same cost */
+    private _build(chain: Node[], by_distance: boolean): Route | null {
         const legs: RouteLeg[] = [];
         const transfers: RouteTransfer[] = [];
         let leg: RouteLeg | null = null;
@@ -341,7 +353,7 @@ export class NavBuilding {
             }
             const grid = this.grid(node.level_id);
             const path = grid
-                ? findPath(grid, before.position, node.position)
+                ? findPath(grid, before.position, node.position, by_distance)
                 : null;
             if (!grid || !path) return null;
             leg.points.push(...path.slice(1));

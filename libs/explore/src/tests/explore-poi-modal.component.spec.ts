@@ -46,7 +46,7 @@ describe('ExplorePointOfInterestModalComponent', () => {
     afterEach(() => wayfinding_enabled.set(false));
 
     it('should give directions to the point of interest when enabled', () => {
-        setup(createPOI({ location: [0.25, 0.5] }));
+        setup(createPOI({ location: [0.25, 0.5], directions: true }));
         expect(spectator.query('[directions]')).toBeFalsy();
         wayfinding_enabled.set(true);
         spectator.detectChanges();
@@ -60,6 +60,12 @@ describe('ExplorePointOfInterestModalComponent', () => {
             location: { x: 0.25, y: 0.5 },
             name: 'Reception',
         });
+    });
+
+    it('should not offer directions where the caller has no map to show them', () => {
+        wayfinding_enabled.set(true);
+        setup(createPOI());
+        expect(spectator.query('[directions]')).toBeFalsy();
     });
 
     it('should render the point of interest name', () => {

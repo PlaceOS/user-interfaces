@@ -26,7 +26,9 @@ import {
 import { CounterComponent } from '@placeos/form-fields';
 import { collectProtectedIds } from '@placeos/map-editor';
 import {
+    fitsMap,
     generateGrid,
+    LevelNavData,
     loadBuildingNav,
     MAX_NAME_LENGTH,
     MAX_POINTS,
@@ -102,6 +104,8 @@ interface EditorSnapshot {
     points: readonly NavPoint[];
     floor: number;
     width_m: number;
+    /** URL of the map that the grid was made from */
+    grid_map: string;
 }
 
 /** Locale key of the name of each kind of point */
@@ -261,6 +265,21 @@ const KIND_NAMES: Readonly<Record<NavPointKind, string>> = {
                                         | translate
                                 }}
                             </p>
+                            @if (map_changed()) {
+                                <p
+                                    map-changed
+                                    role="alert"
+                                    class="text-warning mt-2 flex items-start gap-2 text-xs leading-4"
+                                >
+                                    <icon class="flex-none text-base"
+                                        >warning</icon
+                                    >
+                                    {{
+                                        'APP.CONCIERGE.WAYFINDING_MAP_CHANGED'
+                                            | translate
+                                    }}
+                                </p>
+                            }
                             <div
                                 class="mt-3 flex items-center justify-between gap-2"
                             >
@@ -371,6 +390,10 @@ const KIND_NAMES: Readonly<Record<NavPointKind, string>> = {
                                 <app-form-field class="no-subscript mt-3">
                                     <app-select
                                         name="point-kind"
+                                        [attr.aria-label]="
+                                            'APP.CONCIERGE.WAYFINDING_TOOL_POINT'
+                                                | translate
+                                        "
                                         [ngModel]="point_kind()"
                                         (ngModelChange)="point_kind.set($event)"
                                     >
@@ -386,7 +409,7 @@ const KIND_NAMES: Readonly<Record<NavPointKind, string>> = {
                             }
                             @if (tool() === 'route') {
                                 <label
-                                    for="wayfinding-destination"
+                                    id="wayfinding-destination-label"
                                     class="mt-3 block"
                                     >{{
                                         'APP.CONCIERGE.WAYFINDING_DESTINATION'
@@ -396,6 +419,7 @@ const KIND_NAMES: Readonly<Record<NavPointKind, string>> = {
                                 <app-form-field class="no-subscript">
                                     <app-select
                                         id="wayfinding-destination"
+                                        aria-labelledby="wayfinding-destination-label"
                                         name="destination"
                                         [placeholder]="
                                             'APP.CONCIERGE.WAYFINDING_THIS_LEVEL'
@@ -522,13 +546,12 @@ const KIND_NAMES: Readonly<Record<NavPointKind, string>> = {
                                         @if (isolated().has(point.id)) {
                                             <icon
                                                 isolated-point
-                                                role="img"
                                                 class="text-warning flex-none text-xl"
                                                 [appTooltip]="
                                                     'APP.CONCIERGE.WAYFINDING_POINT_ISOLATED'
                                                         | translate
                                                 "
-                                                [attr.aria-label]="
+                                                [label]="
                                                     'APP.CONCIERGE.WAYFINDING_POINT_ISOLATED'
                                                         | translate
                                                 "
@@ -626,7 +649,8 @@ export class WayfindingPageComponent
         grid: NavGrid | null;
         points: NavPoint[];
         floor: number;
-    } = { grid: null, points: [], floor: 0 };
+        grid_map: string;
+    } = { grid: null, points: [], floor: 0, grid_map: '' };
     private _last_paint: NavPosition | null = null;
     /** Older states, newest last */
     private _history: EditorSnapshot[] = [];
@@ -655,8 +679,13 @@ export class WayfindingPageComponent
     public readonly saving = signal(false);
     public readonly dirty = signal(false);
     public readonly can_undo = signal(false);
-
     public readonly grid = signal<NavGrid | null>(null);
+    /** URL of the map that the grid was made from. Only `generate` changes it. */
+    public readonly grid_map = signal('');
+    /** Whether the grid was made from a different map of the level */
+    public readonly map_changed = computed(
+        () => !!this.grid() && this.grid_map() !== (this.level()?.map_id || ''),
+    );
     public readonly revision = signal(0);
     public readonly points = signal<readonly NavPoint[]>([]);
     public readonly floor = signal(0);
@@ -785,7 +814,7 @@ export class WayfindingPageComponent
         const [text, bound, levels] = await Promise.all([
             this._manager.loadMapText(level),
             collectProtectedIds(this._manager.protectedIdSources(level)),
-            loadBuildingNav(level.parent_id).catch(() => [] as NavLevel[]),
+            loadBuildingNav(level.parent_id),
         ]);
         const ids = bound.ids();
         this._map = readWayfindingMap(
@@ -801,7 +830,10 @@ export class WayfindingPageComponent
             },
             ids.filter((_) => _.kind === 'parking').map((_) => _.id),
         );
-        this._others = levels.filter((item) => item.id !== level.id);
+        // As in Explore, other levels with a grid for an old map are not used
+        this._others = levels.filter(
+            (item) => item.id !== level.id && fitsMap(item),
+        );
         const own = levels.find((item) => item.id === level.id);
         const grid = own ? NavGrid.fromData(own.data) : null;
         this._saved = {
@@ -809,6 +841,8 @@ export class WayfindingPageComponent
             points: own?.data.points || [],
             floor:
                 own?.data.floor ?? guessFloor(level.display_name || level.name),
+            // Data saved before the map URL was kept fits the current map
+            grid_map: own?.data.map_id || level.map_id || '',
         };
         this._restore();
     }
@@ -818,8 +852,9 @@ export class WayfindingPageComponent
         this._history = [];
         this._history_key = '';
         this.can_undo.set(false);
-        const { grid, points, floor } = this._saved;
+        const { grid, points, floor, grid_map } = this._saved;
         this.grid.set(grid ? copyGrid(grid) : null);
+        this.grid_map.set(grid_map);
         this.points.set(points);
         this.floor.set(floor);
         const width_m =
@@ -839,6 +874,7 @@ export class WayfindingPageComponent
             points: this.points(),
             floor: this.floor(),
             width_m: this.width_m(),
+            grid_map: this.grid_map(),
         };
     }
 
@@ -866,6 +902,7 @@ export class WayfindingPageComponent
         this.points.set(snapshot.points);
         this.floor.set(snapshot.floor);
         this.width_m.set(snapshot.width_m);
+        this.grid_map.set(snapshot.grid_map);
         this.revision.update((value) => value + 1);
         this._changed();
     }
@@ -901,6 +938,7 @@ export class WayfindingPageComponent
         const before = this._snapshot();
         try {
             this.grid.set(generateGrid(blockers, { view_box, unit }));
+            this.grid_map.set(this.level()?.map_id || '');
         } catch (error) {
             notifyError(errorText(error));
             return;
@@ -1156,22 +1194,25 @@ export class WayfindingPageComponent
         const grid = this.grid();
         if (!grid || this.saving()) return;
         this.saving.set(true);
-        const points = this.points().map((point) => ({
-            ...point,
-            name: point.name.trim(),
-        }));
+        // A copy of what is saved, as the editor can change during the request
+        const data = this._data(grid);
         try {
-            await saveLevelNav(
-                this.level_id(),
-                grid.toData(this.floor(), points),
-            );
+            await saveLevelNav(this.level_id(), data);
             this._saved = {
-                grid: copyGrid(grid),
-                points,
-                floor: this.floor(),
+                grid: NavGrid.fromData(data),
+                points: data.points,
+                floor: data.floor,
+                grid_map: data.map_id || '',
             };
-            this.points.set(points);
-            this.dirty.set(false);
+            // Edits made during the request stay, and are not saved yet
+            const now = this.grid();
+            if (
+                now &&
+                JSON.stringify(this._data(now)) === JSON.stringify(data)
+            ) {
+                this.points.set(data.points);
+                this.dirty.set(false);
+            }
             notifySuccess(i18n('APP.CONCIERGE.WAYFINDING_SAVED'));
         } catch (error) {
             notifyError(
@@ -1180,6 +1221,18 @@ export class WayfindingPageComponent
         } finally {
             this.saving.set(false);
         }
+    }
+
+    /** Level data to save, with the names trimmed and the map of the grid */
+    private _data(grid: NavGrid): LevelNavData {
+        const points = this.points().map((point) => ({
+            ...point,
+            name: point.name.trim(),
+        }));
+        return {
+            ...grid.toData(this.floor(), points),
+            map_id: this.grid_map(),
+        };
     }
 
     private async _confirm(title: string, content: string): Promise<boolean> {

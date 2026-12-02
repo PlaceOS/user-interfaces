@@ -45,6 +45,7 @@ import { ExploreSpacesService } from './explore-spaces.service';
 import { ExploreStateService } from './explore-state.service';
 import {
     ExploreWayfindingService,
+    locateTarget,
     WayfindingTarget,
 } from './explore-wayfinding.service';
 import { ExploreZonesService } from './explore-zones.service';
@@ -55,6 +56,7 @@ const EMPTY = [];
     selector: 'explore-map-view',
     template: `
         <interactive-map
+            [attr.inert]="wayfinding.overview() ? '' : null"
             [src]="url()"
             [styles]="styles()"
             [features]="features()"
@@ -70,6 +72,7 @@ const EMPTY = [];
         @if (!use_mapsindoors()) {
             <div
                 controls
+                [attr.inert]="wayfinding.overview() ? '' : null"
                 class="border-base-300 bg-base-100 absolute top-2 left-2 flex max-w-[calc(100vw-1rem)] flex-col gap-2 overflow-hidden rounded-lg border p-2 shadow-xl"
             >
                 <explore-map-controls></explore-map-controls>
@@ -121,6 +124,7 @@ const EMPTY = [];
         @if (show_legend() && legend().length) {
             <div
                 legend
+                [attr.inert]="wayfinding.overview() ? '' : null"
                 class="border-base-300 bg-base-100 absolute bottom-2 left-2 gap-2 rounded-lg border"
             >
                 @if (legend().length > 3) {
@@ -162,9 +166,9 @@ const EMPTY = [];
             <explore-route-overview class="absolute inset-0" />
         }
         @if (wayfinding.active()) {
-            <!-- Left of the map controls, so a long route does not cover them -->
+            <!-- Left of the map controls, so a long route does not cover them. At the bottom on phones, clear of the level selector -->
             <explore-directions
-                class="absolute top-2 right-14 max-h-[calc(100%-1rem)]"
+                class="absolute right-14 bottom-2 left-2 max-h-[50%] md:top-2 md:bottom-auto md:left-auto md:max-h-[calc(100%-1rem)]"
             />
         } @else if (locate()) {
             <div class="absolute right-2 bottom-2 flex gap-2">
@@ -319,7 +323,6 @@ export class ExploreMapViewComponent
 
     constructor() {
         super();
-        // Draw the route to suit the view: a line in 2D, dots in 3D
     }
 
     public override ngOnDestroy() {
@@ -366,6 +369,10 @@ export class ExploreMapViewComponent
                     );
                 }
                 this._state.setFeatures('_located', []);
+                // A new place replaces the directions to the last one
+                if (['space', 'user', 'locate'].some((_) => params.has(_))) {
+                    this.wayfinding.clear();
+                }
                 if (params.has('space')) {
                     this.locateSpace(params.get('space'));
                 } else if (params.has('user')) {
@@ -430,13 +437,9 @@ export class ExploreMapViewComponent
     }
 
     private _locateFeature(id: string, name = '') {
-        const has_coordinates = id.includes(',');
-        const parts = id.split(',');
         const feature = {
             track_id: `locate-${id}`,
-            location: has_coordinates
-                ? { x: parseFloat(parts[0]), y: parseFloat(parts[1]) }
-                : id,
+            location: locateTarget(id),
             content: MapPinComponent,
             z_index: 99,
             data: { message: name },

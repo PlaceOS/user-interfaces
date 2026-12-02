@@ -58,6 +58,8 @@ const BOUNDS = new Map([
 
 describe('ExploreWayfindingService', () => {
     let spectator: SpectatorService<ExploreWayfindingService>;
+    /** Map element bounds for the service, set for each test */
+    let mapBounds: (url: string) => Promise<typeof BOUNDS>;
     const level = signal<BuildingLevel | null>(null);
     const levelFor = (id: string) =>
         ['l0', 'l1'].includes(id)
@@ -83,12 +85,16 @@ describe('ExploreWayfindingService', () => {
                 binding: vi.fn(() => undefined) as never,
             }),
             MockProvider(SpacesService, { space_list: [] } as never),
-            { provide: WAYFINDING_MAP_BOUNDS, useValue: async () => BOUNDS },
+            {
+                provide: WAYFINDING_MAP_BOUNDS,
+                useValue: (url: string) => mapBounds(url),
+            },
         ],
     });
 
     beforeEach(() => {
         vi.clearAllMocks();
+        mapBounds = async () => BOUNDS;
         localStorage.removeItem('KIOSK.level');
         localStorage.removeItem('KIOSK.location');
         level.set(levelFor('l1'));
@@ -170,6 +176,90 @@ describe('ExploreWayfindingService', () => {
         expect(service.route()?.end_point?.kind).toBe('fire-exit');
         expect(service.route()?.transfers[0].kind).toBe('stairs');
         expect(service.lines()[0].color).toContain('--error');
+    });
+
+    it('uses the latest saved data, and not a level whose map changed', async () => {
+        localStorage.setItem('KIOSK.level', 'l1');
+        localStorage.setItem('KIOSK.location', 'kiosk-spot');
+        const { service } = spectator;
+        await service.evacuate();
+        expect(service.status()).toBe('ready');
+        // The ground floor map was replaced after the kiosk loaded the
+        // levels, so its grid was made from a map that is no longer in use
+        const [first, ground] = METADATA;
+        const details = { ...ground.metadata.wayfinding.details };
+        vi.mocked(ts_client.listChildMetadata).mockResolvedValue([
+            first,
+            {
+                zone: { id: 'l0', map_id: '/maps/new.svg' },
+                metadata: {
+                    wayfinding: {
+                        details: { ...details, map_id: '/maps/l0.svg' },
+                    },
+                },
+            },
+        ] as never);
+        await service.evacuate();
+        expect(service.status()).toBe('no-route');
+        // The grid is made again for the new map, which this kiosk does not show yet
+        vi.mocked(ts_client.listChildMetadata).mockResolvedValue([
+            first,
+            {
+                zone: { id: 'l0', map_id: '/maps/new.svg' },
+                metadata: {
+                    wayfinding: {
+                        details: { ...details, map_id: '/maps/new.svg' },
+                    },
+                },
+            },
+        ] as never);
+        await service.evacuate();
+        expect(service.status()).toBe('no-route');
+    });
+
+    it('shows the route before the maps of the levels load', async () => {
+        let finish: () => void = () => undefined;
+        mapBounds = () =>
+            new Promise((resolve) => (finish = () => resolve(BOUNDS)));
+        const { service } = spectator;
+        await service.directionsTo({
+            level_id: 'l1',
+            location: { x: 0.9, y: 0.5 },
+            name: 'Kitchen',
+        });
+        // The map of the level does not load until `finish`
+        const routing = service.pick({ x: 0.1, y: 0.5 });
+        await vi.waitFor(() => expect(service.status()).toBe('ready'));
+        expect(service.steps().length).toBeGreaterThan(0);
+        finish();
+        await routing;
+    });
+
+    it('does not use a grid made for another map than the map on show', async () => {
+        const { service } = spectator;
+        const [first] = METADATA;
+        // The level has a new map and a grid for it, but the old map is on show
+        vi.mocked(ts_client.listChildMetadata).mockResolvedValue([
+            {
+                zone: { id: 'l1', map_id: '/maps/l1.svg' },
+                metadata: {
+                    wayfinding: {
+                        details: {
+                            ...first.metadata.wayfinding.details,
+                            map_id: '/maps/l1.svg',
+                        },
+                    },
+                },
+            },
+        ] as never);
+        await service.directionsTo({
+            level_id: 'l1',
+            location: { x: 0.9, y: 0.5 },
+            name: 'Kitchen',
+        });
+        level.set({ ...levelFor('l1'), map_id: '/maps/old.svg' } as never);
+        await service.pick({ x: 0.1, y: 0.5 });
+        expect(service.status()).toBe('no-route');
     });
 
     it('gives the map the line of the route, with arrows that point the way', async () => {

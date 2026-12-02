@@ -19,6 +19,7 @@ import {
     ViewerLine,
 } from '@placeos/common';
 import {
+    fitsMap,
     Landmark,
     loadBuildingNav,
     NavBuilding,
@@ -60,6 +61,19 @@ export interface WayfindingTarget {
     name: string;
 }
 
+/**
+ * Place in a `locate` query parameter: a map element ID, or `x,y` as
+ * fractions of the map size
+ */
+export function locateTarget(value: string): string | Point {
+    const parts = value.split(',');
+    const [x, y] = parts.map((part) => (part.trim() ? Number(part) : NaN));
+    // Other values, such as an ID with a comma, are element IDs
+    return parts.length === 2 && Number.isFinite(x) && Number.isFinite(y)
+        ? { x, y }
+        : value;
+}
+
 export type WayfindingStatus =
     /** No directions on show */
     | 'idle'
@@ -85,8 +99,6 @@ const WALK_M_PER_MIN = 72;
 const ARROW_SPACING_M = 5;
 /** Most arrows drawn for one level, to bound the number of map overlays */
 const MAX_ARROWS = 150;
-/** Buildings with wayfinding data kept in memory */
-const MAX_CACHED_BUILDINGS = 4;
 
 /**
  * Directions on the explore map: finds where the user is, works out the
@@ -100,8 +112,6 @@ export class ExploreWayfindingService {
     private readonly _spaces = inject(SpacesService);
     private readonly _map_bounds = inject(WAYFINDING_MAP_BOUNDS);
 
-    /** Wayfinding data of each building, loaded once */
-    private readonly _buildings = new Map<string, Promise<NavBuilding>>();
     /** Size in metres and floor of each level of the building of the route */
     private readonly _levels = signal<ReadonlyMap<string, StackLevel>>(
         new Map(),
@@ -257,15 +267,19 @@ export class ExploreWayfindingService {
             this.steps.set([]);
             return this.status.set('no-route');
         }
-        const landmarks = await this._landmarks(route, building);
-        if (request !== this._request) return;
         this._levels.set(
             new Map(building.levels.map((item) => [item.id, item.data])),
         );
         this.route.set(route);
-        this.steps.set(this._stepViews(route, landmarks));
+        // Show the route at once. The rooms to name in the steps come from
+        // the maps of the levels, which can take a while to load.
+        const points = this._pointLandmarks(route, building);
+        this.steps.set(this._stepViews(route, points));
         this.status.set('ready');
         this._state.setLevel(route.legs[0].level_id);
+        const rooms = await this._roomLandmarks(route);
+        if (request !== this._request || !rooms.length) return;
+        this.steps.set(this._stepViews(route, [...points, ...rooms]));
     }
 
     private _stepViews(
@@ -285,8 +299,13 @@ export class ExploreWayfindingService {
         }));
     }
 
-    /** URL of the map of a level */
+    /**
+     * URL of the map of a level. For the level on show, the map on show,
+     * which stays until the level opens again, also when the level changes.
+     */
     public levelMap(id: string): string {
+        const shown = this._state.level();
+        if (shown?.id === id) return shown.map_id || '';
         return this._org.levelWithID([id])?.map_id || '';
     }
 
@@ -295,21 +314,22 @@ export class ExploreWayfindingService {
         return level?.display_name || level?.name || '';
     }
 
-    /** Wayfinding data of a building, loaded once and kept for later routes */
-    private _building(building_id: string): Promise<NavBuilding> {
-        let building = this._buildings.get(building_id);
-        if (!building) {
-            if (this._buildings.size >= MAX_CACHED_BUILDINGS) {
-                this._buildings.clear();
-            }
-            building = loadBuildingNav(building_id).then(
-                (levels) => new NavBuilding(levels),
-            );
-            // Allow a failed load to be tried again
-            building.catch(() => this._buildings.delete(building_id));
-            this._buildings.set(building_id, building);
-        }
-        return building;
+    /**
+     * Wayfinding data of a building, loaded for each route so that changes
+     * saved in Concierge, such as a moved fire exit, apply at once. A level
+     * is left out when its grid was made from another map than the zone has
+     * now, or than the map on show, which an open kiosk can still have.
+     */
+    private async _building(building_id: string): Promise<NavBuilding> {
+        const levels = await loadBuildingNav(building_id);
+        return new NavBuilding(
+            levels.filter(
+                (item) =>
+                    fitsMap(item) &&
+                    (!item.data.map_id ||
+                        item.data.map_id === this.levelMap(item.id)),
+            ),
+        );
     }
 
     /** Position of a map element or point on a level */
@@ -321,9 +341,9 @@ export class ExploreWayfindingService {
         if (typeof location !== 'string') {
             return { level_id, position: location };
         }
-        const level = this._org.levelWithID([level_id]);
-        if (!level?.map_id) return null;
-        const all = await this._map_bounds(level.map_id).catch(() => null);
+        const map = this.levelMap(level_id);
+        if (!map) return null;
+        const all = await this._map_bounds(map).catch(() => null);
         const bounds = all?.get(location);
         if (!bounds) return null;
         return {
@@ -384,25 +404,27 @@ export class ExploreWayfindingService {
         return null;
     }
 
-    /** Named places along a route to mention in the directions */
-    private async _landmarks(
-        route: Route,
-        building: NavBuilding,
-    ): Promise<Landmark[]> {
+    /** Exits, lifts and stairs along a route to mention in the directions */
+    private _pointLandmarks(route: Route, building: NavBuilding): Landmark[] {
+        const level_ids = new Set(route.legs.map((leg) => leg.level_id));
+        return [...level_ids].flatMap((level_id) =>
+            (building.level(level_id)?.data.points || []).map((point) => ({
+                level_id,
+                name: point.name,
+                x: point.x,
+                y: point.y,
+            })),
+        );
+    }
+
+    /** Rooms along a route to mention in the directions */
+    private async _roomLandmarks(route: Route): Promise<Landmark[]> {
         const level_ids = [...new Set(route.legs.map((leg) => leg.level_id))];
         const landmarks: Landmark[] = [];
         for (const level_id of level_ids) {
-            for (const point of building.level(level_id)?.data.points || []) {
-                landmarks.push({
-                    level_id,
-                    name: point.name,
-                    x: point.x,
-                    y: point.y,
-                });
-            }
-            const level = this._org.levelWithID([level_id]);
-            const all = level?.map_id
-                ? await this._map_bounds(level.map_id).catch(() => null)
+            const map = this.levelMap(level_id);
+            const all = map
+                ? await this._map_bounds(map).catch(() => null)
                 : null;
             if (!all) continue;
             for (const space of this._spaces.space_list) {

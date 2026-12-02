@@ -1,5 +1,14 @@
-import { Component, computed, inject } from '@angular/core';
+import {
+    afterNextRender,
+    Component,
+    computed,
+    DestroyRef,
+    ElementRef,
+    inject,
+    viewChild,
+} from '@angular/core';
 import type { NavPosition } from '@placeos/wayfinding';
+import { setAuthCookie } from 'libs/components/src/lib/authenticated-image';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 
@@ -11,14 +20,33 @@ import { RouteStack } from './route-stack';
  * Overview of directions over many levels: the levels the route goes
  * through, as a stack seen from an angle, joined by the lifts and stairs.
  * Levels a lift or stairs only passes are faint.
- * Shown over the map while `ExploreWayfindingService.overview` is on.
+ * Shown over the map while `ExploreWayfindingService.overview` is on. The
+ * map under it must be inert. Focus moves to the overview, and back when it
+ * closes.
  */
 @Component({
     selector: 'explore-route-overview',
     template: `
         @if (drawing(); as drawing) {
+            <!-- First, so that focus order starts at the title and Close -->
+            <div class="absolute start-3 top-3 z-10 flex items-center gap-2">
+                <button
+                    #close_button
+                    icon
+                    ripple
+                    close
+                    class="bg-base-100 shadow"
+                    [attr.aria-label]="'COMMON.CLOSE' | translate"
+                    (click)="close()"
+                >
+                    <icon>close</icon>
+                </button>
+                <h2 class="font-medium">
+                    {{ 'EXPLORE.WAYFINDING_OVERVIEW' | translate }}
+                </h2>
+            </div>
             <div
-                class="stage h-full w-full pt-52 pr-4 pb-6 pl-28 md:pt-14 md:pr-[21rem] md:pl-40"
+                class="stage h-full w-full pt-14 pr-4 pb-36 pl-28 md:pr-[21rem] md:pb-6 md:pl-40"
             >
                 <div
                     class="relative m-auto"
@@ -117,21 +145,6 @@ import { RouteStack } from './route-stack';
                     }
                 </div>
             </div>
-            <div class="absolute start-3 top-3 flex items-center gap-2">
-                <button
-                    icon
-                    ripple
-                    close
-                    class="bg-base-100 shadow"
-                    [attr.aria-label]="'COMMON.CLOSE' | translate"
-                    (click)="close()"
-                >
-                    <icon>close</icon>
-                </button>
-                <h2 class="font-medium">
-                    {{ 'EXPLORE.WAYFINDING_OVERVIEW' | translate }}
-                </h2>
-            </div>
         }
     `,
     styles: [
@@ -223,12 +236,44 @@ export class ExploreRouteOverviewComponent {
     private readonly _state = inject(ExploreStateService);
     public readonly wayfinding = inject(ExploreWayfindingService);
 
+    private readonly _close_button =
+        viewChild<ElementRef<HTMLElement>>('close_button');
+
     public readonly level_id = computed(() => this._state.level()?.id || '');
     /** The stack, with places as percentages of the drawing for its labels */
     public readonly drawing = computed(() => {
         const stack = this.wayfinding.stack();
         return stack ? this._drawing(stack) : null;
     });
+
+    constructor() {
+        // The SVG images of the levels load without the auth header that
+        // the map sends. Set the auth cookie for the folders of the maps on
+        // this site only. Not for the root, which would send it with every
+        // request, and not for a path that could change the cookie.
+        const folders = new Set<string>();
+        for (const plate of this.wayfinding.stack()?.plates || []) {
+            const map = this.wayfinding.levelMap(plate.level_id);
+            const url = map ? new URL(map, location.href) : null;
+            if (url?.origin !== location.origin) continue;
+            const folder = url.pathname.slice(
+                0,
+                url.pathname.lastIndexOf('/') + 1,
+            );
+            if (folder !== '/' && !/[;,\s]/.test(folder)) folders.add(folder);
+        }
+        folders.forEach((folder) => setAuthCookie(folder));
+        const return_focus = document.activeElement;
+        afterNextRender(() => this._close_button()?.nativeElement.focus());
+        inject(DestroyRef).onDestroy(() => {
+            if (
+                return_focus instanceof HTMLElement &&
+                return_focus.isConnected
+            ) {
+                return_focus.focus();
+            }
+        });
+    }
 
     /** Show a level on the map, in place of the overview */
     public showLevel(level_id: string) {

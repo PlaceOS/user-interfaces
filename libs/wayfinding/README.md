@@ -1,7 +1,9 @@
 # wayfinding
 
 Routes between places in a PlaceOS building, and step by step directions
-for them. Framework-free, with no dependencies. Angular hosts wrap it.
+for them. The routing code is framework-free and has no dependencies, so
+it does not pull in three.js. `metadata.ts` loads and saves the data with
+the PlaceOS client. Angular hosts wrap it.
 
 Each level keeps its data in the zone metadata entry `wayfinding`
 (`LevelNavData`):
@@ -12,6 +14,9 @@ Each level keeps its data in the zone metadata entry `wayfinding`
   that the map viewers use. A lift or stairs joins the levels where a point
   of the same kind has the same name.
 - The floor number, which sets the order of the levels.
+- The URL of the map that the grid was made from. Explore does not use the
+  grid of a level when the zone has a different map URL. Only making the
+  grid again in Concierge changes this URL.
 
 Files:
 
@@ -20,7 +25,7 @@ Files:
 - `generate.ts`: makes a grid from the walls and furniture of a map.
 - `path.ts`: A\* over a grid, and straightening of the result.
 - `route.ts`: `NavBuilding` finds routes across levels, and evacuation routes
-  to the nearest fire exit by stairs.
+  by stairs to the fire exit that is nearest by metres walked.
 - `directions.ts`: turns a route into steps.
 
 Users:
@@ -28,9 +33,10 @@ Users:
 - Concierge Map Management (`apps/concierge/src/app/map-manager/wayfinding-*`):
   the editor that makes and saves the level data.
 - Explore (`libs/explore/src/lib/explore-wayfinding.service.ts`): directions
-  and evacuation routes in Workplace and the kiosks. The start is the kiosk
-  location, the location service result, or a place that the user taps on
-  the map. The map draws the route as a dotted line in screen pixels, so the
+  in Workplace and the kiosks, and evacuation routes in the kiosks. Explore
+  loads the data again for each route, so changes apply at once. The start
+  is the kiosk location, the location service result, or a place that the
+  user taps on the map. The map draws the route as a dotted line in screen pixels, so the
   line is the same in 2D and 3D (`libs/components/src/lib/map-line-layer.ts`).
   Arrows on the line show the direction of travel. For a route on many
   levels, an overview shows the levels as a stack, joined by the lifts and

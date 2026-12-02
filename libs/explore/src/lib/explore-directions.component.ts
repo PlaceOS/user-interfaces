@@ -1,4 +1,11 @@
-import { Component, computed, inject } from '@angular/core';
+import {
+    afterNextRender,
+    Component,
+    computed,
+    ElementRef,
+    inject,
+    Injector,
+} from '@angular/core';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 
@@ -23,7 +30,8 @@ interface StepGroup {
     selector: 'explore-directions',
     template: `
         <section
-            class="border-base-300 bg-base-100 flex max-h-full w-80 max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-lg border shadow-xl"
+            tabindex="-1"
+            class="border-base-300 bg-base-100 flex max-h-full w-full flex-col overflow-hidden rounded-lg border shadow-xl outline-none md:w-80"
             [attr.aria-label]="'EXPLORE.WAYFINDING_DIRECTIONS' | translate"
         >
             <header
@@ -43,7 +51,14 @@ interface StepGroup {
                         {{ wayfinding.destination() }}
                     </h2>
                     @if (wayfinding.summary()) {
-                        <p summary class="text-sm opacity-80">
+                        <!-- Full strength on the evacuation colour, for contrast -->
+                        <p
+                            summary
+                            class="text-sm"
+                            [class.opacity-80]="
+                                wayfinding.variant() !== 'evacuation'
+                            "
+                        >
                             {{ wayfinding.summary() }}
                         </p>
                     }
@@ -166,7 +181,7 @@ interface StepGroup {
                         ripple
                         change-start
                         class="clear w-full"
-                        (click)="wayfinding.changeStart()"
+                        (click)="changeStart()"
                     >
                         <div class="flex items-center justify-center gap-2">
                             <icon>my_location</icon>
@@ -189,7 +204,18 @@ interface StepGroup {
 })
 export class ExploreDirectionsComponent {
     private readonly _state = inject(ExploreStateService);
+    private readonly _host = inject<ElementRef<HTMLElement>>(ElementRef);
+    private readonly _injector = inject(Injector);
     public readonly wayfinding = inject(ExploreWayfindingService);
+
+    constructor() {
+        // The button that opened the panel is gone, so focus the panel
+        afterNextRender(() => this._focus());
+    }
+
+    private _focus() {
+        this._host.nativeElement.querySelector('section')?.focus();
+    }
 
     public readonly level_id = computed(() => this._state.level()?.id || '');
     /** Steps in runs on the same level, so each run has a level heading */
@@ -213,6 +239,15 @@ export class ExploreDirectionsComponent {
     public readonly can_change_start = computed(() =>
         ['ready', 'no-route'].includes(this.wayfinding.status()),
     );
+
+    /**
+     * Ask for a new start. The button goes, so focus moves to the panel,
+     * after the overview, which can close too, gives focus back.
+     */
+    public changeStart() {
+        this.wayfinding.changeStart();
+        afterNextRender(() => this._focus(), { injector: this._injector });
+    }
 
     /** Show a level on the map, in place of the overview */
     public showLevel(level_id: string) {

@@ -52,6 +52,12 @@ export interface LevelNavData {
     /** Run lengths of the grid, row by row, from a blocked run. See `encodeCells` */
     cells: string;
     points: NavPoint[];
+    /**
+     * URL of the map that the grid was made from. Apps leave out a level
+     * whose map changed after the grid was made, as walls and exits can
+     * have moved. Only making the grid again changes it.
+     */
+    map_id?: string;
 }
 
 export function isPointKind(value: unknown): value is NavPointKind {
@@ -72,12 +78,20 @@ function parsePoint(value: unknown): NavPoint | null {
     const item = value as Record<string, unknown>;
     const x = finite(item['x'], 0, 1);
     const y = finite(item['y'], 0, 1);
-    const kind = item['kind'];
-    if (x === null || y === null || !isPointKind(kind)) return null;
+    const { kind, id, name } = item;
+    if (
+        x === null ||
+        y === null ||
+        !isPointKind(kind) ||
+        typeof id !== 'string' ||
+        typeof name !== 'string'
+    ) {
+        return null;
+    }
     return {
-        id: `${item['id'] ?? ''}`.slice(0, MAX_NAME_LENGTH),
+        id: id.slice(0, MAX_NAME_LENGTH),
         kind,
-        name: `${item['name'] ?? ''}`.trim().slice(0, MAX_NAME_LENGTH),
+        name: name.trim().slice(0, MAX_NAME_LENGTH),
         x,
         y,
     };
@@ -123,5 +137,8 @@ export function parseLevelNavData(value: unknown): LevelNavData | null {
         rows,
         cells: data['cells'],
         points,
+        ...(typeof data['map_id'] === 'string'
+            ? { map_id: data['map_id'] }
+            : {}),
     };
 }

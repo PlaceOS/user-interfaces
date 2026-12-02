@@ -64,9 +64,12 @@ export type LevelSizes = ReadonlyMap<
 
 type Metres = [number, number];
 
-/** Remove points that bend the line less than `tolerance` metres (Douglas-Peucker) */
-function simplify(points: readonly Metres[], tolerance: number): Metres[] {
-    if (points.length < 3) return [...points];
+/**
+ * Indices of the points to keep, without the points that bend the line less
+ * than `tolerance` metres (Douglas-Peucker)
+ */
+function simplify(points: readonly Metres[], tolerance: number): number[] {
+    if (points.length < 3) return points.map((_, i) => i);
     const keep = new Uint8Array(points.length);
     keep[0] = keep[points.length - 1] = 1;
     // Explicit stack. Each range splits into two smaller ones, so it ends.
@@ -92,7 +95,7 @@ function simplify(points: readonly Metres[], tolerance: number): Metres[] {
         keep[furthest] = 1;
         stack.push([first, furthest], [furthest, last]);
     }
-    return points.filter((_, i) => keep[i]);
+    return points.flatMap((_, i) => (keep[i] ? [i] : []));
 }
 
 /** Direction of a turn from one heading to the next, or `null` for straight on */
@@ -155,12 +158,26 @@ export function routeDirections(
             x: p[0] / size.width_m,
             y: p[1] / size.height_m,
         });
-        const points = simplify(leg.points.map(toMetres), SIMPLIFY_M);
+        const line = leg.points.map(toMetres);
+        // Metres walked to each point of the line
+        const walked = [0];
+        for (let i = 1; i < line.length; i++) {
+            walked.push(
+                walked[i - 1] +
+                    Math.hypot(
+                        line[i][0] - line[i - 1][0],
+                        line[i][1] - line[i - 1][1],
+                    ),
+            );
+        }
+        const kept = simplify(line, SIMPLIFY_M);
+        const points = kept.map((i) => line[i]);
         const segment = (i: number): Metres => [
             points[i + 1][0] - points[i][0],
             points[i + 1][1] - points[i][1],
         ];
-        const length = (i: number) => Math.hypot(...segment(i));
+        // Along the line, as the small bends that are not steps are walked too
+        const length = (i: number) => walked[kept[i + 1]] - walked[kept[i]];
 
         let current: DirectionStep = {
             kind: 'depart',

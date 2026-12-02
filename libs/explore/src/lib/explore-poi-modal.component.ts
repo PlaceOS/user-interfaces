@@ -27,6 +27,8 @@ export interface POI {
     media_url?: string;
     extra_details?: [string, string][];
     zone_id?: string;
+    /** Show a Directions button. Only Explore sets it, as it shows the route on its map */
+    directions?: boolean;
 }
 
 @Component({
@@ -37,7 +39,9 @@ export interface POI {
         >
             <header>
                 <h2>{{ item().name }}</h2>
-                @if (wayfinding.enabled() && item().location) {
+                @if (
+                    item().directions && wayfinding.enabled() && item().location
+                ) {
                     <button
                         icon
                         ripple

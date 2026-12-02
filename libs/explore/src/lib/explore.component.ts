@@ -24,6 +24,7 @@ import {
 import {
     AsyncHandler,
     flatten,
+    i18n,
     log,
     notifyError,
     OrganisationService,
@@ -56,6 +57,7 @@ import { ExploreSpacesService } from './explore-spaces.service';
 import { ExploreStateService } from './explore-state.service';
 import {
     ExploreWayfindingService,
+    locateTarget,
     WayfindingTarget,
 } from './explore-wayfinding.service';
 import { ExploreZonesService } from './explore-zones.service';
@@ -267,7 +269,10 @@ import { ExploreZonesService } from './explore-zones.service';
                 <hr class="mx-auto w-[calc(100%-4rem)]" />
             </div>
             <div class="relative h-full flex-1">
-                <div class="absolute inset-0">
+                <div
+                    class="absolute inset-0"
+                    [attr.inert]="wayfinding.overview() ? '' : null"
+                >
                     <interactive-map
                         [src]="url()"
                         [zoom]="positions()?.zoom"
@@ -292,9 +297,9 @@ import { ExploreZonesService } from './explore-zones.service';
                     <explore-route-overview class="absolute inset-0" />
                 }
                 @if (wayfinding.active()) {
-                    <!-- Left of the map controls, so a long route does not cover them -->
+                    <!-- Left of the map controls, so a long route does not cover them. At the bottom on phones, clear of the level selector -->
                     <explore-directions
-                        class="absolute top-2 right-14 max-h-[calc(100%-1rem)]"
+                        class="absolute right-14 bottom-2 left-2 max-h-[50%] md:top-2 md:bottom-auto md:left-auto md:max-h-[calc(100%-1rem)]"
                     />
                 } @else if (wayfinding.enabled()) {
                     <div class="absolute top-2 right-2 flex flex-col gap-2">
@@ -465,9 +470,15 @@ export class ExploreComponent
     /** Whether the view is ready to react to route query parameters */
     private readonly _ready = signal(false);
 
+    /** Level of the place last pinned, which a change to that level keeps */
+    private _pin_level = '';
+
     private readonly _clear_located_on_level_change = effect(() => {
-        this._state.level();
+        const level_id = this._state.level()?.id || '';
+        // A search result on another level changes the level, then pins
+        if (level_id && level_id === this._pin_level) return;
         this.timeout('update_location', () => {
+            this._pin_level = '';
             this._state.setFeatures('_located', []);
             this.located.set(null);
         });
@@ -516,6 +527,7 @@ export class ExploreComponent
     /** Pin a place on the map, so directions can go to it */
     private _pin(feature: ViewerFeature, name = '') {
         const level_id = this._state.level()?.id || '';
+        this._pin_level = level_id;
         this.timeout('update_location', () => {
             this._state.setFeatures('_located', [feature]);
             this.located.set({ level_id, location: feature.location, name });
@@ -544,19 +556,25 @@ export class ExploreComponent
 
     /** React to changes in the route query parameters */
     private async handleQueryParams(params: ParamMap) {
-        if (params.has('level')) {
-            log('Explore', 'Level changed to:', params.get('level'));
-            this._state.setLevel(params.get('level'));
-            const level = this._org.levelWithID([params.get('level')]);
-            if (!level) return;
+        // Search results give the level of a feature as `zone`
+        const level_id = params.get('level') || params.get('zone');
+        let unknown_level = false;
+        if (level_id) {
+            log('Explore', 'Level changed to:', level_id);
+            this._state.setLevel(level_id);
+            const level = this._org.levelWithID([level_id]);
+            unknown_level = !level;
             const bld = this._org.buildings.find(
-                (_) => level.parent_id === _.id,
+                (_) => level?.parent_id === _.id,
             );
-            if (!bld) return;
-            this._org.building = bld;
+            if (bld) this._org.building = bld;
         }
         this._state.setFeatures('_located', []);
         this.located.set(null);
+        // A new place replaces the directions to the last one
+        if (['space', 'user', 'feature', 'locate'].some((_) => params.has(_))) {
+            this.wayfinding.clear();
+        }
         if (params.has('space')) {
             log('Explore', 'Focusing on space:', params.get('space'));
             this.locateSpace(params.get('space'));
@@ -589,12 +607,26 @@ export class ExploreComponent
             });
         } else if (params.has('locate')) {
             log('Explore', 'Focusing on location:', params.get('locate'));
+            const target = locateTarget(params.get('locate'));
+            // A position only fits the map of its own level
+            if (typeof target !== 'string' && unknown_level) {
+                // And no pin from an earlier link
+                this.clearTimeout('update_location');
+                return notifyError(
+                    i18n('EXPLORE.LOCATE_FAILED', {
+                        name: params.get('name') || params.get('locate'),
+                    }),
+                );
+            }
             this.locate.set(params.get('locate'));
-            this._pin({
-                location: params.get('locate'),
-                content: MapPinComponent,
-                data: {},
-            });
+            this._pin(
+                {
+                    location: target,
+                    content: MapPinComponent,
+                    data: { message: params.get('name') || '' },
+                },
+                params.get('name') || '',
+            );
         } else {
             this.timeout('update_location', () => {
                 this._state.setFeatures('_located', []);

@@ -721,7 +721,7 @@
             "properties": {
                 "wayfinding": {
                     "type": "boolean",
-                    "description": "Whether wayfinding is on: directions to places on the map, across levels by lift or stairs, and routes to the nearest fire exit. Levels need wayfinding data, made in Concierge Map Management. Defaults to `false`"
+                    "description": "Whether wayfinding is on: directions to places on the map, across levels by lift or stairs. Levels need wayfinding data, made in Concierge Map Management. Defaults to `false`"
                 },
                 "colors": {
                     "type": "object",
