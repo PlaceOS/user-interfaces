@@ -11,6 +11,7 @@ import {
     OnInit,
     signal,
     untracked,
+    viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
@@ -33,8 +34,8 @@ import {
 import { getModule } from '@placeos/ts-client';
 import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticated-image.directive';
 import { CustomTooltipComponent } from 'libs/components/src/lib/custom-tooltip.component';
-import { DynamicMapComponent } from 'libs/components/src/lib/dynamic-map.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
+import { InteractiveMapComponent } from 'libs/components/src/lib/interactive-map.component';
 import { MapPinComponent } from 'libs/components/src/lib/map-pin.component';
 import { MapRadiusComponent } from 'libs/components/src/lib/map-radius.component';
 import { VirtualKeyboardComponent } from 'libs/components/src/lib/virtual-keyboard.component';
@@ -258,7 +259,7 @@ import { ExploreZonesService } from './explore-zones.service';
             </div>
             <div class="relative h-full flex-1">
                 <div class="absolute inset-0">
-                    <dynamic-map
+                    <interactive-map
                         [src]="url()"
                         [zoom]="positions()?.zoom"
                         [center]="positions()?.center"
@@ -270,6 +271,7 @@ import { ExploreZonesService } from './explore-zones.service';
                         [labels]="labels()"
                         [options]="{ controls: true }"
                         [focus]="locate()"
+                        [rememberView]="false"
                     />
                 </div>
             </div>
@@ -312,7 +314,7 @@ import { ExploreZonesService } from './explore-zones.service';
         CdkMenuItem,
         CdkMenuTrigger,
         ExploreSearchComponent,
-        DynamicMapComponent,
+        InteractiveMapComponent,
     ],
 })
 export class ExploreComponent extends AsyncHandler implements OnInit {
@@ -385,6 +387,8 @@ export class ExploreComponent extends AsyncHandler implements OnInit {
     public readonly labels = this._state.map_labels;
 
     public readonly locate = signal('');
+
+    private readonly _map = viewChild(InteractiveMapComponent);
 
     /** Signal of the current route query parameters */
     private readonly _query_params = toSignal(this._route.queryParamMap);
@@ -597,6 +601,7 @@ export class ExploreComponent extends AsyncHandler implements OnInit {
             (document.activeElement as any)?.blur();
         const level = localStorage.getItem('KIOSK.level');
         this._state.setPositions(1, { x: 0.5, y: 0.5 });
+        this._map()?.resetView();
         if (level) this._state.setLevel(level);
         this._dialog.closeAll();
         if (navigate) this._router.navigate(['/']);
