@@ -40,7 +40,9 @@ export class GroupEventsStateService {
     private _failed = signal(false);
 
     public get calendar() {
-        return this._settings.get('app.group_events_calendar');
+        return this._settings.get<string | undefined>(
+            'app.group_events_calendar',
+        );
     }
 
     public readonly filters = this._filters.asReadonly();
@@ -82,11 +84,15 @@ export class GroupEventsStateService {
                 failed = true;
                 return null;
             };
-            const sys = await systems
-                .findByEmail({ in: this.calendar })
-                .then(orThrowPage)
-                .then((r) => r.data?.[0])
-                .catch(onError);
+            // ts-client 7 refuses a string for `in`, so send a list
+            const calendar = this.calendar;
+            const sys = calendar
+                ? await systems
+                      .findByEmail({ in: [calendar] })
+                      .then(orThrowPage)
+                      .then((r) => r.data?.[0])
+                      .catch(onError)
+                : null;
             const list = sys
                 ? await queryEventsOrThrow({
                       period_start: getUnixTime(startOfDay(options.date)),
