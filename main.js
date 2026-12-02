@@ -3,18 +3,18 @@ import {
   REMOTE_SETUP_MODULE,
   RemoteSetupService,
   remoteSetupCommandBinding
-} from "./chunk-RRCVZJRE.js";
-import "./chunk-K6HQER7H.js";
+} from "./chunk-JP6JGRG7.js";
+import "./chunk-ZGB7LOAZ.js";
 import {
   CONTROL_STORE_KEY
 } from "./chunk-VGS37IMQ.js";
 import {
   AnnounceDirective
-} from "./chunk-GXSAJRU2.js";
+} from "./chunk-PQKLNUOL.js";
 import {
   TranslatePipe
-} from "./chunk-KUR4YJNN.js";
-import "./chunk-FI3A5UES.js";
+} from "./chunk-5YI7GFQN.js";
+import "./chunk-VUM6UGTS.js";
 import {
   LazySentryErrorHandler,
   MAX_REMOTE_DEBUG_COMMANDS,
@@ -38,8 +38,9 @@ import {
   serviceWorkerUpdate,
   setMocks,
   toQueryString
-} from "./chunk-BA3FPURQ.js";
+} from "./chunk-7MFTWD6E.js";
 import {
+  AsyncHandler,
   GroupPermission,
   SettingsService,
   addMonths,
@@ -54,14 +55,14 @@ import {
   user_groups_failed,
   user_groups_loaded,
   waitForOnline
-} from "./chunk-SBB6V3ZC.js";
+} from "./chunk-XJUZDRU2.js";
 import {
-  AsyncHandler,
   addDays,
   addMinutes,
   capitalizeFirstLetter,
   differenceInMinutes,
   firstTruthyValueFrom,
+  i18n,
   log,
   mockSystem,
   padLength,
@@ -74,16 +75,17 @@ import {
   timePeriodsIntersect,
   toDate,
   unique
-} from "./chunk-2W55FUQU.js";
+} from "./chunk-6MN3I6U3.js";
+import "./chunk-EOUTRJNR.js";
+import {
+  toasts
+} from "./chunk-BKKNBOY3.js";
+import "./chunk-5IEOQCCI.js";
 import {
   IconComponent
-} from "./chunk-TB5VYNU6.js";
+} from "./chunk-RGOV6RJY.js";
 import "./chunk-QYNSWC4X.js";
-import "./chunk-RO6KR3RK.js";
-import {
-  BidiModule,
-  _getAnimationsState
-} from "./chunk-R6J2AN6E.js";
+import "./chunk-U7LGKEQF.js";
 import {
   Router,
   RouterLink,
@@ -92,30 +94,24 @@ import {
   withHashLocation,
   withNavigationErrorHandler,
   withViewTransitions
-} from "./chunk-OYA7QDOM.js";
+} from "./chunk-JNB7DERN.js";
 import {
-  ChangeDetectorRef,
   Component,
   DOCUMENT,
-  ElementRef,
+  EnvironmentInjector,
   ErrorHandler,
-  EventEmitter,
   Injectable,
-  InjectionToken,
   Injector,
   Input,
-  NgModule,
-  NgZone,
-  Output,
-  Renderer2,
-  ViewEncapsulation,
   bootstrapApplication,
   computed,
   effect,
   enableProdMode,
   inject,
+  input,
   isDevMode,
-  numberAttribute,
+  makeEnvironmentProviders,
+  provideEnvironmentInitializer,
   provideZonelessChangeDetection,
   setClassMetadata,
   setClassMetadataAsync,
@@ -125,7 +121,6 @@ import {
   ɵɵInheritDefinitionFeature,
   ɵɵadvance,
   ɵɵattribute,
-  ɵɵclassMap,
   ɵɵclassProp,
   ɵɵconditional,
   ɵɵconditionalCreate,
@@ -134,11 +129,7 @@ import {
   ɵɵdeferOnImmediate,
   ɵɵdefineComponent,
   ɵɵdefineInjectable,
-  ɵɵdefineInjector,
-  ɵɵdefineNgModule,
   ɵɵdomElement,
-  ɵɵdomElementEnd,
-  ɵɵdomElementStart,
   ɵɵdomTemplate,
   ɵɵelement,
   ɵɵelementEnd,
@@ -157,7 +148,7 @@ import {
   ɵɵtext,
   ɵɵtextInterpolate,
   ɵɵtextInterpolate1
-} from "./chunk-CTDZRGBU.js";
+} from "./chunk-E6VLZJPI.js";
 import {
   __objRest,
   __restKey,
@@ -435,7 +426,7 @@ var _GlobalBannerComponent = class _GlobalBannerComponent {
 _GlobalBannerComponent.\u0275fac = function GlobalBannerComponent_Factory(__ngFactoryType__) {
   return new (__ngFactoryType__ || _GlobalBannerComponent)();
 };
-_GlobalBannerComponent.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _GlobalBannerComponent, selectors: [["global-banner"]], decls: 2, vars: 2, consts: [[1, "flex", "w-full", "items-center", "space-x-4", "p-4", "print:hidden", 3, "bg-info", "text-info-content", "bg-warning", "text-warning-content", "bg-error", "text-error-content"], ["aria-hidden", "true", 1, "environment-bar", "top-0", "print:hidden"], ["aria-hidden", "true", 1, "environment-bar", "bottom-0", "print:hidden"], [1, "flex", "w-full", "items-center", "space-x-4", "p-4", "print:hidden"], ["aria-hidden", "true", 1, "text-2xl"], ["role", "alert", 1, "flex-1"], ["announce", "", 1, "flex-1"], ["icon", "", "matRipple", "", 3, "click"]], template: function GlobalBannerComponent_Template(rf, ctx) {
+_GlobalBannerComponent.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _GlobalBannerComponent, selectors: [["global-banner"]], decls: 2, vars: 2, consts: [[1, "flex", "w-full", "items-center", "space-x-4", "p-4", "print:hidden", 3, "bg-info", "text-info-content", "bg-warning", "text-warning-content", "bg-error", "text-error-content"], ["aria-hidden", "true", 1, "environment-bar", "top-0", "print:hidden"], ["aria-hidden", "true", 1, "environment-bar", "bottom-0", "print:hidden"], [1, "flex", "w-full", "items-center", "space-x-4", "p-4", "print:hidden"], ["aria-hidden", "true", 1, "text-2xl"], ["role", "alert", 1, "flex-1"], ["announce", "", 1, "flex-1"], ["icon", "", "ripple", "", 3, "click"]], template: function GlobalBannerComponent_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275conditionalCreate(0, GlobalBannerComponent_Conditional_0_Template, 2, 4);
     \u0275\u0275conditionalCreate(1, GlobalBannerComponent_Conditional_1_Template, 9, 17, "div", 0);
@@ -490,7 +481,7 @@ var GlobalBannerComponent = _GlobalBannerComponent;
                 }
                 <button
                     icon
-                    matRipple
+                    ripple
                     [attr.aria-label]="'COMMON.CLOSE' | translate"
                     (click)="close()"
                 >
@@ -505,254 +496,50 @@ var GlobalBannerComponent = _GlobalBannerComponent;
   (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(GlobalBannerComponent, { className: "GlobalBannerComponent", filePath: "libs/components/src/lib/global-banner.component.ts", lineNumber: 97 });
 })();
 
-// node_modules/@angular/material/fesm2022/progress-bar.mjs
-function MatProgressBar_Conditional_2_Template(rf, ctx) {
-  if (rf & 1) {
-    \u0275\u0275domElement(0, "div", 2);
-  }
-}
-var MAT_PROGRESS_BAR_DEFAULT_OPTIONS = new InjectionToken("MAT_PROGRESS_BAR_DEFAULT_OPTIONS");
-var MAT_PROGRESS_BAR_LOCATION = new InjectionToken("mat-progress-bar-location", {
-  providedIn: "root",
-  factory: () => {
-    const _document = inject(DOCUMENT);
-    const _location = _document ? _document.location : null;
-    return {
-      getPathname: () => _location ? _location.pathname + _location.search : ""
-    };
-  }
-});
-var MatProgressBar = class _MatProgressBar {
-  _elementRef = inject(ElementRef);
-  _ngZone = inject(NgZone);
-  _changeDetectorRef = inject(ChangeDetectorRef);
-  _renderer = inject(Renderer2);
-  _cleanupTransitionEnd;
+// libs/components/src/lib/controls/progress-bar.component.ts
+var _ProgressBarComponent = class _ProgressBarComponent {
   constructor() {
-    const animationsState = _getAnimationsState();
-    const defaults = inject(MAT_PROGRESS_BAR_DEFAULT_OPTIONS, {
-      optional: true
-    });
-    this._isNoopAnimation = animationsState === "di-disabled";
-    if (animationsState === "reduced-motion") {
-      this._elementRef.nativeElement.classList.add("mat-progress-bar-reduced-motion");
-    }
-    if (defaults) {
-      if (defaults.color) {
-        this.color = this._defaultColor = defaults.color;
-      }
-      this.mode = defaults.mode || this.mode;
-    }
+    this.label = input(
+      void 0,
+      ...ngDevMode ? [{ debugName: "label" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
   }
-  _isNoopAnimation;
-  get color() {
-    return this._color || this._defaultColor;
+  /** Read on each check, as translations can load after the first render */
+  get default_label() {
+    return i18n("COMMON.LOADING");
   }
-  set color(value) {
-    this._color = value;
-  }
-  _color;
-  _defaultColor = "primary";
-  get value() {
-    return this._value;
-  }
-  set value(v) {
-    this._value = clamp(v || 0);
-    this._changeDetectorRef.markForCheck();
-  }
-  _value = 0;
-  get bufferValue() {
-    return this._bufferValue || 0;
-  }
-  set bufferValue(v) {
-    this._bufferValue = clamp(v || 0);
-    this._changeDetectorRef.markForCheck();
-  }
-  _bufferValue = 0;
-  animationEnd = new EventEmitter();
-  get mode() {
-    return this._mode;
-  }
-  set mode(value) {
-    this._mode = value;
-    this._changeDetectorRef.markForCheck();
-  }
-  _mode = "determinate";
-  ngAfterViewInit() {
-    this._ngZone.runOutsideAngular(() => {
-      this._cleanupTransitionEnd = this._renderer.listen(this._elementRef.nativeElement, "transitionend", this._transitionendHandler);
-    });
-  }
-  ngOnDestroy() {
-    var _a;
-    (_a = this._cleanupTransitionEnd) == null ? void 0 : _a.call(this);
-  }
-  _getPrimaryBarTransform() {
-    return `scaleX(${this._isIndeterminate() ? 1 : this.value / 100})`;
-  }
-  _getBufferBarFlexBasis() {
-    return `${this.mode === "buffer" ? this.bufferValue : 100}%`;
-  }
-  _isIndeterminate() {
-    return this.mode === "indeterminate" || this.mode === "query";
-  }
-  _transitionendHandler = (event) => {
-    if (this.animationEnd.observers.length === 0 || !event.target || !event.target.classList.contains("mdc-linear-progress__primary-bar")) {
-      return;
-    }
-    if (this.mode === "determinate" || this.mode === "buffer") {
-      this._ngZone.run(() => this.animationEnd.next({
-        value: this.value
-      }));
-    }
-  };
-  static \u0275fac = function MatProgressBar_Factory(__ngFactoryType__) {
-    return new (__ngFactoryType__ || _MatProgressBar)();
-  };
-  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({
-    type: _MatProgressBar,
-    selectors: [["mat-progress-bar"]],
-    hostAttrs: ["role", "progressbar", "aria-valuemin", "0", "aria-valuemax", "100", "tabindex", "-1", 1, "mat-mdc-progress-bar", "mdc-linear-progress"],
-    hostVars: 10,
-    hostBindings: function MatProgressBar_HostBindings(rf, ctx) {
-      if (rf & 2) {
-        \u0275\u0275attribute("aria-valuenow", ctx._isIndeterminate() ? null : ctx.value)("mode", ctx.mode);
-        \u0275\u0275classMap("mat-" + ctx.color);
-        \u0275\u0275classProp("_mat-animation-noopable", ctx._isNoopAnimation)("mdc-linear-progress--animation-ready", !ctx._isNoopAnimation)("mdc-linear-progress--indeterminate", ctx._isIndeterminate());
-      }
-    },
-    inputs: {
-      color: "color",
-      value: [2, "value", "value", numberAttribute],
-      bufferValue: [2, "bufferValue", "bufferValue", numberAttribute],
-      mode: "mode"
-    },
-    outputs: {
-      animationEnd: "animationEnd"
-    },
-    exportAs: ["matProgressBar"],
-    decls: 7,
-    vars: 5,
-    consts: [["aria-hidden", "true", 1, "mdc-linear-progress__buffer"], [1, "mdc-linear-progress__buffer-bar"], [1, "mdc-linear-progress__buffer-dots"], ["aria-hidden", "true", 1, "mdc-linear-progress__bar", "mdc-linear-progress__primary-bar"], [1, "mdc-linear-progress__bar-inner"], ["aria-hidden", "true", 1, "mdc-linear-progress__bar", "mdc-linear-progress__secondary-bar"]],
-    template: function MatProgressBar_Template(rf, ctx) {
-      if (rf & 1) {
-        \u0275\u0275domElementStart(0, "div", 0);
-        \u0275\u0275domElement(1, "div", 1);
-        \u0275\u0275conditionalCreate(2, MatProgressBar_Conditional_2_Template, 1, 0, "div", 2);
-        \u0275\u0275domElementEnd();
-        \u0275\u0275domElementStart(3, "div", 3);
-        \u0275\u0275domElement(4, "span", 4);
-        \u0275\u0275domElementEnd();
-        \u0275\u0275domElementStart(5, "div", 5);
-        \u0275\u0275domElement(6, "span", 4);
-        \u0275\u0275domElementEnd();
-      }
-      if (rf & 2) {
-        \u0275\u0275advance();
-        \u0275\u0275styleProp("flex-basis", ctx._getBufferBarFlexBasis());
-        \u0275\u0275advance();
-        \u0275\u0275conditional(ctx.mode === "buffer" ? 2 : -1);
-        \u0275\u0275advance();
-        \u0275\u0275styleProp("transform", ctx._getPrimaryBarTransform());
-      }
-    },
-    styles: [".mat-mdc-progress-bar {\n  --%NS%mat-progress-bar-animation-multiplier: 1;\n  display: block;\n  text-align: start;\n}\n.mat-mdc-progress-bar[mode=query] {\n  transform: scaleX(-1);\n}\n.mat-mdc-progress-bar._mat-animation-noopable .mdc-linear-progress__buffer-dots,\n.mat-mdc-progress-bar._mat-animation-noopable .mdc-linear-progress__primary-bar,\n.mat-mdc-progress-bar._mat-animation-noopable .mdc-linear-progress__secondary-bar,\n.mat-mdc-progress-bar._mat-animation-noopable .mdc-linear-progress__bar-inner.mdc-linear-progress__bar-inner {\n  animation: none;\n}\n.mat-mdc-progress-bar._mat-animation-noopable .mdc-linear-progress__primary-bar,\n.mat-mdc-progress-bar._mat-animation-noopable .mdc-linear-progress__buffer-bar {\n  transition: transform 1ms;\n}\n\n.mat-progress-bar-reduced-motion {\n  --%NS%mat-progress-bar-animation-multiplier: 2;\n}\n\n.mdc-linear-progress {\n  position: relative;\n  width: 100%;\n  transform: translateZ(0);\n  outline: 1px solid transparent;\n  overflow-x: hidden;\n  transition: opacity 250ms 0ms cubic-bezier(0.4, 0, 0.6, 1);\n  height: max(var(--%NS%mat-progress-bar-track-height, 4px), var(--%NS%mat-progress-bar-active-indicator-height, 4px));\n}\n@media (forced-colors: active) {\n  .mdc-linear-progress {\n    outline-color: CanvasText;\n  }\n}\n\n.mdc-linear-progress__bar {\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  margin: auto 0;\n  width: 100%;\n  animation: none;\n  transform-origin: top left;\n  transition: transform 250ms 0ms cubic-bezier(0.4, 0, 0.6, 1);\n  height: var(--%NS%mat-progress-bar-active-indicator-height, 4px);\n}\n.mdc-linear-progress--indeterminate .mdc-linear-progress__bar {\n  transition: none;\n}\n[dir=rtl] .mdc-linear-progress__bar {\n  right: 0;\n  transform-origin: center right;\n}\n\n.mdc-linear-progress__bar-inner {\n  display: inline-block;\n  position: absolute;\n  width: 100%;\n  animation: none;\n  border-top-style: solid;\n  border-color: var(--%NS%mat-progress-bar-active-indicator-color, var(--%NS%mat-sys-primary));\n  border-top-width: var(--%NS%mat-progress-bar-active-indicator-height, 4px);\n}\n\n.mdc-linear-progress__buffer {\n  display: flex;\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  margin: auto 0;\n  width: 100%;\n  overflow: hidden;\n  height: var(--%NS%mat-progress-bar-track-height, 4px);\n  border-radius: var(--%NS%mat-progress-bar-track-shape, var(--%NS%mat-sys-corner-none));\n}\n\n.mdc-linear-progress__buffer-dots {\n  background-image: radial-gradient(circle, var(--%NS%mat-progress-bar-track-color, var(--%NS%mat-sys-surface-variant)) calc(var(--%NS%mat-progress-bar-track-height, 4px) / 2), transparent 0);\n  background-repeat: repeat-x;\n  background-size: calc(calc(var(--%NS%mat-progress-bar-track-height, 4px) / 2) * 5);\n  background-position: left;\n  flex: auto;\n  transform: rotate(180deg);\n  animation: mdc-linear-progress-buffering calc(250ms * var(--%NS%mat-progress-bar-animation-multiplier)) infinite linear;\n}\n@media (forced-colors: active) {\n  .mdc-linear-progress__buffer-dots {\n    background-color: ButtonBorder;\n  }\n}\n[dir=rtl] .mdc-linear-progress__buffer-dots {\n  animation: mdc-linear-progress-buffering-reverse calc(250ms * var(--%NS%mat-progress-bar-animation-multiplier)) infinite linear;\n  transform: rotate(0);\n}\n\n.mdc-linear-progress__buffer-bar {\n  flex: 0 1 100%;\n  transition: flex-basis 250ms 0ms cubic-bezier(0.4, 0, 0.6, 1);\n  background-color: var(--%NS%mat-progress-bar-track-color, var(--%NS%mat-sys-surface-variant));\n}\n\n.mdc-linear-progress__primary-bar {\n  transform: scaleX(0);\n}\n.mdc-linear-progress--indeterminate .mdc-linear-progress__primary-bar {\n  left: -145.166611%;\n}\n.mdc-linear-progress--indeterminate.mdc-linear-progress--animation-ready .mdc-linear-progress__primary-bar {\n  animation: mdc-linear-progress-primary-indeterminate-translate calc(2s * var(--%NS%mat-progress-bar-animation-multiplier)) infinite linear;\n}\n.mdc-linear-progress--indeterminate.mdc-linear-progress--animation-ready .mdc-linear-progress__primary-bar > .mdc-linear-progress__bar-inner {\n  animation: mdc-linear-progress-primary-indeterminate-scale calc(2s * var(--%NS%mat-progress-bar-animation-multiplier)) infinite linear;\n}\n[dir=rtl] .mdc-linear-progress.mdc-linear-progress--animation-ready .mdc-linear-progress__primary-bar {\n  animation-name: mdc-linear-progress-primary-indeterminate-translate-reverse;\n}\n[dir=rtl] .mdc-linear-progress.mdc-linear-progress--indeterminate .mdc-linear-progress__primary-bar {\n  right: -145.166611%;\n  left: auto;\n}\n\n.mdc-linear-progress__secondary-bar {\n  display: none;\n}\n.mdc-linear-progress--indeterminate .mdc-linear-progress__secondary-bar {\n  left: -54.888891%;\n  display: block;\n}\n.mdc-linear-progress--indeterminate.mdc-linear-progress--animation-ready .mdc-linear-progress__secondary-bar {\n  animation: mdc-linear-progress-secondary-indeterminate-translate calc(2s * var(--%NS%mat-progress-bar-animation-multiplier)) infinite linear;\n}\n.mdc-linear-progress--indeterminate.mdc-linear-progress--animation-ready .mdc-linear-progress__secondary-bar > .mdc-linear-progress__bar-inner {\n  animation: mdc-linear-progress-secondary-indeterminate-scale calc(2s * var(--%NS%mat-progress-bar-animation-multiplier)) infinite linear;\n}\n[dir=rtl] .mdc-linear-progress.mdc-linear-progress--animation-ready .mdc-linear-progress__secondary-bar {\n  animation-name: mdc-linear-progress-secondary-indeterminate-translate-reverse;\n}\n[dir=rtl] .mdc-linear-progress.mdc-linear-progress--indeterminate .mdc-linear-progress__secondary-bar {\n  right: -54.888891%;\n  left: auto;\n}\n\n@keyframes mdc-linear-progress-buffering {\n  from {\n    transform: rotate(180deg) translateX(calc(var(--%NS%mat-progress-bar-track-height, 4px) * -2.5));\n  }\n}\n@keyframes mdc-linear-progress-primary-indeterminate-translate {\n  0% {\n    transform: translateX(0);\n  }\n  20% {\n    animation-timing-function: cubic-bezier(0.5, 0, 0.701732, 0.495819);\n    transform: translateX(0);\n  }\n  59.15% {\n    animation-timing-function: cubic-bezier(0.302435, 0.381352, 0.55, 0.956352);\n    transform: translateX(83.67142%);\n  }\n  100% {\n    transform: translateX(200.611057%);\n  }\n}\n@keyframes mdc-linear-progress-primary-indeterminate-scale {\n  0% {\n    transform: scaleX(0.08);\n  }\n  36.65% {\n    animation-timing-function: cubic-bezier(0.334731, 0.12482, 0.785844, 1);\n    transform: scaleX(0.08);\n  }\n  69.15% {\n    animation-timing-function: cubic-bezier(0.06, 0.11, 0.6, 1);\n    transform: scaleX(0.661479);\n  }\n  100% {\n    transform: scaleX(0.08);\n  }\n}\n@keyframes mdc-linear-progress-secondary-indeterminate-translate {\n  0% {\n    animation-timing-function: cubic-bezier(0.15, 0, 0.515058, 0.409685);\n    transform: translateX(0);\n  }\n  25% {\n    animation-timing-function: cubic-bezier(0.31033, 0.284058, 0.8, 0.733712);\n    transform: translateX(37.651913%);\n  }\n  48.35% {\n    animation-timing-function: cubic-bezier(0.4, 0.627035, 0.6, 0.902026);\n    transform: translateX(84.386165%);\n  }\n  100% {\n    transform: translateX(160.277782%);\n  }\n}\n@keyframes mdc-linear-progress-secondary-indeterminate-scale {\n  0% {\n    animation-timing-function: cubic-bezier(0.205028, 0.057051, 0.57661, 0.453971);\n    transform: scaleX(0.08);\n  }\n  19.15% {\n    animation-timing-function: cubic-bezier(0.152313, 0.196432, 0.648374, 1.004315);\n    transform: scaleX(0.457104);\n  }\n  44.15% {\n    animation-timing-function: cubic-bezier(0.257759, -0.003163, 0.211762, 1.38179);\n    transform: scaleX(0.72796);\n  }\n  100% {\n    transform: scaleX(0.08);\n  }\n}\n@keyframes mdc-linear-progress-primary-indeterminate-translate-reverse {\n  0% {\n    transform: translateX(0);\n  }\n  20% {\n    animation-timing-function: cubic-bezier(0.5, 0, 0.701732, 0.495819);\n    transform: translateX(0);\n  }\n  59.15% {\n    animation-timing-function: cubic-bezier(0.302435, 0.381352, 0.55, 0.956352);\n    transform: translateX(-83.67142%);\n  }\n  100% {\n    transform: translateX(-200.611057%);\n  }\n}\n@keyframes mdc-linear-progress-secondary-indeterminate-translate-reverse {\n  0% {\n    animation-timing-function: cubic-bezier(0.15, 0, 0.515058, 0.409685);\n    transform: translateX(0);\n  }\n  25% {\n    animation-timing-function: cubic-bezier(0.31033, 0.284058, 0.8, 0.733712);\n    transform: translateX(-37.651913%);\n  }\n  48.35% {\n    animation-timing-function: cubic-bezier(0.4, 0.627035, 0.6, 0.902026);\n    transform: translateX(-84.386165%);\n  }\n  100% {\n    transform: translateX(-160.277782%);\n  }\n}\n@keyframes mdc-linear-progress-buffering-reverse {\n  from {\n    transform: translateX(-10px);\n  }\n}\n"],
-    encapsulation: 2
-  });
 };
+_ProgressBarComponent.\u0275fac = function ProgressBarComponent_Factory(__ngFactoryType__) {
+  return new (__ngFactoryType__ || _ProgressBarComponent)();
+};
+_ProgressBarComponent.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _ProgressBarComponent, selectors: [["app-progress-bar"]], hostAttrs: ["role", "progressbar"], hostVars: 1, hostBindings: function ProgressBarComponent_HostBindings(rf, ctx) {
+  if (rf & 2) {
+    \u0275\u0275attribute("aria-label", ctx.label() || ctx.default_label);
+  }
+}, inputs: { label: [1, "label"] }, decls: 1, vars: 0, consts: [[1, "progress-loop"]], template: function ProgressBarComponent_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275domElement(0, "div", 0);
+  }
+}, encapsulation: 2 });
+var ProgressBarComponent = _ProgressBarComponent;
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(MatProgressBar, [{
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(ProgressBarComponent, [{
     type: Component,
     args: [{
-      selector: "mat-progress-bar",
-      exportAs: "matProgressBar",
+      selector: "app-progress-bar",
+      template: `<div class="progress-loop"></div>`,
       host: {
-        "role": "progressbar",
-        "aria-valuemin": "0",
-        "aria-valuemax": "100",
-        "tabindex": "-1",
-        "[attr.aria-valuenow]": "_isIndeterminate() ? null : value",
-        "[attr.mode]": "mode",
-        "class": "mat-mdc-progress-bar mdc-linear-progress",
-        "[class]": '"mat-" + color',
-        "[class._mat-animation-noopable]": "_isNoopAnimation",
-        "[class.mdc-linear-progress--animation-ready]": "!_isNoopAnimation",
-        "[class.mdc-linear-progress--indeterminate]": "_isIndeterminate()"
-      },
-      encapsulation: ViewEncapsulation.None,
-      template: `<!--
-  All children need to be hidden for screen readers in order to support ChromeVox.
-  More context in the issue: https://github.com/angular/components/issues/22165.
--->
-<div class="mdc-linear-progress__buffer" aria-hidden="true">
-  <div
-    class="mdc-linear-progress__buffer-bar"
-    [style.flex-basis]="_getBufferBarFlexBasis()"></div>
-  <!-- Remove the dots outside of buffer mode since they can cause CSP issues (see #28938) -->
-  @if (mode === 'buffer') {
-    <div class="mdc-linear-progress__buffer-dots"></div>
-  }
-</div>
-<div
-  class="mdc-linear-progress__bar mdc-linear-progress__primary-bar"
-  aria-hidden="true"
-  [style.transform]="_getPrimaryBarTransform()">
-  <span class="mdc-linear-progress__bar-inner"></span>
-</div>
-<div class="mdc-linear-progress__bar mdc-linear-progress__secondary-bar" aria-hidden="true">
-  <span class="mdc-linear-progress__bar-inner"></span>
-</div>
-`,
-      styles: [".mat-mdc-progress-bar {\n  --mat-progress-bar-animation-multiplier: 1;\n  display: block;\n  text-align: start;\n}\n.mat-mdc-progress-bar[mode=query] {\n  transform: scaleX(-1);\n}\n.mat-mdc-progress-bar._mat-animation-noopable .mdc-linear-progress__buffer-dots,\n.mat-mdc-progress-bar._mat-animation-noopable .mdc-linear-progress__primary-bar,\n.mat-mdc-progress-bar._mat-animation-noopable .mdc-linear-progress__secondary-bar,\n.mat-mdc-progress-bar._mat-animation-noopable .mdc-linear-progress__bar-inner.mdc-linear-progress__bar-inner {\n  animation: none;\n}\n.mat-mdc-progress-bar._mat-animation-noopable .mdc-linear-progress__primary-bar,\n.mat-mdc-progress-bar._mat-animation-noopable .mdc-linear-progress__buffer-bar {\n  transition: transform 1ms;\n}\n\n.mat-progress-bar-reduced-motion {\n  --mat-progress-bar-animation-multiplier: 2;\n}\n\n.mdc-linear-progress {\n  position: relative;\n  width: 100%;\n  transform: translateZ(0);\n  outline: 1px solid transparent;\n  overflow-x: hidden;\n  transition: opacity 250ms 0ms cubic-bezier(0.4, 0, 0.6, 1);\n  height: max(var(--mat-progress-bar-track-height, 4px), var(--mat-progress-bar-active-indicator-height, 4px));\n}\n@media (forced-colors: active) {\n  .mdc-linear-progress {\n    outline-color: CanvasText;\n  }\n}\n\n.mdc-linear-progress__bar {\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  margin: auto 0;\n  width: 100%;\n  animation: none;\n  transform-origin: top left;\n  transition: transform 250ms 0ms cubic-bezier(0.4, 0, 0.6, 1);\n  height: var(--mat-progress-bar-active-indicator-height, 4px);\n}\n.mdc-linear-progress--indeterminate .mdc-linear-progress__bar {\n  transition: none;\n}\n[dir=rtl] .mdc-linear-progress__bar {\n  right: 0;\n  transform-origin: center right;\n}\n\n.mdc-linear-progress__bar-inner {\n  display: inline-block;\n  position: absolute;\n  width: 100%;\n  animation: none;\n  border-top-style: solid;\n  border-color: var(--mat-progress-bar-active-indicator-color, var(--mat-sys-primary));\n  border-top-width: var(--mat-progress-bar-active-indicator-height, 4px);\n}\n\n.mdc-linear-progress__buffer {\n  display: flex;\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  margin: auto 0;\n  width: 100%;\n  overflow: hidden;\n  height: var(--mat-progress-bar-track-height, 4px);\n  border-radius: var(--mat-progress-bar-track-shape, var(--mat-sys-corner-none));\n}\n\n.mdc-linear-progress__buffer-dots {\n  background-image: radial-gradient(circle, var(--mat-progress-bar-track-color, var(--mat-sys-surface-variant)) calc(var(--mat-progress-bar-track-height, 4px) / 2), transparent 0);\n  background-repeat: repeat-x;\n  background-size: calc(calc(var(--mat-progress-bar-track-height, 4px) / 2) * 5);\n  background-position: left;\n  flex: auto;\n  transform: rotate(180deg);\n  animation: mdc-linear-progress-buffering calc(250ms * var(--mat-progress-bar-animation-multiplier)) infinite linear;\n}\n@media (forced-colors: active) {\n  .mdc-linear-progress__buffer-dots {\n    background-color: ButtonBorder;\n  }\n}\n[dir=rtl] .mdc-linear-progress__buffer-dots {\n  animation: mdc-linear-progress-buffering-reverse calc(250ms * var(--mat-progress-bar-animation-multiplier)) infinite linear;\n  transform: rotate(0);\n}\n\n.mdc-linear-progress__buffer-bar {\n  flex: 0 1 100%;\n  transition: flex-basis 250ms 0ms cubic-bezier(0.4, 0, 0.6, 1);\n  background-color: var(--mat-progress-bar-track-color, var(--mat-sys-surface-variant));\n}\n\n.mdc-linear-progress__primary-bar {\n  transform: scaleX(0);\n}\n.mdc-linear-progress--indeterminate .mdc-linear-progress__primary-bar {\n  left: -145.166611%;\n}\n.mdc-linear-progress--indeterminate.mdc-linear-progress--animation-ready .mdc-linear-progress__primary-bar {\n  animation: mdc-linear-progress-primary-indeterminate-translate calc(2s * var(--mat-progress-bar-animation-multiplier)) infinite linear;\n}\n.mdc-linear-progress--indeterminate.mdc-linear-progress--animation-ready .mdc-linear-progress__primary-bar > .mdc-linear-progress__bar-inner {\n  animation: mdc-linear-progress-primary-indeterminate-scale calc(2s * var(--mat-progress-bar-animation-multiplier)) infinite linear;\n}\n[dir=rtl] .mdc-linear-progress.mdc-linear-progress--animation-ready .mdc-linear-progress__primary-bar {\n  animation-name: mdc-linear-progress-primary-indeterminate-translate-reverse;\n}\n[dir=rtl] .mdc-linear-progress.mdc-linear-progress--indeterminate .mdc-linear-progress__primary-bar {\n  right: -145.166611%;\n  left: auto;\n}\n\n.mdc-linear-progress__secondary-bar {\n  display: none;\n}\n.mdc-linear-progress--indeterminate .mdc-linear-progress__secondary-bar {\n  left: -54.888891%;\n  display: block;\n}\n.mdc-linear-progress--indeterminate.mdc-linear-progress--animation-ready .mdc-linear-progress__secondary-bar {\n  animation: mdc-linear-progress-secondary-indeterminate-translate calc(2s * var(--mat-progress-bar-animation-multiplier)) infinite linear;\n}\n.mdc-linear-progress--indeterminate.mdc-linear-progress--animation-ready .mdc-linear-progress__secondary-bar > .mdc-linear-progress__bar-inner {\n  animation: mdc-linear-progress-secondary-indeterminate-scale calc(2s * var(--mat-progress-bar-animation-multiplier)) infinite linear;\n}\n[dir=rtl] .mdc-linear-progress.mdc-linear-progress--animation-ready .mdc-linear-progress__secondary-bar {\n  animation-name: mdc-linear-progress-secondary-indeterminate-translate-reverse;\n}\n[dir=rtl] .mdc-linear-progress.mdc-linear-progress--indeterminate .mdc-linear-progress__secondary-bar {\n  right: -54.888891%;\n  left: auto;\n}\n\n@keyframes mdc-linear-progress-buffering {\n  from {\n    transform: rotate(180deg) translateX(calc(var(--mat-progress-bar-track-height, 4px) * -2.5));\n  }\n}\n@keyframes mdc-linear-progress-primary-indeterminate-translate {\n  0% {\n    transform: translateX(0);\n  }\n  20% {\n    animation-timing-function: cubic-bezier(0.5, 0, 0.701732, 0.495819);\n    transform: translateX(0);\n  }\n  59.15% {\n    animation-timing-function: cubic-bezier(0.302435, 0.381352, 0.55, 0.956352);\n    transform: translateX(83.67142%);\n  }\n  100% {\n    transform: translateX(200.611057%);\n  }\n}\n@keyframes mdc-linear-progress-primary-indeterminate-scale {\n  0% {\n    transform: scaleX(0.08);\n  }\n  36.65% {\n    animation-timing-function: cubic-bezier(0.334731, 0.12482, 0.785844, 1);\n    transform: scaleX(0.08);\n  }\n  69.15% {\n    animation-timing-function: cubic-bezier(0.06, 0.11, 0.6, 1);\n    transform: scaleX(0.661479);\n  }\n  100% {\n    transform: scaleX(0.08);\n  }\n}\n@keyframes mdc-linear-progress-secondary-indeterminate-translate {\n  0% {\n    animation-timing-function: cubic-bezier(0.15, 0, 0.515058, 0.409685);\n    transform: translateX(0);\n  }\n  25% {\n    animation-timing-function: cubic-bezier(0.31033, 0.284058, 0.8, 0.733712);\n    transform: translateX(37.651913%);\n  }\n  48.35% {\n    animation-timing-function: cubic-bezier(0.4, 0.627035, 0.6, 0.902026);\n    transform: translateX(84.386165%);\n  }\n  100% {\n    transform: translateX(160.277782%);\n  }\n}\n@keyframes mdc-linear-progress-secondary-indeterminate-scale {\n  0% {\n    animation-timing-function: cubic-bezier(0.205028, 0.057051, 0.57661, 0.453971);\n    transform: scaleX(0.08);\n  }\n  19.15% {\n    animation-timing-function: cubic-bezier(0.152313, 0.196432, 0.648374, 1.004315);\n    transform: scaleX(0.457104);\n  }\n  44.15% {\n    animation-timing-function: cubic-bezier(0.257759, -0.003163, 0.211762, 1.38179);\n    transform: scaleX(0.72796);\n  }\n  100% {\n    transform: scaleX(0.08);\n  }\n}\n@keyframes mdc-linear-progress-primary-indeterminate-translate-reverse {\n  0% {\n    transform: translateX(0);\n  }\n  20% {\n    animation-timing-function: cubic-bezier(0.5, 0, 0.701732, 0.495819);\n    transform: translateX(0);\n  }\n  59.15% {\n    animation-timing-function: cubic-bezier(0.302435, 0.381352, 0.55, 0.956352);\n    transform: translateX(-83.67142%);\n  }\n  100% {\n    transform: translateX(-200.611057%);\n  }\n}\n@keyframes mdc-linear-progress-secondary-indeterminate-translate-reverse {\n  0% {\n    animation-timing-function: cubic-bezier(0.15, 0, 0.515058, 0.409685);\n    transform: translateX(0);\n  }\n  25% {\n    animation-timing-function: cubic-bezier(0.31033, 0.284058, 0.8, 0.733712);\n    transform: translateX(-37.651913%);\n  }\n  48.35% {\n    animation-timing-function: cubic-bezier(0.4, 0.627035, 0.6, 0.902026);\n    transform: translateX(-84.386165%);\n  }\n  100% {\n    transform: translateX(-160.277782%);\n  }\n}\n@keyframes mdc-linear-progress-buffering-reverse {\n  from {\n    transform: translateX(-10px);\n  }\n}\n"]
+        role: "progressbar",
+        "[attr.aria-label]": "label() || default_label"
+      }
     }]
-  }], () => [], {
-    color: [{
-      type: Input
-    }],
-    value: [{
-      type: Input,
-      args: [{
-        transform: numberAttribute
-      }]
-    }],
-    bufferValue: [{
-      type: Input,
-      args: [{
-        transform: numberAttribute
-      }]
-    }],
-    animationEnd: [{
-      type: Output
-    }],
-    mode: [{
-      type: Input
-    }]
-  });
+  }], null, { label: [{ type: Input, args: [{ isSignal: true, alias: "label", required: false }] }] });
 })();
-function clamp(v, min = 0, max = 100) {
-  return Math.max(min, Math.min(max, v));
-}
-var MatProgressBarModule = class _MatProgressBarModule {
-  static \u0275fac = function MatProgressBarModule_Factory(__ngFactoryType__) {
-    return new (__ngFactoryType__ || _MatProgressBarModule)();
-  };
-  static \u0275mod = /* @__PURE__ */ \u0275\u0275defineNgModule({
-    type: _MatProgressBarModule,
-    imports: [MatProgressBar],
-    exports: [MatProgressBar, BidiModule]
-  });
-  static \u0275inj = /* @__PURE__ */ \u0275\u0275defineInjector({
-    imports: [BidiModule]
-  });
-};
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(MatProgressBarModule, [{
-    type: NgModule,
-    args: [{
-      imports: [MatProgressBar],
-      exports: [MatProgressBar, BidiModule]
-    }]
-  }], null, null);
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(ProgressBarComponent, { className: "ProgressBarComponent", filePath: "libs/components/src/lib/controls/progress-bar.component.ts", lineNumber: 15 });
 })();
 
 // libs/components/src/lib/service-worker-update-card.component.ts
@@ -876,7 +663,7 @@ var ServiceWorkerUpdateCardComponent = _ServiceWorkerUpdateCardComponent;
 // libs/components/src/lib/global-loading.component.ts
 var NativeDomainOverlayLoaderComponent_Conditional_0_Defer_1_DepsFn = () => [
   /* @ts-ignore */
-  import("./native-domain-overlay.component-S6WSVW55.js").then((m) => m.NativeDomainOverlayComponent)
+  import("./native-domain-overlay.component-G4O7VABP.js").then((m) => m.NativeDomainOverlayComponent)
 ];
 function NativeDomainOverlayLoaderComponent_Conditional_0_Defer_0_Template(rf, ctx) {
   if (rf & 1) {
@@ -940,7 +727,7 @@ function GlobalLoadingComponent_Conditional_2_Conditional_2_Template(rf, ctx) {
     \u0275\u0275text(2);
     \u0275\u0275elementEnd()();
     \u0275\u0275elementStart(3, "div", 8);
-    \u0275\u0275element(4, "mat-progress-bar", 9);
+    \u0275\u0275element(4, "app-progress-bar", 9);
     \u0275\u0275pipe(5, "translate");
     \u0275\u0275elementEnd();
   }
@@ -1001,7 +788,7 @@ var NativeDomainOverlayLoaderComponent = _NativeDomainOverlayLoaderComponent;
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(NativeDomainOverlayLoaderComponent, () => [
     /* @ts-ignore */
-    import("./native-domain-overlay.component-S6WSVW55.js").then((m) => m.NativeDomainOverlayComponent)
+    import("./native-domain-overlay.component-G4O7VABP.js").then((m) => m.NativeDomainOverlayComponent)
   ], (NativeDomainOverlayComponent) => {
     setClassMetadata(NativeDomainOverlayLoaderComponent, [{
       type: Component,
@@ -1131,7 +918,7 @@ _GlobalLoadingComponent.\u0275fac = /* @__PURE__ */ (() => {
     return (\u0275GlobalLoadingComponent_BaseFactory || (\u0275GlobalLoadingComponent_BaseFactory = \u0275\u0275getInheritedFactory(_GlobalLoadingComponent)))(__ngFactoryType__ || _GlobalLoadingComponent);
   };
 })();
-_GlobalLoadingComponent.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _GlobalLoadingComponent, selectors: [["global-loading"]], features: [\u0275\u0275InheritDefinitionFeature], decls: 4, vars: 2, consts: [["role", "alert", 1, "bg-error", "fixed", "top-2", "left-1/2", "z-9999", "-translate-x-1/2", "rounded-3xl", "px-4", "py-2", "text-xs", "text-white", "shadow-sm"], ["loader", "", 1, "bg-base-300", "pointer-events-auto", "fixed", "inset-0", "z-9998", "flex", "flex-col", "items-center", "justify-end", "space-y-2", "p-4", 3, "background-image"], ["loader", "", 1, "bg-base-300", "pointer-events-auto", "fixed", "inset-0", "z-9998", "flex", "flex-col", "items-center", "justify-end", "space-y-2", "p-4"], [1, "border-base-300", "bg-base-100", "w-[24rem]", "max-w-[calc(100vw-2rem)]", "rounded-lg", "border", "p-4", "text-center", "text-xs", "shadow-sm"], ["initialisation-error", "", "role", "alert"], ["type", "button", 1, "bg-primary", "text-primary-content", "mt-3", "rounded", "px-4", "py-2", 3, "click"], [1, "border-base-300", "bg-base-100", "w-[24rem]", "max-w-[calc(100vw-2rem)]", "rounded-lg", "border", "p-2", "text-center", "text-xs", "shadow-sm"], ["role", "status", 1, "text-center", "font-mono"], [1, "border-base-300", "w-[24rem]", "max-w-[calc(100vw-2rem)]", "overflow-hidden", "rounded-full", "border", "shadow-sm"], ["mode", "indeterminate", 1, "scale-150", "rounded-sm"]], template: function GlobalLoadingComponent_Template(rf, ctx) {
+_GlobalLoadingComponent.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _GlobalLoadingComponent, selectors: [["global-loading"]], features: [\u0275\u0275InheritDefinitionFeature], decls: 4, vars: 2, consts: [["role", "alert", 1, "bg-error", "fixed", "top-2", "left-1/2", "z-9999", "-translate-x-1/2", "rounded-3xl", "px-4", "py-2", "text-xs", "text-white", "shadow-sm"], ["loader", "", 1, "bg-base-300", "pointer-events-auto", "fixed", "inset-0", "z-9998", "flex", "flex-col", "items-center", "justify-end", "space-y-2", "p-4", 3, "background-image"], ["loader", "", 1, "bg-base-300", "pointer-events-auto", "fixed", "inset-0", "z-9998", "flex", "flex-col", "items-center", "justify-end", "space-y-2", "p-4"], [1, "border-base-300", "bg-base-100", "w-[24rem]", "max-w-[calc(100vw-2rem)]", "rounded-lg", "border", "p-4", "text-center", "text-xs", "shadow-sm"], ["initialisation-error", "", "role", "alert"], ["type", "button", 1, "bg-primary", "text-primary-content", "mt-3", "rounded", "px-4", "py-2", 3, "click"], [1, "border-base-300", "bg-base-100", "w-[24rem]", "max-w-[calc(100vw-2rem)]", "rounded-lg", "border", "p-2", "text-center", "text-xs", "shadow-sm"], ["role", "status", 1, "text-center", "font-mono"], [1, "border-base-300", "w-[24rem]", "max-w-[calc(100vw-2rem)]", "overflow-hidden", "rounded-full", "border", "shadow-sm"], [1, "scale-150", "rounded-sm"]], template: function GlobalLoadingComponent_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275element(0, "native-domain-overlay-loader");
     \u0275\u0275conditionalCreate(1, GlobalLoadingComponent_Conditional_1_Template, 3, 3, "div", 0);
@@ -1145,8 +932,7 @@ _GlobalLoadingComponent.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent(
     \u0275\u0275conditional(ctx.visible() ? 2 : -1);
   }
 }, dependencies: [
-  MatProgressBarModule,
-  MatProgressBar,
+  ProgressBarComponent,
   NativeDomainOverlayLoaderComponent,
   ServiceWorkerUpdateCardComponent,
   TranslatePipe
@@ -1197,18 +983,17 @@ var GlobalLoadingComponent = _GlobalLoadingComponent;
                     <div
                         class="border-base-300 w-[24rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-full border shadow-sm"
                     >
-                        <mat-progress-bar
-                            mode="indeterminate"
+                        <app-progress-bar
                             class="scale-150 rounded-sm"
                             [attr.aria-label]="'COMMON.LOADING' | translate"
-                        ></mat-progress-bar>
+                        ></app-progress-bar>
                     </div>
                 }
             </div>
         }
         <placeos-service-worker-update-card />
     `, imports: [
-      MatProgressBarModule,
+      ProgressBarComponent,
       NativeDomainOverlayLoaderComponent,
       ServiceWorkerUpdateCardComponent,
       TranslatePipe
@@ -1216,7 +1001,7 @@ var GlobalLoadingComponent = _GlobalLoadingComponent;
   }], null, null);
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(GlobalLoadingComponent, { className: "GlobalLoadingComponent", filePath: "libs/components/src/lib/global-loading.component.ts", lineNumber: 164 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(GlobalLoadingComponent, { className: "GlobalLoadingComponent", filePath: "libs/components/src/lib/global-loading.component.ts", lineNumber: 163 });
 })();
 
 // libs/components/src/lib/unauthorised.component.ts
@@ -1436,6 +1221,55 @@ var AuthorisedUserGuard = _AuthorisedUserGuard;
     }]
   }], null, null);
 })();
+
+// libs/components/src/lib/controls/ripple.ts
+var RIPPLE_MS = 500;
+var _installed = /* @__PURE__ */ new WeakSet();
+var _timers = /* @__PURE__ */ new WeakMap();
+function installRipple(doc) {
+  var _a, _b;
+  if (_installed.has(doc))
+    return;
+  _installed.add(doc);
+  const reduce_motion = (_b = (_a = doc.defaultView) == null ? void 0 : _a.matchMedia) == null ? void 0 : _b.call(_a, "(prefers-reduced-motion: reduce)");
+  doc.addEventListener("pointerdown", (event) => {
+    var _a2;
+    const target = event.target;
+    const host = (_a2 = target == null ? void 0 : target.closest) == null ? void 0 : _a2.call(target, "[ripple]");
+    if (!host || host.getAttribute("ripple") === "false" || host.matches(':disabled, [disabled]:not([disabled="false"])') || (reduce_motion == null ? void 0 : reduce_motion.matches)) {
+      return;
+    }
+    const rect = host.getBoundingClientRect();
+    const size = Math.hypot(rect.width, rect.height) * 2;
+    host.style.setProperty("--ripple-size", `${size}px`);
+    host.style.setProperty("--ripple-x", `${event.clientX - rect.left - size / 2}px`);
+    host.style.setProperty("--ripple-y", `${event.clientY - rect.top - size / 2}px`);
+    host.classList.remove("rippling");
+    void host.offsetWidth;
+    host.classList.add("rippling");
+    clearTimeout(_timers.get(host));
+    _timers.set(host, setTimeout(() => host.classList.remove("rippling"), RIPPLE_MS));
+  }, { passive: true });
+}
+
+// libs/components/src/lib/controls/provide-controls.ts
+function provideControls() {
+  return makeEnvironmentProviders([
+    provideEnvironmentInitializer(() => {
+      installRipple(inject(DOCUMENT));
+      const injector = inject(EnvironmentInjector);
+      const watcher = effect(() => {
+        if (!toasts().length)
+          return;
+        watcher.destroy();
+        import("./toast-outlet-I2BRF5EV.js").then(({ attachToastOutlet }) => attachToastOutlet(injector), (error) => console.error("Failed to load the toasts", error));
+      }, __spreadProps(__spreadValues({}, ngDevMode ? { debugName: "watcher" } : (
+        /* istanbul ignore next */
+        {}
+      )), { injector }));
+    })
+  ]);
+}
 
 // libs/mocks/src/lib/session.ts
 var MOCK_SESSION_PREFIX = "PLACEOS.mock.";
@@ -8923,27 +8757,27 @@ Plug your laptop into the HDMI to stream it to the screen, or access the CMS to 
    * be interacting with an audio DSP to add a microphone feed to an output zone, or
    * connecting a USB HID input device with a specific output.
    **/
-  $route(input, output) {
-    if (this.inputs.includes(input) && this.outputs.includes(output)) {
-      this.$updateState(input, {
+  $route(input2, output) {
+    if (this.inputs.includes(input2) && this.outputs.includes(output)) {
+      this.$updateState(input2, {
         routes: unique([
-          ...this.input_list[input].routes || [],
+          ...this.input_list[input2].routes || [],
           output
         ])
       });
       this.$updateState(output, {
-        source: input,
-        following: input
+        source: input2,
+        following: input2
       });
     }
   }
   /** Connect a signal source to every output */
-  $route_all(input) {
-    this.outputs.forEach((output) => this.$route(input, output));
+  $route_all(input2) {
+    this.outputs.forEach((output) => this.$route(input2, output));
   }
   /** Set the input that the panel shows controls for */
-  $selected_input(input) {
-    this.selected_input = input;
+  $selected_input(input2) {
+    this.selected_input = input2;
   }
   /**
    * Remove a signal source from a signal output.
@@ -8952,12 +8786,12 @@ Plug your laptop into the HDMI to stream it to the screen, or access the CMS to 
    **/
   $unroute(output) {
     var _a;
-    const input = (_a = this.output_list[output]) == null ? void 0 : _a.source;
-    if (!input)
+    const input2 = (_a = this.output_list[output]) == null ? void 0 : _a.source;
+    if (!input2)
       return;
-    if (this.input_list[input]) {
-      this.$updateState(input, {
-        routes: (this.input_list[input].routes || []).filter((_) => _ !== output)
+    if (this.input_list[input2]) {
+      this.$updateState(input2, {
+        routes: (this.input_list[input2].routes || []).filter((_) => _ !== output)
       });
     }
     this.$updateState(output, { source: "", following: "" });
@@ -10184,13 +10018,13 @@ var PaymentsModule = class {
   $list_products(query) {
     return this._products.filter((p) => (query.include_inactive || p.active) && (!query.resource_type || p.resource_type === query.resource_type));
   }
-  $save_product(input) {
-    const existing = this._products.find((_) => _.id === input.id);
+  $save_product(input2) {
+    const existing = this._products.find((_) => _.id === input2.id);
     if (existing) {
-      Object.assign(existing, input, { updated_at: now2() });
+      Object.assign(existing, input2, { updated_at: now2() });
       return existing;
     }
-    const item = product(__spreadProps(__spreadValues({}, input), { id: `prod-${randomString(8)}` }));
+    const item = product(__spreadProps(__spreadValues({}, input2), { id: `prod-${randomString(8)}` }));
     this._products.push(item);
     return item;
   }
@@ -11139,7 +10973,7 @@ function controlRemoteSetup(router) {
 // apps/control/src/app/app.component.ts
 var AppComponent_Defer_2_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-DR4KJMT7.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-BJZL2TKV.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
 function AppComponent_Defer_0_Template(rf, ctx) {
   if (rf & 1) {
@@ -11183,7 +11017,7 @@ var AppComponent = _AppComponent;
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-DR4KJMT7.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-BJZL2TKV.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -11256,28 +11090,29 @@ var routes = [
   { path: "unauthorised", component: UnauthorisedComponent },
   {
     path: "bootstrap",
-    loadComponent: () => import("./bootstrap.component-Q6Q6XXF5.js").then((m) => m.BootstrapComponent),
+    loadComponent: () => import("./bootstrap.component-OGDHB7FH.js").then((m) => m.BootstrapComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "panel/:system",
-    loadComponent: () => import("./main-view.component-IK4EMUU6.js").then((m) => m.ControlMainViewComponent),
+    loadComponent: () => import("./main-view.component-RU24BLJS.js").then((m) => m.ControlMainViewComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     matcher: tabbedRouteMatcher,
-    loadComponent: () => import("./tabbed-view.component-EDKLHGZV.js").then((m) => m.ControlTabbedViewComponent),
+    loadComponent: () => import("./tabbed-view.component-WS6QBFDH.js").then((m) => m.ControlTabbedViewComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "panel/:system/call",
-    loadComponent: () => import("./video-call-view.component-MM4SSYEA.js").then((m) => m.ControlVideoCallViewComponent),
+    loadComponent: () => import("./video-call-view.component-N42SCDTZ.js").then((m) => m.ControlVideoCallViewComponent),
     canActivate: [AuthorisedUserGuard]
   },
   { path: "**", redirectTo: "bootstrap" }
 ];
 bootstrapApplication(AppComponent, {
   providers: [
+    provideControls(),
     provideZonelessChangeDetection(),
     provideRouter(
       routes,
@@ -11299,5 +11134,5 @@ bootstrapApplication(AppComponent, {
     }
   ]
 }).catch((err) => console.error(err));
-//# debugId=a779d2c8-4990-54f1-b312-a9425dfa3ef2
+//# debugId=9506fa1a-8580-5242-9745-93cdd77bb709
 //# sourceMappingURL=main.js.map
