@@ -18,40 +18,6 @@ export const MAP_ZOOM_STEP = 1.25;
                     view-group
                     class="bg-base-100 divide-base-300 border-base-300 flex flex-col divide-y overflow-hidden rounded-lg border shadow-md"
                 >
-                    <button
-                        icon
-                        ripple
-                        toggle-3d
-                        [appTooltip]="
-                            (loading3d()
-                                ? 'EXPLORE.VIEW_3D_LOADING'
-                                : mode() === '3d'
-                                  ? 'EXPLORE.VIEW_2D'
-                                  : 'EXPLORE.VIEW_3D'
-                            ) | translate
-                        "
-                        [attr.aria-label]="
-                            (loading3d()
-                                ? 'EXPLORE.VIEW_3D_LOADING'
-                                : mode() === '3d'
-                                  ? 'EXPLORE.VIEW_2D'
-                                  : 'EXPLORE.VIEW_3D'
-                            ) | translate
-                        "
-                        [attr.aria-busy]="loading3d()"
-                        appTooltipPosition="left"
-                        class="hover:bg-base-200 text-sm font-semibold"
-                        (click)="
-                            mode.set(mode() === '3d' ? '2d' : '3d');
-                            $event.stopPropagation()
-                        "
-                    >
-                        @if (loading3d()) {
-                            <app-spinner class="mx-auto" [diameter]="16" />
-                        } @else {
-                            {{ mode() === '3d' ? '2D' : '3D' }}
-                        }
-                    </button>
                     <!-- The 3D controls do nothing until the 3D view is on show -->
                     @if (mode() === '3d' && !loading3d()) {
                         <button
@@ -112,6 +78,41 @@ export const MAP_ZOOM_STEP = 1.25;
                             <icon>rotate_right</icon>
                         </button>
                     }
+                    <!-- The toggle sits last so it keeps its place when the 3D controls show -->
+                    <button
+                        icon
+                        ripple
+                        toggle-3d
+                        [appTooltip]="
+                            (loading3d()
+                                ? 'EXPLORE.VIEW_3D_LOADING'
+                                : mode() === '3d'
+                                  ? 'EXPLORE.VIEW_2D'
+                                  : 'EXPLORE.VIEW_3D'
+                            ) | translate
+                        "
+                        [attr.aria-label]="
+                            (loading3d()
+                                ? 'EXPLORE.VIEW_3D_LOADING'
+                                : mode() === '3d'
+                                  ? 'EXPLORE.VIEW_2D'
+                                  : 'EXPLORE.VIEW_3D'
+                            ) | translate
+                        "
+                        [attr.aria-busy]="loading3d()"
+                        appTooltipPosition="left"
+                        class="hover:bg-base-200 text-sm font-semibold"
+                        (click)="
+                            mode.set(mode() === '3d' ? '2d' : '3d');
+                            $event.stopPropagation()
+                        "
+                    >
+                        @if (loading3d()) {
+                            <app-spinner class="mx-auto" [diameter]="16" />
+                        } @else {
+                            {{ mode() === '3d' ? '2D' : '3D' }}
+                        }
+                    </button>
                 </div>
             }
             <div
