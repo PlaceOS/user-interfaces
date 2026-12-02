@@ -64,6 +64,8 @@ const echoBookingCreate = (id: number) =>
 
 /** Result of a call that the API refused with a 400 */
 const HTTP_400 = httpFailure(400);
+/** Result of a call that the API refused with a 404 */
+const HTTP_404 = httpFailure(404);
 
 /** Body of each booking create call */
 const createdBookings = () =>
@@ -832,24 +834,72 @@ describe('EventFormService', () => {
         });
     });
 
-    it('should use the current user as booking rule host when enabled', async () => {
-        const settings = TestBed.inject(SettingsService) as any;
-        settings.get.mockImplementation((key: string) =>
-            key === 'app.events.force_current_user_for_booking_rules'
-                ? true
-                : undefined,
-        );
-        const user_pipe = (service as any)._user_pipe;
-        const transform_spy = vi
-            .spyOn(user_pipe, 'transform')
-            .mockResolvedValue({ email: 'other@example.com' });
+    describe('booking rule host', () => {
+        /** Settings with force_current_user_for_booking_rules set to `force` */
+        const forceCurrentUser = (force: boolean) =>
+            (TestBed.inject(SettingsService) as any).get.mockImplementation(
+                (key: string) =>
+                    key === 'app.events.force_current_user_for_booking_rules'
+                        ? force
+                        : undefined,
+            );
 
-        const host = await (service as any)._bookingRulesHost(
-            'other@example.com',
-        );
+        it('should use the current user when enabled', async () => {
+            forceCurrentUser(true);
 
-        expect(host.email).toBe(currentUser().email);
-        expect(transform_spy).not.toHaveBeenCalled();
+            const host = await (service as any)._bookingRulesHost(
+                'other@example.com',
+            );
+
+            expect(host.email).toBe(currentUser().email);
+            expect(ts_client.users.show).not.toHaveBeenCalled();
+        });
+
+        it('should use the current user when the host is the current user', async () => {
+            forceCurrentUser(false);
+
+            const host = await (service as any)._bookingRulesHost(
+                currentUser().email,
+            );
+
+            expect(host).toBe(currentUser());
+            expect(ts_client.users.show).not.toHaveBeenCalled();
+        });
+
+        it('should use the groups of the engine user for another host', async () => {
+            forceCurrentUser(false);
+            vi.mocked(ts_client.users.show).mockResolvedValueOnce(
+                mockReply(
+                    mockData(ts_client.User, {
+                        email: 'other@example.com',
+                        groups: ['delegates'],
+                    }),
+                ),
+            );
+
+            const host = await (service as any)._bookingRulesHost(
+                'other@example.com',
+            );
+
+            expect(ts_client.users.show).toHaveBeenCalledWith({
+                id: 'other@example.com',
+            });
+            expect(host.groups).toEqual(['delegates']);
+        });
+
+        it('should use the email alone when the host lookup fails', async () => {
+            forceCurrentUser(false);
+            vi.mocked(ts_client.users.show).mockResolvedValueOnce(HTTP_404);
+
+            const host = await (service as any)._bookingRulesHost(
+                'other@example.com',
+            );
+
+            expect(host).toEqual({
+                email: 'other@example.com',
+                name: 'other@example.com',
+            });
+        });
     });
 
     describe('room capacity filter', () => {

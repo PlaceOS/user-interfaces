@@ -40,7 +40,7 @@ import {
     User,
     user_group_names,
 } from '@placeos/common';
-import { metadata } from '@placeos/ts-client';
+import { metadata, users } from '@placeos/ts-client';
 import { orThrow } from '@placeos/ts-client/compat';
 
 import { Dialog } from '@angular/cdk/dialog';
@@ -62,7 +62,6 @@ import {
 } from 'libs/payments/src/lib/payment-line-items';
 import type { Payment } from 'libs/payments/src/lib/payment.types';
 import { PaymentsService } from 'libs/payments/src/lib/payments.service';
-import { UserPipe } from 'libs/users/src/lib/user.pipe';
 import { CalendarService } from './calendar.service';
 import {
     attendeeFlagsFrom,
@@ -135,7 +134,6 @@ export class EventFormService extends AsyncHandler {
     private _calendar = inject(CalendarService);
     private _dialog = inject(Dialog);
     private _injector = inject(Injector);
-    private _user_pipe = new UserPipe();
 
     private get timezone() {
         if (multipleSpacesEnabled(this._settings)) {
@@ -1482,6 +1480,11 @@ export class EventFormService extends AsyncHandler {
         );
     }
 
+    /**
+     * The user whose groups the booking rules check. Another host is read
+     * from the engine users API, because only the engine user has the
+     * PlaceOS groups that the rule conditions name.
+     */
     private async _bookingRulesHost(host: string) {
         const current_user = currentUser();
         if (
@@ -1492,8 +1495,9 @@ export class EventFormService extends AsyncHandler {
         ) {
             return current_user;
         }
-        return this._user_pipe
-            .transform(host)
+        return users
+            .show({ id: host })
+            .then(orThrow)
             .catch(() => ({ email: host, name: host }));
     }
 
