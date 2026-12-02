@@ -239,6 +239,8 @@ const LABEL_SPAN = 0.12;
 const MARK_SIZE_RANGE = 4;
 /** Furthest apart the sides of two boxes that count as the same are, as a share of the shorter side */
 const BOX_TOLERANCE = 0.1;
+/** Most two stroke widths drawn with the same pen differ, as a share of the wider */
+const PEN_TOLERANCE = 0.1;
 
 /** The kind a layer or element name suggests, or `null`. */
 export function kindFromName(
@@ -301,6 +303,16 @@ function covers(outer: MapShape, inner: MapShape): boolean {
         x < outer.bbox[2] &&
         y > outer.bbox[1] &&
         y < outer.bbox[3]
+    );
+}
+
+/** Whether one element's bounding box is wholly inside another's. */
+function holds(outer: MapShape, inner: MapShape): boolean {
+    return (
+        inner.bbox[0] >= outer.bbox[0] &&
+        inner.bbox[1] >= outer.bbox[1] &&
+        inner.bbox[2] <= outer.bbox[2] &&
+        inner.bbox[3] <= outer.bbox[3]
     );
 }
 
@@ -536,6 +548,38 @@ export function detectMap3D(
         ) {
             kinds.set(shape.element, 'flat');
         }
+    }
+
+    // Labels are drawn filled. A line in a label layer that is not inside
+    // a filled label, such as the walls of a room drawn with the icons, is
+    // not part of a label. It is a wall when the walls are drawn with the
+    // same pen, or else stays on the floor.
+    const filled_labels = labels.filter(
+        (shape) =>
+            kinds.get(shape.element) === 'label' &&
+            shape.has_fill &&
+            fillOpacity(shape) >= MIN_OPACITY,
+    );
+    const penOf = (shape: MapShape) =>
+        map.styles.inherited(shape.element, 'stroke', '');
+    const wall_pens = shapes.filter(
+        (shape) => kinds.get(shape.element) === 'wall' && shape.has_stroke,
+    );
+    const samePen = (a: MapShape, b: MapShape) =>
+        penOf(a) === penOf(b) &&
+        Math.abs(a.stroke_width - b.stroke_width) <=
+            Math.max(a.stroke_width, b.stroke_width) * PEN_TOLERANCE;
+    for (const shape of labels) {
+        if (
+            kinds.get(shape.element) !== 'label' ||
+            shape.has_fill ||
+            !shape.has_stroke ||
+            filled_labels.some((label) => holds(label, shape))
+        ) {
+            continue;
+        }
+        const is_wall = wall_pens.some((wall) => samePen(wall, shape));
+        kinds.set(shape.element, is_wall ? 'wall' : 'flat');
     }
     for (const text of Array.from(svg.querySelectorAll('text'))) {
         kinds.set(text, 'label');

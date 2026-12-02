@@ -96,8 +96,24 @@ describe('detectMap3D', () => {
         expect(kindOf(map.svg, '#frame')).toBe('flat');
         expect(kindOf(map.svg, '#badge')).toBe('label');
         expect(kindOf(map.svg, '#glyph')).toBe('label');
-        expect(kindOf(map.svg, '#line')).toBe('label');
+        expect(kindOf(map.svg, '#line')).toBe('flat');
         expect(kindOf(map.svg, '#ghost')).toBe('label');
+    });
+
+    it('raises lines drawn in a label layer with the pen of the walls', () => {
+        const map =
+            parseMap(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">
+            <g id="walls"><path d="M0 0 h400" fill="none" stroke="#06a" stroke-width="2"/></g>
+            <g id="icons">
+                <path id="room" d="M100 50 h80 v60 h-80 z" fill="none" stroke="#06a" stroke-width="2"/>
+                <circle id="badge" cx="140" cy="80" r="6" fill="#06a"/>
+                <path id="arrow" d="M137 80 h6" fill="none" stroke="#fff" stroke-width="2"/>
+            </g>
+        </svg>`);
+        detectMap3D(map);
+        expect(kindOf(map.svg, '#room')).toBe('wall');
+        expect(kindOf(map.svg, '#badge')).toBe('label');
+        expect(kindOf(map.svg, '#arrow')).toBe('label');
     });
 
     it('keeps a group named for its room inside a label layer as labels', () => {
