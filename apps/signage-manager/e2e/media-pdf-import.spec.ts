@@ -361,11 +361,14 @@ test.describe('US-SGM-004: Import PDF Pages as Images', () => {
                 buffer: Buffer.from('not a pdf'),
             });
 
-        await expect(page.getByText(/could not read broken\.pdf/i)).toBeVisible(
-            {
-                timeout: 15000,
-            },
-        );
+        // The screen reader announcer holds the same text, so read the toast
+        await expect(
+            page.locator('.toast-message', {
+                hasText: /could not read broken\.pdf/i,
+            }),
+        ).toBeVisible({
+            timeout: 15000,
+        });
         await expect(page.getByRole('dialog')).toHaveCount(0);
     });
 });

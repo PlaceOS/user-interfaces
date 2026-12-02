@@ -80,8 +80,10 @@ async function visitor(page: Page, audit: Audit, overrides: Settings) {
 // visitor-flow-details renders the start time as <a-time-field name="time">.
 const timeField = (form: InviteVisitorForm) =>
     form.root.locator('a-time-field[name="time"]');
+// The zone label is in the trigger button. The field's error slot below it is
+// also `.text-xs`.
 const timezoneLabel = (form: InviteVisitorForm) =>
-    timeField(form).locator('.text-xs');
+    timeField(form).locator('button[time-field] .text-xs');
 
 test('visitors.use_building_timezone false leaves the time field in the browser zone', async ({
     staffPage,

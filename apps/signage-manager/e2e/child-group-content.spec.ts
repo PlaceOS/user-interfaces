@@ -90,7 +90,7 @@ test('toggles descendant media and playlists within the selected group', async (
     await expect(toggle).toHaveCount(0);
     await breadcrumbs.getByRole('button', { name: 'All Groups' }).click();
     await expect(checkbox).toHaveCount(0);
-    await dialog.getByRole('button', { name: 'Campus' }).click();
+    await dialog.getByRole('button', { name: 'Campus', exact: true }).click();
 
     await expect(current_group).toBeVisible();
     await expect(toggle).toHaveAttribute('aria-pressed', 'false');
@@ -116,7 +116,10 @@ test('toggles descendant media and playlists within the selected group', async (
     );
 
     await page.getByRole('button', { name: 'Folders', exact: true }).click();
-    await expect(media.getByText('lobby-tag', { exact: true })).toBeVisible();
+    // The tag also shows on each media card until the folders render
+    await expect(
+        media.getByRole('button', { name: 'lobby-tag 3 items', exact: true }),
+    ).toBeVisible();
     await page.getByRole('button', { name: 'Grid view' }).click();
 
     await desktopNavLink(page, '/playlists').click();
@@ -171,7 +174,7 @@ test('renames and removes a media tag across the selected group and its descenda
     const dialog = page.getByRole('dialog');
     const media = page.locator('media-list');
     await breadcrumbs.getByRole('button', { name: 'All Groups' }).click();
-    await dialog.getByRole('button', { name: 'Campus' }).click();
+    await dialog.getByRole('button', { name: 'Campus', exact: true }).click();
     await breadcrumbs.getByRole('button', { name: INCLUDE_CHILDREN }).click();
     await page.getByRole('button', { name: 'Folders', exact: true }).click();
 
@@ -211,7 +214,7 @@ test('renames and removes a media tag across the selected group and its descenda
         .click();
     await dialog.getByRole('button', { name: 'All Groups' }).click();
     await page.getByRole('button', { name: 'Folders', exact: true }).click();
-    await media.getByText('lobby-tag', { exact: true }).click();
+    await media.getByRole('button', { name: /^lobby-tag \d+ items?$/ }).click();
     await expect(
         media.getByText('Events media', { exact: true }),
     ).toBeVisible();

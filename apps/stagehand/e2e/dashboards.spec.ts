@@ -160,9 +160,7 @@ test.describe('US-SM-009: Edit Dashboard', () => {
         const row_count = await getTableRowCount(page);
         if (row_count > 0) {
             const edit_link = page
-                .locator(
-                    'simple-table a[routerLink*="manage"]:has(icon:has-text("edit"))',
-                )
+                .getByRole('link', { name: /^Edit dashboard / })
                 .first();
             await edit_link.click();
             await page.waitForTimeout(500);

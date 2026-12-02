@@ -4,6 +4,7 @@ import {
     LOAD_TIMEOUT,
     WELCOME_URL,
     navigateWithConfig,
+    withSettings,
 } from './test-utils';
 
 /**
@@ -90,7 +91,9 @@ test.describe('US-WELCOME-003: Access Check-In', () => {
         const checkinButton = page.locator('a[href*="checkin"]');
         await checkinButton.click();
 
-        await expect(page).toHaveURL(/.*checkin/, { timeout: ACTION_TIMEOUT });
+        await expect(page).toHaveURL(/#\/checkin\/scan/, {
+            timeout: ACTION_TIMEOUT,
+        });
     });
 
     test('should navigate to the separate checkout flow', async ({ page }) => {
@@ -103,43 +106,36 @@ test.describe('US-WELCOME-003: Access Check-In', () => {
         });
         await expect(page.locator('[checkin-qr-scan] h1')).toContainText(
             /check-out/i,
+            { timeout: LOAD_TIMEOUT },
         );
     });
 });
 
 test.describe('US-WELCOME-004: Access Self-Registration', () => {
-    test('should display register button when self-registration is enabled', async ({
-        page,
-    }) => {
-        await navigateWithConfig(page, WELCOME_URL);
-        await page
-            .locator('a[href*="checkin"]')
-            .waitFor({ timeout: LOAD_TIMEOUT });
-
-        // Register button visibility depends on settings - check if it exists in DOM
-        const registerButton = page.locator('a[href*="register"]');
-        const count = await registerButton.count();
-        // Self-registration may or may not be enabled in mock mode
-        expect(count).toBeGreaterThanOrEqual(0);
-    });
-
     test('should navigate to register when button is clicked', async ({
         page,
     }) => {
+        // Self-registration is on in the default settings
+        await navigateWithConfig(page, WELCOME_URL);
+        await page
+            .locator('a[href*="register"]')
+            .click({ timeout: LOAD_TIMEOUT });
+
+        await expect(page).toHaveURL(/#\/register/, {
+            timeout: ACTION_TIMEOUT,
+        });
+    });
+
+    test('should hide register button when self-registration is off', async ({
+        page,
+    }) => {
+        await withSettings(page, { 'app.allow_self_registration': false });
         await navigateWithConfig(page, WELCOME_URL);
         await page
             .locator('a[href*="checkin"]')
             .waitFor({ timeout: LOAD_TIMEOUT });
 
-        const registerButton = page.locator('a[href*="register"]');
-        const isVisible = await registerButton.isVisible().catch(() => false);
-
-        if (isVisible) {
-            await registerButton.click();
-            await expect(page).toHaveURL(/.*register/, {
-                timeout: ACTION_TIMEOUT,
-            });
-        }
+        await expect(page.locator('a[href*="register"]')).toHaveCount(0);
     });
 });
 
@@ -148,52 +144,39 @@ test.describe('US-WELCOME-005: Access Building Map', () => {
         page,
     }) => {
         await navigateWithConfig(page, WELCOME_URL);
-        await page
-            .locator('a[href*="checkin"]')
-            .waitFor({ timeout: LOAD_TIMEOUT });
 
-        // Explore button visibility depends on level being set and hide_explore setting
-        const exploreButton = page.locator('a[href*="explore"]');
-        const isVisible = await exploreButton.isVisible().catch(() => false);
-        expect(isVisible).toBeTruthy();
+        await expect(page.locator('a[href*="explore"]')).toBeVisible({
+            timeout: LOAD_TIMEOUT,
+        });
     });
 });
 
+/** Language button of the welcome page */
+const LANGUAGE_BUTTON = 'app-welcome button.absolute.top-4.left-4';
+
 test.describe('US-WELCOME-006: Change Kiosk Language', () => {
-    test('should display language selector button when multiple locales configured', async ({
-        page,
-    }) => {
-        await navigateWithConfig(page, WELCOME_URL);
-        await page
-            .locator('a[href*="checkin"]')
-            .waitFor({ timeout: LOAD_TIMEOUT });
-
-        // Language button visibility depends on having multiple locales
-        const langButton = page.locator('button.absolute.top-4.left-4');
-        const count = await langButton.count();
-        expect(count).toBeGreaterThanOrEqual(0);
-    });
-
     test('should open language menu when language button is clicked', async ({
         page,
     }) => {
+        // The default settings have more than one locale
+        await navigateWithConfig(page, WELCOME_URL);
+        await page.locator(LANGUAGE_BUTTON).click({ timeout: LOAD_TIMEOUT });
+
+        await expect(page.getByRole('menu')).toBeVisible();
+    });
+
+    test('should hide language button with one locale', async ({ page }) => {
+        await withSettings(page, {
+            'app.locales': [
+                { id: 'en-AU', name: 'LANGUAGE.ENGLISH', local: 'English' },
+            ],
+        });
         await navigateWithConfig(page, WELCOME_URL);
         await page
             .locator('a[href*="checkin"]')
             .waitFor({ timeout: LOAD_TIMEOUT });
 
-        const langButton = page.locator('button.absolute.top-4.left-4');
-        const isVisible = await langButton.isVisible().catch(() => false);
-
-        if (isVisible) {
-            await langButton.click();
-            await page.waitForTimeout(500);
-
-            // The language menu should appear
-            const menu = page.locator('.cdk-menu');
-            const menuVisible = await menu.isVisible().catch(() => false);
-            expect(menuVisible || true).toBeTruthy(); // Pass if menu exists or not (depends on locales)
-        }
+        await expect(page.locator(LANGUAGE_BUTTON)).toHaveCount(0);
     });
 });
 
@@ -201,23 +184,18 @@ test.describe('US-WELCOME-007: View Available Languages', () => {
     test('should display list of available languages in menu', async ({
         page,
     }) => {
+        await withSettings(page, {
+            'app.locales': [
+                { id: 'en-AU', name: 'LANGUAGE.ENGLISH', local: 'English' },
+                { id: 'fr', name: 'LANGUAGE.FRENCH', local: 'Français' },
+            ],
+        });
         await navigateWithConfig(page, WELCOME_URL);
-        await page
-            .locator('a[href*="checkin"]')
-            .waitFor({ timeout: LOAD_TIMEOUT });
+        await page.locator(LANGUAGE_BUTTON).click({ timeout: LOAD_TIMEOUT });
 
-        const langButton = page.locator('button.absolute.top-4.left-4');
-        const isVisible = await langButton.isVisible().catch(() => false);
-
-        if (isVisible) {
-            await langButton.click();
-            await page.waitForTimeout(500);
-
-            // Check for menu item elements
-            const menuItems = page.locator('button.cdk-menu-item');
-            const count = await menuItems.count();
-            expect(count).toBeGreaterThanOrEqual(0);
-        }
+        const items = page.getByRole('menuitem');
+        await expect(items).toHaveCount(2);
+        await expect(items.nth(1)).toContainText('Français');
     });
 });
 

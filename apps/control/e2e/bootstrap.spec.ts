@@ -9,6 +9,11 @@ const MOCK_SYSTEM_ID = 'space-1';
 const BOOTSTRAP_URL = '/#/bootstrap';
 const TABBED_URL = `/#/tabbed/${MOCK_SYSTEM_ID}`;
 const LOAD_TIMEOUT = 30000;
+/**
+ * The setup card. The `[app-bootstrap]` host has no size of its own, as the
+ * shared setup screen fills the page with an absolute layer.
+ */
+const BOOTSTRAP_CARD = '[app-bootstrap] [form]';
 
 test.describe('US-001: Initial Room Setup', () => {
     test.beforeEach(async ({ page }) => {
@@ -22,7 +27,7 @@ test.describe('US-001: Initial Room Setup', () => {
     }) => {
         await page.goto(`${BOOTSTRAP_URL}?mock=true`);
 
-        const bootstrap = page.locator('[app-bootstrap]');
+        const bootstrap = page.locator(BOOTSTRAP_CARD);
         await expect(bootstrap).toBeVisible({ timeout: LOAD_TIMEOUT });
     });
 
@@ -30,9 +35,7 @@ test.describe('US-001: Initial Room Setup', () => {
         page,
     }) => {
         await page.goto(`${BOOTSTRAP_URL}?mock=true`);
-        await page
-            .locator('[app-bootstrap]')
-            .waitFor({ timeout: LOAD_TIMEOUT });
+        await page.locator(BOOTSTRAP_CARD).waitFor({ timeout: LOAD_TIMEOUT });
 
         const searchInput = page.locator('#system-bootstrap-id');
         await expect(searchInput).toBeVisible();
@@ -40,9 +43,7 @@ test.describe('US-001: Initial Room Setup', () => {
 
     test('should display submit button', async ({ page }) => {
         await page.goto(`${BOOTSTRAP_URL}?mock=true`);
-        await page
-            .locator('[app-bootstrap]')
-            .waitFor({ timeout: LOAD_TIMEOUT });
+        await page.locator(BOOTSTRAP_CARD).waitFor({ timeout: LOAD_TIMEOUT });
 
         const submitButton = page.locator('[app-bootstrap] button[btn]');
         await expect(submitButton).toBeVisible();
@@ -52,9 +53,7 @@ test.describe('US-001: Initial Room Setup', () => {
         page,
     }) => {
         await page.goto(`${BOOTSTRAP_URL}?mock=true`);
-        await page
-            .locator('[app-bootstrap]')
-            .waitFor({ timeout: LOAD_TIMEOUT });
+        await page.locator(BOOTSTRAP_CARD).waitFor({ timeout: LOAD_TIMEOUT });
 
         const autocomplete = page.locator('app-autocomplete');
         await expect(autocomplete).toBeAttached();
@@ -64,9 +63,7 @@ test.describe('US-001: Initial Room Setup', () => {
         page,
     }) => {
         await page.goto(`${BOOTSTRAP_URL}?mock=true`);
-        await page
-            .locator('[app-bootstrap]')
-            .waitFor({ timeout: LOAD_TIMEOUT });
+        await page.locator(BOOTSTRAP_CARD).waitFor({ timeout: LOAD_TIMEOUT });
 
         const searchInput = page.locator('#system-bootstrap-id');
         await searchInput.fill('Meeting');
@@ -82,9 +79,7 @@ test.describe('US-001: Initial Room Setup', () => {
         page,
     }) => {
         await page.goto(`${BOOTSTRAP_URL}?mock=true`);
-        await page
-            .locator('[app-bootstrap]')
-            .waitFor({ timeout: LOAD_TIMEOUT });
+        await page.locator(BOOTSTRAP_CARD).waitFor({ timeout: LOAD_TIMEOUT });
 
         const submitButton = page.locator('[app-bootstrap] button[btn]');
         await expect(submitButton).toBeDisabled();
@@ -94,9 +89,7 @@ test.describe('US-001: Initial Room Setup', () => {
         page,
     }) => {
         await page.goto(`${BOOTSTRAP_URL}?mock=true`);
-        await page
-            .locator('[app-bootstrap]')
-            .waitFor({ timeout: LOAD_TIMEOUT });
+        await page.locator(BOOTSTRAP_CARD).waitFor({ timeout: LOAD_TIMEOUT });
 
         const searchInput = page.locator('#system-bootstrap-id');
         await searchInput.fill(MOCK_SYSTEM_ID);
@@ -139,11 +132,11 @@ test.describe('US-001: Initial Room Setup', () => {
 
         // Reload and check if auto-loads
         await page.goto('/?mock=true');
-        await page.waitForTimeout(2000);
 
         // Should auto-redirect to the stored system
-        const url = page.url();
-        expect(url).toContain(MOCK_SYSTEM_ID);
+        await expect(page).toHaveURL(new RegExp(MOCK_SYSTEM_ID), {
+            timeout: LOAD_TIMEOUT,
+        });
     });
 });
 
@@ -159,7 +152,7 @@ test.describe('US-002: Change Room Assignment', () => {
         await page.waitForTimeout(1000);
 
         await page.goto(`${BOOTSTRAP_URL}?mock=true`);
-        await expect(page.locator('[app-bootstrap]')).toBeVisible({
+        await expect(page.locator(BOOTSTRAP_CARD)).toBeVisible({
             timeout: LOAD_TIMEOUT,
         });
     });
@@ -175,7 +168,7 @@ test.describe('US-002: Change Room Assignment', () => {
         await page.goto(`${BOOTSTRAP_URL}?mock=true`);
 
         // Should show bootstrap screen, not auto-redirect
-        await expect(page.locator('[app-bootstrap]')).toBeVisible({
+        await expect(page.locator(BOOTSTRAP_CARD)).toBeVisible({
             timeout: LOAD_TIMEOUT,
         });
     });
@@ -208,21 +201,28 @@ test.describe('Bootstrap - Responsive Design', () => {
     });
 
     test('should be centered on screen', async ({ page }) => {
+        // In landscape the remote setup panel sits next to the card, so the
+        // pair is centred and not the card. Portrait stacks them.
+        await page.setViewportSize({ width: 768, height: 1024 });
         await page.goto(`${BOOTSTRAP_URL}?mock=true`);
 
-        const bootstrap = page.locator('[app-bootstrap]');
-        await expect(bootstrap).toBeVisible({ timeout: LOAD_TIMEOUT });
+        const card = page.locator(BOOTSTRAP_CARD);
+        await expect(card).toBeVisible({ timeout: LOAD_TIMEOUT });
 
-        // Should have mx-auto for centering
-        const container = page.locator('[app-bootstrap] > div.mx-auto');
-        await expect(container).toBeVisible();
+        // The card is centred horizontally
+        const box = await card.boundingBox();
+        const width = page.viewportSize()?.width ?? 0;
+        expect(box).not.toBeNull();
+        expect(
+            Math.abs(box!.x + box!.width / 2 - width / 2),
+        ).toBeLessThanOrEqual(1);
     });
 
     test('should work on large desktop viewport', async ({ page }) => {
         await page.setViewportSize({ width: 1920, height: 1080 });
         await page.goto(`${BOOTSTRAP_URL}?mock=true`);
 
-        await expect(page.locator('[app-bootstrap]')).toBeVisible({
+        await expect(page.locator(BOOTSTRAP_CARD)).toBeVisible({
             timeout: LOAD_TIMEOUT,
         });
     });
@@ -231,7 +231,7 @@ test.describe('Bootstrap - Responsive Design', () => {
         await page.setViewportSize({ width: 768, height: 1024 });
         await page.goto(`${BOOTSTRAP_URL}?mock=true`);
 
-        await expect(page.locator('[app-bootstrap]')).toBeVisible({
+        await expect(page.locator(BOOTSTRAP_CARD)).toBeVisible({
             timeout: LOAD_TIMEOUT,
         });
 
@@ -243,7 +243,7 @@ test.describe('Bootstrap - Responsive Design', () => {
         await page.setViewportSize({ width: 375, height: 667 });
         await page.goto(`${BOOTSTRAP_URL}?mock=true`);
 
-        await expect(page.locator('[app-bootstrap]')).toBeVisible({
+        await expect(page.locator(BOOTSTRAP_CARD)).toBeVisible({
             timeout: LOAD_TIMEOUT,
         });
 

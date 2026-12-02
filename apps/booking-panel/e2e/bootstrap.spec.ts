@@ -236,7 +236,16 @@ test.describe('Bootstrap - Responsive Design', () => {
         const box = await setupBox(page);
         // The form is `w-120` (30rem)
         expect(box.width).toBeLessThanOrEqual(480);
-        expect(Math.abs(box.x + box.width / 2 - 960)).toBeLessThan(2);
+        // In landscape the remote setup QR card can show next to the form.
+        // The form and the card are centred together as one row.
+        const qr = page.locator('remote-setup-qr section');
+        const qr_box = (await qr.count()) ? await qr.boundingBox() : null;
+        const left = Math.min(box.x, qr_box?.x ?? box.x);
+        const right = Math.max(
+            box.x + box.width,
+            qr_box ? qr_box.x + qr_box.width : 0,
+        );
+        expect(Math.abs((left + right) / 2 - 960)).toBeLessThan(2);
     });
 
     test('should be usable on mobile viewport', async ({ page }) => {

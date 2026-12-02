@@ -28,13 +28,13 @@ test.describe('Desk Bookings Page', () => {
         await gotoMockRoute(page, '/#/book/desks/manage');
         await waitForHost(page, 'desks-manage');
         await expect(
-            page.getByRole('button', { name: /cloud_upload/i }),
+            page.getByRole('button', { name: 'Upload Desks CSV' }),
         ).toBeVisible();
         await expect(
-            page.getByRole('button', { name: /^download$/i }),
+            page.getByRole('button', { name: 'Download Desk CSV' }),
         ).toBeVisible();
         await expect(
-            page.getByRole('button', { name: /^lock_open$/i }),
+            page.getByRole('button', { name: 'Desk Restrictions' }),
         ).toBeVisible();
     });
 });

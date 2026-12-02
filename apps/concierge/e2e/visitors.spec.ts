@@ -35,27 +35,27 @@ test.describe('Visitors Page', () => {
         await expect(
             page
                 .locator('guest-listings')
-                .getByRole('button', { name: /^Status$/ }),
+                .getByRole('columnheader', { name: /^Status$/ }),
         ).toBeVisible();
         await expect(
             page
                 .locator('guest-listings')
-                .getByRole('button', { name: /Visitor/i }),
+                .getByRole('columnheader', { name: /Visitor/i }),
         ).toBeVisible();
         await expect(
             page
                 .locator('guest-listings')
-                .getByRole('button', { name: /Host/i }),
+                .getByRole('columnheader', { name: /Host/i }),
         ).toBeVisible();
         await expect(
             page
                 .locator('guest-listings')
-                .getByRole('button', { name: /Checked-in/i }),
+                .getByRole('columnheader', { name: /Checked-in/i }),
         ).toBeVisible();
         await expect(
             page
                 .locator('guest-listings')
-                .getByRole('button', { name: /Checked-out/i }),
+                .getByRole('columnheader', { name: /Checked-out/i }),
         ).toBeVisible();
     });
 });

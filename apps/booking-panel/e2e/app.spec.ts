@@ -263,9 +263,7 @@ test.describe('Panel Configuration (US-018 to US-020)', () => {
             .waitFor({ timeout: LOAD_TIMEOUT });
 
         // Should have search input
-        const searchInput = page.locator(
-            'system-bootstrap input[appAutocomplete]',
-        );
+        const searchInput = page.getByRole('combobox', { name: 'System ID' });
         await expect(searchInput).toBeVisible({ timeout: LOAD_TIMEOUT });
     });
 

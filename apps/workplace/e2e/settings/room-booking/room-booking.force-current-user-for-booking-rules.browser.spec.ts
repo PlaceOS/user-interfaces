@@ -14,9 +14,8 @@
  *   Confirm is refused with CALENDAR_EVENT.SPACE_BOOKING_RULES_HIDDEN for
  *   Synthetic Room A and nothing is submitted.
  * The draft is seeded before navigation, so no unrelated host-picker lookup occurs.
- * The meeting form re-throws the refusal, which reaches the page as one
- * uncaught error. Only the false scenario allows exactly that one message; any
- * other or additional application error still fails the strict teardown audit.
+ * The meeting form shows the refusal as a toast and does not re-throw it, so
+ * any uncaught application error fails the strict teardown audit.
  * The default calendar/event backend is covered, with no native booking POST.
  *
  * Safety: settings-harness meetingFormTest (browser-only). One context route
@@ -148,14 +147,12 @@ test("events.force_current_user_for_booking_rules=false applies the delegate's r
     const refusal = hiddenByRulesMessage(ROOMS[0].display_name);
     expect(refusal).toContain(ROOMS[0].display_name);
     // Not armed: any POST is refused by the network guard and fails the audit.
-    audit.expected_error = { text: refusal, seen: 0 };
     await confirm.click();
     // The refusal is shown to the user, for the selected room.
     await expect(page.locator('app-toast-stack .toast')).toContainText(refusal);
     // Rules were evaluated against the delegate (resolved exactly once),
     // whose group hides the room.
     await expect.poll(() => audit.fixtures[HOST_PATH] ?? 0).toBe(1);
-    await expect.poll(() => audit.expected_error?.seen).toBe(1);
     expect(
         audit.submission,
         'no event submission is armed or sent',

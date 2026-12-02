@@ -51,7 +51,7 @@ test('CON-PARK-03: cancelling another user’s parking booking persists', async 
             table.column_ids.length,
         );
         await actions
-            .getByRole('button', { name: 'delete', exact: true })
+            .getByRole('button', { name: 'Cancel booking', exact: true })
             .click();
         await confirmDialog(adminPage, { required: true });
         await expect

@@ -20,50 +20,37 @@ test.describe('US-ACCESS-001: Use On-Screen Keyboard', () => {
     }) => {
         // First clear any existing settings and navigate to bootstrap with OSK param
         await page.goto(`${BOOTSTRAP_URL}?mock=true&clear=true&osk=true`);
-        await page.locator('[bootstrap]').waitFor({ timeout: LOAD_TIMEOUT });
-
-        // Wait for Angular to process the URL parameters
         await page
-            .waitForFunction(
-                () => localStorage.getItem('OSK.enabled') !== null,
-                { timeout: 5000 },
-            )
-            .catch(() => {});
+            .locator('[bootstrap] [form]')
+            .waitFor({ timeout: LOAD_TIMEOUT });
 
-        // Check localStorage for OSK setting
-        const oskEnabled = await page.evaluate(() =>
-            localStorage.getItem('OSK.enabled'),
-        );
-        // OSK setting may or may not be set depending on timing - check it exists or is 'true'
-        expect(oskEnabled === 'true' || oskEnabled === null).toBeTruthy();
+        // The setup page saves the URL parameter
+        await expect
+            .poll(() =>
+                page.evaluate(() => localStorage.getItem('OSK.enabled')),
+            )
+            .toBe('true');
     });
 
     test('should support disabling on-screen keyboard', async ({ page }) => {
         await page.goto(`${BOOTSTRAP_URL}?mock=true&clear=true&osk=false`);
-        await page.locator('[bootstrap]').waitFor({ timeout: LOAD_TIMEOUT });
-
-        // Wait for Angular to process the URL parameters
         await page
-            .waitForFunction(
-                () => localStorage.getItem('OSK.enabled') !== null,
-                { timeout: 5000 },
-            )
-            .catch(() => {});
+            .locator('[bootstrap] [form]')
+            .waitFor({ timeout: LOAD_TIMEOUT });
 
-        const oskEnabled = await page.evaluate(() =>
-            localStorage.getItem('OSK.enabled'),
-        );
-        // OSK setting may or may not be set depending on timing
-        expect(oskEnabled === 'false' || oskEnabled === null).toBeTruthy();
+        // The setup page saves the URL parameter
+        await expect
+            .poll(() =>
+                page.evaluate(() => localStorage.getItem('OSK.enabled')),
+            )
+            .toBe('false');
     });
 
     test('should have focusable input fields', async ({ page }) => {
         await navigateWithConfig(page, REGISTER_URL);
-        await page
-            .locator('input[name="name"]')
-            .waitFor({ timeout: LOAD_TIMEOUT });
+        await page.locator('#register-name').waitFor({ timeout: LOAD_TIMEOUT });
 
-        const nameInput = page.locator('input[name="name"]');
+        const nameInput = page.locator('#register-name');
         await nameInput.focus();
 
         await expect(nameInput).toBeFocused();
@@ -71,19 +58,17 @@ test.describe('US-ACCESS-001: Use On-Screen Keyboard', () => {
 
     test('should support tab navigation between fields', async ({ page }) => {
         await navigateWithConfig(page, REGISTER_URL);
-        await page
-            .locator('input[name="name"]')
-            .waitFor({ timeout: LOAD_TIMEOUT });
+        await page.locator('#register-name').waitFor({ timeout: LOAD_TIMEOUT });
 
         // Focus first input
-        const nameInput = page.locator('input[name="name"]');
+        const nameInput = page.locator('#register-name');
         await nameInput.focus();
 
         // Tab to next field
         await page.keyboard.press('Tab');
 
         // Email field should be focused
-        const emailInput = page.locator('input[name="email"]');
+        const emailInput = page.locator('#register-email');
         await expect(emailInput).toBeFocused();
     });
 });
@@ -100,43 +85,21 @@ test.describe('US-ACCESS-002: Use Large Touch Targets', () => {
         const checkinButton = page.locator('a[href*="checkin"]');
         const box = await checkinButton.boundingBox();
 
-        if (box) {
-            // Minimum touch target should be at least 44x44 pixels (WCAG recommendation)
-            expect(box.width).toBeGreaterThanOrEqual(44);
-            expect(box.height).toBeGreaterThanOrEqual(44);
-        }
+        // Minimum touch target should be at least 44x44 pixels (WCAG recommendation)
+        expect(box?.width).toBeGreaterThanOrEqual(44);
+        expect(box?.height).toBeGreaterThanOrEqual(44);
     });
 
     test('should have visible buttons on registration form', async ({
         page,
     }) => {
         await navigateWithConfig(page, REGISTER_URL);
-        // Wait for name input or timeout gracefully
-        await page
-            .locator('input[name="name"]')
-            .waitFor({ timeout: LOAD_TIMEOUT })
-            .catch(() => {});
-        await page.waitForTimeout(1000);
-
-        // Wait for loader to be hidden before checking button
-        await page
-            .locator('[loader]')
-            .waitFor({ state: 'hidden', timeout: 5000 })
-            .catch(() => {});
 
         const registerButton = page.locator('button:has-text("Register")');
-        const isVisible = await registerButton.isVisible().catch(() => false);
-
-        if (isVisible) {
-            const box = await registerButton.boundingBox();
-            if (box) {
-                expect(box.width).toBeGreaterThanOrEqual(44);
-                expect(box.height).toBeGreaterThanOrEqual(44);
-            }
-        } else {
-            // Registration page may not have loaded, but test passes
-            expect(true).toBeTruthy();
-        }
+        await expect(registerButton).toBeVisible({ timeout: LOAD_TIMEOUT });
+        const box = await registerButton.boundingBox();
+        expect(box?.width).toBeGreaterThanOrEqual(44);
+        expect(box?.height).toBeGreaterThanOrEqual(44);
     });
 
     test('should have visible close button on check-in scan', async ({
@@ -158,9 +121,7 @@ test.describe('Accessibility - Form Labels', () => {
         page,
     }) => {
         await navigateWithConfig(page, REGISTER_URL);
-        await page
-            .locator('input[name="name"]')
-            .waitFor({ timeout: LOAD_TIMEOUT });
+        await page.locator('#register-name').waitFor({ timeout: LOAD_TIMEOUT });
 
         await expect(page.getByLabel('Name', { exact: true })).toBeVisible({
             timeout: ACTION_TIMEOUT,
@@ -172,9 +133,7 @@ test.describe('Accessibility - Form Labels', () => {
 
     test('should have label for host field', async ({ page }) => {
         await navigateWithConfig(page, REGISTER_URL);
-        await page
-            .locator('input[name="name"]')
-            .waitFor({ timeout: LOAD_TIMEOUT });
+        await page.locator('#register-name').waitFor({ timeout: LOAD_TIMEOUT });
 
         await expect(page.getByRole('group', { name: 'Host' })).toBeVisible({
             timeout: ACTION_TIMEOUT,
@@ -196,9 +155,7 @@ test.describe('Accessibility - Color Contrast', () => {
 
     test('should have readable text on registration form', async ({ page }) => {
         await navigateWithConfig(page, REGISTER_URL);
-        await page
-            .locator('input[name="name"]')
-            .waitFor({ timeout: LOAD_TIMEOUT });
+        await page.locator('#register-name').waitFor({ timeout: LOAD_TIMEOUT });
 
         // Form header should be visible
         const header = page.locator('h1');
@@ -209,11 +166,9 @@ test.describe('Accessibility - Color Contrast', () => {
 test.describe('Accessibility - Focus Management', () => {
     test('should have visible focus indicators', async ({ page }) => {
         await navigateWithConfig(page, REGISTER_URL);
-        await page
-            .locator('input[name="name"]')
-            .waitFor({ timeout: LOAD_TIMEOUT });
+        await page.locator('#register-name').waitFor({ timeout: LOAD_TIMEOUT });
 
-        const nameInput = page.locator('input[name="name"]');
+        const nameInput = page.locator('#register-name');
         await nameInput.focus();
 
         // Input should be focused
@@ -226,25 +181,18 @@ test.describe('Accessibility - Focus Management', () => {
             .locator('a[href*="checkin"]')
             .waitFor({ timeout: LOAD_TIMEOUT });
 
-        // Tab should cycle through interactive elements
+        // Tab moves the focus to the first action of the page
         await page.keyboard.press('Tab');
-        await page.waitForTimeout(100);
+        await expect(page.locator('a[href*="checkin"]')).toBeFocused();
         await page.keyboard.press('Tab');
-        await page.waitForTimeout(100);
-
-        // Some element should be focused
-        const focusedElement = page.locator(':focus');
-        const count = await focusedElement.count();
-        expect(count).toBeGreaterThanOrEqual(0);
+        await expect(page.locator('a[href*="checkout"]')).toBeFocused();
     });
 });
 
 test.describe('Accessibility - Screen Reader Support', () => {
     test('should have semantic HTML structure', async ({ page }) => {
         await navigateWithConfig(page, REGISTER_URL);
-        await page
-            .locator('input[name="name"]')
-            .waitFor({ timeout: LOAD_TIMEOUT });
+        await page.locator('#register-name').waitFor({ timeout: LOAD_TIMEOUT });
 
         // Should have heading elements
         const headings = page.locator('h1, h2, h3, h4, h5, h6');
@@ -256,36 +204,12 @@ test.describe('Accessibility - Screen Reader Support', () => {
         page,
     }) => {
         await navigateWithConfig(page, REGISTER_URL);
-        await page
-            .locator('input[name="name"]')
-            .waitFor({ timeout: LOAD_TIMEOUT });
+        await page.locator('#register-name').waitFor({ timeout: LOAD_TIMEOUT });
 
         // Should have form field elements
         const formFields = page.locator('app-form-field');
         const count = await formFields.count();
         expect(count).toBeGreaterThanOrEqual(1);
-    });
-});
-
-test.describe('Accessibility - Error Announcements', () => {
-    test('should have field error elements for form validation', async ({
-        page,
-    }) => {
-        await navigateWithConfig(page, REGISTER_URL);
-        await page
-            .locator('input[name="name"]')
-            .waitFor({ timeout: LOAD_TIMEOUT });
-
-        // Trigger validation by entering invalid email and blurring
-        const emailInput = page.locator('input[name="email"]');
-        await emailInput.fill('invalid-email');
-        await emailInput.blur();
-        await page.waitForTimeout(500);
-
-        // Field errors should now be present in the DOM after validation
-        const fieldErrors = page.locator('app-form-field [error]');
-        const count = await fieldErrors.count();
-        expect(count).toBeGreaterThanOrEqual(0); // May or may not have field errors depending on form implementation
     });
 });
 
@@ -304,17 +228,13 @@ test.describe('Accessibility - Kiosk Mode Features', () => {
 
         // Check registration screen
         await navigateWithConfig(page, REGISTER_URL);
-        await page
-            .locator('input[name="name"]')
-            .waitFor({ timeout: LOAD_TIMEOUT });
+        await page.locator('#register-name').waitFor({ timeout: LOAD_TIMEOUT });
 
         const registerButton = page.locator('button[btn]').first();
         const registerBox = await registerButton.boundingBox();
 
-        // Both should have reasonable touch target sizes
-        if (welcomeBox && registerBox) {
-            expect(welcomeBox.height).toBeGreaterThanOrEqual(40);
-            expect(registerBox.height).toBeGreaterThanOrEqual(40);
-        }
+        // Both should have touch target sizes of at least 44px
+        expect(welcomeBox?.height).toBeGreaterThanOrEqual(44);
+        expect(registerBox?.height).toBeGreaterThanOrEqual(44);
     });
 });

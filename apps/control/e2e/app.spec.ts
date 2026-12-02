@@ -10,6 +10,8 @@ const BOOTSTRAP_URL = '/#/bootstrap';
 const TABBED_URL = `/#/tabbed/${MOCK_SYSTEM_ID}`;
 const PANEL_URL = `/#/panel/${MOCK_SYSTEM_ID}`;
 const LOAD_TIMEOUT = 30000;
+/** The setup card. The `[app-bootstrap]` host has no size of its own. */
+const BOOTSTRAP_CARD = '[app-bootstrap] [form]';
 
 test.describe('Control App Initialization', () => {
     test('should initialize the application', async ({ page }) => {
@@ -25,16 +27,13 @@ test.describe('Control App Initialization', () => {
         await page.goto('/?mock=true&clear=true');
         await page.waitForTimeout(1000);
         await page.goto('/?mock=true');
-        await page.waitForTimeout(2000);
 
         // Should be at bootstrap or tabbed view
-        const bootstrap = page.locator('[app-bootstrap]');
+        const bootstrap = page.locator(BOOTSTRAP_CARD);
         const tabbedView = page.locator('app-control-tabbed-view');
-
-        const bootstrapVisible = await bootstrap.isVisible().catch(() => false);
-        const tabbedVisible = await tabbedView.isVisible().catch(() => false);
-
-        expect(bootstrapVisible || tabbedVisible).toBeTruthy();
+        await expect(bootstrap.or(tabbedView)).toBeVisible({
+            timeout: LOAD_TIMEOUT,
+        });
     });
 
     test('should load tabbed view with system ID', async ({ page }) => {
@@ -47,16 +46,11 @@ test.describe('Control App Initialization', () => {
 
     test('should support panel view route', async ({ page }) => {
         await page.goto(`${PANEL_URL}?mock=true`);
-        await page.waitForTimeout(2000);
 
         // Panel view or tabbed view should load
         const panel = page.locator('app-control-main-view');
         const tabbed = page.locator('app-control-tabbed-view');
-
-        const panelVisible = await panel.isVisible().catch(() => false);
-        const tabbedVisible = await tabbed.isVisible().catch(() => false);
-
-        expect(panelVisible || tabbedVisible).toBeTruthy();
+        await expect(panel.or(tabbed)).toBeVisible({ timeout: LOAD_TIMEOUT });
     });
 });
 
@@ -66,7 +60,7 @@ test.describe('Control App Routing', () => {
         await page.waitForTimeout(1000);
         await page.goto(`${BOOTSTRAP_URL}?mock=true`);
 
-        await expect(page.locator('[app-bootstrap]')).toBeVisible({
+        await expect(page.locator(BOOTSTRAP_CARD)).toBeVisible({
             timeout: LOAD_TIMEOUT,
         });
     });
@@ -134,32 +128,26 @@ test.describe('Control App Components', () => {
 test.describe('Control App Error Handling', () => {
     test('should handle invalid system ID gracefully', async ({ page }) => {
         await page.goto('/#/tabbed/invalid-system-id-123?mock=true');
-        await page.waitForTimeout(3000);
 
         // Should show either loader or redirect to bootstrap
         const loader = page.locator('div[name="loader"]');
-        const bootstrap = page.locator('[app-bootstrap]');
+        const bootstrap = page.locator(BOOTSTRAP_CARD);
         const tabbedView = page.locator('app-control-tabbed-view');
-
-        const loaderVisible = await loader.isVisible().catch(() => false);
-        const bootstrapVisible = await bootstrap.isVisible().catch(() => false);
-        const tabbedVisible = await tabbedView.isVisible().catch(() => false);
-
-        expect(loaderVisible || bootstrapVisible || tabbedVisible).toBeTruthy();
+        // The loader shows inside the tabbed view
+        await expect(loader.or(bootstrap).or(tabbedView).first()).toBeVisible({
+            timeout: LOAD_TIMEOUT,
+        });
     });
 
     test('should redirect unknown routes', async ({ page }) => {
         await page.goto('/#/unknown-route?mock=true&clear=true');
-        await page.waitForTimeout(2000);
 
         // Should redirect to bootstrap or valid route
-        const bootstrap = page.locator('[app-bootstrap]');
+        const bootstrap = page.locator(BOOTSTRAP_CARD);
         const tabbedView = page.locator('app-control-tabbed-view');
-
-        const bootstrapVisible = await bootstrap.isVisible().catch(() => false);
-        const tabbedVisible = await tabbedView.isVisible().catch(() => false);
-
-        expect(bootstrapVisible || tabbedVisible).toBeTruthy();
+        await expect(bootstrap.or(tabbedView)).toBeVisible({
+            timeout: LOAD_TIMEOUT,
+        });
     });
 });
 

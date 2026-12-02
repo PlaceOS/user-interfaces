@@ -156,12 +156,7 @@ test.describe('US-SM-003: Filter Alerts by Device Type', () => {
         await navigateWithMock(page, ALERTS_URL);
         await waitForAlertsPage(page);
 
-        const select = page
-            .locator('app-select')
-            .filter({
-                hasText: /All Devices|Display|Audio|Video|Network|Control/,
-            })
-            .first();
+        const select = page.locator('stagehand-alerts #alerts-device-type');
         await expect(select).toBeVisible({ timeout: ACTION_TIMEOUT });
     });
 
@@ -335,12 +330,7 @@ test.describe('Alerts Page - URL Parameter Persistence', () => {
         await waitForAlertsPage(page);
 
         // The device type filter should be visible
-        const select = page
-            .locator('stagehand-alerts app-select')
-            .filter({
-                hasText: /All Devices|Display|Audio|Video|Network|Control/,
-            })
-            .first();
+        const select = page.locator('stagehand-alerts #alerts-device-type');
         await expect(select).toBeVisible({ timeout: ACTION_TIMEOUT });
     });
 

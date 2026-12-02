@@ -49,12 +49,9 @@ export interface LoginResult {
  * in, and wait to arrive back in the app.
  *
  * We wait for the login FORM, not for a URL. Where the login page lives depends
- * on the authority's `login_url` column, and that genuinely differs between
- * stacks: a freshly-initialised one gets a relative `/login?continue={{url}}`
- * (so the dev server proxies it same-origin), while an older or hand-edited
- * authority may carry an absolute `https://host:port/login?...` and send the
- * browser cross-origin. Both are correct. Asserting on the URL shape couples the
- * suite to a config detail that has nothing to do with what is being tested.
+ * on the authority's `login_url` column, which differs between stacks. A
+ * cross-origin login page does not return to the app (see
+ * `loginOnAppOrigin`), so the helper moves it to the app's origin first.
  */
 export async function loginViaUI(page: Page, role: Role): Promise<LoginResult> {
     let token: LoginResult['token'] = {};
@@ -78,6 +75,7 @@ export async function loginViaUI(page: Page, role: Role): Promise<LoginResult> {
         }
     });
 
+    await loginOnAppOrigin(page);
     await page.goto('/#/');
 
     // Unauthenticated: the app must bounce to a login page — wherever it lives.
@@ -99,6 +97,38 @@ export async function loginViaUI(page: Page, role: Role): Promise<LoginResult> {
     await expect(page.locator('topbar')).toBeVisible({ timeout: 30_000 });
 
     return { token, requests };
+}
+
+/**
+ * Serve the authority's login page from the app's origin, as a deployment does.
+ *
+ * The seed makes `login_url` absolute (`https://localhost:9443/login?...`),
+ * because ts-client 6 resolves a relative one against the authority's `domain`,
+ * which has no port. The stack's login page (PlaceOS/www-core) follows only a
+ * `continue` URL on its own origin, so after sign-in it sends the browser to
+ * its own `/`, not back to the app on another port. The dev server proxies
+ * `/login/`, `/scripts` and `/auth`, so the same page on the app's origin can
+ * return to the app. Only the origin of `login_url` changes; the sign-in and
+ * the code exchange stay real.
+ *
+ * The path gets a trailing slash because the dev server answers `/login` with
+ * the app's own index page, and proxies only `/login/`.
+ */
+async function loginOnAppOrigin(page: Page) {
+    const app = new URL(APP_URL).origin;
+    await page.route(`${app}/auth/authority*`, async (route) => {
+        const response = await route.fetch();
+        const body = (await response.json()) as { login_url?: string };
+        const login = body.login_url ? new URL(body.login_url, app) : null;
+        if (login && login.origin !== app) {
+            const path = login.pathname.endsWith('/')
+                ? login.pathname
+                : `${login.pathname}/`;
+            // URL encodes `{{url}}`; ts-client needs the literal placeholder.
+            body.login_url = `${app}${path}${decodeURIComponent(login.search)}`;
+        }
+        await route.fulfill({ response, json: body });
+    });
 }
 
 function escapeRe(s: string): string {

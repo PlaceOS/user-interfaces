@@ -65,7 +65,10 @@ test.describe('Locker Management Page', () => {
             .locator('.cdk-dialog-container')
             .waitFor({ state: 'detached', timeout: 10000 });
 
-        await page.getByRole('button', { name: 'chevron_right' }).click();
+        await page
+            .getByRole('row', { name: new RegExp(bank_name) })
+            .getByRole('button', { name: 'Show lockers' })
+            .click();
         await expect(page.getByText(locker_name)).toBeVisible();
     });
 

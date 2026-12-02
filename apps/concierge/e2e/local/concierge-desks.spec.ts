@@ -45,6 +45,7 @@ import {
     openDeskBookings,
     openDeskManagement,
     readTable,
+    searchVirtualTable,
     waitForAnyRow,
     waitForRow,
 } from '../../../../e2e/support/concierge/desks.page';
@@ -287,22 +288,35 @@ test.describe('concierge desk management', () => {
 
         await openDeskManagement(adminPage);
         // Rows arrive after the header on this page — see waitForAnyRow.
-        const snapshot = await waitForAnyRow(adminPage);
+        await waitForAnyRow(adminPage);
 
-        expect(
-            snapshot.rows.length,
-            `desk management showed ${snapshot.rows.length} row(s) but the stack seeds ` +
-                `${desks.length} desks. Columns rendered: ${snapshot.column_ids.join(', ')}`,
-        ).toBeGreaterThanOrEqual(desks.length);
-
-        // Asserting on the seeded desks by name rather than on a count alone:
-        // a page listing the right NUMBER of the wrong things would pass a count.
-        const listed = snapshot.rows.flat().join(' | ');
+        // The table draws only the rows in view, so a desk below the fold is
+        // found through the page search. The seed lists each desk on two
+        // levels, so a desk can have two rows.
         for (const desk of desks) {
-            expect(
-                listed,
-                `desk management should list the seeded desk "${desk.name}"`,
-            ).toContain(desk.name);
+            await expect
+                .poll(
+                    async () => {
+                        const { rows } = await readTable(adminPage);
+                        if (
+                            rows.some((r) =>
+                                r.some((c) => c.includes(desk.name)),
+                            )
+                        )
+                            return true;
+                        await searchVirtualTable(
+                            adminPage,
+                            'simple-table',
+                            desk.name,
+                        );
+                        return false;
+                    },
+                    {
+                        message: `desk management should list the seeded desk "${desk.name}"`,
+                        timeout: 45_000,
+                    },
+                )
+                .toBe(true);
         }
     });
 });

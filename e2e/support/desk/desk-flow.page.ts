@@ -40,9 +40,10 @@
  * This flow resets its form when the component starts, which is before the
  * first render. The reset comes later only when the signed-in user is not
  * loaded at that time. Then the reset waits for `GET /users/current`, and it
- * keeps the edits that the user made in the meantime. The specs do not
- * converge on the form state. `desk-initialisation.spec.ts` holds that request
- * to put its edits before the reset.
+ * keeps the edits that the user made in the meantime. The app start also waits
+ * for the user, and the loading screen covers the form until then, so a spec
+ * cannot edit the form before this reset. The unit specs of
+ * `BookingFormService` cover it.
  */
 import { Locator, Page, expect } from '@playwright/test';
 

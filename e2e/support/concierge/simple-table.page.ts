@@ -255,7 +255,9 @@ export async function waitForRow(
         .poll(
             async () => {
                 last = await readTable(page, host);
-                return rowContaining(last, needle, where) !== null;
+                if (rowContaining(last, needle, where) !== null) return true;
+                await searchVirtualTable(page, host, needle);
+                return false;
             },
             {
                 message:
@@ -274,6 +276,25 @@ export async function waitForRow(
         needle,
         where,
     ) as string[];
+}
+
+/**
+ * Type `needle` into the page search when `host` draws only the rows in view.
+ *
+ * A `[virtual_scroll]` table has rows below the fold that are not in the DOM,
+ * so a row can exist and still not be read. The search narrows the listing,
+ * which puts the matching rows in view. Tables that draw every row are left
+ * alone, so their search stays as the spec set it.
+ */
+export async function searchVirtualTable(
+    page: Page,
+    host: string,
+    needle: string,
+) {
+    if (!(await page.locator(`${host}.virtual-scroll`).count())) return;
+    const search = page.getByPlaceholder('Search for...').first();
+    if (!(await search.isVisible())) return;
+    if ((await search.inputValue()) !== needle) await search.fill(needle);
 }
 
 /**

@@ -8,7 +8,7 @@ test.describe('Parking Bookings Page', () => {
         await page.locator('app-parking').waitFor({ timeout: 30000 });
 
         await expect(page.locator('parking-topbar')).toBeVisible();
-        await expect(page.locator('parking-bookings-list')).toBeVisible();
+        await expect(page.locator('[parking-bookings-list]')).toBeVisible();
     });
 
     // US-033 / US-035: Request routes fall back safely when requests are disabled.
@@ -17,7 +17,7 @@ test.describe('Parking Bookings Page', () => {
     }) => {
         await gotoMockRoute(page, '/#/book/parking/events/requests');
         await waitForHost(page, 'app-parking');
-        await waitForHost(page, 'parking-bookings-list');
+        await waitForHost(page, '[parking-bookings-list]');
     });
 
     // US-030 / US-035: Map view uses a single selected level.
