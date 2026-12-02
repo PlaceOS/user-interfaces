@@ -13,6 +13,7 @@ import { ExploreDesksService } from '../lib/explore-desks.service';
 import { ExploreParkingService } from '../lib/explore-parking.service';
 import { ExploreSpacesService } from '../lib/explore-spaces.service';
 import { ExploreStateService } from '../lib/explore-state.service';
+import { ExploreWayfindingService } from '../lib/explore-wayfinding.service';
 import { ExploreZonesService } from '../lib/explore-zones.service';
 import { ExploreComponent } from '../lib/explore.component';
 
@@ -59,6 +60,10 @@ describe('ExploreComponent', () => {
             } as never),
             MockProvider(SpacesService, { initialised: signal(true) }),
             MockProvider(Dialog, { closeAll: vi.fn() }),
+            MockProvider(ExploreWayfindingService, {
+                clear: vi.fn(),
+                directionsTo: vi.fn(),
+            } as Partial<ExploreWayfindingService>),
             MockProvider(Router, { navigate: vi.fn() }),
             {
                 provide: ActivatedRoute,
@@ -93,6 +98,24 @@ describe('ExploreComponent', () => {
         expect(state.setLevel).toHaveBeenCalledWith('lvl-kiosk');
         expect(state.setPositions).toHaveBeenCalledWith(1, { x: 0.5, y: 0.5 });
         expect(spectator.inject(Dialog).closeAll).toHaveBeenCalled();
+    });
+
+    it('should give directions to the pinned place, and clear them on reset', () => {
+        spectator = createComponent();
+        const wayfinding = spectator.inject(ExploreWayfindingService);
+        const target = {
+            level_id: 'lvl-1',
+            location: 'room-1',
+            name: 'Room 1',
+        };
+        spectator.component.located.set(target);
+
+        spectator.component.directions();
+        expect(wayfinding.directionsTo).toHaveBeenCalledWith(target);
+        expect(spectator.component.located()).toBeNull();
+
+        spectator.component.resetKiosk(false);
+        expect(wayfinding.clear).toHaveBeenCalled();
     });
 
     it('should not reset when the inactivity timeout setting is 0', async () => {

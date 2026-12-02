@@ -19,6 +19,7 @@ import {
     ViewAction,
     ViewerFeature,
     ViewerLabel,
+    ViewerLine,
     ViewerStyles,
 } from '@placeos/common';
 import { log } from 'libs/common/src/lib/general';
@@ -85,6 +86,7 @@ function storedIsometric(): boolean {
                 [reset]="reset()"
                 [styles]="styles()"
                 [features]="features()"
+                [lines]="lines()"
                 [actions]="actions()"
                 [labels]="labels()"
                 [options]="renderer_options()"
@@ -135,6 +137,8 @@ export class InteractiveMapComponent {
     public styles = input<ViewerStyles>({});
     public features = input<ViewerFeature[]>([]);
     public labels = input<ViewerLabel[]>([]);
+    /** Lines on the floor of the map, such as walking routes */
+    public lines = input<ViewerLine[]>([]);
     public actions = input<ViewAction[]>([]);
     public options = input({} as MapOptions);
     public focus = input('');

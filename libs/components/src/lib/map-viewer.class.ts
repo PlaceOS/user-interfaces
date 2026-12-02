@@ -35,6 +35,8 @@ export interface MapOverlay {
      * view, not all of it. The 2D view draws every element flat.
      */
     top_face?: boolean;
+    /** Degrees clockwise from the top of the map that a point overlay turns to */
+    heading?: number;
 }
 
 export interface MapAction {
@@ -419,6 +421,8 @@ export class MapViewer {
     public disable_pan = false;
     /** Callback invoked when view changes from user interaction */
     public onViewChange: ((event: MapViewChangeEvent) => void) | null = null;
+    /** Called after the overlays move to a new view, to draw what follows them */
+    public onOverlaysMoved: (() => void) | null = null;
     /** Whether to render debugging info (element bounds, overlay outlines, draw stats) */
     public debug = false;
     /** Live debugging details, populated while debug mode is active */
@@ -858,6 +862,19 @@ export class MapViewer {
         const height = this.container.clientHeight || 1;
         const fit_height = fittedMapHeight(width, height, aspect) * zoom;
         return { x: fit_height * aspect, y: fit_height };
+    }
+
+    /** Position in the container, in CSS pixels, of a point on the map (0 to 1) */
+    public screenPoint(point: Point): Point {
+        const scale = this._viewScale();
+        return {
+            x:
+                (point.x - this.center.x) * scale.x +
+                (this.container.clientWidth || 1) / 2,
+            y:
+                (point.y - this.center.y) * scale.y +
+                (this.container.clientHeight || 1) / 2,
+        };
     }
 
     /** Convert a pointer event position to normalised map coordinates (0-1) */
@@ -1332,13 +1349,8 @@ export class MapViewer {
     private _updateOverlayPositions() {
         if (!this.map?.element_bounds) return;
 
-        const width = this.container.clientWidth || 1;
-        const height = this.container.clientHeight || 1;
         const scale = this._viewScale();
-        const mapToScreen = (point: Point): Point => ({
-            x: (point.x - this.center.x) * scale.x + width / 2,
-            y: (point.y - this.center.y) * scale.y + height / 2,
-        });
+        const mapToScreen = (point: Point) => this.screenPoint(point);
 
         // Style writes are skipped when the value is unchanged so frames
         // that don't move an overlay don't trigger style recalculation
@@ -1402,15 +1414,22 @@ export class MapViewer {
                 });
 
                 setSize(instance, '', '');
-                // Apply zoom scaling if requested
+                // Apply zoom scaling if requested. The 2D map keeps its
+                // shape and does not turn, so a heading is the screen angle.
+                const scale = overlay.scale_with_zoom
+                    ? ` scale(${this.zoom})`
+                    : '';
+                const turn =
+                    overlay.heading === undefined
+                        ? ''
+                        : ` rotate(${overlay.heading}deg)`;
                 setTransform(
                     instance,
-                    overlay.scale_with_zoom
-                        ? `translate(${screen_pos.x}px, ${screen_pos.y}px) translate(-50%, -50%) scale(${this.zoom})`
-                        : `translate(${screen_pos.x}px, ${screen_pos.y}px) translate(-50%, -50%)`,
+                    `translate(${screen_pos.x}px, ${screen_pos.y}px) translate(-50%, -50%)${scale}${turn}`,
                 );
             }
         }
+        this.onOverlaysMoved?.();
     }
 
     /**

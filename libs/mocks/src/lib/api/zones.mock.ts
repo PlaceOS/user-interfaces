@@ -455,6 +455,11 @@ export function registerMockZones() {
                 (lvl) => {
                     const parts = lvl.id.split('-');
                     const id = parts[parts.length - 1];
+                    const name = `${request.query_params.name || ''}`;
+                    // Metadata saved in this session, such as wayfinding data
+                    const saved = MOCK_METADATA[lvl.id]?.[name];
+                    if (saved)
+                        return { zone: lvl, metadata: { [name]: saved } };
                     return {
                         zone: lvl,
                         metadata:

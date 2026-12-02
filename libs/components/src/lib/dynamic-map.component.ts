@@ -29,12 +29,14 @@ import {
     ViewAction,
     ViewerFeature,
     ViewerLabel,
+    ViewerLine,
     ViewerStyles,
 } from '@placeos/common';
 import { HotkeysService } from 'libs/common/src/lib/hotkeys.service';
 import type { Map3DViewer } from 'libs/map-3d/src/lib/viewer';
 
 import { SpinnerComponent } from './controls/spinner.component';
+import { MapLineLayer } from './map-line-layer';
 import {
     fittedMapHeight,
     getMapDetails,
@@ -291,6 +293,8 @@ export class DynamicMapComponent implements OnInit, OnDestroy {
     private _cover: HTMLCanvasElement | null = null;
     /** Counts viewer replacements, to drop a 3D viewer that loads after another change */
     private _viewer_request = 0;
+    /** Lines on the map, kept across viewers. Their dots stay still for reduced motion. */
+    private readonly _line_layer = new MapLineLayer(!reducedMotion());
     /** Previously loaded map URL, used to reset the view on map changes */
     private _last_src = '';
     private _map_container =
@@ -315,6 +319,8 @@ export class DynamicMapComponent implements OnInit, OnDestroy {
     public styles = input<ViewerStyles>({});
     public features = input<ViewerFeature[]>([]);
     public labels = input<ViewerLabel[]>([]);
+    /** Lines on the floor of the map, such as walking routes */
+    public lines = input<ViewerLine[]>([]);
     public actions = input<ViewAction[]>([]);
     public options = input({} as MapOptions);
     public focus = input('');
@@ -519,6 +525,14 @@ export class DynamicMapComponent implements OnInit, OnDestroy {
             }
         });
 
+        // Effect to update the lines, drawn for the view of the viewer
+        effect(() => {
+            const lines = this.lines() || [];
+            this._viewer_version();
+            this._line_layer.setLines(lines);
+            this._drawLines();
+        });
+
         // Effect to update overlays when features or labels change
         effect(() => {
             const features = this.features() || [];
@@ -671,6 +685,13 @@ export class DynamicMapComponent implements OnInit, OnDestroy {
         this._hotkey_sub.unsubscribe();
         this._map_viewer?.destroy();
         this._map_viewer = null;
+        this._line_layer.destroy();
+    }
+
+    /** Draw the lines for the view of the viewer */
+    private _drawLines() {
+        const viewer = this._map_viewer;
+        if (viewer) this._line_layer.draw((point) => viewer.screenPoint(point));
     }
 
     private _cancelZoom() {
@@ -873,6 +894,12 @@ export class DynamicMapComponent implements OnInit, OnDestroy {
         // they don't each trigger change detection
         const viewer = this._zone.runOutsideAngular(create);
         this._map_viewer = viewer;
+        // Lines go under the overlays, and move with them
+        viewer.container.insertBefore(
+            this._line_layer.element,
+            viewer.overlays,
+        );
+        viewer.onOverlaysMoved = () => this._drawLines();
         // Sync view changes from user interaction back to the models.
         // The constructor effects apply all other state.
         // View change events are coalesced to one per frame by the viewer,
@@ -1022,6 +1049,7 @@ export class DynamicMapComponent implements OnInit, OnDestroy {
                 hover: feature.hover,
                 z_index: feature.z_index,
                 top_face: feature.top_face,
+                heading: fill_bounds ? undefined : feature.heading,
             });
         }
 

@@ -49,8 +49,25 @@ export interface ViewerFeature {
      * raised element in the 3D view, such as a desk's tooltip
      */
     readonly top_face?: boolean;
+    /**
+     * Direction on the map that a point feature points to, in degrees
+     * clockwise from the top of the map. The viewers turn the feature so it
+     * points this way on screen, also when a 3D view turns or tilts.
+     */
+    readonly heading?: number;
     /** Data associated with the feature */
     readonly data?: Record<string, unknown>;
+}
+
+/**
+ * A line drawn on the floor of the map, such as a walking route. It looks
+ * the same in the 2D and the 3D view.
+ */
+export interface ViewerLine {
+    /** Points from start to end, as fractions of the map size */
+    readonly points: readonly Point[];
+    /** CSS colour of the line */
+    readonly color?: string;
 }
 
 export type ViewActionTypes =

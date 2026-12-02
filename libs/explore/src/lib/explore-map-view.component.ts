@@ -1,4 +1,11 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import {
+    Component,
+    computed,
+    inject,
+    OnDestroy,
+    OnInit,
+    signal,
+} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Point } from '@placeos/common';
 
@@ -15,6 +22,7 @@ import {
 } from '@placeos/common';
 
 import { OrganisationService } from '@placeos/common';
+import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { InteractiveMapComponent } from 'libs/components/src/lib/interactive-map.component';
 import { MapPinComponent } from 'libs/components/src/lib/map-pin.component';
 import { MapRadiusComponent } from 'libs/components/src/lib/map-radius.component';
@@ -27,12 +35,18 @@ import { showStaff } from 'libs/users/src/lib/staff.fn';
 import { FormsModule } from '@angular/forms';
 import { SettingsToggleComponent } from 'libs/components/src/lib/settings-toggle.component';
 import { ExploreDesksService } from './explore-desks.service';
+import { ExploreDirectionsComponent } from './explore-directions.component';
 import { ExploreLockersService } from './explore-lockers.service';
 import { ExploreMapControlComponent } from './explore-map-control.component';
 import { ExploreParkingService } from './explore-parking.service';
 import { ExplorePointOfInterestService } from './explore-poi.service';
+import { ExploreRouteOverviewComponent } from './explore-route-overview.component';
 import { ExploreSpacesService } from './explore-spaces.service';
 import { ExploreStateService } from './explore-state.service';
+import {
+    ExploreWayfindingService,
+    WayfindingTarget,
+} from './explore-wayfinding.service';
 import { ExploreZonesService } from './explore-zones.service';
 
 const EMPTY = [];
@@ -44,7 +58,10 @@ const EMPTY = [];
             [src]="url()"
             [styles]="styles()"
             [features]="features()"
-            [actions]="actions()"
+            [lines]="wayfinding.lines()"
+            [actions]="
+                wayfinding.picking() ? wayfinding.pick_actions : actions()
+            "
             [labels]="labels()"
             [focus]="locate()"
             [options]="{ controls: true }"
@@ -141,14 +158,38 @@ const EMPTY = [];
                 </div>
             </div>
         }
-        @if (locate()) {
-            <button
-                class="border-base-300 bg-base-100 absolute right-2 bottom-2 h-12 min-w-32 rounded-lg border px-4 shadow-sm"
-                ripple
-                (click)="clearLocate()"
-            >
-                Clear Pin
-            </button>
+        @if (wayfinding.overview() && wayfinding.stack()) {
+            <explore-route-overview class="absolute inset-0" />
+        }
+        @if (wayfinding.active()) {
+            <!-- Left of the map controls, so a long route does not cover them -->
+            <explore-directions
+                class="absolute top-2 right-14 max-h-[calc(100%-1rem)]"
+            />
+        } @else if (locate()) {
+            <div class="absolute right-2 bottom-2 flex gap-2">
+                @if (wayfinding.enabled() && located()) {
+                    <button
+                        btn
+                        ripple
+                        directions
+                        class="h-12 shadow-sm"
+                        (click)="directions()"
+                    >
+                        <div class="flex items-center gap-2">
+                            <icon>directions</icon>
+                            {{ 'EXPLORE.WAYFINDING_DIRECTIONS' | translate }}
+                        </div>
+                    </button>
+                }
+                <button
+                    class="border-base-300 bg-base-100 h-12 min-w-32 rounded-lg border px-4 shadow-sm"
+                    ripple
+                    (click)="clearLocate()"
+                >
+                    Clear Pin
+                </button>
+            </div>
         }
     `,
     styles: [
@@ -178,9 +219,15 @@ const EMPTY = [];
         ExploreMapControlComponent,
         FormsModule,
         SettingsToggleComponent,
+        ExploreDirectionsComponent,
+        ExploreRouteOverviewComponent,
+        IconComponent,
     ],
 })
-export class ExploreMapViewComponent extends AsyncHandler implements OnInit {
+export class ExploreMapViewComponent
+    extends AsyncHandler
+    implements OnInit, OnDestroy
+{
     private _state = inject(ExploreStateService);
     private _s = inject(ExploreSpacesService);
     private _desks = inject(ExploreDesksService);
@@ -195,6 +242,7 @@ export class ExploreMapViewComponent extends AsyncHandler implements OnInit {
     private _settings = inject(SettingsService);
     private _space_pipe = inject(SpacePipe);
     private _maps = inject(MapsPeopleService);
+    public readonly wayfinding = inject(ExploreWayfindingService);
 
     /** Signal for the active map */
     public readonly url = this._state.map_url;
@@ -216,6 +264,8 @@ export class ExploreMapViewComponent extends AsyncHandler implements OnInit {
     public readonly setOptions = (o) => this._state.setOptions(o);
 
     public readonly locate = signal('');
+    /** Place pinned on the map, which directions can go to */
+    public readonly located = signal<WayfindingTarget | null>(null);
     public readonly map_info = signal<Record<string, any>>({});
     public readonly legend_collapsed = signal(true);
     public readonly toggles_collapsed = signal(true);
@@ -269,10 +319,25 @@ export class ExploreMapViewComponent extends AsyncHandler implements OnInit {
 
     constructor() {
         super();
+        // Draw the route to suit the view: a line in 2D, dots in 3D
+    }
+
+    public override ngOnDestroy() {
+        this.wayfinding.clear();
+        super.ngOnDestroy();
+    }
+
+    /** Show directions to the place pinned on the map */
+    public directions() {
+        const target = this.located();
+        if (!target) return;
+        this.clearLocate();
+        this.wayfinding.directionsTo(target);
     }
 
     public async ngOnInit() {
         this._state.reset();
+        this.wayfinding.clear();
         while (
             this._spaces.initialised instanceof Function &&
             !this._spaces.initialised()
@@ -350,6 +415,7 @@ export class ExploreMapViewComponent extends AsyncHandler implements OnInit {
 
     public clearLocate() {
         this.locate.set('');
+        this.located.set(null);
         this._state.setFeatures('_located', []);
         this._router.navigate([], {
             relativeTo: this._route,
@@ -377,6 +443,11 @@ export class ExploreMapViewComponent extends AsyncHandler implements OnInit {
         };
         this.timeout('update_location', () => {
             this.locate.set(id);
+            this.located.set({
+                level_id: this._state.level()?.id || '',
+                location: feature.location,
+                name,
+            });
             this._state.setFeatures('_located', [feature]);
         });
     }
@@ -397,6 +468,11 @@ export class ExploreMapViewComponent extends AsyncHandler implements OnInit {
         };
         this.timeout('update_location', () => {
             this.locate.set(id);
+            this.located.set({
+                level_id: this._org.levelWithID(space.zones)?.id || '',
+                location: space.map_id,
+                name: space.display_name || space.name,
+            });
             this._state.setFeatures('_located', [feature]);
         });
     }
@@ -455,6 +531,11 @@ export class ExploreMapViewComponent extends AsyncHandler implements OnInit {
         };
         this.timeout('update_location', () => {
             this.locate.set(user.id || user.email);
+            this.located.set({
+                level_id: this._org.levelWithID([loc.level])?.id || '',
+                location: feature.location,
+                name: user.name,
+            });
             this._state.setFeatures('_located', [feature]);
         });
     }

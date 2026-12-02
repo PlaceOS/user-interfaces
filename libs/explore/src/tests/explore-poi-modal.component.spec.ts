@@ -1,11 +1,13 @@
 import { Spectator, createComponentFactory } from '@ngneat/spectator/vitest';
-import { ngMocks } from 'ng-mocks';
+import { MockProvider, ngMocks } from 'ng-mocks';
 
-import { DIALOG_DATA } from '@angular/cdk/dialog';
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+import { signal } from '@angular/core';
 import {
     ExplorePointOfInterestModalComponent,
     POI,
 } from '../lib/explore-poi-modal.component';
+import { ExploreWayfindingService } from '../lib/explore-wayfinding.service';
 
 function createPOI(overrides: Partial<POI> = {}): POI {
     return {
@@ -25,12 +27,40 @@ describe('ExplorePointOfInterestModalComponent', () => {
         ...ngMocks.guts(null),
     });
 
+    const wayfinding_enabled = signal(false);
+
     function setup(data: POI) {
         spectator = createComponent({
-            providers: [{ provide: DIALOG_DATA, useValue: data }],
+            providers: [
+                { provide: DIALOG_DATA, useValue: data },
+                MockProvider(DialogRef, { close: vi.fn() }),
+                MockProvider(ExploreWayfindingService, {
+                    enabled: wayfinding_enabled,
+                    directionsTo: vi.fn(),
+                } as Partial<ExploreWayfindingService>),
+            ],
         });
         spectator.detectChanges();
     }
+
+    afterEach(() => wayfinding_enabled.set(false));
+
+    it('should give directions to the point of interest when enabled', () => {
+        setup(createPOI({ location: [0.25, 0.5] }));
+        expect(spectator.query('[directions]')).toBeFalsy();
+        wayfinding_enabled.set(true);
+        spectator.detectChanges();
+
+        spectator.click('[directions]');
+        expect(spectator.inject(DialogRef).close).toHaveBeenCalled();
+        expect(
+            spectator.inject(ExploreWayfindingService).directionsTo,
+        ).toHaveBeenCalledWith({
+            level_id: 'level-1',
+            location: { x: 0.25, y: 0.5 },
+            name: 'Reception',
+        });
+    });
 
     it('should render the point of interest name', () => {
         setup(createPOI({ name: 'Main Lobby' }));

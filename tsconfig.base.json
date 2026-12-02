@@ -42,7 +42,8 @@
             "@placeos/map-editor": ["libs/map-editor/src/index.ts"],
             "@placeos/mocks": ["libs/mocks/src/index.ts"],
             "@placeos/payments": ["libs/payments/src/index.ts"],
-            "@placeos/users": ["libs/users/src/index.ts"]
+            "@placeos/users": ["libs/users/src/index.ts"],
+            "@placeos/wayfinding": ["libs/wayfinding/src/index.ts"]
         },
         "types": ["google.maps"],
         "noUncheckedSideEffectImports": false,

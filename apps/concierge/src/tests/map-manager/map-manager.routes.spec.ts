@@ -4,7 +4,10 @@ import { provideRouter, Router, UrlTree } from '@angular/router';
 import { OrganisationService } from '@placeos/common';
 
 import { MapManagementService } from '../../app/map-manager/map-management.service';
-import { convert3dGuard } from '../../app/map-manager/map-manager.routes';
+import {
+    convert3dGuard,
+    wayfindingGuard,
+} from '../../app/map-manager/map-manager.routes';
 
 describe('convert3dGuard', () => {
     const can_convert_3d = signal(true);
@@ -64,5 +67,37 @@ describe('convert3dGuard', () => {
         TestBed.tick();
         await new Promise((done) => setTimeout(done, 20));
         expect(result).toBeInstanceOf(UrlTree);
+    });
+});
+
+describe('wayfindingGuard', () => {
+    const wayfinding = signal(false);
+
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            providers: [
+                provideRouter([]),
+                { provide: MapManagementService, useValue: { wayfinding } },
+                {
+                    provide: OrganisationService,
+                    useValue: {
+                        waitUntilInitialised: () => Promise.resolve(),
+                        active_settings_ready: signal(true),
+                    },
+                },
+            ],
+        });
+    });
+
+    const visit = () =>
+        TestBed.runInInjectionContext(() =>
+            wayfindingGuard({} as never, {} as never),
+        ) as Promise<boolean | UrlTree>;
+
+    it('opens the wayfinding page only when wayfinding is on', async () => {
+        wayfinding.set(false);
+        expect(await visit()).toBeInstanceOf(UrlTree);
+        wayfinding.set(true);
+        expect(await visit()).toBe(true);
     });
 });

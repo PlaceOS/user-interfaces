@@ -24,6 +24,7 @@ export * from './lib/load-error.component';
 export * from './lib/map-locate-modal.component';
 export * from './lib/map-pin.component';
 export * from './lib/map-radius.component';
+export * from './lib/map-route.component';
 export * from './lib/map-viewer.class';
 export * from './lib/maps-indoors.component';
 export * from './lib/misconfigured.component';
@@ -48,6 +49,7 @@ export * from './lib/user-avatar.component';
 export * from './lib/user-controls-sidebar.component';
 export * from './lib/user-controls.component';
 export * from './lib/virtual-keyboard.component';
+export * from './lib/wayfinding-steps';
 
 export * from './lib/chat/chat.service';
 

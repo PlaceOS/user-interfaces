@@ -61,6 +61,14 @@ export class MapManagementService {
      * when the `app.maps.disable_3d_conversion` setting is on.
      */
     public readonly can_convert_3d = computed(() => !this._disable_3d());
+    /**
+     * Whether levels can have wayfinding: routes, directions and evacuation
+     * routes. On when the `app.explore.wayfinding` setting is on.
+     */
+    public readonly wayfinding = settingSignal<boolean>(
+        'explore.wayfinding',
+        false,
+    );
 
     /** File names of upload-backed maps, by map URL, read from each level's map history. */
     private readonly _map_names = signal<ReadonlyMap<string, string>>(

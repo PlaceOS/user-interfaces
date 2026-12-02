@@ -54,6 +54,35 @@ describe('MapViewer overlays', () => {
         viewer.destroy();
     });
 
+    it('turns a point overlay to its heading', () => {
+        const container = document.createElement('div');
+        Object.defineProperties(container, {
+            clientWidth: { value: 1000 },
+            clientHeight: { value: 500 },
+        });
+        const viewer = new MapViewer(container);
+        viewer.map = {
+            raw_data: '',
+            element_bounds: new Map(),
+            aspect_ratio: 2,
+        };
+
+        viewer.setOverlays([
+            {
+                ref: { x: 0.5, y: 0.5 },
+                type: 'point',
+                contents: document.createElement('div'),
+                heading: 90,
+            },
+        ]);
+
+        const overlay = viewer.overlays.firstElementChild as HTMLElement;
+        expect(overlay.style.transform).toBe(
+            'translate(500px, 250px) translate(-50%, -50%) rotate(90deg)',
+        );
+        viewer.destroy();
+    });
+
     it('contains feature stacking within the overlay layer', () => {
         const viewer = new MapViewer(document.createElement('div'));
 

@@ -719,6 +719,10 @@
             "type": "object",
             "description": "Data asscoiated with map rendering",
             "properties": {
+                "wayfinding": {
+                    "type": "boolean",
+                    "description": "Whether wayfinding is on: directions to places on the map, across levels by lift or stairs, and routes to the nearest fire exit. Levels need wayfinding data, made in Concierge Map Management. Defaults to `false`"
+                },
                 "colors": {
                     "type": "object",
                     "description": "Mapping of keys to their color values. Keys are usual in the format `<type>-<status>`",

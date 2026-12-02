@@ -1,4 +1,4 @@
-import { DIALOG_DATA } from '@angular/cdk/dialog';
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
     Component,
     ElementRef,
@@ -9,6 +9,9 @@ import {
 import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticated-image.directive';
 import { DialogCloseDirective } from 'libs/components/src/lib/controls/dialog';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
+import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
+
+import { ExploreWayfindingService } from './explore-wayfinding.service';
 
 export interface POI {
     id: string;
@@ -34,6 +37,19 @@ export interface POI {
         >
             <header>
                 <h2>{{ item().name }}</h2>
+                @if (wayfinding.enabled() && item().location) {
+                    <button
+                        icon
+                        ripple
+                        directions
+                        [attr.aria-label]="
+                            'EXPLORE.WAYFINDING_DIRECTIONS' | translate
+                        "
+                        (click)="directions()"
+                    >
+                        <icon>directions</icon>
+                    </button>
+                }
                 <button aria-label="Close" icon ripple appDialogClose>
                     <icon>close</icon>
                 </button>
@@ -123,10 +139,30 @@ export interface POI {
         </div>
     `,
     styles: [``],
-    imports: [DialogCloseDirective, IconComponent, AuthenticatedImageDirective],
+    imports: [
+        DialogCloseDirective,
+        IconComponent,
+        AuthenticatedImageDirective,
+        TranslatePipe,
+    ],
 })
 export class ExplorePointOfInterestModalComponent {
     public readonly item = signal<POI>(inject(DIALOG_DATA));
+    public readonly wayfinding = inject(ExploreWayfindingService);
+    private readonly _dialog_ref = inject(DialogRef);
+
+    /** Close the details and show directions to the point of interest */
+    public directions() {
+        const { level_id, zone_id, location, name } = this.item();
+        this._dialog_ref.close();
+        this.wayfinding.directionsTo({
+            level_id: level_id || zone_id || '',
+            location: Array.isArray(location)
+                ? { x: location[0], y: location[1] }
+                : location,
+            name,
+        });
+    }
     public readonly playing = signal(false);
 
     private _media_el =
