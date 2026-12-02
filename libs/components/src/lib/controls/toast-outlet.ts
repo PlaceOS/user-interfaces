@@ -28,16 +28,25 @@ const TOAST_ICONS: Readonly<Record<string, ApplicationIcon>> = {
     selector: 'app-toast-stack',
     template: `
         @for (toast of list(); track toast.id) {
-            <div class="toast" [class]="toast.type">
-                <div class="toast-icon">
-                    <icon [icon]="iconFor(toast.type)" />
+            <!-- The slot grows and shrinks, so the other toasts slide -->
+            <div
+                class="toast-slot"
+                animate.enter="toast-enter"
+                animate.leave="toast-leave"
+            >
+                <div>
+                    <div class="toast" [class]="toast.type">
+                        <div class="toast-icon">
+                            <icon [icon]="iconFor(toast.type)" />
+                        </div>
+                        <span class="toast-message">{{ toast.message }}</span>
+                        @if (toast.action) {
+                            <button type="button" (click)="act(toast)">
+                                {{ toast.action }}
+                            </button>
+                        }
+                    </div>
                 </div>
-                <span class="toast-message">{{ toast.message }}</span>
-                @if (toast.action) {
-                    <button type="button" (click)="act(toast)">
-                        {{ toast.action }}
-                    </button>
-                }
             </div>
         }
     `,
@@ -63,6 +72,8 @@ export class ToastStackComponent {
  * of the screen. It moves above each dialog that opens, so the toast
  * actions stay usable. Screen readers get each message from the live
  * announcer; errors interrupt at once.
+ * The pane stays attached after the first toast, so the last toast can
+ * animate out. It does not catch clicks when it is empty.
  * `provideControls()` calls it on the first toast.
  */
 export function attachToastOutlet(injector: EnvironmentInjector) {
@@ -77,31 +88,26 @@ export function attachToastOutlet(injector: EnvironmentInjector) {
         panelClass: 'toast-pane',
     });
     const portal = new ComponentPortal(ToastStackComponent, null, injector);
-    /** Put the toasts above the overlays that opened after them */
+    /**
+     * Put the toasts above the overlays that opened after them. The overlay
+     * container keeps the hosts in the order they opened. Moving the host
+     * restarts the toast animations, so it only moves when it is covered.
+     */
     const raise = () => {
-        if (!overlay_ref.hasAttached()) return;
         const host = overlay_ref.hostElement;
-        // A popover goes to the top of the top layer when it shows again
-        if (host.hasAttribute('popover')) {
-            host.hidePopover();
-            host.showPopover();
-        } else if (host.nextElementSibling) {
-            host.parentElement?.appendChild(host);
-        }
+        if (!overlay_ref.hasAttached() || !host.nextElementSibling) return;
+        // Removal closes a popover. Showing it again puts it at the top
+        host.parentElement?.appendChild(host);
+        if (host.hasAttribute('popover')) host.showPopover();
     };
     const dialog_opened = injector.get(Dialog).afterOpened.subscribe(raise);
     /** Id of the newest toast shown so far. Ids only increase */
     let last_id = -1;
     const watcher = effect(
         () => {
-            const list = toasts();
-            const newest = list[list.length - 1];
-            if (!newest) {
-                overlay_ref.detach();
-                return;
-            }
-            // Nothing new, e.g. a newer toast closed
-            if (newest.id <= last_id) return;
+            const newest = toasts().at(-1);
+            // Nothing new, e.g. a toast closed
+            if (!newest || newest.id <= last_id) return;
             last_id = newest.id;
             if (overlay_ref.hasAttached()) raise();
             else overlay_ref.attach(portal);
