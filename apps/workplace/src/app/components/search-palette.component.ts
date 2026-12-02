@@ -10,7 +10,6 @@ import {
     Signal,
     signal,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { i18n } from '@placeos/common';
 import {
@@ -117,7 +116,12 @@ export function openSearchPalette(dialog: Dialog, overlay: Overlay) {
     template: `
         <div class="border-base-200 flex items-center gap-3 border-b px-4">
             <icon class="text-2xl opacity-60" aria-hidden="true">search</icon>
+            <!--
+                Not ngModel: it reads input only after the first update
+                pass of the dialog, so it lost text typed before that pass.
+            -->
             <input
+                #input
                 name="search-palette-input"
                 class="h-14 w-1/2 flex-1 bg-transparent text-lg outline-hidden"
                 role="combobox"
@@ -129,8 +133,8 @@ export function openSearchPalette(dialog: Dialog, overlay: Overlay) {
                 [attr.aria-label]="
                     'APP.WORKPLACE.GLOBAL_SEARCH_LABEL' | translate
                 "
-                [ngModel]="filter()"
-                (ngModelChange)="setFilter($event)"
+                [value]="filter()"
+                (input)="setFilter(input.value)"
                 (keydown)="onKeydown($event)"
             />
             @if (loading()) {
@@ -261,7 +265,6 @@ export function openSearchPalette(dialog: Dialog, overlay: Overlay) {
         `,
     ],
     imports: [
-        FormsModule,
         IconComponent,
         NgTemplateOutlet,
         RouterModule,
