@@ -234,7 +234,25 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                                 [attr.aria-label]="statusText(space.id)"
                             ></div>
                         }
-                        <div>{{ space.display_name }}</div>
+                        <div class="min-w-0 flex-1">
+                            {{ space.display_name }}
+                        </div>
+                        <!-- Narrow screens hide the feed column, so open the feed from here -->
+                        @if (below_sm() && cameraSnapshotFeed(space)) {
+                            <button
+                                icon
+                                default
+                                ripple
+                                class="-my-2 shrink-0"
+                                [attr.aria-label]="
+                                    'View camera feed for ' +
+                                    (space.display_name || space.name)
+                                "
+                                (click)="openCameraSnapshot(space)"
+                            >
+                                <icon>videocam</icon>
+                            </button>
+                        }
                     </div>
                 </ng-template>
                 <ng-template #status_template let-space="row">

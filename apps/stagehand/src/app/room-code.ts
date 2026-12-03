@@ -18,7 +18,8 @@ export type RoomCodeResult<T extends CodeRoom> =
  * Finds the room of a scanned or typed room code. Only rooms in `rooms`
  * match, so a code can't open a room that the user can't support.
  * - A system ID, such as `sys-AbC123`, matches that room.
- * - Typed text that is the name of a room matches that room.
+ * - With `match_names`, for typed codes, the name of one room matches that
+ *   room. A name that more than one room has does not match.
  * - A link on the PlaceOS server matches the room whose ID is in the link,
  *   for example `https://server/control/#/tabbed/sys-AbC123`.
  *   A link to another site does not match.
@@ -28,6 +29,7 @@ export function findRoomByCode<T extends CodeRoom>(
     code: string,
     rooms: readonly T[],
     server_origin: string,
+    match_names = false,
 ): RoomCodeResult<T> {
     const text = (code || '').trim();
     if (!text || text.length > MAX_ROOM_CODE_LENGTH)
@@ -39,14 +41,14 @@ export function findRoomByCode<T extends CodeRoom>(
         const room = rooms.find((r) => r.id === part);
         if (room) return { room };
     }
-    if (!link) {
+    if (!link && match_names) {
         const name = text.toLowerCase();
-        const room = rooms.find(
+        const named = rooms.filter(
             (r) =>
                 r.name?.toLowerCase() === name ||
                 r.display_name?.toLowerCase() === name,
         );
-        if (room) return { room };
+        if (named.length === 1) return { room: named[0] };
     }
     return { error: 'unknown' };
 }

@@ -1,6 +1,7 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { computed, inject, Injectable } from '@angular/core';
 import {
+    getNativeApiKey,
     isNativeApp,
     nativeEmbedUrl,
     notifyError,
@@ -61,7 +62,9 @@ export class RoomLinksService {
     /**
      * Shows a page of a room over the app.
      * - A page on the PlaceOS server shows full screen in a frame. In the
-     *   native app it gets the app's API key to sign in.
+     *   native app it gets the app's API key to sign in. A native app that
+     *   signed in without a key opens the page in the browser, as sign in
+     *   pages do not work in a frame.
      * - A page on another site opens in the browser after the user confirms.
      *   Other sites usually block frames, which would show a blank page.
      * - Other links, such as `http:` links to another site, do not open.
@@ -75,6 +78,10 @@ export class RoomLinksService {
             return;
         }
         if (link.origin === serverOrigin()) {
+            if (isNativeApp() && !getNativeApiKey()) {
+                await openNativeBrowser(link.href);
+                return;
+            }
             const data: FullscreenEmbedData = {
                 url: nativeEmbedUrl(link.href),
                 title,

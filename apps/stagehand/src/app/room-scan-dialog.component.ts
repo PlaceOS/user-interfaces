@@ -156,13 +156,16 @@ export class RoomScanDialogComponent implements AfterViewInit {
         this.error.set('');
     }
 
-    /** Opens the room of the typed code */
+    /** Opens the room of the typed code or name */
     public submit() {
-        this.check(this.code());
+        this.check(this.code(), true);
     }
 
-    /** Closes the dialog with the room of a code, or shows why none matched */
-    public check(code: string): boolean {
+    /**
+     * Closes the dialog with the room of a code, or shows why none matched.
+     * Only typed codes match room names, as a QR code holds a system ID.
+     */
+    public check(code: string, typed = false): boolean {
         if (this._support.loading()) {
             this.error.set(ROOM_CODE_ERRORS.loading);
             return false;
@@ -171,6 +174,7 @@ export class RoomScanDialogComponent implements AfterViewInit {
             code,
             this._support.space_list(),
             serverOrigin(),
+            typed,
         );
         if ('error' in result) {
             this.error.set(ROOM_CODE_ERRORS[result.error]);

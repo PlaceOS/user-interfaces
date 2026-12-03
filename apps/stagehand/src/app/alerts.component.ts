@@ -230,6 +230,7 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                                 name: 'Severity',
                                 content: severity_template,
                                 size: '8rem',
+                                show: !below_sm(),
                             },
                             {
                                 key: 'issue',
@@ -266,8 +267,21 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                 }
                 <ng-template #issue_template let-row="row">
                     <div class="p-4 text-sm">
-                        <div class="truncate font-medium">
-                            {{ row.subject }}
+                        <div class="flex items-center gap-1">
+                            <!-- The severity column is hidden on narrow screens -->
+                            @if (below_sm()) {
+                                @let severity = severity_types[row.severity];
+                                <icon
+                                    className="material-symbols-outlined"
+                                    class="shrink-0 text-lg"
+                                    [class]="severity?.class"
+                                    [label]="severity?.text || ''"
+                                    >{{ severity?.icon }}</icon
+                                >
+                            }
+                            <div class="min-w-0 truncate font-medium">
+                                {{ row.subject }}
+                            </div>
                         </div>
                         <div class="stagehand-subtle max-w-48">
                             {{ row.body }}

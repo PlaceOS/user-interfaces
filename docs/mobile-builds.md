@@ -112,6 +112,7 @@ Artifacts uploaded by CI:
 
 - Native folders are generated from `tools/capacitor/apps.json`
 - An application that uses the camera sets `camera_usage` in `tools/capacitor/apps.json`. This text is the reason that iOS shows when it asks for the camera. The setting also adds the Android camera permission. Stagehand uses the camera to scan room QR codes
+- Stagehand live alerts need a user sign in (OAuth or Intune). The MQTT broker accepts only user tokens, so a native app that signs in with an API key from the managed configuration does not get live alerts. Alerts then shows that live alerts are not connected. Room control pages still sign in with the API key
 - Native assets are generated from the app `favicon.svg`, rendered to a 1024px PNG in `.capacitor/<app>/resources/`
 - Do not commit `.capacitor/`
 - Mobile web builds use the app `mobile` build configuration, which disables Angular service workers for native packaging

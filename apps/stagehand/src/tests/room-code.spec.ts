@@ -4,6 +4,8 @@ const SERVER = 'https://org.place.tech';
 const rooms = [
     { id: 'sys-A1', name: 'alpha', display_name: 'Alpha Room' },
     { id: 'sys-B2', name: 'bravo' },
+    { id: 'sys-C3', name: 'charlie' },
+    { id: 'sys-C4', display_name: 'Charlie' },
 ];
 
 describe('findRoomByCode', () => {
@@ -13,12 +15,24 @@ describe('findRoomByCode', () => {
         });
     });
 
-    it('should find a room by its name, ignoring case', () => {
-        expect(findRoomByCode('alpha room', rooms, SERVER)).toEqual({
+    it('should find a room by its typed name, ignoring case', () => {
+        expect(findRoomByCode('alpha room', rooms, SERVER, true)).toEqual({
             room: rooms[0],
         });
-        expect(findRoomByCode('BRAVO', rooms, SERVER)).toEqual({
+        expect(findRoomByCode('BRAVO', rooms, SERVER, true)).toEqual({
             room: rooms[1],
+        });
+    });
+
+    it('should not match a name in a scanned code', () => {
+        expect(findRoomByCode('bravo', rooms, SERVER)).toEqual({
+            error: 'unknown',
+        });
+    });
+
+    it('should not match a name that more than one room has', () => {
+        expect(findRoomByCode('charlie', rooms, SERVER, true)).toEqual({
+            error: 'unknown',
         });
     });
 
@@ -51,7 +65,7 @@ describe('findRoomByCode', () => {
     });
 
     it('should reject a code that matches no room the user can support', () => {
-        expect(findRoomByCode('sys-C3', rooms, SERVER)).toEqual({
+        expect(findRoomByCode('sys-Z9', rooms, SERVER)).toEqual({
             error: 'unknown',
         });
         expect(findRoomByCode('', rooms, SERVER)).toEqual({

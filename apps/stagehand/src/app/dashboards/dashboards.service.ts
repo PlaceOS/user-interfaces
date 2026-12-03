@@ -13,6 +13,7 @@ import {
     notifyError,
     notifySuccess,
     OrganisationService,
+    serverUrl,
 } from '@placeos/common';
 import {
     authorise,
@@ -453,24 +454,22 @@ export class DashboardsService extends AsyncHandler {
                     CONNECT_WAIT_MS,
                 );
             }
-            const url = `${location.host}/api/mqtt/`;
-            const secure = location.protocol === 'https:';
+            // The native app runs from a local origin, so the broker address
+            // comes from the PlaceOS server
+            const url = serverUrl('/api/mqtt/').replace(/^http/, 'ws');
             // The broker checks the token only as a connection opens, and the
             // client's own reconnect reuses the credentials it was created
             // with, long after that token has expired. Connections are opened
             // here instead, each with a current token
-            this._mqtt_broker = mqtt.connect(
-                `ws${secure ? 's' : ''}://${url}`,
-                {
-                    keepalive: 30,
-                    manualConnect: true,
-                    reconnectPeriod: 0,
-                    // a refused connection is closed, so it fails and is
-                    // retried rather than left waiting
-                    reconnectOnConnackError: true,
-                    connectTimeout: NO_CONNECT_TIMEOUT,
-                },
-            );
+            this._mqtt_broker = mqtt.connect(url, {
+                keepalive: 30,
+                manualConnect: true,
+                reconnectPeriod: 0,
+                // a refused connection is closed, so it fails and is
+                // retried rather than left waiting
+                reconnectOnConnackError: true,
+                connectTimeout: NO_CONNECT_TIMEOUT,
+            });
             this._mqtt_broker.on('connect', () => {
                 this._connecting = false;
                 this._reconnect_attempts = 0;

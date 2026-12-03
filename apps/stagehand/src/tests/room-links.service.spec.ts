@@ -108,6 +108,15 @@ describe('RoomLinksService', () => {
         );
     });
 
+    it('should open a server page in the browser when the native app has no key', async () => {
+        setNative();
+        await links.show(links.controlUrl(room), 'Alpha');
+        expect(dialog_open).not.toHaveBeenCalled();
+        expect(browser_open).toHaveBeenCalledWith({
+            url: 'https://org.place.tech/control/#/tabbed/sys-1',
+        });
+    });
+
     it('should open a page on another site in the browser after the user confirms', async () => {
         setNative();
         const close = answerConfirm(true);

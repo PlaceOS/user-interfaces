@@ -4,7 +4,13 @@ import {
     createServiceFactory,
     SpectatorService,
 } from '@ngneat/spectator/vitest';
-import { clearToasts, OrganisationService, toasts } from '@placeos/common';
+import {
+    clearNativeDomain,
+    clearToasts,
+    OrganisationService,
+    setNativeDomain,
+    toasts,
+} from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 import { NEVER, of } from 'rxjs';
 
@@ -500,6 +506,25 @@ describe('DashboardsService', () => {
         it('should not connect to the broker when there is no dashboard', async () => {
             await spectator.service.listenForDashboardAlerts();
             expect(mock_mqtt_connect).not.toHaveBeenCalled();
+        });
+
+        it('should connect to the broker of the PlaceOS server in the native app', async () => {
+            const native_window = window as typeof window & {
+                Capacitor?: { isNativePlatform: () => boolean };
+            };
+            native_window.Capacitor = { isNativePlatform: () => true };
+            setNativeDomain('org.place.tech');
+            try {
+                await spectator.service.listenForDashboardAlerts(true);
+                await flush();
+                expect(mock_mqtt_connect).toHaveBeenCalledWith(
+                    'wss://org.place.tech/api/mqtt/',
+                    expect.anything(),
+                );
+            } finally {
+                delete native_window.Capacitor;
+                clearNativeDomain();
+            }
         });
 
         it('should connect to the broker when forced', async () => {
