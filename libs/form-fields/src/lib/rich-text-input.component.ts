@@ -198,6 +198,7 @@ export class RichTextInputComponent
         viewChild<ElementRef<HTMLDivElement>>('editor');
 
     private _editor: Squire;
+    private _html = '';
     private _onChange: (_: string) => void = () => undefined;
     private _onTouch: () => void = () => undefined;
     public readonly toolbar_state = signal({
@@ -215,9 +216,7 @@ export class RichTextInputComponent
         (this._onTouch = fn);
 
     public ngOnChanges(changes: SimpleChanges) {
-        if (changes.placeholder) {
-            this.timeout('init', () => this._initialiseEditor());
-        }
+        if (changes.placeholder) this._setPlaceholder();
         if (changes.readonly && this._editor) {
             this._setReadonlyState();
         }
@@ -232,6 +231,7 @@ export class RichTextInputComponent
      * @param new_value New value to set on the form field
      */
     public setValue(new_value: string): void {
+        this._html = new_value;
         this._onChange(new_value);
     }
 
@@ -240,12 +240,11 @@ export class RichTextInputComponent
      * @param value The new value for the component
      */
     public writeValue(value: string) {
-        this.timeout('write', () => {
-            if (this._editor) {
-                this._editor.setHTML(value || '');
-                this._setPlaceholder();
-            } else this.timeout('write', () => this.writeValue(value));
-        });
+        const html = value || '';
+        if (html === this._html) return;
+        this._html = html;
+        if (!this._editor) return;
+        this._editor.setHTML(html);
     }
 
     public toggleBold() {
@@ -337,9 +336,7 @@ export class RichTextInputComponent
         // Load the Squire editor lazily so the ~58KB library stays out of the
         // initial bundle until a rich-text field is actually rendered.
         const { default: Squire } = await import('squire-rte');
-        if (this._editor) {
-            this._editor.destroy();
-        }
+        if (this._editor) return;
         _editor_el.innerHTML = '';
         this._editor = new Squire(_editor_el, {
             blockTag: 'div',
@@ -354,6 +351,7 @@ export class RichTextInputComponent
                 return template.content.cloneNode(true) as DocumentFragment;
             },
         });
+        this._editor.setHTML(this._html);
         this._editor.addEventListener('input', this._syncValue);
         this._editor.addEventListener('blur', this._handleTouched);
         this._editor.addEventListener('cursor', this._refreshToolbarState);
@@ -411,15 +409,19 @@ export class RichTextInputComponent
     };
 
     private _setReadonlyState() {
-        const _editor_el = this._editor_el()?.nativeElement;
-        if (!_editor_el) return;
-        _editor_el.setAttribute('contenteditable', `${!this.readonly()}`);
+        this._setRootAttribute('contenteditable', `${!this.readonly()}`);
     }
 
     private _setPlaceholder() {
-        const _editor_el = this._editor_el()?.nativeElement;
-        if (!_editor_el) return;
-        _editor_el.setAttribute('data-placeholder', this.placeholder() || '');
+        this._setRootAttribute('data-placeholder', this.placeholder() || '');
+    }
+
+    private _setRootAttribute(name: string, value: string) {
+        const element = this._editor_el()?.nativeElement;
+        if (!element) return;
+        const update = () => element.setAttribute(name, value);
+        if (this._editor) this._editor.modifyDocument(update);
+        else update();
     }
 
     private _toggleFormat(

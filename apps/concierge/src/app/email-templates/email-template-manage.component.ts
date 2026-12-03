@@ -50,6 +50,7 @@ import {
                     }
                 </header>
                 <form
+                    (submit)="$event.preventDefault()"
                     class="relative z-10 mx-auto min-h-[calc(100vh-8.5rem)] w-full max-w-160 overflow-visible p-2"
                 >
                     <div class="mb-2 flex items-center gap-2">
@@ -83,6 +84,7 @@ import {
                                 {{ 'COMMON.TRIGGER' | translate }}
                             </label>
                             <button
+                                type="button"
                                 class="inverse border-base-300 flex h-12 w-full items-center justify-between rounded-sm border px-2"
                                 btn
                                 matRipple
@@ -111,6 +113,7 @@ import {
                             </button>
                             <mat-menu #trigger_menu="matMenu" class="max-h-96">
                                 <button
+                                    type="button"
                                     mat-menu-item
                                     (click)="
                                         model.update((m) => ({
@@ -128,6 +131,7 @@ import {
                                     <label class="p-4">{{ group.name }}</label>
                                     @for (tmpl of group.items; track tmpl.id) {
                                         <button
+                                            type="button"
                                             mat-menu-item
                                             (click)="
                                                 model.update((m) => ({
@@ -171,6 +175,7 @@ import {
                             </mat-menu>
                         </div>
                         <button
+                            type="button"
                             btn
                             matRipple
                             class="mt-5.5 flex-1"
@@ -189,6 +194,7 @@ import {
                                 track field
                             ) {
                                 <button
+                                    type="button"
                                     mat-menu-item
                                     (click)="copyField(field.name)"
                                 >
@@ -203,7 +209,11 @@ import {
                                 </button>
                             }
                             @if (!(active_trigger()?.fields || []).length) {
-                                <button mat-menu-item [disabled]="true">
+                                <button
+                                    type="button"
+                                    mat-menu-item
+                                    [disabled]="true"
+                                >
                                     {{
                                         'APP.CONCIERGE.EMAIL_TEMPLATES_PLACEHOLDERS_EMPTY'
                                             | translate
@@ -389,7 +399,9 @@ export class EmailTemplateManageComponent extends AsyncHandler {
             this._router.navigate(['/email-templates', 'manage']);
             return;
         }
-        const tmpl = template as any;
+        const tmpl = template;
+        const body = document.createElement('div');
+        body.textContent = tmpl.text || '';
         this.model.update((m) => ({
             ...m,
             id: tmpl.id ?? m.id,
@@ -398,7 +410,7 @@ export class EmailTemplateManageComponent extends AsyncHandler {
             subject: tmpl.subject ?? m.subject,
             category: tmpl.category ?? m.category,
             trigger: tmpl.trigger ?? m.trigger,
-            html: tmpl.html ?? m.html,
+            html: tmpl.html || body.innerHTML.replace(/\r\n?|\n/g, '<br>\n'),
             zone_id: tmpl.zone_id ?? m.zone_id,
         }));
     }
