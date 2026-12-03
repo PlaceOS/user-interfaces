@@ -77,7 +77,8 @@
             "REPORTS_ROOMS_UTIL_HEADER": "Rooms Utilization",
             "REPORTS_ROOMS_HOST_HEADER": "Meeting Organizers",
             "REPORTS_LEVEL_UTIL_HEADER": "Level Utilization",
-            "REPORTS_LOCKERS_UTIL_HEADER": "Lockers Utilization"
+            "REPORTS_LOCKERS_UTIL_HEADER": "Lockers Utilization",
+            "WAYFINDING_KIND_LIFT": "Elevator"
         },
         "SIGNAGE": {
             "BOOTSTRAP_LOADING": "Initializing application..."
