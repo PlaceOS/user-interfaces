@@ -27,8 +27,8 @@ export const EMBED_SLOW_MS = 20_000;
 /**
  * Shows a page full screen in a dialog. Open it with the page URL, or with
  * `FullscreenEmbedData`, as the dialog data. A spinner shows until the page
- * loads. With a title, a heading bar with a close button shows above the
- * page. Without one, the close button floats at the top left, because
+ * loads. With a title, a heading bar with close and reload buttons shows
+ * above the page. Without one, the close button floats at the top left, because
  * embedded apps usually put their own actions at the top right.
  */
 @Component({
@@ -37,7 +37,7 @@ export const EMBED_SLOW_MS = 20_000;
         <div class="bg-base-200 relative flex h-dvh w-screen flex-col">
             @if (title) {
                 <header
-                    class="border-base-300 bg-base-100 flex min-h-14 shrink-0 items-center gap-2 border-b pt-[env(safe-area-inset-top)] pr-[calc(env(safe-area-inset-right)+1rem)] pl-[calc(env(safe-area-inset-left)+0.5rem)]"
+                    class="border-base-300 bg-base-100 flex min-h-14 shrink-0 items-center gap-2 border-b pt-[env(safe-area-inset-top)] pr-[calc(env(safe-area-inset-right)+0.5rem)] pl-[calc(env(safe-area-inset-left)+0.5rem)]"
                 >
                     <button
                         icon
@@ -50,6 +50,15 @@ export const EMBED_SLOW_MS = 20_000;
                     <h2 appDialogTitle class="min-w-0 flex-1 truncate text-lg">
                         {{ title }}
                     </h2>
+                    <!-- A frame also loads for an error page, so reload stays here -->
+                    <button
+                        icon
+                        ripple
+                        [attr.aria-label]="'COMMON.RELOAD' | translate"
+                        (click)="retry()"
+                    >
+                        <icon>refresh</icon>
+                    </button>
                 </header>
             } @else {
                 <button

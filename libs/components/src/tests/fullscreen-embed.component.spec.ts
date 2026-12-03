@@ -45,6 +45,16 @@ describe('FullscreenEmbedComponent', () => {
         );
     });
 
+    it('reloads a titled page from the heading bar, also after it loads', () => {
+        create({ url: 'https://embed.example/room', title: 'Alpha Room' });
+        spectator.detectChanges();
+        frameAt('https://embed.example/room');
+        spectator.dispatchFakeEvent('iframe', 'load');
+        expect(spectator.query('app-spinner')).toBeNull();
+        spectator.click('header button:last-of-type');
+        expect(spectator.query('app-spinner')).toExist();
+    });
+
     /** Sets the location the frame shows, as jsdom does not load pages */
     const frameAt = (href: string) =>
         Object.defineProperty(spectator.query('iframe'), 'contentWindow', {
