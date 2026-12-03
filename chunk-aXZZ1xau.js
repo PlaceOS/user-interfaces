@@ -1,0 +1,1 @@
+import{t as jo}from"./main-KGXH56DS.js";function n(){jo(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
