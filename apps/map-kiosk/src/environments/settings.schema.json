@@ -75,6 +75,10 @@
             "type": "object",
             "description": "Data associated with map rendering",
             "properties": {
+                "wayfinding": {
+                    "type": "boolean",
+                    "description": "Whether wayfinding is on: directions to places on the map, across levels by lift or stairs, and routes to the nearest fire exit. Levels need wayfinding data, made in Concierge Map Management. Defaults to `false`"
+                },
                 "search_enabled": {
                     "type": "boolean",
                     "description": "Whether the search bar is shown in the top bar of the map view"

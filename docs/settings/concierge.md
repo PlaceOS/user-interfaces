@@ -309,6 +309,7 @@ Each custom column requires a `field` (the booking extension data field to displ
 
 | Setting                      | Type    | Default | Description                                                                                                                                                                                                                                                                               |
 | ---------------------------- | ------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `explore.wayfinding`         | boolean | `false` | Turn on wayfinding. Map Management shows `Edit wayfinding`, where you set the walkable area, exits, fire exits, lifts and stairs of a level. Turn on the same setting in the apps that show directions.                                                                                   |
 | `maps.disable_3d_conversion` | boolean | `false` | Turn off converting maps to 3D. Map Management hides `Convert to 3D` and `Edit 3D view`, and the 3D page of a level goes back to the list of maps. Maps that already have a 3D view keep it, and people still see them in 3D. The map editor still warns before a save removes a 3D view. |
 
 ## Visitors

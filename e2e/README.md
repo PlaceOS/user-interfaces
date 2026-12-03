@@ -172,6 +172,7 @@ e2e/                          shared engine, all apps
     teardown.ts                 tells teardown errors from app errors (closedByTeardown, jsonBody)
     api.ts                      engine/staff-api helpers + asset sweep
     flows.ts                    multi-step UI flows (bookDeskViaUI)
+    wayfinding.ts               wayfinding data for the mock apps (Explore directions)
     visitor/                    visitor-invite coverage, kept out of the files above
       visitor.env.ts              per-worker visitor addresses + slot table
       visitor.api.ts              guest + visitor-booking helpers and sweeps

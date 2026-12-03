@@ -12,7 +12,11 @@ import {
     TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
-import { ExploreMapViewComponent, ExploreStateService } from '@placeos/explore';
+import {
+    ExploreMapViewComponent,
+    ExploreStateService,
+    ExploreWayfindingService,
+} from '@placeos/explore';
 import { differenceInMinutes } from 'date-fns';
 import { FooterMenuComponent } from '../components/footer-menu.component';
 import { TopbarComponent } from '../components/topbar.component';
@@ -46,7 +50,8 @@ export function msUntilMinuteChange(now: number, targets: number[]) {
                 class="relative z-0 flex h-1/2 flex-1 flex-col overflow-hidden sm:h-auto"
             >
                 <explore-map-view></explore-map-view>
-                @if (next_event()) {
+                <!-- Hidden while directions show, as the directions panel is in the same place -->
+                @if (next_event() && !wayfinding.active()) {
                     <div
                         name="upcoming-booking-map-pill"
                         class="border-base-300 bg-base-100 absolute top-20 right-2 left-2 flex items-center space-x-2 rounded-full border p-1 sm:top-2 sm:left-auto"
@@ -77,15 +82,22 @@ export function msUntilMinuteChange(now: number, targets: number[]) {
                                 }}
                             }
                         </div>
+                        @let label =
+                            wayfinding.enabled()
+                                ? ('EXPLORE.WAYFINDING_DIRECTIONS' | translate)
+                                : 'Pin my booking';
                         <button
                             icon
                             ripple
-                            appTooltip="Pin my booking"
+                            booking-location
                             class="border-base-200 bg-secondary text-secondary-content border"
+                            [appTooltip]="label"
+                            [attr.aria-label]="label"
                             (click)="pinEvent()"
-                            aria-label="Pin my booking"
                         >
-                            <icon>place</icon>
+                            <icon>{{
+                                wayfinding.enabled() ? 'directions' : 'place'
+                            }}</icon>
                         </button>
                     </div>
                 }
@@ -126,6 +138,7 @@ export class ExploreComponent extends AsyncHandler {
     private _landing = inject(LandingStateService);
     private _explore = inject(ExploreStateService);
     private _org = inject(OrganisationService);
+    public readonly wayfinding = inject(ExploreWayfindingService);
 
     private _upcoming = this._landing.upcoming_events;
 
@@ -173,11 +186,24 @@ export class ExploreComponent extends AsyncHandler {
         });
     }
 
+    /**
+     * Show where the next booking is: directions to it when wayfinding is
+     * on, otherwise a pin on its level
+     */
     public pinEvent() {
         const event = this.next_event();
         if (!event) return;
         const lvl = this._org.levelWithID(event.system?.zones || event.zones);
         const id = event.system?.map_id || event.extension_data.map_id;
+        if (!lvl) return;
+        if (this.wayfinding.enabled() && id) {
+            this.wayfinding.directionsTo({
+                level_id: lvl.id,
+                location: id,
+                name: event.title,
+            });
+            return;
+        }
         this._explore.setLevel(lvl.id);
         this.subscription('upcoming', () =>
             this._explore.setFeatures('_upcoming_', []),

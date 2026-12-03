@@ -8,6 +8,7 @@ import {
     HostListener,
     inject,
     input,
+    OnDestroy,
     OnInit,
     signal,
     untracked,
@@ -23,6 +24,7 @@ import {
 import {
     AsyncHandler,
     flatten,
+    i18n,
     log,
     notifyError,
     OrganisationService,
@@ -30,6 +32,7 @@ import {
     SettingsService,
     themedLogo,
     User,
+    ViewerFeature,
 } from '@placeos/common';
 import { getModule } from '@placeos/ts-client';
 import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticated-image.directive';
@@ -38,6 +41,7 @@ import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { InteractiveMapComponent } from 'libs/components/src/lib/interactive-map.component';
 import { MapPinComponent } from 'libs/components/src/lib/map-pin.component';
 import { MapRadiusComponent } from 'libs/components/src/lib/map-radius.component';
+import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { VirtualKeyboardComponent } from 'libs/components/src/lib/virtual-keyboard.component';
 import { SpacePipe } from 'libs/events/src/lib/space.pipe';
 import { SpacesService } from 'libs/events/src/lib/spaces.service';
@@ -45,10 +49,17 @@ import { MapLocation } from 'libs/users/src/lib/location.class';
 import { showStaff } from 'libs/users/src/lib/staff.fn';
 import { AccessibilityControlsComponent } from './accessibility-controls.component';
 import { ExploreDesksService } from './explore-desks.service';
+import { ExploreDirectionsComponent } from './explore-directions.component';
 import { ExploreParkingService } from './explore-parking.service';
+import { ExploreRouteOverviewComponent } from './explore-route-overview.component';
 import { ExploreSearchComponent } from './explore-search.component';
 import { ExploreSpacesService } from './explore-spaces.service';
 import { ExploreStateService } from './explore-state.service';
+import {
+    ExploreWayfindingService,
+    locateTarget,
+    WayfindingTarget,
+} from './explore-wayfinding.service';
 import { ExploreZonesService } from './explore-zones.service';
 
 @Component({
@@ -258,7 +269,10 @@ import { ExploreZonesService } from './explore-zones.service';
                 <hr class="mx-auto w-[calc(100%-4rem)]" />
             </div>
             <div class="relative h-full flex-1">
-                <div class="absolute inset-0">
+                <div
+                    class="absolute inset-0"
+                    [attr.inert]="wayfinding.overview() ? '' : null"
+                >
                     <interactive-map
                         [src]="url()"
                         [zoom]="positions()?.zoom"
@@ -267,13 +281,64 @@ import { ExploreZonesService } from './explore-zones.service';
                         (centerChange)="updateCenter($event)"
                         [styles]="styles()"
                         [features]="features()"
-                        [actions]="actions()"
+                        [lines]="wayfinding.lines()"
+                        [actions]="
+                            wayfinding.picking()
+                                ? wayfinding.pick_actions
+                                : actions()
+                        "
                         [labels]="labels()"
                         [options]="{ controls: true }"
                         [focus]="locate()"
                         [rememberView]="false"
                     />
                 </div>
+                @if (wayfinding.overview() && wayfinding.stack()) {
+                    <explore-route-overview class="absolute inset-0" />
+                }
+                @if (wayfinding.active()) {
+                    <!-- Left of the map controls, so a long route does not cover them. At the bottom on phones, clear of the level selector -->
+                    <explore-directions
+                        class="absolute right-14 bottom-2 left-2 max-h-[50%] md:top-2 md:bottom-auto md:left-auto md:max-h-[calc(100%-1rem)]"
+                    />
+                } @else if (wayfinding.enabled()) {
+                    <div class="absolute top-2 right-2 flex flex-col gap-2">
+                        @if (located()) {
+                            <button
+                                btn
+                                ripple
+                                directions
+                                class="h-12 shadow-sm"
+                                (click)="directions()"
+                            >
+                                <div class="flex items-center gap-2">
+                                    <icon>directions</icon>
+                                    {{
+                                        'EXPLORE.WAYFINDING_DIRECTIONS'
+                                            | translate
+                                    }}
+                                </div>
+                            </button>
+                        }
+                        @if (wayfinding.kiosk_level) {
+                            <button
+                                btn
+                                ripple
+                                evacuate
+                                class="error h-12 shadow-sm"
+                                (click)="wayfinding.evacuate()"
+                            >
+                                <div class="flex items-center gap-2">
+                                    <icon>emergency</icon>
+                                    {{
+                                        'EXPLORE.WAYFINDING_EVACUATE'
+                                            | translate
+                                    }}
+                                </div>
+                            </button>
+                        }
+                    </div>
+                }
             </div>
         </div>
     `,
@@ -315,9 +380,15 @@ import { ExploreZonesService } from './explore-zones.service';
         CdkMenuTrigger,
         ExploreSearchComponent,
         InteractiveMapComponent,
+        ExploreDirectionsComponent,
+        ExploreRouteOverviewComponent,
+        TranslatePipe,
     ],
 })
-export class ExploreComponent extends AsyncHandler implements OnInit {
+export class ExploreComponent
+    extends AsyncHandler
+    implements OnInit, OnDestroy
+{
     private _state = inject(ExploreStateService);
     private _s = inject(ExploreSpacesService);
     private _desks = inject(ExploreDesksService);
@@ -330,6 +401,10 @@ export class ExploreComponent extends AsyncHandler implements OnInit {
     private _route = inject(ActivatedRoute);
     private _router = inject(Router);
     private _space_pipe = inject(SpacePipe);
+    public readonly wayfinding = inject(ExploreWayfindingService);
+
+    /** Place pinned on the map, which directions can go to */
+    public readonly located = signal<WayfindingTarget | null>(null);
 
     /**
      * Whether this view resets the kiosk after `reset_delay` seconds with no
@@ -395,10 +470,17 @@ export class ExploreComponent extends AsyncHandler implements OnInit {
     /** Whether the view is ready to react to route query parameters */
     private readonly _ready = signal(false);
 
+    /** Level of the place last pinned, which a change to that level keeps */
+    private _pin_level = '';
+
     private readonly _clear_located_on_level_change = effect(() => {
-        this._state.level();
+        const level_id = this._state.level()?.id || '';
+        // A search result on another level changes the level, then pins
+        if (level_id && level_id === this._pin_level) return;
         this.timeout('update_location', () => {
+            this._pin_level = '';
             this._state.setFeatures('_located', []);
+            this.located.set(null);
         });
     });
 
@@ -428,6 +510,30 @@ export class ExploreComponent extends AsyncHandler implements OnInit {
         () => !!this._settings.signal('explore.search_enabled')(),
     );
 
+    public override ngOnDestroy() {
+        this.wayfinding.clear();
+        super.ngOnDestroy();
+    }
+
+    /** Show directions to the place pinned on the map */
+    public directions() {
+        const target = this.located();
+        if (!target) return;
+        this.located.set(null);
+        this._state.setFeatures('_located', []);
+        this.wayfinding.directionsTo(target);
+    }
+
+    /** Pin a place on the map, so directions can go to it */
+    private _pin(feature: ViewerFeature, name = '') {
+        const level_id = this._state.level()?.id || '';
+        this._pin_level = level_id;
+        this.timeout('update_location', () => {
+            this._state.setFeatures('_located', [feature]);
+            this.located.set({ level_id, location: feature.location, name });
+        });
+    }
+
     public async ngOnInit() {
         if (
             location.hash.includes('public=true') ||
@@ -450,18 +556,25 @@ export class ExploreComponent extends AsyncHandler implements OnInit {
 
     /** React to changes in the route query parameters */
     private async handleQueryParams(params: ParamMap) {
-        if (params.has('level')) {
-            log('Explore', 'Level changed to:', params.get('level'));
-            this._state.setLevel(params.get('level'));
-            const level = this._org.levelWithID([params.get('level')]);
-            if (!level) return;
+        // Search results give the level of a feature as `zone`
+        const level_id = params.get('level') || params.get('zone');
+        let unknown_level = false;
+        if (level_id) {
+            log('Explore', 'Level changed to:', level_id);
+            this._state.setLevel(level_id);
+            const level = this._org.levelWithID([level_id]);
+            unknown_level = !level;
             const bld = this._org.buildings.find(
-                (_) => level.parent_id === _.id,
+                (_) => level?.parent_id === _.id,
             );
-            if (!bld) return;
-            this._org.building = bld;
+            if (bld) this._org.building = bld;
         }
         this._state.setFeatures('_located', []);
+        this.located.set(null);
+        // A new place replaces the directions to the last one
+        if (['space', 'user', 'feature', 'locate'].some((_) => params.has(_))) {
+            this.wayfinding.clear();
+        }
         if (params.has('space')) {
             log('Explore', 'Focusing on space:', params.get('space'));
             this.locateSpace(params.get('space'));
@@ -487,27 +600,33 @@ export class ExploreComponent extends AsyncHandler implements OnInit {
             );
         } else if (params.has('feature')) {
             log('Explore', 'Focusing on feature:', params.get('feature'));
-            this.timeout('update_location', () => {
-                this._state.setFeatures('_located', [
-                    {
-                        location: params.get('feature'),
-                        content: MapPinComponent,
-                        data: {},
-                    },
-                ]);
+            this._pin({
+                location: params.get('feature'),
+                content: MapPinComponent,
+                data: {},
             });
         } else if (params.has('locate')) {
             log('Explore', 'Focusing on location:', params.get('locate'));
+            const target = locateTarget(params.get('locate'));
+            // A position only fits the map of its own level
+            if (typeof target !== 'string' && unknown_level) {
+                // And no pin from an earlier link
+                this.clearTimeout('update_location');
+                return notifyError(
+                    i18n('EXPLORE.LOCATE_FAILED', {
+                        name: params.get('name') || params.get('locate'),
+                    }),
+                );
+            }
             this.locate.set(params.get('locate'));
-            this.timeout('update_location', () => {
-                this._state.setFeatures('_located', [
-                    {
-                        location: params.get('locate'),
-                        content: MapPinComponent,
-                        data: {},
-                    },
-                ]);
-            });
+            this._pin(
+                {
+                    location: target,
+                    content: MapPinComponent,
+                    data: { message: params.get('name') || '' },
+                },
+                params.get('name') || '',
+            );
         } else {
             this.timeout('update_location', () => {
                 this._state.setFeatures('_located', []);
@@ -526,9 +645,7 @@ export class ExploreComponent extends AsyncHandler implements OnInit {
                 message: `${space.display_name || space.name} is here`,
             },
         };
-        this.timeout('update_location', () =>
-            this._state.setFeatures('_located', [feature]),
-        );
+        this._pin(feature, space.display_name || space.name);
     }
 
     private async locateUser(user: User) {
@@ -581,9 +698,7 @@ export class ExploreComponent extends AsyncHandler implements OnInit {
                 last_seen: locations[0].last_seen,
             },
         };
-        this.timeout('update_location', () => {
-            this._state.setFeatures('_located', [feature]);
-        });
+        this._pin(feature, user.name);
     }
 
     /**
@@ -603,6 +718,7 @@ export class ExploreComponent extends AsyncHandler implements OnInit {
         this._state.setPositions(1, { x: 0.5, y: 0.5 });
         this._map()?.resetView();
         if (level) this._state.setLevel(level);
+        this.wayfinding.clear();
         this._dialog.closeAll();
         if (navigate) this._router.navigate(['/']);
     }

@@ -116,6 +116,7 @@ Settings for the map shown on the explore page (reached via the explore button o
 
 | Setting | Type | Default | Description |
 | --- | --- | --- | --- |
+| `explore.wayfinding` | boolean | `false` | Turn on wayfinding: directions to places on the map, across levels by lift or stairs, and routes to the nearest fire exit. Each level needs wayfinding data from Concierge Map Management. |
 | `explore.colors` | object | See example below | Mapping of status keys to colour values. Keys are usually in the format `<type>-<status>`. |
 | `explore.search_enabled` | boolean | – | Show the search bar on the explore page. The search bar does not show when you do not set a value. |
 | `explore.show_legend` | boolean | – | Show the legend on the explore page. The legend shows unless the value is `false`. |

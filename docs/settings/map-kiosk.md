@@ -54,6 +54,7 @@ Settings that control what appears on the interactive map.
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
+| `explore.wayfinding` | boolean | `false`   | Turn on wayfinding: directions to places on the map, across levels by lift or stairs, and routes to the nearest fire exit. Each level needs wayfinding data from Concierge Map Management. |
 | `explore.search_enabled` | boolean | `true` | Whether the search bar is shown in the top bar of the map view. |
 | `explore.show_legend` | boolean | – | Whether the legend section is shown in the map view sidebar. The legend is only hidden when this is explicitly set to `false`. |
 | `explore.show_booking_qr` | boolean | – | When a user selects a room to book, show a QR code to book on a personal device instead of the booking form. When not set, the booking form shows. |

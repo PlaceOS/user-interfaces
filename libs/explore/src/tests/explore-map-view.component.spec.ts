@@ -28,6 +28,7 @@ import { ExploreParkingService } from '../lib/explore-parking.service';
 import { ExplorePointOfInterestService } from '../lib/explore-poi.service';
 import { ExploreSpacesService } from '../lib/explore-spaces.service';
 import { ExploreStateService } from '../lib/explore-state.service';
+import { ExploreWayfindingService } from '../lib/explore-wayfinding.service';
 import { ExploreZonesService } from '../lib/explore-zones.service';
 import { ExploreZoomControlComponent } from '../lib/explore-zoom-control.component';
 
@@ -92,6 +93,16 @@ describe('ExploreMapViewComponent', () => {
                 value: vi.fn(),
                 get: vi.fn(() => false),
             } as any),
+            MockProvider(ExploreWayfindingService, {
+                enabled: signal(true),
+                active: signal(false),
+                picking: signal(false),
+                overview: signal(false),
+                lines: signal([]),
+                pick_actions: [],
+                clear: vi.fn(),
+                directionsTo: vi.fn(),
+            } as Partial<ExploreWayfindingService>),
         ],
         imports: [
             MockComponent(SelectComponent),
@@ -352,6 +363,36 @@ describe('ExploreMapViewComponent', () => {
         expect(toasts().map(({ message }) => message)).toEqual([
             'EXPLORE.LOCATE_SPACE_DETAILS_FAILED',
         ]);
+        vi.useRealTimers();
+    });
+
+    it('should give directions to a pinned space', async () => {
+        const org = spectator.inject(OrganisationService);
+        const space_pipe = spectator.inject(SpacePipe, true);
+        const wayfinding = spectator.inject(ExploreWayfindingService);
+        vi.mocked(org.levelWithID).mockReturnValue(
+            new BuildingLevel({ id: 'lvl-2' }),
+        );
+        vi.mocked(space_pipe.transform).mockResolvedValue(
+            new Space({
+                id: 'space-1',
+                name: 'Room 1',
+                map_id: 'map-1',
+                zones: ['lvl-2'],
+            }),
+        );
+        vi.useFakeTimers();
+        spectator.setRouteQueryParam('space', 'space-1');
+        await vi.advanceTimersByTimeAsync(300);
+        spectator.detectChanges();
+
+        spectator.click('[directions]');
+        expect(wayfinding.directionsTo).toHaveBeenCalledWith({
+            level_id: 'lvl-2',
+            location: 'map-1',
+            name: 'Room 1',
+        });
+        expect(spectator.component.located()).toBeNull();
         vi.useRealTimers();
     });
 

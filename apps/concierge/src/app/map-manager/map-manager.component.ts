@@ -229,6 +229,23 @@ import { MapManagementService } from './map-management.service';
                         <icon>view_in_ar</icon>
                     </button>
                 }
+                @if (wayfinding()) {
+                    <button
+                        icon
+                        default
+                        ripple
+                        wayfinding
+                        (click)="editWayfinding(row)"
+                        [appTooltip]="
+                            'APP.CONCIERGE.WAYFINDING_EDIT' | translate
+                        "
+                        [attr.aria-label]="
+                            'APP.CONCIERGE.WAYFINDING_EDIT' | translate
+                        "
+                    >
+                        <icon>directions</icon>
+                    </button>
+                }
                 <button
                     icon
                     default
@@ -349,6 +366,7 @@ export class MapManagerComponent implements OnDestroy {
     public readonly buildings = this._manager.buildings;
     public readonly broken = signal<ReadonlySet<string>>(new Set());
     public readonly can_convert_3d = this._manager.can_convert_3d;
+    public readonly wayfinding = this._manager.wayfinding;
     /** Map URLs of the maps that have a 3D view */
     public readonly has_3d = signal<ReadonlySet<string>>(new Set());
 
@@ -366,6 +384,11 @@ export class MapManagerComponent implements OnDestroy {
 
     public editMap(row: MapRow) {
         this._router.navigate(['/map-management', row.id]);
+    }
+
+    public editWayfinding(row: MapRow) {
+        if (!this.wayfinding()) return;
+        this._router.navigate(['/map-management', row.id, 'wayfinding']);
     }
 
     public convertTo3D(row: MapRow) {

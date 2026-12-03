@@ -7,5 +7,6 @@ export * from './explore-search.service';
 export * from './explore-space-info.component';
 export * from './explore-spaces.service';
 export * from './explore-state.service';
+export * from './explore-wayfinding.service';
 export * from './explore-zones.service';
 export * from './explore-zoom-control.component';

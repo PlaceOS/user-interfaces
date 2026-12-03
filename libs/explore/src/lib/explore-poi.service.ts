@@ -118,7 +118,7 @@ export class ExplorePointOfInterestService extends AsyncHandler {
 
     public viewDetails(item: POI) {
         this._dialog.open(ExplorePointOfInterestModalComponent, {
-            data: item,
+            data: { ...item, directions: true },
         });
     }
 }

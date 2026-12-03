@@ -13,6 +13,7 @@ import { ExploreDesksService } from '../lib/explore-desks.service';
 import { ExploreParkingService } from '../lib/explore-parking.service';
 import { ExploreSpacesService } from '../lib/explore-spaces.service';
 import { ExploreStateService } from '../lib/explore-state.service';
+import { ExploreWayfindingService } from '../lib/explore-wayfinding.service';
 import { ExploreZonesService } from '../lib/explore-zones.service';
 import { ExploreComponent } from '../lib/explore.component';
 
@@ -59,6 +60,10 @@ describe('ExploreComponent', () => {
             } as never),
             MockProvider(SpacesService, { initialised: signal(true) }),
             MockProvider(Dialog, { closeAll: vi.fn() }),
+            MockProvider(ExploreWayfindingService, {
+                clear: vi.fn(),
+                directionsTo: vi.fn(),
+            } as Partial<ExploreWayfindingService>),
             MockProvider(Router, { navigate: vi.fn() }),
             {
                 provide: ActivatedRoute,
@@ -93,6 +98,24 @@ describe('ExploreComponent', () => {
         expect(state.setLevel).toHaveBeenCalledWith('lvl-kiosk');
         expect(state.setPositions).toHaveBeenCalledWith(1, { x: 0.5, y: 0.5 });
         expect(spectator.inject(Dialog).closeAll).toHaveBeenCalled();
+    });
+
+    it('should give directions to the pinned place, and clear them on reset', () => {
+        spectator = createComponent();
+        const wayfinding = spectator.inject(ExploreWayfindingService);
+        const target = {
+            level_id: 'lvl-1',
+            location: 'room-1',
+            name: 'Room 1',
+        };
+        spectator.component.located.set(target);
+
+        spectator.component.directions();
+        expect(wayfinding.directionsTo).toHaveBeenCalledWith(target);
+        expect(spectator.component.located()).toBeNull();
+
+        spectator.component.resetKiosk(false);
+        expect(wayfinding.clear).toHaveBeenCalled();
     });
 
     it('should not reset when the inactivity timeout setting is 0', async () => {
@@ -140,6 +163,67 @@ describe('ExploreComponent', () => {
             spectator.inject(ExploreStateService).setLevel,
         ).toHaveBeenCalledWith('lvl-2');
         expect(spectator.inject(OrganisationService).building).toBe(building);
+    });
+
+    /** Open the kiosk with a `locate` link. Only levels in `known` exist. */
+    async function locate(params: Record<string, string>, known: string[]) {
+        const level = signal<{ id: string } | null>({ id: 'lvl-1' });
+        spectator = createComponent({
+            providers: [
+                MockProvider(ExploreStateService, {
+                    level,
+                    positions: { zoom: 1, center: { x: 0.5, y: 0.5 } },
+                    // As the real service, which ignores unknown levels
+                    setLevel: vi.fn((id: string) => {
+                        if (known.includes(id)) level.set({ id });
+                    }),
+                    setFeatures: vi.fn(),
+                    setPositions: vi.fn(),
+                } as never),
+                MockProvider(OrganisationService, {
+                    active_region: signal(null),
+                    active_building: signal(null),
+                    buildings: [{ id: 'bld-1' }],
+                    levelsForBuilding: vi.fn(() => []),
+                    levelWithID: vi.fn(([id]: string[]) =>
+                        known.includes(id) ? { id, parent_id: 'bld-1' } : null,
+                    ),
+                } as never),
+                {
+                    provide: ActivatedRoute,
+                    useValue: { queryParamMap: of(convertToParamMap(params)) },
+                },
+            ],
+        });
+        await init();
+        TestBed.tick();
+        await vi.advanceTimersByTimeAsync(1000);
+        return spectator.component.located();
+    }
+
+    it('should pin a search result on another level, so directions can go to it', async () => {
+        // As the search sends a feature on another level
+        const params = { locate: '0.2,0.3', zone: 'lvl-2', name: 'Lift lobby' };
+        expect(await locate(params, ['lvl-1', 'lvl-2'])).toEqual({
+            level_id: 'lvl-2',
+            location: { x: 0.2, y: 0.3 },
+            name: 'Lift lobby',
+        });
+    });
+
+    it('should pin a map element when the level is not known', async () => {
+        const params = { locate: 'desk-1', zone: 'lvl-x', name: 'Desk 1' };
+        expect(await locate(params, ['lvl-1'])).toEqual({
+            level_id: 'lvl-1',
+            location: 'desk-1',
+            name: 'Desk 1',
+        });
+    });
+
+    it('should not pin a position when its level is not known', async () => {
+        // On the level on show, directions would go to the wrong place
+        const params = { locate: '0.2,0.3', zone: 'lvl-x', name: 'Desk 1' };
+        expect(await locate(params, ['lvl-1'])).toBeNull();
     });
 
     it('should list the levels of every building in the region when set', () => {

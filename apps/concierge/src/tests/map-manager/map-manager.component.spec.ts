@@ -24,6 +24,7 @@ describe('MapManagerComponent', () => {
     let spectator: Spectator<MapManagerComponent>;
     let rows: ReturnType<typeof signal<MapRow[]>>;
     let can_convert_3d: ReturnType<typeof signal<boolean>>;
+    let wayfinding: ReturnType<typeof signal<boolean>>;
     let fetch_mock: ReturnType<typeof vi.fn>;
     let next_object_url = 0;
     // The map store caches by URL for the whole run, so every test uses new URLs
@@ -53,11 +54,13 @@ describe('MapManagerComponent', () => {
         URL.revokeObjectURL = vi.fn();
         rows = signal<MapRow[]>([]);
         can_convert_3d = signal(true);
+        wayfinding = signal(false);
         spectator = createComponent({
             providers: [
                 MockProvider(MapManagementService, {
                     rows,
                     can_convert_3d,
+                    wayfinding,
                     options: signal({}),
                     buildings: signal([]),
                 } as Partial<MapManagementService>),
@@ -146,6 +149,21 @@ describe('MapManagerComponent', () => {
         can_convert_3d.set(false);
         spectator.component.convertTo3D(row('lvl-9', '/maps/a.svg'));
         expect(navigate).not.toHaveBeenCalled();
+    });
+
+    it('should open the wayfinding page of a level only when wayfinding is on', () => {
+        const navigate = vi
+            .spyOn(spectator.inject(Router), 'navigate')
+            .mockResolvedValue(true);
+        spectator.component.editWayfinding(row('lvl-9', '/maps/a.svg'));
+        expect(navigate).not.toHaveBeenCalled();
+        wayfinding.set(true);
+        spectator.component.editWayfinding(row('lvl-9', '/maps/a.svg'));
+        expect(navigate).toHaveBeenCalledWith([
+            '/map-management',
+            'lvl-9',
+            'wayfinding',
+        ]);
     });
 
     it('should release the loaded map images when destroyed', async () => {

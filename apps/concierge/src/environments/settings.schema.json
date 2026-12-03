@@ -74,6 +74,16 @@
             "type": "string",
             "description": "Where Map Management's `Open in Map Studio` link goes. Defaults to `/map-studio/`"
         },
+        "explore": {
+            "type": "object",
+            "description": "Settings associated with maps",
+            "properties": {
+                "wayfinding": {
+                    "type": "boolean",
+                    "description": "Whether levels can have wayfinding. Shows `Edit wayfinding` in Map Management, where the walkable area, exits, lifts and stairs of a level are set. Turn on the same setting in the apps that show directions. Defaults to `false`"
+                }
+            }
+        },
         "maps": {
             "type": "object",
             "description": "Settings associated with Map Management",

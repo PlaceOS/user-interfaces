@@ -81,6 +81,8 @@ export interface Map3DOverlay {
     z_index?: string | number;
     /** Whether a box covers only the top face of a raised element, not all of it */
     top_face?: boolean;
+    /** Degrees clockwise from the top of the map that a point overlay turns to */
+    heading?: number;
 }
 
 /** Same shape as the 2D viewer's action */
@@ -203,6 +205,8 @@ const PREMULTIPLIED_BLENDING = {
 const _corner_point = new Vector3();
 /** Scratch point for `_project` */
 const _view_point = new Vector3();
+/** Scratch point for `screenPoint` */
+const _screen_point = new Vector3();
 /** Scratch vectors for the screen boxes of the labels */
 const _label_point = new Vector3();
 const _label_centre = new Vector3();
@@ -1115,6 +1119,8 @@ export class Map3DViewer {
     /** Whether the view is locked to the isometric one */
     public isometric = false;
     public onViewChange: ((event: Map3DViewChange) => void) | null = null;
+    /** Called after the overlays move to a new view, to draw what follows them */
+    public onOverlaysMoved: (() => void) | null = null;
     /** Called for a click that was not a drag */
     public onPick: ((pick: Map3DPick) => void) | null = null;
     /** Called when the element under the pointer changes. Set to track hover. */
@@ -3618,10 +3624,43 @@ export class Map3DViewer {
         return out;
     }
 
+    /**
+     * CSS rotation that points an overlay along a heading on the map, as the
+     * view shows it: projects a point a short step ahead and turns towards it.
+     * @param screen Screen position of the overlay, from `_project`
+     * @param out Scratch vector
+     */
+    private _screenTurn(
+        x: number,
+        y: number,
+        height: number,
+        heading: number,
+        screen: Vector3,
+        view: { width: number; height: number },
+        out: Vector3,
+    ): string {
+        const angle = (heading * Math.PI) / 180;
+        // 1% of the map, in its own units, keeps the step on the map
+        const step = Math.max(this._width, this._depth) / 100;
+        this._project(
+            x + (Math.sin(angle) * step) / this._width,
+            y - (Math.cos(angle) * step) / this._depth,
+            height,
+            view,
+            out,
+        );
+        if (!out.z) return '';
+        // Screen angle clockwise from up, as CSS rotates
+        const turn =
+            (Math.atan2(out.x - screen.x, screen.y - out.y) * 180) / Math.PI;
+        return ` rotate(${turn.toFixed(1)}deg)`;
+    }
+
     private _updateOverlayPositions() {
         if (!this.map?.element_bounds) return;
         this._camera.updateMatrixWorld();
         const point = new Vector3();
+        const ahead = new Vector3();
         // Kept from the last resize, so drawing a frame reads no layout
         const view = this._view_size;
         const setDisplay = (instance: OverlayInstance, value: string) => {
@@ -3731,14 +3770,43 @@ export class Map3DViewer {
                 }
                 setDisplay(instance, '');
                 setSize(instance, '', '');
+                const scale = overlay.scale_with_zoom
+                    ? ` scale(${this.zoom})`
+                    : '';
+                const turn =
+                    overlay.heading === undefined
+                        ? ''
+                        : this._screenTurn(
+                              bounds.x + bounds.w / 2,
+                              bounds.y + bounds.h / 2,
+                              top,
+                              overlay.heading,
+                              point,
+                              view,
+                              ahead,
+                          );
                 setTransform(
                     instance,
-                    overlay.scale_with_zoom
-                        ? `translate(${point.x}px, ${point.y}px) translate(-50%, -50%) scale(${this.zoom})`
-                        : `translate(${point.x}px, ${point.y}px) translate(-50%, -50%)`,
+                    `translate(${point.x}px, ${point.y}px) translate(-50%, -50%)${scale}${turn}`,
                 );
             }
         }
+        this.onOverlaysMoved?.();
+    }
+
+    /**
+     * Position in the container, in CSS pixels, of a point on the floor of
+     * the map (0 to 1), as last drawn. Nothing when it is behind the camera.
+     */
+    public screenPoint(point: Map3DPoint): Map3DPoint | null {
+        const out = this._project(
+            point.x,
+            point.y,
+            0,
+            this._view_size,
+            _screen_point,
+        );
+        return out.z ? { x: out.x, y: out.y } : null;
     }
 
     /**

@@ -173,6 +173,24 @@ describe('registerMockZones', () => {
             );
         });
 
+        it('should list metadata saved for the levels of a building', () => {
+            const level = MOCK_LEVELS.find(
+                (item) => item.parent_id === MOCK_BUILDINGS[0].id,
+            )!;
+            const saved = { name: 'wayfinding', details: { version: 1 } };
+            endpoint(
+                'PUT',
+                `${API}/metadata/:id`,
+            )({
+                route_params: { id: level.id },
+                body: saved,
+            });
+            const list = children(MOCK_BUILDINGS[0].id, 'wayfinding');
+            expect(
+                list.find(({ zone }) => zone['id'] === level.id)?.metadata,
+            ).toEqual({ wayfinding: saved });
+        });
+
         it('should raise a 404 for a zone that is not a building', () => {
             expect(() => children(MOCK_LEVELS[0].id)).toThrow(
                 expect.objectContaining({ status: 404 }),

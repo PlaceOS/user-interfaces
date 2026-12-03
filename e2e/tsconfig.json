@@ -25,6 +25,7 @@
     "include": [
         "support/**/*.ts",
         "../apps/workplace/e2e/**/*.ts",
-        "../apps/concierge/e2e/**/*.ts"
+        "../apps/concierge/e2e/**/*.ts",
+        "../apps/map-kiosk/e2e/**/*.ts"
     ]
 }

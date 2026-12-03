@@ -109,7 +109,7 @@ describe('ExplorePointOfInterestService', () => {
         spectator.service.viewDetails(item);
         expect(dialog.open).toHaveBeenCalledWith(
             ExplorePointOfInterestModalComponent,
-            { data: item },
+            { data: { ...item, directions: true } },
         );
     });
 
@@ -127,7 +127,7 @@ describe('ExplorePointOfInterestService', () => {
         mouseup.callback(new Event('mouseup'));
         expect(dialog.open).toHaveBeenCalledWith(
             ExplorePointOfInterestModalComponent,
-            { data: item },
+            { data: { ...item, directions: true } },
         );
     });
 
