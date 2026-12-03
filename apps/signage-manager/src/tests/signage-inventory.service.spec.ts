@@ -347,12 +347,16 @@ describe('SignageInventoryService', () => {
                             'split',
                             'ended',
                             'fresh',
+                            'unset',
                         ],
                     }),
                 ],
                 zones: [],
                 playlists: [
                     playlist('idle'),
+                    // The API can give no `enabled` value. The report reads the
+                    // raw reply, so this sets it after the model defaults.
+                    { ...playlist('unset'), enabled: null },
                     playlist('played', { play_count: 4 }),
                     playlist('new', { created_at: Math.floor(now / 1000) }),
                     playlist('weekly', {
@@ -386,7 +390,10 @@ describe('SignageInventoryService', () => {
 
             const report = await service.loadContentReport(now);
 
-            expect(report.never_played.map(({ id }) => id)).toEqual(['idle']);
+            expect(report.never_played.map(({ id }) => id)).toEqual([
+                'idle',
+                'unset',
+            ]);
         });
 
         it('lists assigned playlists that expire within a week', async () => {

@@ -217,12 +217,15 @@ export class SignageInventoryService {
             [...displays, ...zones].flatMap((item) => item.playlists || []),
         );
         const playlists_by_id = new Map(playlists.map((_) => [_.id, _]));
+        // `enabled` can be null. A playlist is disabled only when it is false,
+        // as the 6.x `SignagePlaylist` class had it.
+        const isEnabled = (playlist: Playlist) => playlist.enabled !== false;
         // A playlist outside the inventory, such as a shared one, may play
         const canPlay = (id: string) => {
             const playlist = playlists_by_id.get(id);
             return (
                 !playlist ||
-                (playlist.enabled && !playlistExpiredAt(playlist, now))
+                (isEnabled(playlist) && !playlistExpiredAt(playlist, now))
             );
         };
         return {
@@ -250,7 +253,7 @@ export class SignageInventoryService {
             expiring_playlists: playlists.filter((playlist) => {
                 const ends_at = playlistEndsAt(playlist) * 1000;
                 return (
-                    playlist.enabled &&
+                    isEnabled(playlist) &&
                     assigned_ids.has(playlist.id) &&
                     ends_at > now &&
                     ends_at <= now + EXPIRING_WINDOW_MS
@@ -258,7 +261,7 @@ export class SignageInventoryService {
             }),
             never_played: playlists.filter(
                 (playlist) =>
-                    playlist.enabled &&
+                    isEnabled(playlist) &&
                     assigned_ids.has(playlist.id) &&
                     !playlist.play_count &&
                     // The player counts no plays of shuffled or
