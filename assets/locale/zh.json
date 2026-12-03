@@ -298,6 +298,7 @@
         "BOOKABLE_HOURS_ERROR": "当前日期不在可预订时间内。已切换到下一个可用时间。",
         "LOAD_ERROR": "无法加载数据。请检查网络连接，然后重试。",
         "RETRY": "重试",
+        "EMBED_SLOW": "此页面加载时间较长。",
         "CHUNK_LOAD_ERROR": "无法加载应用的此部分。应用可能已更新。请重新加载以继续。",
         "RELOAD": "重新加载",
         "SELECT_ALL": "全选",
