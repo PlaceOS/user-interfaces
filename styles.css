@@ -2538,8 +2538,8 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .pr-10\! {
   padding-right: calc(var(--spacing) * 10) !important;
 }
-#placeos .pr-\[calc\(env\(safe-area-inset-right\)\+1rem\)\] {
-  padding-right: calc(env(safe-area-inset-right) + 1rem);
+#placeos .pr-\[calc\(env\(safe-area-inset-right\)\+0\.5rem\)\] {
+  padding-right: calc(env(safe-area-inset-right) + 0.5rem);
 }
 #placeos .pr-\[env\(safe-area-inset-right\)\] {
   padding-right: env(safe-area-inset-right);

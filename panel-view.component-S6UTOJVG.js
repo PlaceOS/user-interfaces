@@ -17,34 +17,34 @@ import {
   timelineNow,
   timelineSlot,
   timelineStart
-} from "./chunk-ZSFKAFIX.js";
+} from "./chunk-7XRARF4O.js";
 import "./chunk-5A3ZIBTE.js";
 import "./chunk-VJBAUJWT.js";
 import {
   generateQRCode
 } from "./chunk-U4IEQFFG.js";
-import "./chunk-IMKSI27Z.js";
+import "./chunk-U7EP5BPN.js";
 import "./chunk-DKTOYEGV.js";
 import "./chunk-GNGTVTQ2.js";
 import "./chunk-GTFL6VP5.js";
 import "./chunk-CUDZO5VQ.js";
 import "./chunk-APJTNHSU.js";
-import "./chunk-FUINI2TM.js";
+import "./chunk-GGW63JLK.js";
 import {
   AnnounceDirective
-} from "./chunk-DK367FMM.js";
+} from "./chunk-UF62777O.js";
 import {
   TranslatePipe
-} from "./chunk-I4O7RX72.js";
+} from "./chunk-LB4NXWEW.js";
 import "./chunk-FXUJCD3Y.js";
 import "./chunk-5XIQKYAB.js";
 import "./chunk-3LSGXTOR.js";
-import "./chunk-ZQPBD56L.js";
+import "./chunk-UZTBCVHY.js";
 import {
   AsyncHandler,
   VERSION,
   startOfMinute
-} from "./chunk-MK5IJJU6.js";
+} from "./chunk-TOAGHA6D.js";
 import {
   notifyError
 } from "./chunk-7HOUJXPB.js";
@@ -2153,4 +2153,4 @@ export {
   PanelViewComponent
 };
 //# debugId=c41c9d52-a847-5acc-bbc4-37219d01e3fe
-//# sourceMappingURL=panel-view.component-Y3TNFYHN.js.map
+//# sourceMappingURL=panel-view.component-S6UTOJVG.js.map
