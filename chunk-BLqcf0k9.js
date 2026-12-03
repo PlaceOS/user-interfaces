@@ -1,1 +1,0 @@
-import{t as jo}from"./main-VMQR2DSD.js";function n(){jo(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};

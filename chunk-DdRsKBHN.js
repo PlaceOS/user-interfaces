@@ -1,0 +1,1 @@
+import{t as jo}from"./main-ZYS5VC5L.js";function n(){jo(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
