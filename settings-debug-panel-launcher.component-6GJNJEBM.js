@@ -1,6 +1,6 @@
 import {
   installBindingDebugHooks
-} from "./chunk-VBNQU7YI.js";
+} from "./chunk-VN3VJDLE.js";
 import {
   CdkMenu,
   CdkMenuItem,
@@ -17,7 +17,7 @@ import {
   HotkeysService,
   SettingsService,
   user_group_names
-} from "./chunk-7JJBB6EV.js";
+} from "./chunk-4KM6CDHS.js";
 import {
   IconComponent
 } from "./chunk-5DM5H2IC.js";
@@ -68,15 +68,15 @@ import "./chunk-RQBZITXC.js";
 // libs/components/src/lib/settings-debug-panel-launcher.component.ts
 var SettingsDebugPanelLauncherComponent_Conditional_0_Defer_6_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel.component-M6PSQRMG.js").then((m) => m.SettingsDebugPanelComponent)
+  import("./settings-debug-panel.component-V3WFWYTT.js").then((m) => m.SettingsDebugPanelComponent)
 ];
 var SettingsDebugPanelLauncherComponent_Conditional_0_Defer_9_DepsFn = () => [
   /* @ts-ignore */
-  import("./binding-debug-panel.component-ZD37BLH6.js").then((m) => m.BindingDebugPanelComponent)
+  import("./binding-debug-panel.component-IYDAYFP7.js").then((m) => m.BindingDebugPanelComponent)
 ];
 var SettingsDebugPanelLauncherComponent_Conditional_0_Defer_12_DepsFn = () => [
   /* @ts-ignore */
-  import("./debug-console.component-4OQUEOMX.js").then((m) => m.DebugConsoleComponent)
+  import("./debug-console.component-P4N5GOPY.js").then((m) => m.DebugConsoleComponent)
 ];
 function SettingsDebugPanelLauncherComponent_Conditional_0_ng_template_2_Template(rf, ctx) {
   if (rf & 1) {
@@ -399,11 +399,11 @@ var SettingsDebugPanelLauncherComponent = class _SettingsDebugPanelLauncherCompo
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(SettingsDebugPanelLauncherComponent, () => [
     /* @ts-ignore */
-    import("./settings-debug-panel.component-M6PSQRMG.js").then((m) => m.SettingsDebugPanelComponent),
+    import("./settings-debug-panel.component-V3WFWYTT.js").then((m) => m.SettingsDebugPanelComponent),
     /* @ts-ignore */
-    import("./binding-debug-panel.component-ZD37BLH6.js").then((m) => m.BindingDebugPanelComponent),
+    import("./binding-debug-panel.component-IYDAYFP7.js").then((m) => m.BindingDebugPanelComponent),
     /* @ts-ignore */
-    import("./debug-console.component-4OQUEOMX.js").then((m) => m.DebugConsoleComponent)
+    import("./debug-console.component-P4N5GOPY.js").then((m) => m.DebugConsoleComponent)
   ], (SettingsDebugPanelComponent, BindingDebugPanelComponent, DebugConsoleComponent) => {
     setClassMetadata(SettingsDebugPanelLauncherComponent, [{
       type: Component,
@@ -503,4 +503,4 @@ export {
   SettingsDebugPanelLauncherComponent
 };
 //# debugId=2d915ab2-136a-5c01-9cf8-31e64f28e3b9
-//# sourceMappingURL=settings-debug-panel-launcher.component-MYNCUEPB.js.map
+//# sourceMappingURL=settings-debug-panel-launcher.component-6GJNJEBM.js.map
