@@ -672,6 +672,9 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .left-\[1em\] {
   left: 1em;
 }
+#placeos .left-\[calc\(env\(safe-area-inset-left\)\+0\.5rem\)\] {
+  left: calc(env(safe-area-inset-left) + 0.5rem);
+}
 #placeos .left-px {
   left: 1px;
 }
@@ -1266,6 +1269,9 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .h-\[calc\(100vh-12rem\)\] {
   height: calc(100vh - 12rem);
 }
+#placeos .h-dvh {
+  height: 100dvh;
+}
 #placeos .h-fit {
   height: fit-content;
 }
@@ -1376,6 +1382,9 @@ input:where([type=button], [type=reset], [type=submit]),
 }
 #placeos .min-h-12 {
   min-height: calc(var(--spacing) * 12);
+}
+#placeos .min-h-14 {
+  min-height: calc(var(--spacing) * 14);
 }
 #placeos .min-h-15 {
   min-height: calc(var(--spacing) * 15);
@@ -2974,6 +2983,9 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .pt-\[calc\(env\(safe-area-inset-top\)\+1rem\)\] {
   padding-top: calc(env(safe-area-inset-top) + 1rem);
 }
+#placeos .pt-\[env\(safe-area-inset-top\)\] {
+  padding-top: env(safe-area-inset-top);
+}
 #placeos .pr-1 {
   padding-right: calc(var(--spacing) * 1);
 }
@@ -2997,6 +3009,9 @@ input:where([type=button], [type=reset], [type=submit]),
 }
 #placeos .pr-12 {
   padding-right: calc(var(--spacing) * 12);
+}
+#placeos .pr-\[calc\(env\(safe-area-inset-right\)\+0\.5rem\)\] {
+  padding-right: calc(env(safe-area-inset-right) + 0.5rem);
 }
 #placeos .pr-\[env\(safe-area-inset-right\)\] {
   padding-right: env(safe-area-inset-right);
@@ -3057,6 +3072,9 @@ input:where([type=button], [type=reset], [type=submit]),
 }
 #placeos .pl-28 {
   padding-left: calc(var(--spacing) * 28);
+}
+#placeos .pl-\[calc\(env\(safe-area-inset-left\)\+0\.5rem\)\] {
+  padding-left: calc(env(safe-area-inset-left) + 0.5rem);
 }
 #placeos .text-center {
   text-align: center;
