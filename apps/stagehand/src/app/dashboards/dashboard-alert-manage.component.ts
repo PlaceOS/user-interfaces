@@ -53,7 +53,7 @@ export type AlertType = 'threshold' | 'status' | 'custom';
                 class="border-base-300 bg-base-100 mx-auto min-h-full w-160 max-w-full border-x p-2"
             >
                 <header
-                    class="bg-base-200 sticky top-0 z-10 mx-auto flex h-14 w-full max-w-156 items-center justify-between rounded-sm border-none px-4 py-2"
+                    class="bg-base-200 sticky top-0 z-30 mx-auto flex h-14 w-full max-w-156 items-center justify-between rounded-sm border-none px-4 py-2"
                 >
                     <h2
                         id="alert-editor-title"
@@ -286,7 +286,7 @@ export type AlertType = 'threshold' | 'status' | 'custom';
                     <div class="h-20 w-full"></div>
                 </div>
                 <footer
-                    class="bg-base-200 fixed bottom-2 flex w-156 max-w-full justify-end rounded-sm p-2"
+                    class="bg-base-200 fixed bottom-2 z-30 flex w-156 max-w-[calc(100%-1rem)] justify-end rounded-sm p-2"
                 >
                     <button
                         btn

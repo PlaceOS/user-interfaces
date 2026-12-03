@@ -52,7 +52,7 @@ import { DashboardsService } from './dashboards.service';
                         name: ' ',
                         content: actions_template,
                         sortable: false,
-                        size: below_sm() ? '6.5rem' : '11.75rem',
+                        size: below_sm() ? '6.5rem' : '12.5rem',
                     },
                 ]"
                 [child_template]="child_template"
