@@ -246,12 +246,12 @@ export class EnrolmentStateService {
     }
 
     public handleUserToken(token: string) {
-        setToken(token);
         const data = parseJWT(token);
         const user = data.u;
         const [event_id] = user.r;
         const booking_id = user.b || data.booking_id;
         if (user && getUnixTime(Date.now()) <= data.exp) {
+            setToken(token, data.exp * 1000);
             this._building_id.set(
                 user.r.find(
                     (id) => typeof id === 'string' && id.startsWith('zone-'),

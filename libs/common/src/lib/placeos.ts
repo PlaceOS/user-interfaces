@@ -25,6 +25,7 @@ export interface PlaceSettings {
     mock: boolean;
 
     storage?: 'session' | 'local';
+    ignore_api_key?: boolean;
     app_name?: string;
 }
 
@@ -139,6 +140,7 @@ export async function setupPlace(settings: PlaceSettings): Promise<void> {
     // Generate configuration object
     const config: PlaceAuthOptions = {
         auth_type: 'auth_code',
+        ignore_api_key: settings.ignore_api_key,
         scope: 'public',
         host: host_with_port,
         secure: native || protocol === 'https:',

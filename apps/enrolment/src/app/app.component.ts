@@ -1,5 +1,5 @@
 import { Clipboard } from '@angular/cdk/clipboard';
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { SwUpdate } from '@angular/service-worker';
 import {
@@ -24,11 +24,11 @@ import {
 } from '@placeos/common';
 import { setInternalUserDomain } from '@placeos/users';
 
+import { RouterOutlet } from '@angular/router';
 import {
     GlobalBannerComponent,
     ServiceWorkerUpdateCardComponent,
 } from '@placeos/components';
-import { RouterOutlet } from '@angular/router';
 
 import { SpacesService } from '@placeos/events';
 
@@ -54,7 +54,11 @@ export function initSentry(dsn: string, sample_rate: number = 0.2) {
     template: `
         <global-banner />
         <div class="relative h-1/2 w-full flex-1">
-            <router-outlet></router-outlet>
+            @if (client_ready()) {
+                <router-outlet />
+            } @else {
+                <p class="p-4" role="status">Loading your invitation…</p>
+            }
         </div>
         <placeos-service-worker-update-card />
     `,
@@ -78,6 +82,8 @@ export class AppComponent extends AsyncHandler implements OnInit {
     private _snackbar = inject(MatSnackBar);
     private _clipboard = inject(Clipboard);
 
+    protected readonly client_ready = signal(false);
+
     public async ngOnInit() {
         log('APP', 'MOCKS:', MOCKS);
         setNotifyOutlet(this._snackbar);
@@ -95,7 +101,12 @@ export class AppComponent extends AsyncHandler implements OnInit {
             !!this._settings.get('mock') ||
             location.origin.includes('demo.place.tech');
         /** Wait for authentication details to load */
-        await setupPlace(settings);
+        await setupPlace({
+            ...settings,
+            storage: 'session',
+            ignore_api_key: true,
+        });
+        this.client_ready.set(true);
         setupCache(this._cache, this._settings.get('service_worker') || {});
         setInternalUserDomain(
             this._settings.get('app.internal_user_domain') ||
