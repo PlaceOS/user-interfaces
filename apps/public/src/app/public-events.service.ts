@@ -170,13 +170,17 @@ export class PublicEventsService {
     private readonly _anonymous_client = createClient({
         base_url: '',
         auth: { kind: 'none' },
+        missing_fields: 'zero',
     });
 
     constructor() {
         // The app has no PlaceOS login. Requests send the guest token.
+        // `missing_fields: 'zero'` accepts an older server, as in
+        // `startPlaceClient`.
         configure({
             base_url: '',
             auth: { kind: 'bearer', token: () => this._guestToken() || null },
+            missing_fields: 'zero',
         });
         // All tabs share a remembered guest in the local storage. When
         // another tab forgets it, this tab forgets it too, so it does not

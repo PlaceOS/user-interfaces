@@ -233,6 +233,10 @@ export function startPlaceClient(options: PlaceClientOptions): PlaceClient {
         base_url,
         auth: session.client_auth,
         headers: all_headers,
+        // An older server does not send all the fields of the newest API,
+        // such as `associated_metadata` of a user. A missing field gets its
+        // empty value, as in 6.x, so the response does not fail.
+        missing_fields: 'zero',
         log: privateLog,
     });
     let retry: ReturnType<typeof setTimeout> | undefined;

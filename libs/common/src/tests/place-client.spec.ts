@@ -272,6 +272,18 @@ describe('startPlaceClient', () => {
         expect(localStorage.getItem(`${id}_access_token`)).toBeNull();
     });
 
+    it('accepts a response from an older server without the new fields', async () => {
+        signedIn();
+        vi.stubGlobal(
+            'fetch',
+            vi.fn(async () => Response.json({ id: 'zone-1', name: 'Zone' })),
+        );
+
+        const result = await zones.show({ id: 'zone-1' });
+
+        expect(result.ok).toBe(true);
+    });
+
     it('removes the empty device flags of 6.x from the storage of the session', () => {
         const { session } = startFakePlaceClient();
         const id = session.client_id;
