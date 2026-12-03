@@ -7,7 +7,7 @@ import {
     viewChild,
 } from '@angular/core';
 import { ControlValueAccessor, FormControl } from '@angular/forms';
-import { provideValueAccessor } from '@placeos/common';
+import { provideValueAccessor } from '@placeos/common/value-accessor';
 import {
     AutocompleteComponent,
     AutocompleteTriggerDirective,

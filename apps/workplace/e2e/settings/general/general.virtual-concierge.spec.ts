@@ -18,6 +18,7 @@ import {
     stubBootstrap,
     test,
 } from '../support/settings-harness';
+import { fulfillV7 } from '../support/v7-fixtures';
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -68,7 +69,7 @@ async function openLanding(page: Page, overrides: Settings) {
     await stubBootstrap(page);
     await page.route(EMBED_URL, (route) =>
         route.request().method() === 'GET'
-            ? route.fulfill({
+            ? fulfillV7(route, {
                   contentType: 'text/html',
                   body: '<!doctype html><title>E2E Virtual Concierge</title>',
               })

@@ -40,7 +40,8 @@ import {
     User,
     user_group_names,
 } from '@placeos/common';
-import { showMetadata } from '@placeos/ts-client';
+import { metadata, users } from '@placeos/ts-client';
+import { orThrow } from '@placeos/ts-client/compat';
 
 import { Dialog } from '@angular/cdk/dialog';
 import { AssetRequest, OrganisationService } from '@placeos/common';
@@ -61,7 +62,6 @@ import {
 } from 'libs/payments/src/lib/payment-line-items';
 import type { Payment } from 'libs/payments/src/lib/payment.types';
 import { PaymentsService } from 'libs/payments/src/lib/payments.service';
-import { UserPipe } from 'libs/users/src/lib/user.pipe';
 import { CalendarService } from './calendar.service';
 import {
     attendeeFlagsFrom,
@@ -72,6 +72,7 @@ import {
 import { attendeeEmails, eventDetailsKey } from './event-form-changes';
 import { EventLinkModalComponent } from './event-link-modal.component';
 import {
+    bookingRulesets,
     checkBuildingBookableHours,
     checkRecurringClashes,
     checkSpaceRules,
@@ -133,7 +134,6 @@ export class EventFormService extends AsyncHandler {
     private _calendar = inject(CalendarService);
     private _dialog = inject(Dialog);
     private _injector = inject(Injector);
-    private _user_pipe = new UserPipe();
 
     private get timezone() {
         if (multipleSpacesEnabled(this._settings)) {
@@ -275,11 +275,13 @@ export class EventFormService extends AsyncHandler {
             this.addLoadingTag(Tags.BookingRules);
             return Promise.all(
                 ids.map((id) =>
-                    showMetadata(id, 'room_booking_rules')
+                    metadata
+                        .show({ id, name: 'room_booking_rules' })
+                        .then(orThrow)
+                        .then((data) => data['room_booking_rules'])
                         .then((_) => ({
                             id,
-                            details:
-                                _.details instanceof Array ? _.details : [],
+                            details: bookingRulesets(_?.details),
                         }))
                         .catch(() => ({ id, details: [] })),
                 ),
@@ -364,7 +366,10 @@ export class EventFormService extends AsyncHandler {
                 ? this._org.organisation?.id || undefined
                 : undefined,
         loader: ({ params: id }) =>
-            showMetadata(id, 'room_alerts')
+            metadata
+                .show({ id, name: 'room_alerts' })
+                .then(orThrow)
+                .then((data) => data['room_alerts'])
                 .then((r) => r.details as Record<string, [string, string]>)
                 .catch(() => ({}) as Record<string, [string, string]>),
     });
@@ -1475,6 +1480,11 @@ export class EventFormService extends AsyncHandler {
         );
     }
 
+    /**
+     * The user whose groups the booking rules check. Another host is read
+     * from the engine users API, because only the engine user has the
+     * PlaceOS groups that the rule conditions name.
+     */
     private async _bookingRulesHost(host: string) {
         const current_user = currentUser();
         if (
@@ -1485,8 +1495,9 @@ export class EventFormService extends AsyncHandler {
         ) {
             return current_user;
         }
-        return this._user_pipe
-            .transform(host)
+        return users
+            .show({ id: host })
+            .then(orThrow)
             .catch(() => ({ email: host, name: host }));
     }
 

@@ -6,11 +6,8 @@ import {
     input,
     signal,
 } from '@angular/core';
-import {
-    notifyError,
-    provideValueAccessor,
-    UploadsService,
-} from '@placeos/common';
+import { notifyError, UploadsService } from '@placeos/common';
+import { provideValueAccessor } from '@placeos/common/value-accessor';
 import {
     IconComponent,
     SpinnerComponent,

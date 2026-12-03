@@ -1,6 +1,6 @@
 import { Component, input, signal } from '@angular/core';
 import { ControlValueAccessor } from '@angular/forms';
-import { provideValueAccessor } from '@placeos/common';
+import { provideValueAccessor } from '@placeos/common/value-accessor';
 import { TooltipDirective } from './controls/tooltip.directive';
 import { IconComponent } from './icon.component';
 

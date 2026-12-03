@@ -49,6 +49,7 @@ import {
     guardedStaffTest as test,
     validPeriod,
 } from '../support/settings-harness';
+import { fulfillV7 } from '../support/v7-fixtures';
 
 test.use({ readOnlyTimezone: 'Etc/UTC' });
 
@@ -96,7 +97,7 @@ async function syntheticGets(page: Page): Promise<Counters> {
         async (route: Route) => {
             if (route.request().method() !== 'GET') return route.fallback();
             space_requests += 1;
-            await route.fulfill({ json: [] });
+            await fulfillV7(route, { json: [] });
         },
     );
     // The `api` loader's queryEvents (events.use_bookings is false). Counted:
@@ -113,7 +114,7 @@ async function syntheticGets(page: Page): Promise<Counters> {
         async (route: Route) => {
             if (route.request().method() !== 'GET') return route.fallback();
             event_requests += 1;
-            await route.fulfill({ json: [] });
+            await fulfillV7(route, { json: [] });
         },
     );
     return { spaces: () => space_requests, events: () => event_requests };

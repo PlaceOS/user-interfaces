@@ -55,6 +55,7 @@ import {
     guardedStaffTest as test,
     validPeriod,
 } from '../support/settings-harness';
+import { fulfillV7 } from '../support/v7-fixtures';
 
 test.use({ readOnlyTimezone: 'Etc/UTC' });
 
@@ -162,7 +163,7 @@ async function syntheticGets(page: Page) {
         (url) => ORIGINS.has(url.origin) && url.pathname === MAP_PATH,
         async (route: Route) => {
             if (route.request().method() !== 'GET') return route.fallback();
-            await route.fulfill({
+            await fulfillV7(route, {
                 contentType: 'image/svg+xml',
                 body:
                     '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240" viewBox="0 0 400 240">' +

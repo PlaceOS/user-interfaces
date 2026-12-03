@@ -1,3 +1,4 @@
+import { CallFailed } from '@placeos/ts-client/compat';
 import {
     clearToasts,
     dismissToast,
@@ -130,6 +131,29 @@ describe('notifications', () => {
             'Broken',
             'An error occurred',
         ]);
+    });
+
+    it('should show and log only the text of a failed 7.x call', () => {
+        const log = vi.spyOn(console, 'debug').mockImplementation(() => null);
+        setNotifyLogging(true);
+        // A failed 7.x call has an object as its `error`
+        notifyError(
+            new CallFailed({
+                kind: 'http',
+                status: 403,
+                message: 'Forbidden',
+                body: null,
+                text: null,
+            }) as unknown as string,
+        );
+        notifyError({ error: '', message: 'Fallback' } as unknown as string);
+        expect(toasts().map((_) => _.message)).toEqual([
+            'HTTP 403: Forbidden',
+            'Fallback',
+        ]);
+        // The log gets the text, not the error with the response body
+        expect(log).toHaveBeenNthCalledWith(1, 'HTTP 403: Forbidden');
+        log.mockRestore();
     });
 
     it('should log notifications only while logging is on', () => {

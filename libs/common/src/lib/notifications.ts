@@ -132,11 +132,16 @@ export function notifyError(
     on_action?: () => void,
     config: NotifyConfig = {},
 ): void {
-    _logging && console.debug(msg);
     if (typeof msg !== 'string') {
-        const error = msg as { error?: string; message?: string } | null;
-        msg = error?.error || error?.message || 'An error occurred';
+        // The `error` of a 7.x `CallFailed` is an object, so use only text
+        const value: { error?: unknown; message?: unknown } | null = msg;
+        const text = [value?.error, value?.message].find(
+            (_): _ is string => typeof _ === 'string' && _.length > 0,
+        );
+        msg = text || 'An error occurred';
     }
+    // Only the text: an error object can hold the body of a response
+    _logging && console.debug(msg);
     notify('error', msg, action, on_action, config);
 }
 

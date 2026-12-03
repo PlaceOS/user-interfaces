@@ -15,6 +15,7 @@ import {
     isolateChatHint,
     test,
 } from '../support/settings-harness';
+import { fulfillV7 } from '../support/v7-fixtures';
 
 // Setting: logo_dark (docs/settings/workplace.md).
 // Coverage: 1 unique setting, 2 scenarios.
@@ -67,7 +68,7 @@ async function openBranding(
                 // GET /metadata/<user-id>?name=settings, read as data['settings'].
                 // A saved theme makes _initDarkMode return before saveUserSetting.
                 // This is a browser response only; no user setting is persisted.
-                await route.fulfill({
+                await fulfillV7(route, {
                     json: {
                         settings: {
                             name: 'settings',

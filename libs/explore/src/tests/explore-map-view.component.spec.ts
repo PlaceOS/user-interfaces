@@ -32,11 +32,14 @@ import { ExploreWayfindingService } from '../lib/explore-wayfinding.service';
 import { ExploreZonesService } from '../lib/explore-zones.service';
 import { ExploreZoomControlComponent } from '../lib/explore-zoom-control.component';
 
-// staff.fn and notifications run for real: showStaff hits the stubbed
-// ts-client `get`, and notifications are read from `toasts()`.
+// staff.fn and notifications run for real: showStaff calls the stubbed
+// staff `show`, and notifications are read from `toasts()`.
 vi.mock('@placeos/ts-client', { spy: true });
+vi.mock('@placeos/ts-client/staff', { spy: true });
 
 import * as ts_client from '@placeos/ts-client';
+import { mockReply } from '@placeos/ts-client/compat';
+import { PlaceCalendarUser, staff } from '@placeos/ts-client/staff';
 import { clearToasts, toasts } from 'libs/common/src/lib/notifications';
 import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
 import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
@@ -113,9 +116,13 @@ describe('ExploreMapViewComponent', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
-        vi.mocked(ts_client.get).mockResolvedValue({
-            email: 'jim@jim.com',
-        } as any);
+        const user = ts_client.parseResponse(
+            PlaceCalendarUser,
+            { email: 'jim@jim.com' },
+            { missing_fields: 'zero' },
+        );
+        if (user.ok === false) throw new Error('Bad test user');
+        vi.mocked(staff.show).mockResolvedValue(mockReply(user.value));
         spectator = createComponent();
     });
 
@@ -315,9 +322,15 @@ describe('ExploreMapViewComponent', () => {
         vi.mocked(spectator.inject(OrganisationService).module).mockReturnValue(
             { execute } as any,
         );
-        vi.mocked(ts_client.get).mockRejectedValue({
-            status: 404,
-            message: 'User not found',
+        vi.mocked(staff.show).mockResolvedValue({
+            ok: false,
+            error: {
+                kind: 'http',
+                status: 404,
+                message: 'User not found',
+                body: null,
+                text: null,
+            },
         });
         clearToasts();
         vi.useFakeTimers();

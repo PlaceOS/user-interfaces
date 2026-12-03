@@ -1,36 +1,34 @@
-vi.mock('@placeos/ts-client', { spy: true });
-
 import { clearToasts, toasts } from '@placeos/common';
-import * as client from '@placeos/ts-client';
+import {
+    startTestPlaceClient,
+    type TestPlaceClient,
+} from 'libs/components/src/tests/test-place-client';
 import { execCommand } from '../app/exec-command';
 
 describe('execCommand', () => {
-    /** Make `getModule` return a module with the given `execute` */
-    const useExecute = (execute: () => Promise<unknown>) =>
-        vi
-            .mocked(client.getModule)
-            .mockReturnValue({ execute } as unknown as ReturnType<
-                typeof client.getModule
-            >);
+    let place: TestPlaceClient;
 
-    beforeEach(() => clearToasts());
+    beforeEach(() => {
+        place = startTestPlaceClient();
+        clearToasts();
+    });
 
     it('should run the command and resolve true', async () => {
         const execute = vi.fn(async () => null);
-        useExecute(execute);
+        place.useExecute(execute);
 
         await expect(
             execCommand('sys-1', 'IPTV', 'channel', ['bbc']),
         ).resolves.toBe(true);
 
-        expect(client.getModule).toHaveBeenCalledWith('sys-1', 'IPTV');
+        expect(place.modules()).toEqual(['sys-1|IPTV_1']);
         expect(execute).toHaveBeenCalledWith('channel', ['bbc']);
         expect(toasts()).toEqual([]);
     });
 
     it('should show a notice and not reject when the command fails', async () => {
         // Realtime error that a driver sends when the command fails
-        useExecute(async () =>
+        place.useExecute(async () =>
             Promise.reject({ id: 12, type: 'error', code: 3, msg: 'offline' }),
         );
 

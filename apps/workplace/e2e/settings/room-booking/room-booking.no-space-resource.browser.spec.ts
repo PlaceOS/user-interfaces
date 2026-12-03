@@ -26,6 +26,7 @@
 import { expect } from '@playwright/test';
 import {
     armMeetingSubmission,
+    eventRoomEmails,
     expectSimulatedSuccess,
     fakeBearer,
     meetingFormSnapshot as formSnapshot,
@@ -81,9 +82,7 @@ for (const index of [0, 1]) {
             expect(audit.submission?.bodies).toEqual([]);
             await modal.locator('button[name="accept"]').click();
             const body = await expectSimulatedSuccess(page, audit);
-            expect((body.resources as Json[]).map((r) => r.id)).toEqual([
-                room.id,
-            ]);
+            expect(eventRoomEmails(body)).toEqual([room.email]);
             expect(body.system_id).toBe(room.id);
             expect(audit.fixtures[HOST_PATH] ?? 0).toBe(0);
         },

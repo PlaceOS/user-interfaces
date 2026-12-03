@@ -18,6 +18,7 @@ import {
     stubBootstrap,
     test,
 } from '../support/settings-harness';
+import { fulfillV7 } from '../support/v7-fixtures';
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -178,7 +179,7 @@ test('external_support_url opens the configured URL instead of the support form'
     // its first page. The product still performs the real popup action.
     await staffPage.context().route(EXTERNAL_URL, async (route) => {
         if (route.request().method() !== 'GET') return route.fallback();
-        await route.fulfill({
+        await fulfillV7(route, {
             contentType: 'text/html',
             body: '<!doctype html><title>E2E support destination</title><p>E2E support destination</p>',
         });

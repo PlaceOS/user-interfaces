@@ -132,7 +132,7 @@ async function prepare(page: Page, enabled: boolean) {
                         const date = start + 10 * 3600 * 1000;
                         return [
                             {
-                                id: 'e2e-request-parking-desk-booking',
+                                id: 910_401,
                                 booking_type: 'desk',
                                 user_email: email,
                                 user_name: 'Prepared Parking Desk User',

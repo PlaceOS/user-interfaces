@@ -26,8 +26,8 @@ import {
     getTimeInTimezone,
     getTimezoneOffsetString,
     i18n,
-    provideValueAccessor,
 } from '@placeos/common';
+import { provideValueAccessor } from '@placeos/common/value-accessor';
 import { addMinutes, differenceInMinutes, format, set } from 'date-fns';
 import { MENU_POSITIONS_END } from 'libs/components/src/lib/controls/overlay';
 import { IconComponent } from 'libs/components/src/lib/icon.component';

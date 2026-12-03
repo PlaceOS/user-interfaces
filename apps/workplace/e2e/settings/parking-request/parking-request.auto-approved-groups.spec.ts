@@ -13,7 +13,7 @@
 //   2. A configured group the user does not hold keeps the approver section.
 //   3. An empty list keeps the approver section even though the user has groups.
 // Preconditions/fixtures: the harness test. The only mutation is a read-through of GET /api/engine/v2/users/current:
-//   route.fetch() + route.fulfill({ json: { ...user, groups } }), so the real
+//   route.fetch() + fulfillV7(route, { json: { ...user, groups } }), so the real
 //   identity GET is still a GET and the fixture's email / sys_admin / support
 //   assertions keep holding. Hidden asset categories/types/assets,
 //   GET /api/staff/v1/calendars and GET /api/staff/v1/bookings?type=parking are

@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { createServiceFactory, SpectatorService } from '@ngneat/spectator';
 import { BuildingLevel, OrganisationService } from '@placeos/common';
 import * as ts_client from '@placeos/ts-client';
+import { mockReply } from '@placeos/ts-client/compat';
 import { NavGrid, NavPoint } from '@placeos/wayfinding';
 import { SpacesService } from 'libs/events/src/lib/spaces.service';
 import { MockProvider } from 'ng-mocks';
@@ -15,6 +16,12 @@ import {
 } from '../lib/explore-wayfinding.service';
 
 vi.mock('@placeos/ts-client', { spy: true });
+
+/** Answer the child metadata request of the building with `items` */
+const useChildren = (items: unknown) =>
+    vi
+        .mocked(ts_client.metadata.childrenMetadata)
+        .mockResolvedValue(mockReply(items as never));
 
 /** An open 20 m by 10 m level with the given points */
 function levelData(floor: number, points: NavPoint[]) {
@@ -98,9 +105,7 @@ describe('ExploreWayfindingService', () => {
         localStorage.removeItem('KIOSK.level');
         localStorage.removeItem('KIOSK.location');
         level.set(levelFor('l1'));
-        vi.mocked(ts_client.listChildMetadata).mockResolvedValue(
-            METADATA as never,
-        );
+        useChildren(METADATA as never);
         spectator = createService();
     });
 
@@ -192,7 +197,7 @@ describe('ExploreWayfindingService', () => {
             x: 0.01,
             y: 0.5,
         } as const;
-        vi.mocked(ts_client.listChildMetadata).mockResolvedValue([
+        useChildren([
             first,
             {
                 ...ground,
@@ -234,7 +239,7 @@ describe('ExploreWayfindingService', () => {
         const grid = NavGrid.fromData(ground.metadata.wayfinding.details)!;
         grid.walkable[0] = 0;
         decode.mockClear();
-        vi.mocked(ts_client.listChildMetadata).mockResolvedValue([
+        useChildren([
             first,
             {
                 ...ground,
@@ -264,7 +269,7 @@ describe('ExploreWayfindingService', () => {
         // levels, so its grid was made from a map that is no longer in use
         const [first, ground] = METADATA;
         const details = { ...ground.metadata.wayfinding.details };
-        vi.mocked(ts_client.listChildMetadata).mockResolvedValue([
+        useChildren([
             first,
             {
                 zone: { id: 'l0', map_id: '/maps/new.svg' },
@@ -278,7 +283,7 @@ describe('ExploreWayfindingService', () => {
         await service.evacuate();
         expect(service.status()).toBe('no-route');
         // The grid is made again for the new map, which this kiosk does not show yet
-        vi.mocked(ts_client.listChildMetadata).mockResolvedValue([
+        useChildren([
             first,
             {
                 zone: { id: 'l0', map_id: '/maps/new.svg' },
@@ -315,7 +320,7 @@ describe('ExploreWayfindingService', () => {
         const { service } = spectator;
         const [first] = METADATA;
         // The level has a new map and a grid for it, but the old map is on show
-        vi.mocked(ts_client.listChildMetadata).mockResolvedValue([
+        useChildren([
             {
                 zone: { id: 'l1', map_id: '/maps/l1.svg' },
                 metadata: {

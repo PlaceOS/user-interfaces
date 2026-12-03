@@ -14,6 +14,7 @@ import {
     migrationNewContext,
     migrationTest,
 } from '../support/settings-harness';
+import { fulfillV7 } from '../support/v7-fixtures';
 
 const LANDING_HIDDEN = hiddenAssets('e2e-settings-landing');
 
@@ -242,7 +243,7 @@ const LANDING_HIDDEN = hiddenAssets('e2e-settings-landing');
                     string,
                     { details?: Record<string, unknown> }
                 > = response.ok() ? await response.json() : {};
-                await route.fulfill({
+                await fulfillV7(route, {
                     status: 200,
                     json: Object.fromEntries(
                         ids.map((id) => [

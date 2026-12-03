@@ -2,11 +2,8 @@ import { Component, inject, signal } from '@angular/core';
 import { ControlValueAccessor } from '@angular/forms';
 
 import { Dialog } from '@angular/cdk/dialog';
-import {
-    provideValueAccessor,
-    SETTING_KEYS,
-    toggleListItem,
-} from '@placeos/common';
+import { SETTING_KEYS, toggleListItem } from '@placeos/common';
+import { provideValueAccessor } from '@placeos/common/value-accessor';
 import { SettingsService } from 'libs/common/src/lib/settings.service';
 import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticated-image.directive';
 import { IconComponent } from 'libs/components/src/lib/icon.component';

@@ -3,9 +3,9 @@ import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
     PaymentCheckoutData,
-    PaymentCheckoutModalComponent,
     PaymentWindowClosedError,
-} from '../lib/payment-checkout-modal.component';
+} from '../lib/payment-checkout';
+import { PaymentCheckoutModalComponent } from '../lib/payment-checkout-modal.component';
 import type { Payment } from '../lib/payment.types';
 
 describe('PaymentCheckoutModalComponent', () => {

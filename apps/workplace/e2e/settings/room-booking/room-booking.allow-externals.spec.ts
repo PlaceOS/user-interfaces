@@ -7,6 +7,7 @@ import {
     roomView,
     test,
 } from '../support/settings-harness';
+import { fulfillV7 } from '../support/v7-fixtures';
 
 test.use({ readOnlyTimezone: 'Etc/UTC' });
 async function untouchedRoom(page: Page) {
@@ -54,7 +55,7 @@ for (const enabled of [false, true]) {
                         return route.fallback();
                     audit.fixtures['empty own settings'] =
                         (audit.fixtures['empty own settings'] ?? 0) + 1;
-                    await route.fulfill({
+                    await fulfillV7(route, {
                         json: { settings: { name: 'settings', details: {} } },
                     });
                 },
@@ -84,7 +85,8 @@ for (const enabled of [false, true]) {
                     url.searchParams.get('q') === query,
                 () => [
                     {
-                        id: 'prepared-room-guest',
+                        // Staff API guest IDs are integers
+                        id: 4101,
                         name: 'Prepared Room External',
                         email: 'prepared-room-guest@example.invalid',
                     },

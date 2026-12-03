@@ -93,6 +93,7 @@ import {
     guardedStaffTest as test,
     validPeriod,
 } from '../support/settings-harness';
+import { fulfillV7 } from '../support/v7-fixtures';
 
 test.use({ readOnlyTimezone: 'Etc/UTC' });
 // The first check can wait for the 60 s interval if the user has not loaded
@@ -325,11 +326,11 @@ async function awayIdentity(page: Page) {
         ignoreClosed(async (route: Route) => {
             if (route.request().method() !== 'GET') return route.fallback();
             const response = await route.fetch({ maxRedirects: 0 });
-            if (!response.ok()) return route.fulfill({ response });
+            if (!response.ok()) return fulfillV7(route, { response });
             const user = (await response.json()) as Identity &
                 Record<string, unknown>;
             // Status and JSON only: the original Content-Length would not match.
-            await route.fulfill({
+            await fulfillV7(route, {
                 status: response.status(),
                 json: {
                     ...user,
@@ -413,13 +414,13 @@ async function syntheticGets(
         async (route: Route) => {
             if (route.request().method() !== 'GET') return route.fallback();
             const url = new URL(route.request().url());
-            if (!releaseQuery(url)) return route.fulfill({ json: [] });
+            if (!releaseQuery(url)) return fulfillV7(route, { json: [] });
             const type = url.searchParams.get('type')!;
             const start = Number(url.searchParams.get('period_start')) * 1000;
             const end = Number(url.searchParams.get('period_end')) * 1000;
             release_queries.push({ type, minutes: (end - start) / MINUTE });
             const list = type === 'desk' ? desk_bookings : [];
-            await route.fulfill({
+            await fulfillV7(route, {
                 json: list
                     .filter(
                         (booking) => booking.start < end && booking.end > start,

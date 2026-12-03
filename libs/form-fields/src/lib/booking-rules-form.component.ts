@@ -25,7 +25,8 @@ import {
     notifyError,
     randomString,
 } from '@placeos/common';
-import { queryZones } from '@placeos/ts-client';
+import { zones } from '@placeos/ts-client';
+import { orThrowPage } from '@placeos/ts-client/compat';
 import { endOfDay, set, startOfDay } from 'date-fns';
 import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
 import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
@@ -456,7 +457,10 @@ export class BookingRulesFormComponent implements OnChanges {
     ).pipe(
         filter((_) => !!_),
         switchMap((bld) =>
-            queryZones({ parent_id: bld.id }).catch(() => ({ data: [] })),
+            zones
+                .query({ parent_id: [bld.id] })
+                .then(orThrowPage)
+                .catch(() => ({ data: [] })),
         ),
         map((res) => res.data),
         shareReplay(1),

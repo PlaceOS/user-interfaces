@@ -29,6 +29,7 @@ import {
     guardedStaffTest as test,
     watchStaffId,
 } from '../support/settings-harness';
+import { fulfillV7 } from '../support/v7-fixtures';
 test.use({ readOnlyTimezone: 'Etc/UTC', guardAuthReads: true });
 const ORGANISATION = 'e2e-waitlist-boundary-org';
 const REGION = 'e2e-waitlist-boundary-region';
@@ -240,7 +241,7 @@ async function openSchedule(page: Page, minute: number) {
             );
             if (!id || id !== (await staff_id)) return route.fallback();
             const name = new URL(request.url()).searchParams.get('name')!;
-            await route.fulfill({
+            await fulfillV7(route, {
                 json: {
                     [name]: {
                         name,

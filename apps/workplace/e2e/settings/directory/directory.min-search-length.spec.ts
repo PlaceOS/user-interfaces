@@ -8,6 +8,7 @@ import {
 import { expect } from '../../../../../e2e/support/fixtures';
 import { READ_ONLY_SETTINGS } from '../../local/wpa-settings-readonly-legacy.fixture';
 import { type Audit, test } from '../support/settings-harness';
+import { fulfillV7 } from '../support/v7-fixtures';
 
 // Setting: users.min_search_length (docs/settings/workplace.md).
 // Coverage: 1 unique setting, 2 scenarios.
@@ -57,7 +58,7 @@ async function openDirectory(
                 );
                 return route.fallback();
             }
-            await route.fulfill({ json: [PERSON] });
+            await fulfillV7(route, { json: [PERSON] });
         },
     );
     const settings = {

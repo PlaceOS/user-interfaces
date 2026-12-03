@@ -12,15 +12,16 @@
 //   (types/user.class.ts) keeps `groups` from users/current as given.
 // - libs/bookings/src/lib/booking.utilities.ts newBookingFromCalendarEvent:
 //   booking_type 'room', asset_id = the first room, approved =
-//   (status === 'approved'); Booking (types/booking.class.ts) then resolves
-//   status 'approved' or 'tentative'. createBooking (bookings.fn.ts) POSTs it
-//   to /api/staff/v1/bookings?utm_source=<app>_<build>_<user email>.
+//   (status === 'approved'). createBooking (bookings.fn.ts) POSTs it to
+//   /api/staff/v1/bookings?utm_source=<app>_<build>_<user email>. The sent
+//   booking has no `status`; the Staff API sets it from `approved`.
 //
 // Scenarios (Synthetic Room A, one internal guest; the synthetic signed-in
 // user's groups include 'placeos_support' in the browser only, with sys_admin
 // and support false):
-//   1. no_approval true: the sent booking is approved (status 'approved').
-//   2. no_approval false: the sent booking waits for approval ('tentative').
+//   1. no_approval true: the sent booking is approved.
+//   2. no_approval false: the sent booking is not approved (it waits for
+//      approval).
 // A standard user with no_approval on (booking still stored, pending, not
 // refused) is covered by ROOM-21, and the default case by ROOM-20, in the
 // team's apps/workplace/e2e/local/room-approval.spec.ts; not repeated here.
@@ -46,13 +47,11 @@ const SCENARIOS = [
         label: "true saves an approver's room booking as approved",
         no_approval: true,
         approved: true,
-        status: 'approved',
     },
     {
         label: "false leaves an approver's room booking tentative",
         no_approval: false,
         approved: false,
-        status: 'tentative',
     },
 ];
 
@@ -77,8 +76,9 @@ for (const scenario of SCENARIOS) {
             expect(body.asset_id).toBe(MEETING_ROOMS[0].id);
             expect(body.user_email).toBe(MEETING_USER.email);
             // removeEmptyFields may drop a false flag, so absent means false.
+            // The Staff API sets `status` from `approved`; the booking that
+            // ts-client 7 sends has no `status` field.
             expect(body.approved ?? false).toBe(scenario.approved);
-            expect(body.status).toBe(scenario.status);
         },
     );
 }

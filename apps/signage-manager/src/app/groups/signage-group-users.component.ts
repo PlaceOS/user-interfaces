@@ -1,7 +1,7 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { Component, computed, inject } from '@angular/core';
 import { i18n } from '@placeos/common';
-import { PlaceGroupUser, PlaceUser } from '@placeos/ts-client';
+import { type GroupUser, type User } from '@placeos/ts-client';
 import { dialogClosed } from '../signage-service.util';
 import { SignageGroupAdminService } from './signage-group-admin.service';
 import { SignageGroupMembersComponent } from './signage-group-members.component';
@@ -53,7 +53,7 @@ export class SignageGroupUsersComponent {
 
     public async addUser() {
         const user = await dialogClosed(
-            this._dialog.open<PlaceUser>(SignageGroupUserSelectModalComponent, {
+            this._dialog.open<User>(SignageGroupUserSelectModalComponent, {
                 data: {
                     exclude_ids: this.users().map((item) => item.user_id),
                 },
@@ -63,7 +63,7 @@ export class SignageGroupUsersComponent {
         if (user) await this._group_admin.addManagedGroupUser(user);
     }
 
-    public async editUserPermissions(row: PlaceGroupUser) {
+    public async editUserPermissions(row: GroupUser) {
         const result = await dialogClosed(
             this._dialog.open<GroupPermissionsResult>(
                 SignageGroupPermissionsModalComponent,
@@ -83,7 +83,7 @@ export class SignageGroupUsersComponent {
         }
     }
 
-    public removeUser(row: PlaceGroupUser) {
+    public removeUser(row: GroupUser) {
         this._group_admin.removeManagedGroupUser(row);
     }
 }

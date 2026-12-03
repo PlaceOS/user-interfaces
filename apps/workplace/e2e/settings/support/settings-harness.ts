@@ -36,6 +36,7 @@ import {
     READ_ONLY_SETTINGS,
     readOnlyTest,
 } from '../../local/wpa-settings-readonly-legacy.fixture';
+import { fulfillV7 } from './v7-fixtures';
 
 // ---------------------------------------------------------------------------
 // Safety audit and GET fixtures for the read-only specs
@@ -148,7 +149,9 @@ export const test = readOnlyTest.extend<{
                     await context.route('**/*', async (route) => {
                         const request = route.request();
                         const url = new URL(request.url());
-                        const read = READ_METHODS.includes(request.method());
+                        const read =
+                            READ_METHODS.includes(request.method()) ||
+                            isTokenRequest(request.method(), url);
                         const provider =
                             /^\/api\/staff\/v1\/(calendars|events)(\/|$)/.test(
                                 url.pathname,
@@ -175,7 +178,7 @@ export const test = readOnlyTest.extend<{
                             url.origin === 'https://fonts.googleapis.com' &&
                             url.pathname === '/css2'
                         )
-                            return route.fulfill({
+                            return fulfillV7(route, {
                                 status: 200,
                                 contentType: 'text/css',
                                 body: '',
@@ -327,8 +330,9 @@ export async function getOnly(
             (url) => ORIGINS.has(url.origin) && match(url),
             async (route: Route) => {
                 if (route.request().method() !== 'GET') return route.fallback();
-                await route.fulfill({
-                    json: await body(new URL(route.request().url())),
+                const url = new URL(route.request().url());
+                await fulfillV7(route, {
+                    json: await body(url),
                 });
             },
         );
@@ -340,17 +344,18 @@ export async function getOnly(
         (url) => ORIGINS.has(url.origin) && match(url),
         async (route: Route) => {
             if (route.request().method() !== 'GET') return route.fallback();
+            const url = new URL(route.request().url());
             if (on_error === 'throw') {
                 audit.fixtures[name] = (audit.fixtures[name] ?? 0) + 1;
-                await route.fulfill({
-                    json: await body(new URL(route.request().url())),
+                await fulfillV7(route, {
+                    json: await body(url),
                 });
                 return;
             }
             try {
-                const json = await body(new URL(route.request().url()));
+                const json = await body(url);
                 audit.fixtures[name] = (audit.fixtures[name] ?? 0) + 1;
-                await route.fulfill({ json });
+                await fulfillV7(route, { json });
             } catch (error) {
                 audit.monitoring_errors.push(
                     name + ' fixture: ' + String(error),
@@ -818,9 +823,10 @@ export async function armBookingPost(
             const body = request.postDataJSON() as Record<string, unknown>;
             state.bodies.push(body);
             if (!accepts(body)) return route.fallback();
-            await route.fulfill({
+            await fulfillV7(route, {
                 status: 201,
-                json: { ...body, id: 'e2e-armed-booking' },
+                // Staff API booking IDs are integers
+                json: { ...body, id: 910_501 },
             });
             state.completed = true;
         },
@@ -871,7 +877,8 @@ export async function oneDailyBooking(
             served.push({ period_start, period_end });
             return [
                 {
-                    id: 'e2e-daily-limit-existing-' + booking.type,
+                    // Staff API booking IDs are integers
+                    id: 910_000 + booking.type.length,
                     booking_type: booking.type,
                     asset_id: booking.asset_id,
                     asset_name: 'E2E other ' + booking.type,
@@ -987,7 +994,7 @@ export async function lockerInventory(page: Page, audit: Audit) {
                     gate.waiting.push(resolve),
                 );
             try {
-                await route.fulfill({ json: [] });
+                await fulfillV7(route, { json: [] });
                 gate.served += 1;
                 audit.fixtures['locker availability'] = gate.served;
             } catch (error) {
@@ -1346,7 +1353,7 @@ export async function prepareSettings(
                 const response = await route.fetch();
                 const user = await response.json();
                 identity_hits += 1;
-                await route.fulfill({
+                await fulfillV7(route, {
                     response,
                     json: { ...user, groups: identity_mode.groups },
                 });
@@ -2180,7 +2187,7 @@ export async function timezoneBuildings(page: Page, audit: Audit) {
                     maxRedirects: 0,
                     maxRetries: 0,
                 });
-                if (!response.ok()) return await route.fulfill({ response });
+                if (!response.ok()) return await fulfillV7(route, { response });
                 const body = await response.json();
                 const rows: Record<string, unknown>[] = Array.isArray(body)
                     ? body
@@ -2192,7 +2199,7 @@ export async function timezoneBuildings(page: Page, audit: Audit) {
                     ...row,
                     timezone: 'Pacific/Honolulu',
                 }));
-                await route.fulfill({
+                await fulfillV7(route, {
                     response,
                     json: Array.isArray(body)
                         ? patched
@@ -2319,11 +2326,10 @@ export async function scheduleCard(
                     const me = await fixture.user();
                     return [
                         {
-                            id: 'e2e-settings-parking-1',
+                            id: 910_101,
                             booking_type: 'parking',
                             title: SCHEDULE_CARD.title,
                             asset_id: 'e2e-settings-bay',
-                            asset_name: SCHEDULE_CARD.space,
                             description: '',
                             booking_start: start,
                             booking_end: end,
@@ -2333,7 +2339,9 @@ export async function scheduleCard(
                             rejected: false,
                             deleted: false,
                             zones: [],
-                            extension_data: {},
+                            // The Staff API has no asset_name field. The app
+                            // reads the space name from extension_data.
+                            extension_data: { asset_name: SCHEDULE_CARD.space },
                             ...row,
                         },
                     ];
@@ -2462,6 +2470,14 @@ export type NetworkAudit = {
 export const PAGE_AUDITS = new WeakMap<Page, NetworkAudit>();
 
 export const READ_METHODS = ['GET', 'HEAD', 'OPTIONS'];
+
+/**
+ * ts-client 7 keeps the access token in memory, so each page load gets one
+ * with the stored refresh token. That POST changes no PlaceOS data.
+ */
+export function isTokenRequest(method: string, url: URL) {
+    return method === 'POST' && url.pathname === '/auth/oauth/token';
+}
 
 export type SafetyAudit = { blocked_http: string[]; unexpected_ws: string[] };
 
@@ -2593,7 +2609,10 @@ export async function protectNetwork(
         }
         if (ORIGINS.has(url.origin)) {
             if (!url.pathname.startsWith('/api/')) {
-                if (READ_METHODS.includes(request.method())) {
+                if (
+                    READ_METHODS.includes(request.method()) ||
+                    isTokenRequest(request.method(), url)
+                ) {
                     return route.fallback();
                 }
                 audit.local_writes.push(request.method() + ' ' + url.pathname);
@@ -2606,7 +2625,7 @@ export async function protectNetwork(
                 return route.fallback();
             }
             if (request.method() === 'GET' && isOrgBindingsRead(url)) {
-                return route.fulfill({ json: NO_ORG_BINDINGS });
+                return fulfillV7(route, { json: NO_ORG_BINDINGS });
             }
             audit.api.push(request.method() + ' ' + url.pathname + url.search);
             return route.abort('blockedbyclient');
@@ -2616,7 +2635,7 @@ export async function protectNetwork(
             url.origin === 'https://fonts.googleapis.com' &&
             url.pathname === '/css2'
         ) {
-            return route.fulfill({
+            return fulfillV7(route, {
                 status: 200,
                 contentType: 'text/css',
                 body: '',
@@ -2722,7 +2741,7 @@ export async function isolateChatHint(page: Page, audit: FixtureSink) {
                 if (!bulk)
                     audit.fixtures[CHAT_HINT_FIXTURE] =
                         (audit.fixtures[CHAT_HINT_FIXTURE] ?? 0) + 1;
-                return await route.fulfill({ response });
+                return await fulfillV7(route, { response });
             }
             if (!response.ok())
                 throw new Error(
@@ -2745,7 +2764,7 @@ export async function isolateChatHint(page: Page, audit: FixtureSink) {
             } else if (body.bindings) json.bindings = rewrite(body.bindings);
             audit.fixtures[CHAT_HINT_FIXTURE] =
                 (audit.fixtures[CHAT_HINT_FIXTURE] ?? 0) + 1;
-            await route.fulfill({ json });
+            await fulfillV7(route, { json });
         } catch (error) {
             // Never hide a fixture problem: record it (fails in teardown) and
             // let the unmodified GET continue through the read-only guard.
@@ -3376,9 +3395,9 @@ export function migrationAuditFor(
                         await context.route('**/*', async (route) => {
                             const request = route.request();
                             const url = new URL(request.url());
-                            const read = READ_METHODS.includes(
-                                request.method(),
-                            );
+                            const read =
+                                READ_METHODS.includes(request.method()) ||
+                                isTokenRequest(request.method(), url);
                             const api = url.pathname.startsWith('/api/');
                             const provider =
                                 url.pathname.startsWith(
@@ -3742,7 +3761,7 @@ export function browserOnlyTest<A extends BrowserAudit>(
                             url.origin === 'https://fonts.googleapis.com' &&
                             url.pathname === '/css2'
                         ) {
-                            await route.fulfill({
+                            await fulfillV7(route, {
                                 contentType: 'text/css',
                                 body: '',
                             });
@@ -3764,18 +3783,18 @@ export function browserOnlyTest<A extends BrowserAudit>(
                             audit.fixtures[url.pathname] =
                                 (audit.fixtures[url.pathname] ?? 0) + 1;
                             if (fixture.contentType)
-                                await route.fulfill({
+                                await fulfillV7(route, {
                                     contentType: fixture.contentType,
                                     body: String(fixture.body(url)),
                                 });
                             else
-                                await route.fulfill({
+                                await fulfillV7(route, {
                                     json: fixture.body(url),
                                 });
                             return;
                         }
                         if (isOrgBindingsRead(url)) {
-                            await route.fulfill({ json: NO_ORG_BINDINGS });
+                            await fulfillV7(route, { json: NO_ORG_BINDINGS });
                             return;
                         }
                         // Fetch/XHR, auth, control, API and arbitrary navigations never
@@ -3816,7 +3835,7 @@ export function browserOnlyTest<A extends BrowserAudit>(
                                 url.pathname,
                             );
                         if (symbols) {
-                            await route.fulfill({
+                            await fulfillV7(route, {
                                 path: require.resolve(
                                     'material-symbols/' + symbols[1],
                                 ),
@@ -3835,7 +3854,7 @@ export function browserOnlyTest<A extends BrowserAudit>(
                             await refuse('frontend redirect');
                             return;
                         }
-                        await route.fulfill({ response });
+                        await fulfillV7(route, { response });
                     })().catch(async (error: unknown) => {
                         // A request still in flight when the context closes
                         // fails with a closed-target error. The teardown
@@ -4262,6 +4281,9 @@ export function controlSocket<A extends ControlAudit>(
                 const notify = (value: unknown) =>
                     socket.send(
                         JSON.stringify({
+                            // The server sends the ID of the bind request;
+                            // ts-client 7 drops a message without an ID.
+                            id: valid.id,
                             type: 'notify',
                             value,
                             meta: {
@@ -4862,7 +4884,7 @@ export async function syntheticOrgRoutes(
             const id = decodeURIComponent(url.pathname.split('/')[5]);
             if (!id || id !== (await user_id)) return route.fallback();
             const name = url.searchParams.get('name') ?? '';
-            await route.fulfill({
+            await fulfillV7(route, {
                 json: {
                     [name]: {
                         name,
@@ -4947,8 +4969,8 @@ export type BrowserSignIn = {
 };
 
 /**
- * Before the app loads: clear storage, store the fake bearer with an expiry
- * an hour ahead, the settings overrides and the en-US locale, and register
+ * Before the app loads: clear storage, mark the device trusted and store the
+ * fake bearer with an expiry an hour ahead, the settings overrides and the en-US locale, and register
  * the authority and current-user GET fixtures for `org`.
  */
 export async function browserSignIn(
@@ -4970,6 +4992,9 @@ export async function browserSignIn(
             if (location.origin !== origin) return;
             localStorage.clear();
             sessionStorage.clear();
+            // ts-client 7 reads stored tokens only on a trusted device; an
+            // app that is not trusted keeps them in memory.
+            localStorage.setItem(cid + '_trust', 'true');
             localStorage.setItem(cid + '_access_token', bearer);
             localStorage.setItem(
                 cid + '_expires_at',
@@ -5000,6 +5025,8 @@ export async function browserSignIn(
             id: org.PREFIX + 'authority',
             name: options.authority ?? 'Browser-only authority',
             domain: BROWSER_APP.host,
+            login_url: '/login?continue={{url}}',
+            logout_url: '/auth/logout',
             version: '3.0.0',
             session: false,
             production: false,
@@ -5372,6 +5399,17 @@ export async function exploreRoomReady(
 export type Json = Record<string, unknown>;
 
 /**
+ * The room emails of an event body: its resource attendees. The Staff API
+ * event has no `resources` field, so ts-client 7 does not send one.
+ */
+export function eventRoomEmails(body: Json) {
+    const attendees = Array.isArray(body.attendees)
+        ? (body.attendees as Json[])
+        : [];
+    return attendees.filter((a) => a.resource === true).map((a) => a.email);
+}
+
+/**
  * One armed POST to `path` is accepted only when `query` holds for its URL
  * (no query at all when `query` is absent) and `accepts` holds for its body.
  */
@@ -5433,10 +5471,12 @@ async function meetingMutation(
         await refuse('outgoing event JSON mismatch');
         return;
     }
-    await route.fulfill({
-        status: 201,
-        json: { ...body, id: 'e2e-meeting-synthetic-created-event' },
-    });
+    // A Staff API booking ID is an integer; an event ID is a string
+    const id =
+        url.pathname === '/api/staff/v1/bookings'
+            ? 910_601
+            : 'e2e-meeting-synthetic-created-event';
+    await fulfillV7(route, { status: 201, json: { ...body, id } });
     capture.completed = true;
 }
 
@@ -5455,9 +5495,12 @@ export const meetingFormTest = browserOnlyTest<MeetingAudit>({
     },
 });
 
-/** The path the app uses to look up one person (UserPipe). */
-export function meetingPersonPath(email: string) {
-    return '/api/staff/v1/people/' + encodeURIComponent(email);
+/**
+ * The path the meeting form uses to look up the booking rules host: the
+ * engine user, because only it has the PlaceOS groups that the rules name.
+ */
+export function meetingRulesHostPath(email: string) {
+    return '/api/engine/v2/users/' + encodeURIComponent(email);
 }
 
 /**
@@ -5565,8 +5608,8 @@ export function syntheticMeetingOrg(prefix: string) {
         ...org,
         GROUP,
         DELEGATE,
-        /** UserPipe's lookup path for DELEGATE. */
-        HOST_PATH: meetingPersonPath(DELEGATE.email),
+        /** The booking rules host lookup path for DELEGATE. */
+        HOST_PATH: meetingRulesHostPath(DELEGATE.email),
         /** Internal-domain attendee (app.internal_user_domain), so no externals rule applies. */
         GUEST: {
             id: prefix + 'guest',
@@ -5936,9 +5979,8 @@ export async function submitMeeting(
 ) {
     const event_accepts = (body: Record<string, unknown>) =>
         body.title === MEETING_TITLE &&
-        Array.isArray(body.resources) &&
-        (body.resources as { id?: string }[]).map((r) => r.id).join() ===
-            MEETING_ROOMS[0].id &&
+        body.system_id === MEETING_ROOMS[0].id &&
+        eventRoomEmails(body).join() === MEETING_ROOMS[0].email &&
         Array.isArray(body.attendees) &&
         (body.attendees as { email?: string }[]).some(
             (a) => a.email === MEETING_GUEST.email,
@@ -6184,8 +6226,8 @@ export async function armMeetingSubmission(
         accepts: (body) =>
             body.title === MEETING_TITLE &&
             body.host === host &&
-            Array.isArray(body.resources) &&
-            (body.resources as Json[]).map((r) => r.id).join() === room_id,
+            body.system_id === room_id &&
+            eventRoomEmails(body).join() === fixture_room.email,
         armed: true,
         bodies: [],
         completed: false,
@@ -6224,9 +6266,8 @@ export async function submitGuestMeeting(
         accepts: (body) =>
             body.title === MEETING_TITLE &&
             body.host === MEETING_USER.email &&
-            Array.isArray(body.resources) &&
-            (body.resources as Json[]).map((r) => r.id).join() ===
-                org.ROOMS[0].id &&
+            body.system_id === org.ROOMS[0].id &&
+            eventRoomEmails(body).join() === org.ROOMS[0].email &&
             Array.isArray(body.attendees) &&
             (body.attendees as Json[]).some((a) => a.email === org.GUEST.email),
         armed: true,

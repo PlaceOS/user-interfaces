@@ -1,7 +1,8 @@
 import { signal } from '@angular/core';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { Desk, OrganisationService, SettingsService } from '@placeos/common';
-import { PlaceZone } from '@placeos/ts-client';
+import { mockData } from '@placeos/common/tests';
+import { Zone } from '@placeos/ts-client';
 import { MockComponent, MockProvider } from 'ng-mocks';
 
 import { ItemListFieldComponent } from '@placeos/form-fields';
@@ -109,7 +110,7 @@ describe('DesksManageComponent', () => {
 
     it('should give a desk listed on two levels a row key for each level', () => {
         const on_level = (id: string) =>
-            new Desk({ id: 'desk-1', zone: new PlaceZone({ id }) });
+            new Desk({ id: 'desk-1', zone: mockData(Zone, { id }) });
 
         expect(deskRowKey(on_level('lvl-1'))).not.toBe(
             deskRowKey(on_level('lvl-2')),

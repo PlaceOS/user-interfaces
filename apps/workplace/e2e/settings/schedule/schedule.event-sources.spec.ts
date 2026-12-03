@@ -17,6 +17,7 @@ import {
     prepareSettings,
     test,
 } from '../support/settings-harness';
+import { fulfillV7 } from '../support/v7-fixtures';
 
 test.use({ readOnlyTimezone: 'Etc/UTC' });
 
@@ -58,7 +59,7 @@ async function prepare(page: Page, source: 'api' | 'driver') {
                         if (route.request().method() !== 'GET')
                             return route.fallback();
                         events_requests += 1;
-                        await route.fulfill({ json: [] });
+                        await fulfillV7(route, { json: [] });
                     },
                 );
                 await getOnly(

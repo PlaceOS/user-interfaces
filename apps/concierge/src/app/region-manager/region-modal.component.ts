@@ -3,6 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { form, FormField, required } from '@angular/forms/signals';
 import {
     AsyncHandler,
+    authority,
     getInvalidSignalFields,
     notifyError,
     OrganisationService,
@@ -13,7 +14,8 @@ import {
     FullscreenModalShellComponent,
     TranslatePipe,
 } from '@placeos/components';
-import { addZone, authority, PlaceZone, updateZone } from '@placeos/ts-client';
+import { type Zone, zones } from '@placeos/ts-client';
+import { orThrow } from '@placeos/ts-client/compat';
 import { errorText } from '../ui/modal-actions';
 import { TimezoneFieldComponent } from '../ui/timezone-field.component';
 
@@ -65,7 +67,7 @@ export class RegionModalComponent extends AsyncHandler {
     private _org = inject(OrganisationService);
     private _data = inject<Region | undefined>(DIALOG_DATA);
     private _dialog_ref =
-        inject<DialogRef<PlaceZone, RegionModalComponent>>(DialogRef);
+        inject<DialogRef<Zone, RegionModalComponent>>(DialogRef);
 
     public readonly loading = signal(false);
 
@@ -98,12 +100,12 @@ export class RegionModalComponent extends AsyncHandler {
         this.loading.set(true);
         const body = {
             ...data,
-            name: `REGION ${authority().description} ${data.display_name}`,
+            name: `REGION ${authority()?.description} ${data.display_name}`,
         };
         try {
             const resp = await (data.id
-                ? updateZone(data.id, body)
-                : addZone(body));
+                ? zones.update({ id: data.id, body }).then(orThrow)
+                : zones.create({ body }).then(orThrow));
             this._dialog_ref.close(resp);
         } catch (e) {
             notifyError(`Failed to save region. ${errorText(e)}`);

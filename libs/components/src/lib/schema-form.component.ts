@@ -13,7 +13,7 @@ import {
     ReactiveFormsModule,
     Validators,
 } from '@angular/forms';
-import { provideValueAccessor } from '@placeos/common';
+import { provideValueAccessor } from '@placeos/common/value-accessor';
 import { Subscription } from 'rxjs';
 import { FormFieldComponent } from './controls/form-field.component';
 import { OptionComponent } from './controls/option.component';

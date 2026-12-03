@@ -7,12 +7,19 @@ import {
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { BuildingLevel, OrganisationService } from '@placeos/common';
 import * as ts_client from '@placeos/ts-client';
+import { mockReply } from '@placeos/ts-client/compat';
 import { parseLevelNavData } from '@placeos/wayfinding';
 
 import { MapManagementService } from '../../app/map-manager/map-management.service';
 import { WayfindingPageComponent } from '../../app/map-manager/wayfinding-page.component';
 
 vi.mock('@placeos/ts-client', { spy: true });
+
+/** Answer the child metadata request of the building with `items` */
+const useChildren = (items: unknown) =>
+    vi
+        .mocked(ts_client.metadata.childrenMetadata)
+        .mockResolvedValue(mockReply(items as never));
 
 // 20 m by 10 m at 10 units per metre, with a wall across the middle and a door at the right
 const MAP =
@@ -69,10 +76,10 @@ describe('WayfindingPageComponent', () => {
     });
 
     async function mount(saved: unknown[] = []) {
-        vi.mocked(ts_client.listChildMetadata).mockResolvedValue(
-            saved as never,
+        useChildren(saved as never);
+        vi.mocked(ts_client.metadata.update).mockResolvedValue(
+            mockReply({} as never),
         );
-        vi.mocked(ts_client.updateMetadata).mockResolvedValue({} as never);
         spectator = createComponent();
         await spectator.component.ngOnInit();
     }
@@ -108,7 +115,8 @@ describe('WayfindingPageComponent', () => {
         expect(component.dirty()).toBe(true);
 
         await component.save();
-        const [id, form] = vi.mocked(ts_client.updateMetadata).mock.calls[0];
+        const [{ id, body: form }] = vi.mocked(ts_client.metadata.update).mock
+            .calls[0];
         expect(id).toBe('l1');
         expect(form.name).toBe('wayfinding');
         expect(parseLevelNavData(form.details)?.points.length).toBe(1);
@@ -120,8 +128,10 @@ describe('WayfindingPageComponent', () => {
         const { component } = spectator;
         await component.generate();
         let finish: () => void = () => undefined;
-        vi.mocked(ts_client.updateMetadata).mockReturnValue(
-            new Promise((resolve) => (finish = () => resolve({} as never))),
+        vi.mocked(ts_client.metadata.update).mockReturnValue(
+            new Promise(
+                (resolve) => (finish = () => resolve(mockReply({} as never))),
+            ),
         );
         const saving = component.save();
         component.setTool('blocked');
@@ -129,7 +139,8 @@ describe('WayfindingPageComponent', () => {
         component.pointerUp();
         finish();
         await saving;
-        const [, form] = vi.mocked(ts_client.updateMetadata).mock.calls[0];
+        const [{ body: form }] = vi.mocked(ts_client.metadata.update).mock
+            .calls[0];
         const saved = parseLevelNavData(form.details)!;
         // The request has the grid before the edit, and the edit stays
         expect(saved.cells).not.toBe(component.grid()!.toData(0, []).cells);
@@ -138,7 +149,7 @@ describe('WayfindingPageComponent', () => {
     });
 
     it('does not open the editor when the saved data does not load', async () => {
-        vi.mocked(ts_client.listChildMetadata).mockRejectedValue(
+        vi.mocked(ts_client.metadata.childrenMetadata).mockRejectedValue(
             new Error('offline'),
         );
         spectator = createComponent();
@@ -163,7 +174,8 @@ describe('WayfindingPageComponent', () => {
         const { component } = spectator;
         const saved_map = () =>
             parseLevelNavData(
-                vi.mocked(ts_client.updateMetadata).mock.lastCall?.[1].details,
+                vi.mocked(ts_client.metadata.update).mock.lastCall?.[0].body
+                    .details,
             )?.map_id;
         expect(component.map_changed()).toBe(true);
         // Other edits do not make the old grid fit the new map

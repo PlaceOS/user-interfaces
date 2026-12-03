@@ -52,6 +52,7 @@ import {
     guardedStaffTest as test,
     validPeriod,
 } from '../support/settings-harness';
+import { fulfillV7 } from '../support/v7-fixtures';
 
 test.use({ readOnlyTimezone: 'Etc/UTC' });
 
@@ -96,7 +97,7 @@ async function syntheticGets(page: Page) {
         async (route: Route) => {
             if (route.request().method() !== 'GET') return route.fallback();
             event_requests += 1;
-            await route.fulfill({ json: [] });
+            await fulfillV7(route, { json: [] });
         },
     );
     // The desk bookings GET from the same debounced query as the events GET
@@ -110,7 +111,7 @@ async function syntheticGets(page: Page) {
         async (route: Route) => {
             if (route.request().method() !== 'GET') return route.fallback();
             desk_booking_requests += 1;
-            await route.fulfill({ json: [] });
+            await fulfillV7(route, { json: [] });
         },
     );
     return {

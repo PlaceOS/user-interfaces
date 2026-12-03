@@ -18,6 +18,7 @@ import {
     type Settings,
     test,
 } from '../support/settings-harness';
+import { fulfillV7 } from '../support/v7-fixtures';
 
 test.use({ readOnlyTimezone: 'Etc/UTC', auditHttp: 'strict' });
 
@@ -98,7 +99,7 @@ async function organisationFixture(page: Page, audit: Audit) {
             if (route.request().method() !== 'GET') return route.fallback();
             audit.fixtures['synthetic SVG'] =
                 (audit.fixtures['synthetic SVG'] ?? 0) + 1;
-            await route.fulfill({
+            await fulfillV7(route, {
                 contentType: 'image/svg+xml',
                 body:
                     '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240" viewBox="0 0 400 240">' +
