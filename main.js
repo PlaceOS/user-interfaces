@@ -3,10 +3,10 @@ import {
   REMOTE_SETUP_MOCK_SYSTEM,
   REMOTE_SETUP_MODULE,
   remoteSetupCommandBinding
-} from "./chunk-IOH6HT7Q.js";
+} from "./chunk-6XPWVGNA.js";
 import {
   TranslatePipe
-} from "./chunk-6J7W5XFD.js";
+} from "./chunk-WUS7WBPN.js";
 import "./chunk-JZWABIC6.js";
 import "./chunk-F3TLG36T.js";
 import "./chunk-25FL2JZJ.js";
@@ -33,7 +33,7 @@ import {
   serviceWorkerUpdate,
   setMocks,
   toQueryString
-} from "./chunk-YCQDFOFH.js";
+} from "./chunk-S4FM3X76.js";
 import {
   AsyncHandler,
   Bp,
@@ -68,7 +68,7 @@ import {
   unique,
   user_groups_failed,
   user_groups_loaded
-} from "./chunk-RDBZ5TWE.js";
+} from "./chunk-Z5DIXY7K.js";
 import {
   toasts
 } from "./chunk-WLQ3QPRH.js";
@@ -10861,11 +10861,11 @@ function mocksInit() {
 // apps/assistant-panel/src/app/app.component.ts
 var AppComponent_Defer_5_DepsFn = () => [
   /* @ts-ignore */
-  import("./chat.component-PXHHCWYX.js").then((m) => m.ChatComponent)
+  import("./chat.component-3K7B4PXE.js").then((m) => m.ChatComponent)
 ];
 var AppComponent_Defer_10_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-N2FF6LMA.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-JTVEXHGH.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
 function AppComponent_Defer_3_Template(rf, ctx) {
   if (rf & 1) {
@@ -10929,9 +10929,9 @@ var AppComponent = class _AppComponent {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./chat.component-PXHHCWYX.js").then((m) => m.ChatComponent),
+    import("./chat.component-3K7B4PXE.js").then((m) => m.ChatComponent),
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-N2FF6LMA.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-JTVEXHGH.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (ChatComponent, SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -10981,12 +10981,12 @@ var routes = [
   { path: "unauthorised", component: UnauthorisedComponent },
   {
     path: "bootstrap",
-    loadComponent: () => import("./bootstrap.component-OZ4IYZHG.js").then((m) => m.BootstrapComponent),
+    loadComponent: () => import("./bootstrap.component-OYB6KKOF.js").then((m) => m.BootstrapComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "panel/:system_id",
-    loadComponent: () => import("./panel-view.component-K2W4G2K5.js").then((m) => m.PanelViewComponent),
+    loadComponent: () => import("./panel-view.component-2ZBMI4FF.js").then((m) => m.PanelViewComponent),
     canActivate: [AuthorisedUserGuard]
   },
   { path: "**", redirectTo: "bootstrap" }
