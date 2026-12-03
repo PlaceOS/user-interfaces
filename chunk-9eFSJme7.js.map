@@ -1,0 +1,1 @@
+{"version":3,"file":"chunk-9eFSJme7.js","names":["mocksInit","log"],"sources":["../libs/mocks/src/empty.ts"],"sourcesContent":["import { log } from '@placeos/common';\n\nexport function mocksInit() {\n    log('MOCKS', 'No mocks available in production');\n}\n"],"mappings":"gGAEM,SAAUA,GAAS,CACrBC,GAAI,QAAS,kCAAkC,CACnD","debugId":"0003283e-dec8-50b6-8620-4dfc33f0a04b"}
