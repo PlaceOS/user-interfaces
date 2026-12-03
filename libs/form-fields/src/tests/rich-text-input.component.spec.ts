@@ -62,6 +62,15 @@ describe('RichTextInputComponent', () => {
         spectator = createComponent();
     });
 
+    it('should open with the latest form value received before editor initialisation', async () => {
+        spectator.component.writeValue('<p>First</p>');
+        spectator.component.writeValue('<p>Saved body</p>');
+        await initialiseEditor();
+        expect(mockEditor.setHTML).toHaveBeenLastCalledWith(
+            '<p>Saved body</p>',
+        );
+    });
+
     it('should write html into the editor once initialised', async () => {
         await initialiseEditor();
         spectator.component.writeValue('<p>external</p>');

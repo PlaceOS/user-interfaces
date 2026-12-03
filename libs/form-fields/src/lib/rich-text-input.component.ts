@@ -265,6 +265,7 @@ export class RichTextInputComponent
         viewChild<ElementRef<HTMLDivElement>>('editor');
 
     private _editor: Squire;
+    private _html = '';
     private _onChange: (_: string) => void = () => undefined;
     private _onTouch: () => void = () => undefined;
     public readonly toolbar_state = signal({
@@ -302,6 +303,7 @@ export class RichTextInputComponent
      * @param new_value New value to set on the form field
      */
     public setValue(new_value: string): void {
+        this._html = new_value;
         this._onChange(new_value);
     }
 
@@ -310,13 +312,12 @@ export class RichTextInputComponent
      * @param value The new value for the component
      */
     public writeValue(value: string) {
-        this.timeout('write', () => {
-            if (this._editor) {
-                this._editor.setHTML(value || '');
-                this._setPlaceholder();
-                this._updateEmptyState();
-            } else this.timeout('write', () => this.writeValue(value));
-        });
+        const html = value || '';
+        if (html === this._html) return;
+        this._html = html;
+        if (!this._editor) return;
+        this._editor.setHTML(html);
+        this._updateEmptyState();
     }
 
     public toggleBold() {
@@ -413,9 +414,7 @@ export class RichTextInputComponent
         // Load the Squire editor lazily so the ~58KB library stays out of the
         // initial bundle until a rich-text field is actually rendered.
         const { default: Squire } = await import('squire-rte');
-        if (this._editor) {
-            this._editor.destroy();
-        }
+        if (this._editor) return;
         _editor_el.innerHTML = '';
         // Capture phase, so this runs before Squire's click listener on the same element
         _editor_el.removeEventListener('click', this._blockImageClick, true);
@@ -433,6 +432,7 @@ export class RichTextInputComponent
                 return template.content.cloneNode(true) as DocumentFragment;
             },
         });
+        this._editor.setHTML(this._html);
         this._editor.addEventListener('input', this._syncValue);
         this._editor.addEventListener('blur', this._handleTouched);
         this._editor.addEventListener('cursor', this._refreshToolbarState);

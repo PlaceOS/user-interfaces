@@ -67,6 +67,7 @@ import {
                     }
                 </header>
                 <form
+                    (submit)="$event.preventDefault()"
                     class="relative z-10 mx-auto min-h-[calc(100vh-8.5rem)] w-full max-w-160 overflow-visible p-2"
                 >
                     <div class="mb-2 flex items-center gap-2">
@@ -137,6 +138,7 @@ import {
                             <ng-template #trigger_menu
                                 ><div cdkMenu class="max-h-96">
                                     <button
+                                        type="button"
                                         cdkMenuItem
                                         (click)="
                                             model.update((m) => ({
@@ -159,6 +161,7 @@ import {
                                             track tmpl.id
                                         ) {
                                             <button
+                                                type="button"
                                                 cdkMenuItem
                                                 (click)="
                                                     model.update((m) => ({
@@ -227,6 +230,7 @@ import {
                                     track field
                                 ) {
                                     <button
+                                        type="button"
                                         cdkMenuItem
                                         (click)="copyField(field.name)"
                                     >
@@ -243,7 +247,11 @@ import {
                                     </button>
                                 }
                                 @if (!(active_trigger()?.fields || []).length) {
-                                    <button cdkMenuItem [disabled]="true">
+                                    <button
+                                        type="button"
+                                        cdkMenuItem
+                                        [disabled]="true"
+                                    >
                                         {{
                                             'APP.CONCIERGE.EMAIL_TEMPLATES_PLACEHOLDERS_EMPTY'
                                                 | translate
@@ -494,6 +502,8 @@ export class EmailTemplateManageComponent
             return;
         }
         const tmpl = template;
+        const body = document.createElement('div');
+        body.textContent = tmpl.text || '';
         this.model.update((m) => ({
             ...m,
             id: tmpl.id ?? m.id,
@@ -505,7 +515,7 @@ export class EmailTemplateManageComponent
             subject: tmpl.subject ?? m.subject,
             category: tmpl.category ?? m.category,
             trigger: tmpl.trigger ?? m.trigger,
-            html: tmpl.html ?? m.html,
+            html: tmpl.html || body.innerHTML.replace(/\r\n?|\n/g, '<br>\n'),
             zone_id: tmpl.zone_id ?? m.zone_id,
         }));
     }
