@@ -2,7 +2,12 @@ import { Injectable, computed, effect, resource, signal } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { email, form, required, validate } from '@angular/forms/signals';
 import { checkinBooking, showBooking, updateBooking } from '@placeos/bookings';
-import { Booking, CalendarEvent, patchSignalModel } from '@placeos/common';
+import {
+    Booking,
+    CalendarEvent,
+    notifyError,
+    patchSignalModel,
+} from '@placeos/common';
 import { checkinEventGuest, showEvent } from '@placeos/events';
 import { setToken } from '@placeos/ts-client';
 import { showGuest, updateGuest } from '@placeos/users';
@@ -169,20 +174,48 @@ export class EnrolmentStateService {
     }
 
     public async checkin() {
-        if (this.form().dirty()) await this.updateGuest();
-        this._loading.set('Checking you in...');
-        await checkinEventGuest(this._event_id(), this._guest_id(), true);
-        this._view.set('complete');
-        this._loading.set('');
+        this.form().markAsTouched();
+        if (!this.form().valid()) return;
+        await this._submit('Checking you in...', async () => {
+            if (this.form().dirty()) await this._saveGuest();
+            await checkinEventGuest(this._event_id(), this._guest_id(), true);
+            this._view.set('complete');
+        });
     }
 
     public async updateGuest() {
         this.form().markAsTouched();
         if (!this.form().valid()) return;
-        this._loading.set('Updating your details...');
+        await this._submit('Updating your details...', () => this._saveGuest());
+    }
+
+    private async _saveGuest() {
         const details = this._guest.value();
         await updateGuest(details.id, { ...details, ...this.model() });
-        this._loading.set('');
+    }
+
+    private async _submit(label: string, action: () => Promise<void>) {
+        if (this._loading()) return;
+        this._loading.set(label);
+        try {
+            await action();
+        } catch (error) {
+            const reason =
+                error instanceof Response
+                    ? await error.json().catch(() => null)
+                    : error;
+            const message =
+                typeof reason === 'string'
+                    ? reason
+                    : reason?.error || reason?.message;
+            notifyError(
+                typeof message === 'string' && message.trim()
+                    ? message
+                    : 'Unable to submit your details. Please try again or contact your host.',
+            );
+        } finally {
+            this._loading.set('');
+        }
     }
 
     public handleUserToken(token: string) {
@@ -205,13 +238,15 @@ export class EnrolmentStateService {
     }
 
     public async updateVipDetails() {
+        await this._submit('Updating your details...', () =>
+            this._saveVipDetails(),
+        );
+    }
+
+    private async _saveVipDetails() {
         this.vip_form.markAllAsTouched();
-        this._loading.set('Updating your details...');
         const booking = this._vip_booking.value();
-        if (!booking) {
-            this._loading.set('');
-            return;
-        }
+        if (!booking) throw new Error('Your booking could not be retrieved.');
         const vip_data = this.vip_form.value;
         await updateBooking(booking.id, {
             extension_data: {
@@ -233,20 +268,17 @@ export class EnrolmentStateService {
                         : '',
             },
         });
-        this._loading.set('');
     }
 
     public async checkinVip() {
-        if (this.vip_form.dirty) await this.updateVipDetails();
-        this._loading.set('Checking you in...');
-        const booking = this._vip_booking.value();
-        if (!booking) {
-            this._loading.set('');
-            return;
-        }
-        await checkinBooking(booking.id, true);
-        this._view.set('complete');
-        this._loading.set('');
+        await this._submit('Checking you in...', async () => {
+            const booking = this._vip_booking.value();
+            if (!booking)
+                throw new Error('Your booking could not be retrieved.');
+            if (this.vip_form.dirty) await this._saveVipDetails();
+            await checkinBooking(booking.id, true);
+            this._view.set('complete');
+        });
     }
 
     private _checkEvent(event: CalendarEvent) {
