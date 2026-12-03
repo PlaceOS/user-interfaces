@@ -11,6 +11,10 @@ installTestStorage();
 
 setNotifyLogging(false);
 
+// Spectator turns off TestBed teardown by default, so services from earlier
+// tests stay alive and their timers run in later tests. Destroy the testing
+// module after each test so `ngOnDestroy` runs.
 defineGlobalsInjections({
     declarations: [MockPipe(TranslatePipe)],
+    teardown: { destroyAfterEach: true },
 });

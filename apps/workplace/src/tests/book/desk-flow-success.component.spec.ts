@@ -174,13 +174,20 @@ describe('NewDeskFlowSuccessComponent', () => {
             );
             spectator.component.group_bookings.set([group_booking]);
             spectator.component.group_loading.set(false);
-            spectator.component.group_failures.set([
+            const failures = [
                 {
                     email: 'member.two@example.com',
                     name: 'Member Two',
                     error: 'Member refused',
                 },
-            ]);
+            ];
+            // The delayed group load reads the failures from storage, so a
+            // slow run keeps them when that load fires first.
+            localStorage.setItem(
+                'PLACEOS.last_group_booking_errors',
+                JSON.stringify(failures),
+            );
+            spectator.component.group_failures.set(failures);
 
             await spectator.fixture.whenStable();
 
