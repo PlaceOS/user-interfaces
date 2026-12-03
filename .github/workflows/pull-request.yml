@@ -13,18 +13,14 @@ jobs:
         steps:
             - uses: actions/checkout@v6
               with:
-                  fetch-depth: '2'
+                  fetch-depth: 0
 
             - name: Cache node modules
               id: cache
               uses: actions/cache@v5
               with:
                   path: node_modules
-                  key: ${{ runner.os }}-build-${{ env.cache-name }}-${{ hashFiles('**/bun.lock') }}
-                  restore-keys: |
-                      ${{ runner.os }}-build-${{ env.cache-name }}-
-                      ${{ runner.os }}-build-
-                      ${{ runner.os }}-
+                  key: ${{ runner.os }}-${{ runner.arch }}-bun-1.3.11-node-modules-v1-${{ hashFiles('bun.lock') }}
 
             - name: Setup Node.js environment
               uses: actions/setup-node@v6
@@ -68,11 +64,22 @@ jobs:
                   else
                       echo "configuration=pr" >> $GITHUB_OUTPUT
                   fi
+            - name: Include unpublished custom branch changes
+              if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/custom/')
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  PUSH_BEFORE: ${{ github.event.before }}
+              run: |
+                  base="$(bash .github/scripts/custom-build-base.sh)"
+                  echo "NX_BASE=$base" >> "$GITHUB_ENV"
+
             - name: List affected applications
               id: affected_apps
               run: |
-                  echo "affected_apps=$(node ./tools/get-affected.js ${{ github.ref }})" >> $GITHUB_OUTPUT
-                  echo "affected_units=$(node ./tools/get-affected.js ${{ github.ref }} test)" >> $GITHUB_OUTPUT
+                  apps="$(node ./tools/get-affected.js "$GITHUB_REF")"
+                  units="$(node ./tools/get-affected.js "$GITHUB_REF" test)"
+                  echo "affected_apps=$apps" >> "$GITHUB_OUTPUT"
+                  echo "affected_units=$units" >> "$GITHUB_OUTPUT"
 
             - name: Print affected applications
               run: |
@@ -88,12 +95,12 @@ jobs:
     test:
         runs-on: ubuntu-latest
         needs: install_deps
-        if: ${{ fromJSON(needs.install_deps.outputs.affected_apps)[0] != null }}
+        if: ${{ fromJSON(needs.install_deps.outputs.affected_units)[0] != null }}
         strategy:
             matrix:
-                package: ${{ fromJSON(needs.install_deps.outputs.affected_apps) }}
+                package: ${{ fromJSON(needs.install_deps.outputs.affected_units) }}
         env:
-            jobCount: ${{ fromJSON(needs.install_deps.outputs.affected_apps).length }}
+            jobCount: ${{ fromJSON(needs.install_deps.outputs.affected_units).length }}
             configuration: ${{ needs.install_deps.outputs.configuration }}
             deploy_branch: ${{ needs.install_deps.outputs.deploy_branch }}
             short_sha: ${{ needs.install_deps.outputs.short_sha }}
@@ -106,11 +113,7 @@ jobs:
               uses: actions/cache@v5
               with:
                   path: node_modules
-                  key: ${{ runner.os }}-build-${{ env.cache-name }}-${{ hashFiles('**/bun.lock') }}
-                  restore-keys: |
-                      ${{ runner.os }}-build-${{ env.cache-name }}-
-                      ${{ runner.os }}-build-
-                      ${{ runner.os }}-
+                  key: ${{ runner.os }}-${{ runner.arch }}-bun-1.3.11-node-modules-v1-${{ hashFiles('bun.lock') }}
 
             - name: Cache nx build cahce
               id: cache-nx
@@ -170,11 +173,7 @@ jobs:
               uses: actions/cache@v5
               with:
                   path: node_modules
-                  key: ${{ runner.os }}-build-${{ env.cache-name }}-${{ hashFiles('**/bun.lock') }}
-                  restore-keys: |
-                      ${{ runner.os }}-build-${{ env.cache-name }}-
-                      ${{ runner.os }}-build-
-                      ${{ runner.os }}-
+                  key: ${{ runner.os }}-${{ runner.arch }}-bun-1.3.11-node-modules-v1-${{ hashFiles('bun.lock') }}
 
             - name: Cache nx build cache
               id: cache-nx

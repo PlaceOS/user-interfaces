@@ -70,8 +70,10 @@ jobs:
             - name: List affected applications
               id: affected_apps
               run: |
-                  echo "affected_apps=$(node ./tools/get-affected.js ${{ github.ref }})" >> $GITHUB_OUTPUT
-                  echo "affected_units=$(node ./tools/get-affected.js ${{ github.ref }} test)" >> $GITHUB_OUTPUT
+                  apps="$(node ./tools/get-affected.js "$GITHUB_REF")"
+                  units="$(node ./tools/get-affected.js "$GITHUB_REF" test)"
+                  echo "affected_apps=$apps" >> "$GITHUB_OUTPUT"
+                  echo "affected_units=$units" >> "$GITHUB_OUTPUT"
 
             - name: Print affected applications
               run: |
