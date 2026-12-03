@@ -25,6 +25,7 @@ import {
 import { BottomSheet, openConfirmModal } from '@placeos/components';
 import { CalendarService, SpacesService } from '@placeos/events';
 import { CONTROL_STORE_KEY } from './control-store-key';
+import { execCommand } from './exec-command';
 import { BOTTOM_SHEET_DIALOG } from './mobile-layout';
 import { systemBinding } from './system-binding';
 import {
@@ -354,17 +355,17 @@ export class ControlStateService extends AsyncHandler {
 
     /** Power on the active system */
     public join(id: string) {
-        return this._execute('join_mode', [id]);
+        return this._command('join_mode', [id]);
     }
 
     /** Power on the active system */
     public powerOn() {
-        return this._execute('power', [true]);
+        return this._command('power', [true]);
     }
 
     /** Power off the active system */
     public powerOff(unlink = false) {
-        return this._execute('power', [false, unlink]);
+        return this._command('power', [false, unlink]);
     }
 
     /** Set the active calendar */
@@ -420,7 +421,7 @@ export class ControlStateService extends AsyncHandler {
         if (this._system().selected_input === input) return;
         return this.timeout(
             `selected`,
-            () => this._execute('selected_input', [input]),
+            () => this._command('selected_input', [input]),
             50,
         );
     }
@@ -453,7 +454,7 @@ export class ControlStateService extends AsyncHandler {
                 });
             }
         }
-        return this._execute('mute', source ? [state, source] : [state]);
+        return this._command('mute', source ? [state, source] : [state]);
     }
 
     public setVolume(value = 0, source = '') {
@@ -477,10 +478,7 @@ export class ControlStateService extends AsyncHandler {
                         });
                     }
                 }
-                this._execute(
-                    'volume',
-                    source ? [value, source] : [value],
-                ).then();
+                this._command('volume', source ? [value, source] : [value]);
                 this._ignore_changes.push('volume');
                 this.timeout(
                     `set-volume`,
@@ -495,7 +493,10 @@ export class ControlStateService extends AsyncHandler {
         );
     }
 
-    /** Execute driver method */
+    /**
+     * Run a driver method. A failure rejects, so the caller can show its own
+     * message. Used for routes and the meeting push.
+     */
     private _execute(
         name: string,
         params: unknown[] = [],
@@ -504,6 +505,11 @@ export class ControlStateService extends AsyncHandler {
         const mod = getModule(this._id(), mod_name);
         if (!mod) return;
         return mod.execute(name, params);
+    }
+
+    /** Run a driver method. A failure shows an error notice and does not reject. */
+    private _command(name: string, params: unknown[] = []) {
+        return execCommand(this._id(), 'System', name, params);
     }
 
     /**

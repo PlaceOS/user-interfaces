@@ -4,7 +4,7 @@ import {
     createServiceFactory,
     SpectatorService,
 } from '@ngneat/spectator/vitest';
-import { Calendar } from '@placeos/common';
+import { Calendar, clearToasts, toasts } from '@placeos/common';
 import { CalendarService, SpacesService } from '@placeos/events';
 import { NEVER, of } from 'rxjs';
 
@@ -169,6 +169,25 @@ describe('ControlStateService', () => {
             .output_list()
             .find((_) => _.id === 'out-1');
         expect(out.mute).toBe(true);
+    });
+
+    it('should show a notice and not reject when a power command fails', async () => {
+        clearToasts();
+        connect();
+        execute.mockRejectedValue({ code: 3, msg: 'offline' });
+        await expect(spectator.service.powerOn()).resolves.toBe(false);
+        expect(execute).toHaveBeenCalledWith('power', [true]);
+        expect(toasts()).toHaveLength(1);
+    });
+
+    it('should reject a failed route, so the caller shows its own message', async () => {
+        clearToasts();
+        connect();
+        execute.mockRejectedValue({ code: 3, msg: 'offline' });
+        await expect(
+            spectator.service.setRoute('in-1', 'out-1'),
+        ).rejects.toMatchObject({ msg: 'offline' });
+        expect(toasts()).toEqual([]);
     });
 
     it('should not list hidden outputs', () => {
