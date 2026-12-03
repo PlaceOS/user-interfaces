@@ -298,6 +298,7 @@
         "BOOKABLE_HOURS_ERROR": "La fecha actual está fuera del horario de reserva disponible. Se ha cambiado a la siguiente hora disponible.",
         "LOAD_ERROR": "No se pudieron cargar los datos. Compruebe su conexión e inténtelo de nuevo.",
         "RETRY": "Reintentar",
+        "EMBED_SLOW": "Esta página tarda mucho en cargar.",
         "CHUNK_LOAD_ERROR": "No se pudo cargar esta parte de la aplicación. Es posible que se haya actualizado. Recargue para continuar.",
         "RELOAD": "Recargar",
         "SELECT_ALL": "Seleccionar todo",
