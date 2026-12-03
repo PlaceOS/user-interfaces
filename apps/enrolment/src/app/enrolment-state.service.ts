@@ -8,7 +8,7 @@ import {
     notifyError,
     patchSignalModel,
 } from '@placeos/common';
-import { checkinEventGuest, showEvent } from '@placeos/events';
+import { showEvent, updateEventMetadata } from '@placeos/events';
 import { setToken, showMetadata } from '@placeos/ts-client';
 import { showGuest, updateGuest } from '@placeos/users';
 import { getUnixTime } from 'date-fns';
@@ -68,8 +68,9 @@ export class EnrolmentStateService {
     private _error = signal('link');
     private _event_id = signal('');
     private _guest_id = signal('');
+    private _system_id = '';
     private _booking_id = signal('');
-    private _vip_building_id = '';
+    private _building_id = '';
     private _view = signal<EnrolmentView>('error');
     private _is_vip = signal(false);
 
@@ -115,7 +116,7 @@ export class EnrolmentStateService {
         params: () => this._guest_id() || undefined,
         loader: async ({ params: id }) => {
             this._loading.set('Loading your details...');
-            const guest = await showGuest(id);
+            const guest = await showGuest(id).catch(() => null);
             if (!guest) this.setError('guest');
             else patchSignalModel(this.model, { ...guest });
             return guest;
@@ -131,7 +132,7 @@ export class EnrolmentStateService {
         loader: async ({ params }) => {
             if (!params.guest || !params.id || params.error) return undefined;
             this._loading.set('Loading your meeting details...');
-            const event = await showEvent(params.id);
+            const event = await showEvent(params.id).catch(() => null);
             this._checkEvent(event);
             return event;
         },
@@ -174,25 +175,21 @@ export class EnrolmentStateService {
         this._loading.set('');
     }
 
-    public async checkin() {
+    public async confirmGuest() {
         this.form().markAsTouched();
         if (!this.form().valid()) return;
-        await this._submit('Checking you in...', async () => {
-            if (this.form().dirty()) await this._saveGuest();
-            await checkinEventGuest(this._event_id(), this._guest_id(), true);
+        await this._submit('Confirming your appointment...', async () => {
+            const guest = this.guest();
+            const event = this.event();
+            if (!guest || !event || !this._system_id)
+                throw new Error('Your appointment could not be retrieved.');
+            await this._checkConfirmationWindow(event.date);
+            await updateGuest(guest.id, { ...guest, ...this.model() });
+            await updateEventMetadata(this._event_id(), this._system_id, {
+                [`guest_confirmed_${guest.id}`]: true,
+            });
             this._view.set('complete');
         });
-    }
-
-    public async updateGuest() {
-        this.form().markAsTouched();
-        if (!this.form().valid()) return;
-        await this._submit('Updating your details...', () => this._saveGuest());
-    }
-
-    private async _saveGuest() {
-        const details = this._guest.value();
-        await updateGuest(details.id, { ...details, ...this.model() });
     }
 
     private async _submit(label: string, action: () => Promise<void>) {
@@ -226,15 +223,19 @@ export class EnrolmentStateService {
         const [event_id] = user.r;
         const booking_id = user.b || data.booking_id;
         if (user && getUnixTime(Date.now()) <= data.exp) {
+            this._building_id =
+                user.r.find(
+                    (id) => typeof id === 'string' && id.startsWith('zone-'),
+                ) || '';
+            this._error.set('');
             if (booking_id) {
                 this._is_vip.set(true);
-                this._vip_building_id =
-                    user.r.find(
-                        (id) =>
-                            typeof id === 'string' && id.startsWith('zone-'),
-                    ) || '';
                 this._booking_id.set(booking_id);
             } else {
+                this._system_id =
+                    user.r.find(
+                        (id) => typeof id === 'string' && id.startsWith('sys-'),
+                    ) || '';
                 this._event_id.set(event_id);
                 this._guest_id.set(user.e);
             }
@@ -252,7 +253,7 @@ export class EnrolmentStateService {
             const vip_data = this.vip_form.getRawValue();
             if (!vip_data.vip_full_name?.trim())
                 throw new Error('Please enter the VIP’s full name.');
-            await this._checkConfirmationWindow(booking);
+            await this._checkConfirmationWindow(booking.date);
             await updateBooking(booking.id, {
                 extension_data: {
                     vip_confirmed: true,
@@ -277,25 +278,20 @@ export class EnrolmentStateService {
         });
     }
 
-    private async _checkConfirmationWindow(booking: Booking) {
-        if (!this._vip_building_id)
+    private async _checkConfirmationWindow(start: number) {
+        if (!this._building_id)
             throw new Error(
                 'The building for this invitation is missing. Please contact your host.',
             );
-        const metadata = await showMetadata(
-            this._vip_building_id,
-            'enrolment_app',
-        );
+        const metadata = await showMetadata(this._building_id, 'enrolment_app');
         const settings = metadata.details['vip_confirmation'] ?? {};
         const minutes = settings.closes_before_minutes ?? 60;
         if (!Number.isSafeInteger(minutes) || minutes < 0)
             throw new Error(
                 'The confirmation deadline is misconfigured. Please contact your host.',
             );
-        if (booking.booking_start - getUnixTime(Date.now()) < minutes * 60) {
-            const deadline = new Date(
-                (booking.booking_start - minutes * 60) * 1000,
-            );
+        if (getUnixTime(start) - getUnixTime(Date.now()) < minutes * 60) {
+            const deadline = new Date(start - minutes * 60000);
             throw new Error(
                 settings.closed_message?.trim() ||
                     `The deadline for confirming this appointment was ${deadline.toLocaleString()} (your local time). Please contact your host.`,
@@ -307,6 +303,7 @@ export class EnrolmentStateService {
         if (!event) this.setError('meeting');
         else if (event.state === 'done') this.setError('link');
         else if (event.status === 'declined') this.setError('cancelled');
+        else if (this._view() !== 'event') this._view.set('guest');
         this._loading.set('');
     }
 

@@ -52,20 +52,7 @@ import { EnrolmentVipGuestConfirmComponent } from './enrolment-vip-guest-confirm
                                 class="border-base-200 bg-base-100 m-4 rounded-sm border p-4 shadow-sm"
                             >
                                 <icon class="text-success text-7xl">done</icon>
-                                @if (is_vip()) {
-                                    <p>Your VIP visit is confirmed.</p>
-                                } @else {
-                                    <p>
-                                        You are now checked in. See you
-                                        {{
-                                            event()?.date
-                                                ? 'at ' +
-                                                  (event()?.date
-                                                      | date: 'shortTime')
-                                                : 'soon'
-                                        }}
-                                    </p>
-                                }
+                                <p>Your appointment is confirmed.</p>
                             </div>
                         }
                         @default {
@@ -103,8 +90,6 @@ export class EnrolmentComponent extends AsyncHandler {
 
     public readonly loading = this._state.loading;
     public readonly view = this._state.view;
-    public readonly event = this._state.event;
-    public readonly is_vip = this._state.is_vip;
 
     public readonly logo = computed(() => {
         // Recompute when the active building changes

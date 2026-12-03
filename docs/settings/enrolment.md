@@ -1,6 +1,6 @@
 # Enrolment App Settings
 
-The Enrolment app is a self-service check-in page for visitors. Guests open a personalised link from their invitation email (containing a `uid` access token), and the app loads their event details and guest profile so they can confirm or update their details — name, email, organisation, phone, accessibility assistance, beverage preference and file attachments — accept the terms and conditions, and check in to their visit.
+The Enrolment app is a pre-arrival confirmation page for visitors. Guests open a personalised link from their invitation email (containing a `uid` access token), and the app loads their event details and guest profile so they can confirm or update their details — name, email, organisation, phone, accessibility assistance, beverage preference and file attachments — accept the terms and conditions, and confirm their appointment.
 
 Settings for the app are configured in Backoffice as Zone metadata under the `app` metadata key. Values you set there are merged over the app's build-time defaults, so you only need to define the settings you want to change. Settings can also be provided on the domain in Backoffice, under the `enrolment` key of the domain's config — these are applied as overrides when the app starts.
 

@@ -4,7 +4,6 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { SettingsService } from '@placeos/common';
-import { TranslatePipe } from '@placeos/components';
 import {
     UploadFileFieldComponent,
     UploadListFieldComponent,
@@ -73,24 +72,16 @@ import { EnrolmentStateService } from './enrolment-state.service';
             >
                 Accept Terms and Conditions
             </mat-checkbox>
-            <div class="flex items-center justify-center space-x-4">
+            <div class="flex justify-center">
                 <button
                     btn
                     matRipple
-                    class="inverse w-32"
+                    type="button"
+                    class="max-w-full px-4"
                     [disabled]="!form().valid()"
-                    (click)="updateGuest()"
+                    (click)="confirmGuest()"
                 >
-                    {{ 'COMMON.UPDATE' | translate }}
-                </button>
-                <button
-                    btn
-                    matRipple
-                    class="w-32"
-                    [disabled]="!form().valid()"
-                    (click)="checkin()"
-                >
-                    {{ 'COMMON.CHECK_IN' | translate }}
+                    Confirm appointment
                 </button>
             </div>
         </div>
@@ -98,7 +89,6 @@ import { EnrolmentStateService } from './enrolment-state.service';
     styles: [``],
     imports: [
         FormField,
-        TranslatePipe,
         MatCheckboxModule,
         UploadFileFieldComponent,
         UploadListFieldComponent,
@@ -115,6 +105,5 @@ export class EnrolmentGuestConfirmComponent {
         'guests.vaccine_check',
         false,
     );
-    public readonly updateGuest = () => this._state.updateGuest();
-    public readonly checkin = () => this._state.checkin();
+    public readonly confirmGuest = () => this._state.confirmGuest();
 }

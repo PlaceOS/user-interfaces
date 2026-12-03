@@ -179,7 +179,7 @@ import { EnrolmentStateService } from './enrolment-state.service';
                     class="max-w-full px-4"
                     (click)="confirmVip()"
                 >
-                    Confirm visit
+                    Confirm appointment
                 </button>
             </div>
         </div>
