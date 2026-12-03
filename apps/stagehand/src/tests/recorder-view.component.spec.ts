@@ -78,6 +78,36 @@ describe('RecorderGridViewComponent', () => {
         await flush();
 
         expect(spectator.component.images()).toEqual([]);
+        expect(spectator.component.state()).toBe('empty');
+    });
+
+    it('should show an error when the recorder metadata does not load', async () => {
+        vi.mocked(ts_client.showMetadata).mockRejectedValue(new Error('404'));
+        spectator = createComponent();
+        await spectator.component.ngOnInit();
+        expect(spectator.component.state()).toBe('error');
+    });
+
+    it('should not refresh streams when the page closed while loading', async () => {
+        spectator = createComponent();
+        const loading = spectator.component.ngOnInit();
+        spectator.fixture.destroy();
+        await loading;
+        // No streams set, so no refresh timer started
+        expect(spectator.component.images()).toEqual([]);
+    });
+
+    it('should show an error when the recorder metadata stalls', async () => {
+        vi.mocked(ts_client.showMetadata).mockReturnValue(
+            new Promise(() => undefined),
+        );
+        spectator = createComponent();
+        const loading = spectator.component.ngOnInit();
+        await flush();
+        expect(spectator.component.state()).toBe('loading');
+        vi.advanceTimersByTime(15 * 1000);
+        await loading;
+        expect(spectator.component.state()).toBe('error');
     });
 
     it('should cache-bust one image a second, in turn, wrapping to the first', async () => {

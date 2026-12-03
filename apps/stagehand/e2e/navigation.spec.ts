@@ -191,7 +191,7 @@ test.describe('US-SM-034: Collapse/Expand Sidebar', () => {
             // In compact mode, sidebar width should be narrower
             const sidebar = page.locator('[sidebar]');
             const width = await sidebar.evaluate((el) => el.clientWidth);
-            // Compact width is 3.5rem = 56px
+            // Compact width is 5rem = 80px
             expect(width).toBeLessThan(100);
         }
     });

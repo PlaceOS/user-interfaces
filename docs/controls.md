@@ -28,6 +28,7 @@ The `styles` of each application build include `@angular/cdk/overlay-prebuilt.cs
 | Tabs | `<app-tabs>` (`TabsComponent`), or `nav.tabs` with `a.tab` router links |
 | Short help text | `[appTooltip]` (`TooltipDirective`). For rich content, use `[customTooltip]` |
 | Busy indicator | `<app-spinner>` (`SpinnerComponent`) or `<app-progress-bar>` (`ProgressBarComponent`) |
+| Info, warning or error message in the page | `<app-inline-note>` (`InlineNoteComponent`) |
 | Press effect | `ripple` attribute. No import is necessary |
 | Dialog | CDK `Dialog`, `DialogRef` and `DIALOG_DATA` from `@angular/cdk/dialog` |
 | Dialog close button | `[appDialogClose]` (`DialogCloseDirective`) |
@@ -88,6 +89,18 @@ Put the input, textarea or `app-select` directly in the `app-form-field`. Put th
 ```
 
 Enter clicks the active option, as for a select. When the user picks an option, the input gets the text of a text or number value. Set `[displayWith]` to write other text. The model of the input does not get an object value. Use `(optionSelected)` for an object value.
+
+## Inline notes
+
+```html
+<app-inline-note type="warning" icon="cloud_off">
+    {{ 'ALERTS.NOT_CONNECTED' | translate }}
+</app-inline-note>
+```
+
+- `type` is `info` (the default), `warning` or `error`. It sets the colours from the theme.
+- `icon` sets the icon on the coloured panel. When it is empty, the note uses the icon of the type.
+- The note does not announce itself. For a message that changes while the page is open, put it in an element with `role="status"`.
 
 ## Dialogs
 

@@ -10,6 +10,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import {
     OrganisationService,
+    serverUrl,
     settingSignal,
     SettingsService,
 } from '@placeos/common';
@@ -29,19 +30,29 @@ import {
 } from '../push-notification-settings.component';
 import { AlertNotificationService } from '../push-notification.service';
 import { SupportGroupsService } from '../support-groups.service';
+import { BREAKPOINTS } from './screen-width';
 
 /**
  * Signal of the backoffice URL from the `backoffice_link` setting. Call it
  * after the settings load, for example in a component field.
  */
 export function backofficeLink() {
-    return settingSignal('backoffice_link', `${location.origin}/backoffice/`);
+    const link = settingSignal('backoffice_link', '/backoffice/');
+    return computed(() => serverUrl(link() || '/backoffice/'));
 }
 
-/** Start collapsed on narrow screens, so the sidebar does not cover the page */
-const COMPACT_SIGNAL = signal(
-    typeof matchMedia === 'function' &&
-        matchMedia('(max-width: 767px)').matches,
+/**
+ * Collapse on screens narrower than a tablet in landscape, so the sidebar
+ * does not take the space of the page. Folding a phone or turning it crosses
+ * this width, so the sidebar follows each change.
+ */
+const COMPACT_QUERY =
+    typeof matchMedia === 'function'
+        ? matchMedia(`(max-width: ${BREAKPOINTS.lg - 1}px)`)
+        : null;
+const COMPACT_SIGNAL = signal(!!COMPACT_QUERY?.matches);
+COMPACT_QUERY?.addEventListener('change', (event) =>
+    COMPACT_SIGNAL.set(event.matches),
 );
 
 @Component({
@@ -51,7 +62,7 @@ const COMPACT_SIGNAL = signal(
             sidebar
             aria-label="Primary"
             class="bg-secondary text-secondary-content flex h-full flex-col"
-            [style.width]="is_compact() ? '3.5rem' : '16rem'"
+            [style.width]="is_compact() ? '5rem' : '16rem'"
         >
             <div class="flex items-center px-1">
                 <div
@@ -73,7 +84,7 @@ const COMPACT_SIGNAL = signal(
                     type="button"
                     ripple
                     class="rounded-sm"
-                    [class.w-14]="is_compact()"
+                    [class.w-full]="is_compact()"
                     (click)="toggleCompact()"
                     [attr.aria-label]="
                         is_compact() ? 'Expand sidebar' : 'Collapse sidebar'
@@ -95,7 +106,9 @@ const COMPACT_SIGNAL = signal(
                         type="button"
                         group-selector
                         class="hover:bg-base-100/10 border-base-100/20 flex w-full items-center gap-2 rounded-sm border p-2 text-left"
-                        [class.justify-center]="is_compact()"
+                        [class.flex-col]="is_compact()"
+                        [class.gap-1]="is_compact()"
+                        [class.px-1]="is_compact()"
                         [attr.aria-label]="'Support group: ' + group_label()"
                         [appTooltip]="is_compact() ? group_label() : ''"
                         appTooltipPosition="right"
@@ -125,6 +138,10 @@ const COMPACT_SIGNAL = signal(
                                 animate.leave="stagehand-fade-out"
                                 >unfold_more</icon
                             >
+                        } @else {
+                            <span rail-label [animate.enter]="label_enter()">{{
+                                group_label()
+                            }}</span>
                         }
                     </button>
                 </div>
@@ -201,7 +218,11 @@ const COMPACT_SIGNAL = signal(
                 @for (link of nav_links(); track link.route) {
                     <a
                         ripple
-                        class="hover:bg-base-100/10 relative flex w-full items-center space-x-4 p-2"
+                        class="hover:bg-base-100/10 relative flex w-full items-center p-2"
+                        [class.space-x-4]="!is_compact()"
+                        [class.flex-col]="is_compact()"
+                        [class.gap-1]="is_compact()"
+                        [class.px-1]="is_compact()"
                         routerLinkActive="bg-secondary-focus!"
                         ariaCurrentWhenActive="page"
                         [attr.aria-label]="link.aria_label"
@@ -209,7 +230,12 @@ const COMPACT_SIGNAL = signal(
                         [appTooltip]="is_compact() ? link.name : ''"
                         appTooltipPosition="right"
                     >
-                        <icon class="ml-0! text-3xl">{{ link.icon }}</icon>
+                        <icon
+                            class="ml-0!"
+                            [class.text-3xl]="!is_compact()"
+                            [class.text-2xl]="is_compact()"
+                            >{{ link.icon }}</icon
+                        >
                         @if (!is_compact()) {
                             <span
                                 class="truncate"
@@ -217,6 +243,10 @@ const COMPACT_SIGNAL = signal(
                                 animate.leave="stagehand-fade-out"
                                 >{{ link.name }}</span
                             >
+                        } @else {
+                            <span rail-label [animate.enter]="label_enter()">{{
+                                link.short_name
+                            }}</span>
                         }
                     </a>
                 }
@@ -224,13 +254,15 @@ const COMPACT_SIGNAL = signal(
             <div
                 class="flex flex-col gap-2 py-4"
                 [class.px-4]="!is_compact()"
-                [class.px-0]="is_compact()"
+                [class.px-1]="is_compact()"
             >
                 @if (can_change_dark_mode()) {
                     <button
                         ripple
                         type="button"
                         class="hover:bg-base-100/10 relative flex w-full items-center justify-center gap-2 rounded-sm p-2"
+                        [class.flex-col]="is_compact()"
+                        [class.gap-1]="is_compact()"
                         (click)="toggleDarkMode()"
                         aria-label="Dark mode"
                         [attr.aria-pressed]="dark_mode()"
@@ -266,6 +298,10 @@ const COMPACT_SIGNAL = signal(
                             >
                                 {{ dark_mode() ? 'ON' : 'OFF' }}
                             </span>
+                        } @else {
+                            <span rail-label [animate.enter]="label_enter()">{{
+                                dark_mode() ? 'Dark' : 'Light'
+                            }}</span>
                         }
                     </button>
                 }
@@ -273,6 +309,8 @@ const COMPACT_SIGNAL = signal(
                     ripple
                     type="button"
                     class="hover:bg-base-100/10 relative flex w-full items-center justify-center gap-2 rounded-sm p-2"
+                    [class.flex-col]="is_compact()"
+                    [class.gap-1]="is_compact()"
                     (click)="openNotificationSettings()"
                     aria-label="Notification settings"
                     [appTooltip]="is_compact() ? 'Notification Settings' : ''"
@@ -289,6 +327,10 @@ const COMPACT_SIGNAL = signal(
                             [animate.enter]="label_enter()"
                             animate.leave="stagehand-fade-out"
                             >Notifications</span
+                        >
+                    } @else {
+                        <span rail-label [animate.enter]="label_enter()"
+                            >Settings</span
                         >
                     }
                     @if (notifications_active() && !is_compact()) {
@@ -307,6 +349,7 @@ const COMPACT_SIGNAL = signal(
                     [class.min-w-0]="is_compact()"
                     [class.base]="!is_compact()"
                     [class.clear]="is_compact()"
+                    [style.padding-inline]="is_compact() ? '0.25rem' : null"
                     [appTooltip]="
                         is_compact() ? 'Launch PlaceOS Backoffice' : ''
                     "
@@ -326,7 +369,16 @@ const COMPACT_SIGNAL = signal(
                         </span>
                     }
                     @if (is_compact()) {
-                        <icon class="text-base-100 text-3xl">open_in_new</icon>
+                        <!-- The clear button colours its text like the sidebar,
+                             so use the sidebar text colour -->
+                        <span
+                            class="text-secondary-content flex min-w-0 flex-col items-center gap-1"
+                        >
+                            <icon class="text-2xl">open_in_new</icon>
+                            <span rail-label [animate.enter]="label_enter()"
+                                >Backoffice</span
+                            >
+                        </span>
                     }
                 </a>
                 @if (!is_compact()) {
@@ -353,6 +405,19 @@ const COMPACT_SIGNAL = signal(
             [sidebar],
             [header] {
                 transition: width 200ms;
+            }
+
+            /* Name under each icon of the collapsed sidebar. Touch screens
+               cannot hover, so the tooltips do not show there. */
+            [rail-label] {
+                display: block;
+                max-width: 100%;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                font-size: 0.6875rem;
+                line-height: 1rem;
+                text-align: center;
             }
 
             @media (prefers-reduced-motion: reduce) {
@@ -409,17 +474,22 @@ export class SidebarComponent {
         false,
     );
     public readonly analytics_pages = settingSignal('analytics_pages', []);
-    /** Page links, without the optional pages that are turned off */
+    /**
+     * Page links, without the optional pages that are turned off.
+     * The collapsed sidebar shows the short name under the icon.
+     */
     public readonly nav_links = computed(() => [
         {
             route: '/alerts',
             name: 'Alerts',
+            short_name: 'Alerts',
             aria_label: 'Alerts',
             icon: 'notifications',
         },
         {
             route: '/remote-support',
             name: 'Remote Support',
+            short_name: 'Support',
             aria_label: 'Remote support',
             icon: 'wifi',
         },
@@ -428,6 +498,7 @@ export class SidebarComponent {
                   {
                       route: '/analytics',
                       name: 'Analytics',
+                      short_name: 'Analytics',
                       aria_label: 'Analytics',
                       icon: 'show_chart',
                   },
@@ -436,6 +507,7 @@ export class SidebarComponent {
         {
             route: '/dashboards',
             name: 'Manage Dashboards',
+            short_name: 'Dashboards',
             aria_label: 'Manage dashboards',
             icon: 'dashboard',
         },
@@ -444,6 +516,7 @@ export class SidebarComponent {
                   {
                       route: '/recorder-grid',
                       name: 'Recorder Streams',
+                      short_name: 'Recorders',
                       aria_label: 'Recorder streams',
                       icon: 'stream',
                   },

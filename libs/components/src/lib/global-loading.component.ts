@@ -86,7 +86,7 @@ export class NativeDomainOverlayLoaderComponent {
     selector: 'global-loading',
     template: `
         <native-domain-overlay-loader />
-        @if (connection_checked() && !online()) {
+        @if (show_server_down()) {
             <div
                 role="alert"
                 class="bg-error fixed top-2 left-1/2 z-9999 -translate-x-1/2 rounded-3xl px-4 py-2 text-xs text-white shadow-sm"
@@ -161,6 +161,14 @@ export class NativeDomainOverlayLoaderComponent {
 export class GlobalLoadingComponent extends AsyncHandler implements OnInit {
     public readonly online = signal(true);
     public readonly connection_checked = signal(false);
+    /** Native apps with no server yet have nothing to reach, so no warning */
+    private readonly _needs_domain = needsNativeDomain();
+    public readonly show_server_down = computed(
+        () =>
+            this.connection_checked() &&
+            !this.online() &&
+            !this._needs_domain(),
+    );
     public readonly message = getLoadingMessage();
     public readonly initialisation_error = initialisationFailure();
     public readonly initialisation_complete = initialisationComplete();

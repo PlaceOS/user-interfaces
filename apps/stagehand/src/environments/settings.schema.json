@@ -78,11 +78,11 @@
         },
         "backoffice_link": {
             "type": "string",
-            "description": "Base URL of the PlaceOS Backoffice, used for links to view systems and triggers. Defaults to `/backoffice/` on the current origin"
+            "description": "Base URL of the PlaceOS Backoffice, used for links to view systems and triggers. Defaults to `/backoffice/`. A relative path goes to the PlaceOS server"
         },
         "service_link": {
             "type": "string",
-            "description": "Base URL of the room control UI, used for links to control a room. Defaults to `/control/` on the current origin"
+            "description": "Base URL of the room control UI, used for links to control a room. Defaults to `/control/`. A relative path goes to the PlaceOS server"
         },
         "show_recorder_view": {
             "type": "boolean",

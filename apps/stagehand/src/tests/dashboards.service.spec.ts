@@ -4,7 +4,13 @@ import {
     createServiceFactory,
     SpectatorService,
 } from '@ngneat/spectator/vitest';
-import { clearToasts, OrganisationService, toasts } from '@placeos/common';
+import {
+    clearNativeDomain,
+    clearToasts,
+    OrganisationService,
+    setNativeDomain,
+    toasts,
+} from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 import { NEVER, of } from 'rxjs';
 
@@ -502,6 +508,25 @@ describe('DashboardsService', () => {
             expect(mock_mqtt_connect).not.toHaveBeenCalled();
         });
 
+        it('should connect to the broker of the PlaceOS server in the native app', async () => {
+            const native_window = window as typeof window & {
+                Capacitor?: { isNativePlatform: () => boolean };
+            };
+            native_window.Capacitor = { isNativePlatform: () => true };
+            setNativeDomain('org.place.tech');
+            try {
+                await spectator.service.listenForDashboardAlerts(true);
+                await flush();
+                expect(mock_mqtt_connect).toHaveBeenCalledWith(
+                    'wss://org.place.tech/api/mqtt/',
+                    expect.anything(),
+                );
+            } finally {
+                delete native_window.Capacitor;
+                clearNativeDomain();
+            }
+        });
+
         it('should connect to the broker when forced', async () => {
             await spectator.service.listenForDashboardAlerts(true);
             await flush();
@@ -547,6 +572,17 @@ describe('DashboardsService', () => {
             (spectator.service as any).destroy();
             vi.clearAllTimers();
             vi.useRealTimers();
+        });
+
+        it('reports the connection down only after the first wait', async () => {
+            expect(spectator.service.broker_down()).toBe(false);
+            handler('close')();
+            // still in the first wait for a connection
+            expect(spectator.service.broker_down()).toBe(false);
+            await vi.advanceTimersByTimeAsync(15_000);
+            expect(spectator.service.broker_down()).toBe(true);
+            handler('connect')();
+            expect(spectator.service.broker_down()).toBe(false);
         });
 
         it('reconnects with a renewed token once the connection drops', async () => {
@@ -998,7 +1034,7 @@ describe('DashboardsService', () => {
         const subscribed = () => {
             const service = spectator.service as any;
             service._mqtt_broker = mock_mqtt_connect();
-            service._connected = true;
+            service._connected.set(true);
             spectator.service.alerts_list.set([disconnected]);
             service._listenToAlertTopics();
             return (mock_mqtt_connect() as any).subscribe.mock.calls.map(
@@ -1043,7 +1079,7 @@ describe('DashboardsService', () => {
         const listen = () => {
             const service = spectator.service as any;
             service._mqtt_broker = client();
-            service._connected = true;
+            service._connected.set(true);
             spectator.service.alerts_list.set([disconnected]);
             service._listenToAlertTopics();
         };
@@ -1139,7 +1175,7 @@ describe('DashboardsService', () => {
             await spectator.service.listenForDashboardAlerts(true);
             await flush();
             const service = spectator.service as any;
-            service._connected = true;
+            service._connected.set(true);
             TestBed.tick();
             client().subscribe.mockClear();
 

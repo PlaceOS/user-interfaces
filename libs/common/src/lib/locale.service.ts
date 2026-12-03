@@ -180,6 +180,27 @@ export class LocaleService {
         log('LOCALE', `Locale set to "${locale}"`);
     }
 
+    /**
+     * Load the locale files bundled with the app, without zone overrides.
+     * PlaceOS_Service calls this at startup so text shown before the server
+     * connects is translated. `init()` loads the overrides later.
+     */
+    public async preload() {
+        const ids = new Set([this._current_locale, this._default_locale]);
+        const pending = [...ids]
+            .filter((id) => !this._locale_mappings[id])
+            .map(async (id) => {
+                const resp = await fetch(`${this.locale_folder}/${id}.json`);
+                if (!resp.ok) return;
+                const values = removeNesting(await resp.json());
+                // A full load can finish first. Keep its overrides.
+                if (this._locale_mappings[id]) return;
+                this._locale_mappings[id] = values;
+                this._changes.update((value) => value + 1);
+            });
+        await Promise.allSettled(pending);
+    }
+
     private async _loadLocale(locale: string) {
         // Display the mappings from the last load while the latest are on
         // their way, so text isn't left untranslated until the fetch lands.

@@ -53,7 +53,7 @@ export type AlertType = 'threshold' | 'status' | 'custom';
                 class="border-base-300 bg-base-100 mx-auto min-h-full w-160 max-w-full border-x p-2"
             >
                 <header
-                    class="bg-base-200 sticky top-0 z-10 mx-auto flex h-14 w-full max-w-156 items-center justify-between rounded-sm border-none px-4 py-2"
+                    class="bg-base-200 sticky top-0 z-30 mx-auto flex h-14 w-full max-w-156 items-center justify-between rounded-sm border-none px-4 py-2"
                 >
                     <h2
                         id="alert-editor-title"
@@ -203,7 +203,7 @@ export type AlertType = 'threshold' | 'status' | 'custom';
                         </div>
                         <section aria-labelledby="alert-conditions-label">
                             <simple-table
-                                class="mb-4 block w-full min-w-lg text-sm"
+                                class="mb-4 block w-full text-sm sm:min-w-lg"
                                 [data]="model().conditions?.comparisons || []"
                                 [columns]="[
                                     {
@@ -231,13 +231,20 @@ export type AlertType = 'threshold' | 'status' | 'custom';
                                 <div
                                     class="mono flex items-center space-x-4 p-4 text-xs"
                                 >
-                                    <pre>{{ row.left | json }}</pre>
+                                    <!-- Wraps so long values fit narrow screens -->
+                                    <pre
+                                        class="min-w-0 break-all whitespace-pre-wrap"
+                                        >{{ row.left | json }}</pre
+                                    >
                                     <code
                                         class="bg-success text-success-content"
                                     >
                                         {{ row.operator }}
                                     </code>
-                                    <pre>{{ row.right | json }}</pre>
+                                    <pre
+                                        class="min-w-0 break-all whitespace-pre-wrap"
+                                        >{{ row.right | json }}</pre
+                                    >
                                 </div>
                             </ng-template>
                             <ng-template #actions_template let-row="row">
@@ -246,6 +253,7 @@ export type AlertType = 'threshold' | 'status' | 'custom';
                                 >
                                     <button
                                         icon
+                                        default
                                         type="button"
                                         ripple
                                         [disabled]="!template_system()"
@@ -259,6 +267,8 @@ export type AlertType = 'threshold' | 'status' | 'custom';
                                     </button>
                                     <button
                                         icon
+                                        default
+                                        error
                                         type="button"
                                         ripple
                                         [attr.aria-label]="
@@ -267,7 +277,7 @@ export type AlertType = 'threshold' | 'status' | 'custom';
                                         appTooltip="Remove Condition"
                                         (click)="removeCondition(row)"
                                     >
-                                        <icon class="text-error">delete</icon>
+                                        <icon>delete</icon>
                                     </button>
                                 </div>
                             </ng-template>
@@ -276,7 +286,7 @@ export type AlertType = 'threshold' | 'status' | 'custom';
                     <div class="h-20 w-full"></div>
                 </div>
                 <footer
-                    class="bg-base-200 fixed bottom-2 flex w-156 max-w-full justify-end rounded-sm p-2"
+                    class="bg-base-200 fixed bottom-2 z-30 flex w-156 max-w-[calc(100%-1rem)] justify-end rounded-sm p-2"
                 >
                     <button
                         btn

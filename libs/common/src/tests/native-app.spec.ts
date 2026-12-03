@@ -11,9 +11,14 @@ import {
     loadNativeManagedConfig,
     lookupNativeDomainByEmail,
     markNativeAuthRedirectConsumed,
+    nativeEmbedUrl,
     NativeManagedConfig,
     normaliseNativeDomain,
     restoreNativePkceVerifier,
+    serverOrigin,
+    serverUrl,
+    setNativeApiKey,
+    setNativeDomain,
 } from '../lib/native-app';
 
 describe('native app bridge', () => {
@@ -75,6 +80,35 @@ describe('native app bridge', () => {
             expect(normaliseNativeDomain('ftp://org.place.tech')).toBe('');
             expect(normaliseNativeDomain('https://')).toBe('');
         });
+    });
+
+    it('should give the server origin for links to other applications', () => {
+        setNativeDomain('org.place.tech');
+        expect(serverOrigin()).toBe(location.origin);
+
+        setNativePlugins({});
+        expect(serverOrigin()).toBe('https://org.place.tech');
+        expect(serverUrl('/av_control/')).toBe(
+            'https://org.place.tech/av_control/',
+        );
+        expect(serverUrl('https://other.tech/control/')).toBe(
+            'https://other.tech/control/',
+        );
+    });
+
+    it('should give the API key only to embedded pages on the server', () => {
+        setNativeDomain('org.place.tech');
+        setNativeApiKey('key-1');
+        const link = 'https://org.place.tech/av_control/#/tabbed/sys-1';
+        expect(nativeEmbedUrl(link)).toBe(link);
+
+        setNativePlugins({});
+        expect(nativeEmbedUrl(link)).toBe(
+            'https://org.place.tech/av_control/?x-api-key=key-1#/tabbed/sys-1',
+        );
+        expect(nativeEmbedUrl('https://other.tech/control/')).toBe(
+            'https://other.tech/control/',
+        );
     });
 
     describe('auth redirect URLs', () => {

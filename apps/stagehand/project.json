@@ -112,6 +112,42 @@
                     "optimization": false,
                     "extractLicenses": false,
                     "sourceMap": true
+                },
+                "mobile": {
+                    "fileReplacements": [
+                        {
+                            "replace": "libs/mocks/src/index.ts",
+                            "with": "libs/mocks/src/empty.ts"
+                        },
+                        {
+                            "replace": "apps/stagehand/src/environments/environment.ts",
+                            "with": "apps/stagehand/src/environments/environment.prod.ts"
+                        },
+                        {
+                            "replace": "libs/common/src/lib/settings.ts",
+                            "with": "apps/stagehand/src/environments/settings.ts"
+                        },
+                        {
+                            "replace": "libs/common/src/lib/sentry-rates.ts",
+                            "with": "libs/common/src/lib/sentry-rates.prod.ts"
+                        }
+                    ],
+                    "optimization": true,
+                    "outputHashing": "all",
+                    "sourceMap": true,
+                    "serviceWorker": false,
+                    "budgets": [
+                        {
+                            "type": "initial",
+                            "maximumWarning": "800kb",
+                            "maximumError": "950kb"
+                        },
+                        {
+                            "type": "anyComponentStyle",
+                            "maximumWarning": "4kb",
+                            "maximumError": "16kb"
+                        }
+                    ]
                 }
             }
         },
@@ -172,6 +208,98 @@
                 "port": 4200,
                 "staticFilePath": "dist/apps/stagehand/browser",
                 "spa": true
+            }
+        },
+        "mobile:sync:android": {
+            "executor": "nx:run-commands",
+            "cache": false,
+            "options": {
+                "parallel": false,
+                "commands": [
+                    {
+                        "command": "bunx nx build stagehand --configuration=mobile"
+                    },
+                    {
+                        "command": "node tools/capacitor/run.mjs sync stagehand android"
+                    }
+                ]
+            }
+        },
+        "mobile:sync:ios": {
+            "executor": "nx:run-commands",
+            "cache": false,
+            "options": {
+                "parallel": false,
+                "commands": [
+                    {
+                        "command": "bunx nx build stagehand --configuration=mobile"
+                    },
+                    {
+                        "command": "node tools/capacitor/run.mjs sync stagehand ios"
+                    }
+                ]
+            }
+        },
+        "mobile:open:android": {
+            "executor": "nx:run-commands",
+            "cache": false,
+            "dependsOn": ["mobile:sync:android"],
+            "options": {
+                "command": "node tools/capacitor/run.mjs open stagehand android"
+            }
+        },
+        "mobile:open:ios": {
+            "executor": "nx:run-commands",
+            "cache": false,
+            "dependsOn": ["mobile:sync:ios"],
+            "options": {
+                "command": "node tools/capacitor/run.mjs open stagehand ios"
+            }
+        },
+        "mobile:build:android": {
+            "executor": "nx:run-commands",
+            "cache": false,
+            "dependsOn": ["mobile:sync:android"],
+            "options": {
+                "command": "node tools/capacitor/run.mjs build stagehand android"
+            }
+        },
+        "mobile:build:ios": {
+            "executor": "nx:run-commands",
+            "cache": false,
+            "dependsOn": ["mobile:sync:ios"],
+            "options": {
+                "command": "node tools/capacitor/run.mjs build stagehand ios"
+            }
+        },
+        "mobile:run:android": {
+            "executor": "nx:run-commands",
+            "cache": false,
+            "dependsOn": ["mobile:sync:android"],
+            "options": {
+                "command": "node tools/capacitor/run.mjs run stagehand android"
+            }
+        },
+        "mobile:run:ios": {
+            "executor": "nx:run-commands",
+            "cache": false,
+            "dependsOn": ["mobile:sync:ios"],
+            "options": {
+                "command": "node tools/capacitor/run.mjs run stagehand ios"
+            }
+        },
+        "mobile:clear:android": {
+            "executor": "nx:run-commands",
+            "cache": false,
+            "options": {
+                "command": "node tools/capacitor/run.mjs clear stagehand android"
+            }
+        },
+        "mobile:clear:ios": {
+            "executor": "nx:run-commands",
+            "cache": false,
+            "options": {
+                "command": "node tools/capacitor/run.mjs clear stagehand ios"
             }
         }
     }

@@ -61,6 +61,7 @@ describe('AlertsComponent', () => {
         };
         dashboards_service = {
             dashboard_alerts,
+            broker_down: signal(false),
             dashboard_list,
             region_id,
             building_id,
@@ -163,6 +164,34 @@ describe('AlertsComponent', () => {
             expect(spectator.component.locationName('sys-1')).toBe('Room 1'),
         );
         expect(spectator.component.locationName('sys-2')).toBe('room-2');
+    });
+
+    it('should link each alert to the control page of its system', async () => {
+        spectator = build();
+        vi.mocked(showSystem).mockImplementation((id: string) =>
+            Promise.resolve(
+                new PlaceSystem(
+                    id === 'sys-1'
+                        ? { id, name: 'room-1', support_url: '/panel/#/sys-1' }
+                        : { id, name: 'room-2' },
+                ),
+            ),
+        );
+        dashboard_alerts.set([
+            make_alert({ location: 'sys-1' }),
+            make_alert({ id: 'a-2', location: 'sys-2' }),
+        ]);
+        TestBed.tick();
+        await vi.waitFor(() =>
+            expect(spectator.component.alertRoom('sys-1')).toEqual({
+                id: 'sys-1',
+                support_url: '/panel/#/sys-1',
+            }),
+        );
+        expect(spectator.component.alertRoom('sys-2')).toEqual({
+            id: 'sys-2',
+            support_url: undefined,
+        });
     });
 
     it('should ask for each location name once', async () => {

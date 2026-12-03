@@ -30,6 +30,7 @@ import {
     TooltipDirective,
     ViewportVisibilityComponent,
 } from '@placeos/components';
+import { firstValueFrom } from 'rxjs';
 import {
     CAMERA_SNAPSHOT_TITLE_ID,
     CameraSnapshotModalComponent,
@@ -37,11 +38,13 @@ import {
 import { Alert } from './dashboards/broker-alerts';
 import { DashboardsService } from './dashboards/dashboards.service';
 import { afterPageTransition } from './page-transitions';
+import { RoomLinksService } from './room-links.service';
+import { RoomScanDialogComponent } from './room-scan-dialog.component';
 import { SupportService } from './support.service';
 import { ALERT_SEVERITY_DISPLAY } from './ui/alert-severity';
 import { CameraImageComponent } from './ui/camera-image.component';
 import { PulseOnChangeDirective } from './ui/pulse-on-change.directive';
-import { backofficeLink } from './ui/sidebar.component';
+import { widthBelow } from './ui/screen-width';
 import { StagehandPageComponent } from './ui/stagehand-page.component';
 
 @Component({
@@ -85,9 +88,13 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                     </div>
                 </div>
             </div>
-            <div class="flex items-start space-x-4 px-4">
-                <div class="flex-1">
-                    <app-form-field class="no-subscript bg-base-100 w-full">
+            <div
+                class="flex flex-col gap-2 px-4 sm:flex-row sm:items-start sm:gap-4"
+            >
+                <div class="flex min-w-0 flex-1 items-center gap-2">
+                    <app-form-field
+                        class="no-subscript bg-base-100 min-w-0 flex-1"
+                    >
                         <icon prefix class="relative -left-2 text-2xl"
                             >search</icon
                         >
@@ -98,9 +105,20 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                             placeholder="Search rooms..."
                         />
                     </app-form-field>
+                    <button
+                        icon
+                        default
+                        ripple
+                        class="h-12 w-12 shrink-0"
+                        aria-label="Scan room code"
+                        appTooltip="Scan Room Code"
+                        (click)="scanRoomCode()"
+                    >
+                        <icon class="text-2xl">qr_code_scanner</icon>
+                    </button>
                 </div>
                 <div>
-                    <app-form-field class="no-subscript bg-base-100">
+                    <app-form-field class="no-subscript bg-base-100 w-full">
                         <app-select
                             id="remote-support-state"
                             aria-label="Room state"
@@ -125,10 +143,27 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                         mod="Bookings"
                         bind="status"
                     ></i>
+                    <!-- Here, not in the schedule cell, as narrow screens hide that column -->
+                    <i
+                        binding
+                        class="hidden"
+                        (modelChange)="setCurrentBooking(space, $event)"
+                        [sys]="space.id"
+                        mod="Bookings"
+                        bind="current_booking"
+                    ></i>
+                    <i
+                        binding
+                        class="hidden"
+                        (modelChange)="setNextBooking(space, $event)"
+                        [sys]="space.id"
+                        mod="Bookings"
+                        bind="next_booking"
+                    ></i>
                 }
                 <!-- Adding the class plays the fade, so the rows fade in when they load -->
                 <simple-table
-                    class="bg-base-100 block w-full min-w-5xl overflow-hidden text-sm"
+                    class="bg-base-100 block w-full overflow-hidden text-sm lg:min-w-5xl"
                     [class.stagehand-fade-in]="!loading()"
                     [data]="filtered_rooms()"
                     [columns]="[
@@ -142,12 +177,14 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                         {
                             key: 'display_name',
                             name: 'Room',
+                            content: room_template,
                         },
                         {
                             key: 'available',
                             name: 'Schedule',
                             content: status_template,
                             size: '8rem',
+                            show: !below_sm(),
                         },
                         {
                             key: 'current_event',
@@ -155,17 +192,20 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                                 ? 'Current Class'
                                 : 'Current Event',
                             content: event_template,
+                            show: !below_md(),
                         },
                         {
                             key: 'next_event',
                             name: is_eduction() ? 'Next Class' : 'Next Event',
                             content: event_template,
+                            show: !below_lg(),
                         },
                         {
                             key: 'camera',
                             name: 'Feed',
                             content: feed_template,
                             size: '5rem',
+                            show: !below_sm(),
                         },
                         {
                             key: 'issues',
@@ -183,43 +223,46 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                               : 'No rooms able to be remotely supported'
                     "
                 ></simple-table>
+                <ng-template #room_template let-space="row">
+                    <div class="flex items-center gap-2 p-4">
+                        <!-- Narrow screens hide the schedule column, so show its status here -->
+                        @if (below_sm()) {
+                            <div
+                                role="img"
+                                class="h-3 w-3 shrink-0 rounded-full"
+                                [class]="statusColour(space.id)"
+                                [attr.aria-label]="statusText(space.id)"
+                            ></div>
+                        }
+                        <div class="min-w-0 flex-1">
+                            {{ space.display_name }}
+                        </div>
+                        <!-- Narrow screens hide the feed column, so open the feed from here -->
+                        @if (below_sm() && cameraSnapshotFeed(space)) {
+                            <button
+                                icon
+                                default
+                                ripple
+                                class="-my-2 shrink-0"
+                                [attr.aria-label]="
+                                    'View camera feed for ' +
+                                    (space.display_name || space.name)
+                                "
+                                (click)="openCameraSnapshot(space)"
+                            >
+                                <icon>videocam</icon>
+                            </button>
+                        }
+                    </div>
+                </ng-template>
                 <ng-template #status_template let-space="row">
-                    <i
-                        binding
-                        (modelChange)="setCurrentBooking(space, $event)"
-                        [sys]="space.id"
-                        mod="Bookings"
-                        bind="current_booking"
-                    ></i>
-                    <i
-                        binding
-                        (modelChange)="setNextBooking(space, $event)"
-                        [sys]="space.id"
-                        mod="Bookings"
-                        bind="next_booking"
-                    ></i>
                     <div class="flex items-center space-x-2 p-4">
                         <div
                             class="h-3 w-3 rounded-full"
                             aria-hidden="true"
-                            [class.bg-error]="status()[space.id] === 'busy'"
-                            [class.bg-warning]="
-                                status()[space.id] !== 'busy' &&
-                                status()[space.id] !== 'free'
-                            "
-                            [class.bg-success]="status()[space.id] === 'free'"
+                            [class]="statusColour(space.id)"
                         ></div>
-                        <div>
-                            {{
-                                status()[space.id] === 'free'
-                                    ? 'Available'
-                                    : status()[space.id] === 'busy'
-                                      ? 'In Use'
-                                      : status()[space.id] === 'pending'
-                                        ? 'Pending'
-                                        : 'No status'
-                            }}
-                        </div>
+                        <div>{{ statusText(space.id) }}</div>
                     </div>
                 </ng-template>
                 <ng-template #event_template let-key="key" let-space="row">
@@ -323,39 +366,45 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                     <div class="flex space-x-2 p-2">
                         <a
                             icon
+                            default
                             ripple
                             [attr.aria-label]="
                                 'Manage room ' + (row.display_name || row.name)
                             "
-                            [href]="
-                                (backoffice_link() || '/backoffice/') +
-                                '#/systems/' +
-                                row.id +
-                                '/modules'
-                            "
+                            [href]="links.manageUrl(row)"
                             target="_blank"
                             rel="noopener noreferrer"
+                            (click)="
+                                links.openLink(
+                                    $event,
+                                    links.manageUrl(row),
+                                    'Manage ' + (row.display_name || row.name)
+                                )
+                            "
                             appTooltip="Manage Room"
-                            class="rounded-sm"
                         >
-                            <icon class="text-2xl">build</icon>
+                            <icon>build</icon>
                         </a>
                         <a
                             icon
+                            default
                             ripple
                             [attr.aria-label]="
                                 'Control room ' + (row.display_name || row.name)
                             "
-                            [href]="
-                                row.support_url ||
-                                service_link() + '#/tabbed/' + row.id
-                            "
+                            [href]="links.controlUrl(row)"
                             target="_blank"
                             rel="noopener noreferrer"
+                            (click)="
+                                links.openLink(
+                                    $event,
+                                    links.controlUrl(row),
+                                    row.display_name || row.name
+                                )
+                            "
                             appTooltip="Control Room"
-                            class="rounded-sm"
                         >
-                            <icon class="text-2xl">devices</icon>
+                            <icon>devices</icon>
                         </a>
                     </div>
                 </ng-template>
@@ -400,6 +449,10 @@ export class RemoteSupportComponent extends AsyncHandler implements OnInit {
     private readonly _route = inject(ActivatedRoute);
     private readonly _destroy_ref = inject(DestroyRef);
     private readonly _dialog = inject(Dialog);
+    /** Narrow screens hide the schedule, event and camera feed columns */
+    public readonly below_sm = widthBelow('sm');
+    public readonly below_md = widthBelow('md');
+    public readonly below_lg = widthBelow('lg');
     private _initialized = signal(false);
 
     public readonly is_eduction = settingSignal('educational_environment');
@@ -480,11 +533,7 @@ export class RemoteSupportComponent extends AsyncHandler implements OnInit {
         );
         return alerts;
     });
-    public readonly backoffice_link = backofficeLink();
-    public readonly service_link = settingSignal(
-        'service_link',
-        `${location.origin}/control/`,
-    );
+    public readonly links = inject(RoomLinksService);
 
     public readonly filtered_rooms = computed(() => {
         const term = this.search_term().toLowerCase();
@@ -608,6 +657,37 @@ export class RemoteSupportComponent extends AsyncHandler implements OnInit {
         if (JSON.stringify(current[space.id]) !== JSON.stringify(event)) {
             bookings.update((old) => ({ ...old, [space.id]: event }));
         }
+    }
+
+    /**
+     * Finds a room from its QR code, or from a code the user types, then
+     * shows its controls.
+     */
+    public async scanRoomCode() {
+        const ref = this._dialog.open<Space>(RoomScanDialogComponent);
+        const room = await firstValueFrom(ref.closed);
+        if (!room) return;
+        await this.links.show(
+            this.links.controlUrl(room),
+            room.display_name || room.name,
+        );
+    }
+
+    /** Text of the booking status of a room */
+    public statusText(space_id: string) {
+        const status = this.status()[space_id];
+        if (status === 'free') return 'Available';
+        if (status === 'busy') return 'In Use';
+        if (status === 'pending') return 'Pending';
+        return 'No status';
+    }
+
+    /** Colour class of the booking status dot of a room */
+    public statusColour(space_id: string) {
+        const status = this.status()[space_id];
+        if (status === 'free') return 'bg-success';
+        if (status === 'busy') return 'bg-error';
+        return 'bg-warning';
     }
 
     public setStatus(space: Space, status: string) {

@@ -31,5 +31,17 @@
         "icon_background_color_dark": "#0A1020",
         "splash_background_color": "#fafafa",
         "splash_background_color_dark": "#0A1020"
+    },
+    "stagehand": {
+        "project_name": "stagehand",
+        "display_name": "Stagehand",
+        "bundle_id": "com.placeos.stagehand",
+        "web_output_path": "dist/apps/stagehand/browser",
+        "icon_source_path": "apps/stagehand/public/favicon.svg",
+        "icon_background_color": "#18181B",
+        "icon_background_color_dark": "#18181B",
+        "splash_background_color": "#fafafa",
+        "splash_background_color_dark": "#18181B",
+        "camera_usage": "Stagehand uses the camera to scan the QR code of a room."
     }
 }

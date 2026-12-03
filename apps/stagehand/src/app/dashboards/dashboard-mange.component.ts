@@ -93,7 +93,7 @@ import { DashboardsService } from './dashboards.service';
                     </form>
                 </div>
                 <footer
-                    class="bg-base-200 fixed bottom-2 flex w-156 max-w-full justify-end rounded-sm p-2"
+                    class="bg-base-200 fixed bottom-2 z-30 flex w-156 max-w-[calc(100%-1rem)] justify-end rounded-sm p-2"
                 >
                     <button
                         btn

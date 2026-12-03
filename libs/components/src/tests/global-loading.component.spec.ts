@@ -200,6 +200,15 @@ describe('GlobalLoadingComponent', () => {
         expect('div.bg-error').not.toExist();
     });
 
+    it('should hide the server warning while the native app has no server', () => {
+        online.set(false);
+        needsNativeDomain().set(true);
+        spectator.detectChanges();
+        vi.advanceTimersByTime(5000);
+        spectator.detectChanges();
+        expect('div.bg-error').not.toExist();
+    });
+
     it('should report a lost connection without waiting for the startup grace period', () => {
         spectator.detectChanges();
         online.set(false);

@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { settingSignal } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
+import { of } from 'rxjs';
 import type { Mock } from 'vitest';
 
 import { Dialog } from '@angular/cdk/dialog';
@@ -13,6 +14,7 @@ import {
 } from '../app/camera-snapshot-modal.component';
 import { DashboardsService } from '../app/dashboards/dashboards.service';
 import { RemoteSupportComponent } from '../app/remote-support.component';
+import { RoomScanDialogComponent } from '../app/room-scan-dialog.component';
 import { SupportService } from '../app/support.service';
 
 const room = (over: Record<string, any> = {}) => ({
@@ -335,5 +337,26 @@ describe('RemoteSupportComponent', () => {
                 room_name: 'Alpha Room',
             },
         });
+    });
+
+    it('should show the controls of the room that the scan finds', async () => {
+        const space = room();
+        dialog_open.mockReturnValue({ closed: of(space) });
+        const show = vi
+            .spyOn(spectator.component.links, 'show')
+            .mockResolvedValue();
+        await spectator.component.scanRoomCode();
+        expect(dialog_open).toHaveBeenCalledWith(RoomScanDialogComponent);
+        expect(show).toHaveBeenCalledWith(
+            spectator.component.links.controlUrl(space as any),
+            'Alpha Room',
+        );
+    });
+
+    it('should show nothing when the scan is closed', async () => {
+        dialog_open.mockReturnValue({ closed: of(undefined) });
+        const show = vi.spyOn(spectator.component.links, 'show');
+        await spectator.component.scanRoomCode();
+        expect(show).not.toHaveBeenCalled();
     });
 });

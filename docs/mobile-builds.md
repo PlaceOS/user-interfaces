@@ -5,6 +5,7 @@ This repository supports Capacitor-based Android and iOS builds for:
 - `workplace`
 - `booking-panel`
 - `control`
+- `stagehand`
 
 Native projects are generated on demand into `.capacitor/<app>/` and are not committed.
 Native launcher icons and splash assets are also regenerated on demand from each app's source icon during sync/build flows.
@@ -25,6 +26,7 @@ Native launcher icons and splash assets are also regenerated on demand from each
 | `workplace` | `com.placeos.workplace` |
 | `booking-panel` | `com.placeos.booking.panel` |
 | `control` | `com.placeos.control` |
+| `stagehand` | `com.placeos.stagehand` |
 
 ## Commands
 
@@ -34,6 +36,7 @@ Sync Android native project:
 nx run workplace:"mobile:sync:android"
 nx run booking-panel:"mobile:sync:android"
 nx run control:"mobile:sync:android"
+nx run stagehand:"mobile:sync:android"
 ```
 
 Sync iOS native project:
@@ -42,6 +45,7 @@ Sync iOS native project:
 nx run workplace:"mobile:sync:ios"
 nx run booking-panel:"mobile:sync:ios"
 nx run control:"mobile:sync:ios"
+nx run stagehand:"mobile:sync:ios"
 ```
 
 Open native IDE project:
@@ -73,6 +77,7 @@ Generated native workspaces:
 - `.capacitor/workplace/`
 - `.capacitor/booking-panel/`
 - `.capacitor/control/`
+- `.capacitor/stagehand/`
 
 Android debug APK output:
 
@@ -106,6 +111,8 @@ Artifacts uploaded by CI:
 ## Notes
 
 - Native folders are generated from `tools/capacitor/apps.json`
+- An application that uses the camera sets `camera_usage` in `tools/capacitor/apps.json`. This text is the reason that iOS shows when it asks for the camera. The setting also adds the Android camera permission. Stagehand uses the camera to scan room QR codes
+- Stagehand live alerts need a user sign in (OAuth or Intune). The MQTT broker accepts only user tokens, so a native app that signs in with an API key from the managed configuration does not get live alerts. Alerts then shows that live alerts are not connected. Room control pages still sign in with the API key
 - Native assets are generated from the app `favicon.svg`, rendered to a 1024px PNG in `.capacitor/<app>/resources/`
 - Do not commit `.capacitor/`
 - Mobile web builds use the app `mobile` build configuration, which disables Angular service workers for native packaging

@@ -21,21 +21,23 @@ interface AnalyticsPage {
     selector: 'stagehand-analytics',
     template: `
         <stagehand-page heading="AV Systems Analytics">
-            <div page-header>
-                <app-form-field class="no-subscript">
-                    <app-select
-                        id="analytics-dashboard"
-                        [(ngModel)]="page"
-                        aria-label="Analytics dashboard"
-                    >
-                        @for (page of analytics_pages(); track page.name) {
-                            <app-option [value]="page">{{
-                                page.name
-                            }}</app-option>
-                        }
-                    </app-select>
-                </app-form-field>
-            </div>
+            @if (analytics_pages().length) {
+                <div page-header>
+                    <app-form-field class="no-subscript">
+                        <app-select
+                            id="analytics-dashboard"
+                            [(ngModel)]="page"
+                            aria-label="Analytics dashboard"
+                        >
+                            @for (page of analytics_pages(); track page.name) {
+                                <app-option [value]="page">{{
+                                    page.name
+                                }}</app-option>
+                            }
+                        </app-select>
+                    </app-form-field>
+                </div>
+            }
             @if (page()?.url; as url) {
                 <!-- No allow-top-navigation: a cross-origin dashboard can't send this tab to another page -->
                 <!-- Hidden until the dashboard loads, so it does not flash blank -->
@@ -53,11 +55,15 @@ interface AnalyticsPage {
                 <div
                     class="stagehand-subtle flex h-full w-full flex-col items-center justify-center space-y-4 p-12"
                 >
-                    <icon class="text-8xl">arrow_warm_up</icon>
+                    <icon class="text-8xl">{{
+                        analytics_pages().length ? 'arrow_warm_up' : 'insights'
+                    }}</icon>
                     <p>
                         {{
-                            'Select an analytics dashboard from above'
-                                | translate
+                            (analytics_pages().length
+                                ? 'Select an analytics dashboard from above'
+                                : 'No analytics dashboards are set up'
+                            ) | translate
                         }}
                     </p>
                 </div>
