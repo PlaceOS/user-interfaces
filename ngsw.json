@@ -1,6 +1,6 @@
 {
   "configVersion": 1,
-  "timestamp": 1796278453882,
+  "timestamp": 1796281900980,
   "index": "./index.html",
   "assetGroups": [
     {
@@ -575,7 +575,7 @@
     "./keyboard-shortcuts-modal.component-CI9cITVO.js": "81e3f64c38e5808f89b48e01d926f179ed05fcc0",
     "./lockers-report.component-Ci_9MybS.js": "dc4600adca180e843d4470a840c1a6c715815b8c",
     "./lockers.routes-b3k914dv.js": "ed717c86b35ed15dd66954e150a7161a3d3e9923",
-    "./main.js": "78c6bf0e550b8d4a5e31fb542bac312ff5cde3d7",
+    "./main.js": "3923b3b5c69df79094bbc8dbbdeb3cd6d2e34619",
     "./manifest.webmanifest": "8fb029e2b745a70817e4200920c410daf0425443",
     "./map-3d-page.component-4MapsAgS.js": "9d268179acbff09639fb84151d8e4912f408a9e4",
     "./map-editor-page.component-BJcdQnkW.js": "35204a7b9ae220d5475ce1568205b0849df525ca",
