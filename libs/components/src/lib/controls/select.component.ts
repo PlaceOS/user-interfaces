@@ -159,13 +159,17 @@ export class SelectComponent<T = unknown>
     public readonly selected = computed(() =>
         this.options().filter((option) => this.isSelected(option)),
     );
+    private readonly _display = signal('');
+    /**
+     * True when the select shows its placeholder. A selected option with an
+     * empty value and a label, such as "All buildings", shows its label.
+     */
     public readonly empty = computed(() => {
         const value: unknown = this.value();
-        return Array.isArray(value)
-            ? !value.length
-            : value === undefined || value === null || value === '';
+        if (Array.isArray(value)) return !value.length;
+        const blank = value === undefined || value === null || value === '';
+        return blank && !this._display();
     });
-    private readonly _display = signal('');
     /** `aria-label` that the select wrote from the placeholder */
     private _placeholder_label: string | null = null;
     /** Text of the selected options */

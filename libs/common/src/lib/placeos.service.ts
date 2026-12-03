@@ -298,6 +298,7 @@ export class PlaceOS_Service extends AsyncHandler {
         });
         setLoadingMessage('Initializing settings...');
         setTranslationService(this._locale);
+        this._locale?.preload();
         /** Wait for settings to initialise */
         await firstTruthyValueFrom(this._settings.initialised);
         setAppName(this._settings.get('app.short_name'));

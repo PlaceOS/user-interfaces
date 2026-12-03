@@ -219,6 +219,40 @@ describe('LocaleService', () => {
         expect(service.get('COMMON.HELLO')).toBe('Hello');
     });
 
+    it('should preload the bundled locale file', async () => {
+        (global as any).fetch = vi.fn(async () => ({
+            ok: true,
+            json: async () => ({ COMMON: { HELLO: 'Hello' } }),
+        }));
+        await spectator.service.preload();
+        expect(spectator.service.get('COMMON.HELLO')).toBe('Hello');
+    });
+
+    it('should keep zone overrides when a preload finishes last', async () => {
+        const response = {
+            ok: true,
+            json: async () => ({ COMMON: { HELLO: 'Hello' } }),
+        };
+        let release: () => void = () => undefined;
+        const gate = new Promise<void>((resolve) => (release = resolve));
+        (global as any).fetch = vi
+            .fn()
+            .mockImplementationOnce(async () => gate.then(() => response))
+            .mockImplementation(async () => response);
+        vi.mocked(ts_client.showMetadata).mockResolvedValue(
+            new ts_client.PlaceMetadata({
+                details: { COMMON: { HELLO: 'G’day' } },
+            }),
+        );
+        const preload = spectator.service.preload();
+        spectator.service.zone_id = 'zone-1';
+        spectator.service.setLocale('en-AU');
+        await spectator.service.loaded();
+        release();
+        await preload;
+        expect(spectator.service.get('COMMON.HELLO')).toBe('G’day');
+    });
+
     it('should fall back to the key when locale loading fails', async () => {
         spectator.service.setLocale('de-DE');
         await flush();

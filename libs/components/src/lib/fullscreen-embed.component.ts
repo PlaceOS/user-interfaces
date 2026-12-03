@@ -5,6 +5,11 @@ import { IconComponent } from './icon.component';
 import { SafePipe } from './safe.pipe';
 import { TranslatePipe } from './translate.pipe';
 
+/**
+ * Shows a page full screen in a dialog. Open it with the page URL as the
+ * dialog data. The close button is at the top left, because embedded apps
+ * usually put their own actions at the top right.
+ */
 @Component({
     selector: 'fullscreen-embed',
     template: `
@@ -13,7 +18,7 @@ import { TranslatePipe } from './translate.pipe';
                 icon
                 ripple
                 appDialogClose
-                class="border-base-300 bg-base-100 absolute top-2 right-2 rounded border"
+                class="border-base-300 bg-base-100 absolute top-[calc(env(safe-area-inset-top)+0.5rem)] left-[calc(env(safe-area-inset-left)+0.5rem)] rounded border"
                 [attr.aria-label]="'COMMON.CLOSE' | translate"
             >
                 <icon>close</icon>

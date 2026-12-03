@@ -15,6 +15,7 @@ const NATIVE_APP_IDS: Record<string, string> = {
     workplace: 'com.placeos.workplace',
     staff: 'com.placeos.workplace',
     control: 'com.placeos.control',
+    stagehand: 'com.placeos.stagehand',
     bookings: 'com.placeos.booking.panel',
     'booking panel': 'com.placeos.booking.panel',
 };
@@ -310,6 +311,47 @@ export async function openNativeBrowser(url: string): Promise<void> {
 /** Retrieve the stored API domain, or null if none has been saved. */
 export function getNativeDomain(): string | null {
     return localStorage.getItem(DOMAIN_STORAGE_KEY);
+}
+
+/**
+ * Origin of the PlaceOS server, for links to its other applications.
+ * On the web it is the page origin. The native app runs from a local origin,
+ * so there it is the server domain the app connects to.
+ */
+export function serverOrigin(): string {
+    const domain = isNativeApp() ? getNativeDomain() : null;
+    return domain ? `https://${domain}` : location.origin;
+}
+
+/**
+ * Full address of a link to another application on the PlaceOS server.
+ * A relative link such as `/control/` resolves against the server origin,
+ * so it also works in the native app. An absolute link does not change.
+ */
+export function serverUrl(link: string): string {
+    try {
+        return new URL(link, `${serverOrigin()}/`).href;
+    } catch {
+        return link;
+    }
+}
+
+/**
+ * Address of a page shown in a frame inside the native app. The frame can't
+ * use the app's sign in, so a page on the PlaceOS server gets the app's API
+ * key as `x-api-key`. Other pages, and the web app, get the link unchanged.
+ */
+export function nativeEmbedUrl(link: string): string {
+    const api_key = isNativeApp() ? getNativeApiKey() : null;
+    if (!api_key) return link;
+    try {
+        const url = new URL(link);
+        if (url.origin !== serverOrigin()) return link;
+        url.searchParams.set('x-api-key', api_key);
+        return url.href;
+    } catch {
+        return link;
+    }
 }
 
 /** Retrieve the stored email used for domain lookup, or null if none has been saved. */

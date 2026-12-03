@@ -73,6 +73,7 @@ export * from './lib/controls/autocomplete.component';
 export * from './lib/controls/chip-list.component';
 export * from './lib/controls/dialog';
 export * from './lib/controls/form-field.component';
+export * from './lib/controls/inline-note.component';
 export * from './lib/controls/option.component';
 export * from './lib/controls/overlay';
 export * from './lib/controls/progress-bar.component';

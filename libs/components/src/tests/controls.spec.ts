@@ -12,6 +12,7 @@ import {
 } from 'libs/common/src/lib/notifications';
 
 import { ChipListComponent } from '../lib/controls/chip-list.component';
+import { InlineNoteComponent } from '../lib/controls/inline-note.component';
 import { installMenuEscapeGuard } from '../lib/controls/menu-escape';
 import { OptionComponent } from '../lib/controls/option.component';
 import { installRipple } from '../lib/controls/ripple';
@@ -49,7 +50,34 @@ class LabelledSelectComponent {
     public readonly label = signal<string | null>(null);
 }
 
+@Component({
+    template: `
+        <app-select placeholder="Building" value="">
+            <app-option value="">All buildings</app-option>
+            <app-option value="b1">Building 1</app-option>
+        </app-select>
+        <app-select placeholder="Charge code">
+            <app-option class="hidden"></app-option>
+            <app-option value="c1">Code 1</app-option>
+        </app-select>
+    `,
+    imports: [SelectComponent, OptionComponent],
+})
+class EmptyValueSelectComponent {}
+
 describe('SelectComponent', () => {
+    it('should show an option with an empty value instead of the placeholder', async () => {
+        const fixture = TestBed.createComponent(EmptyValueSelectComponent);
+        await fixture.whenStable();
+        fixture.detectChanges();
+        const [building, code] =
+            fixture.nativeElement.querySelectorAll('app-select');
+        expect(building.querySelector('.select-placeholder')).toBeNull();
+        expect(building.textContent).toContain('All buildings');
+        // An option without a label still leaves the placeholder
+        expect(code.querySelector('.select-placeholder')).not.toBeNull();
+    });
+
     it('should keep a label that the page sets after the placeholder', async () => {
         const fixture = TestBed.createComponent(LabelledSelectComponent);
         const select = () =>
@@ -61,6 +89,33 @@ describe('SelectComponent', () => {
         // A later render must not write the placeholder again
         fixture.detectChanges();
         expect(select().getAttribute('aria-label')).toBe('Floor level');
+    });
+});
+
+@Component({
+    template: `
+        <app-inline-note type="warning">Down</app-inline-note>
+        <app-inline-note type="error" icon="block">Blocked</app-inline-note>
+    `,
+    imports: [InlineNoteComponent],
+})
+class InlineNotesComponent {}
+
+describe('InlineNoteComponent', () => {
+    it('should colour the panel by type and use the icon of the type by default', async () => {
+        const fixture = TestBed.createComponent(InlineNotesComponent);
+        await fixture.whenStable();
+        fixture.detectChanges();
+        const [warning, error] = fixture.nativeElement.querySelectorAll(
+            'app-inline-note',
+        ) as HTMLElement[];
+        const panel = (note: HTMLElement) =>
+            note.querySelector('icon')!.parentElement!;
+        expect(panel(warning).classList).toContain('bg-warning');
+        expect(warning.querySelector('icon')!.textContent).toContain('warning');
+        expect(panel(error).classList).toContain('bg-error');
+        expect(error.querySelector('icon')!.textContent).toContain('block');
+        expect(error.textContent).toContain('Blocked');
     });
 });
 
