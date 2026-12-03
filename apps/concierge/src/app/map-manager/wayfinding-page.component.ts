@@ -1,5 +1,12 @@
 import { Dialog } from '@angular/cdk/dialog';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import {
+    Component,
+    computed,
+    inject,
+    OnInit,
+    signal,
+    viewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import {
@@ -18,6 +25,9 @@ import {
     InteractiveMapComponent,
     openConfirmModal,
     OptionComponent,
+    OutdoorMapComponent,
+    OutdoorMapEdit,
+    OutdoorMapOverlay,
     SelectComponent,
     SpinnerComponent,
     TooltipDirective,
@@ -30,6 +40,9 @@ import {
     generateGrid,
     LevelNavData,
     loadBuildingNav,
+    mapCorners,
+    MapPlacement,
+    MapSize,
     MAX_NAME_LENGTH,
     MAX_POINTS,
     NavBuilding,
@@ -38,6 +51,8 @@ import {
     NavPoint,
     NavPointKind,
     NavPosition,
+    parseLatLng,
+    parsePlacement,
     POINT_KINDS,
     Route,
     routeDirections,
@@ -106,6 +121,7 @@ interface EditorSnapshot {
     width_m: number;
     /** URL of the map that the grid was made from */
     grid_map: string;
+    geo: MapPlacement | null;
 }
 
 /** Locale key of the name of each kind of point */
@@ -489,6 +505,102 @@ const KIND_NAMES: Readonly<Record<NavPointKind, string>> = {
                                 </ol>
                             </section>
                         }
+                        <section place class="border-base-300 border-b p-4">
+                            <h2 class="mb-2 font-medium">
+                                {{
+                                    'APP.CONCIERGE.WAYFINDING_PLACE' | translate
+                                }}
+                            </h2>
+                            <p class="mb-3 text-xs leading-4 opacity-70">
+                                {{
+                                    'APP.CONCIERGE.WAYFINDING_PLACE_HINT'
+                                        | translate
+                                }}
+                            </p>
+                            @for (field of geo_fields; track field.id) {
+                                <label
+                                    class="mt-2 block"
+                                    [for]="'wayfinding-' + field.id"
+                                    >{{ field.name | translate }}</label
+                                >
+                                <app-form-field class="no-subscript">
+                                    <input
+                                        type="number"
+                                        [id]="'wayfinding-' + field.id"
+                                        [name]="'geo-' + field.id"
+                                        [step]="field.step"
+                                        [min]="field.min"
+                                        [max]="field.max"
+                                        [ngModel]="geo()?.[field.id] ?? null"
+                                        (ngModelChange)="
+                                            setGeo(field.id, $event)
+                                        "
+                                    />
+                                </app-form-field>
+                            }
+                            <div class="mt-3 flex flex-wrap gap-2">
+                                @if (building_centre()) {
+                                    <button
+                                        btn
+                                        ripple
+                                        use-building-location
+                                        class="inverse flex-1"
+                                        (click)="useBuildingLocation()"
+                                    >
+                                        {{
+                                            'APP.CONCIERGE.WAYFINDING_USE_BUILDING_LOCATION'
+                                                | translate
+                                        }}
+                                    </button>
+                                }
+                                @if (geo()) {
+                                    <button
+                                        btn
+                                        ripple
+                                        clear-place
+                                        class="inverse"
+                                        (click)="clearGeo()"
+                                    >
+                                        {{ 'COMMON.CLEAR' | translate }}
+                                    </button>
+                                }
+                            </div>
+                            @if (world_size()) {
+                                <label class="mt-3 flex items-center gap-2">
+                                    <input
+                                        type="checkbox"
+                                        role="switch"
+                                        name="world-map"
+                                        [ngModel]="world_map()"
+                                        (ngModelChange)="world_map.set($event)"
+                                    />
+                                    {{
+                                        'APP.CONCIERGE.WAYFINDING_SHOW_WORLD_MAP'
+                                            | translate
+                                    }}
+                                </label>
+                            }
+                            @if (world_map() && world_size()) {
+                                <p class="mt-3 text-xs leading-4 opacity-70">
+                                    {{
+                                        'APP.CONCIERGE.WAYFINDING_DRAG_HINT'
+                                            | translate
+                                    }}
+                                </p>
+                                <button
+                                    btn
+                                    ripple
+                                    place-at-centre
+                                    class="inverse mt-2 w-full"
+                                    (click)="placeAtMapCentre()"
+                                >
+                                    {{
+                                        'APP.CONCIERGE.WAYFINDING_PLACE_AT_CENTRE'
+                                            | translate
+                                    }}
+                                </button>
+                            }
+                        </section>
                         <section class="p-4">
                             <h2 class="mb-2 font-medium">
                                 {{
@@ -587,7 +699,15 @@ const KIND_NAMES: Readonly<Record<NavPointKind, string>> = {
                     }
                 </aside>
                 <div class="bg-base-200 relative min-h-0 flex-1">
-                    @if (level()?.map_id) {
+                    @if (world_map() && world_size()) {
+                        <outdoor-map
+                            class="absolute inset-0"
+                            fit="once"
+                            [overlays]="world_overlays()"
+                            [edit]="world_edit()"
+                            (placementChange)="placeOnWorldMap($event)"
+                        />
+                    } @else if (level()?.map_id) {
                         <interactive-map
                             class="absolute inset-0"
                             [src]="level()?.map_id"
@@ -632,6 +752,7 @@ const KIND_NAMES: Readonly<Record<NavPointKind, string>> = {
         OptionComponent,
         CounterComponent,
         InteractiveMapComponent,
+        OutdoorMapComponent,
     ],
 })
 export class WayfindingPageComponent
@@ -650,7 +771,8 @@ export class WayfindingPageComponent
         points: NavPoint[];
         floor: number;
         grid_map: string;
-    } = { grid: null, points: [], floor: 0, grid_map: '' };
+        geo: MapPlacement | null;
+    } = { grid: null, points: [], floor: 0, grid_map: '', geo: null };
     private _last_paint: NavPosition | null = null;
     /** Older states, newest last */
     private _history: EditorSnapshot[] = [];
@@ -670,6 +792,37 @@ export class WayfindingPageComponent
     public readonly max_name = MAX_NAME_LENGTH;
     public readonly metres = (value: number | null) =>
         value == null || `${value}` === '' ? '–' : `${+(+value).toFixed(2)} m`;
+
+    /** Fields of the place of the map on the earth */
+    public readonly geo_fields: readonly {
+        id: keyof MapPlacement;
+        name: string;
+        step: number;
+        min: number;
+        max: number;
+    }[] = [
+        {
+            id: 'lat',
+            name: 'APP.CONCIERGE.WAYFINDING_LATITUDE',
+            step: 0.000001,
+            min: -90,
+            max: 90,
+        },
+        {
+            id: 'lng',
+            name: 'APP.CONCIERGE.WAYFINDING_LONGITUDE',
+            step: 0.000001,
+            min: -180,
+            max: 180,
+        },
+        {
+            id: 'bearing',
+            name: 'APP.CONCIERGE.WAYFINDING_BEARING',
+            step: 0.1,
+            min: -360,
+            max: 360,
+        },
+    ];
 
     public readonly level_id = signal('');
     public readonly level = signal<BuildingLevel | null>(null);
@@ -691,6 +844,10 @@ export class WayfindingPageComponent
     public readonly floor = signal(0);
     /** Width of the map in metres, the scale of the grid */
     public readonly width_m = signal(0);
+    /** Place of the map on the earth, or `null` to use the building location */
+    public readonly geo = signal<MapPlacement | null>(null);
+    /** Whether the map shows on the world map, to check its place */
+    public readonly world_map = signal(false);
     public readonly selected_point = signal('');
     public readonly tool = signal<WayfindingTool>('pan');
     public readonly brush_m = signal(0.5);
@@ -705,6 +862,48 @@ export class WayfindingPageComponent
     public readonly building = computed(() =>
         this._manager.building(this.level() || undefined),
     );
+    /** Location of the building, the place of maps that have none */
+    public readonly building_centre = computed(() =>
+        parseLatLng(this.building()?.location),
+    );
+    /** Size of the map of the level in metres, which the world map needs */
+    public readonly world_size = computed<MapSize | null>(() => {
+        // The map of the level loads before `_restore`, which counts a revision
+        this.revision();
+        const width_m = this.width_m();
+        const view_box = this._map?.view_box;
+        if (!this.level()?.map_id || !(width_m > 0) || !view_box?.width) {
+            return null;
+        }
+        return {
+            width_m,
+            height_m: (width_m * view_box.height) / view_box.width,
+        };
+    });
+    /** Place of the map that routes between buildings use */
+    public readonly world_placement = computed<MapPlacement | null>(() => {
+        const centre = this.building_centre();
+        return this.geo() ?? (centre ? { ...centre, bearing: 0 } : null);
+    });
+    /** The map of the level on the world map, where routes between buildings put it */
+    public readonly world_overlays = computed<OutdoorMapOverlay[]>(() => {
+        const url = this.level()?.map_id;
+        const size = this.world_size();
+        const placement = this.world_placement();
+        if (!url || !size || !placement) return [];
+        return [
+            { id: 'level', map_url: url, corners: mapCorners(size, placement) },
+        ];
+    });
+    /** The map of the level to move and turn on the world map */
+    public readonly world_edit = computed<OutdoorMapEdit | null>(() => {
+        const size = this.world_size();
+        const placement = this.world_placement();
+        return size && placement
+            ? { overlay_id: 'level', placement, size }
+            : null;
+    });
+    private readonly _outdoor_map = viewChild(OutdoorMapComponent);
     public readonly other_levels = computed(() =>
         this._org
             .levelsForBuilding(this.building())
@@ -843,6 +1042,7 @@ export class WayfindingPageComponent
                 own?.data.floor ?? guessFloor(level.display_name || level.name),
             // Data saved before the map URL was kept fits the current map
             grid_map: own?.data.map_id || level.map_id || '',
+            geo: own?.data.geo ?? null,
         };
         this._restore();
     }
@@ -852,9 +1052,10 @@ export class WayfindingPageComponent
         this._history = [];
         this._history_key = '';
         this.can_undo.set(false);
-        const { grid, points, floor, grid_map } = this._saved;
+        const { grid, points, floor, grid_map, geo } = this._saved;
         this.grid.set(grid ? copyGrid(grid) : null);
         this.grid_map.set(grid_map);
+        this.geo.set(geo);
         this.points.set(points);
         this.floor.set(floor);
         const width_m =
@@ -875,6 +1076,7 @@ export class WayfindingPageComponent
             floor: this.floor(),
             width_m: this.width_m(),
             grid_map: this.grid_map(),
+            geo: this.geo(),
         };
     }
 
@@ -903,6 +1105,7 @@ export class WayfindingPageComponent
         this.floor.set(snapshot.floor);
         this.width_m.set(snapshot.width_m);
         this.grid_map.set(snapshot.grid_map);
+        this.geo.set(snapshot.geo);
         this.revision.update((value) => value + 1);
         this._changed();
     }
@@ -973,6 +1176,66 @@ export class WayfindingPageComponent
         if (!Number.isFinite(floor) || floor === this.floor()) return;
         this._remember('floor');
         this.floor.set(Math.round(floor));
+        this._changed();
+    }
+
+    /**
+     * Change a field of the place on the earth. A map with no place yet
+     * starts from the building location. Values out of range are left out.
+     */
+    public setGeo(field: keyof MapPlacement, value: number | null) {
+        if (value === null || `${value}` === '') return;
+        const centre = this.building_centre() ?? { lat: 0, lng: 0 };
+        const next = parsePlacement({
+            ...(this.geo() ?? { ...centre, bearing: 0 }),
+            [field]: +value,
+        });
+        if (!next || JSON.stringify(next) === JSON.stringify(this.geo())) {
+            return;
+        }
+        this._remember(`geo-${field}`);
+        this.geo.set(next);
+        this._changed();
+    }
+
+    /** Put the centre of the map at the building location */
+    public useBuildingLocation() {
+        const centre = this.building_centre();
+        if (!centre) return;
+        this._remember();
+        this.geo.set({ ...centre, bearing: this.geo()?.bearing ?? 0 });
+        this._changed();
+    }
+
+    /** Place the map where it was dragged or turned to on the world map */
+    public placeOnWorldMap(placement: MapPlacement) {
+        const next = parsePlacement(placement);
+        if (!next || JSON.stringify(next) === JSON.stringify(this.geo())) {
+            return;
+        }
+        this._remember();
+        this.geo.set(next);
+        this._changed();
+    }
+
+    /**
+     * Put the centre of the map at the centre of the world map view, as for
+     * a map with no place yet
+     */
+    public placeAtMapCentre() {
+        const centre = this._outdoor_map()?.centre();
+        if (!centre) return;
+        this.placeOnWorldMap({
+            ...centre,
+            bearing: this.world_placement()?.bearing ?? 0,
+        });
+    }
+
+    /** Remove the place, so routes use the building location */
+    public clearGeo() {
+        if (!this.geo()) return;
+        this._remember();
+        this.geo.set(null);
         this._changed();
     }
 
@@ -1206,6 +1469,7 @@ export class WayfindingPageComponent
                 points: data.points,
                 floor: data.floor,
                 grid_map: data.map_id || '',
+                geo: data.geo ?? null,
             };
             // Edits made during the request stay, and are not saved yet
             const now = this.grid();
@@ -1232,9 +1496,11 @@ export class WayfindingPageComponent
             ...point,
             name: point.name.trim(),
         }));
+        const geo = this.geo();
         return {
             ...grid.toData(this.floor(), points),
             map_id: this.grid_map(),
+            ...(geo ? { geo } : {}),
         };
     }
 

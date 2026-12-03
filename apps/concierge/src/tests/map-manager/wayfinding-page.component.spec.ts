@@ -299,4 +299,29 @@ describe('WayfindingPageComponent', () => {
         component.pointerUp();
         expect(component.isolated().has(id)).toBe(true);
     });
+
+    it('places the map where it is dragged on the world map, and undo puts it back', async () => {
+        await mount();
+        const { component } = spectator;
+        await component.generate();
+        // No place and no building location, so nothing to drag yet
+        expect(component.world_size()).toEqual({ width_m: 20, height_m: 10 });
+        expect(component.world_edit()).toBeNull();
+
+        const placement = { lat: -27.47, lng: 153.02, bearing: 30 };
+        component.placeOnWorldMap(placement);
+        expect(component.geo()).toEqual(placement);
+        expect(component.world_edit()?.placement).toEqual(placement);
+        expect(component.world_overlays()[0].corners.length).toBe(4);
+        expect(component.dirty()).toBe(true);
+
+        component.undo();
+        expect(component.geo()).toBeNull();
+
+        component.placeOnWorldMap(placement);
+        await component.save();
+        const [{ body: form }] = vi.mocked(ts_client.metadata.update).mock
+            .calls[0];
+        expect(parseLevelNavData(form.details)?.geo).toEqual(placement);
+    });
 });

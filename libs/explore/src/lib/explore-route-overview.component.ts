@@ -277,8 +277,7 @@ export class ExploreRouteOverviewComponent {
 
     /** Show a level on the map, in place of the overview */
     public showLevel(level_id: string) {
-        this._state.setLevel(level_id);
-        this.close();
+        this.wayfinding.showLevel(level_id);
     }
 
     public close() {

@@ -38,6 +38,11 @@
                         "input": "node_modules/ts-md5/dist/",
                         "output": "/assets",
                         "glob": "*worker.js"
+                    },
+                    {
+                        "input": "node_modules/maplibre-gl/dist/",
+                        "output": "/assets/maplibre",
+                        "glob": "maplibre-gl-worker.mjs"
                     }
                 ],
                 "styles": [

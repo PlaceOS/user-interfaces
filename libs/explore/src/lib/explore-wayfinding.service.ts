@@ -19,20 +19,33 @@ import {
     ViewerLine,
 } from '@placeos/common';
 import {
+    campusRoute,
     fitsMap,
+    GeoBounds,
     Landmark,
     LevelNavData,
     loadBuildingNav,
+    loadWalkways,
+    mapCorners,
+    mapToGeo,
     NavBuilding,
     NavGrid,
+    NavLevel,
     NavPoint,
     NavPosition,
+    OutdoorNetwork,
+    parseLatLng,
     Route,
     routeDirections,
     RouteEnd,
+    Walkway,
 } from '@placeos/wayfinding';
 import { MapPinComponent } from 'libs/components/src/lib/map-pin.component';
 import { getMapDetails } from 'libs/components/src/lib/map-viewer.class';
+import type {
+    OutdoorMapLine,
+    OutdoorMapOverlay,
+} from 'libs/components/src/lib/outdoor-map.component';
 import {
     directionIcon,
     directionTexts,
@@ -45,7 +58,7 @@ import {
     ExploreYouAreHereComponent,
 } from './explore-route-features';
 import { ExploreStateService } from './explore-state.service';
-import { routeStack, StackLevel } from './route-stack';
+import { routeStack } from './route-stack';
 
 /** Loads the bounds of the elements of a map, by map URL */
 export const WAYFINDING_MAP_BOUNDS = new InjectionToken<
@@ -55,6 +68,19 @@ export const WAYFINDING_MAP_BOUNDS = new InjectionToken<
     factory: () => (url) =>
         getMapDetails(url).then((details) => details.element_bounds),
 });
+
+/** Loads the walkways outside in an area, for routes between buildings */
+export const WAYFINDING_WALKWAYS = new InjectionToken<
+    (bounds: GeoBounds) => Promise<readonly Walkway[]>
+>('WAYFINDING_WALKWAYS', {
+    providedIn: 'root',
+    factory: () => (bounds) => loadWalkways(bounds),
+});
+
+/** Metres of walkways to load around the buildings of a route */
+const WALKWAY_MARGIN_M = 250;
+/** Longest wait for the walkways. A route without them walks in a straight line. */
+const WALKWAY_WAIT_MS = 5000;
 
 /** A place to give directions to */
 export interface WayfindingTarget {
@@ -94,6 +120,14 @@ export interface WayfindingStepView {
     icon: string;
     text: string;
     level_id: string;
+    /** A walk outside, between buildings */
+    outdoor: boolean;
+}
+
+/** Floor plans and lines of the outdoor map of a route between buildings */
+export interface OutdoorView {
+    overlays: OutdoorMapOverlay[];
+    lines: OutdoorMapLine[];
 }
 
 /** Metres walked each minute, to estimate a walking time */
@@ -118,16 +152,20 @@ export class ExploreWayfindingService {
     private readonly _state = inject(ExploreStateService);
     private readonly _spaces = inject(SpacesService);
     private readonly _map_bounds = inject(WAYFINDING_MAP_BOUNDS);
+    private readonly _walkways = inject(WAYFINDING_WALKWAYS);
 
-    /** Size in metres and floor of each level of the building of the route */
-    private readonly _levels = signal<ReadonlyMap<string, StackLevel>>(
+    /**
+     * Wayfinding data of each level of the buildings of the route. A level
+     * without a place on the earth has the place of its building.
+     */
+    private readonly _levels = signal<ReadonlyMap<string, LevelNavData>>(
         new Map(),
     );
     /** End of the directions, when they go to a place */
     private readonly _end = signal<RouteEnd | null>(null);
     private _start: RouteEnd | null = null;
     /**
-     * Decoded grids of the levels of the last building, by level ID. A grid
+     * Decoded grids of the levels of the last buildings, by level ID. A grid
      * stays while its saved cells do not change, so its wall clearance is
      * worked out once.
      */
@@ -135,6 +173,11 @@ export class ExploreWayfindingService {
         string,
         { data: LevelNavData; grid: NavGrid | null }
     >();
+    /** Walkways around the last two buildings, by the area they cover */
+    private _network: {
+        key: string;
+        network: Promise<OutdoorNetwork | null>;
+    } | null = null;
     /** Counts requests, so an older request that ends late changes nothing */
     private _request = 0;
 
@@ -161,6 +204,46 @@ export class ExploreWayfindingService {
     });
     /** Whether the stack of levels shows instead of the map */
     public readonly overview = signal(false);
+    /** Whether the outdoor map of a route between buildings shows instead of the map */
+    public readonly outdoor = signal(false);
+    /** Whether the overview or the outdoor map covers the map, which must be inert */
+    public readonly map_covered = computed(
+        () => this.overview() || this.outdoor(),
+    );
+    /**
+     * Outdoor map of a route between buildings: the plans of the levels the
+     * route leaves and enters by, the route on them, and the walk outside
+     */
+    public readonly outdoor_view = computed<OutdoorView | null>(() => {
+        const route = this.route();
+        const walk = route?.transfers.find((item) => item.kind === 'outdoor');
+        if (!route || !walk) return null;
+        const levels = this._levels();
+        const color = 'var(--secondary, #2563eb)';
+        const ids = [walk.from_level_id, walk.to_level_id];
+        const overlays: OutdoorMapOverlay[] = [];
+        const lines: OutdoorMapLine[] = [];
+        for (const id of ids) {
+            const data = levels.get(id);
+            const url = this.levelMap(id);
+            if (!data?.geo || !url) continue;
+            const geo = data.geo;
+            overlays.push({
+                id: `level-${id}`,
+                map_url: url,
+                corners: mapCorners(data, geo),
+            });
+            for (const leg of route.legs) {
+                if (leg.level_id !== id) continue;
+                lines.push({
+                    points: leg.points.map((p) => mapToGeo(p, data, geo)),
+                    color,
+                });
+            }
+        }
+        lines.push({ points: walk.path, color, dashed: true });
+        return { overlays, lines };
+    });
     /**
      * Routes on the level on show, for the map to draw. Routes to further
      * fire exits come first, so the route to follow draws on top.
@@ -272,6 +355,7 @@ export class ExploreWayfindingService {
         this.further_exits.set([]);
         this.steps.set([]);
         this.overview.set(false);
+        this.outdoor.set(false);
         void this._startPicking(request);
     }
 
@@ -289,17 +373,41 @@ export class ExploreWayfindingService {
         const end = this.variant() === 'route' ? this._end() : null;
         this.clear();
         if (end && end.level_id !== this._state.level()?.id) {
-            this._state.setLevel(end.level_id);
+            this.showLevel(end.level_id);
         }
+    }
+
+    /**
+     * Show a level on the map, in place of the overview or outdoor map. A
+     * level of another building makes that building active.
+     */
+    public showLevel(level_id: string) {
+        const level = this._org.levelWithID([level_id]);
+        if (!level) return;
+        if (level.parent_id && level.parent_id !== this._org.building?.id) {
+            const building = this._org.buildings.find(
+                (item) => item.id === level.parent_id,
+            );
+            if (building) this._org.building = building;
+        }
+        this._state.setLevel(level_id);
+        this.overview.set(false);
+        this.outdoor.set(false);
+    }
+
+    /** Show the outdoor map of a route between buildings, or the level map */
+    public showOutdoor(show: boolean) {
+        this.outdoor.set(show && !!this.outdoor_view());
+        if (show) this.overview.set(false);
     }
 
     /** Wait for the user to pick a start, and load the points to pick from */
     private async _startPicking(request: number) {
         this.status.set('picking');
         const building_id = this._state.level()?.parent_id;
-        const building = building_id
-            ? await this._building(building_id).catch(() => null)
-            : null;
+        const [building] = building_id
+            ? await this._buildings([building_id]).catch(() => [null])
+            : [null];
         if (request !== this._request || !building) return;
         this._points.set(
             new Map(
@@ -320,40 +428,56 @@ export class ExploreWayfindingService {
         this.further_exits.set([]);
         this.steps.set([]);
         this.overview.set(false);
+        this.outdoor.set(false);
         this.status.set('idle');
         return ++this._request;
     }
 
     private async _routeFrom(start: RouteEnd, request: number) {
         this._start = start;
-        const level = this._org.levelWithID([start.level_id]);
-        const building = level
-            ? await this._building(level.parent_id).catch(() => null)
+        const end = this._end();
+        const evacuation = this.variant() === 'evacuation';
+        const start_building = this._buildingOf(start.level_id);
+        // An evacuation stays in the building
+        const end_building =
+            end && !evacuation ? this._buildingOf(end.level_id) : '';
+        const ids = [start_building, end_building].filter(
+            (id, i, all) => id && all.indexOf(id) === i,
+        );
+        const buildings =
+            start_building && ids.length
+                ? await this._buildings(ids).catch(() => null)
+                : null;
+        if (request !== this._request) return;
+        if (!buildings) return this.status.set('unavailable');
+        const [building, other] = buildings;
+        const network = other
+            ? await this._outdoorNetwork([building, other])
             : null;
         if (request !== this._request) return;
-        if (!building) return this.status.set('unavailable');
-        const end = this._end();
-        const [route, ...further] =
-            this.variant() === 'evacuation'
-                ? building.evacuationRoutes(start, EVACUATION_EXITS)
-                : [end ? building.route(start, end) : null];
+        const [route, ...further] = evacuation
+            ? building.evacuationRoutes(start, EVACUATION_EXITS)
+            : !end
+              ? [null]
+              : other
+                ? [campusRoute(building, start, other, end, {}, network)]
+                : [building.route(start, end)];
         if (!route) {
             this.route.set(null);
             this.further_exits.set([]);
             this.steps.set([]);
             return this.status.set('no-route');
         }
-        this._levels.set(
-            new Map(building.levels.map((item) => [item.id, item.data])),
-        );
+        const levels = buildings.flatMap((item) => item.levels);
+        this._levels.set(new Map(levels.map((item) => [item.id, item.data])));
         this.route.set(route);
         this.further_exits.set(further.filter((item) => item !== null));
         // Show the route at once. The rooms to name in the steps come from
         // the maps of the levels, which can take a while to load.
-        const points = this._pointLandmarks(route, building);
+        const points = this._pointLandmarks(route, levels);
         this.steps.set(this._stepViews(route, points));
         this.status.set('ready');
-        this._state.setLevel(route.legs[0].level_id);
+        this.showLevel(route.legs[0].level_id);
         const rooms = await this._roomLandmarks(route);
         if (request !== this._request || !rooms.length) return;
         this.steps.set(this._stepViews(route, [...points, ...rooms]));
@@ -368,11 +492,14 @@ export class ExploreWayfindingService {
             steps,
             (id) => this.levelName(id),
             route.end_point?.name || this.destination(),
+            (id) => this.buildingName(id),
         );
         return steps.map((step, i) => ({
             icon: directionIcon(step),
             text: texts[i],
             level_id: step.level_id,
+            outdoor:
+                step.kind === 'transfer' && step.transfer.kind === 'outdoor',
         }));
     }
 
@@ -391,25 +518,55 @@ export class ExploreWayfindingService {
         return level?.display_name || level?.name || '';
     }
 
+    /** Name of the building of a level */
+    public buildingName(level_id: string): string {
+        const id = this._buildingOf(level_id);
+        const building = this._org.buildings.find((item) => item.id === id);
+        return building?.display_name || building?.name || '';
+    }
+
+    private _buildingOf(level_id: string): string {
+        return this._org.levelWithID([level_id])?.parent_id || '';
+    }
+
     /**
-     * Wayfinding data of a building, loaded for each route so that changes
-     * saved in Concierge, such as a moved fire exit, apply at once. A level
-     * is left out when its grid was made from another map than the zone has
-     * now, or than the map on show, which an open kiosk can still have.
+     * Wayfinding data of buildings, in the order of the IDs, loaded for each
+     * route so that changes saved in Concierge, such as a moved fire exit,
+     * apply at once. A level is left out when its grid was made from another
+     * map than the zone has now, or than the map on show, which an open kiosk
+     * can still have. A level without a place on the earth gets the
+     * location of its building, with the top of the map to the north.
      */
-    private async _building(building_id: string): Promise<NavBuilding> {
-        const levels = (await loadBuildingNav(building_id)).filter(
-            (item) =>
-                fitsMap(item) &&
-                (!item.data.map_id ||
-                    item.data.map_id === this.levelMap(item.id)),
+    private async _buildings(building_ids: string[]): Promise<NavBuilding[]> {
+        const loaded = await Promise.all(
+            building_ids.map(async (building_id) => {
+                const building = this._org.buildings.find(
+                    (item) => item.id === building_id,
+                );
+                const centre = parseLatLng(building?.location);
+                const geo = centre ? { ...centre, bearing: 0 } : undefined;
+                return (await loadBuildingNav(building_id))
+                    .filter(
+                        (item) =>
+                            fitsMap(item) &&
+                            (!item.data.map_id ||
+                                item.data.map_id === this.levelMap(item.id)),
+                    )
+                    .map((item) => ({
+                        ...item,
+                        data:
+                            item.data.geo || !geo
+                                ? item.data
+                                : { ...item.data, geo },
+                    }));
+            }),
         );
-        // Keep only this building's grids, to bound the memory
+        // Keep only the grids of these buildings, to bound the memory
         const grids = new Map<
             string,
             { data: LevelNavData; grid: NavGrid | null }
         >();
-        for (const { id, data } of levels) {
+        for (const { id, data } of loaded.flat()) {
             const known = this._grids.get(id);
             const same =
                 known &&
@@ -424,12 +581,71 @@ export class ExploreWayfindingService {
             });
         }
         this._grids = grids;
-        return new NavBuilding(
-            levels.map((item) => ({
-                ...item,
-                grid: grids.get(item.id)?.grid ?? undefined,
-            })),
+        return loaded.map(
+            (levels) =>
+                new NavBuilding(
+                    levels.map((item) => ({
+                        ...item,
+                        grid: grids.get(item.id)?.grid ?? undefined,
+                    })),
+                ),
         );
+    }
+
+    /**
+     * Walkways outside around buildings, joined into a network. Answers
+     * `null` when the levels have no place on the earth, or the walkways do
+     * not load in `WALKWAY_WAIT_MS`. The last network is kept for the next
+     * route between the same buildings.
+     */
+    private _outdoorNetwork(
+        buildings: NavBuilding[],
+    ): Promise<OutdoorNetwork | null> {
+        const corners = buildings.flatMap((building) =>
+            building.levels.flatMap(({ data }) =>
+                data.geo ? mapCorners(data, data.geo) : [],
+            ),
+        );
+        if (!corners.length) return Promise.resolve(null);
+        const lats = corners.map((p) => p.lat);
+        const lngs = corners.map((p) => p.lng);
+        const north = Math.max(...lats);
+        const south = Math.min(...lats);
+        const d_lat = WALKWAY_MARGIN_M / 111_195;
+        const d_lng = d_lat / Math.cos((((north + south) / 2) * Math.PI) / 180);
+        // Rounded, so that small changes to a placement keep the network
+        const round = (value: number) => Math.round(value * 1e4) / 1e4;
+        const bounds: GeoBounds = {
+            west: round(Math.min(...lngs) - d_lng),
+            south: round(south - d_lat),
+            east: round(Math.max(...lngs) + d_lng),
+            north: round(north + d_lat),
+        };
+        const key = JSON.stringify(bounds);
+        if (this._network?.key === key) return this._network.network;
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const timeout = new Promise<null>((resolve) => {
+            timer = setTimeout(() => resolve(null), WALKWAY_WAIT_MS);
+        });
+        const network = Promise.race([
+            this._walkways(bounds).then((walkways) =>
+                OutdoorNetwork.fromWalkways(walkways),
+            ),
+            timeout,
+        ])
+            .catch((error: unknown) => {
+                console.warn('Walkways failed to load', error);
+                return null;
+            })
+            .finally(() => clearTimeout(timer));
+        this._network = { key, network };
+        // A failed load can try again on the next route
+        void network.then((result) => {
+            if (!result && this._network?.network === network) {
+                this._network = null;
+            }
+        });
+        return network;
     }
 
     /** Position of a map element or point on a level */
@@ -505,16 +721,21 @@ export class ExploreWayfindingService {
     }
 
     /** Exits, lifts and stairs along a route to mention in the directions */
-    private _pointLandmarks(route: Route, building: NavBuilding): Landmark[] {
+    private _pointLandmarks(
+        route: Route,
+        levels: readonly NavLevel[],
+    ): Landmark[] {
         const level_ids = new Set(route.legs.map((leg) => leg.level_id));
-        return [...level_ids].flatMap((level_id) =>
-            (building.level(level_id)?.data.points || []).map((point) => ({
-                level_id,
-                name: point.name,
-                x: point.x,
-                y: point.y,
-            })),
-        );
+        return levels
+            .filter((level) => level_ids.has(level.id))
+            .flatMap((level) =>
+                level.data.points.map((point) => ({
+                    level_id: level.id,
+                    name: point.name,
+                    x: point.x,
+                    y: point.y,
+                })),
+            );
     }
 
     /** Rooms along a route to mention in the directions */
