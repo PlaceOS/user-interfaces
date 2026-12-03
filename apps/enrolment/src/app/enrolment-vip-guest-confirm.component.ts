@@ -4,6 +4,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { IconComponent } from '@placeos/components';
+import { EnrolmentChangeRequestComponent } from './enrolment-change-request.component';
 import { EnrolmentStateService } from './enrolment-state.service';
 
 @Component({
@@ -171,7 +172,7 @@ import { EnrolmentStateService } from './enrolment-state.service';
                 }
             </div>
 
-            <div class="flex justify-center">
+            <div class="flex flex-wrap justify-center gap-2">
                 <button
                     btn
                     matRipple
@@ -181,11 +182,13 @@ import { EnrolmentStateService } from './enrolment-state.service';
                 >
                     Confirm appointment
                 </button>
+                <enrolment-change-request />
             </div>
         </div>
     `,
     styles: [``],
     imports: [
+        EnrolmentChangeRequestComponent,
         ReactiveFormsModule,
         MatFormFieldModule,
         MatInputModule,

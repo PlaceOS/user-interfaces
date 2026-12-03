@@ -8,6 +8,7 @@ import {
     UploadFileFieldComponent,
     UploadListFieldComponent,
 } from '@placeos/form-fields';
+import { EnrolmentChangeRequestComponent } from './enrolment-change-request.component';
 import { EnrolmentStateService } from './enrolment-state.service';
 
 @Component({
@@ -72,7 +73,7 @@ import { EnrolmentStateService } from './enrolment-state.service';
             >
                 Accept Terms and Conditions
             </mat-checkbox>
-            <div class="flex justify-center">
+            <div class="flex flex-wrap justify-center gap-2">
                 <button
                     btn
                     matRipple
@@ -83,11 +84,13 @@ import { EnrolmentStateService } from './enrolment-state.service';
                 >
                     Confirm appointment
                 </button>
+                <enrolment-change-request />
             </div>
         </div>
     `,
     styles: [``],
     imports: [
+        EnrolmentChangeRequestComponent,
         FormField,
         MatCheckboxModule,
         UploadFileFieldComponent,

@@ -31,16 +31,30 @@ Settings for the app are configured in Backoffice as Zone metadata under the `ap
 }
 ```
 
-## VIP visit confirmation
+## Appointment confirmation
 
-On the visit's **building zone**, edit the **enrolment_app** metadata. Put `vip_confirmation` at the top level of the metadata details. The VIP invitation identifies the building and permits the assistant to read its metadata.
+On the visit's **building zone**, edit the **enrolment_app** metadata. Put `confirmation` at the top level of the metadata details. The invitation identifies the building and permits the assistant to read its metadata.
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
-| `vip_confirmation.closes_before_minutes` | integer | 60 | Minimum preparation time before the appointment, in minutes. The exact deadline is accepted. Set to 0 to accept confirmations until the appointment starts. Invitations can be confirmed as soon as they arrive. |
-| `vip_confirmation.closed_message` | string | Deadline and instruction to contact the host | Message displayed when the deadline has passed. You can include a contact number. |
+| `confirmation.closes_before_minutes` | integer | 60 | Minimum preparation time before the appointment, in minutes. The exact deadline is accepted. Set to 0 to accept confirmations until the appointment starts. Invitations can be confirmed as soon as they arrive. |
+| `confirmation.closed_message` | string | Deadline and instruction to contact the host | Message displayed when the deadline has passed. You can include a contact number. |
+| `confirmation.change_request_email` | string | Appointment host's email | Recipient for the **Request a change** email, available before and after confirmation. The visitor can request another date or time, or cancellation. |
 
-Confirmation saves the form and the booking's `vip_confirmed` marker together. The VIP Visitor Automation driver handles the resulting booking change and provisions Planner. Concierge records physical arrival separately. The Staff API tenant setting `early_checkin` applies to physical booking check-in and is measured in seconds.
+Example building metadata details:
+
+```json
+{
+    "confirmation": {
+        "closes_before_minutes": 60,
+        "closed_message": "Online confirmation has closed. Please call reception on +971 XX XXX XXXX.",
+        "change_request_email": "visits@example.org"
+    }
+}
+```
+
+
+For VIP bookings, confirmation saves the form and the booking's `vip_confirmed` marker together. The VIP Visitor Automation driver handles the resulting booking change and provisions Planner. Concierge records physical arrival separately. The Staff API tenant setting `early_checkin` applies to physical booking check-in and is measured in seconds.
 
 ## Branding
 

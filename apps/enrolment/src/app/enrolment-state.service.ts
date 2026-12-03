@@ -70,7 +70,7 @@ export class EnrolmentStateService {
     private _guest_id = signal('');
     private _system_id = '';
     private _booking_id = signal('');
-    private _building_id = '';
+    private _building_id = signal('');
     private _view = signal<EnrolmentView>('error');
     private _is_vip = signal(false);
 
@@ -149,6 +149,35 @@ export class EnrolmentStateService {
         },
     });
 
+    private readonly _confirmation_settings = resource({
+        params: () => this._building_id() || undefined,
+        loader: async ({ params: building }) => {
+            const metadata = await showMetadata(building, 'enrolment_app');
+            return metadata.details['confirmation'] ?? {};
+        },
+    });
+
+    public readonly change_request_url = computed(() => {
+        if (!this._confirmation_settings.hasValue()) return '';
+        const recipient =
+            this._confirmation_settings.value().change_request_email?.trim() ||
+            this.vip_booking()?.user_email ||
+            this.event()?.host;
+        if (!recipient) return '';
+        const reference =
+            this._booking_id() || this.event()?.title || this._event_id();
+        return `mailto:${encodeURIComponent(recipient).replace(/%40/g, '@')}?subject=${encodeURIComponent('Appointment change request: ' + reference)}`;
+    });
+
+    public unavailableChangeRequest() {
+        notifyError(
+            this._confirmation_settings.error()
+                ? 'The meeting contact could not be loaded. Please try again.'
+                : 'No meeting contact is available yet. Please try again or contact your host.',
+        );
+        this._confirmation_settings.reload();
+    }
+
     public readonly guest = computed(() => this._guest.value());
     public readonly event = computed(() => this._event.value());
     public readonly vip_booking = computed(() => this._vip_booking.value());
@@ -183,7 +212,7 @@ export class EnrolmentStateService {
             const event = this.event();
             if (!guest || !event || !this._system_id)
                 throw new Error('Your appointment could not be retrieved.');
-            await this._checkConfirmationWindow(event.date);
+            this._checkConfirmationWindow(event.date);
             await updateGuest(guest.id, { ...guest, ...this.model() });
             await updateEventMetadata(this._event_id(), this._system_id, {
                 [`guest_confirmed_${guest.id}`]: true,
@@ -223,10 +252,11 @@ export class EnrolmentStateService {
         const [event_id] = user.r;
         const booking_id = user.b || data.booking_id;
         if (user && getUnixTime(Date.now()) <= data.exp) {
-            this._building_id =
+            this._building_id.set(
                 user.r.find(
                     (id) => typeof id === 'string' && id.startsWith('zone-'),
-                ) || '';
+                ) || '',
+            );
             this._error.set('');
             if (booking_id) {
                 this._is_vip.set(true);
@@ -253,7 +283,7 @@ export class EnrolmentStateService {
             const vip_data = this.vip_form.getRawValue();
             if (!vip_data.vip_full_name?.trim())
                 throw new Error('Please enter the VIP’s full name.');
-            await this._checkConfirmationWindow(booking.date);
+            this._checkConfirmationWindow(booking.date);
             await updateBooking(booking.id, {
                 extension_data: {
                     vip_confirmed: true,
@@ -278,13 +308,15 @@ export class EnrolmentStateService {
         });
     }
 
-    private async _checkConfirmationWindow(start: number) {
-        if (!this._building_id)
+    private _checkConfirmationWindow(start: number) {
+        if (this._confirmation_settings.status() !== 'resolved') {
+            if (this._confirmation_settings.error())
+                this._confirmation_settings.reload();
             throw new Error(
-                'The building for this invitation is missing. Please contact your host.',
+                'The confirmation settings are unavailable. Please try again or contact your host.',
             );
-        const metadata = await showMetadata(this._building_id, 'enrolment_app');
-        const settings = metadata.details['vip_confirmation'] ?? {};
+        }
+        const settings = this._confirmation_settings.value();
         const minutes = settings.closes_before_minutes ?? 60;
         if (!Number.isSafeInteger(minutes) || minutes < 0)
             throw new Error(

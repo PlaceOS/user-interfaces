@@ -11,6 +11,7 @@ import {
     AuthenticatedImageDirective,
     IconComponent,
 } from '@placeos/components';
+import { EnrolmentChangeRequestComponent } from './enrolment-change-request.component';
 import { EnrolmentErrorComponent } from './enrolment-error.component';
 import { EnrolmentEventDetailsComponent } from './enrolment-event-details.component';
 import { EnrolmentGuestConfirmComponent } from './enrolment-guest-confirm.component';
@@ -52,7 +53,10 @@ import { EnrolmentVipGuestConfirmComponent } from './enrolment-vip-guest-confirm
                                 class="border-base-200 bg-base-100 m-4 rounded-sm border p-4 shadow-sm"
                             >
                                 <icon class="text-success text-7xl">done</icon>
-                                <p>Your appointment is confirmed.</p>
+                                <p class="mb-4">
+                                    Your appointment is confirmed.
+                                </p>
+                                <enrolment-change-request />
                             </div>
                         }
                         @default {
@@ -72,6 +76,7 @@ import { EnrolmentVipGuestConfirmComponent } from './enrolment-vip-guest-confirm
     `,
     styles: [``],
     imports: [
+        EnrolmentChangeRequestComponent,
         CommonModule,
         MatProgressSpinnerModule,
         EnrolmentErrorComponent,
