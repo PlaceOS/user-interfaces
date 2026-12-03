@@ -35,8 +35,9 @@ import {
   token,
   waitForCurrentUser,
   waitForOnline
-} from "./chunk-N3YOKCFZ.js";
+} from "./chunk-QMOYBCMT.js";
 import {
+  CallFailed,
   LocaleService,
   addHours,
   appName,
@@ -3641,6 +3642,11 @@ var OrganisationService = class _OrganisationService {
       try {
         await this.load();
       } catch (err) {
+        if (err instanceof CallFailed && err.error.kind === "response_invalid") {
+          log3.error("Organisation data is not valid", err.error);
+          failInitialisation("The organisation data from the server is not valid. Contact your administrator.");
+          return;
+        }
         if (isOnline() && navigator.onLine !== false) {
           notifyError("Error loading organisation data. Retrying...");
         } else {
@@ -4193,5 +4199,5 @@ export {
   OrganisationService,
   toQueryString
 };
-//# debugId=7ff19a07-58d7-5e33-874b-0356b826a256
-//# sourceMappingURL=chunk-JCIMTOBU.js.map
+//# debugId=fbba1a8f-3bda-51cf-849a-823bc0addae1
+//# sourceMappingURL=chunk-TDXAUFKL.js.map
