@@ -3,7 +3,7 @@ import {
   execute_messages,
   installBindingDebugHooks,
   records_by_key
-} from "./chunk-DJX2JU5G.js";
+} from "./chunk-2FEXS7EY.js";
 import {
   DebugPanelResize
 } from "./chunk-OCDDO4ST.js";
@@ -25,7 +25,7 @@ import {
   HotkeysService,
   orThrow,
   systems_exports
-} from "./chunk-FV3E4ODL.js";
+} from "./chunk-AP65TZQX.js";
 import {
   IconComponent
 } from "./chunk-HJ5H3TNN.js";
@@ -1910,4 +1910,4 @@ export {
   pairExecuteMessages
 };
 //# debugId=4188e198-bdfa-5db1-b51f-069c8416fd41
-//# sourceMappingURL=binding-debug-panel.component-GQTF7GNK.js.map
+//# sourceMappingURL=binding-debug-panel.component-2SRMHWUT.js.map

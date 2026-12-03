@@ -1,6 +1,6 @@
 import {
   placeRealtime
-} from "./chunk-FV3E4ODL.js";
+} from "./chunk-AP65TZQX.js";
 import {
   signal
 } from "./chunk-J5J7JRBD.js";
@@ -156,4 +156,4 @@ export {
   installBindingDebugHooks
 };
 //# debugId=54b768f7-ea67-5523-af3f-97989545a1e3
-//# sourceMappingURL=chunk-DJX2JU5G.js.map
+//# sourceMappingURL=chunk-2FEXS7EY.js.map

@@ -11378,15 +11378,15 @@ var GoogleAnalyticsService = class _GoogleAnalyticsService {
 // libs/common/src/lib/version.ts
 var VERSION = {
   "dirty": false,
-  "raw": "390523f",
-  "hash": "390523f",
+  "raw": "8128fef",
+  "hash": "8128fef",
   "distance": null,
   "tag": null,
   "semver": null,
-  "suffix": "390523f",
+  "suffix": "8128fef",
   "semverString": null,
   "version": "1.12.0",
-  "time": 1796177255010
+  "time": 1796260193194
 };
 
 // libs/common/src/lib/settings.service.ts
@@ -15156,6 +15156,11 @@ var OrganisationService = class _OrganisationService {
       try {
         await this.load();
       } catch (err) {
+        if (err instanceof CallFailed && err.error.kind === "response_invalid") {
+          log4.error("Organisation data is not valid", err.error);
+          failInitialisation("The organisation data from the server is not valid. Contact your administrator.");
+          return;
+        }
         if (isOnline() && navigator.onLine !== false) {
           notifyError("Error loading organisation data. Retrying...");
         } else {
@@ -16989,5 +16994,5 @@ export {
   Calendar,
   Desk
 };
-//# debugId=417ca489-cbfe-57e9-9c4a-af1c51a8d816
-//# sourceMappingURL=chunk-FV3E4ODL.js.map
+//# debugId=f6e9c8c6-da3b-5d20-adc9-8cea3da098cb
+//# sourceMappingURL=chunk-AP65TZQX.js.map
