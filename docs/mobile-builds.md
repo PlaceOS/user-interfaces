@@ -111,6 +111,7 @@ Artifacts uploaded by CI:
 ## Notes
 
 - Native folders are generated from `tools/capacitor/apps.json`
+- An application that uses the camera sets `camera_usage` in `tools/capacitor/apps.json`. This text is the reason that iOS shows when it asks for the camera. The setting also adds the Android camera permission. Stagehand uses the camera to scan room QR codes
 - Native assets are generated from the app `favicon.svg`, rendered to a 1024px PNG in `.capacitor/<app>/resources/`
 - Do not commit `.capacitor/`
 - Mobile web builds use the app `mobile` build configuration, which disables Angular service workers for native packaging

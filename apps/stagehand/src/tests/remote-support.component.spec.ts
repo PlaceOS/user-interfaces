@@ -2,15 +2,9 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import {
-    clearNativeApiKey,
-    clearNativeDomain,
-    setNativeApiKey,
-    setNativeDomain,
-    settingSignal,
-} from '@placeos/common';
-import { FullscreenEmbedComponent } from '@placeos/components';
+import { settingSignal } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
+import { of } from 'rxjs';
 import type { Mock } from 'vitest';
 
 import { Dialog } from '@angular/cdk/dialog';
@@ -20,6 +14,7 @@ import {
 } from '../app/camera-snapshot-modal.component';
 import { DashboardsService } from '../app/dashboards/dashboards.service';
 import { RemoteSupportComponent } from '../app/remote-support.component';
+import { RoomScanDialogComponent } from '../app/room-scan-dialog.component';
 import { SupportService } from '../app/support.service';
 
 const room = (over: Record<string, any> = {}) => ({
@@ -344,62 +339,24 @@ describe('RemoteSupportComponent', () => {
         });
     });
 
-    describe('room control link', () => {
-        const native_window = window as typeof window & {
-            Capacitor?: { isNativePlatform: () => boolean };
-        };
-        const click = () => ({ preventDefault: vi.fn() }) as any;
+    it('should show the controls of the room that the scan finds', async () => {
+        const space = room();
+        dialog_open.mockReturnValue({ closed: of(space) });
+        const show = vi
+            .spyOn(spectator.component.links, 'show')
+            .mockResolvedValue();
+        await spectator.component.scanRoomCode();
+        expect(dialog_open).toHaveBeenCalledWith(RoomScanDialogComponent);
+        expect(show).toHaveBeenCalledWith(
+            spectator.component.links.controlUrl(space as any),
+            'Alpha Room',
+        );
+    });
 
-        afterEach(() => {
-            delete native_window.Capacitor;
-            clearNativeDomain();
-            clearNativeApiKey();
-            settingSignal('service_link').set('/control/');
-        });
-
-        it('should send a relative control link to the PlaceOS server', () => {
-            native_window.Capacitor = { isNativePlatform: () => true };
-            setNativeDomain('org.place.tech');
-            settingSignal('service_link').set('/av_control/');
-            expect(spectator.component.controlUrl(room() as any)).toBe(
-                'https://org.place.tech/av_control/#/tabbed/sys-1',
-            );
-        });
-
-        it('should sign in to room control on the server with the app key', () => {
-            native_window.Capacitor = { isNativePlatform: () => true };
-            setNativeDomain('org.place.tech');
-            setNativeApiKey('key-1');
-            settingSignal('service_link').set('/av_control/');
-            spectator.component.openControl(click(), room() as any);
-            expect(dialog_open).toHaveBeenCalledWith(
-                FullscreenEmbedComponent,
-                expect.objectContaining({
-                    data: 'https://org.place.tech/av_control/?x-api-key=key-1#/tabbed/sys-1',
-                }),
-            );
-        });
-
-        it('should leave the link to open a new tab on the web', () => {
-            const event = click();
-            spectator.component.openControl(event, room() as any);
-            expect(event.preventDefault).not.toHaveBeenCalled();
-            expect(dialog_open).not.toHaveBeenCalled();
-        });
-
-        it('should show room control over the page in the native app', () => {
-            native_window.Capacitor = { isNativePlatform: () => true };
-            const event = click();
-            const space = room({ support_url: 'https://org/control/#/x' });
-            spectator.component.openControl(event, space as any);
-            expect(event.preventDefault).toHaveBeenCalled();
-            expect(dialog_open).toHaveBeenCalledWith(
-                FullscreenEmbedComponent,
-                expect.objectContaining({
-                    data: 'https://org/control/#/x',
-                    ariaLabel: 'Control room Alpha Room',
-                }),
-            );
-        });
+    it('should show nothing when the scan is closed', async () => {
+        dialog_open.mockReturnValue({ closed: of(undefined) });
+        const show = vi.spyOn(spectator.component.links, 'show');
+        await spectator.component.scanRoomCode();
+        expect(show).not.toHaveBeenCalled();
     });
 });

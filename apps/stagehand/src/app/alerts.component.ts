@@ -24,10 +24,10 @@ import {
 import { showSystem } from '@placeos/ts-client';
 import { DashboardsService } from './dashboards/dashboards.service';
 import { afterPageTransition } from './page-transitions';
+import { LinkRoom, RoomLinksService } from './room-links.service';
 import { ALERT_SEVERITY_DISPLAY } from './ui/alert-severity';
 import { PulseOnChangeDirective } from './ui/pulse-on-change.directive';
 import { widthBelow } from './ui/screen-width';
-import { backofficeLink } from './ui/sidebar.component';
 import { StagehandPageComponent } from './ui/stagehand-page.component';
 
 @Component({
@@ -223,7 +223,7 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                                 name: ' ',
                                 content: actions_template,
                                 sortable: false,
-                                size: '3.125rem',
+                                size: '6rem',
                             },
                             {
                                 key: 'severity',
@@ -352,17 +352,40 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                             default
                             ripple
                             [attr.aria-label]="'Manage room ' + row.location"
-                            [href]="
-                                backoffice_link() +
-                                '#/systems/' +
-                                row.location +
-                                '/modules'
-                            "
+                            [href]="links.manageUrl(alertRoom(row.location))"
                             target="_blank"
                             rel="noopener noreferrer"
+                            (click)="
+                                links.openLink(
+                                    $event,
+                                    links.manageUrl(alertRoom(row.location)),
+                                    'Manage ' +
+                                        (locationName(row.location) ||
+                                            row.location)
+                                )
+                            "
                             appTooltip="Manage Room"
                         >
                             <icon>build</icon>
+                        </a>
+                        <a
+                            icon
+                            default
+                            ripple
+                            [attr.aria-label]="'Control room ' + row.location"
+                            [href]="links.controlUrl(alertRoom(row.location))"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            (click)="
+                                links.openLink(
+                                    $event,
+                                    links.controlUrl(alertRoom(row.location)),
+                                    locationName(row.location) || row.location
+                                )
+                            "
+                            appTooltip="Control Room"
+                        >
+                            <icon>devices</icon>
                         </a>
                     </div>
                 </ng-template>
@@ -394,6 +417,8 @@ export class AlertsComponent extends AsyncHandler implements OnInit {
     private _initialized = signal(false);
     private _waiting_for_first_alert = signal(true);
     private _location_names = signal<Record<string, string>>({});
+    /** Control page address of each location that has its own */
+    private _support_urls = signal<Record<string, string>>({});
     /** Locations whose name was asked for, so each is asked for once */
     private _requested_locations = new Set<string>();
     private _first_alert_watch = effect(() => {
@@ -485,7 +510,7 @@ export class AlertsComponent extends AsyncHandler implements OnInit {
     /** The alerts shown are not live while the connection is down */
     public readonly show_connection_warning = this._dashboards.broker_down;
 
-    public readonly backoffice_link = backofficeLink();
+    public readonly links = inject(RoomLinksService);
 
     public ngOnInit() {
         // Load filters from query parameters
@@ -538,12 +563,23 @@ export class AlertsComponent extends AsyncHandler implements OnInit {
         return this._location_names()[location] || '';
     }
 
+    /** The room of an alert location, for its links */
+    public alertRoom(location: string): LinkRoom {
+        return { id: location, support_url: this._support_urls()[location] };
+    }
+
     private async _loadLocationName(location: string) {
         const system = await showSystem(location).catch(() => null);
         this._location_names.update((names) => ({
             ...names,
             [location]: system?.display_name || system?.name || '',
         }));
+        if (system?.support_url) {
+            this._support_urls.update((urls) => ({
+                ...urls,
+                [location]: system.support_url,
+            }));
+        }
     }
 
     private _startAlertListLoadingWindow() {

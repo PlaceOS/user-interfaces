@@ -76,13 +76,15 @@ function ensurePlatform(app_name, platform) {
     if (!existsSync(platform_root)) {
         runCapacitor(app_name, ['add', platform]);
     }
+    const app_config = getAppConfig(app_name);
     if (platform === 'android') {
-        patchAndroidManifest(app_root, getAppConfig(app_name).bundle_id);
+        patchAndroidManifest(app_root, app_config.bundle_id);
         patchAndroidRestrictions(app_root);
         patchAndroidFullscreen(app_root);
+        if (app_config.camera_usage) patchAndroidCamera(app_root);
     }
     if (platform === 'ios') {
-        patchIosPlist(app_root, getAppConfig(app_name).bundle_id);
+        patchIosPlist(app_root, app_config.bundle_id, app_config.camera_usage);
         patchIosDeploymentTarget(app_root);
     }
 }
@@ -192,6 +194,28 @@ function patchAndroidRestrictions(app_root) {
     console.log('Patched AndroidManifest.xml with managed config restrictions');
 }
 
+// Let the web view use the camera, for apps with `camera_usage` in apps.json.
+// Capacitor asks the user for the permission when a page first uses it.
+function patchAndroidCamera(app_root) {
+    const manifest_path = path.join(
+        app_root,
+        'android',
+        'app',
+        'src',
+        'main',
+        'AndroidManifest.xml',
+    );
+    if (!existsSync(manifest_path)) return;
+    let manifest = readFileSync(manifest_path, 'utf8');
+    if (manifest.includes('android.permission.CAMERA')) return;
+    manifest = manifest.replace(
+        '</manifest>',
+        '    <uses-permission android:name="android.permission.CAMERA" />\n</manifest>',
+    );
+    writeFileSync(manifest_path, manifest);
+    console.log('Patched AndroidManifest.xml with camera permission');
+}
+
 // Hide the Android status bar from the window themes so it never shows
 // during launch. Android 15+ ignores these legacy window flags (edge-to-edge
 // enforcement) — there the StatusBar plugin hides it via
@@ -218,7 +242,9 @@ function patchAndroidFullscreen(app_root) {
     console.log('Patched styles.xml to hide the Android status bar');
 }
 
-function patchIosPlist(app_root, bundle_id) {
+// `camera_usage` is the text iOS shows when it asks for the camera. iOS stops
+// an app that uses the camera without it.
+function patchIosPlist(app_root, bundle_id, camera_usage) {
     const plist_path = path.join(app_root, 'ios', 'App', 'App', 'Info.plist');
     if (!existsSync(plist_path)) return;
     let plist = readFileSync(plist_path, 'utf8');
@@ -265,6 +291,14 @@ function patchIosPlist(app_root, bundle_id) {
     if (!plist.includes('UIRequiresFullScreen')) {
         entries.push(
             ['\t<key>UIRequiresFullScreen</key>', '\t<true/>'].join('\n'),
+        );
+    }
+    if (camera_usage && !plist.includes('NSCameraUsageDescription')) {
+        entries.push(
+            [
+                '\t<key>NSCameraUsageDescription</key>',
+                `\t<string>${camera_usage}</string>`,
+            ].join('\n'),
         );
     }
     if (!entries.length) return;

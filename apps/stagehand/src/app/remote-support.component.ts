@@ -15,10 +15,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import {
     AsyncHandler,
     CalendarEvent,
-    isNativeApp,
-    nativeEmbedUrl,
     randomInt,
-    serverUrl,
     settingSignal,
     Space,
     unique,
@@ -26,7 +23,6 @@ import {
 import {
     BindingDirective,
     FormFieldComponent,
-    FullscreenEmbedComponent,
     IconComponent,
     OptionComponent,
     SelectComponent,
@@ -34,6 +30,7 @@ import {
     TooltipDirective,
     ViewportVisibilityComponent,
 } from '@placeos/components';
+import { firstValueFrom } from 'rxjs';
 import {
     CAMERA_SNAPSHOT_TITLE_ID,
     CameraSnapshotModalComponent,
@@ -41,12 +38,13 @@ import {
 import { Alert } from './dashboards/broker-alerts';
 import { DashboardsService } from './dashboards/dashboards.service';
 import { afterPageTransition } from './page-transitions';
+import { RoomLinksService } from './room-links.service';
+import { RoomScanDialogComponent } from './room-scan-dialog.component';
 import { SupportService } from './support.service';
 import { ALERT_SEVERITY_DISPLAY } from './ui/alert-severity';
 import { CameraImageComponent } from './ui/camera-image.component';
 import { PulseOnChangeDirective } from './ui/pulse-on-change.directive';
 import { widthBelow } from './ui/screen-width';
-import { backofficeLink } from './ui/sidebar.component';
 import { StagehandPageComponent } from './ui/stagehand-page.component';
 
 @Component({
@@ -93,8 +91,10 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
             <div
                 class="flex flex-col gap-2 px-4 sm:flex-row sm:items-start sm:gap-4"
             >
-                <div class="min-w-0 flex-1">
-                    <app-form-field class="no-subscript bg-base-100 w-full">
+                <div class="flex min-w-0 flex-1 items-center gap-2">
+                    <app-form-field
+                        class="no-subscript bg-base-100 min-w-0 flex-1"
+                    >
                         <icon prefix class="relative -left-2 text-2xl"
                             >search</icon
                         >
@@ -105,6 +105,17 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                             placeholder="Search rooms..."
                         />
                     </app-form-field>
+                    <button
+                        icon
+                        default
+                        ripple
+                        class="h-12 w-12 shrink-0"
+                        aria-label="Scan room code"
+                        appTooltip="Scan Room Code"
+                        (click)="scanRoomCode()"
+                    >
+                        <icon class="text-2xl">qr_code_scanner</icon>
+                    </button>
                 </div>
                 <div>
                     <app-form-field class="no-subscript bg-base-100 w-full">
@@ -342,14 +353,16 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                             [attr.aria-label]="
                                 'Manage room ' + (row.display_name || row.name)
                             "
-                            [href]="
-                                backoffice_link() +
-                                '#/systems/' +
-                                row.id +
-                                '/modules'
-                            "
+                            [href]="links.manageUrl(row)"
                             target="_blank"
                             rel="noopener noreferrer"
+                            (click)="
+                                links.openLink(
+                                    $event,
+                                    links.manageUrl(row),
+                                    'Manage ' + (row.display_name || row.name)
+                                )
+                            "
                             appTooltip="Manage Room"
                         >
                             <icon>build</icon>
@@ -361,10 +374,16 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                             [attr.aria-label]="
                                 'Control room ' + (row.display_name || row.name)
                             "
-                            [href]="controlUrl(row)"
+                            [href]="links.controlUrl(row)"
                             target="_blank"
                             rel="noopener noreferrer"
-                            (click)="openControl($event, row)"
+                            (click)="
+                                links.openLink(
+                                    $event,
+                                    links.controlUrl(row),
+                                    row.display_name || row.name
+                                )
+                            "
                             appTooltip="Control Room"
                         >
                             <icon>devices</icon>
@@ -496,12 +515,7 @@ export class RemoteSupportComponent extends AsyncHandler implements OnInit {
         );
         return alerts;
     });
-    public readonly backoffice_link = backofficeLink();
-    private readonly _service_link = settingSignal('service_link', '/control/');
-    /** Base address of the room control application */
-    public readonly service_link = computed(() =>
-        serverUrl(this._service_link() || '/control/'),
-    );
+    public readonly links = inject(RoomLinksService);
 
     public readonly filtered_rooms = computed(() => {
         const term = this.search_term().toLowerCase();
@@ -627,29 +641,18 @@ export class RemoteSupportComponent extends AsyncHandler implements OnInit {
         }
     }
 
-    /** Address of the room control application for a room */
-    public controlUrl(space: Space) {
-        if (space.support_url) return serverUrl(space.support_url);
-        return `${this.service_link()}#/tabbed/${space.id}`;
-    }
-
     /**
-     * Show room control over the page in the native app. The app has no
-     * browser tabs, so a new tab would take the user out of the app.
-     * A control page on the PlaceOS server gets the app's API key to sign in.
-     * On the web the link opens in a new tab.
+     * Finds a room from its QR code, or from a code the user types, then
+     * shows its controls.
      */
-    public openControl(event: MouseEvent, space: Space) {
-        if (!isNativeApp()) return;
-        event.preventDefault();
-        this._dialog.open(FullscreenEmbedComponent, {
-            data: nativeEmbedUrl(this.controlUrl(space)),
-            ariaLabel: `Control room ${space.display_name || space.name}`,
-            width: '100vw',
-            height: '100dvh',
-            maxWidth: '100vw',
-            maxHeight: '100dvh',
-        });
+    public async scanRoomCode() {
+        const ref = this._dialog.open<Space>(RoomScanDialogComponent);
+        const room = await firstValueFrom(ref.closed);
+        if (!room) return;
+        await this.links.show(
+            this.links.controlUrl(room),
+            room.display_name || room.name,
+        );
     }
 
     /** Text of the booking status of a room */
