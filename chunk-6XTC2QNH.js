@@ -9774,15 +9774,15 @@ async function lookupNativeDomainByEmail(email) {
 // libs/common/src/lib/version.ts
 var VERSION = {
   "dirty": false,
-  "raw": "390523f",
-  "hash": "390523f",
+  "raw": "8128fef",
+  "hash": "8128fef",
   "distance": null,
   "tag": null,
   "semver": null,
-  "suffix": "390523f",
+  "suffix": "8128fef",
   "semverString": null,
   "version": "1.12.0",
-  "time": 1796177250452
+  "time": 1796260197024
 };
 
 // libs/common/src/lib/settings.ts
@@ -15335,6 +15335,11 @@ var OrganisationService = class _OrganisationService {
       try {
         await this.load();
       } catch (err) {
+        if (err instanceof CallFailed && err.error.kind === "response_invalid") {
+          log4.error("Organisation data is not valid", err.error);
+          failInitialisation("The organisation data from the server is not valid. Contact your administrator.");
+          return;
+        }
         if (isOnline() && navigator.onLine !== false) {
           notifyError("Error loading organisation data. Retrying...");
         } else {
@@ -17175,5 +17180,5 @@ export {
   Calendar,
   Desk
 };
-//# debugId=9ce9992f-7565-5972-b606-14c460305942
-//# sourceMappingURL=chunk-CHAGPS37.js.map
+//# debugId=e8411519-8dc1-5abe-9b43-f41402885810
+//# sourceMappingURL=chunk-6XTC2QNH.js.map

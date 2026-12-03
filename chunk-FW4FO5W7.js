@@ -12,7 +12,7 @@ import {
   PaymentWindowClosedError,
   SpinnerComponent,
   openPaymentWindow
-} from "./chunk-LAZJBJMK.js";
+} from "./chunk-BS4JVGTW.js";
 import {
   DIALOG_DATA,
   Dialog,
@@ -25,13 +25,13 @@ import {
   SettingsToggleComponent,
   VirtualKeyboardComponent,
   provideValueAccessor
-} from "./chunk-7CVZNJWC.js";
+} from "./chunk-RIGZ64NN.js";
 import {
   FormFieldComponent
 } from "./chunk-GBRJP2X3.js";
 import {
   CustomTooltipComponent
-} from "./chunk-D6M6UBG4.js";
+} from "./chunk-T3FZHZLU.js";
 import {
   TooltipDirective
 } from "./chunk-34RS2GRR.js";
@@ -47,13 +47,13 @@ import {
   SpacePipe,
   requestSpacesForZone,
   setHours
-} from "./chunk-FTEDXXZP.js";
+} from "./chunk-EZJJ7ILZ.js";
 import {
   AnnounceDirective
-} from "./chunk-FUN7DYMU.js";
+} from "./chunk-RGAHN6ED.js";
 import {
   TranslatePipe
-} from "./chunk-LTQYSODP.js";
+} from "./chunk-TKYSPV56.js";
 import {
   FormField,
   disabled,
@@ -192,7 +192,7 @@ import {
   userSignal,
   user_group_names,
   users_exports
-} from "./chunk-CHAGPS37.js";
+} from "./chunk-6XTC2QNH.js";
 import {
   IconComponent,
   SafePipe,
@@ -8920,7 +8920,7 @@ var PaymentsService = class _PaymentsService {
       resume: (id, options) => this._resume(id, options),
       cancel: (id) => this.call("cancel_payment", id)
     };
-    const { PaymentCheckoutModalComponent } = await import("./payment-checkout-modal.component-GWO7KFDI.js");
+    const { PaymentCheckoutModalComponent } = await import("./payment-checkout-modal.component-7IIFEAMI.js");
     const ref = this._dialog.open(PaymentCheckoutModalComponent, { data, disableClose: true });
     const payment = await new Promise((resolve) => ref.closed.subscribe((result) => resolve(result)));
     return payment ? { status: "paid", payment } : { status: "cancelled" };
@@ -12373,7 +12373,6 @@ var EventFormService = class _EventFormService extends AsyncHandler {
     this._calendar = inject(CalendarService);
     this._dialog = inject(Dialog);
     this._injector = inject(Injector);
-    this._user_pipe = new UserPipe();
     this._view = signal(
       "form",
       ...ngDevMode ? [{ debugName: "_view" }] : (
@@ -13251,12 +13250,17 @@ var EventFormService = class _EventFormService extends AsyncHandler {
     await this._whenSettled(this._booking_rules_resource);
     return checkSpaceRules(this._org, spaces, { date, duration, host: new User(user) }, this.booking_rules());
   }
+  /**
+   * The user whose groups the booking rules check. Another host is read
+   * from the engine users API, because only the engine user has the
+   * PlaceOS groups that the rule conditions name.
+   */
   async _bookingRulesHost(host) {
     const current_user2 = currentUser();
     if (this._settings.get("app.events.force_current_user_for_booking_rules") === true || host === current_user2.email) {
       return current_user2;
     }
-    return this._user_pipe.transform(host).catch(() => ({ email: host, name: host }));
+    return users_exports.show({ id: host }).then(orThrow).catch(() => ({ email: host, name: host }));
   }
   /** Check for clashing events in a recurring event series. */
   _checkRecurringClashes(event) {
@@ -18860,5 +18864,5 @@ export {
   BookingFormService,
   ExploreParkingService
 };
-//# debugId=d5aad70d-e55a-53f1-add6-96c0e18640a4
-//# sourceMappingURL=chunk-NK5X6WHN.js.map
+//# debugId=561d788a-5e74-5b27-9fb3-6c8e8bb0dd89
+//# sourceMappingURL=chunk-FW4FO5W7.js.map
