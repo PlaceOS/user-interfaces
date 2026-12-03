@@ -1,1 +1,0 @@
-import{t as Qm}from"./main-DPGK752Q.js";function n(){Qm(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
