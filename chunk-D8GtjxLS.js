@@ -1,0 +1,1 @@
+import{t as Um}from"./main-UQY7PYM4.js";function n(){Um(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
