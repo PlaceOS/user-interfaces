@@ -45,7 +45,7 @@ import {
   SpacePipe,
   requestSpacesForZone,
   setHours
-} from "./chunk-7KMYR5TJ.js";
+} from "./chunk-O67QY663.js";
 import {
   AnnounceDirective
 } from "./chunk-PCFYCPB4.js";
@@ -68,7 +68,7 @@ import {
   firstValueWhere,
   getModule,
   toQueryString
-} from "./chunk-F7SOZP7U.js";
+} from "./chunk-XI6XTB7U.js";
 import {
   AssetRequest,
   AsyncHandler,
@@ -112,7 +112,7 @@ import {
   settingSignal,
   token,
   user_group_names
-} from "./chunk-5IVA5XTJ.js";
+} from "./chunk-OLRCGJBH.js";
 import {
   LOCAL_TIMEZONE,
   addDays,
@@ -216,7 +216,6 @@ import {
   Injector,
   Input,
   Output,
-  Pipe,
   ViewChild,
   afterEveryRender,
   afterRenderEffect,
@@ -256,7 +255,6 @@ import {
   ɵɵdefineComponent,
   ɵɵdefineDirective,
   ɵɵdefineInjectable,
-  ɵɵdefinePipe,
   ɵɵelement,
   ɵɵelementEnd,
   ɵɵelementStart,
@@ -1836,12 +1834,9 @@ var ConfirmModalComponent = _ConfirmModalComponent;
 var GUEST_ENDPOINT = "/api/staff/v1/guests";
 var get = (path) => placeFetchJson(path);
 async function searchGuests(q) {
-  const query5 = toQueryString({ q });
-  const list = await get(`${GUEST_ENDPOINT}${q ? "?" + query5 : ""}`);
+  const query4 = toQueryString({ q });
+  const list = await get(`${GUEST_ENDPOINT}${q ? "?" + query4 : ""}`);
   return list.map((item) => new GuestUser(item));
-}
-async function showGuest(id) {
-  return new GuestUser(await get(`${GUEST_ENDPOINT}/${encodeURIComponent(id)}`));
 }
 
 // node_modules/@placeos/ts-client/dist/generated/staff/schemas.js
@@ -2226,37 +2221,6 @@ var PlaceCalendarCalendarSchema = /* @__PURE__ */ object({
   can_edit: /* @__PURE__ */ nullable(/* @__PURE__ */ boolean())
 }, ["summary", "primary"]);
 var PlaceCalendarCalendar = PlaceCalendarCalendarSchema;
-var PlaceCalendarGroupSchema = /* @__PURE__ */ object({
-  id: /* @__PURE__ */ string(),
-  name: /* @__PURE__ */ string(),
-  email: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
-  description: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
-}, ["id", "name"]);
-var PlaceCalendarGroup = PlaceCalendarGroupSchema;
-var PlaceCalendarUserSchema = /* @__PURE__ */ object({
-  id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
-  name: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
-  email: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
-  phone: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
-  department: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
-  title: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
-  photo: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
-  username: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
-  office_location: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
-  suspended: /* @__PURE__ */ nullable(/* @__PURE__ */ boolean()),
-  unmapped: /* @__PURE__ */ nullable(/* @__PURE__ */ record(/* @__PURE__ */ json()))
-});
-var PlaceCalendarUser = PlaceCalendarUserSchema;
-var StaffBusySchema = /* @__PURE__ */ object({
-  email: /* @__PURE__ */ string(),
-  busy: /* @__PURE__ */ array(
-    /* @__PURE__ */ object({
-      start: /* @__PURE__ */ integer(),
-      end: /* @__PURE__ */ integer()
-    }, ["start", "end"])
-  )
-}, ["email", "busy"]);
-var StaffBusy = StaffBusySchema;
 
 // node_modules/@placeos/ts-client/dist/generated/staff/operations/bookings.js
 var bookings_exports = {};
@@ -3937,147 +3901,6 @@ var UPDATE2 = /* @__PURE__ */ operation({
   name: "staff.events.update"
 });
 
-// node_modules/@placeos/ts-client/dist/generated/staff/operations/staff.js
-var staff_exports = {};
-__export(staff_exports, {
-  calendars: () => calendars,
-  freeBusy: () => freeBusy2,
-  groups: () => groups,
-  manager: () => manager,
-  photo: () => photo,
-  query: () => query4,
-  show: () => show3
-});
-function calendars(input2, options) {
-  return call(CALENDARS, input2, options);
-}
-var CALENDARS = /* @__PURE__ */ operation({
-  method: "GET",
-  path: "/api/staff/v1/people/{id}/calendars",
-  path_keys: ["id"],
-  params: /* @__PURE__ */ parameters({
-    /** the user's email address */
-    id: /* @__PURE__ */ string()
-  }, ["id"]),
-  body: null,
-  response: /* @__PURE__ */ array(PlaceCalendarCalendar),
-  name: "staff.staff.calendars"
-});
-function freeBusy2(input2, options) {
-  return call(FREE_BUSY2, input2, options);
-}
-var FREE_BUSY2 = /* @__PURE__ */ operation({
-  method: "GET",
-  path: "/api/staff/v1/people/{id}/free_busy",
-  path_keys: ["id"],
-  params: /* @__PURE__ */ parameters({
-    /** the person's email address */
-    id: /* @__PURE__ */ string(),
-    /** period start as a unix epoch in seconds */
-    period_start: /* @__PURE__ */ integer(),
-    /** period end as a unix epoch in seconds, at most a week after the start */
-    period_end: /* @__PURE__ */ integer()
-  }, ["id", "period_start", "period_end"]),
-  body: null,
-  response: /* @__PURE__ */ array(StaffBusy),
-  name: "staff.staff.freeBusy"
-});
-function groups(input2, options) {
-  return call(GROUPS, input2, options);
-}
-var GROUPS = /* @__PURE__ */ operation({
-  method: "GET",
-  path: "/api/staff/v1/people/{id}/groups",
-  path_keys: ["id"],
-  params: /* @__PURE__ */ parameters({
-    /** a user id OR user email address */
-    id: /* @__PURE__ */ string()
-  }, ["id"]),
-  body: null,
-  response: /* @__PURE__ */ array(PlaceCalendarGroup),
-  name: "staff.staff.groups"
-});
-function manager(input2, options) {
-  return call(MANAGER, input2, options);
-}
-var MANAGER = /* @__PURE__ */ operation({
-  method: "GET",
-  path: "/api/staff/v1/people/{id}/manager",
-  path_keys: ["id"],
-  params: /* @__PURE__ */ parameters({
-    /** a user id OR user email address */
-    id: /* @__PURE__ */ string()
-  }, ["id"]),
-  body: null,
-  response: PlaceCalendarUser,
-  name: "staff.staff.manager"
-});
-function photo(input2, options) {
-  return call(PHOTO, input2, options);
-}
-var PHOTO = /* @__PURE__ */ operation({
-  method: "GET",
-  path: "/api/staff/v1/people/{id}/photo",
-  path_keys: ["id"],
-  params: /* @__PURE__ */ parameters({
-    /** a user id OR user email address */
-    id: /* @__PURE__ */ string()
-  }, ["id"]),
-  body: null,
-  response: "bytes",
-  name: "staff.staff.photo"
-});
-function query4(input2 = {}, options) {
-  return call(QUERY4, input2, options);
-}
-var QUERY4 = /* @__PURE__ */ operation({
-  method: "GET",
-  path: "/api/staff/v1/people",
-  path_keys: [],
-  params: /* @__PURE__ */ parameters({
-    /**
-     * An optional search query to filter users by name or email. If both 'q' and 'filter'
-     * parameters are provided, 'filter' takes precedence.
-     */
-    q: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
-    /**
-     * An optional advanced search filter using Azure AD filter syntax. Provides more control
-     * over
-     * the search criteria and takes precedence over the 'q' parameter. Supports both Azure AD
-     * and
-     * Google providers.
-     */
-    filter: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
-    /**
-     * the next page of results, a google page token or graph api URI. Normally taken from the
-     * `Link` header of the previous response
-     */
-    next_page: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
-    /** a comma separated list of additional user fields to return (Office365 only) */
-    additional_fields: /* @__PURE__ */ nullable(
-      /* @__PURE__ */ array(/* @__PURE__ */ string())
-    )
-  }),
-  body: null,
-  response: /* @__PURE__ */ array(PlaceCalendarUser),
-  name: "staff.staff.query"
-});
-function show3(input2, options) {
-  return call(SHOW3, input2, options);
-}
-var SHOW3 = /* @__PURE__ */ operation({
-  method: "GET",
-  path: "/api/staff/v1/people/{id}",
-  path_keys: ["id"],
-  params: /* @__PURE__ */ parameters({
-    /** a user id OR user email address */
-    id: /* @__PURE__ */ string()
-  }, ["id"]),
-  body: null,
-  response: PlaceCalendarUser,
-  name: "staff.staff.show"
-});
-
 // libs/users/src/lib/staff.fn.ts
 var STAFF_ENDPOINT = "/api/staff/v1/people";
 var STAFF_PAGES_MAX = 20;
@@ -4101,11 +3924,11 @@ async function searchStaff(q, options = {}) {
     "organisation",
     "department"
   ];
-  const query5 = toQueryString(__spreadValues({
+  const query4 = toQueryString(__spreadValues({
     q,
     fields: [...fields, ...exclude_guests ? ["unmapped"] : []].join(",")
   }, exclude_guests ? { additional_fields: "userType" } : {}));
-  let url = `${STAFF_ENDPOINT}${q || exclude_guests ? "?" + query5 : ""}`;
+  let url = `${STAFF_ENDPOINT}${q || exclude_guests ? "?" + query4 : ""}`;
   const users = [];
   const visited = /* @__PURE__ */ new Set();
   const limit = 100;
@@ -4139,73 +3962,6 @@ async function searchStaff(q, options = {}) {
   }
   return users;
 }
-async function searchStaffByEmailPrefix(email_prefix) {
-  const escaped_prefix = email_prefix.replace(/'/g, "''");
-  const list = await staff_exports.query({ filter: `startsWith(mail,'${escaped_prefix}')` }).then(orThrow);
-  return list.map((item) => new StaffUser(item));
-}
-async function showStaff(id) {
-  return new StaffUser(await staff_exports.show({ id }).then(orThrow));
-}
-
-// libs/users/src/lib/user.pipe.ts
-var USER_LIST = [];
-var INFLIGHT_REQUESTS = /* @__PURE__ */ new Map();
-var EMPTY_USER2 = {};
-async function fetchUser(user_id, lookup_mode) {
-  if (lookup_mode === "email-prefix") {
-    const email_prefix = user_id.split("@")[0];
-    const [staff] = await searchStaffByEmailPrefix(email_prefix).catch(() => []);
-    return staff ? new User({ name: staff.name, email: user_id }) : EMPTY_USER2;
-  }
-  let user = await showStaff(user_id).catch(() => null);
-  if (user) {
-    USER_LIST.push(user);
-    return user;
-  }
-  user = await showGuest(user_id).catch(() => null);
-  if (user) {
-    USER_LIST.push(user);
-    return user;
-  }
-  return EMPTY_USER2;
-}
-var _UserPipe = class _UserPipe {
-  /**
-   * Get details of the user with the given ID
-   * @param user_id ID or Email of the user
-   * @param lookup_mode Whether to match the full ID or an email prefix
-   */
-  async transform(user_id, lookup_mode = "exact") {
-    if (!user_id)
-      return EMPTY_USER2;
-    if (lookup_mode === "exact") {
-      const user = USER_LIST.find(({ id, email }) => id === user_id || email === user_id);
-      if (user)
-        return user;
-    }
-    const lookup_key = `${lookup_mode}:${user_id}`;
-    const existing = INFLIGHT_REQUESTS.get(lookup_key);
-    if (existing)
-      return existing;
-    const request = fetchUser(user_id, lookup_mode).finally(() => INFLIGHT_REQUESTS.delete(lookup_key));
-    INFLIGHT_REQUESTS.set(lookup_key, request);
-    return request;
-  }
-};
-_UserPipe.\u0275fac = function UserPipe_Factory(__ngFactoryType__) {
-  return new (__ngFactoryType__ || _UserPipe)();
-};
-_UserPipe.\u0275pipe = /* @__PURE__ */ \u0275\u0275definePipe({ name: "user", type: _UserPipe, pure: true });
-var UserPipe = _UserPipe;
-(() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(UserPipe, [{
-    type: Pipe,
-    args: [{
-      name: "user"
-    }]
-  }], null, null);
-})();
 
 // libs/bookings/src/lib/request-body.ts
 var DEPTH_MAX = 32;
@@ -6075,14 +5831,14 @@ async function visible_category_ids() {
   const response = await loadAllPages(await asset_categories_exports.query({ limit: PAGE_LIMIT }).then(orThrowPage));
   return new Set(response.data.filter((item) => !(item == null ? void 0 : item.hidden)).map((item) => item.id));
 }
-async function queryAssetCategories(query5 = {}) {
-  if (query5.hidden === true)
-    return asset_categories_exports.query(query5).then(orThrowPage);
-  const _a = query5, { hidden } = _a, rest = __objRest(_a, ["hidden"]);
+async function queryAssetCategories(query4 = {}) {
+  if (query4.hidden === true)
+    return asset_categories_exports.query(query4).then(orThrowPage);
+  const _a = query4, { hidden } = _a, rest = __objRest(_a, ["hidden"]);
   return filter_hidden_items(await asset_categories_exports.query(rest).then(orThrowPage));
 }
-async function queryAssetTypes(query5 = {}) {
-  const _a = query5, { hidden } = _a, rest = __objRest(_a, ["hidden"]);
+async function queryAssetTypes(query4 = {}) {
+  const _a = query4, { hidden } = _a, rest = __objRest(_a, ["hidden"]);
   if (hidden === true)
     return asset_types_exports.query(rest).then(orThrowPage);
   const [response, visible_ids] = await Promise.all([
@@ -6094,33 +5850,33 @@ async function queryAssetTypes(query5 = {}) {
   });
 }
 var _GROUPS_CACHE = /* @__PURE__ */ new Map();
-async function queryAllAssetPages(query5 = {}) {
-  return loadAllPages(await assets_exports.query(__spreadProps(__spreadValues({}, query5), { limit: query5.limit || PAGE_LIMIT })).then(orThrowPage));
+async function queryAllAssetPages(query4 = {}) {
+  return loadAllPages(await assets_exports.query(__spreadProps(__spreadValues({}, query4), { limit: query4.limit || PAGE_LIMIT })).then(orThrowPage));
 }
-async function queryAssetGroupsExtended(query5 = {}) {
+async function queryAssetGroupsExtended(query4 = {}) {
   const cache_key = JSON.stringify({
-    zones: query5.zones || query5.zone_id || "",
-    category_id: query5.category_id || "",
-    q: query5.q || "",
-    type_id: query5.type_id || ""
+    zones: query4.zones || query4.zone_id || "",
+    category_id: query4.category_id || "",
+    q: query4.q || "",
+    type_id: query4.type_id || ""
   });
   if (_GROUPS_CACHE.has(cache_key)) {
     return _GROUPS_CACHE.get(cache_key);
   }
-  const zone_id = query5.zone_id || query5.zones || void 0;
-  const filters = { zone_id, q: query5.q || void 0 };
+  const zone_id = query4.zone_id || query4.zones || void 0;
+  const filters = { zone_id, q: query4.q || void 0 };
   const [types, assets] = await Promise.all([
     // Leaves out the types of hidden categories, such as desks
     queryAssetTypes(__spreadProps(__spreadValues({}, filters), {
-      category_id: query5.category_id || void 0
+      category_id: query4.category_id || void 0
     })),
-    queryAllAssetPages(__spreadProps(__spreadValues({}, filters), { type_id: query5.type_id || void 0 }))
+    queryAllAssetPages(__spreadProps(__spreadValues({}, filters), { type_id: query4.type_id || void 0 }))
   ]);
-  let groups2 = [...types.data];
-  if (query5.type_id) {
-    groups2 = groups2.filter((item) => item.id === query5.type_id);
+  let groups = [...types.data];
+  if (query4.type_id) {
+    groups = groups.filter((item) => item.id === query4.type_id);
   }
-  const visible_type_ids = new Set(groups2.map((item) => item.id));
+  const visible_type_ids = new Set(groups.map((item) => item.id));
   const assets_by_type = /* @__PURE__ */ new Map();
   for (const asset of assets.data) {
     if (!visible_type_ids.has(asset.asset_type_id))
@@ -6129,18 +5885,18 @@ async function queryAssetGroupsExtended(query5 = {}) {
     list2.push(asset);
     assets_by_type.set(asset.asset_type_id, list2);
   }
-  const list = groups2.map((group) => __spreadProps(__spreadValues({}, group), {
+  const list = groups.map((group) => __spreadProps(__spreadValues({}, group), {
     assets: assets_by_type.get(group.id) || []
   }));
   _GROUPS_CACHE.set(cache_key, list);
   setTimeout(() => _GROUPS_CACHE.delete(cache_key), 5 * 60 * 1e3);
   return list;
 }
-async function queryGroupAvailability(query5, ignore = []) {
+async function queryGroupAvailability(query4, ignore = []) {
   const ignored = new Set(ignore.map((id) => `${id}`));
   const [products, bookings] = await Promise.all([
-    queryAssetGroupsExtended(query5),
-    queryBookings(__spreadProps(__spreadValues({}, query5), { type: "asset-request" }))
+    queryAssetGroupsExtended(query4),
+    queryBookings(__spreadProps(__spreadValues({}, query4), { type: "asset-request" }))
   ]);
   const active_bookings = bookings.filter((_) => _.status !== "declined" && _.status !== "cancelled");
   return products.map((product) => __spreadProps(__spreadValues({}, product), {
@@ -6523,16 +6279,16 @@ var _AssetStateService = class _AssetStateService {
     this._removeLoading("[Rules]");
   }
   async _loadAvailableGroups({ zone, zone_id, date, duration, ignore }, building_id) {
-    const query5 = {
+    const query4 = {
       zones: zone || zone_id || building_id || "",
       period_start: getUnixTime(startOfMinute(date)),
       period_end: getUnixTime(endOfMinute(addMinutes(date, duration || 30))),
       type: "asset-request",
       rejected: false
     };
-    const key = JSON.stringify({ query: query5, ignore });
+    const key = JSON.stringify({ query: query4, ignore });
     const existing = this._available_group_requests.get(key);
-    const request = existing || queryGroupAvailability(query5, ignore).catch((e) => {
+    const request = existing || queryGroupAvailability(query4, ignore).catch((e) => {
       console.error(e);
       return [];
     });
@@ -7953,11 +7709,11 @@ async function checkRecurringClashes(event, settings, dialog) {
 }
 function eventSaveQuery(event, value, spaces, options) {
   var _a, _b, _c, _d, _e;
-  const query5 = event.id ? {
+  const query4 = event.id ? {
     system_id: ((_a = event == null ? void 0 : event.resources[0]) == null ? void 0 : _a.id) || ((_b = event == null ? void 0 : event.system) == null ? void 0 : _b.id) || ((_c = spaces[0]) == null ? void 0 : _c.id)
   } : {};
   if (options.notify_new_attendees_only)
-    query5.notify_existing_attendees = false;
+    query4.notify_existing_attendees = false;
   const user_email = ((_e = (_d = currentUser()) == null ? void 0 : _d.email) == null ? void 0 : _e.toLowerCase()) || "";
   const source_calendar = event.calendar || event.host || event.creator || value.calendar || value.creator;
   const target_calendar = value.host || value.creator;
@@ -7968,8 +7724,8 @@ function eventSaveQuery(event, value, spaces, options) {
     return ((_a2 = _ == null ? void 0 : _.toLowerCase) == null ? void 0 : _a2.call(_)) === user_email;
   });
   if ((is_owner && !options.ignore_owner || options.force_calendar) && query_calendar)
-    query5.calendar = query_calendar;
-  return query5;
+    query4.calendar = query_calendar;
+  return query4;
 }
 function isPermissionError(error) {
   const api_error = error;
@@ -8090,7 +7846,6 @@ var _EventFormService = class _EventFormService extends AsyncHandler {
     this._calendar = inject(CalendarService);
     this._dialog = inject(Dialog);
     this._injector = inject(Injector);
-    this._user_pipe = new UserPipe();
     this._view = signal(
       "form",
       ...ngDevMode ? [{ debugName: "_view" }] : (
@@ -8760,7 +8515,7 @@ var _EventFormService = class _EventFormService extends AsyncHandler {
         order.notes = this._model().catering_notes;
         order.charge_code = this._model().catering_charge_code;
       }
-      const query5 = eventSaveQuery(event, raw_value, spaces, {
+      const query4 = eventSaveQuery(event, raw_value, spaces, {
         notify_new_attendees_only,
         ignore_owner,
         force_calendar
@@ -8799,7 +8554,7 @@ var _EventFormService = class _EventFormService extends AsyncHandler {
         }),
         assets: processed_assets,
         extension_data: ext
-      })), query5).catch(on_error);
+      })), query4).catch(on_error);
       const date_end = all_day_period.date_end || all_day_period.date + all_day_period.duration * 60 * 1e3;
       const saved_resources = created_event.resources || [];
       const resolved_resources = this._resolveResourceResponses(space_list, saved_resources);
@@ -8985,12 +8740,17 @@ var _EventFormService = class _EventFormService extends AsyncHandler {
     await this._whenSettled(this._booking_rules_resource);
     return checkSpaceRules(this._org, spaces, { date, duration, host: new User(user) }, this.booking_rules());
   }
+  /**
+   * The user whose groups the booking rules check. Another host is read
+   * from the engine users API, because only the engine user has the
+   * PlaceOS groups that the rule conditions name.
+   */
   async _bookingRulesHost(host) {
     const current_user = currentUser();
     if (this._settings.get("app.events.force_current_user_for_booking_rules") === true || host === current_user.email) {
       return current_user;
     }
-    return this._user_pipe.transform(host).catch(() => ({ email: host, name: host }));
+    return users_exports.show({ id: host }).then(orThrow).catch(() => ({ email: host, name: host }));
   }
   /** Check for clashing events in a recurring event series. */
   _checkRecurringClashes(event) {
@@ -9010,7 +8770,7 @@ var _EventFormService = class _EventFormService extends AsyncHandler {
     }
     return { setup, breakdown };
   }
-  async _performBooking(event, query5) {
+  async _performBooking(event, query4) {
     var _a, _b, _c, _d, _e, _f, _g, _h;
     this._updateVisitorList(event.attendees);
     const old_system = ((_a = event.old_system) == null ? void 0 : _a.id) || ((_b = event.old_system) == null ? void 0 : _b.email) || ((_c = event.resources[0]) == null ? void 0 : _c.email);
@@ -9026,7 +8786,7 @@ var _EventFormService = class _EventFormService extends AsyncHandler {
       // Native recurrence needs weekday indices and millisecond dates.
       recurrence: event.recurrence,
       status: this._settings.get("app.bookings.no_approval") === true && currentUserCanApprove() ? "approved" : "tentative"
-    }))).then((_) => newCalendarEventFromBooking(_)) : saveEvent(event, query5);
+    }))).then((_) => newCalendarEventFromBooking(_)) : saveEvent(event, query4);
   }
   /** Snapshot the loaded event to detect edits that only add attendees. */
   _setInitialEvent(value) {
@@ -12790,5 +12550,5 @@ export {
   burnInOffset,
   PanelStateService
 };
-//# debugId=6b333a3a-e628-5602-926c-5a3b733a7f57
-//# sourceMappingURL=chunk-FGBJSA3L.js.map
+//# debugId=839dfd84-94ae-5319-b0b2-33530a693244
+//# sourceMappingURL=chunk-FDWMDHQ3.js.map
