@@ -36,6 +36,18 @@ describe('conciergeProtectedIdSources', () => {
         ]);
     });
 
+    it('should read desks that the API gives as a JSON string', async () => {
+        vi.mocked(metadata.show).mockResolvedValue(
+            showReply('desks', JSON.stringify([{ id: 'desk-1' }])),
+        );
+
+        const desks = await conciergeProtectedIdSources(level, 'org-1').desks();
+
+        expect(desks).toEqual([
+            { id: 'desk-1', kind: 'desk', label: 'desk-1' },
+        ]);
+    });
+
     it('should protect only the map area points of interest on the level', async () => {
         vi.mocked(metadata.show).mockResolvedValue(
             showReply('points-of-interest', {

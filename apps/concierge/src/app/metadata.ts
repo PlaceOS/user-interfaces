@@ -6,7 +6,8 @@ export { jsonList, toJsonValue } from '@placeos/common';
 /**
  * The metadata `name` of the zone, system or user `id`. Rejects when the request fails.
  * When the item has no metadata with this name, it gives an empty metadata with
- * `details` set to `{}`, as `showMetadata` of 6.x did.
+ * `details` set to `{}`, as `showMetadata` of 6.x did. A JSON string `details`
+ * is parsed, as 6.x did.
  */
 export async function showMetadata(
     id: string,
@@ -23,8 +24,22 @@ export async function showMetadata(
         updated_at: 0,
         created_at: 0,
         ...item,
-        details: item?.details ?? {},
+        details: parseDetails(item?.details),
     };
+}
+
+/**
+ * The API can give `details` as a JSON string. 6.x parsed it, and 7.x gives the
+ * string, so this parses it. A string that is not JSON stays as it is.
+ */
+function parseDetails(details: JsonValue | undefined): JsonValue {
+    if (typeof details !== 'string') return details ?? {};
+    try {
+        const parsed: JsonValue = JSON.parse(details);
+        return parsed ?? {};
+    } catch {
+        return details || {};
+    }
 }
 
 /**

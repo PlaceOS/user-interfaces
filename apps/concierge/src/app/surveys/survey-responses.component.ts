@@ -275,7 +275,7 @@ export class SurveyResponsesComponent extends AsyncHandler implements OnInit {
             };
         });
         const paged = [];
-        survey.pages.forEach((p) => {
+        (survey.pages ?? []).forEach((p) => {
             const t = { title: p.title, responses: [] };
             p.question_order.forEach((q) => t.responses.push(mapping[q]));
             paged.push(t);

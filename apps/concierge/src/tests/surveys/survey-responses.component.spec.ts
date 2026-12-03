@@ -83,6 +83,11 @@ describe('SurveyResponsesComponent', () => {
         ]);
     });
 
+    it('should give no pages when the survey has no pages', () => {
+        survey.set(mockData(Survey, { id: 1, pages: null }));
+        expect(spectator.component.paged_responses()).toEqual([]);
+    });
+
     it('should download the answers with their questions as a CSV file', async () => {
         const downloads = captureDownloads();
         try {
