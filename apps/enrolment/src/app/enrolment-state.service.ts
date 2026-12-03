@@ -9,7 +9,7 @@ import {
     patchSignalModel,
 } from '@placeos/common';
 import { checkinEventGuest, showEvent } from '@placeos/events';
-import { setToken } from '@placeos/ts-client';
+import { setToken, showMetadata } from '@placeos/ts-client';
 import { showGuest, updateGuest } from '@placeos/users';
 import { getUnixTime } from 'date-fns';
 
@@ -69,6 +69,7 @@ export class EnrolmentStateService {
     private _event_id = signal('');
     private _guest_id = signal('');
     private _booking_id = signal('');
+    private _vip_building_id = '';
     private _view = signal<EnrolmentView>('error');
     private _is_vip = signal(false);
 
@@ -227,6 +228,11 @@ export class EnrolmentStateService {
         if (user && getUnixTime(Date.now()) <= data.exp) {
             if (booking_id) {
                 this._is_vip.set(true);
+                this._vip_building_id =
+                    user.r.find(
+                        (id) =>
+                            typeof id === 'string' && id.startsWith('zone-'),
+                    ) || '';
                 this._booking_id.set(booking_id);
             } else {
                 this._event_id.set(event_id);
@@ -246,6 +252,7 @@ export class EnrolmentStateService {
             const vip_data = this.vip_form.getRawValue();
             if (!vip_data.vip_full_name?.trim())
                 throw new Error('Please enter the VIP’s full name.');
+            await this._checkConfirmationWindow(booking);
             await updateBooking(booking.id, {
                 extension_data: {
                     vip_confirmed: true,
@@ -268,6 +275,32 @@ export class EnrolmentStateService {
             });
             this._view.set('complete');
         });
+    }
+
+    private async _checkConfirmationWindow(booking: Booking) {
+        if (!this._vip_building_id)
+            throw new Error(
+                'The building for this invitation is missing. Please contact your host.',
+            );
+        const metadata = await showMetadata(
+            this._vip_building_id,
+            'enrolment_app',
+        );
+        const settings = metadata.details['vip_confirmation'] ?? {};
+        const minutes = settings.closes_before_minutes ?? 60;
+        if (!Number.isSafeInteger(minutes) || minutes < 0)
+            throw new Error(
+                'The confirmation deadline is misconfigured. Please contact your host.',
+            );
+        if (booking.booking_start - getUnixTime(Date.now()) < minutes * 60) {
+            const deadline = new Date(
+                (booking.booking_start - minutes * 60) * 1000,
+            );
+            throw new Error(
+                settings.closed_message?.trim() ||
+                    `The deadline for confirming this appointment was ${deadline.toLocaleString()} (your local time). Please contact your host.`,
+            );
+        }
     }
 
     private _checkEvent(event: CalendarEvent) {

@@ -31,6 +31,17 @@ Settings for the app are configured in Backoffice as Zone metadata under the `ap
 }
 ```
 
+## VIP visit confirmation
+
+On the visit's **building zone**, edit the **enrolment_app** metadata. Put `vip_confirmation` at the top level of the metadata details. The VIP invitation identifies the building and permits the assistant to read its metadata.
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `vip_confirmation.closes_before_minutes` | integer | 60 | Minimum preparation time before the appointment, in minutes. The exact deadline is accepted. Set to 0 to accept confirmations until the appointment starts. Invitations can be confirmed as soon as they arrive. |
+| `vip_confirmation.closed_message` | string | Deadline and instruction to contact the host | Message displayed when the deadline has passed. You can include a contact number. |
+
+Confirmation saves the form and the booking's `vip_confirmed` marker together. The VIP Visitor Automation driver handles the resulting booking change and provisions Planner. Concierge records physical arrival separately. The Staff API tenant setting `early_checkin` applies to physical booking check-in and is measured in seconds.
+
 ## Branding
 
 Both logo settings accept an icon object with an image URL. The logo is shown in the coloured header bar at the top of the page — `logo_dark` is used with the normal (light) theme and `logo_light` is used when the dark theme is active.
