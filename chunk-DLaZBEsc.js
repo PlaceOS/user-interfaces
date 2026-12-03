@@ -1,1 +1,0 @@
-import{t as Io}from"./main-O26RW5KR.js";function n(){Io(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
