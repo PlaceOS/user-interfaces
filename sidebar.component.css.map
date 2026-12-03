@@ -1,7 +1,7 @@
 {
   "version": 3,
   "sources": ["sidebar.component.ts"],
-  "sourcesContent": ["\n            [sidebar],\n            [header] {\n                transition: width 200ms;\n            }\n\n            @media (prefers-reduced-motion: reduce) {\n                [sidebar],\n                [header] {\n                    transition: none;\n                }\n            }\n        "],
-  "mappings": "AACY,CAAA,kBAEI,WAAA,MAAA,GACJ,CAEA,OAAA,uBAAA,QACI,CAAA,kBAEI,WAAA,IACJ,CACJ",
+  "sourcesContent": ["\n            [sidebar],\n            [header] {\n                transition: width 200ms;\n            }\n\n            /* Name under each icon of the collapsed sidebar. Touch screens\n               cannot hover, so the tooltips do not show there. */\n            [rail-label] {\n                display: block;\n                max-width: 100%;\n                overflow: hidden;\n                text-overflow: ellipsis;\n                white-space: nowrap;\n                font-size: 0.6875rem;\n                line-height: 1rem;\n                text-align: center;\n            }\n\n            @media (prefers-reduced-motion: reduce) {\n                [sidebar],\n                [header] {\n                    transition: none;\n                }\n            }\n        "],
+  "mappings": "AACY,CAAA,kBAEI,WAAA,MAAA,GACJ,CAIA,CAAA,YACI,QAAA,MACA,UAAA,KACA,SAAA,OACA,cAAA,SACA,YAAA,OACA,UAAA,SACA,YAAA,KACA,WAAA,MACJ,CAEA,OAAA,uBAAA,QACI,CAAA,kBAEI,WAAA,IACJ,CACJ",
   "names": []
 }
