@@ -1,7 +1,7 @@
 import { Injectable, computed, effect, resource, signal } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { email, form, required, validate } from '@angular/forms/signals';
-import { checkinBooking, showBooking, updateBooking } from '@placeos/bookings';
+import { showBooking, updateBooking } from '@placeos/bookings';
 import {
     Booking,
     CalendarEvent,
@@ -237,46 +237,35 @@ export class EnrolmentStateService {
         }
     }
 
-    public async updateVipDetails() {
-        await this._submit('Updating your details...', () =>
-            this._saveVipDetails(),
-        );
-    }
-
-    private async _saveVipDetails() {
-        this.vip_form.markAllAsTouched();
-        const booking = this._vip_booking.value();
-        if (!booking) throw new Error('Your booking could not be retrieved.');
-        const vip_data = this.vip_form.value;
-        await updateBooking(booking.id, {
-            extension_data: {
-                ...booking.extension_data,
-                vip_title: vip_data.vip_title,
-                vip_full_name: vip_data.vip_full_name,
-                vip_contact_number: vip_data.vip_contact_number,
-                assistant_name: vip_data.assistant_name,
-                assistant_contact_number: vip_data.assistant_contact_number,
-                protocol_officer_name: vip_data.protocol_officer_name,
-                protocol_officer_contact_number:
-                    vip_data.protocol_officer_contact_number,
-                vehicle_plate_number: vip_data.vehicle_plate_number,
-                vehicle_plate_type: vip_data.vehicle_plate_type,
-                beverage_preference: vip_data.beverage_preference,
-                beverage_notes:
-                    vip_data.beverage_preference === 'custom'
-                        ? vip_data.beverage_notes
-                        : '',
-            },
-        });
-    }
-
-    public async checkinVip() {
-        await this._submit('Checking you in...', async () => {
+    public async confirmVip() {
+        await this._submit('Confirming your visit...', async () => {
+            this.vip_form.markAllAsTouched();
             const booking = this._vip_booking.value();
             if (!booking)
                 throw new Error('Your booking could not be retrieved.');
-            if (this.vip_form.dirty) await this._saveVipDetails();
-            await checkinBooking(booking.id, true);
+            const vip_data = this.vip_form.getRawValue();
+            if (!vip_data.vip_full_name?.trim())
+                throw new Error('Please enter the VIP’s full name.');
+            await updateBooking(booking.id, {
+                extension_data: {
+                    vip_confirmed: true,
+                    vip_title: vip_data.vip_title,
+                    vip_full_name: vip_data.vip_full_name,
+                    vip_contact_number: vip_data.vip_contact_number,
+                    assistant_name: vip_data.assistant_name,
+                    assistant_contact_number: vip_data.assistant_contact_number,
+                    protocol_officer_name: vip_data.protocol_officer_name,
+                    protocol_officer_contact_number:
+                        vip_data.protocol_officer_contact_number,
+                    vehicle_plate_number: vip_data.vehicle_plate_number,
+                    vehicle_plate_type: vip_data.vehicle_plate_type,
+                    beverage_preference: vip_data.beverage_preference,
+                    beverage_notes:
+                        vip_data.beverage_preference === 'custom'
+                            ? vip_data.beverage_notes
+                            : '',
+                },
+            });
             this._view.set('complete');
         });
     }
@@ -295,6 +284,11 @@ export class EnrolmentStateService {
             return this.setError('cancelled');
         }
         const ext = booking.extension_data || {};
+        if (ext.vip_confirmed === true) {
+            this._view.set('complete');
+            this._loading.set('');
+            return;
+        }
         const guest = booking.attendees.find(
             (attendee) =>
                 attendee.email?.toLowerCase() ===
