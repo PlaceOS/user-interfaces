@@ -370,6 +370,23 @@ describe('ExploreWayfindingService', () => {
         expect(service.overview()).toBe(false);
         expect(drawn()).toEqual([]);
     });
+
+    it('shows the level of the place when the directions close', async () => {
+        localStorage.setItem('KIOSK.level', 'l1');
+        localStorage.setItem('KIOSK.location', 'kiosk-spot');
+        const { service } = spectator;
+        await service.directionsTo({
+            level_id: 'l0',
+            location: 'room-1',
+            name: 'Room 1',
+        });
+        // The route shows from the start level
+        expect(level()?.id).toBe('l1');
+
+        service.close();
+        expect(service.active()).toBe(false);
+        expect(level()?.id).toBe('l0');
+    });
 });
 
 describe('routeArrows', () => {

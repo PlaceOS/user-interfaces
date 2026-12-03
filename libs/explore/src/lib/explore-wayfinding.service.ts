@@ -280,6 +280,19 @@ export class ExploreWayfindingService {
         this._reset('route');
     }
 
+    /**
+     * Close the directions, and show the level of the place they went to.
+     * The map shows the start level during a route, so without this the
+     * place can stay on a level that is not on show.
+     */
+    public close() {
+        const end = this.variant() === 'route' ? this._end() : null;
+        this.clear();
+        if (end && end.level_id !== this._state.level()?.id) {
+            this._state.setLevel(end.level_id);
+        }
+    }
+
     /** Wait for the user to pick a start, and load the points to pick from */
     private async _startPicking(request: number) {
         this.status.set('picking');

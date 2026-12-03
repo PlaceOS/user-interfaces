@@ -78,6 +78,10 @@ test.describe('Wayfinding directions', () => {
         await expect(panel).toBeHidden();
         await expect(page.locator('explore-route-overview')).toBeHidden();
         await expect(route_lines).toHaveCount(0);
+        // The map goes back to the level of the Studio
+        await expect(page.locator('explore-map-controls')).toContainText(
+            'Level 1',
+        );
     });
 
     test('starts from a point that the user picks with the keyboard', async ({

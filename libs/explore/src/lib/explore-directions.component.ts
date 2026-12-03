@@ -73,7 +73,7 @@ interface StepGroup {
                     close
                     class="flex-none"
                     [attr.aria-label]="'COMMON.CLOSE' | translate"
-                    (click)="wayfinding.clear()"
+                    (click)="wayfinding.close()"
                 >
                     <icon>close</icon>
                 </button>
