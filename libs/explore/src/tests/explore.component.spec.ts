@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
@@ -7,6 +7,7 @@ import { MockProvider } from 'ng-mocks';
 import { of } from 'rxjs';
 
 import { Dialog } from '@angular/cdk/dialog';
+import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { SpacePipe } from 'libs/events/src/lib/space.pipe';
 import { SpacesService } from 'libs/events/src/lib/spaces.service';
 import { ExploreDesksService } from '../lib/explore-desks.service';
@@ -16,6 +17,41 @@ import { ExploreStateService } from '../lib/explore-state.service';
 import { ExploreWayfindingService } from '../lib/explore-wayfinding.service';
 import { ExploreZonesService } from '../lib/explore-zones.service';
 import { ExploreComponent } from '../lib/explore.component';
+
+/** Services of Explore, as mocks */
+function providers() {
+    return [
+        MockProvider(ExploreStateService, {
+            level: signal(''),
+            positions: { zoom: 1, center: { x: 0.5, y: 0.5 } },
+            setLevel: vi.fn(),
+            setFeatures: vi.fn(),
+            setPositions: vi.fn(),
+        } as never),
+        MockProvider(SettingsService, {
+            get: vi.fn(),
+            signal: vi.fn(() => signal(undefined)),
+        }),
+        MockProvider(OrganisationService, {
+            active_region: signal(null),
+            active_building: signal(null),
+            buildings: [],
+            levelsForBuilding: vi.fn(() => []),
+        } as never),
+        MockProvider(SpacesService, { initialised: signal(true) }),
+        MockProvider(Dialog, { closeAll: vi.fn() }),
+        MockProvider(ExploreWayfindingService, {
+            clear: vi.fn(),
+            directionsTo: vi.fn(),
+            showLevel: vi.fn(),
+        } as Partial<ExploreWayfindingService>),
+        MockProvider(Router, { navigate: vi.fn() }),
+        {
+            provide: ActivatedRoute,
+            useValue: { queryParamMap: of(convertToParamMap({})) },
+        },
+    ];
+}
 
 describe('ExploreComponent', () => {
     let spectator: Spectator<ExploreComponent>;
@@ -40,36 +76,7 @@ describe('ExploreComponent', () => {
                 },
             ],
         ],
-        providers: [
-            MockProvider(ExploreStateService, {
-                level: signal(''),
-                positions: { zoom: 1, center: { x: 0.5, y: 0.5 } },
-                setLevel: vi.fn(),
-                setFeatures: vi.fn(),
-                setPositions: vi.fn(),
-            } as never),
-            MockProvider(SettingsService, {
-                get: vi.fn(),
-                signal: vi.fn(() => signal(undefined)),
-            }),
-            MockProvider(OrganisationService, {
-                active_region: signal(null),
-                active_building: signal(null),
-                buildings: [],
-                levelsForBuilding: vi.fn(() => []),
-            } as never),
-            MockProvider(SpacesService, { initialised: signal(true) }),
-            MockProvider(Dialog, { closeAll: vi.fn() }),
-            MockProvider(ExploreWayfindingService, {
-                clear: vi.fn(),
-                directionsTo: vi.fn(),
-            } as Partial<ExploreWayfindingService>),
-            MockProvider(Router, { navigate: vi.fn() }),
-            {
-                provide: ActivatedRoute,
-                useValue: { queryParamMap: of(convertToParamMap({})) },
-            },
-        ],
+        providers: providers(),
     });
 
     beforeEach(() => {
@@ -91,11 +98,13 @@ describe('ExploreComponent', () => {
     it('should return to the start page and kiosk level after the reset delay', () => {
         spectator = createComponent();
         const state = spectator.inject(ExploreStateService);
+        const wayfinding = spectator.inject(ExploreWayfindingService);
         localStorage.setItem('KIOSK.level', 'lvl-kiosk');
         spectator.component.onMouse();
         vi.advanceTimersByTime(spectator.component.reset_delay * 1000);
         expect(spectator.inject(Router).navigate).toHaveBeenCalledWith(['/']);
-        expect(state.setLevel).toHaveBeenCalledWith('lvl-kiosk');
+        // By wayfinding, which also goes back to the building of the level
+        expect(wayfinding.showLevel).toHaveBeenCalledWith('lvl-kiosk');
         expect(state.setPositions).toHaveBeenCalledWith(1, { x: 0.5, y: 0.5 });
         expect(spectator.inject(Dialog).closeAll).toHaveBeenCalled();
     });
@@ -266,5 +275,78 @@ describe('ExploreComponent', () => {
         spectator.component.onMouse();
         vi.advanceTimersByTime(spectator.component.reset_delay * 1000);
         expect(spectator.inject(Router).navigate).not.toHaveBeenCalled();
+    });
+});
+
+describe('ExploreComponent with its template', () => {
+    let spectator: Spectator<ExploreComponent>;
+    const outdoor = signal(false);
+    // The real template, with its child components left as plain elements
+    const createWithTemplate = createComponentFactory({
+        component: ExploreComponent,
+        detectChanges: false,
+        overrideComponents: [
+            [
+                ExploreComponent,
+                {
+                    set: {
+                        imports: [TranslatePipe],
+                        schemas: [NO_ERRORS_SCHEMA],
+                        providers: [
+                            MockProvider(ExploreSpacesService),
+                            MockProvider(ExploreDesksService),
+                            MockProvider(ExploreZonesService),
+                            MockProvider(ExploreParkingService),
+                            MockProvider(SpacePipe),
+                        ],
+                    },
+                },
+            ],
+        ],
+        providers: [
+            ...providers(),
+            MockProvider(ExploreStateService, {
+                level: signal(''),
+                positions: { zoom: 1, center: { x: 0.5, y: 0.5 } },
+                map_url: signal(''),
+                map_styles: signal({}),
+                map_positions: signal(null),
+                map_features: signal([]),
+                map_actions: signal([]),
+                map_labels: signal([]),
+                setLevel: vi.fn(),
+                setFeatures: vi.fn(),
+                setPositions: vi.fn(),
+            } as never),
+            MockProvider(ExploreWayfindingService, {
+                outdoor,
+                outdoor_view: signal({ overlays: [], lines: [] }),
+                map_covered: signal(false),
+                lines: signal([]),
+                picking: signal(false),
+                pick_actions: [],
+                overview: signal(false),
+                stack: signal(null),
+                active: signal(false),
+                enabled: signal(false),
+                kiosk_level: '',
+            } as never),
+        ],
+    });
+
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    it('shows the street map view while the route is outside', () => {
+        outdoor.set(false);
+        spectator = createWithTemplate();
+        spectator.detectChanges();
+        expect(spectator.query('explore-outdoor-view')).toBeNull();
+        outdoor.set(true);
+        spectator.detectChanges();
+        expect(spectator.query('explore-outdoor-view')).not.toBeNull();
+        outdoor.set(false);
+        spectator.detectChanges();
+        expect(spectator.query('explore-outdoor-view')).toBeNull();
     });
 });

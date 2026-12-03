@@ -12,7 +12,10 @@ import { NavPoint } from './types';
 
 /** Most exits of each building that a route between buildings compares */
 export const MAX_CAMPUS_EXITS = 16;
-/** Longest walk outside between two buildings, in metres */
+/**
+ * Furthest apart two exits can be in a straight line for a walk between
+ * them, in metres. A walk along the walkways can be longer.
+ */
 export const MAX_OUTDOOR_M = 3000;
 
 /** Route from a place in a building to one of its exits */
@@ -69,9 +72,8 @@ export function campusRoute(
     if (!outs.length) return null;
     // Routes from the place to the exits, which reverse to the routes in
     const ins = exitRoutes(to_building, to, options);
-    const walk =
-        (network && walkAlong(network, outs, ins, options)) ||
-        straightWalk(outs, ins);
+    const along = network && walkAlong(network, outs, ins, options);
+    const walk = along || straightWalk(outs, ins);
     if (!walk) return null;
     const { out, path, outside_m } = walk;
     const inward = reverseRoute(walk.in.route);
@@ -83,6 +85,7 @@ export function campusRoute(
         to_level_id: walk.in.level_id,
         path,
         distance_m: outside_m,
+        ...(along ? {} : { straight: true }),
     };
     return {
         legs: [...out.route.legs, ...inward.legs],

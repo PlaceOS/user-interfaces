@@ -1,8 +1,8 @@
 # wayfinding
 
 Routes between places in a PlaceOS building, and step by step directions
-for them. The routing code is framework-free and has no dependencies, so
-it does not pull in three.js. `metadata.ts` loads and saves the data with
+for them. The routing code is framework-free and does not pull in
+three.js. The walkway loader imports its tile decoders on first use. `metadata.ts` loads and saves the data with
 the PlaceOS client. Angular hosts wrap it.
 
 Each level keeps its data in the zone metadata entry `wayfinding`
@@ -36,29 +36,32 @@ Files:
 - `directions.ts`: turns a route into steps.
 - `geo.ts`: building locations, map positions on the earth, and distances.
 - `campus.ts`: `campusRoute` finds routes between two buildings. It finds
-  the routes from the start to the nearest exits of its building, and from
-  the end to the nearest exits of the other building, in one search each.
-  The pair of exits with the shortest walk in all wins. With an
-  `OutdoorNetwork`, the walk outside follows the walkways. Without one, or
-  when the walkways do not join the exits, the walk is a straight line. Exits
-  more than `MAX_OUTDOOR_M` apart in a straight line are not used.
+  the routes from the start to the nearest `MAX_CAMPUS_EXITS` exits of its
+  building, and from the end to the nearest exits of the other building, in
+  one search each. The pair of exits with the shortest walk in all wins. An
+  exit is used only when an exit of the other building is at most
+  `MAX_OUTDOOR_M` away in a straight line. With an `OutdoorNetwork`, the walk
+  outside follows the walkways. Without one, or when the walkways do not
+  join the exits, the walk is a straight line, marked `straight`, and the
+  steps give its distance as approximate.
 - `tiles.ts`: `loadWalkways` reads the walkways of an area from the
   OpenFreeMap vector tiles (the `transportation` layer of the OpenMapTiles
   schema, at zoom 14). Walkways are footpaths, steps, streets that people
   can walk along, and the edges of pedestrian areas. Motorways, slip roads
-  and roads closed to people on foot are left out. An area is at most
-  `MAX_TILES` tiles, about 4 km square. The tile decoders
-  (`@mapbox/vector-tile` and `pbf`) load on first use.
+  and roads closed to people on foot are left out. For an area that needs
+  more than `MAX_TILES` tiles, `loadWalkways` gives no walkways. It fails when
+  a tile does not load, as a network with gaps gives wrong walks. The tile
+  decoders (`@mapbox/vector-tile` and `pbf`) load on first use.
 - `outdoor.ts`: `OutdoorNetwork` joins walkways into a network and finds the
   shortest walk between exits with A\*. The tiles do not join all lines that
   meet, so the network also joins:
-  - the ends of lines cut at tile edges, within 2 m
-  - a dead end to a line within 1 m, where a path meets the side of a street
-  - paths at a pedestrian area to its edge, as people walk across the area
-  An exit joins the nearest line of each of the 3 nearest parts of the
-  network, within `WALKWAY_SNAP_M`. Exits within 60 m also have a straight
-  walk between them. A step free route does not use steps. A network has at
-  most `MAX_WALKWAY_NODES` points.
+    - the ends of lines cut at tile edges, within 2 m
+    - a dead end to a line within 1 m, where a path meets the side of a street
+    - paths at a pedestrian area to its edge, as people walk across the area
+
+    An exit joins the nearest line of each of the 3 nearest parts of the
+    network, within `WALKWAY_SNAP_M`. A step free route does not use steps. A
+    network has at most `MAX_WALKWAY_NODES` points.
 
 Users:
 
@@ -87,14 +90,17 @@ Users:
   copied to `assets/maplibre/` by the build of each app that shows the map.
   Explore loads the walkways for 250 m around the levels of the two
   buildings, and keeps the network for the next route between them. When the
-  walkways do not load in 5 seconds, the walk outside is a straight line.
+  walkways do not all load in 5 seconds, Explore stops the requests and does
+  not keep the network. The walk outside is then a straight line.
   Tests and other apps can give other walkways with the `WAYFINDING_WALKWAYS`
   token.
   In Concierge, the wayfinding page of a level sets its place. Type the
-  latitude, longitude and bearing, or show the level on the street map:
+  latitude, longitude and bearing (a value out of range is not kept, and
+  shows an error), or show the level on the street map:
   drag the plan to move it, and drag the round handle to turn it. "Put the
-  plan at the map centre" places a level that has no place yet. Each drag is
-  one step for Undo.
+  plan at the map centre" puts the plan at the centre of the street map
+  view. Use it to place a level that has no place yet, or to move a plan. Each drag is one step for
+  Undo.
 
 The setting `explore.wayfinding` turns on both users.
 

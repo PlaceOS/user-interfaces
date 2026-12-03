@@ -324,4 +324,33 @@ describe('WayfindingPageComponent', () => {
             .calls[0];
         expect(parseLevelNavData(form.details)?.geo).toEqual(placement);
     });
+
+    it('counts a place still being typed as unsaved, and flags a value out of range', async () => {
+        await mount();
+        const { component } = spectator;
+        await component.generate();
+        component.setGeo('lat', '10');
+        await component.save();
+        expect(component.unsaved()).toBe(false);
+        // As the input event of the field does
+        component.geo_typing.set(true);
+        expect(component.hasUnsavedChanges()).toBe(true);
+        component.setGeo('lat', '91');
+        expect(component.geo_error()).toBe('lat');
+        expect(component.geo()?.lat).toBe(10);
+        expect(component.unsaved()).toBe(false);
+        component.setGeo('lat', '20');
+        expect(component.geo_error()).toBeNull();
+    });
+
+    it('keeps each change of a place field as one step for Undo', async () => {
+        await mount();
+        const { component } = spectator;
+        await component.generate();
+        component.setGeo('lat', '10');
+        component.setGeo('lat', '20');
+        expect(component.dirty()).toBe(true);
+        component.undo();
+        expect(component.geo()?.lat).toBe(10);
+    });
 });

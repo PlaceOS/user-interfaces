@@ -6,7 +6,7 @@ import { Walkway } from './outdoor';
 export const WALKWAY_TILES_URL = 'https://tiles.openfreemap.org/planet';
 /** Zoom of the tiles read. The most detailed zoom of OpenMapTiles has every path. */
 const ZOOM = 14;
-/** Most tiles read for one area, about 4 km square at the equator */
+/** Most tiles read for one area. A tile at zoom 14 is 2.4 km wide at the equator, less away from it. */
 export const MAX_TILES = 16;
 
 /** An area on the earth, in degrees */
@@ -206,63 +206,68 @@ export function walkwaysFromTile(
     return walkways;
 }
 
-/** URL template and most detailed zoom of each TileJSON, loaded once */
-const SOURCES = new Map<string, Promise<{ url: string; zoom: number }>>();
+/**
+ * URL template and most detailed zoom of the tiles, kept once loaded. Each
+ * load uses the signal of its caller, so one route that stops does not
+ * stop another.
+ */
+let source: { url: string; zoom: number } | null = null;
 
-function tileSource(tilejson_url: string) {
-    let source = SOURCES.get(tilejson_url);
-    if (!source) {
-        source = fetch(tilejson_url)
-            .then((response) => {
-                if (!response.ok) throw new Error(`${response.status}`);
-                return response.json();
-            })
-            .then((json: { tiles?: string[]; maxzoom?: number }) => {
-                const url = json.tiles?.[0];
-                if (!url) throw new Error('No tiles');
-                return { url, zoom: Math.min(ZOOM, json.maxzoom ?? ZOOM) };
-            });
-        // A failed load can try again on the next route
-        source.catch(() => SOURCES.delete(tilejson_url));
-        SOURCES.set(tilejson_url, source);
-    }
+async function tileSource(signal?: AbortSignal) {
+    if (source) return source;
+    const response = await fetch(WALKWAY_TILES_URL, { signal });
+    if (!response.ok) throw new Error(`${response.status}`);
+    const json: { tiles?: string[]; maxzoom?: number } = await response.json();
+    const url = json.tiles?.[0];
+    if (!url) throw new Error('No tiles');
+    source = { url, zoom: Math.min(ZOOM, json.maxzoom ?? ZOOM) };
     return source;
 }
 
+/** Most bytes in one tile. A tile with walkways is about 150 kB. */
+const MAX_TILE_BYTES = 4_000_000;
+
 /**
- * Walkways in an area, read from vector tiles. Answers no walkways when the
- * area needs more than `MAX_TILES` tiles. A tile that does not load is left
- * out. The tile decoders load on first use.
+ * Walkways in an area, read from the OpenFreeMap vector tiles. Answers no
+ * walkways when the area needs more than `MAX_TILES` tiles. Fails when a
+ * tile does not load or is larger than `MAX_TILE_BYTES`, as a network with
+ * gaps gives wrong walks. The tile decoders load on first use.
  */
 export async function loadWalkways(
     bounds: GeoBounds,
-    tilejson_url = WALKWAY_TILES_URL,
+    signal?: AbortSignal,
 ): Promise<Walkway[]> {
-    const source = await tileSource(tilejson_url);
-    const tiles = tilesFor(bounds, source.zoom);
+    const { url, zoom } = await tileSource(signal);
+    const tiles = tilesFor(bounds, zoom);
     if (!tiles) return [];
-    const [{ VectorTile }, { PbfReader }] = await Promise.all([
+    const [{ VectorTile }, { PbfReader }, buffers] = await Promise.all([
         import('@mapbox/vector-tile'),
         import('pbf'),
+        Promise.all(
+            tiles.map(async ({ x, y }) => {
+                const response = await fetch(
+                    url
+                        .replace('{z}', `${zoom}`)
+                        .replace('{x}', `${x}`)
+                        .replace('{y}', `${y}`),
+                    { signal },
+                );
+                if (!response.ok) throw new Error(`${response.status}`);
+                const buffer = await response.arrayBuffer();
+                if (buffer.byteLength > MAX_TILE_BYTES) {
+                    throw new Error('Tile too large');
+                }
+                return buffer;
+            }),
+        ),
     ]);
-    const buffers = await Promise.all(
-        tiles.map(({ x, y }) =>
-            fetch(
-                source.url
-                    .replace('{z}', `${source.zoom}`)
-                    .replace('{x}', `${x}`)
-                    .replace('{y}', `${y}`),
-            )
-                .then((response) =>
-                    response.ok ? response.arrayBuffer() : null,
-                )
-                .catch(() => null),
+    signal?.throwIfAborted();
+    return tiles.flatMap(({ x, y }, i) =>
+        walkwaysFromTile(
+            new VectorTile(new PbfReader(new Uint8Array(buffers[i]))),
+            x,
+            y,
+            zoom,
         ),
     );
-    return tiles.flatMap(({ x, y }, i) => {
-        const buffer = buffers[i];
-        if (!buffer) return [];
-        const tile = new VectorTile(new PbfReader(new Uint8Array(buffer)));
-        return walkwaysFromTile(tile, x, y, source.zoom);
-    });
 }

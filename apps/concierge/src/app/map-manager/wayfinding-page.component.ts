@@ -178,12 +178,12 @@ const KIND_NAMES: Readonly<Record<NavPointKind, string>> = {
                     >
                         <span
                             class="size-2 rounded-full"
-                            [class.bg-warning]="dirty()"
-                            [class.bg-success]="!dirty()"
+                            [class.bg-warning]="unsaved()"
+                            [class.bg-success]="!unsaved()"
                             aria-hidden="true"
                         ></span>
                         {{
-                            (dirty()
+                            (unsaved()
                                 ? 'APP.CONCIERGE.MAPS_3D_UNSAVED'
                                 : 'APP.CONCIERGE.MAPS_3D_SAVED_STATE'
                             ) | translate
@@ -211,7 +211,7 @@ const KIND_NAMES: Readonly<Record<NavPointKind, string>> = {
                         error
                         ripple
                         discard
-                        [disabled]="!dirty() || saving()"
+                        [disabled]="!unsaved() || saving()"
                         (click)="discard()"
                         [appTooltip]="'APP.CONCIERGE.MAPS_DISCARD' | translate"
                         [attr.aria-label]="
@@ -225,7 +225,7 @@ const KIND_NAMES: Readonly<Record<NavPointKind, string>> = {
                         default
                         ripple
                         save
-                        [disabled]="!dirty() || !grid() || saving()"
+                        [disabled]="!unsaved() || !grid() || saving()"
                         (click)="save()"
                         [appTooltip]="'COMMON.SAVE' | translate"
                         [attr.aria-label]="'COMMON.SAVE' | translate"
@@ -524,19 +524,54 @@ const KIND_NAMES: Readonly<Record<NavPointKind, string>> = {
                                     >{{ field.name | translate }}</label
                                 >
                                 <app-form-field class="no-subscript">
+                                    <!-- Typing marks the page as changed. The value is kept when the field changes. An empty or out of range value is not kept, so the field shows the kept value again on blur, and an out of range value shows an error. -->
                                     <input
+                                        #geo_input
                                         type="number"
                                         [id]="'wayfinding-' + field.id"
                                         [name]="'geo-' + field.id"
                                         [step]="field.step"
                                         [min]="field.min"
                                         [max]="field.max"
-                                        [ngModel]="geo()?.[field.id] ?? null"
-                                        (ngModelChange)="
-                                            setGeo(field.id, $event)
+                                        [value]="geo()?.[field.id] ?? ''"
+                                        [attr.aria-invalid]="
+                                            geo_error() === field.id || null
+                                        "
+                                        [attr.aria-describedby]="
+                                            geo_error() === field.id
+                                                ? 'wayfinding-' +
+                                                  field.id +
+                                                  '-error'
+                                                : null
+                                        "
+                                        (input)="geo_typing.set(true)"
+                                        (change)="
+                                            setGeo(field.id, geo_input.value)
+                                        "
+                                        (blur)="
+                                            geo_input.value =
+                                                '' + (geo()?.[field.id] ?? '')
                                         "
                                     />
                                 </app-form-field>
+                                @if (geo_error() === field.id) {
+                                    <p
+                                        role="alert"
+                                        class="text-error mt-1 text-xs"
+                                        [id]="
+                                            'wayfinding-' + field.id + '-error'
+                                        "
+                                    >
+                                        {{
+                                            'APP.CONCIERGE.WAYFINDING_GEO_RANGE'
+                                                | translate
+                                                    : {
+                                                          min: field.min,
+                                                          max: field.max,
+                                                      }
+                                        }}
+                                    </p>
+                                }
                             }
                             <div class="mt-3 flex flex-wrap gap-2">
                                 @if (building_centre()) {
@@ -846,6 +881,12 @@ export class WayfindingPageComponent
     public readonly width_m = signal(0);
     /** Place of the map on the earth, or `null` to use the building location */
     public readonly geo = signal<MapPlacement | null>(null);
+    /** A place field has a typed value that its `change` has not kept or rejected yet */
+    public readonly geo_typing = signal(false);
+    /** The place field whose last value was out of range */
+    public readonly geo_error = signal<keyof MapPlacement | null>(null);
+    /** Changes that are not saved, a value still being typed too */
+    public readonly unsaved = computed(() => this.dirty() || this.geo_typing());
     /** Whether the map shows on the world map, to check its place */
     public readonly world_map = signal(false);
     public readonly selected_point = signal('');
@@ -976,11 +1017,11 @@ export class WayfindingPageComponent
     ]);
 
     public hasUnsavedChanges(): boolean {
-        return this.dirty();
+        return this.unsaved();
     }
 
     public onBeforeUnload(event: BeforeUnloadEvent): void {
-        if (this.dirty()) event.preventDefault();
+        if (this.unsaved()) event.preventDefault();
     }
 
     public async ngOnInit() {
@@ -1066,6 +1107,8 @@ export class WayfindingPageComponent
         this.revision.update((value) => value + 1);
         this.clearPreview();
         this.dirty.set(false);
+        this.geo_typing.set(false);
+        this.geo_error.set(null);
     }
 
     private _snapshot(): EditorSnapshot {
@@ -1181,19 +1224,25 @@ export class WayfindingPageComponent
 
     /**
      * Change a field of the place on the earth. A map with no place yet
-     * starts from the building location. Values out of range are left out.
+     * starts from the building location. An empty value is left out. A value
+     * out of range is left out and sets `geo_error`. Each change is one step
+     * for Undo.
      */
-    public setGeo(field: keyof MapPlacement, value: number | null) {
-        if (value === null || `${value}` === '') return;
+    public setGeo(field: keyof MapPlacement, value: string) {
+        this.geo_typing.set(false);
+        this.geo_error.set(null);
+        if (!value.trim()) return;
         const centre = this.building_centre() ?? { lat: 0, lng: 0 };
         const next = parsePlacement({
             ...(this.geo() ?? { ...centre, bearing: 0 }),
             [field]: +value,
         });
-        if (!next || JSON.stringify(next) === JSON.stringify(this.geo())) {
+        if (!next) {
+            this.geo_error.set(field);
             return;
         }
-        this._remember(`geo-${field}`);
+        if (JSON.stringify(next) === JSON.stringify(this.geo())) return;
+        this._remember();
         this.geo.set(next);
         this._changed();
     }

@@ -28,11 +28,6 @@ const GRID_M = 20;
  * line of each of the nearest parts.
  */
 const SNAP_PARTS = 3;
-/**
- * Exits closer than this also have a straight walk between them, in metres,
- * as across a forecourt that has no paths on the map
- */
-const DIRECT_M = 60;
 
 /** A line people can walk along outside, such as a footpath or a street */
 export interface Walkway {
@@ -133,22 +128,16 @@ export class OutdoorNetwork {
 
     /**
      * Shortest walk from one of the starts to one of the goals, counting
-     * the cost of each. An exit joins the nearest walkway within
-     * `WALKWAY_SNAP_M` by a straight walk. Exits within `DIRECT_M` of each
-     * other also have a straight walk between them.
-     * Answers `null` when no goal can be reached.
+     * the cost of each. An exit joins the nearest line of each of the
+     * `SNAP_PARTS` nearest parts of the network within `WALKWAY_SNAP_M`, by
+     * a straight walk. Answers `null` when no goal can be reached.
      */
     public route(
         starts: readonly OutdoorEnd[],
         goals: readonly OutdoorEnd[],
         options: { avoid_steps?: boolean } = {},
     ): OutdoorWalk | null {
-        if (!starts.length || !goals.length) return null;
-        // An empty network has no place yet. Measure from the first start.
-        if (!this.size) {
-            this._origin = starts[0].position;
-            this._kx = this._ky * Math.cos(this._origin.lat * RAD);
-        }
+        if (!starts.length || !goals.length || !this.size) return null;
         const avoid = !!options.avoid_steps;
         // Nodes for the search: the network, then the exits and the points
         // where they join the network. Extra edges are kept apart, so the
@@ -172,24 +161,33 @@ export class OutdoorNetwork {
             ys.push(y);
             return xs.length - 1;
         };
+        /** Points where exits join each edge, by edge index */
+        const snaps = new Map<
+            number,
+            { at: number; t: number; a: number; b: number; steps: boolean }[]
+        >();
         const exitNode = (end: OutdoorEnd) => {
             const [x, y] = this._toLocal(end.position);
             const node = addNode(x, y);
             for (const snap of this._nearestParts(x, y, avoid)) {
                 const at = addNode(snap.x, snap.y);
                 link(node, at);
-                link(at, snap.a, snap.steps);
-                link(at, snap.b, snap.steps);
+                const list = snaps.get(snap.index) || [];
+                list.push({ ...snap, at });
+                snaps.set(snap.index, list);
             }
             return node;
         };
         const start_nodes = starts.map(exitNode);
         const goal_nodes = goals.map(exitNode);
-        for (const s of start_nodes) {
-            for (const g of goal_nodes) {
-                if (Math.hypot(xs[s] - xs[g], ys[s] - ys[g]) <= DIRECT_M) {
-                    link(s, g);
-                }
+        // Join the points on each edge in order along it, so that exits on
+        // one edge reach each other along it
+        for (const list of snaps.values()) {
+            list.sort((p, q) => p.t - q.t);
+            const { a, b, steps } = list[0];
+            const chain = [a, ...list.map((snap) => snap.at), b];
+            for (let i = 1; i < chain.length; i++) {
+                link(chain[i - 1], chain[i], steps);
             }
         }
 
@@ -548,6 +546,7 @@ export class OutdoorNetwork {
         return {
             x: px,
             y: py,
+            t,
             index,
             a,
             b,

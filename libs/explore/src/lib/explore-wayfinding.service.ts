@@ -71,10 +71,10 @@ export const WAYFINDING_MAP_BOUNDS = new InjectionToken<
 
 /** Loads the walkways outside in an area, for routes between buildings */
 export const WAYFINDING_WALKWAYS = new InjectionToken<
-    (bounds: GeoBounds) => Promise<readonly Walkway[]>
+    (bounds: GeoBounds, signal: AbortSignal) => Promise<readonly Walkway[]>
 >('WAYFINDING_WALKWAYS', {
     providedIn: 'root',
-    factory: () => (bounds) => loadWalkways(bounds),
+    factory: () => loadWalkways,
 });
 
 /** Metres of walkways to load around the buildings of a route */
@@ -595,8 +595,8 @@ export class ExploreWayfindingService {
     /**
      * Walkways outside around buildings, joined into a network. Answers
      * `null` when the levels have no place on the earth, or the walkways do
-     * not load in `WALKWAY_WAIT_MS`. The last network is kept for the next
-     * route between the same buildings.
+     * not all load in `WALKWAY_WAIT_MS`. The last network that loaded is
+     * kept for the next route between the same buildings.
      */
     private _outdoorNetwork(
         buildings: NavBuilding[],
@@ -627,8 +627,9 @@ export class ExploreWayfindingService {
         const timeout = new Promise<null>((resolve) => {
             timer = setTimeout(() => resolve(null), WALKWAY_WAIT_MS);
         });
+        const abort = new AbortController();
         const network = Promise.race([
-            this._walkways(bounds).then((walkways) =>
+            this._walkways(bounds, abort.signal).then((walkways) =>
                 OutdoorNetwork.fromWalkways(walkways),
             ),
             timeout,
@@ -637,7 +638,12 @@ export class ExploreWayfindingService {
                 console.warn('Walkways failed to load', error);
                 return null;
             })
-            .finally(() => clearTimeout(timer));
+            .finally(() => {
+                clearTimeout(timer);
+                // Stop the requests that are left, as after a time out or
+                // a failed tile, so late tiles are not decoded
+                abort.abort();
+            });
         this._network = { key, network };
         // A failed load can try again on the next route
         void network.then((result) => {

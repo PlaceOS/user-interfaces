@@ -1,8 +1,10 @@
 import type { VectorTile } from '@mapbox/vector-tile';
+import { PbfWriter } from 'pbf';
 
 import {
     clipToTile,
     isWalkable,
+    loadWalkways,
     MAX_TILES,
     tilesFor,
     walkwaysFromTile,
@@ -126,4 +128,91 @@ describe('tiles', () => {
         expect(steps.points[1].lng).toBeCloseTo(180, 9);
         expect(steps.points[1].lat).toBeCloseTo(0, 9);
     });
+
+    describe('loadWalkways', () => {
+        // About 10 m square in Brisbane, in one tile
+        const bounds = {
+            west: 153.02,
+            south: -27.47,
+            east: 153.0201,
+            north: -27.4699,
+        };
+        const [tile] = tilesFor(bounds)!;
+        const tile_url = `https://tiles.test/14/${tile.x}/${tile.y}.pbf`;
+
+        /** Answer the TileJSON, and the tile with `answer` */
+        function useTiles(answer: () => Response) {
+            const fetch = vi.fn(async (url: string) =>
+                url === tile_url
+                    ? answer()
+                    : Response.json({
+                          tiles: ['https://tiles.test/{z}/{x}/{y}.pbf'],
+                          maxzoom: 14,
+                      }),
+            );
+            vi.stubGlobal('fetch', fetch);
+            return fetch;
+        }
+
+        afterEach(() => vi.unstubAllGlobals());
+
+        it('reads the walkways of the tiles of an area', async () => {
+            const fetch = useTiles(() => new Response(footpathTile()));
+            const walkways = await loadWalkways(bounds);
+            expect(fetch).toHaveBeenCalledWith(tile_url, expect.anything());
+            expect(walkways.length).toBe(1);
+            // The footpath goes from (100, 100) to (200, 100) in the tile
+            const lng = (x: number) =>
+                ((tile.x + x / 4096) / 2 ** 14) * 360 - 180;
+            const [a, b] = walkways[0].points;
+            expect(a.lng).toBeCloseTo(lng(100), 9);
+            expect(b.lng).toBeCloseTo(lng(200), 9);
+            expect(a.lat).toBeCloseTo(b.lat, 12);
+        });
+
+        it('fails when a tile does not load', async () => {
+            useTiles(() => new Response(null, { status: 503 }));
+            await expect(loadWalkways(bounds)).rejects.toThrow('503');
+        });
+    });
 });
+
+/** A vector tile with one footpath in its `transportation` layer */
+function footpathTile(): Uint8Array<ArrayBuffer> {
+    const zigzag = (n: number) => (n << 1) ^ (n >> 31);
+    const pbf = new PbfWriter();
+    pbf.writeMessage(
+        3,
+        (_: unknown, layer: PbfWriter) => {
+            layer.writeVarintField(15, 2);
+            layer.writeStringField(1, 'transportation');
+            layer.writeMessage(
+                2,
+                (__: unknown, feature: PbfWriter) => {
+                    feature.writePackedVarint(2, [0, 0]);
+                    feature.writeVarintField(3, 2);
+                    // Move to (100, 100), then a line 100 to the right
+                    feature.writePackedVarint(4, [
+                        9,
+                        zigzag(100),
+                        zigzag(100),
+                        10,
+                        zigzag(100),
+                        zigzag(0),
+                    ]);
+                },
+                null,
+            );
+            layer.writeStringField(3, 'class');
+            layer.writeMessage(
+                4,
+                (__: unknown, value: PbfWriter) =>
+                    value.writeStringField(1, 'path'),
+                null,
+            );
+            layer.writeVarintField(5, 4096);
+        },
+        null,
+    );
+    return new Uint8Array(pbf.finish());
+}

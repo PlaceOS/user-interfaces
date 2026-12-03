@@ -4,7 +4,13 @@ import { createServiceFactory, SpectatorService } from '@ngneat/spectator';
 import { Building, BuildingLevel, OrganisationService } from '@placeos/common';
 import * as ts_client from '@placeos/ts-client';
 import { mockReply } from '@placeos/ts-client/compat';
-import { GeoPosition, NavGrid, NavPoint, Walkway } from '@placeos/wayfinding';
+import {
+    geoDistance,
+    GeoPosition,
+    NavGrid,
+    NavPoint,
+    Walkway,
+} from '@placeos/wayfinding';
 import { SpacesService } from 'libs/events/src/lib/spaces.service';
 import { MockProvider } from 'ng-mocks';
 
@@ -94,6 +100,8 @@ describe('ExploreWayfindingService', () => {
     ] as Building[];
     /** Walkways outside for the service, set for each test */
     let walkways: Walkway[] = [];
+    /** Loads the walkways for the service, set for each test */
+    let loadWalkways: (signal: AbortSignal) => Promise<Walkway[]>;
 
     const createService = createServiceFactory({
         service: ExploreWayfindingService,
@@ -117,7 +125,8 @@ describe('ExploreWayfindingService', () => {
             },
             {
                 provide: WAYFINDING_WALKWAYS,
-                useValue: async () => walkways,
+                useValue: (_: unknown, signal: AbortSignal) =>
+                    loadWalkways(signal),
             },
         ],
     });
@@ -126,6 +135,7 @@ describe('ExploreWayfindingService', () => {
         vi.clearAllMocks();
         mapBounds = async () => BOUNDS;
         walkways = [];
+        loadWalkways = async () => walkways;
         localStorage.removeItem('KIOSK.level');
         localStorage.removeItem('KIOSK.location');
         level.set(levelFor('l1'));
@@ -134,6 +144,7 @@ describe('ExploreWayfindingService', () => {
     });
 
     afterEach(() => {
+        vi.useRealTimers();
         localStorage.removeItem('KIOSK.level');
         localStorage.removeItem('KIOSK.location');
     });
@@ -181,7 +192,11 @@ describe('ExploreWayfindingService', () => {
         expect(service.lines().length).toBe(1);
     });
 
-    it('routes to another building by its exits, with a walk outside', async () => {
+    /**
+     * Building 1 with an exit at the east of its ground floor, and building
+     * 2 with one level that has an exit at the west and a saved place
+     */
+    function useCampus() {
         const exit = (id: string, x: number) =>
             ({ id, kind: 'exit', name: `Door ${id}`, x, y: 0.5 }) as const;
         const [first, ground] = METADATA;
@@ -195,9 +210,17 @@ describe('ExploreWayfindingService', () => {
                                   zone: { id: 'm0' },
                                   metadata: {
                                       wayfinding: {
-                                          details: levelData(0, [
-                                              exit('w', 0.05),
-                                          ]),
+                                          // A saved place 20 m north of
+                                          // the building location
+                                          details: {
+                                              ...levelData(0, [
+                                                  exit('w', 0.05),
+                                              ]),
+                                              geo: {
+                                                  ...near(100, 20),
+                                                  bearing: 0,
+                                              },
+                                          },
                                       },
                                   },
                               },
@@ -221,11 +244,15 @@ describe('ExploreWayfindingService', () => {
                           ]) as never,
                 ),
         );
+    }
+
+    it('routes to another building by its exits, with a walk outside', async () => {
+        useCampus();
         // A footpath from the east door of building 1 that goes 30 m north
         // and around to the west door of building 2
         walkways = [
             {
-                points: [near(9, 0), near(9, 30), near(91, 30), near(91, 0)],
+                points: [near(9, 0), near(9, 30), near(91, 30), near(91, 20)],
             },
         ];
         localStorage.setItem('KIOSK.level', 'l1');
@@ -252,8 +279,12 @@ describe('ExploreWayfindingService', () => {
         // Along the footpath, not straight across
         const outside = route.transfers[1];
         if (outside.kind !== 'outdoor') throw new Error('not outdoor');
+        // Building 1 has the building location, building 2 its saved place
         expect(outside.path.length).toBe(4);
-        expect(outside.distance_m).toBeCloseTo(142, 0);
+        outside.path.forEach((point, i) =>
+            expect(geoDistance(point, walkways[0].points[i])).toBeLessThan(0.1),
+        );
+        expect(outside.distance_m).toBeCloseTo(30 + 82 + 10, 0);
         expect(texts).toContain('EXPLORE.WAYFINDING_STEP_OUTDOOR');
         expect(texts).toContain('EXPLORE.WAYFINDING_STEP_ENTER');
         expect(service.steps().filter((step) => step.outdoor).length).toBe(1);
@@ -279,6 +310,35 @@ describe('ExploreWayfindingService', () => {
         expect(org.building.id).toBe('b2');
         expect(level()?.id).toBe('m0');
         expect(service.outdoor()).toBe(false);
+    });
+
+    it('walks in a straight line when the walkways do not load in time', async () => {
+        useCampus();
+        // Never answers, as for a stalled request
+        let aborted: AbortSignal | null = null;
+        loadWalkways = (signal) => {
+            aborted = signal;
+            return new Promise(() => undefined);
+        };
+        localStorage.setItem('KIOSK.level', 'l1');
+        localStorage.setItem('KIOSK.location', 'kiosk-spot');
+        vi.useFakeTimers();
+        const { service } = spectator;
+        const done = service.directionsTo({
+            level_id: 'm0',
+            location: { x: 0.5, y: 0.5 },
+            name: 'Lobby',
+        });
+        await vi.advanceTimersByTimeAsync(5000);
+        await done;
+        expect(service.status()).toBe('ready');
+        const outside = service.route()!.transfers[1];
+        expect(outside.kind === 'outdoor' && outside.straight).toBe(true);
+        expect(service.steps().map((step) => step.text)).toContain(
+            'EXPLORE.WAYFINDING_STEP_OUTDOOR_STRAIGHT',
+        );
+        // The requests that are left stop
+        expect(aborted!.aborted).toBe(true);
     });
 
     it('asks where the user is when nothing knows, then routes from the tap', async () => {

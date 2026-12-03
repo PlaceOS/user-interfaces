@@ -77,6 +77,8 @@ export interface OutdoorTransfer {
     /** Line to walk outside, from the exit to the other exit */
     path: GeoPosition[];
     distance_m: number;
+    /** A straight line, as no walkways join the exits. Its distance is approximate. */
+    straight?: boolean;
 }
 
 export type RouteTransfer = LevelTransfer | OutdoorTransfer;

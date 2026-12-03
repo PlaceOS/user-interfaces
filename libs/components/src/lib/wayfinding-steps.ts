@@ -83,7 +83,10 @@ export function directionTexts(
             }
             case 'transfer': {
                 if (step.transfer.kind === 'outdoor') {
-                    return i18n('EXPLORE.WAYFINDING_STEP_OUTDOOR', {
+                    const key = step.transfer.straight
+                        ? 'EXPLORE.WAYFINDING_STEP_OUTDOOR_STRAIGHT'
+                        : 'EXPLORE.WAYFINDING_STEP_OUTDOOR';
+                    return i18n(key, {
                         name: step.transfer.name,
                         distance,
                         building: building_name(step.transfer.to_level_id),

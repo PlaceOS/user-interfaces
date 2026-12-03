@@ -27,6 +27,7 @@ import type {
     Map as MapLibreMap,
 } from 'maplibre-gl';
 import { getMapDetails } from './map-viewer.class';
+import { TranslatePipe } from './translate.pipe';
 
 /** Style of the outdoor map. OpenFreeMap needs no key. */
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
@@ -91,15 +92,21 @@ export interface OutdoorMapLine {
 @Component({
     selector: 'outdoor-map',
     template: `
-        <div #container class="absolute inset-0"></div>
+        <div
+            #container
+            class="absolute inset-0"
+            [attr.inert]="failed() ? '' : null"
+        ></div>
         @if (failed()) {
             <p
+                role="alert"
                 class="bg-base-100 absolute inset-0 flex items-center justify-center p-4 text-center"
             >
-                {{ failed() }}
+                {{ 'EXPLORE.MAP_FAILED_TO_LOAD' | translate }}
             </p>
         }
     `,
+    imports: [TranslatePipe],
     // The map library makes its own elements, so these rules are global,
     // kept to this element. They are the part of the library CSS in use.
     styles: [
@@ -148,8 +155,8 @@ export class OutdoorMapComponent implements OnDestroy {
     public readonly edit = input<OutdoorMapEdit | null>(null);
     /** New place of the plan of `edit`, at the end of a drag */
     public readonly placementChange = output<MapPlacement>();
-    /** Text to show when the map cannot load */
-    public readonly failed = signal('');
+    /** When the street map cannot load */
+    public readonly failed = signal(false);
 
     private readonly _container =
         viewChild.required<ElementRef<HTMLElement>>('container');
@@ -160,6 +167,8 @@ export class OutdoorMapComponent implements OnDestroy {
     /** Counts overlay changes, so a late drawing of an old plan is dropped */
     private _overlay_change = 0;
     private _destroyed = false;
+    /** The map from when it is made, to remove it also before it loads */
+    private _instance: MapLibreMap | null = null;
     private _fitted = false;
 
     constructor() {
@@ -200,7 +209,8 @@ export class OutdoorMapComponent implements OnDestroy {
 
     public ngOnDestroy() {
         this._destroyed = true;
-        this._map()?.remove();
+        this._instance?.remove();
+        this._instance = null;
         this._map.set(null);
     }
 
@@ -217,17 +227,28 @@ export class OutdoorMapComponent implements OnDestroy {
                 center: [0, 0],
                 zoom: 1,
             });
+            this._instance = map;
+            // Before the style loads, any error leaves no street map. After
+            // that, a source that fails leaves no streets, and the map still
+            // fires `load`. A missing tile or icon image, or an error after
+            // the map loads, leaves the map in use.
+            let style_loaded = false;
+            map.once('style.load', () => (style_loaded = true));
+            map.on('error', (event) => {
+                console.error('Outdoor map error', event.error);
+                if (this._map() || 'tile' in event) return;
+                if (style_loaded && !('sourceId' in event)) return;
+                this.failed.set(true);
+            });
             map.on('load', () => {
-                if (this._destroyed) return;
+                if (this._destroyed || this.failed()) return;
                 this._addLineLayers(map);
                 this._addEditLayers(map);
                 this._map.set(map);
             });
         } catch (error) {
             console.error('Outdoor map failed to load', error);
-            this.failed.set(
-                error instanceof Error ? error.message : `${error}`,
-            );
+            this.failed.set(true);
         }
     }
 
@@ -441,28 +462,37 @@ export class OutdoorMapComponent implements OnDestroy {
         const image = map.getSource<ImageSource>(edit.overlay_id);
         const start = map.unproject(pixel(event));
         let draft: MapPlacement | null = null;
-        const move = (e: PointerEvent) => {
-            const point = map.unproject(pixel(e));
-            draft = turn
-                ? { ...from, bearing: bearingTo(from, point) }
-                : {
-                      ...from,
-                      lat: from.lat + point.lat - start.lat,
-                      lng: from.lng + point.lng - start.lng,
-                  };
-            image?.setCoordinates(lngLats(mapCorners(edit.size, draft)));
-            this._drawEdit(map, edit, draft);
+        const show = (placement: MapPlacement) => {
+            image?.setCoordinates(lngLats(mapCorners(edit.size, placement)));
+            this._drawEdit(map, edit, placement);
         };
-        const end = () => {
+        const move = (e: PointerEvent) => {
+            draft = draggedPlacement(
+                from,
+                start,
+                map.unproject(pixel(e)),
+                turn,
+            );
+            show(draft);
+        };
+        const stop = () => {
             container.removeEventListener('pointermove', move);
             container.removeEventListener('pointerup', end);
-            container.removeEventListener('pointercancel', end);
+            container.removeEventListener('pointercancel', cancel);
             map.dragPan.enable();
+        };
+        const end = () => {
+            stop();
             if (draft) this.placementChange.emit(roundPlacement(draft));
+        };
+        // An interrupted drag puts the plan back
+        const cancel = () => {
+            stop();
+            show(from);
         };
         container.addEventListener('pointermove', move);
         container.addEventListener('pointerup', end);
-        container.addEventListener('pointercancel', end);
+        container.addEventListener('pointercancel', cancel);
     }
 }
 
@@ -472,6 +502,24 @@ function lngLats(
 ): [[number, number], [number, number], [number, number], [number, number]] {
     const [a, b, c, d] = corners.map((p) => [p.lng, p.lat] as [number, number]);
     return [a, b, c, d];
+}
+
+/**
+ * Place of a plan dragged from `start` to `point`: moved by the same
+ * distance, or turned so that its top points at `point`
+ */
+export function draggedPlacement(
+    from: MapPlacement,
+    start: GeoPosition,
+    point: GeoPosition,
+    turn: boolean,
+): MapPlacement {
+    if (turn) return { ...from, bearing: bearingTo(from, point) };
+    return {
+        ...from,
+        lat: from.lat + point.lat - start.lat,
+        lng: from.lng + point.lng - start.lng,
+    };
 }
 
 /** Degrees clockwise from north of a point, seen from the centre of a placement */

@@ -723,7 +723,8 @@ export class ExploreComponent
         const level = localStorage.getItem('KIOSK.level');
         this._state.setPositions(1, { x: 0.5, y: 0.5 });
         this._map()?.resetView();
-        if (level) this._state.setLevel(level);
+        // Also goes back to the kiosk building, which a route can change
+        if (level) this.wayfinding.showLevel(level);
         this.wayfinding.clear();
         this._dialog.closeAll();
         if (navigate) this._router.navigate(['/']);

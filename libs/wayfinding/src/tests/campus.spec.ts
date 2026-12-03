@@ -129,6 +129,8 @@ describe('campusRoute', () => {
         const straight = campusRoute(from, start, to, end, {}, apart)!;
         const line = straight.transfers[0];
         expect(line.kind === 'outdoor' && line.path).toEqual([east_a, west_b]);
+        expect(line.kind === 'outdoor' && line.straight).toBe(true);
+        expect(outside.straight).toBeUndefined();
     });
 
     it('has no route without a placed exit, or past the longest walk outside', () => {

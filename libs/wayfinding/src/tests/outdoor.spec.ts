@@ -87,12 +87,16 @@ describe('OutdoorNetwork', () => {
         ).toBeCloseTo(200, 0);
     });
 
-    it('walks straight between near exits, and has no walk between far exits off the network', () => {
+    it('walks along one line between exits that join it', () => {
+        const network = OutdoorNetwork.fromWalkways([line([0, 0], [300, 0])]);
+        const walk = network.route([end(100, 10)], [end(200, 10)])!;
+        expect(walk.distance_m).toBeCloseTo(10 + 100 + 10, 0);
+    });
+
+    it('has no walk between exits off the network', () => {
         const empty = OutdoorNetwork.fromWalkways([]);
-        expect(empty.route([end(0, 0)], [end(50, 0)])!.distance_m).toBeCloseTo(
-            50,
-            0,
-        );
-        expect(empty.route([end(0, 0)], [end(500, 0)])).toBeNull();
+        expect(empty.route([end(0, 0)], [end(50, 0)])).toBeNull();
+        const far = OutdoorNetwork.fromWalkways([line([0, 500], [100, 500])]);
+        expect(far.route([end(0, 0)], [end(50, 0)])).toBeNull();
     });
 });
