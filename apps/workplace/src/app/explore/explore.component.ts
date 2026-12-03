@@ -82,15 +82,22 @@ export function msUntilMinuteChange(now: number, targets: number[]) {
                                 }}
                             }
                         </div>
+                        @let label =
+                            wayfinding.enabled()
+                                ? ('EXPLORE.WAYFINDING_DIRECTIONS' | translate)
+                                : 'Pin my booking';
                         <button
                             icon
                             ripple
-                            appTooltip="Pin my booking"
+                            booking-location
                             class="border-base-200 bg-secondary text-secondary-content border"
+                            [appTooltip]="label"
+                            [attr.aria-label]="label"
                             (click)="pinEvent()"
-                            aria-label="Pin my booking"
                         >
-                            <icon>place</icon>
+                            <icon>{{
+                                wayfinding.enabled() ? 'directions' : 'place'
+                            }}</icon>
                         </button>
                     </div>
                 }
@@ -179,11 +186,24 @@ export class ExploreComponent extends AsyncHandler {
         });
     }
 
+    /**
+     * Show where the next booking is: directions to it when wayfinding is
+     * on, otherwise a pin on its level
+     */
     public pinEvent() {
         const event = this.next_event();
         if (!event) return;
         const lvl = this._org.levelWithID(event.system?.zones || event.zones);
         const id = event.system?.map_id || event.extension_data.map_id;
+        if (!lvl) return;
+        if (this.wayfinding.enabled() && id) {
+            this.wayfinding.directionsTo({
+                level_id: lvl.id,
+                location: id,
+                name: event.title,
+            });
+            return;
+        }
         this._explore.setLevel(lvl.id);
         this.subscription('upcoming', () =>
             this._explore.setFeatures('_upcoming_', []),
