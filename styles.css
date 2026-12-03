@@ -480,6 +480,9 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .start {
   inset-inline-start: var(--spacing);
 }
+#placeos .start-3 {
+  inset-inline-start: calc(var(--spacing) * 3);
+}
 #placeos .end {
   inset-inline-end: var(--spacing);
 }
@@ -578,6 +581,9 @@ input:where([type=button], [type=reset], [type=submit]),
 }
 #placeos .right-8 {
   right: calc(var(--spacing) * 8);
+}
+#placeos .right-14 {
+  right: calc(var(--spacing) * 14);
 }
 #placeos .right-70 {
   right: calc(var(--spacing) * 70);
@@ -1031,9 +1037,17 @@ input:where([type=button], [type=reset], [type=submit]),
   width: calc(var(--spacing) * 2);
   height: calc(var(--spacing) * 2);
 }
+#placeos .size-3 {
+  width: calc(var(--spacing) * 3);
+  height: calc(var(--spacing) * 3);
+}
 #placeos .size-6 {
   width: calc(var(--spacing) * 6);
   height: calc(var(--spacing) * 6);
+}
+#placeos .size-7 {
+  width: calc(var(--spacing) * 7);
+  height: calc(var(--spacing) * 7);
 }
 #placeos .size-40 {
   width: calc(var(--spacing) * 40);
@@ -1299,6 +1313,9 @@ input:where([type=button], [type=reset], [type=submit]),
 }
 #placeos .max-h-\[32rem\] {
   max-height: 32rem;
+}
+#placeos .max-h-\[50\%\] {
+  max-height: 50%;
 }
 #placeos .max-h-\[50vh\] {
   max-height: 50vh;
@@ -1948,6 +1965,11 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .grow-4 {
   flex-grow: 4;
 }
+#placeos .-translate-1\/2 {
+  --tw-translate-x: calc(calc(1 / 2 * 100%) * -1);
+  --tw-translate-y: calc(calc(1 / 2 * 100%) * -1);
+  translate: var(--tw-translate-x) var(--tw-translate-y);
+}
 #placeos .-translate-x-0\.5 {
   --tw-translate-x: calc(var(--spacing) * -0.5);
   translate: var(--tw-translate-x) var(--tw-translate-y);
@@ -1958,6 +1980,10 @@ input:where([type=button], [type=reset], [type=submit]),
 }
 #placeos .-translate-x-14 {
   --tw-translate-x: calc(var(--spacing) * -14);
+  translate: var(--tw-translate-x) var(--tw-translate-y);
+}
+#placeos .-translate-x-\[calc\(100\%\+0\.75rem\)\] {
+  --tw-translate-x: calc(calc(100% + 0.75rem) * -1);
   translate: var(--tw-translate-x) var(--tw-translate-y);
 }
 #placeos .-translate-x-full {
@@ -1974,6 +2000,10 @@ input:where([type=button], [type=reset], [type=submit]),
 }
 #placeos .translate-x-1\/2 {
   --tw-translate-x: calc(1 / 2 * 100%);
+  translate: var(--tw-translate-x) var(--tw-translate-y);
+}
+#placeos .translate-x-2 {
+  --tw-translate-x: calc(var(--spacing) * 2);
   translate: var(--tw-translate-x) var(--tw-translate-y);
 }
 #placeos .translate-x-4 {
@@ -2695,6 +2725,14 @@ input:where([type=button], [type=reset], [type=submit]),
     background-color: color-mix(in oklab, var(--info) 15%, transparent);
   }
 }
+#placeos .bg-info\/30 {
+  background-color: var(--info);
+}
+@supports (color: color-mix(in lab, red, red)) {
+  #placeos .bg-info\/30 {
+    background-color: color-mix(in oklab, var(--info) 30%, transparent);
+  }
+}
 #placeos .bg-neutral {
   background-color: var(--neutral);
 }
@@ -2909,6 +2947,9 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .pt-0 {
   padding-top: calc(var(--spacing) * 0);
 }
+#placeos .pt-0\.5 {
+  padding-top: calc(var(--spacing) * 0.5);
+}
 #placeos .pt-1 {
   padding-top: calc(var(--spacing) * 1);
 }
@@ -2926,6 +2967,9 @@ input:where([type=button], [type=reset], [type=submit]),
 }
 #placeos .pt-8 {
   padding-top: calc(var(--spacing) * 8);
+}
+#placeos .pt-14 {
+  padding-top: calc(var(--spacing) * 14);
 }
 #placeos .pt-\[calc\(env\(safe-area-inset-top\)\+1rem\)\] {
   padding-top: calc(env(safe-area-inset-top) + 1rem);
@@ -2978,6 +3022,9 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .pb-16 {
   padding-bottom: calc(var(--spacing) * 16);
 }
+#placeos .pb-36 {
+  padding-bottom: calc(var(--spacing) * 36);
+}
 #placeos .pb-\[env\(safe-area-inset-bottom\)\] {
   padding-bottom: env(safe-area-inset-bottom);
 }
@@ -3007,6 +3054,9 @@ input:where([type=button], [type=reset], [type=submit]),
 }
 #placeos .pl-10 {
   padding-left: calc(var(--spacing) * 10);
+}
+#placeos .pl-28 {
+  padding-left: calc(var(--spacing) * 28);
 }
 #placeos .text-center {
   text-align: center;
@@ -3434,6 +3484,9 @@ input:where([type=button], [type=reset], [type=submit]),
 }
 #placeos .ring-warning {
   --tw-ring-color: var(--warn);
+}
+#placeos .ring-white {
+  --tw-ring-color: #ffffff;
 }
 #placeos .outline-hidden {
   --tw-outline-style: none;
@@ -3866,6 +3919,11 @@ input:where([type=button], [type=reset], [type=submit]),
     var(--tw-ring-shadow),
     var(--tw-shadow);
 }
+@media (prefers-reduced-motion: reduce) {
+  #placeos .motion-reduce\:hidden {
+    display: none;
+  }
+}
 @media (width < 48rem) {
   #placeos .max-md\:sr-only {
     position: absolute;
@@ -4154,8 +4212,23 @@ input:where([type=button], [type=reset], [type=submit]),
   }
 }
 @media (width >= 48rem) {
+  #placeos .md\:top-2 {
+    top: calc(var(--spacing) * 2);
+  }
+}
+@media (width >= 48rem) {
   #placeos .md\:bottom-4 {
     bottom: calc(var(--spacing) * 4);
+  }
+}
+@media (width >= 48rem) {
+  #placeos .md\:bottom-auto {
+    bottom: auto;
+  }
+}
+@media (width >= 48rem) {
+  #placeos .md\:left-auto {
+    left: auto;
   }
 }
 @media (width >= 48rem) {
@@ -4179,6 +4252,16 @@ input:where([type=button], [type=reset], [type=submit]),
   }
 }
 @media (width >= 48rem) {
+  #placeos .md\:max-h-\[calc\(100\%-1rem\)\] {
+    max-height: calc(100% - 1rem);
+  }
+}
+@media (width >= 48rem) {
+  #placeos .md\:max-h-none {
+    max-height: none;
+  }
+}
+@media (width >= 48rem) {
   #placeos .md\:w-80 {
     width: calc(var(--spacing) * 80);
   }
@@ -4191,6 +4274,11 @@ input:where([type=button], [type=reset], [type=submit]),
 @media (width >= 48rem) {
   #placeos .md\:w-160 {
     width: calc(var(--spacing) * 160);
+  }
+}
+@media (width >= 48rem) {
+  #placeos .md\:max-w-36 {
+    max-width: calc(var(--spacing) * 36);
   }
 }
 @media (width >= 48rem) {
@@ -4234,8 +4322,21 @@ input:where([type=button], [type=reset], [type=submit]),
   }
 }
 @media (width >= 48rem) {
+  #placeos .md\:truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+@media (width >= 48rem) {
   #placeos .md\:overflow-visible {
     overflow: visible;
+  }
+}
+@media (width >= 48rem) {
+  #placeos .md\:border-t-0 {
+    border-top-style: var(--tw-border-style);
+    border-top-width: 0px;
   }
 }
 @media (width >= 48rem) {
@@ -4255,8 +4356,23 @@ input:where([type=button], [type=reset], [type=submit]),
   }
 }
 @media (width >= 48rem) {
+  #placeos .md\:pr-\[21rem\] {
+    padding-right: 21rem;
+  }
+}
+@media (width >= 48rem) {
   #placeos .md\:pb-0 {
     padding-bottom: calc(var(--spacing) * 0);
+  }
+}
+@media (width >= 48rem) {
+  #placeos .md\:pb-6 {
+    padding-bottom: calc(var(--spacing) * 6);
+  }
+}
+@media (width >= 48rem) {
+  #placeos .md\:pl-40 {
+    padding-left: calc(var(--spacing) * 40);
   }
 }
 @media (width >= 64rem) {
@@ -6333,7 +6449,8 @@ app-progress-bar .progress-loop {
   color: var(--secondary);
   border-bottom-color: var(--secondary);
 }
-.tooltip-pane {
+.cdk-overlay-pane.tooltip-pane,
+.tooltip-panel {
   pointer-events: none;
 }
 .tooltip-panel {
