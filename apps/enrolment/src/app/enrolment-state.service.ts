@@ -276,19 +276,12 @@ export class EnrolmentStateService {
             vip_full_name:
                 ext.vip_full_name ?? (guest?.name || booking.asset_name || ''),
             vip_contact_number:
-                ext.vip_contact_number ??
-                ext.vip_mobile_number ??
-                (ext.phone || guest?.phone || ''),
+                ext.vip_contact_number ?? (ext.phone || guest?.phone || ''),
             assistant_name: ext.assistant_name ?? ext.vip_assistant_name ?? '',
-            assistant_contact_number:
-                ext.assistant_contact_number ??
-                ext.vip_assistant_mobile_number ??
-                '',
+            assistant_contact_number: ext.assistant_contact_number ?? '',
             protocol_officer_name: ext.protocol_officer_name ?? '',
             protocol_officer_contact_number:
-                ext.protocol_officer_contact_number ??
-                ext.protocol_officer_mobile_number ??
-                '',
+                ext.protocol_officer_contact_number ?? '',
             vehicle_plate_number: ext.vehicle_plate_number ?? '',
             vehicle_plate_type: ext.vehicle_plate_type ?? '',
             beverage_preference:
@@ -297,10 +290,7 @@ export class EnrolmentStateService {
                     : 'none',
             beverage_notes:
                 beverage === 'custom'
-                    ? (ext.beverage_notes ??
-                      ext.welcome_beverage_custom ??
-                      ext.welcome_beverage_notes ??
-                      '')
+                    ? (ext.beverage_notes ?? ext.welcome_beverage_custom ?? '')
                     : '',
         });
         this._view.set('vip-guest');
