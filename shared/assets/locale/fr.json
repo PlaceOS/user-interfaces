@@ -595,6 +595,7 @@
         "WAYFINDING_NEAREST_FIRE_EXIT": "Sortie de secours la plus proche",
         "WAYFINDING_LOCATING": "Recherche de votre position…",
         "WAYFINDING_PICK_START": "Touchez le plan à l'endroit où vous êtes.",
+        "WAYFINDING_START_FROM": "Ou partez de",
         "WAYFINDING_CHANGE_START": "Changer de départ",
         "WAYFINDING_NO_ROUTE": "Aucun itinéraire trouvé entre ces endroits.",
         "WAYFINDING_UNAVAILABLE": "L'itinéraire n'est pas disponible pour cet endroit.",

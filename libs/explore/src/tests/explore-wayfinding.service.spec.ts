@@ -161,6 +161,10 @@ describe('ExploreWayfindingService', () => {
         });
         expect(service.status()).toBe('picking');
         expect(service.pick_actions[0].id).toBe('*');
+        // Without a pointer, the user can start from a point of the level
+        expect(service.start_points().map((point) => point.name)).toEqual([
+            'Stairs A',
+        ]);
 
         await service.pick({ x: 0.1, y: 0.5 });
         expect(service.status()).toBe('ready');
@@ -185,7 +189,7 @@ describe('ExploreWayfindingService', () => {
             id: 'f1',
             kind: 'fire-exit',
             name: 'Far exit',
-            x: 0.05,
+            x: 0.01,
             y: 0.5,
         } as const;
         vi.mocked(ts_client.listChildMetadata).mockResolvedValue([
@@ -215,6 +219,39 @@ describe('ExploreWayfindingService', () => {
             0.45,
             undefined,
         ]);
+    });
+
+    it('decodes a grid again only when its saved cells change', async () => {
+        localStorage.setItem('KIOSK.level', 'l1');
+        localStorage.setItem('KIOSK.location', 'kiosk-spot');
+        const decode = vi.spyOn(NavGrid, 'fromData');
+        const { service } = spectator;
+        await service.evacuate();
+        await service.evacuate();
+        expect(decode).toHaveBeenCalledTimes(2);
+        // Level 0 is saved again with a blocked cell
+        const [first, ground] = METADATA;
+        const grid = NavGrid.fromData(ground.metadata.wayfinding.details)!;
+        grid.walkable[0] = 0;
+        decode.mockClear();
+        vi.mocked(ts_client.listChildMetadata).mockResolvedValue([
+            first,
+            {
+                ...ground,
+                metadata: {
+                    wayfinding: {
+                        details: grid.toData(
+                            0,
+                            ground.metadata.wayfinding.details.points,
+                        ),
+                    },
+                },
+            },
+        ] as never);
+        await service.evacuate();
+        expect(service.status()).toBe('ready');
+        expect(decode.mock.calls.map(([data]) => data.floor)).toEqual([0]);
+        decode.mockRestore();
     });
 
     it('uses the latest saved data, and not a level whose map changed', async () => {

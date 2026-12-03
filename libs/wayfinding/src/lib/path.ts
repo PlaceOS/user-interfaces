@@ -2,7 +2,7 @@ import { COMFORT_M, NavGrid } from './grid';
 import { NavPosition } from './types';
 
 /** Min-heap of cell indices by cost, in typed arrays. Duplicates are skipped when popped. */
-class CellHeap {
+export class CellHeap {
     private _cells = new Int32Array(1024);
     private _costs = new Float64Array(1024);
     public size = 0;
@@ -125,6 +125,7 @@ export function searchGrid(
                 if (!dx && !dy) continue;
                 const c = col + dx;
                 if (c < 0 || c >= cols) continue;
+                // `NavBuilding._search` in route.ts has a copy of this step
                 const next = r * cols + c;
                 if (!walkable[next] || done[next]) continue;
                 if (dx && dy) {

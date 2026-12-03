@@ -1,8 +1,9 @@
 import { NavGrid } from './grid';
-import { findPath, pathLength, searchGrid } from './path';
+import { CellHeap, findPath, pathLength } from './path';
 import {
     CONNECTOR_KINDS,
     LevelNavData,
+    MAX_GRID_SIDE,
     NavPoint,
     NavPosition,
     SNAP_M,
@@ -14,8 +15,10 @@ const STAIRS_FLOOR_COST = 10;
 const LIFT_WAIT_COST = 25;
 /** Walking metres that a lift moving one floor counts as */
 const LIFT_FLOOR_COST = 2;
-/** Most levels a search expands, to bound the work on large buildings */
-const MAX_EXPANSIONS = 2048;
+/** Cell indices of each level in a search start at a multiple of this */
+const LEVEL_STRIDE = MAX_GRID_SIDE * MAX_GRID_SIDE;
+/** Most levels a search can hold, so cell indices fit in 31 bits */
+const MAX_LEVELS = Math.floor(2 ** 31 / LEVEL_STRIDE) - 1;
 
 /** A level with wayfinding data */
 export interface NavLevel {
@@ -77,6 +80,61 @@ interface Node {
     position: NavPosition;
     point: NavPoint | null;
     goal: boolean;
+}
+
+/** The cells of one level in a search, made when the search gets to the level */
+interface SearchLevel {
+    index: number;
+    grid: NavGrid;
+    walk_cost: Float32Array | null;
+    /** Cost to reach each cell. Float32 halves the memory of a large building. */
+    cost: Float32Array;
+    /** Node that the walk to each cell started from: the start, or a lift or stairs ridden to this level */
+    origin: Int32Array;
+    done: Uint8Array;
+    /** Nodes at each cell */
+    nodes: Map<number, number[]>;
+    /** Positions in metres of the goals on this level, as x, y pairs */
+    goal_xy: Float64Array;
+    /** Positions in metres of the lifts and stairs on this level, as x, y pairs */
+    exit_xy: Float64Array;
+    /** Least cost from a lift or stairs on this level to a goal on another level */
+    away: number;
+}
+
+/** Position in metres of the centre of a cell */
+function cellMetres(grid: NavGrid, cell: number): [number, number] {
+    const col = cell % grid.cols;
+    const row = (cell - col) / grid.cols;
+    return [(col + 0.5) * grid.cell_w, (row + 0.5) * grid.cell_h];
+}
+
+/**
+ * Lower bound of the cost of the walk from a cell to a goal, for A*: the
+ * straight line to a goal on the level, or the straight line to a lift or
+ * stairs plus `away`. It never grows faster than a step or ride costs, so
+ * the search still settles each cell at its lowest cost.
+ */
+function estimate(level: SearchLevel, cell: number): number {
+    // As `cellMetres`, without the array, as this runs for each cell reached
+    const { cols, cell_w, cell_h } = level.grid;
+    const col = cell % cols;
+    const x = (col + 0.5) * cell_w;
+    const y = ((cell - col) / cols + 0.5) * cell_h;
+    let best = Infinity;
+    const goals = level.goal_xy;
+    for (let i = 0; i < goals.length; i += 2) {
+        const d = Math.sqrt((goals[i] - x) ** 2 + (goals[i + 1] - y) ** 2);
+        if (d < best) best = d;
+    }
+    const exits = level.exit_xy;
+    for (let i = 0; i < exits.length; i += 2) {
+        const d =
+            Math.sqrt((exits[i] - x) ** 2 + (exits[i + 1] - y) ** 2) +
+            level.away;
+        if (d < best) best = d;
+    }
+    return best;
 }
 
 /**
@@ -188,6 +246,22 @@ export class NavBuilding {
         };
     }
 
+    /** Cost of a ride over a number of floors, `Infinity` when not usable */
+    private _ride(
+        kind: 'lift' | 'stairs',
+        floors: number,
+        options: RouteOptions,
+    ): number {
+        if (kind === 'lift') {
+            return options.avoid_lifts
+                ? Infinity
+                : LIFT_WAIT_COST + LIFT_FLOOR_COST * floors;
+        }
+        return options.avoid_stairs
+            ? Infinity
+            : STAIRS_FLOOR_COST * Math.max(1, floors);
+    }
+
     private _usable(point: NavPoint, options: RouteOptions): boolean {
         if (!CONNECTOR_KINDS.has(point.kind) || !point.name) return false;
         if (point.kind === 'stairs' && options.avoid_stairs) return false;
@@ -196,7 +270,11 @@ export class NavBuilding {
     }
 
     /**
-     * Dijkstra over the start, goals, and lifts and stairs of every level.
+     * A* over the cells of all levels at once. A lift or stairs joins its
+     * cell to the same lift or stairs on the other levels. The search stops
+     * at the `limit`th goal, and `estimate` keeps it to cells that can be on
+     * a route that costs less. Levels get their cells when the search first
+     * gets to them, at 9 bytes for each cell.
      * Answers routes to the first `limit` goals it reaches, lowest cost first.
      */
     private _search(
@@ -208,7 +286,7 @@ export class NavBuilding {
         const start_grid = this.grid(from.level_id);
         const start_cell =
             start_grid?.nearestWalkable(from.position, SNAP_M) ?? -1;
-        if (start_cell < 0) return [];
+        if (start_cell < 0 || this._levels.size > MAX_LEVELS) return [];
         const nodes: Node[] = [
             {
                 level_id: from.level_id,
@@ -233,81 +311,187 @@ export class NavBuilding {
                 nodes.push(node);
             }
         }
-        const by_level = new Map<string, number[]>();
-        nodes.forEach((node, i) => {
-            const list = by_level.get(node.level_id) || [];
-            list.push(i);
-            by_level.set(node.level_id, list);
-        });
 
-        const cost = new Array<number>(nodes.length).fill(Infinity);
-        const previous = new Array<number>(nodes.length).fill(-1);
-        const done = new Array<boolean>(nodes.length).fill(false);
-        cost[0] = 0;
-        const found: number[] = [];
-        for (
-            let step = 0;
-            step < Math.min(nodes.length, MAX_EXPANSIONS);
-            step++
-        ) {
-            let current = -1;
-            for (let i = 0; i < nodes.length; i++) {
-                if (
-                    !done[i] &&
-                    cost[i] < Infinity &&
-                    (current < 0 || cost[i] < cost[current])
-                ) {
-                    current = i;
+        // For the A* estimate: the least walk to a goal on each level that has
+        // goals, from a lift or stairs there
+        const floorOf = (level_id: string) =>
+            this._levels.get(level_id)?.data.floor ?? 0;
+        const arrive = new Map<string, number>();
+        for (const goal of goals) {
+            for (const node of nodes) {
+                if (node.goal || !node.point) continue;
+                if (node.level_id !== goal.level_id) continue;
+                const grid = this.grid(goal.level_id) as NavGrid;
+                const [gx, gy] = cellMetres(grid, goal.cell);
+                const [nx, ny] = cellMetres(grid, node.cell);
+                const walk = Math.hypot(gx - nx, gy - ny);
+                if (walk < (arrive.get(goal.level_id) ?? Infinity)) {
+                    arrive.set(goal.level_id, walk);
                 }
             }
-            if (current < 0) break;
-            done[current] = true;
-            const node = nodes[current];
-            // A route ends at a goal, so the search does not go on from it
-            if (node.goal) {
-                found.push(current);
-                if (found.length >= limit) break;
-                continue;
-            }
-            const relax = (next: number, extra: number) => {
-                if (cost[current] + extra < cost[next]) {
-                    cost[next] = cost[current] + extra;
-                    previous[next] = current;
-                }
-            };
-            // Walk to the other nodes on this level
-            const grid = this.grid(node.level_id);
-            const others = (by_level.get(node.level_id) || []).filter(
-                (i) => i !== current && !done[i],
+        }
+        const metresOf = (grid: NavGrid, list: Node[]) =>
+            Float64Array.from(
+                list.flatMap((node) => cellMetres(grid, node.cell)),
             );
-            if (grid && others.length) {
-                const search = searchGrid(grid, node.cell, {
-                    targets: others.map((i) => nodes[i].cell),
-                    by_distance: options.by_distance,
-                });
-                for (const i of others) {
-                    const walk = search.cost[nodes[i].cell];
-                    if (Number.isFinite(walk)) relax(i, walk);
-                }
+
+        const levels = new Map<string, SearchLevel>();
+        const by_index: SearchLevel[] = [];
+        const searchLevel = (level_id: string): SearchLevel | null => {
+            const known = levels.get(level_id);
+            if (known) return known;
+            const grid = this.grid(level_id);
+            if (!grid) return null;
+            const at = new Map<number, number[]>();
+            nodes.forEach((node, i) => {
+                if (node.level_id !== level_id) return;
+                at.set(node.cell, [...(at.get(node.cell) || []), i]);
+            });
+            const here = nodes.filter((node) => node.level_id === level_id);
+            let away = Infinity;
+            for (const [goal_level, walk] of arrive) {
+                if (goal_level === level_id) continue;
+                const floors = Math.abs(
+                    floorOf(goal_level) - floorOf(level_id),
+                );
+                const ride = Math.min(
+                    this._ride('lift', floors, options),
+                    this._ride('stairs', floors, options),
+                );
+                away = Math.min(away, ride + walk);
             }
-            // Ride to the same lift or stairs on other levels
-            const point = node.point;
-            if (point && this._usable(point, options)) {
+            const level: SearchLevel = {
+                index: by_index.length,
+                grid,
+                walk_cost: options.by_distance ? null : grid.walkCost(),
+                cost: new Float32Array(grid.size).fill(Infinity),
+                origin: new Int32Array(grid.size).fill(-1),
+                done: new Uint8Array(grid.size),
+                nodes: at,
+                goal_xy: metresOf(
+                    grid,
+                    here.filter((node) => node.goal),
+                ),
+                exit_xy: Number.isFinite(away)
+                    ? metresOf(
+                          grid,
+                          here.filter((node) => !node.goal && node.point),
+                      )
+                    : new Float64Array(0),
+                away,
+            };
+            levels.set(level_id, level);
+            by_index.push(level);
+            return level;
+        };
+        const heap = new CellHeap();
+        const reach = (
+            level: SearchLevel,
+            cell: number,
+            cost: number,
+            origin: number,
+        ): boolean => {
+            const rounded = Math.fround(cost);
+            if (level.done[cell] || rounded >= level.cost[cell]) return false;
+            const left = estimate(level, cell);
+            // No goal can be reached from here
+            if (left === Infinity) return false;
+            level.cost[cell] = rounded;
+            level.origin[cell] = origin;
+            heap.push(level.index * LEVEL_STRIDE + cell, rounded + left);
+            return true;
+        };
+        /** Node before each node on its route */
+        const previous = new Int32Array(nodes.length).fill(-1);
+        /** For a node reached by a lift or stairs, the node it was ridden from */
+        const ridden_from = new Int32Array(nodes.length).fill(-1);
+        reach(searchLevel(from.level_id) as SearchLevel, start_cell, 0, 0);
+
+        const found: number[] = [];
+        // Each cell is settled once and pushes at most 8 steps and one ride
+        // for each lift and stairs
+        let budget = nodes.length * nodes.length + 1;
+        for (const level of this._levels.values()) {
+            budget += (this.grid(level.id)?.size ?? 0) * 8;
+        }
+        while (heap.size && found.length < limit && budget-- > 0) {
+            const index = heap.pop();
+            const level = by_index[Math.floor(index / LEVEL_STRIDE)];
+            const cell = index % LEVEL_STRIDE;
+            if (level.done[cell]) continue;
+            level.done[cell] = 1;
+            const here = level.cost[cell];
+            const origin = level.origin[cell];
+            for (const i of level.nodes.get(cell) || []) {
+                previous[i] = i === origin ? ridden_from[i] : origin;
+                const node = nodes[i];
+                if (node.goal) {
+                    found.push(i);
+                    continue;
+                }
+                // Ride to the same lift or stairs on other levels. A node
+                // that was ridden to does not ride on, as that never costs less.
+                const point = node.point;
+                if (i === origin || !point || !this._usable(point, options)) {
+                    continue;
+                }
                 const key = `${point.kind}:${point.name.toLowerCase()}`;
                 const floor = this._levels.get(node.level_id)?.data.floor ?? 0;
-                for (const i of connectors.get(key) || []) {
-                    const other = nodes[i];
-                    if (done[i] || other.level_id === node.level_id) continue;
+                for (const j of connectors.get(key) || []) {
+                    const other = nodes[j];
+                    if (other.level_id === node.level_id) continue;
+                    const target = searchLevel(other.level_id);
+                    if (!target) continue;
                     const floors = Math.abs(
                         (this._levels.get(other.level_id)?.data.floor ?? 0) -
                             floor,
                     );
-                    relax(
-                        i,
-                        point.kind === 'lift'
-                            ? LIFT_WAIT_COST + LIFT_FLOOR_COST * floors
-                            : STAIRS_FLOOR_COST * Math.max(1, floors),
+                    const ride = this._ride(
+                        point.kind as RouteTransfer['kind'],
+                        floors,
+                        options,
                     );
+                    if (reach(target, other.cell, here + ride, j)) {
+                        ridden_from[j] = i;
+                    }
+                }
+            }
+            // Walk to the 8 neighbours, as `searchGrid` does. Inline, as a
+            // helper function made the search twice as slow.
+            const { cols, rows, walkable, cell_w, cell_h } = level.grid;
+            const { walk_cost, cost, done } = level;
+            const base = level.index * LEVEL_STRIDE;
+            const diagonal_m = Math.hypot(cell_w, cell_h);
+            const col = cell % cols;
+            const row = (cell - col) / cols;
+            for (let dy = -1; dy <= 1; dy++) {
+                const r = row + dy;
+                if (r < 0 || r >= rows) continue;
+                for (let dx = -1; dx <= 1; dx++) {
+                    if (!dx && !dy) continue;
+                    const c = col + dx;
+                    if (c < 0 || c >= cols) continue;
+                    const next = r * cols + c;
+                    if (!walkable[next]) continue;
+                    // No cutting past the corner of a blocked cell
+                    if (
+                        dx &&
+                        dy &&
+                        (!walkable[row * cols + c] || !walkable[r * cols + col])
+                    ) {
+                        continue;
+                    }
+                    if (done[next]) continue;
+                    const step = dx && dy ? diagonal_m : dx ? cell_w : cell_h;
+                    const next_cost = Math.fround(
+                        here + step * (walk_cost ? walk_cost[next] : 1),
+                    );
+                    if (next_cost >= cost[next]) continue;
+                    const left = estimate(level, next);
+                    if (left === Infinity) continue;
+                    cost[next] = next_cost;
+                    level.origin[next] = origin;
+                    heap.push(base + next, next_cost + left);
                 }
             }
         }

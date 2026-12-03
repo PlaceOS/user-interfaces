@@ -595,6 +595,7 @@
         "WAYFINDING_NEAREST_FIRE_EXIT": "最近的消防出口",
         "WAYFINDING_LOCATING": "正在查找您的位置…",
         "WAYFINDING_PICK_START": "请在地图上点击您当前的位置。",
+        "WAYFINDING_START_FROM": "或从以下位置出发",
         "WAYFINDING_CHANGE_START": "更改起点",
         "WAYFINDING_NO_ROUTE": "未找到这两个地点之间的路线。",
         "WAYFINDING_UNAVAILABLE": "此地点无法提供路线指引。",

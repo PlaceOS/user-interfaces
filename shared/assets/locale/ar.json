@@ -595,6 +595,7 @@
         "WAYFINDING_NEAREST_FIRE_EXIT": "أقرب مخرج حريق",
         "WAYFINDING_LOCATING": "جارٍ تحديد موقعك…",
         "WAYFINDING_PICK_START": "انقر على الخريطة حيث أنت الآن.",
+        "WAYFINDING_START_FROM": "أو ابدأ من",
         "WAYFINDING_CHANGE_START": "تغيير نقطة البداية",
         "WAYFINDING_NO_ROUTE": "لم يتم العثور على مسار بين هذين المكانين.",
         "WAYFINDING_UNAVAILABLE": "الاتجاهات غير متاحة لهذا المكان.",

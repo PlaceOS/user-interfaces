@@ -21,8 +21,11 @@ import {
 import {
     fitsMap,
     Landmark,
+    LevelNavData,
     loadBuildingNav,
     NavBuilding,
+    NavGrid,
+    NavPoint,
     NavPosition,
     Route,
     routeDirections,
@@ -123,6 +126,15 @@ export class ExploreWayfindingService {
     /** End of the directions, when they go to a place */
     private readonly _end = signal<RouteEnd | null>(null);
     private _start: RouteEnd | null = null;
+    /**
+     * Decoded grids of the levels of the last building, by level ID. A grid
+     * stays while its saved cells do not change, so its wall clearance is
+     * worked out once.
+     */
+    private _grids = new Map<
+        string,
+        { data: LevelNavData; grid: NavGrid | null }
+    >();
     /** Counts requests, so an older request that ends late changes nothing */
     private _request = 0;
 
@@ -173,6 +185,17 @@ export class ExploreWayfindingService {
         ];
     });
     public readonly picking = computed(() => this.status() === 'picking');
+    /** Named points of each level, loaded while the user picks a start */
+    private readonly _points = signal<ReadonlyMap<string, readonly NavPoint[]>>(
+        new Map(),
+    );
+    /**
+     * Lifts, stairs and exits of the level on show, to pick a start from
+     * without tapping the map, as with a keyboard or a screen reader
+     */
+    public readonly start_points = computed(
+        () => this._points().get(this._state.level()?.id || '') || [],
+    );
     /** Text of the length and walking time of the route */
     public readonly summary = computed(() => {
         const route = this.route();
@@ -218,7 +241,7 @@ export class ExploreWayfindingService {
         if (request !== this._request) return;
         if (!end) return this.status.set('unavailable');
         this._end.set(end);
-        if (!start) return this.status.set('picking');
+        if (!start) return this._startPicking(request);
         await this._routeFrom(start, request);
     }
 
@@ -229,7 +252,7 @@ export class ExploreWayfindingService {
         this.status.set('locating');
         const start = await this._kioskStart();
         if (request !== this._request) return;
-        if (!start) return this.status.set('picking');
+        if (!start) return this._startPicking(request);
         await this._routeFrom(start, request);
     }
 
@@ -244,17 +267,35 @@ export class ExploreWayfindingService {
     /** Let the user tap a new start on the map */
     public changeStart() {
         if (!this.active()) return;
-        this._request++;
+        const request = ++this._request;
         this.route.set(null);
         this.further_exits.set([]);
         this.steps.set([]);
         this.overview.set(false);
-        this.status.set('picking');
+        void this._startPicking(request);
     }
 
     /** Remove the directions from the map */
     public clear() {
         this._reset('route');
+    }
+
+    /** Wait for the user to pick a start, and load the points to pick from */
+    private async _startPicking(request: number) {
+        this.status.set('picking');
+        const building_id = this._state.level()?.parent_id;
+        const building = building_id
+            ? await this._building(building_id).catch(() => null)
+            : null;
+        if (request !== this._request || !building) return;
+        this._points.set(
+            new Map(
+                building.levels.map((level) => [
+                    level.id,
+                    level.data.points.filter((point) => point.name),
+                ]),
+            ),
+        );
     }
 
     private _reset(variant: 'route' | 'evacuation'): number {
@@ -344,14 +385,37 @@ export class ExploreWayfindingService {
      * now, or than the map on show, which an open kiosk can still have.
      */
     private async _building(building_id: string): Promise<NavBuilding> {
-        const levels = await loadBuildingNav(building_id);
+        const levels = (await loadBuildingNav(building_id)).filter(
+            (item) =>
+                fitsMap(item) &&
+                (!item.data.map_id ||
+                    item.data.map_id === this.levelMap(item.id)),
+        );
+        // Keep only this building's grids, to bound the memory
+        const grids = new Map<
+            string,
+            { data: LevelNavData; grid: NavGrid | null }
+        >();
+        for (const { id, data } of levels) {
+            const known = this._grids.get(id);
+            const same =
+                known &&
+                known.data.cells === data.cells &&
+                known.data.cols === data.cols &&
+                known.data.rows === data.rows &&
+                known.data.width_m === data.width_m &&
+                known.data.height_m === data.height_m;
+            grids.set(id, {
+                data,
+                grid: same ? known.grid : NavGrid.fromData(data),
+            });
+        }
+        this._grids = grids;
         return new NavBuilding(
-            levels.filter(
-                (item) =>
-                    fitsMap(item) &&
-                    (!item.data.map_id ||
-                        item.data.map_id === this.levelMap(item.id)),
-            ),
+            levels.map((item) => ({
+                ...item,
+                grid: grids.get(item.id)?.grid ?? undefined,
+            })),
         );
     }
 

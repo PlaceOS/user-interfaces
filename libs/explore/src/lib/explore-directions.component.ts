@@ -6,6 +6,10 @@ import {
     inject,
     Injector,
 } from '@angular/core';
+import { NavPoint } from '@placeos/wayfinding';
+import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
+import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
+import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 
@@ -91,6 +95,37 @@ interface StepGroup {
                                 'EXPLORE.WAYFINDING_PICK_START' | translate
                             }}</span>
                         </p>
+                        <!-- Without a pointer, start from a point of the level -->
+                        @if (wayfinding.start_points().length) {
+                            <div class="px-3 pb-3">
+                                <label
+                                    id="wayfinding-start-from"
+                                    class="mb-1 block"
+                                    >{{
+                                        'EXPLORE.WAYFINDING_START_FROM'
+                                            | translate
+                                    }}</label
+                                >
+                                <app-form-field class="no-subscript">
+                                    <app-select
+                                        start-from
+                                        aria-labelledby="wayfinding-start-from"
+                                        (selectionChange)="
+                                            startFrom($event.value)
+                                        "
+                                    >
+                                        @for (
+                                            point of wayfinding.start_points();
+                                            track point.id
+                                        ) {
+                                            <app-option [value]="point">{{
+                                                point.name
+                                            }}</app-option>
+                                        }
+                                    </app-select>
+                                </app-form-field>
+                            </div>
+                        }
                     }
                     @case ('no-route') {
                         <p class="p-3">
@@ -200,7 +235,13 @@ interface StepGroup {
             }
         `,
     ],
-    imports: [IconComponent, TranslatePipe],
+    imports: [
+        FormFieldComponent,
+        IconComponent,
+        OptionComponent,
+        SelectComponent,
+        TranslatePipe,
+    ],
 })
 export class ExploreDirectionsComponent {
     private readonly _state = inject(ExploreStateService);
@@ -246,6 +287,15 @@ export class ExploreDirectionsComponent {
      */
     public changeStart() {
         this.wayfinding.changeStart();
+        afterNextRender(() => this._focus(), { injector: this._injector });
+    }
+
+    /**
+     * Start the route from a point picked in the list. The list goes when
+     * the route shows, so focus moves to the panel.
+     */
+    public async startFrom(point: NavPoint) {
+        await this.wayfinding.pick({ x: point.x, y: point.y });
         afterNextRender(() => this._focus(), { injector: this._injector });
     }
 

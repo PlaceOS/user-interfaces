@@ -1525,6 +1525,7 @@
         "WAYFINDING_NEAREST_FIRE_EXIT": "Nearest fire exit",
         "WAYFINDING_LOCATING": "Finding where you are…",
         "WAYFINDING_PICK_START": "Tap the map where you are now.",
+        "WAYFINDING_START_FROM": "Or start from",
         "WAYFINDING_CHANGE_START": "Change start",
         "WAYFINDING_NO_ROUTE": "No route found between these places.",
         "WAYFINDING_UNAVAILABLE": "Directions are not available for this place.",

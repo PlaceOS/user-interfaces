@@ -26,6 +26,9 @@ Files:
 - `path.ts`: A\* over a grid, and straightening of the result.
 - `route.ts`: `NavBuilding` finds routes across levels, and evacuation routes
   by stairs to the fire exits that are nearest by metres walked, nearest first.
+  One A\* search goes over the cells of all levels, joined at the lifts and
+  stairs, so it looks only at the parts of the building that can be on the
+  route.
 - `directions.ts`: turns a route into steps.
 
 Users:

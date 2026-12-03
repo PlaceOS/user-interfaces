@@ -595,6 +595,7 @@
         "WAYFINDING_NEAREST_FIRE_EXIT": "最寄りの非常口",
         "WAYFINDING_LOCATING": "現在地を確認しています…",
         "WAYFINDING_PICK_START": "現在地を地図上でタップしてください。",
+        "WAYFINDING_START_FROM": "または出発地点を選択",
         "WAYFINDING_CHANGE_START": "出発地を変更",
         "WAYFINDING_NO_ROUTE": "これらの場所の間の経路が見つかりません。",
         "WAYFINDING_UNAVAILABLE": "この場所の経路案内は利用できません。",
