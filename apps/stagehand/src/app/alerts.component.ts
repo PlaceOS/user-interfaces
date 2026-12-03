@@ -14,6 +14,7 @@ import { AsyncHandler } from '@placeos/common';
 import {
     FormFieldComponent,
     IconComponent,
+    InlineNoteComponent,
     OptionComponent,
     SelectComponent,
     SimpleTableComponent,
@@ -25,6 +26,7 @@ import { DashboardsService } from './dashboards/dashboards.service';
 import { afterPageTransition } from './page-transitions';
 import { ALERT_SEVERITY_DISPLAY } from './ui/alert-severity';
 import { PulseOnChangeDirective } from './ui/pulse-on-change.directive';
+import { widthBelow } from './ui/screen-width';
 import { backofficeLink } from './ui/sidebar.component';
 import { StagehandPageComponent } from './ui/stagehand-page.component';
 
@@ -46,7 +48,7 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                     <icon>settings</icon>
                 </a>
             }
-            <div page-header class="min-w-64">
+            <div page-header class="w-full sm:w-auto sm:min-w-64">
                 <app-form-field class="no-subscript w-full">
                     <app-select
                         id="alerts-dashboard"
@@ -150,9 +152,9 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                     </app-form-field>
                 </div>
                 <div
-                    class="flex w-full max-w-full flex-1 items-center space-x-2 lg:max-w-1/2"
+                    class="flex w-full max-w-full flex-1 flex-col gap-2 sm:flex-row sm:items-center lg:max-w-1/2"
                 >
-                    <div class="flex-1">
+                    <div class="min-w-0 flex-1">
                         <app-form-field class="no-subscript bg-base-100 w-full">
                             <app-select
                                 id="alerts-severity"
@@ -170,7 +172,7 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                             </app-select>
                         </app-form-field>
                     </div>
-                    <div class="flex-1">
+                    <div class="min-w-0 flex-1">
                         <app-form-field class="no-subscript bg-base-100 w-full">
                             <app-select
                                 id="alerts-device-type"
@@ -193,17 +195,26 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                 </div>
             </div>
             <div class="overflow-auto p-4">
+                <!-- Present before its text, so screen readers announce the change -->
+                <div role="status">
+                    @if (show_connection_warning()) {
+                        <app-inline-note
+                            class="mb-4"
+                            type="warning"
+                            icon="cloud_off"
+                        >
+                            Live alerts are not connected. Trying again…
+                        </app-inline-note>
+                    }
+                </div>
                 @if (show_alert_list_loading()) {
                     <div class="flex h-48 w-full items-center justify-center">
-                        <app-spinner
-                            aria-label="Loading alerts"
-                            [diameter]="36"
-                        ></app-spinner>
+                        <app-spinner label="Loading alerts" [diameter]="36" />
                     </div>
                 } @else {
                     <simple-table
                         animate.enter="stagehand-fade-in"
-                        class="bg-base-100 block w-full min-w-4xl overflow-hidden text-sm"
+                        class="bg-base-100 block w-full overflow-hidden text-sm lg:min-w-4xl"
                         [data]="filtered_alerts()"
                         [filter]="search()"
                         [columns]="[
@@ -229,11 +240,13 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                                 key: 'type',
                                 name: 'Device',
                                 content: device_template,
+                                show: !below_lg(),
                             },
                             {
                                 key: 'location',
                                 name: 'Location',
                                 content: location_template,
+                                show: !below_sm(),
                             },
                             {
                                 key: 'status',
@@ -259,6 +272,15 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                         <div class="stagehand-subtle max-w-48">
                             {{ row.body }}
                         </div>
+                        <!-- The location column is hidden on narrow screens -->
+                        @if (below_sm()) {
+                            <div class="mt-1 flex items-center gap-1 text-xs">
+                                <icon class="text-base">location_on</icon>
+                                <span>{{
+                                    locationName(row.location) || row.location
+                                }}</span>
+                            </div>
+                        }
                     </div>
                 </ng-template>
                 <ng-template #severity_template let-data="data">
@@ -303,18 +325,22 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                     </div>
                 </ng-template>
                 <ng-template #status_template let-data="data">
+                    <!-- Black text: the status colours are too light on their pale backgrounds -->
                     <div
                         class="mx-4 rounded-full px-4 py-2 text-sm capitalize"
                         [class.bg-success-light]="
                             data === 'resolved' || data === 'closed'
                         "
-                        [class.text-success]="
-                            data === 'resolved' || data === 'closed'
-                        "
                         [class.bg-error-light]="data === 'open'"
-                        [class.text-error]="data === 'open'"
                         [class.bg-warning-light]="data === 'in progress'"
-                        [class.text-warning]="data === 'in progress'"
+                        [class.text-black]="
+                            [
+                                'resolved',
+                                'closed',
+                                'open',
+                                'in progress',
+                            ].includes(data)
+                        "
                     >
                         {{ data }}
                     </div>
@@ -323,20 +349,20 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                     <div class="flex space-x-2 p-2">
                         <a
                             icon
+                            default
                             ripple
                             [attr.aria-label]="'Manage room ' + row.location"
                             [href]="
-                                (backoffice_link() || '/backoffice/') +
+                                backoffice_link() +
                                 '#/systems/' +
                                 row.location +
                                 '/modules'
                             "
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="rounded-sm"
                             appTooltip="Manage Room"
                         >
-                            <icon class="text-2xl">build</icon>
+                            <icon>build</icon>
                         </a>
                     </div>
                 </ng-template>
@@ -357,6 +383,7 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
         TooltipDirective,
         SpinnerComponent,
         RouterLink,
+        InlineNoteComponent,
     ],
 })
 export class AlertsComponent extends AsyncHandler implements OnInit {
@@ -383,6 +410,9 @@ export class AlertsComponent extends AsyncHandler implements OnInit {
     });
 
     public readonly search = signal('');
+    /** Narrow screens hide the device and location columns */
+    public readonly below_sm = widthBelow('sm');
+    public readonly below_lg = widthBelow('lg');
     public readonly severity_types = ALERT_SEVERITY_DISPLAY;
     public readonly device_types = {
         display: { icon: 'devices', text: 'Display' },
@@ -452,6 +482,8 @@ export class AlertsComponent extends AsyncHandler implements OnInit {
     public readonly show_alert_list_loading = computed(
         () => this._waiting_for_first_alert() && this.alert_list().length < 1,
     );
+    /** The alerts shown are not live while the connection is down */
+    public readonly show_connection_warning = this._dashboards.broker_down;
 
     public readonly backoffice_link = backofficeLink();
 

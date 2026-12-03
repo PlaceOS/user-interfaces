@@ -35,6 +35,8 @@ describe('AnalyticsComponent', () => {
         spectator.detectChanges();
         expect(spectator.query('iframe')).toBeFalsy();
         expect(spectator.query('main icon')).toBeTruthy();
+        // With no dashboards set up there is no picker to select from
+        expect(spectator.query('app-select')).toBeFalsy();
     });
 
     it('should open on the first analytics page', () => {

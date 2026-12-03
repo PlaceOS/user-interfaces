@@ -54,8 +54,8 @@ These values only set the starting point for new users. Each user's saved notifi
 | `snapshot_interval` | number | – | Time in milliseconds between refreshes of camera snapshot images. Defaults to `10000` (10 seconds) when not set. |
 | `show_recorder_view` | boolean | – | Whether to show the recorder streams link in the sidebar. |
 | `educational_environment` | boolean | – | Whether the app is used in an educational environment. When set, room events are labelled as classes, e.g. `Current Class` instead of `Current Event`. |
-| `backoffice_link` | string | – | Base URL of the PlaceOS Backoffice, used for links to view systems and triggers. Defaults to `/backoffice/` on the current origin. |
-| `service_link` | string | – | Base URL of the room control UI, used for links to control a room. Defaults to `/control/` on the current origin. |
+| `backoffice_link` | string | – | Base URL of the PlaceOS Backoffice, used for links to view systems and triggers. Defaults to `/backoffice/`. A relative path, such as `/backoffice/`, goes to the PlaceOS server. This also applies in the native app. |
+| `service_link` | string | – | Base URL of the room control UI, used for links to control a room. Defaults to `/control/`. A relative path, such as `/av_control/`, goes to the PlaceOS server. This also applies in the native app. |
 
 ## Analytics
 

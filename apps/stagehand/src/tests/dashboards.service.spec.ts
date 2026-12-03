@@ -549,6 +549,17 @@ describe('DashboardsService', () => {
             vi.useRealTimers();
         });
 
+        it('reports the connection down only after the first wait', async () => {
+            expect(spectator.service.broker_down()).toBe(false);
+            handler('close')();
+            // still in the first wait for a connection
+            expect(spectator.service.broker_down()).toBe(false);
+            await vi.advanceTimersByTimeAsync(15_000);
+            expect(spectator.service.broker_down()).toBe(true);
+            handler('connect')();
+            expect(spectator.service.broker_down()).toBe(false);
+        });
+
         it('reconnects with a renewed token once the connection drops', async () => {
             vi.mocked(ts_client.authorise).mockResolvedValue('fresh-token');
 
@@ -998,7 +1009,7 @@ describe('DashboardsService', () => {
         const subscribed = () => {
             const service = spectator.service as any;
             service._mqtt_broker = mock_mqtt_connect();
-            service._connected = true;
+            service._connected.set(true);
             spectator.service.alerts_list.set([disconnected]);
             service._listenToAlertTopics();
             return (mock_mqtt_connect() as any).subscribe.mock.calls.map(
@@ -1043,7 +1054,7 @@ describe('DashboardsService', () => {
         const listen = () => {
             const service = spectator.service as any;
             service._mqtt_broker = client();
-            service._connected = true;
+            service._connected.set(true);
             spectator.service.alerts_list.set([disconnected]);
             service._listenToAlertTopics();
         };
@@ -1139,7 +1150,7 @@ describe('DashboardsService', () => {
             await spectator.service.listenForDashboardAlerts(true);
             await flush();
             const service = spectator.service as any;
-            service._connected = true;
+            service._connected.set(true);
             TestBed.tick();
             client().subscribe.mockClear();
 

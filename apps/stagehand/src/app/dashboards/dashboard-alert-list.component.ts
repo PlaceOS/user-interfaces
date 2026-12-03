@@ -1,6 +1,6 @@
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { ActivatedRoute, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AsyncHandler } from '@placeos/common';
 import {
     IconComponent,
@@ -9,6 +9,7 @@ import {
     TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
+import { widthBelow } from '../ui/screen-width';
 import { DashboardsService } from './dashboards.service';
 
 @Component({
@@ -23,25 +24,27 @@ import { DashboardsService } from './dashboards.service';
                 [attr.aria-hidden]="loading().length <= 0 ? 'true' : null"
             />
             <simple-table
-                class="bg-base-100 block min-w-3xl"
+                class="bg-base-100 block lg:min-w-3xl"
                 [data]="alert_list()"
                 [filter]="search_term()"
                 [columns]="[
                     {
                         key: 'name',
                         name: 'Name',
-                        size: '12rem',
+                        size: below_md() ? undefined : '12rem',
                     },
                     {
                         key: 'description',
                         name: 'COMMON.DESCRIPTION' | translate,
                         content: description_template,
+                        show: !below_md(),
                     },
                     {
                         key: 'conditions',
                         name: 'Conditions',
                         content: conditions_template,
                         size: '9rem',
+                        show: !below_sm(),
                     },
                     {
                         key: 'enabled',
@@ -102,9 +105,9 @@ import { DashboardsService } from './dashboards.service';
                 <div class="p-2">
                     <button
                         icon
+                        default
                         type="button"
                         ripple
-                        class="rounded-sm"
                         [attr.aria-label]="
                             'Open actions for alert ' + alert.name
                         "
@@ -114,15 +117,18 @@ import { DashboardsService } from './dashboards.service';
                     </button>
                     <ng-template #menu
                         ><div cdkMenu>
-                            <a
+                            <!-- A button: the menu opens the page on Enter and Space -->
+                            <button
                                 cdkMenuItem
-                                [routerLink]="[
-                                    '/dashboards',
-                                    dashboard()?.id,
-                                    'alerts',
-                                    'manage',
-                                    alert.id,
-                                ]"
+                                (cdkMenuItemTriggered)="
+                                    navigate([
+                                        '/dashboards',
+                                        dashboard()?.id,
+                                        'alerts',
+                                        'manage',
+                                        alert.id,
+                                    ])
+                                "
                             >
                                 <div class="flex items-center space-x-2 pr-4">
                                     <icon class="text-xl">edit</icon>
@@ -133,7 +139,7 @@ import { DashboardsService } from './dashboards.service';
                                         }}
                                     </div>
                                 </div>
-                            </a>
+                            </button>
                             <button cdkMenuItem (click)="remove(alert)">
                                 <div class="flex items-center space-x-2 pr-4">
                                     <icon class="text-error text-xl"
@@ -162,7 +168,6 @@ import { DashboardsService } from './dashboards.service';
         CdkMenuItem,
         CdkMenuTrigger,
         ProgressBarComponent,
-        RouterModule,
         TooltipDirective,
     ],
 })
@@ -172,6 +177,10 @@ export class DashboardAlertListComponent
 {
     private _service = inject(DashboardsService);
     private _route = inject(ActivatedRoute);
+    private _router = inject(Router);
+    /** Narrow screens hide the description and conditions columns */
+    public readonly below_sm = widthBelow('sm');
+    public readonly below_md = widthBelow('md');
 
     public readonly dashboard = this._service.dashboard;
     public readonly alert_list = this._service.alerts_list;
@@ -179,6 +188,11 @@ export class DashboardAlertListComponent
     public readonly loading = this._service.loading;
 
     public readonly remove = (d) => this._service.removeDashboardAlert(d);
+
+    /** Opens a page from an alert's actions menu */
+    public navigate(route: string[]) {
+        this._router.navigate(route);
+    }
 
     public ngOnInit() {
         const id = this._route.snapshot.paramMap.get('id');

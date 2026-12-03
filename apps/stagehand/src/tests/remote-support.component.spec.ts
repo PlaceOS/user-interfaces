@@ -2,7 +2,14 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { settingSignal } from '@placeos/common';
+import {
+    clearNativeApiKey,
+    clearNativeDomain,
+    setNativeApiKey,
+    setNativeDomain,
+    settingSignal,
+} from '@placeos/common';
+import { FullscreenEmbedComponent } from '@placeos/components';
 import { MockProvider } from 'ng-mocks';
 import type { Mock } from 'vitest';
 
@@ -334,6 +341,65 @@ describe('RemoteSupportComponent', () => {
                 camera_url: 'http://manage',
                 room_name: 'Alpha Room',
             },
+        });
+    });
+
+    describe('room control link', () => {
+        const native_window = window as typeof window & {
+            Capacitor?: { isNativePlatform: () => boolean };
+        };
+        const click = () => ({ preventDefault: vi.fn() }) as any;
+
+        afterEach(() => {
+            delete native_window.Capacitor;
+            clearNativeDomain();
+            clearNativeApiKey();
+            settingSignal('service_link').set('/control/');
+        });
+
+        it('should send a relative control link to the PlaceOS server', () => {
+            native_window.Capacitor = { isNativePlatform: () => true };
+            setNativeDomain('org.place.tech');
+            settingSignal('service_link').set('/av_control/');
+            expect(spectator.component.controlUrl(room() as any)).toBe(
+                'https://org.place.tech/av_control/#/tabbed/sys-1',
+            );
+        });
+
+        it('should sign in to room control on the server with the app key', () => {
+            native_window.Capacitor = { isNativePlatform: () => true };
+            setNativeDomain('org.place.tech');
+            setNativeApiKey('key-1');
+            settingSignal('service_link').set('/av_control/');
+            spectator.component.openControl(click(), room() as any);
+            expect(dialog_open).toHaveBeenCalledWith(
+                FullscreenEmbedComponent,
+                expect.objectContaining({
+                    data: 'https://org.place.tech/av_control/?x-api-key=key-1#/tabbed/sys-1',
+                }),
+            );
+        });
+
+        it('should leave the link to open a new tab on the web', () => {
+            const event = click();
+            spectator.component.openControl(event, room() as any);
+            expect(event.preventDefault).not.toHaveBeenCalled();
+            expect(dialog_open).not.toHaveBeenCalled();
+        });
+
+        it('should show room control over the page in the native app', () => {
+            native_window.Capacitor = { isNativePlatform: () => true };
+            const event = click();
+            const space = room({ support_url: 'https://org/control/#/x' });
+            spectator.component.openControl(event, space as any);
+            expect(event.preventDefault).toHaveBeenCalled();
+            expect(dialog_open).toHaveBeenCalledWith(
+                FullscreenEmbedComponent,
+                expect.objectContaining({
+                    data: 'https://org/control/#/x',
+                    ariaLabel: 'Control room Alpha Room',
+                }),
+            );
         });
     });
 });

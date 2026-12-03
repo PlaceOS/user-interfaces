@@ -63,6 +63,8 @@ const NO_CONNECT_TIMEOUT = 2 ** 31 - 1;
  * failed attempts from piling up while the broker cannot be reached
  */
 const MAX_RECONNECT_DELAY = 3 * 60_000;
+/** Time for the first connection before the live alerts count as down */
+const CONNECT_WAIT_MS = 15 * 1000;
 const OFFLINE_NOTIFICATION_RECOVERY_PERIOD = 60 * 60_000;
 
 /** Raised when there is no dashboard, or its alerts are not loaded */
@@ -104,7 +106,16 @@ export class DashboardsService extends AsyncHandler {
     private _groups = inject(SupportGroupsService);
 
     private _mqtt_broker: mqtt.MqttClient;
-    private _connected = false;
+    private readonly _connected = signal(false);
+    /** Set once, when the first connection has had time to open */
+    private readonly _connect_wait_over = signal(false);
+    /**
+     * Whether the live alert connection is down, after the first wait. Kept
+     * here, as the alerts page is rebuilt on each change of dashboard route
+     */
+    public readonly broker_down = computed(
+        () => this._connect_wait_over() && !this._connected(),
+    );
     /** A connection is being authorised or established and has not yet failed */
     private _connecting = false;
     private _reconnect_attempts = 0;
@@ -404,7 +415,7 @@ export class DashboardsService extends AsyncHandler {
             this._group_scope_version,
         ].join('|');
         const scope_changed = this._alert_scope !== alert_scope;
-        if (!scope_changed && this._mqtt_broker && this._connected) return;
+        if (!scope_changed && this._mqtt_broker && this._connected()) return;
 
         if (scope_changed) {
             this.dashboard_alerts.set([]);
@@ -423,7 +434,7 @@ export class DashboardsService extends AsyncHandler {
         super.destroy();
         const client = this._mqtt_broker;
         delete this._mqtt_broker;
-        this._connected = false;
+        this._connected.set(false);
         this._connecting = false;
         client?.end(true);
     }
@@ -435,6 +446,13 @@ export class DashboardsService extends AsyncHandler {
             await this._org.waitUntilInitialised();
             if (this._destroyed) return;
             this.unsubWith('alert:');
+            if (!this._connect_wait_over()) {
+                this.timeout(
+                    'connect_wait',
+                    () => this._connect_wait_over.set(true),
+                    CONNECT_WAIT_MS,
+                );
+            }
             const url = `${location.host}/api/mqtt/`;
             const secure = location.protocol === 'https:';
             // The broker checks the token only as a connection opens, and the
@@ -460,7 +478,7 @@ export class DashboardsService extends AsyncHandler {
                 // retained value as it subscribes; a topic removed while it
                 // was away sends nothing, so start from what it is handed
                 this._clearBrokerValues();
-                this._connected = true;
+                this._connected.set(true);
                 if (this._listening) {
                     this.timeout('listen_to_topics', () =>
                         this._listenToAlertTopics(),
@@ -469,7 +487,7 @@ export class DashboardsService extends AsyncHandler {
             });
             this._mqtt_broker.on('close', () => {
                 this._connecting = false;
-                this._connected = false;
+                this._connected.set(false);
                 this._scheduleReconnect();
             });
             this._mqtt_broker.on('error', (e) =>
@@ -492,7 +510,7 @@ export class DashboardsService extends AsyncHandler {
         // One attempt at a time. The client opens a new socket for each
         // attempt without closing one still being established, so a slow
         // connection is left to connect or fail before another is opened
-        if (!client || this._connecting || this._connected) return;
+        if (!client || this._connecting || this._connected()) return;
         this._connecting = true;
         try {
             const jwt = await authorise();
@@ -521,7 +539,7 @@ export class DashboardsService extends AsyncHandler {
         if (!this._mqtt_broker) return;
         // under the same name as a request to listen, so a newer request
         // replaces a wait rather than running beside it
-        if (!this._connected) {
+        if (!this._connected()) {
             return this.timeout('listen_to_topics', () =>
                 this._listenToAlertTopics(),
             );

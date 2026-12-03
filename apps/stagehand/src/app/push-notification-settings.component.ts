@@ -1,6 +1,10 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { DialogCloseDirective, IconComponent } from '@placeos/components';
+import {
+    DialogCloseDirective,
+    IconComponent,
+    InlineNoteComponent,
+} from '@placeos/components';
 import {
     AlertNotificationService,
     AlertSeverity,
@@ -20,7 +24,7 @@ export const NOTIFICATION_SETTINGS_TITLE_ID = 'notification-settings-title';
 @Component({
     selector: 'placeos-push-notification-settings',
     template: `
-        <div class="w-md max-w-full">
+        <div class="w-md max-w-[calc(100vw-2rem)]">
             <header
                 class="bg-base-200 sticky top-0 z-10 mx-2 mt-2 h-14 w-[calc(100%-1rem)] rounded-sm border-none p-2"
             >
@@ -41,25 +45,14 @@ export const NOTIFICATION_SETTINGS_TITLE_ID = 'notification-settings-title';
 
             <div content class="p-4">
                 @if (!push.supported()) {
-                    <div
-                        class="bg-warning-light text-warning flex items-center space-x-2 rounded-sm p-3"
-                    >
-                        <icon>warning</icon>
-                        <span class="text-sm"
-                            >Push notifications are not supported in this
-                            browser</span
-                        >
-                    </div>
+                    <app-inline-note type="warning">
+                        Push notifications are not supported in this browser
+                    </app-inline-note>
                 } @else if (push.permission() === 'denied') {
-                    <div
-                        class="bg-error-light text-error flex items-center space-x-2 rounded-sm p-3"
-                    >
-                        <icon>block</icon>
-                        <span class="text-sm"
-                            >Notifications have been blocked. Please enable them
-                            in your browser settings.</span
-                        >
-                    </div>
+                    <app-inline-note type="error" icon="block">
+                        Notifications have been blocked. Please enable them in
+                        your browser settings.
+                    </app-inline-note>
                 } @else if (!push.enabled()) {
                     <div class="flex flex-col items-center space-y-4 py-4">
                         <icon class="text-base-400 text-6xl"
@@ -127,15 +120,10 @@ export const NOTIFICATION_SETTINGS_TITLE_ID = 'notification-settings-title';
                         }
                     </div>
 
-                    <div class="bg-info-light mt-4 rounded-sm p-3">
-                        <div class="flex items-center space-x-2">
-                            <icon class="text-info text-2xl">info</icon>
-                            <span class="stagehand-subtle text-xs"
-                                >Notifications will be sent when new alerts
-                                matching these severities are detected.</span
-                            >
-                        </div>
-                    </div>
+                    <app-inline-note class="mt-4">
+                        Notifications will be sent when new alerts matching
+                        these severities are detected.
+                    </app-inline-note>
                 }
             </div>
 
@@ -146,7 +134,12 @@ export const NOTIFICATION_SETTINGS_TITLE_ID = 'notification-settings-title';
             </footer>
         </div>
     `,
-    imports: [DialogCloseDirective, IconComponent, FormsModule],
+    imports: [
+        DialogCloseDirective,
+        IconComponent,
+        FormsModule,
+        InlineNoteComponent,
+    ],
 })
 export class PushNotificationSettingsComponent {
     public readonly title_id = NOTIFICATION_SETTINGS_TITLE_ID;

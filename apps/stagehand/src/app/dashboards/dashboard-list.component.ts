@@ -1,6 +1,7 @@
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { Component, inject, OnInit, signal } from '@angular/core';
 
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import {
     IconComponent,
     ProgressBarComponent,
@@ -9,6 +10,7 @@ import {
     TranslatePipe,
 } from '@placeos/components';
 import { PlaceAlertDashboard } from '@placeos/ts-client';
+import { widthBelow } from '../ui/screen-width';
 import { DashboardsService } from './dashboards.service';
 
 @Component({
@@ -23,32 +25,34 @@ import { DashboardsService } from './dashboards.service';
                 [attr.aria-hidden]="loading().length <= 0 ? 'true' : null"
             />
             <simple-table
-                class="bg-base-100 block min-w-3xl"
+                class="bg-base-100 block lg:min-w-3xl"
                 [data]="dashboards()"
                 [filter]="search_term()"
                 [columns]="[
                     {
                         key: 'name',
                         name: 'Name',
-                        size: '12rem',
+                        size: below_md() ? undefined : '12rem',
                     },
                     {
                         key: 'description',
                         name: 'COMMON.DESCRIPTION' | translate,
                         content: description_template,
+                        show: !below_md(),
                     },
                     {
                         key: 'enabled',
                         name: 'Enabled',
                         content: status_template,
                         size: '6rem',
+                        show: !below_sm(),
                     },
                     {
                         key: 'actions',
                         name: ' ',
                         content: actions_template,
                         sortable: false,
-                        size: '11.75rem',
+                        size: below_sm() ? '6.5rem' : '11.75rem',
                     },
                 ]"
                 [child_template]="child_template"
@@ -63,32 +67,34 @@ import { DashboardsService } from './dashboards.service';
                 ></div>
                 <simple-table
                     animate.enter="stagehand-drop-in"
-                    class="block min-w-3xl"
+                    class="block lg:min-w-3xl"
                     [data]="alert_map()?.[dash.id] || []"
                     [filter]="search_term()"
                     [columns]="[
                         {
                             key: 'name',
                             name: 'Name',
-                            size: '12rem',
+                            size: below_md() ? undefined : '12rem',
                         },
                         {
                             key: 'description',
                             name: 'COMMON.DESCRIPTION' | translate,
                             content: description_template,
+                            show: !below_md(),
                         },
                         {
                             key: 'enabled',
                             name: 'Enabled',
                             content: status_template,
                             size: '6rem',
+                            show: !below_sm(),
                         },
                         {
                             key: 'actions',
                             name: ' ',
                             content: alert_actions_template,
                             sortable: false,
-                            size: '11.625rem',
+                            size: below_sm() ? '6.5rem' : '11.625rem',
                         },
                     ]"
                     [show_header]="false"
@@ -96,9 +102,10 @@ import { DashboardsService } from './dashboards.service';
                     empty_message="No alerts have been created"
                 />
                 <ng-template #alert_actions_template let-alert="row">
-                    <div class="flex justify-end space-x-1 p-2">
+                    <div class="flex justify-end space-x-2 p-2">
                         <a
                             icon
+                            default
                             ripple
                             [routerLink]="[
                                 '/dashboards',
@@ -107,20 +114,20 @@ import { DashboardsService } from './dashboards.service';
                                 'manage',
                                 alert.id,
                             ]"
-                            class="rounded-sm"
                             [attr.aria-label]="'Edit alert ' + alert.name"
                             [appTooltip]="
                                 'APP.STAGEHAND.DASHBOARD_ALERTS_EDIT'
                                     | translate
                             "
                         >
-                            <icon class="text-2xl">edit</icon>
+                            <icon>edit</icon>
                         </a>
                         <button
                             icon
+                            default
+                            error
                             type="button"
                             ripple
-                            class="rounded-sm"
                             (click)="removeAlert(alert)"
                             [attr.aria-label]="'Remove alert ' + alert.name"
                             [appTooltip]="
@@ -128,7 +135,7 @@ import { DashboardsService } from './dashboards.service';
                                     | translate
                             "
                         >
-                            <icon class="text-error text-2xl">delete</icon>
+                            <icon>delete</icon>
                         </button>
                     </div>
                 </ng-template>
@@ -146,56 +153,146 @@ import { DashboardsService } from './dashboards.service';
                 <div class="px-4 py-2 text-xs">{{ desc }}</div>
             </ng-template>
             <ng-template #actions_template let-dashboard="row">
-                <div class="flex space-x-1 p-2">
-                    <a
-                        icon
-                        ripple
-                        [routerLink]="[
-                            '/dashboards',
-                            dashboard.id,
-                            'alerts',
-                            'manage',
-                        ]"
-                        class="rounded-sm"
-                        [attr.aria-label]="
-                            'Add alert to dashboard ' + dashboard.name
-                        "
-                        [appTooltip]="
-                            'APP.STAGEHAND.DASHBOARD_ALERTS_ADD' | translate
-                        "
-                    >
-                        <icon class="text-2xl">add_alert</icon>
-                    </a>
-                    <a
-                        icon
-                        ripple
-                        [routerLink]="['/dashboards', 'manage', dashboard.id]"
-                        class="rounded-sm"
-                        [attr.aria-label]="'Edit dashboard ' + dashboard.name"
-                        [appTooltip]="
-                            'APP.STAGEHAND.DASHBOARD_EDIT' | translate
-                        "
-                    >
-                        <icon class="text-2xl">edit</icon>
-                    </a>
+                <div class="flex justify-end space-x-2 p-2">
+                    <!-- Phones keep room for the name: the actions go in a menu -->
+                    @if (below_sm()) {
+                        <button
+                            icon
+                            default
+                            type="button"
+                            ripple
+                            [attr.aria-label]="
+                                'Open actions for dashboard ' + dashboard.name
+                            "
+                            [cdkMenuTriggerFor]="dashboard_menu"
+                        >
+                            <icon>more_vert</icon>
+                        </button>
+                        <ng-template #dashboard_menu
+                            ><div cdkMenu>
+                                <!-- A button: the menu opens the page on Enter and Space -->
+                                <button
+                                    cdkMenuItem
+                                    (cdkMenuItemTriggered)="
+                                        navigate([
+                                            '/dashboards',
+                                            dashboard.id,
+                                            'alerts',
+                                            'manage',
+                                        ])
+                                    "
+                                >
+                                    <div
+                                        class="flex items-center space-x-2 pr-4"
+                                    >
+                                        <icon class="text-xl">add_alert</icon>
+                                        <div>
+                                            {{
+                                                'APP.STAGEHAND.DASHBOARD_ALERTS_ADD'
+                                                    | translate
+                                            }}
+                                        </div>
+                                    </div>
+                                </button>
+                                <button
+                                    cdkMenuItem
+                                    (cdkMenuItemTriggered)="
+                                        navigate([
+                                            '/dashboards',
+                                            'manage',
+                                            dashboard.id,
+                                        ])
+                                    "
+                                >
+                                    <div
+                                        class="flex items-center space-x-2 pr-4"
+                                    >
+                                        <icon class="text-xl">edit</icon>
+                                        <div>
+                                            {{
+                                                'APP.STAGEHAND.DASHBOARD_EDIT'
+                                                    | translate
+                                            }}
+                                        </div>
+                                    </div>
+                                </button>
+                                <button cdkMenuItem (click)="remove(dashboard)">
+                                    <div
+                                        class="flex items-center space-x-2 pr-4"
+                                    >
+                                        <icon class="text-error text-xl"
+                                            >delete</icon
+                                        >
+                                        <div>
+                                            {{
+                                                'APP.STAGEHAND.DASHBOARD_REMOVE'
+                                                    | translate
+                                            }}
+                                        </div>
+                                    </div>
+                                </button>
+                            </div></ng-template
+                        >
+                    } @else {
+                        <a
+                            icon
+                            default
+                            ripple
+                            [routerLink]="[
+                                '/dashboards',
+                                dashboard.id,
+                                'alerts',
+                                'manage',
+                            ]"
+                            [attr.aria-label]="
+                                'Add alert to dashboard ' + dashboard.name
+                            "
+                            [appTooltip]="
+                                'APP.STAGEHAND.DASHBOARD_ALERTS_ADD' | translate
+                            "
+                        >
+                            <icon>add_alert</icon>
+                        </a>
+                        <a
+                            icon
+                            default
+                            ripple
+                            [routerLink]="[
+                                '/dashboards',
+                                'manage',
+                                dashboard.id,
+                            ]"
+                            [attr.aria-label]="
+                                'Edit dashboard ' + dashboard.name
+                            "
+                            [appTooltip]="
+                                'APP.STAGEHAND.DASHBOARD_EDIT' | translate
+                            "
+                        >
+                            <icon>edit</icon>
+                        </a>
+                        <button
+                            icon
+                            default
+                            error
+                            type="button"
+                            ripple
+                            (click)="remove(dashboard)"
+                            [attr.aria-label]="
+                                'Remove dashboard ' + dashboard.name
+                            "
+                            [appTooltip]="
+                                'APP.STAGEHAND.DASHBOARD_REMOVE' | translate
+                            "
+                        >
+                            <icon>delete</icon>
+                        </button>
+                    }
                     <button
                         icon
+                        default
                         type="button"
                         ripple
-                        class="rounded-sm"
-                        (click)="remove(dashboard)"
-                        [attr.aria-label]="'Remove dashboard ' + dashboard.name"
-                        [appTooltip]="
-                            'APP.STAGEHAND.DASHBOARD_REMOVE' | translate
-                        "
-                    >
-                        <icon class="text-error text-2xl">delete</icon>
-                    </button>
-                    <button
-                        icon
-                        type="button"
-                        ripple
-                        class="rounded-sm"
                         (click)="toggleChildren(dashboard)"
                         [attr.aria-expanded]="!!show_children()?.[dashboard.id]"
                         [attr.aria-label]="
@@ -212,7 +309,7 @@ import { DashboardsService } from './dashboards.service';
                             ) | translate
                         "
                     >
-                        <icon class="text-2xl">{{
+                        <icon>{{
                             show_children()?.[dashboard.id]
                                 ? 'keyboard_arrow_up'
                                 : 'keyboard_arrow_down'
@@ -230,10 +327,17 @@ import { DashboardsService } from './dashboards.service';
         ProgressBarComponent,
         RouterModule,
         TooltipDirective,
+        CdkMenu,
+        CdkMenuItem,
+        CdkMenuTrigger,
     ],
 })
 export class DashboardListComponent implements OnInit {
     private _service = inject(DashboardsService);
+    private _router = inject(Router);
+    /** Narrow screens hide the description and enabled columns, and phones put the actions in a menu */
+    public readonly below_sm = widthBelow('sm');
+    public readonly below_md = widthBelow('md');
     public readonly dashboards = this._service.dashboard_list;
     public readonly alert_map = this._service.dashboard_alert_map;
     public readonly search_term = signal('');
@@ -245,6 +349,11 @@ export class DashboardListComponent implements OnInit {
 
     public ngOnInit() {
         this._service.loadDashboards();
+    }
+
+    /** Opens a page from the phone actions menu */
+    public navigate(route: string[]) {
+        this._router.navigate(route);
     }
 
     public async toggleChildren(dashboard: PlaceAlertDashboard) {

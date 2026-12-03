@@ -3631,7 +3631,7 @@
     "TRIGGERS": {
         "CONDITION_NEW": "New Condition",
         "CONDITION_EDIT": "Edit Condition",
-        "CONDITION_COMPARE_EMPTY": "No variable comparision conditions for this alert",
+        "CONDITION_COMPARE_EMPTY": "No variable comparison conditions for this alert",
         "FIELD_VAR_COMPARE": "Variable Comparison Condition",
         "COMPARE_CONSTANT": "Constant Value",
         "COMPARE_VARIABLE": "Status Variable",
@@ -3647,7 +3647,7 @@
         "COMPARE_OP_AND": "truthy AND",
         "COMPARE_OP_OR": "truthy OR",
         "COMPARE_OP_XOR": "truthy XOR",
-        "COMPARE_OP_SELECT": "Select comparision operator",
+        "COMPARE_OP_SELECT": "Select comparison operator",
         "COMPARE_JSON_REQUIRED": "Valid JSON is required",
         "COMPARE_MODULE_SELECT": "Select module",
         "COMPARE_SUBKEYS": "Subkeys",

@@ -61,6 +61,7 @@ describe('AlertsComponent', () => {
         };
         dashboards_service = {
             dashboard_alerts,
+            broker_down: signal(false),
             dashboard_list,
             region_id,
             building_id,
