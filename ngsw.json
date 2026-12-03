@@ -1,6 +1,6 @@
 {
   "configVersion": 1,
-  "timestamp": 1796281962599,
+  "timestamp": 1796301598361,
   "index": "./index.html",
   "assetGroups": [
     {
@@ -287,7 +287,7 @@
     "./index.html": "de074daefa19617eaf3ec798a3b76d1fcd5fb06f",
     "./it-QU3G5YF2.js": "df266fb6a478ecd66647efa5d8da4e08d532f92e",
     "./ja-TYBOLWFA.js": "093a00170c4cba5fbf01cb6b40cb0311bd977202",
-    "./main.js": "e453635111b9ce015b9b4139364772ba38c703f3",
+    "./main.js": "1c02e9d6ed77a7eefd16669d71c6ad83ad09fbcd",
     "./manifest.webmanifest": "d120a9e067258db909ac2e6c21f22d7cc147f8b2",
     "./native-domain-overlay.component-BM8oGO7U.js": "f86ce1a3a4893ab903158277c5a5458fca5b419b",
     "./payment-checkout-modal.component-C19AuDi7.js": "60e791d46b9f9a7806acc7a7ff65febd6654738c",
