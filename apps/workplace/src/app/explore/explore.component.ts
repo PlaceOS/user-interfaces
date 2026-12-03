@@ -12,7 +12,11 @@ import {
     TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
-import { ExploreMapViewComponent, ExploreStateService } from '@placeos/explore';
+import {
+    ExploreMapViewComponent,
+    ExploreStateService,
+    ExploreWayfindingService,
+} from '@placeos/explore';
 import { differenceInMinutes } from 'date-fns';
 import { FooterMenuComponent } from '../components/footer-menu.component';
 import { TopbarComponent } from '../components/topbar.component';
@@ -46,7 +50,8 @@ export function msUntilMinuteChange(now: number, targets: number[]) {
                 class="relative z-0 flex h-1/2 flex-1 flex-col overflow-hidden sm:h-auto"
             >
                 <explore-map-view></explore-map-view>
-                @if (next_event()) {
+                <!-- Hidden while directions show, as the directions panel is in the same place -->
+                @if (next_event() && !wayfinding.active()) {
                     <div
                         name="upcoming-booking-map-pill"
                         class="border-base-300 bg-base-100 absolute top-20 right-2 left-2 flex items-center space-x-2 rounded-full border p-1 sm:top-2 sm:left-auto"
@@ -126,6 +131,7 @@ export class ExploreComponent extends AsyncHandler {
     private _landing = inject(LandingStateService);
     private _explore = inject(ExploreStateService);
     private _org = inject(OrganisationService);
+    public readonly wayfinding = inject(ExploreWayfindingService);
 
     private _upcoming = this._landing.upcoming_events;
 
