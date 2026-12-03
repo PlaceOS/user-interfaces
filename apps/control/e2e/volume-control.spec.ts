@@ -212,9 +212,17 @@ test.describe('Volume Control - Status Bar Layout', () => {
         page,
     }) => {
         const statusBar = page.locator('control-status-bar');
-        const volumeSection = statusBar.locator('.w-lg, .max-w-\\[50\\%\\]');
+        const volumeSection = statusBar.locator(
+            'div:has(> input[type="range"])',
+        );
 
         await expect(volumeSection).toBeVisible();
+        // On a wide screen the volume takes at most half of the status bar
+        const [section, bar] = await Promise.all([
+            volumeSection.boundingBox(),
+            statusBar.boundingBox(),
+        ]);
+        expect(section!.width).toBeLessThanOrEqual(bar!.width / 2 + 1);
     });
 });
 

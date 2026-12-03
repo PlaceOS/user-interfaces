@@ -506,8 +506,22 @@ export class BookingFormService extends AsyncHandler {
                 : undefined,
         loader: ({ params }) => this._loadResourcesForType(params.type),
     });
-    /** Signal for the list of resources for the current booking type */
+    /**
+     * Signal for the list of resources for the current booking type.
+     *
+     * The list loads 300 ms after the type or building changes. Until then
+     * the loaded list is for the type or building before, e.g. desks (the
+     * default type) on the parking form, so it is empty.
+     */
     public readonly resources = computed<BookingAsset[]>(() => {
+        const loaded = this._resource_params_debounced.value();
+        const current = this._resource_params();
+        if (
+            loaded?.type !== current?.type ||
+            loaded?.building !== current?.building
+        ) {
+            return [];
+        }
         return this._resources_resource.value() ?? [];
     });
 

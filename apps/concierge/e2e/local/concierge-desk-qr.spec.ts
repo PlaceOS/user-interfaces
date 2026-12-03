@@ -10,8 +10,7 @@ test('CON-DESK-06: the desk QR modal renders a loaded code for a seeded desk', a
     await adminPage.goto('/#/book/desks/manage');
     await waitForAnyRow(adminPage);
     await adminPage
-        .getByRole('button', { name: 'qr_code', exact: true })
-        .first()
+        .getByRole('button', { name: 'View Desk QR Codes', exact: true })
         .click();
     const modal = adminPage.locator('desk-qr-code-modal');
     await expect(modal).toBeVisible();

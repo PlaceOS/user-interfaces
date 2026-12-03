@@ -331,9 +331,11 @@ export class SignagePlaylistService {
     });
     // Selecting a playlist loads its media; debounce so arrowing through the
     // playlist list doesn't fetch media for every intermediate selection.
+    // Compared by id, so a new copy of the same playlist does not restart it.
     private readonly _selected_playlist_debounced = debounced(
         this.selected_playlist,
         300,
+        { equal: (a, b) => a?.id === b?.id },
     );
     public readonly selected_playlist_item = linkedSignal<
         number,
@@ -486,9 +488,15 @@ export class SignagePlaylistService {
             return result;
         },
     });
-    /** Whether the items of the selected playlist are loading */
-    public readonly playlist_media_loading = computed(() =>
-        this._playlist_media_items.isLoading(),
+    /**
+     * Whether the items of the selected playlist are loading. This includes
+     * the debounce after a selection, so the view does not show the empty
+     * state before the load starts.
+     */
+    public readonly playlist_media_loading = computed(
+        () =>
+            this._selected_playlist_debounced.isLoading() ||
+            this._playlist_media_items.isLoading(),
     );
     /** Whether the items of the selected playlist failed to load */
     public readonly playlist_media_error = computed(

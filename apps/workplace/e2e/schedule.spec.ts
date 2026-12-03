@@ -80,11 +80,10 @@ test.describe('Schedule / Your Bookings', () => {
         );
 
         // The day view shows the status of a booking as a coloured dot. The
-        // label of the dot is its tooltip, which is in the DOM as a hidden
-        // description for screen readers. So the label is attached, not
-        // visible. It renders a moment after the day view, so wait for it: a
-        // count taken at once is 0.
-        const status_labels = page.locator('[role="tooltip"]', {
+        // dot holds its label as text for screen readers only, so the label
+        // is attached, not visible. It renders a moment after the day view,
+        // so wait for it: a count taken at once is 0.
+        const status_labels = page.locator('schedule-day-view .sr-only', {
             hasText: /approved|tentative|declined|waitlisted/i,
         });
         await expect(status_labels.first()).toBeAttached({

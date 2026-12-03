@@ -33,6 +33,7 @@ import {
     chooseRowMenuItem,
     columnIndex,
     readTable,
+    searchVirtualTable,
     waitForAnyRow,
     waitForRow,
 } from './simple-table.page';
@@ -77,4 +78,10 @@ export async function chooseRowAction(
     await chooseRowMenuItem(page, needle, field, option);
 }
 
-export { columnIndex, readTable, waitForAnyRow, waitForRow };
+export {
+    columnIndex,
+    readTable,
+    searchVirtualTable,
+    waitForAnyRow,
+    waitForRow,
+};

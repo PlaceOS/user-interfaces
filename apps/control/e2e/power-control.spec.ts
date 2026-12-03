@@ -176,6 +176,12 @@ test.describe('US-004: Power Off Room', () => {
 
 test.describe('Power Control - Voice Assistant on Splash', () => {
     test.beforeEach(async ({ page }) => {
+        // The headless browser has no microphone, and the app hides the mic
+        // button when it cannot open one. A request that never ends keeps
+        // the button, and loads no speech models.
+        await page.addInitScript(() => {
+            navigator.mediaDevices.getUserMedia = () => new Promise(() => {});
+        });
         await page.goto(`${TABBED_URL}?mock=true`);
         await page
             .locator('app-control-tabbed-view')
@@ -185,13 +191,13 @@ test.describe('Power Control - Voice Assistant on Splash', () => {
     test('should display voice assistant on splash screen when enabled', async ({
         page,
     }) => {
+        // A new mock system is off, so the splash shows
         const splash = page.locator('[name="splash"]');
+        await expect(splash).toBeVisible({ timeout: LOAD_TIMEOUT });
 
-        if (await splash.isVisible().catch(() => false)) {
-            // Voice assistant should be in bottom right
-            const voiceAssistant = splash.locator('voice-assistant');
-            await expect(voiceAssistant).toBeVisible();
-        }
+        // Voice assistant should be in bottom right
+        const voiceAssistant = splash.locator('voice-assistant');
+        await expect(voiceAssistant).toBeVisible({ timeout: 10000 });
     });
 });
 

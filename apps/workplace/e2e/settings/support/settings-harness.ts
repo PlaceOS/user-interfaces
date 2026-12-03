@@ -2527,6 +2527,22 @@ export function isLocalControlSocket(url: URL) {
     );
 }
 
+/** True for the metadata GET of one zone's `bindings`, as `metadata/{id}?name=bindings`. */
+function isOrgBindingsRead(url: URL) {
+    return (
+        /^\/api\/engine\/v2\/metadata\/[^/]+$/.test(url.pathname) &&
+        url.pathname !== '/api/engine/v2/metadata/bindings' &&
+        url.searchParams.get('name') === 'bindings'
+    );
+}
+
+/**
+ * RemoteDebugService reads the org bindings for its driver at start
+ * (`readRemoteDebugModule`). An empty answer keeps it off. A spec that
+ * routes the bindings itself, as `isolateChatHint` does, answers first.
+ */
+const NO_ORG_BINDINGS = { bindings: { name: 'bindings', details: {} } };
+
 /** Options for `protectNetwork`. */
 export type ProtectNetworkOptions = {
     /** Also abort every read of /auth or /login (and below), on any origin, into `api`. Default false. */
@@ -2588,6 +2604,9 @@ export async function protectNetwork(
                 url.pathname === '/api/engine/v2/users/current'
             ) {
                 return route.fallback();
+            }
+            if (request.method() === 'GET' && isOrgBindingsRead(url)) {
+                return route.fulfill({ json: NO_ORG_BINDINGS });
             }
             audit.api.push(request.method() + ' ' + url.pathname + url.search);
             return route.abort('blockedbyclient');
@@ -3670,8 +3689,6 @@ export type BrowserOnlyOptions<A extends BrowserAudit> = {
      * to the dev server otherwise.
      */
     fetchAssets?: boolean;
-    /** True when an uncaught page error is one the test expects. */
-    expectedError?: (error: Error, audit: A) => boolean;
     /** Extra teardown assertions, run after the strict audit. */
     teardown?: (audit: A) => void;
 };
@@ -3755,6 +3772,10 @@ export function browserOnlyTest<A extends BrowserAudit>(
                                 await route.fulfill({
                                     json: fixture.body(url),
                                 });
+                            return;
+                        }
+                        if (isOrgBindingsRead(url)) {
+                            await route.fulfill({ json: NO_ORG_BINDINGS });
                             return;
                         }
                         // Fetch/XHR, auth, control, API and arbitrary navigations never
@@ -3841,8 +3862,7 @@ export function browserOnlyTest<A extends BrowserAudit>(
                     }
                 });
                 context.on('page', (opened) => {
-                    opened.on('pageerror', (error) => {
-                        if (options.expectedError?.(error, audit)) return;
+                    opened.on('pageerror', () => {
                         audit.errors.push('uncaught page error');
                     });
                     opened.on('console', (message) => {
@@ -5366,8 +5386,6 @@ export type MeetingSubmission = {
 
 export type MeetingAudit = BrowserAudit & {
     submission?: MeetingSubmission;
-    /** One uncaught page error a scenario expects; counted, not ignored. */
-    expected_error?: { text: string; seen: number };
 };
 
 /** The events endpoint the meeting form posts to. */
@@ -5428,27 +5446,7 @@ export const meetingFormTest = browserOnlyTest<MeetingAudit>({
     socket: viteOnlySocket,
     mutation: meetingMutation,
     fetchAssets: true,
-    expectedError: (error, audit) => {
-        // Only the first uncaught error containing the expected text is counted;
-        // any other or repeated error still fails the audit.
-        const expected = audit.expected_error;
-        if (
-            expected &&
-            expected.seen === 0 &&
-            error.message.includes(expected.text)
-        ) {
-            expected.seen++;
-            return true;
-        }
-        return false;
-    },
     teardown: (audit) => {
-        if (audit.expected_error) {
-            expect(
-                audit.expected_error.seen,
-                'the expected refusal error is logged exactly once',
-            ).toBe(1);
-        }
         if (audit.submission) {
             expect(audit.submission.armed).toBe(false);
             expect(audit.submission.completed).toBe(true);

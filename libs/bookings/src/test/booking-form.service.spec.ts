@@ -301,6 +301,19 @@ describe('BookingFormService', () => {
         expect(active()).toBe(true);
     });
 
+    it('should not offer the list of the type before while a new type loads', async () => {
+        spectator.service.newForm('desk');
+        await spectator.service.listResources();
+        expect(spectator.service.resources().length).toBeGreaterThan(0);
+
+        // The parking list loads after the debounce. Desks are not parking.
+        spectator.service.setOptions({ type: 'parking' });
+        expect(spectator.service.resources()).toEqual([]);
+        // Let the parking loads finish, so they do not run in the next tests
+        await spectator.service.listAvailableResources();
+        spectator.service.releaseNetwork();
+    });
+
     it('should debounce identical booked resource queries', async () => {
         booked_result = ['desk-1'];
         const query = {

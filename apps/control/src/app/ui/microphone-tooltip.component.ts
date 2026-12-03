@@ -8,8 +8,8 @@ import {
 } from '@placeos/components';
 
 import { FormsModule } from '@angular/forms';
-import { getModule } from '@placeos/ts-client';
 import { ControlStateService } from '../control-state.service';
+import { execCommand } from '../exec-command';
 
 @Component({
     selector: 'microphone-tooltip',
@@ -271,9 +271,11 @@ export class MicrophoneTooltipComponent {
     }
 
     public setRoomMute(mic_name: string, room_name: string, state: boolean) {
-        const mod = getModule(this.id, 'System');
-        if (!mod) return;
-        mod.execute('mic_room_selection', [mic_name, room_name, state]);
+        return execCommand(this.id, 'System', 'mic_room_selection', [
+            mic_name,
+            room_name,
+            state,
+        ]);
     }
 
     public setVolume(idx: number | string, value: number) {

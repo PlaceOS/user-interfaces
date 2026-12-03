@@ -2418,6 +2418,7 @@
             "VC_COMMAND_ERROR": "Falha no comando da videoconferência. Erro: {{ error }}",
             "CAMERA_COMMAND_ERROR": "Falha no comando da câmera. Erro: {{ error }}",
             "LIGHTING_COMMAND_ERROR": "Falha no comando de iluminação. Erro: {{ error }}",
+            "COMMAND_ERROR": "Falha no comando. Erro: {{ error }}",
             "VC_LEAVE_LOADING": "Encerrando a chamada...",
             "VC_LOADING": "Carregando detalhes da chamada...",
             "ROUTE_ERROR": "Não foi possível mudar a fonte. Erro: {{ error }}",

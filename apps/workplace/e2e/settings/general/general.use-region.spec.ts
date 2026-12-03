@@ -165,7 +165,7 @@ for (const enabled of [false, true]) {
                 .first();
             await expect(level).toBeVisible();
             await level.click();
-            const panel = staffPage.locator('.select-panel[role="listbox"]');
+            const panel = staffPage.locator('.select-panel [role="listbox"]');
             await expect(panel).toHaveCount(1);
             await expect(panel.getByRole('option')).toHaveCount(
                 enabled ? 2 : 1,

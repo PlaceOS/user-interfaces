@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, Locator, Page, test } from '@playwright/test';
 
 /**
  * E2E Tests for Kiosk Bootstrap & Configuration
@@ -8,6 +8,24 @@ import { expect, test } from '@playwright/test';
 const BOOTSTRAP_URL = '/#/bootstrap';
 const LOAD_TIMEOUT = 30000;
 const ACTION_TIMEOUT = 10000;
+
+/** Building select of the setup form. The region select also has `building`. */
+function buildingSelect(page: Page) {
+    return page.getByRole('combobox', {
+        name: 'Select a building from the dropdown below',
+    });
+}
+
+/** Finish button of the setup form */
+function finishButton(page: Page) {
+    return page.locator('[bootstrap] button[btn]');
+}
+
+/** Opens `select` and picks its first option */
+async function selectFirstOption(page: Page, select: Locator) {
+    await select.click({ timeout: LOAD_TIMEOUT });
+    await page.locator('app-option').first().click();
+}
 
 test.describe('US-BOOTSTRAP-001: Select Building Region', () => {
     test.beforeEach(async ({ page }) => {
@@ -19,7 +37,7 @@ test.describe('US-BOOTSTRAP-001: Select Building Region', () => {
     test('should display bootstrap screen', async ({ page }) => {
         await page.goto(`${BOOTSTRAP_URL}?mock=true`);
 
-        const bootstrap = page.locator('[bootstrap]');
+        const bootstrap = page.locator('[bootstrap] [form]');
         await expect(bootstrap).toBeVisible({ timeout: LOAD_TIMEOUT });
     });
 
@@ -27,15 +45,13 @@ test.describe('US-BOOTSTRAP-001: Select Building Region', () => {
         page,
     }) => {
         await page.goto(`${BOOTSTRAP_URL}?mock=true`);
-        await page.locator('[bootstrap]').waitFor({ timeout: LOAD_TIMEOUT });
 
-        // Wait for org data to load
-        await page.waitForTimeout(2000);
-
-        // Region selector may or may not be visible depending on mock data
-        const regionSelect = page.locator('app-select[building]').first();
-        const count = await regionSelect.count();
-        expect(count).toBeGreaterThanOrEqual(0);
+        // The mock data has two regions
+        await expect(
+            page.getByRole('combobox', {
+                name: 'Select a region from the dropdown below',
+            }),
+        ).toBeVisible({ timeout: LOAD_TIMEOUT });
     });
 });
 
@@ -45,38 +61,15 @@ test.describe('US-BOOTSTRAP-002: Select Building', () => {
         await page.waitForTimeout(1000);
     });
 
-    test('should display building selector', async ({ page }) => {
+    test('should list the buildings of the region', async ({ page }) => {
         await page.goto(`${BOOTSTRAP_URL}?mock=true`);
-        await page.locator('[bootstrap]').waitFor({ timeout: LOAD_TIMEOUT });
+        await buildingSelect(page).click({ timeout: LOAD_TIMEOUT });
 
-        // Wait for org data to load
-        await page.waitForTimeout(2000);
-
-        // Building selector should be visible
-        const buildingSelect = page.locator('app-select[building]');
-        const count = await buildingSelect.count();
-        expect(count).toBeGreaterThanOrEqual(0);
-    });
-
-    test('should be able to open building dropdown', async ({ page }) => {
-        await page.goto(`${BOOTSTRAP_URL}?mock=true`);
-        await page.locator('[bootstrap]').waitFor({ timeout: LOAD_TIMEOUT });
-
-        // Wait for org data to load
-        await page.waitForTimeout(2000);
-
-        const buildingSelect = page.locator('app-select[building]').first();
-        const isVisible = await buildingSelect.isVisible().catch(() => false);
-
-        if (isVisible) {
-            await buildingSelect.click();
-            await page.waitForTimeout(500);
-
-            // Dropdown panel should appear
-            const panel = page.locator('app-option');
-            const count = await panel.count();
-            expect(count).toBeGreaterThanOrEqual(0);
-        }
+        await expect(page.locator('app-option')).toContainText([
+            'Innovation Hub',
+            'Executive Center',
+            'Creative Campus',
+        ]);
     });
 });
 
@@ -90,15 +83,14 @@ test.describe('US-BOOTSTRAP-003: Select Floor Level', () => {
         page,
     }) => {
         await page.goto(`${BOOTSTRAP_URL}?mock=true`);
-        await page.locator('[bootstrap]').waitFor({ timeout: LOAD_TIMEOUT });
+        await expect(buildingSelect(page)).toBeVisible({
+            timeout: LOAD_TIMEOUT,
+        });
+        await expect(page.locator('app-select[level]')).toHaveCount(0);
 
-        // Wait for org data to load
-        await page.waitForTimeout(2000);
+        await selectFirstOption(page, buildingSelect(page));
 
-        // Level selector should appear after building selection
-        const levelSelect = page.locator('app-select[level]');
-        const count = await levelSelect.count();
-        expect(count).toBeGreaterThanOrEqual(0);
+        await expect(page.locator('app-select[level]')).toBeVisible();
     });
 });
 
@@ -108,21 +100,18 @@ test.describe('US-BOOTSTRAP-004: Set Map Orientation', () => {
         await page.waitForTimeout(1000);
     });
 
-    test('should display orientation selector when orientations are configured', async ({
+    test('should hide orientation selector for a building without orientations', async ({
         page,
     }) => {
         await page.goto(`${BOOTSTRAP_URL}?mock=true`);
-        await page.locator('[bootstrap]').waitFor({ timeout: LOAD_TIMEOUT });
+        await selectFirstOption(page, buildingSelect(page));
+        await selectFirstOption(page, page.locator('app-select[level]'));
 
-        // Wait for data to load
-        await page.waitForTimeout(2000);
-
-        // Orientation selector visibility depends on building configuration
-        const orientationLabel = page.locator(
-            'label:has-text("orientation"), label:has-text("Orientation")',
+        // The mock buildings have no orientations
+        await expect(finishButton(page)).toBeEnabled();
+        await expect(page.locator('#bootstrap-orientation-label')).toHaveCount(
+            0,
         );
-        const count = await orientationLabel.count();
-        expect(count).toBeGreaterThanOrEqual(0);
     });
 });
 
@@ -134,7 +123,9 @@ test.describe('US-BOOTSTRAP-005: Save Kiosk Configuration', () => {
 
     test('should display finish setup button', async ({ page }) => {
         await page.goto(`${BOOTSTRAP_URL}?mock=true`);
-        await page.locator('[bootstrap]').waitFor({ timeout: LOAD_TIMEOUT });
+        await page
+            .locator('[bootstrap] [form]')
+            .waitFor({ timeout: LOAD_TIMEOUT });
 
         const finishButton = page.locator(
             'button:has-text("Finish Setup"), button:has-text("Finish")',
@@ -146,7 +137,9 @@ test.describe('US-BOOTSTRAP-005: Save Kiosk Configuration', () => {
         page,
     }) => {
         await page.goto(`${BOOTSTRAP_URL}?mock=true`);
-        await page.locator('[bootstrap]').waitFor({ timeout: LOAD_TIMEOUT });
+        await page
+            .locator('[bootstrap] [form]')
+            .waitFor({ timeout: LOAD_TIMEOUT });
 
         const finishButton = page.locator(
             'button:has-text("Finish Setup"), button:has-text("Finish")',
@@ -154,20 +147,19 @@ test.describe('US-BOOTSTRAP-005: Save Kiosk Configuration', () => {
         await expect(finishButton).toBeDisabled();
     });
 
-    test('should enable finish button when building and level selected', async ({
+    test('should save the location and open welcome on finish', async ({
         page,
     }) => {
         await page.goto(`${BOOTSTRAP_URL}?mock=true`);
-        await page.locator('[bootstrap]').waitFor({ timeout: LOAD_TIMEOUT });
+        await selectFirstOption(page, buildingSelect(page));
+        await selectFirstOption(page, page.locator('app-select[level]'));
+        await expect(finishButton(page)).toBeEnabled();
+        await finishButton(page).click();
 
-        // Wait for data to load
-        await page.waitForTimeout(3000);
-
-        // The button state depends on selections
-        const finishButton = page.locator(
-            'button:has-text("Finish Setup"), button:has-text("Finish")',
-        );
-        await expect(finishButton).toBeVisible();
+        await expect(page).toHaveURL(/#\/welcome/);
+        expect(
+            await page.evaluate(() => localStorage.getItem('KIOSK.level')),
+        ).toBe('bld-01_lvl-G');
     });
 });
 
@@ -175,27 +167,17 @@ test.describe('US-BOOTSTRAP-006: Clear Kiosk Configuration', () => {
     test('should clear configuration when clear parameter is provided', async ({
         page,
     }) => {
-        // First set up a configuration
-        await page.goto(`${BOOTSTRAP_URL}?mock=true`);
-        await page.waitForTimeout(2000);
+        await page.goto(`${BOOTSTRAP_URL}?mock=true&level=bld-01_lvl-1`);
+        await expect(page).toHaveURL(/#\/welcome/, { timeout: LOAD_TIMEOUT });
 
-        // Then clear it
         await page.goto(`${BOOTSTRAP_URL}?mock=true&clear=true`);
-        await page.waitForTimeout(1000);
 
-        // Should show bootstrap screen
-        const bootstrap = page.locator('[bootstrap]');
-        await expect(bootstrap).toBeVisible({ timeout: LOAD_TIMEOUT });
-    });
-
-    test('should show bootstrap screen after clearing', async ({ page }) => {
-        await page.goto(`${BOOTSTRAP_URL}?mock=true&clear=true`);
-        await page.waitForTimeout(1000);
-
-        await page.goto(`${BOOTSTRAP_URL}?mock=true`);
-
-        const bootstrap = page.locator('[bootstrap]');
-        await expect(bootstrap).toBeVisible({ timeout: LOAD_TIMEOUT });
+        await expect(page.locator('[bootstrap] [form]')).toBeVisible({
+            timeout: LOAD_TIMEOUT,
+        });
+        expect(
+            await page.evaluate(() => localStorage.getItem('KIOSK.level')),
+        ).toBeNull();
     });
 });
 
@@ -204,15 +186,22 @@ test.describe('Bootstrap - Auto Configuration', () => {
         page,
     }) => {
         await page.goto(`${BOOTSTRAP_URL}?mock=true&clear=true`);
-        await page.waitForTimeout(1000);
+        await page.goto(`${BOOTSTRAP_URL}?mock=true&level=bld-01_lvl-1`);
 
-        // Navigate with level parameter
-        await page.goto(`${BOOTSTRAP_URL}?mock=true&level=lvl-1`);
-        await page.waitForTimeout(3000);
+        await expect(page).toHaveURL(/#\/welcome/, { timeout: LOAD_TIMEOUT });
+        expect(
+            await page.evaluate(() => localStorage.getItem('KIOSK.level')),
+        ).toBe('bld-01_lvl-1');
+    });
 
-        // Should either stay on bootstrap or navigate to welcome
-        const url = page.url();
-        expect(url).toMatch(/bootstrap|welcome/);
+    test('should stay on setup for an unknown level', async ({ page }) => {
+        await page.goto(`${BOOTSTRAP_URL}?mock=true&clear=true`);
+        await page.goto(`${BOOTSTRAP_URL}?mock=true&level=no-such-level`);
+
+        await expect(finishButton(page)).toBeDisabled({
+            timeout: LOAD_TIMEOUT,
+        });
+        await expect(page).toHaveURL(/#\/bootstrap/);
     });
 });
 
@@ -224,7 +213,9 @@ test.describe('Bootstrap - Form Layout', () => {
 
     test('should display bootstrap header', async ({ page }) => {
         await page.goto(`${BOOTSTRAP_URL}?mock=true`);
-        await page.locator('[bootstrap]').waitFor({ timeout: LOAD_TIMEOUT });
+        await page
+            .locator('[bootstrap] [form]')
+            .waitFor({ timeout: LOAD_TIMEOUT });
 
         const header = page.locator('header');
         await expect(header).toBeVisible({ timeout: ACTION_TIMEOUT });
@@ -232,7 +223,9 @@ test.describe('Bootstrap - Form Layout', () => {
 
     test('should display form container', async ({ page }) => {
         await page.goto(`${BOOTSTRAP_URL}?mock=true`);
-        await page.locator('[bootstrap]').waitFor({ timeout: LOAD_TIMEOUT });
+        await page
+            .locator('[bootstrap] [form]')
+            .waitFor({ timeout: LOAD_TIMEOUT });
 
         const form = page.locator('[form]');
         await expect(form).toBeVisible({ timeout: ACTION_TIMEOUT });
@@ -240,9 +233,11 @@ test.describe('Bootstrap - Form Layout', () => {
 
     test('should be centered on screen', async ({ page }) => {
         await page.goto(`${BOOTSTRAP_URL}?mock=true`);
-        await page.locator('[bootstrap]').waitFor({ timeout: LOAD_TIMEOUT });
+        await page
+            .locator('[bootstrap] [form]')
+            .waitFor({ timeout: LOAD_TIMEOUT });
 
-        const container = page.locator('[bootstrap] > div.mx-auto');
+        const container = page.locator('[bootstrap] [form].mx-auto');
         await expect(container).toBeVisible({ timeout: ACTION_TIMEOUT });
     });
 });
@@ -259,7 +254,7 @@ test.describe('Bootstrap - Responsive Layout', () => {
         await page.setViewportSize({ width: 1920, height: 1080 });
         await page.goto(`${BOOTSTRAP_URL}?mock=true`);
 
-        await expect(page.locator('[bootstrap]')).toBeVisible({
+        await expect(page.locator('[bootstrap] [form]')).toBeVisible({
             timeout: LOAD_TIMEOUT,
         });
     });
@@ -268,7 +263,7 @@ test.describe('Bootstrap - Responsive Layout', () => {
         await page.setViewportSize({ width: 768, height: 1024 });
         await page.goto(`${BOOTSTRAP_URL}?mock=true`);
 
-        await expect(page.locator('[bootstrap]')).toBeVisible({
+        await expect(page.locator('[bootstrap] [form]')).toBeVisible({
             timeout: LOAD_TIMEOUT,
         });
     });
@@ -277,7 +272,7 @@ test.describe('Bootstrap - Responsive Layout', () => {
         await page.setViewportSize({ width: 375, height: 667 });
         await page.goto(`${BOOTSTRAP_URL}?mock=true`);
 
-        await expect(page.locator('[bootstrap]')).toBeVisible({
+        await expect(page.locator('[bootstrap] [form]')).toBeVisible({
             timeout: LOAD_TIMEOUT,
         });
     });
@@ -286,22 +281,8 @@ test.describe('Bootstrap - Responsive Layout', () => {
         await page.setViewportSize({ width: 1080, height: 1920 });
         await page.goto(`${BOOTSTRAP_URL}?mock=true`);
 
-        await expect(page.locator('[bootstrap]')).toBeVisible({
+        await expect(page.locator('[bootstrap] [form]')).toBeVisible({
             timeout: LOAD_TIMEOUT,
         });
-    });
-});
-
-test.describe('Bootstrap - Loading States', () => {
-    test('should show loading state during bootstrap check', async ({
-        page,
-    }) => {
-        await page.goto(`${BOOTSTRAP_URL}?mock=true`);
-        await page.locator('[bootstrap]').waitFor({ timeout: LOAD_TIMEOUT });
-
-        // Loading indicator may or may not be visible depending on timing
-        const spinner = page.locator('app-spinner, [loader], .loading');
-        const count = await spinner.count();
-        expect(count).toBeGreaterThanOrEqual(0);
     });
 });

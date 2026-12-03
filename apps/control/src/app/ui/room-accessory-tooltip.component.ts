@@ -5,7 +5,7 @@ import {
     TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
-import { getModule } from '@placeos/ts-client';
+import { execCommand } from '../exec-command';
 
 import { ControlStateService } from '../control-state.service';
 
@@ -66,8 +66,6 @@ export class RoomAccessoryTooltipComponent {
     }
 
     public performAction(name: string, method: string) {
-        const mod = getModule(this.id, 'System');
-        if (!mod) return;
-        mod.execute('accessory_exec', [name, method]);
+        return execCommand(this.id, 'System', 'accessory_exec', [name, method]);
     }
 }

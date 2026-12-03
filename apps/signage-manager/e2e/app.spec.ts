@@ -251,8 +251,10 @@ test.describe('US-SGM-005: Manage Media Items', () => {
         await expect(page.locator('media-preview-modal')).toBeVisible();
         await closeDialog(page);
 
+        // Each media card names its menu "Actions for <media name>"
         await page
-            .getByRole('button', { name: /media actions/i })
+            .locator('media-list')
+            .getByRole('button', { name: /^actions for /i })
             .first()
             .click();
         await expect(
@@ -277,8 +279,10 @@ test.describe('US-SGM-005: Manage Media Items', () => {
         ).toBeVisible();
         await closeDialog(page);
 
+        // Each media card names its menu "Actions for <media name>"
         await page
-            .getByRole('button', { name: /media actions/i })
+            .locator('media-list')
+            .getByRole('button', { name: /^actions for /i })
             .first()
             .click();
         await page.getByRole('menuitem', { name: /share/i }).click();
@@ -512,55 +516,29 @@ test.describe('US-SGM-007 and US-SGM-009: Playlist Items and Approval', () => {
     }) => {
         await openFirstPlaylist(page);
 
-        const item_preview = page
-            .getByRole('button', { name: /^preview /i })
+        // The first mock playlist has items and needs approval. Wait for the
+        // items, because the approval state loads with them.
+        const items = page.locator('playlist-items');
+        const item_actions = items
+            .getByRole('button', { name: /^actions for /i })
             .first();
-        if (await item_preview.isVisible().catch(() => false)) {
-            await item_preview.click();
-            await expect(page.locator('media-preview-modal')).toBeVisible();
-            await closeDialog(page);
-        } else {
-            await expect(
-                page.getByText(/no items in this playlist/i),
-            ).toBeVisible();
-        }
+        await expect(item_actions).toBeVisible({ timeout: LOAD_TIMEOUT });
 
-        const edit_schedule = page
-            .getByRole('button', { name: /edit schedule/i })
-            .first();
-        if (await edit_schedule.isVisible().catch(() => false)) {
-            await edit_schedule.click();
-            await expect(
-                page.getByRole('heading', { name: /item schedules/i }),
-            ).toBeVisible();
-            await expect(
-                page.getByRole('button', { name: /add schedule/i }),
-            ).toBeVisible();
-            await closeDialog(page);
-        }
+        await item_actions.click();
+        await page.getByRole('menuitem', { name: /^preview$/i }).click();
+        await expect(page.locator('media-preview-modal')).toBeVisible();
+        await closeDialog(page);
 
-        const request_approval = page.getByRole('button', {
-            name: /request approval/i,
-        });
-        const approve = page.getByRole('button', {
-            name: /approve selected playlist/i,
-        });
-        if (await request_approval.isVisible().catch(() => false)) {
-            await request_approval.click();
-            await expect(
-                page.getByRole('heading', { name: /request approval/i }),
-            ).toBeVisible();
-            await expect(page.getByText(/playlist/i).first()).toBeVisible();
-            await closeDialog(page);
-        } else if (await approve.isVisible().catch(() => false)) {
-            await approve.click();
-            await expect(
-                page.getByRole('heading', { name: /approve playlist/i }),
-            ).toBeVisible();
-            await closeDialog(page);
-        }
+        // The mock user can approve, so the approve action shows
+        await items
+            .getByRole('button', { name: /approve selected playlist/i })
+            .click();
+        await expect(
+            page.getByRole('heading', { name: /approve playlist/i }),
+        ).toBeVisible();
+        await closeDialog(page);
 
-        await page
+        await items
             .getByRole('button', { name: /share selected playlist/i })
             .click();
         await expect(
@@ -568,11 +546,26 @@ test.describe('US-SGM-007 and US-SGM-009: Playlist Items and Approval', () => {
         ).toBeVisible();
         await closeDialog(page);
 
-        await page
+        await items
             .getByRole('button', { name: /delete selected playlist/i })
             .click();
         await expect(
             page.getByRole('heading', { name: /remove playlist/i }),
+        ).toBeVisible();
+        await closeDialog(page);
+
+        // Only distribution playlists have item schedules
+        await navigateWithMock(page, '/#/playlists/playlist-distribution');
+        await items
+            .getByRole('button', { name: /^actions for /i })
+            .first()
+            .click({ timeout: LOAD_TIMEOUT });
+        await page.getByRole('menuitem', { name: /edit schedule/i }).click();
+        await expect(
+            page.getByRole('heading', { name: /item schedules/i }),
+        ).toBeVisible();
+        await expect(
+            page.getByRole('button', { name: /add schedule/i }),
         ).toBeVisible();
         await closeDialog(page);
     });

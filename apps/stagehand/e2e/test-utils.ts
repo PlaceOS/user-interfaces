@@ -271,13 +271,8 @@ export async function selectDeviceTypeFilter(
     page: Page,
     device_type: string,
 ): Promise<void> {
-    // Find the device type filter select by its placeholder or current text
-    const select = page
-        .locator('stagehand-alerts app-select')
-        .filter({
-            hasText: /All Devices|Display|Audio|Video|Network|Control System/,
-        })
-        .first();
+    // The placeholder text, "All Device Types", is not an option name
+    const select = page.locator('stagehand-alerts #alerts-device-type');
     await select.click();
     await page.waitForTimeout(300);
     const option = page.locator(`app-option:has-text("${device_type}")`);

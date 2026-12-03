@@ -175,7 +175,7 @@ const LANDING_HIDDEN = hiddenAssets('e2e-settings-landing');
     async function directory(page: Page) {
         await expect(page.locator('[a-directory-user-list]')).toHaveCount(1);
         await expect(
-            page.locator('[a-directory-user-list] input[matinput]'),
+            page.locator('[a-directory-user-list] app-form-field input'),
         ).toBeVisible();
         await expect(page.locator('landing-new')).toHaveCount(0);
         await expect(

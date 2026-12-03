@@ -7,18 +7,22 @@ import {
     provideEnvironmentInitializer,
 } from '@angular/core';
 import { toasts } from 'libs/common/src/lib/notifications';
+import { installMenuEscapeGuard } from './menu-escape';
 import { installRipple } from './ripple';
 
 /**
  * Set up the shared controls of an application. Add it to the providers in
- * `app.config.ts`. It turns on the `ripple` attribute and shows the toasts
- * made with `notify()`. The toast code loads on the first toast, so it is
+ * `app.config.ts`. It turns on the `ripple` attribute, keeps an Escape that
+ * closes a menu from closing its dialog, and shows the toasts made with
+ * `notify()`. The toast code loads on the first toast, so it is
  * not in the initial bundle.
  */
 export function provideControls() {
     return makeEnvironmentProviders([
         provideEnvironmentInitializer(() => {
-            installRipple(inject(DOCUMENT));
+            const doc = inject(DOCUMENT);
+            installRipple(doc);
+            installMenuEscapeGuard(doc);
             const injector = inject(EnvironmentInjector);
             const watcher = effect(
                 () => {

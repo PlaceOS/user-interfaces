@@ -1,4 +1,4 @@
-import { Page } from '@playwright/test';
+import { expect, Page } from '@playwright/test';
 
 /**
  * Shared test utilities for visitor-kiosk e2e tests
@@ -23,8 +23,9 @@ export const CHECKOUT_URL = '/#/checkout/confirm';
 export const CHECKOUT_SCAN_URL = '/#/checkout/scan';
 export const EXPLORE_URL = '/#/explore';
 
-// Mock guest email from users.data.ts
-export const MOCK_GUEST_EMAIL = 'jennifer.adams@techcorp.com';
+// Email of the first mock guest (Jennifer Adams) in libs/mocks users.data.ts.
+// The mock data makes the domain from the company name.
+export const MOCK_GUEST_EMAIL = 'jennifer.adams@techaustrali.com';
 
 /**
  * Sets up the kiosk configuration in localStorage so that the app
@@ -33,7 +34,7 @@ export const MOCK_GUEST_EMAIL = 'jennifer.adams@techcorp.com';
 export async function setupKioskConfig(page: Page): Promise<void> {
     await page.evaluate(() => {
         localStorage.setItem('KIOSK.building', 'bld-01');
-        localStorage.setItem('KIOSK.level', 'lvl-01');
+        localStorage.setItem('KIOSK.level', 'bld-01_lvl-1');
         localStorage.setItem('KIOSK.orientation', 'north');
     });
 }
@@ -62,7 +63,7 @@ export async function navigateWithConfig(
     // Set the localStorage configuration
     await page.evaluate(() => {
         localStorage.setItem('KIOSK.building', 'bld-01');
-        localStorage.setItem('KIOSK.level', 'lvl-01');
+        localStorage.setItem('KIOSK.level', 'bld-01_lvl-1');
         localStorage.setItem('KIOSK.orientation', 'north');
     });
 
@@ -85,4 +86,83 @@ export async function waitForAppReady(page: Page): Promise<void> {
         .waitFor({ state: 'hidden', timeout: LOAD_TIMEOUT })
         .catch(() => {});
     await page.waitForLoadState('networkidle');
+}
+
+/**
+ * Before each page load, sets debug overrides of `app.*` settings, such as
+ * `{ 'app.allow_pass_number': true }`. Call before the first navigation.
+ */
+export async function withSettings(
+    page: Page,
+    settings: Record<string, unknown>,
+): Promise<void> {
+    await page.addInitScript((settings) => {
+        localStorage.setItem(
+            'PLACEOS.setting_overrides',
+            JSON.stringify(settings),
+        );
+    }, settings);
+}
+
+/**
+ * Before each page load, adds a visitor booking for the mock guest that
+ * started a minute ago, so an email lookup finds it. `changes` replace fields
+ * of the booking. Call before the first navigation.
+ */
+export async function seedGuestBooking(
+    page: Page,
+    changes: Record<string, unknown> = {},
+): Promise<void> {
+    await page.addInitScript(
+        ({ email, changes }) => {
+            // Keeps the mock data of this browser session, see libs/mocks
+            document.cookie = 'placeos_mock_session=1;path=/;samesite=strict';
+            const now = Math.floor(Date.now() / 1000);
+            const booking = {
+                id: 'e2e-checkin-visitor',
+                booking_type: 'visitor',
+                type: 'visitor',
+                asset_id: email,
+                asset_ids: [email],
+                asset_name: 'Jennifer Adams',
+                title: 'E2E check-in visit',
+                booking_start: now - 60,
+                booking_end: now + 3600,
+                event_start: now - 60,
+                event_end: now + 3600,
+                timezone: 'Australia/Sydney',
+                user_id: 'e2e-host',
+                user_name: 'E2E Host',
+                user_email: 'e2e.host@place.tech',
+                attendees: [],
+                zones: ['bld-01', 'bld-01_lvl-1'],
+                approved: true,
+                rejected: false,
+                checked_in: false,
+                deleted: false,
+                extension_data: {},
+                ...changes,
+            };
+            localStorage.setItem(
+                'PLACEOS.mock.bookings',
+                JSON.stringify({ changed: [booking], removed: [] }),
+            );
+        },
+        { email: MOCK_GUEST_EMAIL, changes },
+    );
+}
+
+/** Looks up `email` on the scan page of the check-in or checkout flow */
+export async function findGuest(
+    page: Page,
+    flow: 'checkin' | 'checkout',
+    email = MOCK_GUEST_EMAIL,
+): Promise<void> {
+    await navigateWithConfig(
+        page,
+        flow === 'checkin' ? CHECKIN_SCAN_URL : CHECKOUT_SCAN_URL,
+    );
+    await page.locator('input[type="email"]').fill(email);
+    await page.locator('[checkin-qr-scan] button[btn]').click();
+    await expect(page).not.toHaveURL(/\/scan/, { timeout: LOAD_TIMEOUT });
 }

@@ -195,9 +195,9 @@ test.describe('concierge room management', () => {
             // that input has no formcontrolname, no placeholder and no test id,
             // so the only way to address it is by position among fourteen
             // inputs — which would break the first time a field is added. The
-            // `add` button is unambiguous.
+            // Increase button of its one counter is unambiguous.
             await modal
-                .getByRole('button', { name: 'add', exact: true })
+                .getByRole('button', { name: 'Increase', exact: true })
                 .click();
             await modal
                 .getByRole('button', { name: 'Save', exact: false })

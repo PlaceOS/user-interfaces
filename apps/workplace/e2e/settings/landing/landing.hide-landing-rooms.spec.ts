@@ -181,6 +181,27 @@ async function stubLandingRooms(page: Page) {
                                 () =>
                                     fixtureHits(
                                         migrationAudit,
+                                        'empty landing rooms',
+                                    ),
+                                {
+                                    message:
+                                        'room lists must be isolated from live status bindings',
+                                },
+                            )
+                            .toBeGreaterThan(0);
+                        // The desks tab of Available Now reads the hidden asset
+                        // lists. With rooms and spaces both hidden the card is
+                        // gone, and the page reads desks only for favourites.
+                        const available_now = !(
+                            settings['app.hide_landing_rooms'] &&
+                            settings['app.hide_landing_spaces']
+                        );
+                        if (!available_now) return page;
+                        await expect
+                            .poll(
+                                () =>
+                                    fixtureHits(
+                                        migrationAudit,
                                         'hidden categories',
                                     ),
                                 {
@@ -196,19 +217,6 @@ async function stubLandingRooms(page: Page) {
                                 {
                                     message:
                                         'hidden-type reads must use the browser fixture',
-                                },
-                            )
-                            .toBeGreaterThan(0);
-                        await expect
-                            .poll(
-                                () =>
-                                    fixtureHits(
-                                        migrationAudit,
-                                        'empty landing rooms',
-                                    ),
-                                {
-                                    message:
-                                        'room lists must be isolated from live status bindings',
                                 },
                             )
                             .toBeGreaterThan(0);

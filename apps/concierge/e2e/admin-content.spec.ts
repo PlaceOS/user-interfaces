@@ -60,7 +60,7 @@ test.describe('Building Configuration', () => {
         ).toBeVisible();
         await expect(page.getByRole('tab', { name: /Levels/i })).toBeVisible();
         await page
-            .locator('main header button', { hasText: 'more_vert' })
+            .getByRole('button', { name: 'Organisation App Settings' })
             .click();
         await expect(
             page.getByRole('menuitem', { name: /Concierge/i }),

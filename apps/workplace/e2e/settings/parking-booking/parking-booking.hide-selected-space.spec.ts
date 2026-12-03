@@ -20,7 +20,7 @@ test.use({ readOnlyTimezone: 'Etc/UTC' });
 const PARKING = 'Parking';
 /** The details pop-up's "Level and Resource" row (resource_details_label). */
 const resourceRow = (details: Locator) =>
-    details.locator('div:has(> icon[mattooltip="Level and Resource"]) > div');
+    details.locator('div:has(> icon[apptooltip="Level and Resource"]) > div');
 
 test.describe('parking.hide_selected_space', () => {
     for (const hidden of [true, false]) {

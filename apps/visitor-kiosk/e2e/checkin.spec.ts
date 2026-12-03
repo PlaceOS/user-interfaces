@@ -1,22 +1,56 @@
-import { expect, test } from '@playwright/test';
+import { expect, Page, test } from '@playwright/test';
 import {
     ACTION_TIMEOUT,
-    CHECKIN_DETAILS_URL,
-    CHECKIN_INDUCTION_URL,
-    CHECKIN_PHOTO_URL,
-    CHECKIN_PREFERENCES_URL,
-    CHECKIN_RESULTS_URL,
     CHECKIN_SCAN_URL,
     CHECKIN_URL,
+    findGuest,
     LOAD_TIMEOUT,
     MOCK_GUEST_EMAIL,
     navigateWithConfig,
+    seedGuestBooking,
+    withSettings,
 } from './test-utils';
 
 /**
  * E2E Tests for Check-In Flow
- * Tests US-CHECKIN-001 to US-CHECKIN-024
+ * Tests US-CHECKIN-001 to US-CHECKIN-024.
+ * The photo step (US-CHECKIN-014 to 017) is in checkin-photo.spec.ts.
  */
+
+/** Induction settings that add the induction step before the details */
+const INDUCTION_SETTINGS = {
+    'app.induction_enabled': true,
+    'app.induction_details': 'Wear your visitor pass at all times.',
+};
+
+/**
+ * Opens the details step of the check-in for the mock guest.
+ * `settings` are debug overrides of `app.*` settings.
+ */
+async function openGuestDetails(
+    page: Page,
+    settings: Record<string, unknown> = {},
+) {
+    await seedGuestBooking(page);
+    await withSettings(page, settings);
+    await findGuest(page, 'checkin');
+    await expect(page).toHaveURL(/checkin\/details/);
+}
+
+/**
+ * Checks in the mock guest and opens the results step. The photo step is off,
+ * unless `settings` turn it on.
+ */
+async function openResults(page: Page, settings: Record<string, unknown> = {}) {
+    await openGuestDetails(page, {
+        'app.allow_user_photo': false,
+        ...settings,
+    });
+    await page.locator('button[next]').click();
+    await expect(page).toHaveURL(/checkin\/results/, {
+        timeout: LOAD_TIMEOUT,
+    });
+}
 
 test.describe('US-CHECKIN-001: Scan QR Code to Check In', () => {
     test('should display QR scan component', async ({ page }) => {
@@ -61,10 +95,11 @@ test.describe('US-CHECKIN-003: Handle Invalid QR Code', () => {
         await page
             .locator('[checkin-qr-scan]')
             .waitFor({ state: 'attached', timeout: LOAD_TIMEOUT });
-        await page.waitForTimeout(1000);
 
         const closeButton = page.locator('a[href*="welcome"]');
         await expect(closeButton).toBeVisible({ timeout: ACTION_TIMEOUT });
+        await closeButton.click();
+        await expect(page).toHaveURL(/#\/welcome/);
     });
 });
 
@@ -106,25 +141,21 @@ test.describe('US-CHECKIN-004: Enter Email to Check In', () => {
 });
 
 test.describe('US-CHECKIN-005: Validate Email Format', () => {
-    test('should have field error element for invalid email', async ({
-        page,
-    }) => {
+    test('should show an error for an invalid email', async ({ page }) => {
         await navigateWithConfig(page, CHECKIN_SCAN_URL);
-        await page
-            .locator('[checkin-qr-scan]')
-            .waitFor({ state: 'attached', timeout: LOAD_TIMEOUT });
-        await page.waitForTimeout(1000);
-
-        // Trigger validation by entering invalid email
         const emailInput = page.locator('input[type="email"]');
         await emailInput.fill('invalid');
-        await emailInput.blur();
-        await page.waitForTimeout(500);
+        await page.locator('[checkin-qr-scan] button[btn]').click();
 
-        // Field errors may or may not be present depending on form implementation
-        const fieldError = page.locator('app-form-field [error]');
-        const count = await fieldError.count();
-        expect(count).toBeGreaterThanOrEqual(0);
+        await expect(page.locator('#email-error')).toHaveText(
+            'Invalid email address',
+        );
+        await expect(emailInput).toHaveAttribute('aria-invalid', 'true');
+        await expect(page).toHaveURL(/checkin\/scan/);
+
+        // A change to the email removes the error
+        await emailInput.fill(MOCK_GUEST_EMAIL);
+        await expect(page.locator('#email-error')).toHaveText('');
     });
 });
 
@@ -132,384 +163,237 @@ test.describe('US-CHECKIN-006: Handle No Booking Found', () => {
     test('should navigate to error page when no booking found', async ({
         page,
     }) => {
-        await navigateWithConfig(page, CHECKIN_SCAN_URL);
-        await page
-            .locator('[checkin-qr-scan]')
-            .waitFor({ state: 'attached', timeout: LOAD_TIMEOUT })
-            .catch(() => {});
-        await page.waitForTimeout(1000);
+        await findGuest(page, 'checkin', 'nonexistent@example.com');
 
-        // Wait for loader to be hidden
-        await page
-            .locator('[loader]')
-            .waitFor({ state: 'hidden', timeout: 5000 })
-            .catch(() => {});
-
-        // Check if email input is available
-        const emailInput = page.locator('input[type="email"]');
-        const isEmailVisible = await emailInput.isVisible().catch(() => false);
-
-        if (isEmailVisible) {
-            // Enter an email that doesn't have a booking
-            await emailInput.fill('nonexistent@example.com');
-
-            const findButton = page.locator('button[btn]');
-            await findButton.click({ force: true });
-
-            // Wait for response
-            await page.waitForTimeout(3000);
-
-            // Should either navigate to error, show notification, or remain on page
-            const url = page.url();
-            const isErrorPage = url.includes('error');
-            const isStillOnScan =
-                url.includes('scan') || url.includes('checkin');
-            const errorNotification = page.locator('.cdk-overlay-pane');
-
-            expect(
-                isErrorPage ||
-                    isStillOnScan ||
-                    (await errorNotification.count()) > 0,
-            ).toBeTruthy();
-        } else {
-            // Email input not visible - page may have redirected
-            const url = page.url();
-            expect(url).toMatch(/checkin|scan|error|welcome/);
-        }
+        await expect(page).toHaveURL(/checkin\/error/);
+        await expect(page.locator('checkin-error h1')).toHaveText(
+            'Please see reception.',
+        );
     });
 });
 
 test.describe('US-CHECKIN-007: View Induction Information', () => {
-    test('should display induction component', async ({ page }) => {
-        await navigateWithConfig(page, CHECKIN_INDUCTION_URL);
+    test('should show the induction before the details', async ({ page }) => {
+        await seedGuestBooking(page);
+        await withSettings(page, INDUCTION_SETTINGS);
+        await findGuest(page, 'checkin');
 
-        // Wait for the page to load
-        await page.waitForTimeout(2000);
-
-        // The induction page may redirect to welcome if no active booking
-        const url = page.url();
-        expect(url).toMatch(/induction|checkin|welcome/);
+        await expect(page).toHaveURL(/checkin\/induction/);
+        await expect(page.locator('[checkin-induction]')).toContainText(
+            'Wear your visitor pass at all times.',
+        );
     });
 });
 
 test.describe('US-CHECKIN-008: Accept Induction Terms', () => {
-    test('should have checkbox for accepting terms', async ({ page }) => {
-        await navigateWithConfig(page, CHECKIN_INDUCTION_URL);
-        await page.waitForTimeout(2000);
+    test('should continue to details after the guest agrees', async ({
+        page,
+    }) => {
+        await seedGuestBooking(page);
+        await withSettings(page, INDUCTION_SETTINGS);
+        await findGuest(page, 'checkin');
 
-        // Look for a checkbox
-        const checkbox = page.locator('input[type="checkbox"]');
-        const count = await checkbox.count();
-        // Checkbox visibility depends on induction being enabled
-        expect(count).toBeGreaterThanOrEqual(0);
+        const accept = page.getByRole('button', { name: 'Accept' });
+        await expect(accept).toBeDisabled();
+        await page.getByRole('checkbox', { name: 'I agree' }).check();
+        await expect(accept).toBeEnabled();
+        await accept.click();
+
+        await expect(page).toHaveURL(/checkin\/details/);
     });
 });
 
 test.describe('US-CHECKIN-009: Decline Induction', () => {
-    test('should have decline button', async ({ page }) => {
-        await navigateWithConfig(page, CHECKIN_INDUCTION_URL);
-        await page.waitForTimeout(2000);
+    test('should show the error page after the guest declines', async ({
+        page,
+    }) => {
+        await seedGuestBooking(page);
+        await withSettings(page, INDUCTION_SETTINGS);
+        await findGuest(page, 'checkin');
 
-        // Look for decline button
-        const declineButton = page.locator(
-            'button:has-text("Decline"), button:has-text("decline")',
+        await page.getByRole('button', { name: 'Decline' }).click();
+
+        await expect(page).toHaveURL(/checkin\/error/);
+        await expect(page.locator('checkin-error')).toContainText(
+            'You have declined the induction.',
         );
-        const count = await declineButton.count();
-        expect(count).toBeGreaterThanOrEqual(0);
     });
 });
 
 test.describe('US-CHECKIN-010: View Pre-filled Visitor Details', () => {
-    test('should display details component', async ({ page }) => {
-        await navigateWithConfig(page, CHECKIN_DETAILS_URL);
-        await page.waitForTimeout(2000);
+    test('should fill the form from the guest booking', async ({ page }) => {
+        await openGuestDetails(page);
 
-        // The details page may redirect to welcome if no booking
-        const url = page.url();
-        expect(url).toMatch(/details|scan|checkin|welcome/);
-    });
-
-    test('should have form fields for visitor details', async ({ page }) => {
-        await navigateWithConfig(page, CHECKIN_DETAILS_URL);
-        await page.waitForTimeout(2000);
-
-        // Should have input fields
-        const inputs = page.locator('app-form-field input');
-        const count = await inputs.count();
-        expect(count).toBeGreaterThanOrEqual(0);
+        await expect(page.locator('#details-name')).toHaveValue(
+            'Jennifer Adams',
+        );
+        await expect(page.locator('#details-email')).toHaveValue(
+            MOCK_GUEST_EMAIL,
+        );
     });
 });
 
 test.describe('US-CHECKIN-011: Edit Visitor Details', () => {
     test('should have editable phone field', async ({ page }) => {
-        await navigateWithConfig(page, CHECKIN_DETAILS_URL);
-        await page.waitForTimeout(2000);
+        await openGuestDetails(page);
 
-        const phoneInput = page.locator('input[name="phone"]');
-        const isVisible = await phoneInput.isVisible().catch(() => false);
-
-        if (isVisible) {
-            await phoneInput.fill('+61 400 000 000');
-            await expect(phoneInput).toHaveValue('+61 400 000 000');
-        }
+        const phoneInput = page.locator('#details-phone');
+        // Filled from the guest record of the mock data
+        await expect(phoneInput).toHaveValue(/^\+61 /, {
+            timeout: LOAD_TIMEOUT,
+        });
+        await phoneInput.fill('+61 400 000 000');
+        await expect(phoneInput).toHaveValue('+61 400 000 000');
     });
 });
 
 test.describe('US-CHECKIN-012: View Host Information', () => {
-    test('should display host field or label', async ({ page }) => {
-        await navigateWithConfig(page, CHECKIN_DETAILS_URL);
-        await page.waitForTimeout(2000);
+    test('should show the host of the booking', async ({ page }) => {
+        await openGuestDetails(page);
 
-        // Look for host label or field
-        const hostLabel = page.locator('label:has-text("Host")');
-        const count = await hostLabel.count();
-        expect(count).toBeGreaterThanOrEqual(0);
+        const host = page.locator('[checkin-details] [field]').first();
+        await expect(host).toContainText('Host');
+        await expect(host).toContainText('E2E Host');
     });
 });
 
 test.describe('US-CHECKIN-013: Enter Pass Number', () => {
     test('should have pass number field when enabled', async ({ page }) => {
-        await navigateWithConfig(page, CHECKIN_DETAILS_URL);
-        await page.waitForTimeout(2000);
+        await openGuestDetails(page, { 'app.allow_pass_number': true });
 
-        // Pass number field visibility depends on settings
-        const passInput = page.locator('input[name="pass_number"]');
-        const count = await passInput.count();
-        expect(count).toBeGreaterThanOrEqual(0);
+        const passInput = page.locator('#details-pass');
+        await expect(passInput).toBeVisible({ timeout: LOAD_TIMEOUT });
+        await passInput.fill('PASS-042');
+        await expect(passInput).toHaveValue('PASS-042');
+    });
+
+    test('should hide pass number field when disabled', async ({ page }) => {
+        await openGuestDetails(page, { 'app.allow_pass_number': false });
+
+        await expect(page.locator('#details-phone')).toBeVisible({
+            timeout: LOAD_TIMEOUT,
+        });
+        await expect(page.locator('#details-pass')).toHaveCount(0);
     });
 });
 
-test.describe('US-CHECKIN-014: View Camera for Photo Capture', () => {
-    test('should display photo component', async ({ page }) => {
-        await navigateWithConfig(page, CHECKIN_PHOTO_URL);
-        await page.waitForTimeout(2000);
-
-        // Photo page may redirect to welcome if no active booking
-        const url = page.url();
-        expect(url).toMatch(/photo|checkin|welcome/);
-    });
-});
-
-test.describe('US-CHECKIN-015: Take Visitor Photo', () => {
-    test('should have take photo button', async ({ page }) => {
-        await navigateWithConfig(page, CHECKIN_PHOTO_URL);
-        await page.waitForTimeout(2000);
-
-        const takePhotoButton = page.locator(
-            'button:has-text("Take Photo"), button:has-text("photo")',
-        );
-        const count = await takePhotoButton.count();
-        expect(count).toBeGreaterThanOrEqual(0);
-    });
-});
-
-test.describe('US-CHECKIN-016: Retake Photo', () => {
-    test('should have retake or cancel option', async ({ page }) => {
-        await navigateWithConfig(page, CHECKIN_PHOTO_URL);
-        await page.waitForTimeout(2000);
-
-        const cancelButton = page.locator(
-            'button:has-text("Cancel"), button:has-text("Retake")',
-        );
-        const count = await cancelButton.count();
-        expect(count).toBeGreaterThanOrEqual(0);
-    });
-});
-
-test.describe('US-CHECKIN-017: Skip Photo Capture', () => {
-    test('should have skip button when photo is optional', async ({ page }) => {
-        await navigateWithConfig(page, CHECKIN_PHOTO_URL);
-        await page.waitForTimeout(2000);
-
-        const skipButton = page.locator('button:has-text("Skip")');
-        const count = await skipButton.count();
-        expect(count).toBeGreaterThanOrEqual(0);
-    });
-});
+/** Beverage settings for a booking that has no linked meeting */
+const BEVERAGE_SETTINGS = {
+    'app.allow_beverages': true,
+    'app.standalone_visitor_location': 'bld-01',
+};
 
 test.describe('US-CHECKIN-018: View Beverage Options', () => {
-    test('should display preferences component', async ({ page }) => {
-        await navigateWithConfig(page, CHECKIN_PREFERENCES_URL);
-        await page.waitForTimeout(2000);
+    test('should open the beverage step from the results', async ({ page }) => {
+        await openResults(page, BEVERAGE_SETTINGS);
+        await page.getByRole('button', { name: 'Beverages' }).click();
 
-        // The preferences page may redirect to welcome if no booking
-        const url = page.url();
-        expect(url).toMatch(/preferences|scan|checkin|welcome/);
+        await expect(page).toHaveURL(/checkin\/preferences/);
+        await expect(page.locator('checkin-preferences h1')).toHaveText(
+            'Would you like a drink?',
+            { timeout: LOAD_TIMEOUT },
+        );
     });
 });
 
 test.describe('US-CHECKIN-019: Select Beverage Preference', () => {
-    test('should have selectable beverage options', async ({ page }) => {
-        await navigateWithConfig(page, CHECKIN_PREFERENCES_URL);
-        await page.waitForTimeout(2000);
+    test('should list the drinks of the building menu', async ({ page }) => {
+        await openResults(page, BEVERAGE_SETTINGS);
+        await page.getByRole('button', { name: 'Beverages' }).click();
+        await page
+            .locator('checkin-preferences app-select')
+            .click({ timeout: LOAD_TIMEOUT });
 
-        // Look for buttons or radio buttons for beverage selection
-        const beverageOptions = page.locator('button, input[type="radio"]');
-        const count = await beverageOptions.count();
-        expect(count).toBeGreaterThanOrEqual(0);
+        // Only items with a drink tag are on the menu
+        const options = page.locator('app-option');
+        await expect(options).toHaveText(['Coffee Service']);
+        await options.first().click();
+        await expect(
+            page.locator('checkin-preferences button[btn]'),
+        ).toHaveText('Save');
     });
 });
 
 test.describe('US-CHECKIN-020: Skip Beverage Selection', () => {
-    test('should have skip or no thanks option', async ({ page }) => {
-        await navigateWithConfig(page, CHECKIN_PREFERENCES_URL);
-        await page.waitForTimeout(2000);
+    test('should return to welcome without a drink', async ({ page }) => {
+        await openResults(page, BEVERAGE_SETTINGS);
+        await page.getByRole('button', { name: 'Beverages' }).click();
 
-        const skipButton = page.locator(
-            'button:has-text("Skip"), button:has-text("No thanks")',
-        );
-        const count = await skipButton.count();
-        expect(count).toBeGreaterThanOrEqual(0);
+        const next = page.locator('checkin-preferences button[btn]');
+        await expect(next).toHaveText('Next', { timeout: LOAD_TIMEOUT });
+        await next.click();
+
+        await expect(page).toHaveURL(/#\/welcome/);
     });
 });
 
 test.describe('US-CHECKIN-021: View Check-In Confirmation', () => {
-    test('should display results component', async ({ page }) => {
-        await navigateWithConfig(page, CHECKIN_RESULTS_URL);
-        await page.waitForTimeout(2000);
+    test('should show the checked in message', async ({ page }) => {
+        await openResults(page);
 
-        // The results page may redirect to welcome if no booking
-        const url = page.url();
-        expect(url).toMatch(/results|scan|checkin|welcome/);
+        await expect(page.locator('checkin-results h1')).toHaveText(
+            'You are checked in!',
+        );
     });
 });
 
 test.describe('US-CHECKIN-022: View Meeting Details on Confirmation', () => {
-    test('should have confirmation content area', async ({ page }) => {
-        await navigateWithConfig(page, CHECKIN_RESULTS_URL);
-        await page.waitForTimeout(2000);
+    test('should name the host of the meeting', async ({ page }) => {
+        await openResults(page);
 
-        // Results page should have some content
-        const bodyContent = page.locator('body');
-        await expect(bodyContent).toBeVisible();
+        await expect(page.locator('checkin-results')).toContainText(
+            'E2E Host has been notified',
+        );
     });
 });
 
 test.describe('US-CHECKIN-023: Print Visitor Label', () => {
-    test('should have print label button when enabled', async ({ page }) => {
-        await navigateWithConfig(page, CHECKIN_RESULTS_URL);
-        await page.waitForTimeout(2000);
+    test('should have print label button by default', async ({ page }) => {
+        await openResults(page);
 
-        const printButton = page.locator(
-            'button:has-text("Print"), button:has-text("Label")',
-        );
-        const count = await printButton.count();
-        expect(count).toBeGreaterThanOrEqual(0);
+        await expect(
+            page.getByRole('button', { name: 'Print Label' }),
+        ).toBeVisible();
+    });
+
+    test('should hide print label button when disabled', async ({ page }) => {
+        await openResults(page, { 'app.allow_printing_label': false });
+
+        await expect(page.getByRole('button', { name: 'Done' })).toBeVisible();
+        await expect(
+            page.getByRole('button', { name: 'Print Label' }),
+        ).toHaveCount(0);
     });
 });
 
 test.describe('US-CHECKIN-024: Return to Welcome Screen', () => {
-    test('should have confirm or done button', async ({ page }) => {
-        await navigateWithConfig(page, CHECKIN_RESULTS_URL);
-        await page.waitForTimeout(2000);
-
-        const confirmButton = page.locator(
-            'button:has-text("Confirm"), button:has-text("Done"), a[href*="welcome"]',
-        );
-        const count = await confirmButton.count();
-        expect(count).toBeGreaterThanOrEqual(0);
-    });
-
     test('should navigate back to welcome from results', async ({ page }) => {
-        await navigateWithConfig(page, CHECKIN_RESULTS_URL);
-        await page.waitForTimeout(2000);
+        await openResults(page);
+        await page.getByRole('button', { name: 'Done' }).click();
 
-        // Wait for loader to be hidden
-        await page
-            .locator('[loader]')
-            .waitFor({ state: 'hidden', timeout: 5000 })
-            .catch(() => {});
-
-        const confirmButton = page.locator(
-            'button:has-text("Confirm"), a[href*="welcome"]',
-        );
-        const count = await confirmButton.count();
-
-        if (count > 0) {
-            await confirmButton.first().click({ force: true });
-            await page.waitForTimeout(1000);
-            const url = page.url();
-            expect(url).toMatch(/welcome|checkin/);
-        } else {
-            // Results page redirected, which is acceptable
-            expect(true).toBeTruthy();
-        }
-    });
-});
-
-test.describe('Check-In Flow - Navigation', () => {
-    test('should have close button to return to welcome from scan', async ({
-        page,
-    }) => {
-        await navigateWithConfig(page, CHECKIN_SCAN_URL);
-        await page
-            .locator('[checkin-qr-scan]')
-            .waitFor({ state: 'attached', timeout: LOAD_TIMEOUT })
-            .catch(() => {});
-        await page.waitForTimeout(1000);
-
-        const closeButton = page.locator('a[href*="welcome"]');
-        const count = await closeButton.count();
-        expect(count).toBeGreaterThanOrEqual(0);
-    });
-
-    test('should navigate to welcome when close button clicked', async ({
-        page,
-    }) => {
-        await navigateWithConfig(page, CHECKIN_SCAN_URL);
-        await page
-            .locator('[checkin-qr-scan]')
-            .waitFor({ state: 'attached', timeout: LOAD_TIMEOUT })
-            .catch(() => {});
-        await page.waitForTimeout(1000);
-
-        // Wait for loader to be hidden
-        await page
-            .locator('[loader]')
-            .waitFor({ state: 'hidden', timeout: 5000 })
-            .catch(() => {});
-
-        const closeButton = page.locator('a[href*="welcome"]');
-        const isVisible = await closeButton.isVisible().catch(() => false);
-
-        if (isVisible) {
-            await closeButton.click({ force: true });
-            await expect(page).toHaveURL(/.*welcome/);
-        } else {
-            // Page may be in a different state
-            const url = page.url();
-            expect(url).toMatch(/welcome|checkin|scan/);
-        }
+        await expect(page).toHaveURL(/#\/welcome/);
     });
 });
 
 test.describe('Check-In Flow - Layout', () => {
-    test('should display check-in container with background', async ({
+    test('should open the scan step in the check-in container', async ({
         page,
     }) => {
         await navigateWithConfig(page, CHECKIN_URL);
-        await page.waitForTimeout(2000);
 
-        // Wait for loader to be hidden
-        await page
-            .locator('[loader]')
-            .waitFor({ state: 'hidden', timeout: 5000 })
-            .catch(() => {});
-
-        // The checkin component or router-outlet should be in the DOM
-        const checkinComponent = page
-            .locator('app-checkin, router-outlet')
-            .first();
-        await expect(checkinComponent).toBeAttached({ timeout: LOAD_TIMEOUT });
+        await expect(page).toHaveURL(/checkin\/scan/);
+        await expect(
+            page.locator('[app-checkin] [checkin-qr-scan] [step-card]'),
+        ).toBeVisible({ timeout: LOAD_TIMEOUT });
     });
 
     test('should display time in header area', async ({ page }) => {
         await navigateWithConfig(page, CHECKIN_URL);
-        await page.waitForTimeout(2000);
 
-        // Time display should be visible
-        const timeDisplay = page.locator('.absolute.top-4, [time]');
-        const count = await timeDisplay.count();
-        expect(count).toBeGreaterThanOrEqual(0);
+        // Date and time, such as "2 Dec 2026 4:05 pm"
+        await expect(page.locator('[app-checkin] .absolute.top-4')).toHaveText(
+            /\d{4}\s+\d{1,2}:\d{2}/,
+            { timeout: LOAD_TIMEOUT },
+        );
     });
 });
