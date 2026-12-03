@@ -3,7 +3,7 @@ import {
   ProgressBarComponent,
   generateMockSpace,
   subDays
-} from "./chunk-4W3ODOU7.js";
+} from "./chunk-KE3UJBI7.js";
 import {
   AnnounceDirective
 } from "./chunk-BRCXXXWD.js";
@@ -38,7 +38,7 @@ import {
   serviceWorkerUpdate,
   setMocks,
   toQueryString
-} from "./chunk-WRQ6GMII.js";
+} from "./chunk-P66MKZEZ.js";
 import {
   AsyncHandler,
   GroupPermission,
@@ -57,7 +57,7 @@ import {
   user_groups_failed,
   user_groups_loaded,
   waitForOnline
-} from "./chunk-M5ILNLC3.js";
+} from "./chunk-BBQQXEFH.js";
 import {
   addDays,
   addMinutes,
@@ -11061,11 +11061,11 @@ function mocksInit() {
 // apps/caterer-ui/src/app/app.component.ts
 var AppComponent_Defer_6_DepsFn = () => [
   /* @ts-ignore */
-  import("./chat.component-D3G6SCIU.js").then((m) => m.ChatComponent)
+  import("./chat.component-MWW7LBL6.js").then((m) => m.ChatComponent)
 ];
 var AppComponent_Defer_11_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-MHSGM5Z4.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-C7QUQ4ZN.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
 function AppComponent_Defer_4_Template(rf, ctx) {
   if (rf & 1) {
@@ -11130,9 +11130,9 @@ var AppComponent = class _AppComponent {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./chat.component-D3G6SCIU.js").then((m) => m.ChatComponent),
+    import("./chat.component-MWW7LBL6.js").then((m) => m.ChatComponent),
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-MHSGM5Z4.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-C7QUQ4ZN.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (ChatComponent, SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -11180,7 +11180,7 @@ var environment = {
 };
 
 // apps/caterer-ui/src/app/app.routes.ts
-var loadCatering = () => import("./catering.component-WWEWAONO.js").then((m) => m.CateringComponent);
+var loadCatering = () => import("./catering.component-6PINGRFO.js").then((m) => m.CateringComponent);
 var routes = [
   {
     path: "unauthorised",
