@@ -1,4 +1,0 @@
-import{n as m,t as l}from"./chunk-DzscigDP.js";import{r as N}from"./chunk-VXaGfJAh.js";import{F as Jh,et as Pt}from"./chunk-BQ8f4vj8.js";var T={date:`FORM.DATE`,duration:`FORM.DURATION`,title:`FORM.TITLE`,user:`FORM.HOST`,notes:`FORM.NOTES`,plate_number:`BOOKINGS.PARKING_PLATE_NUMBER`,space_restrictions:`BOOKINGS.PARKING_SPACE_RESTRICTIONS_TITLE`};function S(t,E,n){t().markAsTouched();let e={},s=m(l({},T),{asset_id:n,resources:n});for(let o in s)e[o]=Pt(s[o]);let R=Jh(t,E,e);N(Pt(`FORM.INVALID_FIELDS`,{field_list:[...new Set(R)].join(`, `)}))}export{S as t};
-;!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="376d339a-0742-564d-9f9e-184020f3c602")}catch(e){}}();
-//# debugId=376d339a-0742-564d-9f9e-184020f3c602
-//# sourceMappingURL=chunk-CIYBMvan.js.map
