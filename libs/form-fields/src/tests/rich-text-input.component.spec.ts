@@ -9,6 +9,7 @@ const mockEditor = vi.hoisted(() => ({
     setHTML: vi.fn(),
     getHTML: vi.fn(() => '<p>content</p>'),
     destroy: vi.fn(),
+    modifyDocument: vi.fn((fn: () => void) => fn()),
     addEventListener: vi.fn(),
     hasFormat: vi.fn(() => false),
     bold: vi.fn(),
@@ -54,9 +55,7 @@ describe('RichTextInputComponent', () => {
     };
 
     beforeEach(() => {
-        Object.values(mockEditor).forEach((fn) =>
-            (fn as any).mockClear?.(),
-        );
+        Object.values(mockEditor).forEach((fn) => (fn as any).mockClear?.());
         mockEditor.hasFormat.mockReturnValue(false);
         mockEditor.getHTML.mockReturnValue('<p>content</p>');
         spectator = createComponent();
@@ -71,6 +70,15 @@ describe('RichTextInputComponent', () => {
         spectator.component.registerOnChange(on_change);
         spectator.component.setValue('<p>hi</p>');
         expect(on_change).toHaveBeenCalledWith('<p>hi</p>');
+    });
+
+    it('should open with the latest form value received before editor initialisation', async () => {
+        spectator.component.writeValue('<p>First</p>');
+        spectator.component.writeValue('<p>Saved body</p>');
+        await initialiseEditor();
+        expect(mockEditor.setHTML).toHaveBeenLastCalledWith(
+            '<p>Saved body</p>',
+        );
     });
 
     it('should write html into the editor once initialised', async () => {
@@ -107,7 +115,9 @@ describe('RichTextInputComponent', () => {
 
     it('should toggle italic formatting off when already active', async () => {
         await initialiseEditor();
-        mockEditor.hasFormat.mockImplementation(((fmt: string) => fmt === "I") as any);
+        mockEditor.hasFormat.mockImplementation(
+            ((fmt: string) => fmt === 'I') as any,
+        );
         spectator.component.toggleItalic();
         expect(mockEditor.removeItalic).toHaveBeenCalled();
         expect(spectator.component.toolbar_state().italic).toBe(true);
