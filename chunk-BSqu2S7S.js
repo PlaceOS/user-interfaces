@@ -1,0 +1,1 @@
+import{t as Qm}from"./main-M6WMPLZO.js";function n(){Qm(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
