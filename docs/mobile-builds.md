@@ -5,6 +5,7 @@ This repository supports Capacitor-based Android and iOS builds for:
 - `workplace`
 - `booking-panel`
 - `control`
+- `stagehand`
 
 Native projects are generated on demand into `.capacitor/<app>/` and are not committed.
 Native launcher icons and splash assets are also regenerated on demand from each app's source icon during sync/build flows.
@@ -25,6 +26,7 @@ Native launcher icons and splash assets are also regenerated on demand from each
 | `workplace` | `com.placeos.workplace` |
 | `booking-panel` | `com.placeos.booking.panel` |
 | `control` | `com.placeos.control` |
+| `stagehand` | `com.placeos.stagehand` |
 
 ## Commands
 
@@ -34,6 +36,7 @@ Sync Android native project:
 nx run workplace:"mobile:sync:android"
 nx run booking-panel:"mobile:sync:android"
 nx run control:"mobile:sync:android"
+nx run stagehand:"mobile:sync:android"
 ```
 
 Sync iOS native project:
@@ -42,6 +45,7 @@ Sync iOS native project:
 nx run workplace:"mobile:sync:ios"
 nx run booking-panel:"mobile:sync:ios"
 nx run control:"mobile:sync:ios"
+nx run stagehand:"mobile:sync:ios"
 ```
 
 Open native IDE project:
@@ -73,6 +77,7 @@ Generated native workspaces:
 - `.capacitor/workplace/`
 - `.capacitor/booking-panel/`
 - `.capacitor/control/`
+- `.capacitor/stagehand/`
 
 Android debug APK output:
 

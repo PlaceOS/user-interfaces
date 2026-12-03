@@ -18,6 +18,8 @@ import {
 
 const [action, app_name, platform] = process.argv.slice(2);
 const SUPPORTED_PLATFORMS = new Set(['android', 'ios']);
+// The Intune plugin needs iOS 17 or later.
+const IOS_DEPLOYMENT_TARGET = '17.0';
 
 await main();
 
@@ -81,6 +83,7 @@ function ensurePlatform(app_name, platform) {
     }
     if (platform === 'ios') {
         patchIosPlist(app_root, getAppConfig(app_name).bundle_id);
+        patchIosDeploymentTarget(app_root);
     }
 }
 
@@ -271,6 +274,28 @@ function patchIosPlist(app_root, bundle_id) {
     );
     writeFileSync(plist_path, plist);
     console.log('Patched Info.plist with mobile auth settings');
+}
+
+// `cap add` creates the project for iOS 15. `cap sync` reads this target from
+// project.pbxproj to write the CapApp-SPM platform, so it must change before
+// each sync.
+function patchIosDeploymentTarget(app_root) {
+    const pbxproj_path = path.join(
+        app_root,
+        'ios',
+        'App',
+        'App.xcodeproj',
+        'project.pbxproj',
+    );
+    if (!existsSync(pbxproj_path)) return;
+    const pbxproj = readFileSync(pbxproj_path, 'utf8');
+    const patched = pbxproj.replace(
+        /IPHONEOS_DEPLOYMENT_TARGET = [\d.]+;/g,
+        `IPHONEOS_DEPLOYMENT_TARGET = ${IOS_DEPLOYMENT_TARGET};`,
+    );
+    if (patched === pbxproj) return;
+    writeFileSync(pbxproj_path, patched);
+    console.log(`Patched iOS deployment target to ${IOS_DEPLOYMENT_TARGET}`);
 }
 
 function syncPlatform(app_name, platform) {

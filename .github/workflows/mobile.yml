@@ -12,6 +12,7 @@ on:
             - 'apps/workplace/**'
             - 'apps/booking-panel/**'
             - 'apps/control/**'
+            - 'apps/stagehand/**'
             - 'libs/**'
             - 'tools/capacitor/**'
             - 'package.json'
