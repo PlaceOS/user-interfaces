@@ -1,0 +1,1 @@
+import{t as Qm}from"./main-G4D4CIGW.js";function n(){Qm(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
