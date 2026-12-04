@@ -31,18 +31,24 @@ import { EventStateService } from './event-state.service';
     template: `
         <app-progress-bar class="w-full" [class.opacity-0]="!loading()" />
         <simple-table
-            class="w-full min-w-6xl text-sm"
+            class="w-full text-sm"
             [data]="sorted_events()"
             [group_by]="dayKey"
             [group_template]="day_header"
             [empty_message]="'APP.CONCIERGE.EVENTS_EMPTY' | translate"
             [columns]="[
-                { key: 'date', name: 'Event', content: event_template },
+                {
+                    key: 'date',
+                    name: 'Event',
+                    content: event_template,
+                    size: 'minmax(14rem, 1fr)',
+                },
                 {
                     key: 'level',
                     name: 'RESOURCE.LEVEL' | translate,
                     content: level_template,
                     size: '8rem',
+                    priority: 1,
                     sortable: false,
                 },
                 {
@@ -57,6 +63,7 @@ import { EventStateService } from './event-state.service';
                     name: 'CALENDAR_EVENT.GROUP_INTERESTED' | translate,
                     content: interested_template,
                     size: '6rem',
+                    priority: 2,
                     sortable: false,
                 },
                 {
@@ -64,6 +71,7 @@ import { EventStateService } from './event-state.service';
                     name: 'CALENDAR_EVENT.GROUP_ATTENDING_FIELD' | translate,
                     content: attending_template,
                     size: '6rem',
+                    priority: 2,
                     sortable: false,
                 },
                 {
@@ -77,6 +85,7 @@ import { EventStateService } from './event-state.service';
                     name: 'COMMON.PUBLISHED' | translate,
                     content: published_template,
                     size: '6rem',
+                    priority: 3,
                     sortable: false,
                 },
                 {
