@@ -9,7 +9,7 @@ const contact = 'visits@example.org';
 interface InvitationOptions {
     /** Open a calendar event invitation instead of a VIP booking */
     guest?: boolean;
-    /** The guest already confirmed this event */
+    /** The guest already confirmed this appointment */
     confirmed?: boolean;
     /** The building confirmation settings fail to load */
     settings_error?: boolean;
@@ -27,6 +27,7 @@ async function openInvitation(
         booking_type: 'vip-visitor',
         asset_id: 'vip@example.org',
         asset_name: 'Guest Name',
+        extension_data: { vip_confirmed: !!confirmed },
         user_email: 'host@example.org',
         booking_start: start,
         booking_end: start + 3600,
@@ -231,6 +232,19 @@ test('a calendar guest who already confirmed sees the confirmation again', async
         guest: true,
         confirmed: true,
     });
+    await expect(
+        page.getByText('Your appointment is confirmed.'),
+    ).toBeVisible();
+    await expect(
+        page.getByRole('button', { name: 'Confirm appointment' }),
+    ).toHaveCount(0);
+    expect(writes).toEqual([]);
+});
+
+test('a confirmed VIP can request a change after the deadline without resubmitting', async ({
+    page,
+}) => {
+    const writes = await openInvitation(page, 30, { confirmed: true });
     await expect(
         page.getByText('Your appointment is confirmed.'),
     ).toBeVisible();
