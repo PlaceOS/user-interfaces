@@ -10,10 +10,13 @@ on:
 jobs:
     install_deps:
         runs-on: ubuntu-latest
+        permissions:
+            actions: read
+            contents: read
         steps:
             - uses: actions/checkout@v6
               with:
-                  fetch-depth: 0
+                  fetch-depth: 2
 
             - name: Cache node modules
               id: cache
@@ -70,6 +73,7 @@ jobs:
                   GH_TOKEN: ${{ github.token }}
                   PUSH_BEFORE: ${{ github.event.before }}
               run: |
+                  git fetch --unshallow --no-tags origin "$GITHUB_REF"
                   base="$(bash .github/scripts/custom-build-base.sh)"
                   echo "NX_BASE=$base" >> "$GITHUB_ENV"
 
