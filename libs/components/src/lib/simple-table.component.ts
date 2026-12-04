@@ -376,31 +376,35 @@ export function rowSearchText(
                             [style.left]="sticky().lead?.[0]"
                             [style.gridColumn]="'1 / 2'"
                         >
-                            <button
-                                type="button"
-                                class="hover:bg-base-200 flex size-7 items-center justify-center rounded-md"
-                                [attr.aria-expanded]="open"
-                                [attr.aria-controls]="
-                                    collapsed_columns().length
-                                        ? 'row-details-' + index
-                                        : null
-                                "
-                                [attr.aria-label]="
-                                    (open
-                                        ? 'COMMON.HIDE_DETAILS'
-                                        : 'COMMON.SHOW_DETAILS'
-                                    ) | translate
-                                "
-                                (click)="toggleDetails(row)"
-                            >
-                                <icon
-                                    class="text-xl transition-transform duration-(--motion-fast)"
-                                    [class.rotate-90]="open"
-                                    aria-hidden="true"
+                            @if (
+                                collapsed_columns().length || hasChildren(row)
+                            ) {
+                                <button
+                                    type="button"
+                                    class="hover:bg-base-200 flex size-7 items-center justify-center rounded-md"
+                                    [attr.aria-expanded]="open"
+                                    [attr.aria-controls]="
+                                        collapsed_columns().length
+                                            ? 'row-details-' + index
+                                            : null
+                                    "
+                                    [attr.aria-label]="
+                                        (open
+                                            ? 'COMMON.HIDE_DETAILS'
+                                            : 'COMMON.SHOW_DETAILS'
+                                        ) | translate
+                                    "
+                                    (click)="toggleDetails(row)"
                                 >
-                                    chevron_right
-                                </icon>
-                            </button>
+                                    <icon
+                                        class="text-xl transition-transform duration-(--motion-fast)"
+                                        [class.rotate-90]="open"
+                                        aria-hidden="true"
+                                    >
+                                        chevron_right
+                                    </icon>
+                                </button>
+                            }
                         </div>
                     }
                     @if (selectable()) {
@@ -491,7 +495,11 @@ export function rowSearchText(
                             }
                         </dl>
                     }
-                    @if (show_children()[row['id']] && child_template()) {
+                    @if (
+                        show_children()[row['id']] &&
+                        child_template() &&
+                        (!expand_children() || hasChildren(row))
+                    ) {
                         <!-- Virtual scroll makes rows again as they scroll into view -->
                         <div
                             child-node
@@ -899,10 +907,14 @@ export class SimpleTableComponent<T extends object = any> {
     /** Rows that show `child_template`, by row `id` */
     public readonly show_children = model<Record<string, boolean>>({});
     /**
-     * Use the row expander to also show `child_template`. The expander then
-     * shows on every row. Bind `[(show_children)]` to read or set the state.
+     * Use the row expander to also show `child_template`. `true` gives every
+     * row an expander. A function limits it to the rows it returns true for,
+     * e.g. rows that have items. Bind `[(show_children)]` to read or set the
+     * state.
      */
-    public readonly expand_children = input(false);
+    public readonly expand_children = input<boolean | ((row: T) => boolean)>(
+        false,
+    );
     public readonly filter_on = input<string[]>([]);
     /** Show a load error with a retry button instead of the empty message */
     public readonly error = input(false);
@@ -1142,11 +1154,11 @@ export class SimpleTableComponent<T extends object = any> {
         return this.active_columns().filter((_) => !hidden.has(_));
     });
 
-    /** Whether rows have a button that shows the collapsed columns */
+    /** Whether rows have an expander: columns fold, or a row has children */
     public readonly expandable = computed(
         () =>
             this.collapsed_columns().length > 0 ||
-            (this.expand_children() && !!this.child_template()),
+            this.data_view().some((row) => this.hasChildren(row)),
     );
 
     /** Number of grid columns before the first data column */
@@ -1486,6 +1498,13 @@ export class SimpleTableComponent<T extends object = any> {
     /** Grid column of the cell at a zero based column position */
     public gridColumn(position: number) {
         return `${position + 1} / ${position + 2}`;
+    }
+
+    /** Whether the row expander of a row can show `child_template` */
+    public hasChildren(row: T) {
+        const expand = this.expand_children();
+        if (!expand || !this.child_template()) return false;
+        return typeof expand === 'function' ? expand(row) : true;
     }
 
     /** Whether the expander of a row is open */

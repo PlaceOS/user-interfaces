@@ -28,6 +28,7 @@ import {
     SelectComponent,
     SimpleTableComponent,
     TooltipDirective,
+    TranslatePipe,
     ViewportVisibilityComponent,
 } from '@placeos/components';
 import { firstValueFrom } from 'rxjs';
@@ -133,7 +134,9 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                     </app-form-field>
                 </div>
             </div>
-            <div class="overflow-auto p-4">
+            <!-- Not a scroller: the page scrolls the table both ways, so its
+                 header and pinned columns stay in view -->
+            <div class="p-4">
                 @for (space of room_list(); track space.id) {
                     <i
                         binding
@@ -161,29 +164,25 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                         bind="next_booking"
                     ></i>
                 }
-                <!-- Adding the class plays the fade, so the rows fade in when they load -->
+                <!-- Adding the class plays the fade, so the rows fade in when they load.
+                     w-fit keeps the background under columns that overflow the page. -->
                 <simple-table
-                    class="bg-base-100 block w-full overflow-hidden text-sm lg:min-w-5xl"
+                    class="bg-base-100 w-fit rounded-lg text-sm"
                     [class.stagehand-fade-in]="!loading()"
                     [data]="filtered_rooms()"
                     [columns]="[
                         {
-                            key: 'actions',
-                            name: ' ',
-                            content: actions_template,
-                            sortable: false,
-                            size: '6rem',
-                        },
-                        {
                             key: 'display_name',
                             name: 'Room',
                             content: room_template,
+                            size: 'minmax(9rem, 1fr)',
+                            sticky: 'start',
                         },
                         {
                             key: 'available',
                             name: 'Schedule',
                             content: status_template,
-                            size: '8rem',
+                            size: '7.5rem',
                             show: !below_sm(),
                         },
                         {
@@ -192,12 +191,14 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                                 ? 'Current Class'
                                 : 'Current Event',
                             content: event_template,
+                            size: 'minmax(12rem, 1.5fr)',
                             show: !below_md(),
                         },
                         {
                             key: 'next_event',
                             name: is_eduction() ? 'Next Class' : 'Next Event',
                             content: event_template,
+                            size: 'minmax(12rem, 1.5fr)',
                             show: !below_lg(),
                         },
                         {
@@ -212,6 +213,15 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                             name: 'Alerts',
                             sort_fn: alert_sort,
                             content: issue_template,
+                            size: 'minmax(10rem, 1fr)',
+                        },
+                        {
+                            key: 'actions',
+                            name: ' ',
+                            content: actions_template,
+                            sortable: false,
+                            size: '4.5rem',
+                            sticky: 'end',
                         },
                     ]"
                     [sortable]="true"
@@ -224,68 +234,80 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                     "
                 ></simple-table>
                 <ng-template #room_template let-space="row">
-                    <div class="flex items-center gap-2 p-4">
+                    <div class="flex min-w-0 flex-1 items-center gap-2 px-3">
                         <!-- Narrow screens hide the schedule column, so show its status here -->
                         @if (below_sm()) {
                             <div
                                 role="img"
-                                class="h-3 w-3 shrink-0 rounded-full"
-                                [class]="statusColour(space.id)"
+                                class="size-2 shrink-0 rounded-full"
+                                [style.background-color]="statusChip(space.id)"
                                 [attr.aria-label]="statusText(space.id)"
                             ></div>
                         }
-                        <div class="min-w-0 flex-1">
+                        <span class="min-w-0 flex-1 truncate">
                             {{ space.display_name }}
-                        </div>
+                        </span>
                         <!-- Narrow screens hide the feed column, so open the feed from here -->
                         @if (below_sm() && cameraSnapshotFeed(space)) {
                             <button
                                 icon
                                 default
                                 ripple
-                                class="-my-2 shrink-0"
+                                class="shrink-0 text-[0.8rem]"
                                 [attr.aria-label]="
                                     'View camera feed for ' +
                                     (space.display_name || space.name)
                                 "
                                 (click)="openCameraSnapshot(space)"
                             >
-                                <icon>videocam</icon>
+                                <icon class="text-[1.5em]">videocam</icon>
                             </button>
                         }
                     </div>
                 </ng-template>
                 <ng-template #status_template let-space="row">
-                    <div class="flex items-center space-x-2 p-4">
-                        <div
-                            class="h-3 w-3 rounded-full"
-                            aria-hidden="true"
-                            [class]="statusColour(space.id)"
-                        ></div>
-                        <div>{{ statusText(space.id) }}</div>
+                    <div class="px-2">
+                        <span status-chip [style.--chip]="statusChip(space.id)">
+                            <span dot aria-hidden="true"></span>
+                            {{ statusText(space.id) }}
+                        </span>
                     </div>
                 </ng-template>
+                <!-- Event title, then its muted times -->
                 <ng-template #event_template let-key="key" let-space="row">
                     @let events = key === 'current_event' ? current() : next();
-                    <div class="p-4">
-                        @if (events[space.id]) {
-                            <div>{{ events[space.id].title }}</div>
-                            <div class="stagehand-subtle text-xs">
+                    @let event = events[space.id];
+                    @if (event) {
+                        <div
+                            class="flex min-w-0 flex-1 items-baseline gap-2 px-3"
+                        >
+                            <span
+                                class="min-w-0 truncate"
+                                [title]="event.title"
+                            >
+                                {{ event.title }}
+                            </span>
+                            <span
+                                class="shrink-0 text-xs whitespace-nowrap tabular-nums opacity-60"
+                            >
                                 {{
-                                    events[space.id].event_start * 1000
+                                    event.event_start * 1000
                                         | date: 'shortTime'
+                                }}&ndash;{{
+                                    event.event_end * 1000 | date: 'shortTime'
                                 }}
-                                &ndash;
-                                {{
-                                    events[space.id].event_end * 1000
-                                        | date: 'shortTime'
-                                }}
-                            </div>
-                        } @else {
-                            <span class="stagehand-subtle">None</span>
-                        }
-                    </div>
+                            </span>
+                        </div>
+                    } @else {
+                        <span class="px-3 opacity-50">
+                            <span aria-hidden="true">&mdash;</span>
+                            <span class="sr-only">
+                                {{ 'COMMON.EMPTY' | translate }}
+                            </span>
+                        </span>
+                    }
                 </ng-template>
+                <!-- A small snapshot that fits a compact row. It opens the full feed. -->
                 <ng-template #feed_template let-space="row">
                     @let feed_url = cameraSnapshotFeed(space);
                     @if (feed_url) {
@@ -293,7 +315,7 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                             snap
                             type="button"
                             ripple
-                            class="border-base-300 bg-base-300 hover:border-info relative m-2 flex h-16 w-16 items-center justify-center overflow-hidden rounded-sm border hover:border-2"
+                            class="border-base-300 bg-base-300 hover:border-info relative mx-3 my-0.5 flex h-7 w-12 items-center justify-center overflow-hidden rounded-sm border"
                             (click)="openCameraSnapshot(space)"
                             (mouseenter)="setHovering(true)"
                             (mouseleave)="setHovering(false)"
@@ -309,8 +331,8 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                                 <camera-image
                                     class="h-full w-full"
                                     fit="cover"
-                                    icon_class="text-3xl"
-                                    [spinner_diameter]="20"
+                                    icon_class="text-lg"
+                                    [spinner_diameter]="14"
                                     [base_url]="feed_url"
                                     [timestamp]="snapshot_timestamp()"
                                     [alt]="
@@ -320,54 +342,66 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                                 />
                             </div>
                             <div class="absolute top-0 right-0">
-                                <icon class="text-2xl text-white"
+                                <icon class="text-base text-white"
                                     >expand_content</icon
                                 >
                             </div>
                         </button>
                     } @else {
                         <div
-                            class="border-base-300 bg-base-300 m-2 flex h-16 w-16 items-center justify-center overflow-hidden rounded-sm border"
+                            class="border-base-300 bg-base-300 mx-3 my-0.5 flex h-7 w-12 items-center justify-center overflow-hidden rounded-sm border"
                         >
                             <icon
-                                class="text-3xl opacity-30"
+                                class="text-lg opacity-30"
                                 label="No camera feed"
                                 >hide_image</icon
                             >
                         </div>
                     }
                 </ng-template>
+                <!-- The most severe issue, then a muted count of the others -->
                 <ng-template #issue_template let-data="data">
                     @if (data?.length) {
                         @let issue = data[0];
                         @let severity = severity_types[issue.severity];
-                        <div class="flex items-center space-x-2 p-4">
+                        <div
+                            class="flex min-w-0 flex-1 items-center gap-2 px-3"
+                        >
                             <icon
                                 className="material-symbols-outlined"
-                                class="text-2xl"
+                                class="shrink-0 text-lg"
                                 [class]="severity?.class"
                                 [label]="severity?.text"
                                 >{{ severity?.icon }}</icon
                             >
-                            <div class="flex flex-col">
-                                <div>{{ issue.subject }}</div>
-                                @if (data.length > 1) {
-                                    <div class="stagehand-subtle text-xs">
-                                        +{{ data.length - 1 }} more issues
-                                    </div>
-                                }
-                            </div>
+                            <span
+                                class="min-w-0 truncate"
+                                [title]="issue.subject"
+                            >
+                                {{ issue.subject }}
+                            </span>
+                            @if (data.length > 1) {
+                                <span
+                                    class="shrink-0 text-xs whitespace-nowrap opacity-60"
+                                >
+                                    +{{ data.length - 1 }} more issues
+                                </span>
+                            }
                         </div>
                     } @else {
-                        <div class="stagehand-subtle p-4">No issues</div>
+                        <span class="px-3 opacity-60">No issues</span>
                     }
                 </ng-template>
                 <ng-template #actions_template let-row="row">
-                    <div class="flex space-x-2 p-2">
+                    <div
+                        row-actions
+                        class="flex w-full items-center justify-end pr-1"
+                    >
                         <a
                             icon
                             default
                             ripple
+                            class="text-[0.8rem]"
                             [attr.aria-label]="
                                 'Manage room ' + (row.display_name || row.name)
                             "
@@ -383,12 +417,13 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                             "
                             appTooltip="Manage Room"
                         >
-                            <icon>build</icon>
+                            <icon class="text-[1.5em]">build</icon>
                         </a>
                         <a
                             icon
                             default
                             ripple
+                            class="text-[0.8rem]"
                             [attr.aria-label]="
                                 'Control room ' + (row.display_name || row.name)
                             "
@@ -404,7 +439,7 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                             "
                             appTooltip="Control Room"
                         >
-                            <icon>devices</icon>
+                            <icon class="text-[1.5em]">devices</icon>
                         </a>
                     </div>
                 </ng-template>
@@ -440,6 +475,7 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
         TooltipDirective,
         ViewportVisibilityComponent,
         CameraImageComponent,
+        TranslatePipe,
     ],
 })
 export class RemoteSupportComponent extends AsyncHandler implements OnInit {
@@ -682,12 +718,13 @@ export class RemoteSupportComponent extends AsyncHandler implements OnInit {
         return 'No status';
     }
 
-    /** Colour class of the booking status dot of a room */
-    public statusColour(space_id: string) {
+    /** Status chip and dot colour of the booking status of a room */
+    public statusChip(space_id: string) {
         const status = this.status()[space_id];
-        if (status === 'free') return 'bg-success';
-        if (status === 'busy') return 'bg-error';
-        return 'bg-warning';
+        if (status === 'free') return 'var(--success)';
+        if (status === 'busy') return 'var(--error)';
+        if (status === 'pending') return 'var(--warn)';
+        return 'var(--base-content)';
     }
 
     public setStatus(space: Space, status: string) {

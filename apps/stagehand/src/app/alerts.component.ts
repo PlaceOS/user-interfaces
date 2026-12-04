@@ -20,6 +20,7 @@ import {
     SimpleTableComponent,
     SpinnerComponent,
     TooltipDirective,
+    TranslatePipe,
 } from '@placeos/components';
 import { systems } from '@placeos/ts-client';
 import { orThrow } from '@placeos/ts-client/compat';
@@ -30,6 +31,14 @@ import { ALERT_SEVERITY_DISPLAY } from './ui/alert-severity';
 import { PulseOnChangeDirective } from './ui/pulse-on-change.directive';
 import { widthBelow } from './ui/screen-width';
 import { StagehandPageComponent } from './ui/stagehand-page.component';
+
+/** Status chip colour of each alert severity */
+const SEVERITY_CHIP: Record<string, string> = {
+    critical: 'var(--error)',
+    high: 'var(--warn)',
+    medium: 'var(--info)',
+    low: 'var(--info)',
+};
 
 @Component({
     selector: 'stagehand-alerts',
@@ -195,7 +204,9 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                     </div>
                 </div>
             </div>
-            <div class="overflow-auto p-4">
+            <!-- Not a scroller: the page scrolls the table both ways, so its
+                 header and pinned columns stay in view -->
+            <div class="p-4">
                 <!-- Present before its text, so screen readers announce the change -->
                 <div role="status">
                     @if (show_connection_warning()) {
@@ -213,41 +224,40 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                         <app-spinner label="Loading alerts" [diameter]="36" />
                     </div>
                 } @else {
+                    <!-- w-fit keeps the background under columns that overflow the page -->
                     <simple-table
                         animate.enter="stagehand-fade-in"
-                        class="bg-base-100 block w-full overflow-hidden text-sm lg:min-w-4xl"
+                        class="bg-base-100 w-fit rounded-lg text-sm"
                         [data]="filtered_alerts()"
                         [filter]="search()"
                         [columns]="[
                             {
-                                key: 'actions',
-                                name: ' ',
-                                content: actions_template,
-                                sortable: false,
-                                size: '6rem',
-                            },
-                            {
                                 key: 'severity',
                                 name: 'Severity',
                                 content: severity_template,
-                                size: '8rem',
+                                size: '7rem',
+                                sticky: 'start',
                                 show: !below_sm(),
                             },
                             {
                                 key: 'issue',
                                 name: 'Issue',
                                 content: issue_template,
+                                size: 'minmax(14rem, 2fr)',
+                                sticky: 'start',
                             },
                             {
                                 key: 'type',
                                 name: 'Device',
                                 content: device_template,
+                                size: 'minmax(10rem, 1fr)',
                                 show: !below_lg(),
                             },
                             {
                                 key: 'location',
                                 name: 'Location',
                                 content: location_template,
+                                size: 'minmax(10rem, 1.2fr)',
                                 show: !below_sm(),
                             },
                             {
@@ -255,7 +265,15 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                                 name: 'Status',
                                 content: status_template,
                                 show: false,
-                                size: '9rem',
+                                size: '7.5rem',
+                            },
+                            {
+                                key: 'actions',
+                                name: ' ',
+                                content: actions_template,
+                                sortable: false,
+                                size: '4.5rem',
+                                sticky: 'end',
                             },
                         ]"
                         [sortable]="true"
@@ -266,106 +284,122 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                         "
                     ></simple-table>
                 }
+                <!-- Subject, then the muted body. Narrow screens hide the
+                     severity and location columns, so they show here. -->
                 <ng-template #issue_template let-row="row">
-                    <div class="p-4 text-sm">
-                        <div class="flex items-center gap-1">
-                            <!-- The severity column is hidden on narrow screens -->
-                            @if (below_sm()) {
-                                @let severity = severity_types[row.severity];
-                                <icon
-                                    className="material-symbols-outlined"
-                                    class="shrink-0 text-lg"
-                                    [class]="severity?.class"
-                                    [label]="severity?.text || ''"
-                                    >{{ severity?.icon }}</icon
-                                >
-                            }
-                            <div class="min-w-0 truncate font-medium">
-                                {{ row.subject }}
-                            </div>
-                        </div>
-                        <div class="stagehand-subtle max-w-48">
-                            {{ row.body }}
-                        </div>
-                        <!-- The location column is hidden on narrow screens -->
+                    <div class="flex min-w-0 flex-1 items-center gap-2 px-3">
                         @if (below_sm()) {
-                            <div class="mt-1 flex items-center gap-1 text-xs">
-                                <icon class="text-base">location_on</icon>
-                                <span>{{
+                            @let severity = severity_types[row.severity];
+                            <icon
+                                className="material-symbols-outlined"
+                                class="shrink-0 text-base"
+                                [class]="severity?.class"
+                                [label]="severity?.text || ''"
+                                >{{ severity?.icon }}</icon
+                            >
+                        }
+                        <span
+                            class="min-w-0 truncate font-medium"
+                            [title]="row.subject"
+                        >
+                            {{ row.subject }}
+                        </span>
+                        @if (below_sm()) {
+                            <span
+                                class="flex min-w-0 items-center gap-0.5 text-xs opacity-60"
+                            >
+                                <icon class="text-sm">location_on</icon>
+                                <span class="truncate">{{
                                     locationName(row.location) || row.location
                                 }}</span>
-                            </div>
+                            </span>
                         }
+                        <span
+                            class="min-w-0 flex-1 truncate text-xs opacity-60"
+                            [title]="row.body"
+                        >
+                            {{ row.body }}
+                        </span>
                     </div>
                 </ng-template>
                 <ng-template #severity_template let-data="data">
-                    <div
-                        [class]="
-                            'flex items-center space-x-2 p-4 ' +
-                            severity_types[data]?.class
-                        "
-                    >
-                        <icon
-                            class="text-xl"
-                            className="material-symbols-outlined"
-                            >{{ severity_types[data]?.icon }}</icon
+                    <div class="px-2">
+                        <span
+                            status-chip
+                            [style.--chip]="
+                                severity_chip[data] || 'var(--base-content)'
+                            "
                         >
-                        <div>{{ severity_types[data]?.text }}</div>
+                            <span dot aria-hidden="true"></span>
+                            {{ severity_types[data]?.text || data }}
+                        </span>
                     </div>
                 </ng-template>
+                <!-- The device comes first, in its own box: the e2e hot list
+                     reads it as the first line of the cell -->
                 <ng-template #device_template let-alert="row">
-                    <div
-                        class="flex items-center space-x-2 p-4 font-mono text-xs"
-                    >
-                        {{ alert.device }}
-                        <icon
-                            class="text-xl"
-                            className="material-symbols-outlined"
-                            >{{ device_types[alert.type]?.icon }}</icon
+                    <div class="flex min-w-0 flex-1 items-center gap-2 px-3">
+                        @if (alert.device) {
+                            <span class="min-w-0 truncate font-mono text-xs">
+                                {{ alert.device }}
+                            </span>
+                        } @else {
+                            <span class="opacity-50">
+                                <span aria-hidden="true">&mdash;</span>
+                                <span class="sr-only">
+                                    {{ 'COMMON.EMPTY' | translate }}
+                                </span>
+                            </span>
+                        }
+                        <span
+                            class="flex shrink-0 items-center gap-1 text-xs opacity-60"
                         >
-                        <div>
-                            {{ device_types[alert.type]?.text }}
-                        </div>
+                            <icon
+                                class="text-base"
+                                className="material-symbols-outlined"
+                                >{{ device_types[alert.type]?.icon }}</icon
+                            >
+                            <span>{{ device_types[alert.type]?.text }}</span>
+                        </span>
                     </div>
                 </ng-template>
+                <!-- System name, then its muted id -->
                 <ng-template #location_template let-data="data">
-                    <div class="px-4 py-2">
-                        @let name = locationName(data);
-                        <div>{{ name || data }}</div>
+                    @let name = locationName(data);
+                    <div class="flex min-w-0 flex-1 items-baseline gap-2 px-3">
+                        <span class="truncate">{{ name || data }}</span>
                         @if (name) {
-                            <div class="stagehand-subtle text-xs">
+                            <span
+                                class="min-w-0 flex-1 truncate text-xs opacity-60 select-all"
+                                [title]="data"
+                            >
                                 {{ data }}
-                            </div>
+                            </span>
                         }
                     </div>
                 </ng-template>
                 <ng-template #status_template let-data="data">
-                    <!-- Black text: the status colours are too light on their pale backgrounds -->
-                    <div
-                        class="mx-4 rounded-full px-4 py-2 text-sm capitalize"
-                        [class.bg-success-light]="
-                            data === 'resolved' || data === 'closed'
-                        "
-                        [class.bg-error-light]="data === 'open'"
-                        [class.bg-warning-light]="data === 'in progress'"
-                        [class.text-black]="
-                            [
-                                'resolved',
-                                'closed',
-                                'open',
-                                'in progress',
-                            ].includes(data)
-                        "
-                    >
-                        {{ data }}
+                    <div class="px-2">
+                        <span
+                            status-chip
+                            class="capitalize"
+                            [style.--chip]="statusChip(data)"
+                        >
+                            <span dot aria-hidden="true"></span>
+                            {{ data }}
+                        </span>
                     </div>
                 </ng-template>
                 <ng-template #actions_template let-row="row">
-                    <div class="flex space-x-2 p-2">
+                    <div
+                        row-actions
+                        class="flex w-full items-center justify-end pr-1"
+                    >
                         <a
                             icon
                             default
                             ripple
+                            class="text-[0.8rem]"
                             [attr.aria-label]="'Manage room ' + row.location"
                             [href]="links.manageUrl(alertRoom(row.location))"
                             target="_blank"
@@ -381,12 +415,13 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                             "
                             appTooltip="Manage Room"
                         >
-                            <icon>build</icon>
+                            <icon class="text-[1.5em]">build</icon>
                         </a>
                         <a
                             icon
                             default
                             ripple
+                            class="text-[0.8rem]"
                             [attr.aria-label]="'Control room ' + row.location"
                             [href]="links.controlUrl(alertRoom(row.location))"
                             target="_blank"
@@ -400,7 +435,7 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                             "
                             appTooltip="Control Room"
                         >
-                            <icon>devices</icon>
+                            <icon class="text-[1.5em]">devices</icon>
                         </a>
                     </div>
                 </ng-template>
@@ -422,6 +457,7 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
         SpinnerComponent,
         RouterLink,
         InlineNoteComponent,
+        TranslatePipe,
     ],
 })
 export class AlertsComponent extends AsyncHandler implements OnInit {
@@ -454,6 +490,7 @@ export class AlertsComponent extends AsyncHandler implements OnInit {
     public readonly below_sm = widthBelow('sm');
     public readonly below_lg = widthBelow('lg');
     public readonly severity_types = ALERT_SEVERITY_DISPLAY;
+    public readonly severity_chip = SEVERITY_CHIP;
     public readonly device_types = {
         display: { icon: 'devices', text: 'Display' },
         audio: { icon: 'mic', text: 'Audio' },
@@ -572,6 +609,15 @@ export class AlertsComponent extends AsyncHandler implements OnInit {
         await this._dashboards.setDashboard(id);
         this.dashboard.set(id);
         this._dashboards.listenForDashboardAlerts(true);
+    }
+
+    /** Status chip colour of an alert status */
+    public statusChip(status: string) {
+        if (status === 'resolved' || status === 'closed')
+            return 'var(--success)';
+        if (status === 'open') return 'var(--error)';
+        if (status === 'in progress') return 'var(--warn)';
+        return 'var(--base-content)';
     }
 
     public locationName(location: string) {

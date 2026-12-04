@@ -15,7 +15,7 @@ import { DashboardsService } from './dashboards.service';
 @Component({
     selector: `stagehand-dashboard-alert-list`,
     template: `
-        <div class="p-4">
+        <div class="flex h-full min-w-0 flex-col p-4">
             <!-- Hidden bar keeps its space, so hide it from assistive technology too -->
             <app-progress-bar
                 class="w-full"
@@ -23,97 +23,102 @@ import { DashboardsService } from './dashboards.service';
                 [class.opacity-0]="loading().length <= 0"
                 [attr.aria-hidden]="loading().length <= 0 ? 'true' : null"
             />
-            <simple-table
-                class="bg-base-100 block lg:min-w-3xl"
-                [data]="alert_list()"
-                [filter]="search_term()"
-                [columns]="[
-                    {
-                        key: 'name',
-                        name: 'Name',
-                        size: below_md() ? undefined : '12rem',
-                    },
-                    {
-                        key: 'description',
-                        name: 'COMMON.DESCRIPTION' | translate,
-                        content: description_template,
-                        show: !below_md(),
-                    },
-                    {
-                        key: 'conditions',
-                        name: 'Conditions',
-                        content: conditions_template,
-                        size: '9rem',
-                        show: !below_sm(),
-                    },
-                    {
-                        key: 'enabled',
-                        name: 'Enabled',
-                        content: status_template,
-                        size: '6rem',
-                    },
-                    {
-                        key: 'actions',
-                        name: ' ',
-                        content: actions_template,
-                        sortable: false,
-                        size: '3.5rem',
-                    },
-                ]"
-                [sortable]="true"
-                empty_message="No alerts have been created"
-            />
+            <!-- One scroll container for both axes, so the table header and pinned columns stick -->
+            <div class="min-h-0 flex-1 overflow-auto">
+                <simple-table
+                    class="bg-base-100 text-sm"
+                    [data]="alert_list()"
+                    [filter]="search_term()"
+                    [columns]="[
+                        {
+                            key: 'name',
+                            name: 'Name',
+                            size: 'minmax(10rem, 1fr)',
+                            sticky: 'start',
+                        },
+                        {
+                            key: 'description',
+                            name: 'COMMON.DESCRIPTION' | translate,
+                            size: 'minmax(12rem, 2fr)',
+                            show: !below_md(),
+                        },
+                        {
+                            key: 'conditions',
+                            name: 'Conditions',
+                            content: conditions_template,
+                            size: '7.5rem',
+                            show: !below_sm(),
+                        },
+                        {
+                            key: 'enabled',
+                            name: 'Enabled',
+                            content: status_template,
+                            size: '6rem',
+                        },
+                        {
+                            key: 'actions',
+                            name: ' ',
+                            content: actions_template,
+                            sortable: false,
+                            size: '2.75rem',
+                            sticky: 'end',
+                        },
+                    ]"
+                    [sortable]="true"
+                    empty_message="No alerts have been created"
+                />
+            </div>
             <ng-template #status_template let-enabled="data">
-                @if (enabled) {
-                    <div
-                        class="bg-success text-success-content mx-auto flex h-8 w-8 items-center justify-center rounded-sm text-2xl"
+                <span class="min-w-0 px-3">
+                    <span
+                        status-chip
+                        [style.--chip]="
+                            enabled ? 'var(--success)' : 'var(--base-content)'
+                        "
                     >
-                        <icon [label]="'COMMON.YES' | translate">done</icon>
-                    </div>
-                }
+                        <span dot aria-hidden="true"></span>
+                        {{ (enabled ? 'COMMON.YES' : 'COMMON.NO') | translate }}
+                    </span>
+                </span>
             </ng-template>
-            <ng-template #description_template let-desc="data">
-                <div class="px-4 py-2 text-xs">{{ desc }}</div>
-            </ng-template>
+            <!-- Counts of the comparison and time dependent conditions -->
             <ng-template #conditions_template let-list="data">
-                <div class="flex w-full space-x-2 p-2">
-                    <div
-                        class="border-base-200 flex flex-1 space-x-1 rounded-sm border p-2"
+                <div class="flex min-w-0 items-center gap-3 px-3 tabular-nums">
+                    <span
+                        class="flex items-center gap-1"
                         appTooltip="Comparison Conditions"
                     >
-                        <div class="flex-1">
-                            {{ list?.comparisons?.length }}
-                            <span class="sr-only">comparison conditions</span>
-                        </div>
-                        <icon class="text-lg">compare_arrows</icon>
-                    </div>
-                    <div
-                        class="border-base-200 flex flex-1 space-x-1 rounded-sm border p-2"
+                        <icon class="text-base opacity-60">compare_arrows</icon>
+                        {{ list?.comparisons?.length || 0 }}
+                        <span class="sr-only">comparison conditions</span>
+                    </span>
+                    <span
+                        class="flex items-center gap-1"
                         appTooltip="Time Dependent Conditions"
                     >
-                        <div class="flex-1">
-                            {{ list?.time_dependents?.length }}
-                            <span class="sr-only"
-                                >time dependent conditions</span
-                            >
-                        </div>
-                        <icon class="text-lg">avg_time</icon>
-                    </div>
+                        <icon class="text-base opacity-60">avg_time</icon>
+                        {{ list?.time_dependents?.length || 0 }}
+                        <span class="sr-only">time dependent conditions</span>
+                    </span>
                 </div>
             </ng-template>
             <ng-template #actions_template let-alert="row">
-                <div class="p-2">
+                <div
+                    row-actions
+                    class="flex w-full items-center justify-end pr-1"
+                >
                     <button
                         icon
                         default
                         type="button"
                         ripple
+                        class="text-[0.8rem]"
                         [attr.aria-label]="
                             'Open actions for alert ' + alert.name
                         "
                         [cdkMenuTriggerFor]="menu"
                     >
-                        <icon>more_vert</icon>
+                        <icon class="text-[1.5em]">more_vert</icon>
                     </button>
                     <ng-template #menu
                         ><div cdkMenu>
@@ -159,7 +164,14 @@ import { DashboardsService } from './dashboards.service';
             </ng-template>
         </div>
     `,
-    styles: [],
+    styles: [
+        `
+            :host {
+                display: block;
+                height: 100%;
+            }
+        `,
+    ],
     imports: [
         SimpleTableComponent,
         TranslatePipe,
