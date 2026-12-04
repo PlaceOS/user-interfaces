@@ -60,6 +60,30 @@ describe('EmailTemplateManageComponent', () => {
         clearToasts();
     });
 
+    it('loads plain-text bodies as editable text and prefers saved HTML', async () => {
+        const text = 'Hi <Guest> & team\n%{booking_ref}';
+        loadTemplate.mockResolvedValueOnce({ text, html: '' } as any);
+        await spectator.component['_loadTemplate']('template-1');
+        expect(spectator.component.model().html).toBe(
+            'Hi &lt;Guest&gt; &amp; team<br>\n%{booking_ref}',
+        );
+
+        const html = '<p>Hi <b>%{guest_name}</b></p>';
+        loadTemplate.mockResolvedValueOnce({ text, html } as any);
+        await spectator.component['_loadTemplate']('template-2');
+        expect(spectator.component.model().html).toBe(html);
+    });
+
+    it('keeps form interactions on the editor route', () => {
+        spectator.detectChanges();
+        const form = spectator.query('form');
+        const submit = new Event('submit', { bubbles: true, cancelable: true });
+        form.dispatchEvent(submit);
+        expect(submit.defaultPrevented).toBe(true);
+        expect(saveTemplate).not.toHaveBeenCalled();
+        expect(navigate).not.toHaveBeenCalled();
+    });
+
     it('should copy a placeholder token and notify', () => {
         spectator.component.copyField('booking_ref');
         expect(clipboard_copy).toHaveBeenCalledWith('%{booking_ref}');
