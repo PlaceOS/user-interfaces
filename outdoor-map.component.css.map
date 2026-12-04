@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["outdoor-map.component.ts"],
+  "sourcesContent": ["\n            outdoor-map {\n                display: block;\n                position: relative;\n                overflow: hidden;\n            }\n            outdoor-map .maplibregl-canvas {\n                position: absolute;\n                left: 0;\n                top: 0;\n            }\n            outdoor-map .maplibregl-ctrl-bottom-right {\n                position: absolute;\n                right: 0;\n                bottom: 0;\n                z-index: 2;\n            }\n            outdoor-map .maplibregl-ctrl-attrib {\n                background: rgb(255 255 255 / 0.8);\n                color: rgb(0 0 0 / 0.75);\n                font-size: 0.75rem;\n                padding: 0 0.25rem;\n            }\n            outdoor-map .maplibregl-ctrl-attrib a {\n                color: inherit;\n            }\n        "],
+  "mappings": ";AACY;AACI,WAAA;AACA,YAAA;AACA,YAAA;AACJ;AACA,YAAA,CAAA;AACI,YAAA;AACA,QAAA;AACA,OAAA;AACJ;AACA,YAAA,CAAA;AACI,YAAA;AACA,SAAA;AACA,UAAA;AACA,WAAA;AACJ;AACA,YAAA,CAAA;AACI,cAAA,IAAA,IAAA,IAAA,IAAA,EAAA;AACA,SAAA,IAAA,EAAA,EAAA,EAAA,EAAA;AACA,aAAA;AACA,WAAA,EAAA;AACJ;AACA,YAAA,CANA,uBAMA;AACI,SAAA;AACJ;",
+  "names": []
+}
