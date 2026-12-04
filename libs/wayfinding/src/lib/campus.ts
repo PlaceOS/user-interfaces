@@ -18,6 +18,35 @@ export const MAX_CAMPUS_EXITS = 16;
  */
 export const MAX_OUTDOOR_M = 3000;
 
+/**
+ * Whether two buildings can be near enough for a walk between them: a level
+ * of each, with a place on the earth, has a part at most `MAX_OUTDOOR_M`
+ * from a part of the other. Exits are on the plans, so when this is false,
+ * `campusRoute` has no route. Use it before loading the walkways.
+ */
+export function withinWalk(a: NavBuilding, b: NavBuilding): boolean {
+    /** Centre and half the diagonal of each plan with a place */
+    const plans = (building: NavBuilding) =>
+        building.levels.flatMap(({ data }) =>
+            data.geo
+                ? [
+                      {
+                          geo: data.geo,
+                          r: Math.hypot(data.width_m, data.height_m) / 2,
+                      },
+                  ]
+                : [],
+        );
+    const others = plans(b);
+    return plans(a).some((one) =>
+        others.some(
+            (other) =>
+                geoDistance(one.geo, other.geo) - one.r - other.r <=
+                MAX_OUTDOOR_M,
+        ),
+    );
+}
+
 /** Route from a place in a building to one of its exits */
 interface ExitRoute {
     route: Route;

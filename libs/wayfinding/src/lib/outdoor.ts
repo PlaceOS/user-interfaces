@@ -39,10 +39,11 @@ export interface Walkway {
     /** Whether the last point is where a tile edge cut the line */
     cut_end?: boolean;
     /**
-     * The edge of an area people walk across, such as a square. Paths that
-     * end inside it join its edge.
+     * The whole edge of an area people walk across, such as a square, that
+     * this line is part of. A tile cuts the edge at its sides, so `points`
+     * can be only part of it. Paths that end inside the area join its edge.
      */
-    area?: boolean;
+    area?: GeoPosition[];
 }
 
 /** An exit at the end of a walk outside */
@@ -304,7 +305,7 @@ export class OutdoorNetwork {
         if (walkway.area && first >= 0) {
             this._areas.push({
                 node: first,
-                ring: points.map((point) => {
+                ring: walkway.area.map((point) => {
                     const [x, y] = this._toLocal(point);
                     return { x, y };
                 }),

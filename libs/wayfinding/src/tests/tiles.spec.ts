@@ -1,6 +1,7 @@
 import type { VectorTile } from '@mapbox/vector-tile';
 import { PbfWriter } from 'pbf';
 
+import { OutdoorNetwork } from '../lib/outdoor';
 import {
     clipToTile,
     isWalkable,
@@ -9,6 +10,28 @@ import {
     tilesFor,
     walkwaysFromTile,
 } from '../lib/tiles';
+
+/** A decoded tile with a `transportation` layer of these features */
+function fakeTile(
+    features: {
+        type: number;
+        properties: Record<string, unknown>;
+        geometry: { x: number; y: number }[][];
+    }[],
+): VectorTile {
+    return {
+        layers: {
+            transportation: {
+                length: features.length,
+                extent: 4096,
+                feature: (i: number) => ({
+                    ...features[i],
+                    loadGeometry: () => features[i].geometry,
+                }),
+            },
+        },
+    } as unknown as VectorTile;
+}
 
 describe('tiles', () => {
     it('knows which features people walk along', () => {
@@ -104,20 +127,8 @@ describe('tiles', () => {
                 ],
             },
         ];
-        const tile = {
-            layers: {
-                transportation: {
-                    length: features.length,
-                    extent: 4096,
-                    feature: (i: number) => ({
-                        ...features[i],
-                        loadGeometry: () => features[i].geometry,
-                    }),
-                },
-            },
-        } as unknown as VectorTile;
         // The tile at zoom 1 whose top left is 0, 0
-        const walkways = walkwaysFromTile(tile, 1, 0, 1);
+        const walkways = walkwaysFromTile(fakeTile(features), 1, 0, 1);
         expect(walkways.map((item) => [!!item.steps, !!item.area])).toEqual([
             [true, false],
             [false, true],
@@ -127,6 +138,46 @@ describe('tiles', () => {
         expect(steps.points[0].lat).toBeCloseTo(85.0511, 3);
         expect(steps.points[1].lng).toBeCloseTo(180, 9);
         expect(steps.points[1].lat).toBeCloseTo(0, 9);
+    });
+
+    it('joins a path that ends in an area that a tile edge cuts', () => {
+        // A square from x 3800 to 4200 that the east edge of the tile cuts.
+        // Its ring starts inside the tile, so the tile cuts it in two.
+        const plaza = [
+            { x: 3900, y: 1000 },
+            { x: 4200, y: 1000 },
+            { x: 4200, y: 1400 },
+            { x: 3800, y: 1400 },
+            { x: 3800, y: 1000 },
+            { x: 3900, y: 1000 },
+        ];
+        // A path from the west that ends inside the square, near its east
+        // edge, and does not share a point with it
+        const path = [
+            { x: 2000, y: 600 },
+            { x: 4050, y: 600 },
+            { x: 4050, y: 1050 },
+        ];
+        const tile = fakeTile([
+            { type: 3, properties: { class: 'pedestrian' }, geometry: [plaza] },
+            { type: 2, properties: { class: 'path' }, geometry: [path] },
+        ]);
+        // A tile at the equator, where a unit of the tile is about 0.6 m
+        const network = OutdoorNetwork.fromWalkways(
+            walkwaysFromTile(tile, 8192, 8192, 14),
+        );
+        const unit = 360 / 2 ** 14 / 4096;
+        const place = (x: number, y: number) => ({
+            position: { lat: -y * unit, lng: x * unit },
+            cost: 0,
+        });
+        // From the west end of the path to the west edge of the square
+        const walk = network.route([place(2000, 600)], [place(3790, 1200)]);
+        // Along the path, to the edge, and along the edge
+        expect(walk?.distance_m).toBeCloseTo(
+            (2050 + 450 + 50 + 250 + 200 + 10) * unit * 111_195,
+            -1,
+        );
     });
 
     describe('loadWalkways', () => {

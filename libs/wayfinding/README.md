@@ -47,7 +47,9 @@ Files:
 - `tiles.ts`: `loadWalkways` reads the walkways of an area from the
   OpenFreeMap vector tiles (the `transportation` layer of the OpenMapTiles
   schema, at zoom 14). Walkways are footpaths, steps, streets that people
-  can walk along, and the edges of pedestrian areas. Motorways, slip roads
+  can walk along, and the edges of pedestrian areas. Each tile cuts its
+  lines at its sides. An area also keeps its whole edge, to find the paths
+  that end inside it. Motorways, slip roads
   and roads closed to people on foot are left out. For an area that needs
   more than `MAX_TILES` tiles, `loadWalkways` gives no walkways. It fails when
   a tile does not load, as a network with gaps gives wrong walks. The tile
@@ -89,7 +91,9 @@ Users:
   dashed line. MapLibre loads only when the street map opens. Its worker is
   copied to `assets/maplibre/` by the build of each app that shows the map.
   Explore loads the walkways for 250 m around the levels of the two
-  buildings, and keeps the network for the next route between them. When the
+  buildings, and keeps the network for the next route between them. It
+  does not load them when the plans of the two buildings are more than
+  `MAX_OUTDOOR_M` apart (`withinWalk`), as there is then no route. When the
   walkways do not all load in 5 seconds, Explore stops the requests and does
   not keep the network. The walk outside is then a straight line.
   Tests and other apps can give other walkways with the `WAYFINDING_WALKWAYS`

@@ -53,18 +53,16 @@ describe('OutdoorNetwork', () => {
     });
 
     it('walks across an area to join the paths inside it', () => {
+        // The edge of a square, 400 m wide
+        const square = [
+            at(0, 0),
+            at(400, 0),
+            at(400, 400),
+            at(0, 400),
+            at(0, 0),
+        ];
         const network = OutdoorNetwork.fromWalkways([
-            // The edge of a square, 400 m wide
-            {
-                points: [
-                    at(0, 0),
-                    at(400, 0),
-                    at(400, 400),
-                    at(0, 400),
-                    at(0, 0),
-                ],
-                area: true,
-            },
+            { points: square, area: square },
             // A path inside that meets nothing, with its east end too far
             // from the edge for an exit there to snap to the edge
             line([40, 200], [200, 200]),

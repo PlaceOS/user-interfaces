@@ -189,17 +189,21 @@ export function walkwaysFromTile(
         if (feature.type !== 2 && feature.type !== 3) continue;
         if (!isWalkable(feature.properties)) continue;
         const steps = feature.properties['subclass'] === 'steps';
+        const toGeo = (p: TilePoint) => tileToGeo(p, layer.extent, x, y, zoom);
         for (const line of feature.loadGeometry()) {
+            // The whole edge of an area, for the test of what is inside it.
+            // The tile has it only a little past its sides. Only the first
+            // piece keeps it, so each path joins the edge once.
+            let area = feature.type === 3 ? line.map(toGeo) : undefined;
             for (const piece of clipToTile(line, layer.extent)) {
                 walkways.push({
-                    points: piece.points.map((p) =>
-                        tileToGeo(p, layer.extent, x, y, zoom),
-                    ),
+                    points: piece.points.map(toGeo),
                     steps,
                     cut_start: piece.cut_start,
                     cut_end: piece.cut_end,
-                    ...(feature.type === 3 ? { area: true } : {}),
+                    ...(area ? { area } : {}),
                 });
+                area = undefined;
             }
         }
     }

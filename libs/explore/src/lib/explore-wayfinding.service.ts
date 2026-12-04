@@ -39,6 +39,7 @@ import {
     routeDirections,
     RouteEnd,
     Walkway,
+    withinWalk,
 } from '@placeos/wayfinding';
 import { MapPinComponent } from 'libs/components/src/lib/map-pin.component';
 import { getMapDetails } from 'libs/components/src/lib/map-viewer.class';
@@ -451,9 +452,11 @@ export class ExploreWayfindingService {
         if (request !== this._request) return;
         if (!buildings) return this.status.set('unavailable');
         const [building, other] = buildings;
-        const network = other
-            ? await this._outdoorNetwork([building, other])
-            : null;
+        // No walkways for buildings too far apart for a walk
+        const network =
+            other && withinWalk(building, other)
+                ? await this._outdoorNetwork([building, other])
+                : null;
         if (request !== this._request) return;
         const [route, ...further] = evacuation
             ? building.evacuationRoutes(start, EVACUATION_EXITS)

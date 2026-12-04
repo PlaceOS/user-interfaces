@@ -194,9 +194,10 @@ describe('ExploreWayfindingService', () => {
 
     /**
      * Building 1 with an exit at the east of its ground floor, and building
-     * 2 with one level that has an exit at the west and a saved place
+     * 2 with one level that has an exit at the west and a saved place, by
+     * default 20 m north of the building location
      */
-    function useCampus() {
+    function useCampus(place = near(100, 20)) {
         const exit = (id: string, x: number) =>
             ({ id, kind: 'exit', name: `Door ${id}`, x, y: 0.5 }) as const;
         const [first, ground] = METADATA;
@@ -210,16 +211,11 @@ describe('ExploreWayfindingService', () => {
                                   zone: { id: 'm0' },
                                   metadata: {
                                       wayfinding: {
-                                          // A saved place 20 m north of
-                                          // the building location
                                           details: {
                                               ...levelData(0, [
                                                   exit('w', 0.05),
                                               ]),
-                                              geo: {
-                                                  ...near(100, 20),
-                                                  bearing: 0,
-                                              },
+                                              geo: { ...place, bearing: 0 },
                                           },
                                       },
                                   },
@@ -339,6 +335,22 @@ describe('ExploreWayfindingService', () => {
         );
         // The requests that are left stop
         expect(aborted!.aborted).toBe(true);
+    });
+
+    it('loads no walkways for a building too far away for a walk', async () => {
+        useCampus(near(5000, 0));
+        const load = vi.fn(async () => walkways);
+        loadWalkways = load;
+        localStorage.setItem('KIOSK.level', 'l1');
+        localStorage.setItem('KIOSK.location', 'kiosk-spot');
+        const { service } = spectator;
+        await service.directionsTo({
+            level_id: 'm0',
+            location: { x: 0.5, y: 0.5 },
+            name: 'Lobby',
+        });
+        expect(service.status()).toBe('no-route');
+        expect(load).not.toHaveBeenCalled();
     });
 
     it('asks where the user is when nothing knows, then routes from the tap', async () => {
