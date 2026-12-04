@@ -95,9 +95,10 @@ describe('GroupEventsStateService', () => {
         TestBed.flushEffects();
         await wait(10);
 
-        expect(ts_client.systems.findByEmail).toHaveBeenCalledWith({
-            in: ['events@example.com'],
-        });
+        expect(ts_client.systems.findByEmail).toHaveBeenCalledWith(
+            { in: ['events@example.com'] },
+            { signal: expect.any(AbortSignal) },
+        );
         expect(staff_events.query).not.toHaveBeenCalled();
         expect(spectator.service.events()).toEqual([]);
     });
@@ -251,6 +252,9 @@ describe('GroupEventsStateService', () => {
         TestBed.flushEffects();
         await wait(10);
 
+        expect(
+            vi.mocked(staff_events.query).mock.calls[0][1]?.signal?.aborted,
+        ).toBe(true);
         resolveOld([buildEvent({ id: 'old' })]);
         await wait(10);
 

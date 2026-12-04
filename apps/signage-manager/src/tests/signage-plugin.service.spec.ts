@@ -74,9 +74,11 @@ describe('SignagePluginService', () => {
         });
         expect(signage_plugins.query).toHaveBeenCalledWith(
             expect.objectContaining({ plugin_type: 'plugin' }),
+            { signal: expect.any(AbortSignal) },
         );
         expect(signage_plugins.query).toHaveBeenCalledWith(
             expect.objectContaining({ plugin_type: 'widget' }),
+            { signal: expect.any(AbortSignal) },
         );
     });
 

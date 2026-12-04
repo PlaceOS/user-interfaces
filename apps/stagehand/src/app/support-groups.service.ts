@@ -6,7 +6,12 @@ import {
     resource,
     signal,
 } from '@angular/core';
-import { user_groups_loaded, userSignal } from '@placeos/common';
+import {
+    jsonEqual,
+    type RequestOptions,
+    user_groups_loaded,
+    userSignal,
+} from '@placeos/common';
 import {
     groups as groups_v7,
     type GroupsCurrentGroup,
@@ -55,7 +60,7 @@ function persistSelectedGroupId(group_id: string) {
 }
 
 /** Zones above `zones` that are not in it, fetched a level at a time */
-async function loadAncestors(zones: Zone[]) {
+async function loadAncestors(zones: Zone[], options: RequestOptions = {}) {
     const known = new Map(zones.map((zone) => [zone.id, zone]));
     const ancestors: Zone[] = [];
     let pending = zones;
@@ -72,7 +77,7 @@ async function loadAncestors(zones: Zone[]) {
             await Promise.all(
                 missing.map((id) =>
                     zones_v7
-                        .show({ id })
+                        .show({ id }, options)
                         .then(orThrow)
                         .catch(() => null),
                 ),
@@ -85,22 +90,32 @@ async function loadAncestors(zones: Zone[]) {
 }
 
 /** What a support group can see, and the zones above it */
-export async function loadGroupScope(group_id: string): Promise<GroupScope> {
+export async function loadGroupScope(
+    group_id: string,
+    options: RequestOptions = {},
+): Promise<GroupScope> {
     const query = (descendants: boolean) =>
         queryAll(
             zones_v7
-                .query({
-                    group_id,
-                    limit: 500,
-                    ...(descendants ? { descendants } : {}),
-                })
+                .query(
+                    {
+                        group_id,
+                        limit: 500,
+                        ...(descendants ? { descendants } : {}),
+                    },
+                    options,
+                )
                 .then(orThrowPage),
         );
     const [reachable, assigned] = await Promise.all([
         query(true),
         query(false),
     ]);
-    return groupScope(reachable, assigned, await loadAncestors(reachable));
+    return groupScope(
+        reachable,
+        assigned,
+        await loadAncestors(reachable, options),
+    );
 }
 
 /**
@@ -138,21 +153,29 @@ export class SupportGroupsService {
         source: user_groups_loaded,
         computation: (loaded, previous) => loaded || !!previous?.value,
     });
-    private readonly _groups = resource({
-        params: () =>
+    // Compared by value: each reload of the user makes a new user object,
+    // and that must not load the groups again
+    private readonly _groups_params = computed(
+        () =>
             this._user_loaded()
                 ? {
                       email: this.current_user()?.email || '',
                       view_all: this.can_view_all(),
                   }
                 : undefined,
-        loader: async ({ params }) => {
+        { equal: jsonEqual },
+    );
+    private readonly _groups = resource({
+        params: () => this._groups_params(),
+        loader: async ({ params, abortSignal }) => {
             if (!params.email) return [] as GroupsCurrentGroup[];
             const groups = params.view_all
                 ? (
                       await queryAll(
                           // The query has no subsystem filter in 7.x
-                          groups_v7.query({ limit: 200 }).then(orThrowPage),
+                          groups_v7
+                              .query({ limit: 200 }, { signal: abortSignal })
+                              .then(orThrowPage),
                       )
                   )
                       .filter((group) =>
@@ -163,7 +186,10 @@ export class SupportGroupsService {
                           permissions: SupportGroupPermission.Manage,
                       }))
                 : await groups_v7
-                      .current({ subsystem: SUPPORT_SUBSYSTEM })
+                      .current(
+                          { subsystem: SUPPORT_SUBSYSTEM },
+                          { signal: abortSignal },
+                      )
                       .then(orThrow);
             return [...groups].sort((a, b) =>
                 a.group.name.localeCompare(b.group.name),
@@ -199,11 +225,13 @@ export class SupportGroupsService {
 
     private readonly _scope = resource({
         params: () => ({ group_id: this.group_id() }),
-        loader: async ({ params }) =>
+        loader: async ({ params, abortSignal }) =>
             params.group_id
                 ? {
                       group_id: params.group_id,
-                      ...(await loadGroupScope(params.group_id)),
+                      ...(await loadGroupScope(params.group_id, {
+                          signal: abortSignal,
+                      })),
                   }
                 : null,
     });

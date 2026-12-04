@@ -11,9 +11,8 @@ import {
 } from '@angular/core';
 import {
     generateAssetForm,
-    getGroupsWithAssets,
     queryAssetCategories,
-    queryAssetPurchaseOrders,
+    queryAssetTypes,
     saveAsset,
     showGroupFull,
 } from '@placeos/assets';
@@ -50,11 +49,12 @@ import {
 import { SpacesService } from '@placeos/events';
 import {
     AssetCategory as AssetCategorySchema,
+    asset_purchase_orders,
     asset_types,
     metadata as metadata_v7,
     parseResponse,
 } from '@placeos/ts-client';
-import { orThrow } from '@placeos/ts-client/compat';
+import { orThrow, orThrowPage } from '@placeos/ts-client/compat';
 import { endOfDay, getUnixTime, startOfDay } from 'date-fns';
 import { jsonList, jsonRecord, showMetadata, toJsonValue } from '../metadata';
 import { bulkRejectOptions } from '../ui/bulk-booking-actions';
@@ -115,6 +115,10 @@ export class AssetManagerStateService extends AsyncHandler {
     public readonly extra_assets = this._extra_assets.asReadonly();
     /** Lists that the open views use. A list loads only when a view uses it. */
     private readonly _demand = new ResourceDemand<AssetManagerList>();
+    /** Id of the active building. Changes only when the id changes. */
+    private readonly _building_id = computed(
+        () => this._org.active_building()?.id,
+    );
 
     /** List of available assets */
     private readonly _products = resource({
@@ -123,20 +127,23 @@ export class AssetManagerStateService extends AsyncHandler {
             building: this._org.active_building()?.id,
         })),
         defaultValue: [] as AssetGroup[],
-        loader: async () => {
+        loader: async ({ abortSignal }) => {
             this._loading.set(true);
             try {
                 let failed = false;
-                const resp = await getGroupsWithAssets({
-                    zone_id: this._org.building?.id,
-                }).catch(() => {
+                // `getGroupsWithAssets` is `queryAssetTypes` without a signal
+                const resp = await queryAssetTypes(
+                    { zone_id: this._org.building?.id },
+                    { signal: abortSignal },
+                ).catch(() => {
                     failed = true;
                     return { data: [] } as any;
                 });
-                this._load_error.set(failed);
+                if (!abortSignal.aborted) this._load_error.set(failed);
                 return resp.data;
             } finally {
-                this._loading.set(false);
+                // A newer load owns the loading state
+                if (!abortSignal.aborted) this._loading.set(false);
             }
         },
     });
@@ -146,13 +153,17 @@ export class AssetManagerStateService extends AsyncHandler {
     private readonly _purchase_orders = resource({
         params: this._demand.params('purchase_orders', () => this._change()),
         defaultValue: [] as AssetPurchaseOrder[],
-        loader: async () => {
+        loader: async ({ abortSignal }) => {
             this._loading.set(true);
             try {
-                const resp = await queryAssetPurchaseOrders();
+                // `queryAssetPurchaseOrders` has no signal option
+                const resp = await asset_purchase_orders
+                    .query({}, { signal: abortSignal })
+                    .then(orThrowPage);
                 return resp.data as AssetPurchaseOrder[];
             } finally {
-                this._loading.set(false);
+                // A newer load owns the loading state
+                if (!abortSignal.aborted) this._loading.set(false);
             }
         },
     });
@@ -193,7 +204,7 @@ export class AssetManagerStateService extends AsyncHandler {
             this._request_params_debounced.value(),
         ),
         defaultValue: [] as Booking[],
-        loader: async ({ params }) => {
+        loader: async ({ params, abortSignal }) => {
             const start = startOfDay(params.date || Date.now()).valueOf();
             const end = endOfDay(params.date || Date.now()).valueOf();
             const zones = this._settings.get('app.use_region')
@@ -202,13 +213,16 @@ export class AssetManagerStateService extends AsyncHandler {
                       .map((_) => _.id)
                       .join(',')
                 : params.building;
-            const list = await queryBookings({
-                zones,
-                period_start: getUnixTime(start),
-                period_end: getUnixTime(end),
-                include_parent_bookings: true,
-                type: 'asset-request',
-            }).catch(() => [] as Booking[]);
+            const list = await queryBookings(
+                {
+                    zones,
+                    period_start: getUnixTime(start),
+                    period_end: getUnixTime(end),
+                    include_parent_bookings: true,
+                    type: 'asset-request',
+                },
+                { signal: abortSignal },
+            ).catch(() => [] as Booking[]);
             return list
                 .map(
                     (b) =>
@@ -276,8 +290,11 @@ export class AssetManagerStateService extends AsyncHandler {
     private readonly _categories = resource({
         params: this._demand.params('categories', () => this._change()),
         defaultValue: [] as AssetCategory[],
-        loader: async () => {
-            const list = await queryAssetCategories();
+        loader: async ({ abortSignal }) => {
+            const list = await queryAssetCategories(
+                {},
+                { signal: abortSignal },
+            );
             return [uncategorisedCategory(), ...list.data];
         },
     });
@@ -290,7 +307,7 @@ export class AssetManagerStateService extends AsyncHandler {
         // value means the asset was not found or failed to load.
         params: () => {
             const active_item = this._options().active_item;
-            const building = this._org.active_building()?.id;
+            const building = this._building_id();
             if (!active_item || !building) return undefined;
             return { active_item, building, change: this._change() };
         },
@@ -349,15 +366,16 @@ export class AssetManagerStateService extends AsyncHandler {
     /** Asset settings metadata for the active building */
     private readonly _settings_data = resource({
         params: () => ({
-            building: this._org.active_building()?.id,
+            building: this._building_id(),
             change: this._change(),
         }),
         defaultValue: {} as Record<string, any>,
-        loader: async ({ params }) => {
+        loader: async ({ params, abortSignal }) => {
             if (!params.building) return {};
             const metadata = await showMetadata(
                 params.building,
                 'assets-settings',
+                { signal: abortSignal },
             ).catch(() => null);
             return jsonRecord<Record<string, any>>(metadata?.details);
         },

@@ -101,6 +101,7 @@ describe('SelectMeetingModalComponent', () => {
         await open();
         expect(staff_events.query).toHaveBeenCalledWith(
             expect.objectContaining({ calendars: 'c1' }),
+            { signal: expect.any(AbortSignal) },
         );
         expect(spectator.queryAll('button[btn]')).toHaveLength(1);
         expect(spectator.query('button[btn]')).toContainText('Standup');

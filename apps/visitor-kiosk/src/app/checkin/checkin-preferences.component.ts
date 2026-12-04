@@ -172,17 +172,17 @@ export class CheckinPreferencesComponent implements OnInit {
     );
     private readonly _load_menu = effect(async (onCleanup) => {
         const bld = this.bld_id();
-        // Ignore the result after a newer load starts or the page closes
-        let stale = false;
-        onCleanup(() => (stale = true));
+        // Abort the request after a newer load starts or the page closes
+        const controller = new AbortController();
+        onCleanup(() => controller.abort());
         if (!bld) {
             this.menu.set([]);
             return;
         }
-        const menu = await queryCateringItems(bld).catch(
-            () => [] as CateringItem[],
-        );
-        if (stale) return;
+        const menu = await queryCateringItems(bld, {
+            signal: controller.signal,
+        }).catch(() => [] as CateringItem[]);
+        if (controller.signal.aborted) return;
         const drinks = menu.filter((_) =>
             (_.tags || []).find(
                 (_) =>

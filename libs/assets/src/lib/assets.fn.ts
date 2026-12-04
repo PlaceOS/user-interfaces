@@ -4,6 +4,7 @@ import {
     Booking,
     CalendarEvent,
     flatten,
+    type RequestOptions,
     toJsonValue,
     unique,
 } from '@placeos/common';
@@ -285,10 +286,13 @@ export function resolveHiddenAssetTypeId(
 export async function queryTypeAssetsForZones(
     type_id: string,
     zone_ids: string[],
+    options: RequestOptions = {},
 ): Promise<Asset[]> {
     const results = await Promise.all(
         zone_ids.map((zone_id) =>
-            queryAllAssetPages({ zone_id, type_id }).then((_) => _.data),
+            queryAllAssetPages({ zone_id, type_id }, options).then(
+                (_) => _.data,
+            ),
         ),
     );
     return flatten<Asset>(results);
@@ -301,8 +305,12 @@ export async function queryTypeAssetsForZones(
 export async function queryTypeAssetsInZone(
     type_id: string,
     zone_id: string,
+    options: RequestOptions = {},
 ): Promise<Asset[]> {
-    const response = await queryAllAssetPages({ zones: [zone_id], type_id });
+    const response = await queryAllAssetPages(
+        { zones: [zone_id], type_id },
+        options,
+    );
     return response.data;
 }
 
@@ -336,32 +344,56 @@ async function loadAllPages<T>(first: Page<readonly T[]>) {
     return { total: response.total, next: () => null, data };
 }
 
-/** IDs of the categories that are not hidden, from all pages */
-async function visible_category_ids() {
-    const response = await loadAllPages(
-        await asset_categories.query({ limit: PAGE_LIMIT }).then(orThrowPage),
-    );
-    return new Set(
-        response.data.filter((item) => !item?.hidden).map((item) => item.id),
-    );
+/** Request in progress of `visible_category_ids`, which callers share */
+let _visible_category_ids: Promise<Set<string>> | null = null;
+
+/**
+ * IDs of the categories that are not hidden, from all pages. Concurrent
+ * callers share one request, so it takes no abort signal.
+ */
+function visible_category_ids(): Promise<Set<string>> {
+    if (_visible_category_ids) return _visible_category_ids;
+    const request = asset_categories
+        .query({ limit: PAGE_LIMIT })
+        .then(orThrowPage)
+        .then(loadAllPages)
+        .then(
+            (response) =>
+                new Set(
+                    response.data
+                        .filter((item) => !item?.hidden)
+                        .map((item) => item.id),
+                ),
+        )
+        .finally(() => (_visible_category_ids = null));
+    _visible_category_ids = request;
+    return request;
 }
 
-export async function queryAssetCategories(query: AssetCategoryQuery = {}) {
+export async function queryAssetCategories(
+    query: AssetCategoryQuery = {},
+    options: RequestOptions = {},
+) {
+    const call = { signal: options.signal };
     if (query.hidden === true)
-        return asset_categories.query(query).then(orThrowPage);
+        return asset_categories.query(query, call).then(orThrowPage);
     const { hidden, ...rest } = query;
     return filter_hidden_items(
-        await asset_categories.query(rest).then(orThrowPage),
+        await asset_categories.query(rest, call).then(orThrowPage),
     );
 }
 
-export async function queryAssetTypes(query: AssetTypeQuery = {}) {
+export async function queryAssetTypes(
+    query: AssetTypeQuery = {},
+    options: RequestOptions = {},
+) {
     // The asset type API has no `hidden` filter: hidden types are the types
     // of hidden categories
     const { hidden, ...rest } = query;
-    if (hidden === true) return asset_types.query(rest).then(orThrowPage);
+    const call = { signal: options.signal };
+    if (hidden === true) return asset_types.query(rest, call).then(orThrowPage);
     const [response, visible_ids] = await Promise.all([
-        asset_types.query(rest).then(orThrowPage),
+        asset_types.query(rest, call).then(orThrowPage),
         visible_category_ids(),
     ]);
     return {
@@ -370,15 +402,22 @@ export async function queryAssetTypes(query: AssetTypeQuery = {}) {
     };
 }
 
-export async function queryAssets(query: AssetQuery = {}) {
+export async function queryAssets(
+    query: AssetQuery = {},
+    options: RequestOptions = {},
+) {
     const { hidden, ...rest } = query;
-    if (hidden === true) return assets_v7.query(rest).then(orThrowPage);
+    const call = { signal: options.signal };
+    if (hidden === true) return assets_v7.query(rest, call).then(orThrowPage);
     const [response, types] = await Promise.all([
-        assets_v7.query(rest).then(orThrowPage),
-        queryAssetTypes({
-            ...(rest.zone_id ? { zone_id: rest.zone_id } : {}),
-            limit: 2000,
-        }),
+        assets_v7.query(rest, call).then(orThrowPage),
+        queryAssetTypes(
+            {
+                ...(rest.zone_id ? { zone_id: rest.zone_id } : {}),
+                limit: 2000,
+            },
+            options,
+        ),
     ]);
     const visible_type_ids = new Set(types.data.map((item) => item.id));
     return {
@@ -404,16 +443,27 @@ export function saveAssetCategory(category: Partial<AssetCategory>) {
 ////     Asset Groups     ////
 //////////////////////////////
 
-const _GROUPS_CACHE = new Map<string, AssetGroup[]>();
+/**
+ * Asset groups by query, for 5 minutes. It keeps the request in progress, so
+ * concurrent callers share one request.
+ */
+const _GROUPS_CACHE = new Map<string, Promise<AssetGroup[]>>();
 
 /**
  * Query assets, following pagination until every page is loaded.
  * `zones` is a comma separated list, assets must be in every zone listed.
  */
-async function queryAllAssetPages(query: AssetQuery = {}) {
+async function queryAllAssetPages(
+    query: AssetQuery = {},
+    options: RequestOptions = {},
+) {
+    // The next pages keep the signal of the first request
     return loadAllPages(
         await assets_v7
-            .query({ ...query, limit: query.limit || PAGE_LIMIT })
+            .query(
+                { ...query, limit: query.limit || PAGE_LIMIT },
+                { signal: options.signal },
+            )
             .then(orThrowPage),
     );
 }
@@ -427,9 +477,29 @@ export async function queryAssetGroupsExtended(
         q: query.q || '',
         type_id: query.type_id || '',
     });
-    if (_GROUPS_CACHE.has(cache_key)) {
-        return _GROUPS_CACHE.get(cache_key);
-    }
+    const cached = _GROUPS_CACHE.get(cache_key);
+    if (cached) return cached;
+    const request = loadAssetGroups(query);
+    _GROUPS_CACHE.set(cache_key, request);
+    request.catch(() => {
+        if (_GROUPS_CACHE.get(cache_key) === request) {
+            _GROUPS_CACHE.delete(cache_key);
+        }
+    });
+    // Clear cache after 5 minutes
+    setTimeout(
+        () => {
+            if (_GROUPS_CACHE.get(cache_key) === request) {
+                _GROUPS_CACHE.delete(cache_key);
+            }
+        },
+        5 * 60 * 1000,
+    );
+    return request;
+}
+
+/** Asset groups of `queryAssetGroupsExtended`, without the cache */
+async function loadAssetGroups(query: AssetGroupQuery): Promise<AssetGroup[]> {
     // Booking availability uses `zones`, while asset APIs use `zone_id`.
     const zone_id = query.zone_id || query.zones || undefined;
     const filters = { zone_id, q: query.q || undefined };
@@ -453,14 +523,10 @@ export async function queryAssetGroupsExtended(
         list.push(asset);
         assets_by_type.set(asset.asset_type_id, list);
     }
-    const list: AssetGroup[] = groups.map((group) => ({
+    return groups.map((group) => ({
         ...group,
         assets: assets_by_type.get(group.id) || [],
     }));
-    _GROUPS_CACHE.set(cache_key, list);
-    // Clear cache after 5 minutes
-    setTimeout(() => _GROUPS_CACHE.delete(cache_key), 5 * 60 * 1000);
-    return list;
 }
 
 export function saveAssetType(
@@ -555,15 +621,18 @@ export async function showGroupFull(id: string, query: AssetQuery = {}) {
  * @param ignore IDs of assets, and of bookings that do not make an asset
  * unavailable, such as the requests of the edited booking. The ID of a
  * `Booking` from the API is a number, so the IDs are compared as strings
+ * @param options `signal` aborts the bookings request. The asset groups are
+ * cached and shared, so the signal does not abort them
  */
 export async function queryGroupAvailability(
     query: BookingsQueryParams,
     ignore: readonly (string | number)[] = [],
+    options: RequestOptions = {},
 ) {
     const ignored = new Set(ignore.map((id) => `${id}`));
     const [products, bookings] = await Promise.all([
         queryAssetGroupsExtended(query),
-        queryBookings({ ...query, type: 'asset-request' }),
+        queryBookings({ ...query, type: 'asset-request' }, options),
     ]);
     const active_bookings = bookings.filter(
         (_) => _.status !== 'declined' && _.status !== 'cancelled',

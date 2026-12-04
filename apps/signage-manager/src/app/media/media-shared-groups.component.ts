@@ -90,16 +90,20 @@ export class MediaSharedGroupsComponent {
     public readonly natural_width = signal(0);
     public readonly collapsed = signal(false);
 
+    // The list does not depend on the viewed group, so a group change does
+    // not load it again
     private readonly _shared_groups = resource({
         params: () =>
             this.in_view()
                 ? {
                       id: this.item_id(),
-                      group_id: this._context.api_group_id(),
                       shared_groups_change: signage_shared_groups_change(),
                   }
                 : undefined,
-        loader: ({ params }) => listSignageSharedGroups('media', params.id),
+        loader: ({ params, abortSignal }) =>
+            listSignageSharedGroups('media', params.id, {
+                signal: abortSignal,
+            }),
         defaultValue: [] as SignageSharedGroup[],
     });
 

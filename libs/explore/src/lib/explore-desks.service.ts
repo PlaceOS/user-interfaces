@@ -29,6 +29,7 @@ import {
     firstValueWhere,
     i18n,
     isWithinBookableHours,
+    jsonEqual,
     jsonRecords,
     notifyError,
     notifySuccess,
@@ -80,7 +81,10 @@ export class ExploreDesksService extends AsyncHandler implements OnDestroy {
     private _injector = inject(Injector);
 
     private _org_initialised = this._org.initialised;
-    private _building = this._org.active_building;
+    /** ID of the active building. A refresh of the same building does not change it */
+    private _building_id = computed(() => this._org.active_building()?.id);
+    /** ID of the active level. Setting the same level again does not change it */
+    private _level_id = computed(() => this._state.level()?.id);
 
     private _in_use = signal<string[]>([]);
     private _options = signal<DeskOptions>({});
@@ -98,25 +102,27 @@ export class ExploreDesksService extends AsyncHandler implements OnDestroy {
     }
 
     private _booking_rules = resource({
-        params: () => this._building() || undefined,
-        loader: ({ params: bld }) => loadBookingRules(bld.id, 'desk'),
+        params: () => this._building_id() || undefined,
+        loader: ({ params: id, abortSignal }) =>
+            loadBookingRules(id, 'desk', { signal: abortSignal }),
     });
     public readonly booking_rules = computed<BookingRuleset[]>(
         () => this._booking_rules.value() ?? [],
     );
 
     private _desk_list = resource({
-        params: () => this._state.level() || undefined,
-        loader: ({ params: lvl }) => {
+        params: () => this._level_id() || undefined,
+        loader: ({ abortSignal }) => {
+            const lvl = untracked(this._state.level);
             if (this._settings.get('app.desks.use_assets')) {
-                return queryDeskAssets(lvl.id)
+                return queryDeskAssets(lvl.id, { signal: abortSignal })
                     .then((assets) =>
                         assets.map((asset) => deskFromAsset(asset, lvl)),
                     )
                     .catch(() => [] as Desk[]);
             }
             return metadata
-                .show({ id: lvl.id, name: 'desks' })
+                .show({ id: lvl.id, name: 'desks' }, { signal: abortSignal })
                 .then(orThrow)
                 .then((data) => data['desks'])
                 .catch(() => ({ details: [] }))
@@ -131,24 +137,32 @@ export class ExploreDesksService extends AsyncHandler implements OnDestroy {
         () => this._desk_list.value() ?? [],
     );
 
-    private _booking_list = resource({
-        params: () => {
+    /** Params of the booking list. Other option changes do not reload it */
+    private _booking_list_params = computed<
+        { date: number; zone: string } | undefined
+    >(
+        () => {
             const options = this._options();
-            const level = this._state.level();
+            const zone = this._level_id();
             const wanted =
                 options.use_api ||
                 options.date > endOfDay(Date.now()).valueOf();
-            return wanted && level
-                ? { date: options.date, zone: level.id }
-                : undefined;
+            return wanted && zone ? { date: options.date, zone } : undefined;
         },
-        loader: ({ params: { date, zone } }) =>
-            queryBookings({
-                type: 'desk',
-                period_start: getUnixTime(startOfDay(date || Date.now())),
-                period_end: getUnixTime(endOfDay(date || Date.now())),
-                zones: zone,
-            }).catch(() => [] as Booking[]),
+        { equal: jsonEqual },
+    );
+    private _booking_list = resource({
+        params: () => this._booking_list_params(),
+        loader: ({ params: { date, zone }, abortSignal }) =>
+            queryBookings(
+                {
+                    type: 'desk',
+                    period_start: getUnixTime(startOfDay(date || Date.now())),
+                    period_end: getUnixTime(endOfDay(date || Date.now())),
+                    zones: zone,
+                },
+                { signal: abortSignal },
+            ).catch(() => [] as Booking[]),
     });
 
     constructor() {

@@ -1,4 +1,10 @@
-import { Desk, flatten, isMock, OrganisationService } from '@placeos/common';
+import {
+    Desk,
+    flatten,
+    isMock,
+    OrganisationService,
+    type RequestOptions,
+} from '@placeos/common';
 import { metadata } from '@placeos/ts-client';
 import { orThrow } from '@placeos/ts-client/compat';
 import {
@@ -37,15 +43,22 @@ function deskAssets(zone_id: string) {
     );
 }
 
-/** Load parking spaces on the parking levels of the active building or region. */
+/**
+ * Load parking spaces on the parking levels of the active building or region.
+ * `options.signal` aborts the requests.
+ */
 export async function loadParkingResources(
     org: OrganisationService,
     use_region: boolean,
+    options: RequestOptions = {},
 ): Promise<BookingAsset[]> {
     const levels = (
         use_region ? org.levelsForRegion() : org.levelsForBuilding()
     ).filter((_) => _.tags.includes('parking'));
-    const spaces = await queryParkingSpacesForZones(levels.map((l) => l.id));
+    const spaces = await queryParkingSpacesForZones(
+        levels.map((l) => l.id),
+        options,
+    );
     return spaces.map(
         (s): BookingAsset => ({
             ...s,

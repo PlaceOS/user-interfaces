@@ -34,7 +34,9 @@ describe('DisplaySelectModalComponent', () => {
         fixture.detectChanges();
         await flush();
 
-        expect(queryDisplays).toHaveBeenCalledWith('');
+        expect(queryDisplays).toHaveBeenCalledWith('', {
+            signal: expect.any(AbortSignal),
+        });
         expect(fixture.componentInstance.list.items().map((_) => _.id)).toEqual(
             ['d2', 'd1'],
         );

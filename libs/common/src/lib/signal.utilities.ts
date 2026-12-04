@@ -29,3 +29,16 @@ export function firstValueWhere<T>(
         );
     });
 }
+
+/**
+ * Equality by JSON content. Use it with `computed` for the `params` of a
+ * `resource`: then a new object with the same values, for example after a
+ * settings change, does not load the data again.
+ *
+ * ```ts
+ * params: computed(() => ({ zone: this._org.building()?.id }), { equal: jsonEqual }),
+ * ```
+ */
+export function jsonEqual<T>(a: T, b: T): boolean {
+    return a === b || JSON.stringify(a) === JSON.stringify(b);
+}

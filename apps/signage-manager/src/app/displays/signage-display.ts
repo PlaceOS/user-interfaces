@@ -1,3 +1,4 @@
+import { type RequestOptions } from '@placeos/common';
 import { type System, type SystemInput, systems } from '@placeos/ts-client';
 import { orThrow, orThrowPage, type Page } from '@placeos/ts-client/compat';
 import { decodeEntityNames } from '../shared/decode-entity-names.util';
@@ -28,8 +29,12 @@ function displayPage(page: Page<readonly System[]>): Page<readonly System[]> {
 /** Query systems as displays. Use instead of `systems.query` */
 export function querySignageDisplays(
     query_params: Parameters<typeof systems.query>[0],
+    options: RequestOptions = {},
 ) {
-    return systems.query(query_params).then(orThrowPage).then(displayPage);
+    return systems
+        .query(query_params, options)
+        .then(orThrowPage)
+        .then(displayPage);
 }
 
 /** Load one system as a display. Use instead of `systems.show` */

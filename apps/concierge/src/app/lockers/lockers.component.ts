@@ -71,6 +71,6 @@ export class LockersComponent extends AsyncHandler implements OnInit {
     }
 
     public ngOnInit() {
-        this._state.refresh();
+        this._state.refreshLoaded();
     }
 }

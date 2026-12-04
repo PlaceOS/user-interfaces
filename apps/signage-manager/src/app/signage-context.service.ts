@@ -14,11 +14,13 @@ import {
 import {
     errorStatus,
     i18n,
+    jsonEqual,
     mapWithLimit,
     notifyError,
     notifySuccess,
     notifyWarn,
     OrganisationService,
+    type RequestOptions,
     SettingsService,
     user_groups_loaded,
     userSignal,
@@ -268,9 +270,10 @@ export class SignageContextService {
         computation: (loaded, previous) => loaded || !!previous?.value,
     });
     // Idle until the live user has loaded, so the group list always matches
-    // the role of the user.
-    private readonly _signage_groups = resource({
-        params: () =>
+    // the role of the user. Compared by value: each reload of the user makes
+    // a new user object, and that must not reload the groups.
+    private readonly _signage_groups_params = computed(
+        () =>
             this._user_loaded()
                 ? {
                       user_email: this.active_user()?.email || '',
@@ -278,6 +281,10 @@ export class SignageContextService {
                       sys_admin: this.is_sys_admin(),
                   }
                 : undefined,
+        { equal: jsonEqual },
+    );
+    private readonly _signage_groups = resource({
+        params: () => this._signage_groups_params(),
         loader: async ({ params }) => {
             if (!params.user_email) return [] as GroupsCurrentGroup[];
             try {
@@ -453,11 +460,12 @@ export class SignageContextService {
             group_id: this.api_group_id_debounced.value(),
             groups_change: this._groups_change(),
         }),
-        loader: async ({ params }) => ({
+        loader: async ({ params, abortSignal }) => ({
             group_id: params.group_id,
-            features: await this.loadGroupFeatures(params.group_id).catch(
-                (error: unknown) =>
-                    errorStatus(error) === 404 ? {} : NO_GROUP_FEATURES,
+            features: await this.loadGroupFeatures(params.group_id, {
+                signal: abortSignal,
+            }).catch((error: unknown) =>
+                errorStatus(error) === 404 ? {} : NO_GROUP_FEATURES,
             ),
         }),
     });
@@ -519,14 +527,29 @@ export class SignageContextService {
     );
 
     /**
+     * Set when the group of the first list load is known, then stays set. An
+     * admin can query before the group list loads, so without it the lists
+     * load for "All groups" first and then again for the saved group. Later
+     * group switches do not clear it, so the lists stay on screen.
+     */
+    private readonly _group_ready = linkedSignal<boolean, boolean>({
+        source: () =>
+            (this.can_manage_all_groups() && !this.selected_group_id()) ||
+            (this.signage_groups_loaded() &&
+                this.api_group_id_debounced.value() === this.api_group_id()),
+        computation: (ready, previous) => ready || !!previous?.value,
+    });
+
+    /**
      * Whether the lists can be queried. Follows the debounced group, like the
      * list queries it gates. Reading the live group would let lists run
      * org-wide before a group is picked.
      */
     public readonly can_query_group_data = computed(
         () =>
-            this.can_manage_all_groups() ||
-            !!this.api_group_id_debounced.value(),
+            this._group_ready() &&
+            (this.can_manage_all_groups() ||
+                !!this.api_group_id_debounced.value()),
     );
 
     /** Changes when signage data is saved, for views that load their own data */
@@ -573,10 +596,13 @@ export class SignageContextService {
     }
 
     /** Effective signage flags of a group, including inherited values */
-    public async loadGroupFeatures(group_id: string) {
+    public async loadGroupFeatures(
+        group_id: string,
+        options: RequestOptions = {},
+    ) {
         if (!group_id) return {} as SignageGroupFeatures;
         const raw = await groups_v7
-            .features({ id: group_id, subsystem: 'signage' })
+            .features({ id: group_id, subsystem: 'signage' }, options)
             .then(orThrow);
         return signageGroupFeatures(raw);
     }

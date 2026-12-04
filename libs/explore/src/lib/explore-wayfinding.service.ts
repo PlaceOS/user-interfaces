@@ -181,6 +181,8 @@ export class ExploreWayfindingService {
     } | null = null;
     /** Counts requests, so an older request that ends late changes nothing */
     private _request = 0;
+    /** Aborts the requests of the route before. `_nextRequest` replaces it */
+    private _abort = new AbortController();
 
     public readonly enabled = settingSignal<boolean>(
         'explore.wayfinding',
@@ -344,14 +346,14 @@ export class ExploreWayfindingService {
     public async pick(position: Point) {
         const level = this._state.level();
         if (!this.picking() || !level || !position) return;
-        const request = ++this._request;
+        const request = this._nextRequest();
         await this._routeFrom({ level_id: level.id, position }, request);
     }
 
     /** Let the user tap a new start on the map */
     public changeStart() {
         if (!this.active()) return;
-        const request = ++this._request;
+        const request = this._nextRequest();
         this.route.set(null);
         this.further_exits.set([]);
         this.steps.set([]);
@@ -431,6 +433,13 @@ export class ExploreWayfindingService {
         this.overview.set(false);
         this.outdoor.set(false);
         this.status.set('idle');
+        return this._nextRequest();
+    }
+
+    /** Start a new request: abort the requests of the one before */
+    private _nextRequest(): number {
+        this._abort.abort();
+        this._abort = new AbortController();
         return ++this._request;
     }
 
@@ -548,7 +557,11 @@ export class ExploreWayfindingService {
                 );
                 const centre = parseLatLng(building?.location);
                 const geo = centre ? { ...centre, bearing: 0 } : undefined;
-                return (await loadBuildingNav(building_id))
+                return (
+                    await loadBuildingNav(building_id, {
+                        signal: this._abort.signal,
+                    })
+                )
                     .filter(
                         (item) =>
                             fitsMap(item) &&

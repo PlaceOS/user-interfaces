@@ -1,3 +1,4 @@
+import { type RequestOptions } from '@placeos/common';
 import { playlist, type PlaylistRevision } from '@placeos/ts-client';
 import { orThrow } from '@placeos/ts-client/compat';
 
@@ -13,9 +14,13 @@ const PLAYLIST_REVISION_LIMIT = 25;
  */
 export async function loadPlaylistApprovalVersions(
     playlist_id: string,
+    options: RequestOptions = {},
 ): Promise<PlaylistRevision[]> {
     const [latest, ...older] = await playlist
-        .mediaRevisions({ id: playlist_id, limit: PLAYLIST_REVISION_LIMIT })
+        .mediaRevisions(
+            { id: playlist_id, limit: PLAYLIST_REVISION_LIMIT },
+            options,
+        )
         .then(orThrow);
     if (!latest) return [];
     const approved = older.find((revision) => revision.approved);

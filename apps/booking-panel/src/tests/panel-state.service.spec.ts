@@ -638,9 +638,10 @@ describe('PanelStateService', () => {
             expect(service.space()).toBeNull();
 
             await vi.advanceTimersByTimeAsync(1000);
-            expect(ts_client.systems.show).toHaveBeenCalledWith({
-                sys_id: room.id,
-            });
+            expect(ts_client.systems.show).toHaveBeenCalledWith(
+                { sys_id: room.id },
+                { signal: expect.any(AbortSignal) },
+            );
             expect(service.space()?.id).toBe(room.id);
         });
 
@@ -685,6 +686,10 @@ describe('PanelStateService', () => {
             await vi.advanceTimersByTimeAsync(1000);
             service.system = 'other-room';
             TestBed.tick();
+            expect(
+                vi.mocked(ts_client.systems.show).mock.calls[0][1]?.signal
+                    ?.aborted,
+            ).toBe(true);
             finish(system);
             await vi.advanceTimersByTimeAsync(0);
             expect(service.space()).toBeNull();

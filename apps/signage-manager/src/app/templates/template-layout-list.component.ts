@@ -836,9 +836,12 @@ export class TemplateLayoutListComponent {
     );
     private readonly _mappings = resource({
         params: () => this._mappings_template_id(),
-        loader: ({ params: template_id }) =>
+        loader: ({ params: template_id, abortSignal }) =>
             template_id
-                ? this._template_service.listTemplateMappings({ template_id })
+                ? this._template_service.listTemplateMappings(
+                      { template_id },
+                      { signal: abortSignal },
+                  )
                 : Promise.resolve([]),
     });
     // value() throws while the resource is in error, so check hasValue first

@@ -47,6 +47,7 @@ import {
     downloadFile,
     flatten,
     i18n,
+    jsonEqual,
     jsonToCsv,
     loadTextFileFromInputEvent,
     notifyError,
@@ -203,18 +204,29 @@ export class ParkingStateService extends AsyncHandler {
         return levels.filter((lvl) => lvl.parent_id === bld.id);
     });
 
+    /** Ids of the parking levels. Changes only when the ids change. */
+    private readonly _level_ids = computed(
+        () => this.levels().map((level) => level.id),
+        { equal: jsonEqual },
+    );
     /** Resource resolving which parking levels have bookable spaces */
     private readonly _bookable_levels_resource = resource({
-        params: () => this.levels(),
-        loader: async ({ params: levels }) => {
+        params: () => this._level_ids(),
+        loader: async ({ params: level_ids, abortSignal }) => {
             this._recent_level_spaces.clear();
+            const levels = untracked(this.levels).filter((level) =>
+                level_ids.includes(level.id),
+            );
             if (!levels.length) return [];
             const checks = await Promise.all(
                 levels.map(async (level) => {
-                    const request = queryParkingSpacesForZones([level.id]);
+                    const request = queryParkingSpacesForZones([level.id], {
+                        signal: abortSignal,
+                    });
                     this._recent_level_spaces.set(level.id, {
                         at: Date.now(),
                         request,
+                        signal: abortSignal,
                     });
                     const spaces = await request.catch(() => []);
                     return { level, has_bookable: spaces.length > 0 };
@@ -232,13 +244,16 @@ export class ParkingStateService extends AsyncHandler {
      */
     private readonly _recent_level_spaces = new Map<
         string,
-        { at: number; request: Promise<Asset[]> }
+        { at: number; request: Promise<Asset[]>; signal: AbortSignal }
     >();
 
+    /** The recent space request of the level, if it is not cancelled */
     private _takeRecentLevelSpaces(zone_id: string) {
         const item = this._recent_level_spaces.get(zone_id);
         this._recent_level_spaces.delete(zone_id);
-        return item && Date.now() - item.at < RECENT_SPACES_MAX_AGE
+        return item &&
+            !item.signal.aborted &&
+            Date.now() - item.at < RECENT_SPACES_MAX_AGE
             ? item.request
             : undefined;
     }
@@ -277,12 +292,14 @@ export class ParkingStateService extends AsyncHandler {
     /** Resource resolving the parking spaces for the current selection */
     private readonly _spaces_resource = resource({
         params: () => this._spaces_params_debounced.value(),
-        loader: async ({ params: { zone_ids } }) => {
+        loader: async ({ params: { zone_ids }, abortSignal }) => {
             const lists = await Promise.all(
                 zone_ids.map(
                     (id) =>
                         this._takeRecentLevelSpaces(id) ??
-                        queryParkingSpacesForZones([id]),
+                        queryParkingSpacesForZones([id], {
+                            signal: abortSignal,
+                        }),
                 ),
             );
             return flatten(lists).sort((a, b) =>
@@ -312,7 +329,6 @@ export class ParkingStateService extends AsyncHandler {
             const params = this._bookings_params_debounced.value();
             if (!params) return;
             this._first_page = this._buildFirstPage(params.options, params.bld);
-            this._next_page_fn = this._first_page;
             this._loadPage(true);
         });
         // Resolve bay identifiers for the loaded bookings so they can be
@@ -349,13 +365,18 @@ export class ParkingStateService extends AsyncHandler {
         });
     }
 
+    /** Id of the active building. Changes only when the id changes. */
+    private readonly _building_id = computed(
+        () => this._org.active_building()?.id,
+    );
     /** Resource resolving the parking users for the current building */
     private readonly _users_resource = resource({
         params: () => {
-            const bld = this._org.active_building();
-            return bld?.id ? { building: bld.id } : undefined;
+            const building = this._building_id();
+            return building ? { building } : undefined;
         },
-        loader: ({ params: { building } }) => queryParkingUsers(building),
+        loader: ({ params: { building }, abortSignal }) =>
+            queryParkingUsers(building, { signal: abortSignal }),
     });
     /** List of parking users for the current building */
     public readonly users = computed<ParkingUser[]>(
@@ -365,11 +386,11 @@ export class ParkingStateService extends AsyncHandler {
     /** Resource resolving the fleet vehicles for the current building */
     private readonly _fleet_resource = resource({
         params: () => {
-            const bld = this._org.active_building();
-            return bld?.id ? { building: bld.id } : undefined;
+            const building = this._building_id();
+            return building ? { building } : undefined;
         },
-        loader: ({ params: { building } }) =>
-            queryParkingFleetVehicles(building),
+        loader: ({ params: { building }, abortSignal }) =>
+            queryParkingFleetVehicles(building, { signal: abortSignal }),
     });
     /** List of fleet vehicles for the current building */
     public readonly fleet_vehicles = computed<ParkingFleetVehicle[]>(
@@ -401,7 +422,7 @@ export class ParkingStateService extends AsyncHandler {
                 a === b ||
                 (!!a &&
                     !!b &&
-                    a.bld === b.bld &&
+                    a.bld.id === b.bld.id &&
                     a.users === b.users &&
                     a.use_region === b.use_region &&
                     a.options.date === b.options.date &&
@@ -420,11 +441,15 @@ export class ParkingStateService extends AsyncHandler {
         has_next: boolean;
     }>({ list: [], total: 0, has_next: false });
     /** Query for the first page of bookings for the active options */
-    private _first_page: (() => QueryResponse<Booking>) | null = null;
-    /** Query for the next page of bookings */
+    private _first_page:
+        | ((signal: AbortSignal) => QueryResponse<Booking>)
+        | null = null;
+    /** Query for the next page of bookings. Uses the signal of the first page. */
     private _next_page_fn: (() => QueryResponse<Booking> | null) | null = null;
     /** Token used to discard responses from superseded page loads */
     private _load_token = 0;
+    /** Cancels the page requests of the last first page load */
+    private _page_controller: AbortController | null = null;
     private readonly _bookings_loading = signal(false);
     private readonly _load_error = signal(false);
     /** Whether the latest load of bookings failed */
@@ -450,15 +475,22 @@ export class ParkingStateService extends AsyncHandler {
 
     /** Reload the first page of bookings for the active options */
     public refresh() {
-        this._next_page_fn = this._first_page;
         this._loadPage(true);
+    }
+
+    /**
+     * Reload the bookings of an earlier visit to the page. Does nothing on
+     * the first visit, because the filters load the bookings then.
+     */
+    public refreshLoaded() {
+        if (this._last_updated()) this.refresh();
     }
 
     /** Build the first page query function for the given options */
     private _buildFirstPage(
         options: ParkingOptions,
         bld: { id?: string },
-    ): () => QueryResponse<Booking> {
+    ): (signal: AbortSignal) => QueryResponse<Booking> {
         const week_start = this._settings.get('app.week_start') || 0;
         const range_start =
             options.period === 'week'
@@ -470,16 +502,19 @@ export class ParkingStateService extends AsyncHandler {
                 : endOfDay(options.date);
         const period_start = buildingDayStart(range_start, this.timezone);
         const period_end = buildingDayEnd(range_end, this.timezone);
-        return () =>
-            queryPagedBookings({
-                period_start: getUnixTime(period_start),
-                period_end: getUnixTime(period_end),
-                type: 'parking',
-                zones: this._bookingQueryZone(options, bld),
-                include_checked_out: true,
-                include_deleted: true,
-                limit: 200,
-            });
+        return (signal) =>
+            queryPagedBookings(
+                {
+                    period_start: getUnixTime(period_start),
+                    period_end: getUnixTime(period_end),
+                    type: 'parking',
+                    zones: this._bookingQueryZone(options, bld),
+                    include_checked_out: true,
+                    include_deleted: true,
+                    limit: 200,
+                },
+                { signal },
+            );
     }
 
     /**
@@ -490,9 +525,19 @@ export class ParkingStateService extends AsyncHandler {
      * page. The first page shows quickly, and the total work to rebuild the
      * list stays below twice the work for the full list. Publishing after
      * each page of 25 would rebuild the list 25 times.
+     *
+     * A reset cancels the requests of the last reset and its next pages.
      */
     private async _loadPage(reset: boolean) {
-        let fetch = reset ? this._first_page : this._next_page_fn;
+        if (reset) {
+            this._page_controller?.abort();
+            this._page_controller = new AbortController();
+        }
+        const controller = this._page_controller;
+        const first_page = this._first_page;
+        let fetch = reset
+            ? first_page && (() => first_page(controller.signal))
+            : this._next_page_fn;
         if (!fetch) {
             if (reset) {
                 this._bookings_state.set({
@@ -576,12 +621,14 @@ export class ParkingStateService extends AsyncHandler {
         this.setOptions({ period });
     }
 
-    /** Reload all parking data resources after a mutation */
+    /**
+     * Reload all parking data resources after a mutation. The new users list
+     * reloads the bookings, so this does not reload them a second time.
+     */
     private _reloadResources() {
         this._spaces_resource.reload();
         this._users_resource.reload();
         this._fleet_resource.reload();
-        this.refresh();
     }
 
     private _bookingQueryZone(options: ParkingOptions, bld?: { id?: string }) {

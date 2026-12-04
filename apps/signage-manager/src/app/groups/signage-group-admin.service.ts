@@ -9,7 +9,14 @@ import {
     signal,
     untracked,
 } from '@angular/core';
-import { i18n, notifyError, notifySuccess, notifyWarn } from '@placeos/common';
+import {
+    i18n,
+    jsonEqual,
+    notifyError,
+    notifySuccess,
+    notifyWarn,
+    type RequestOptions,
+} from '@placeos/common';
 import { type ConfirmModalData, openConfirmModal } from '@placeos/components';
 import {
     type Group,
@@ -86,14 +93,21 @@ export class SignageGroupAdminService {
         Record<string, boolean>
     >({});
 
-    // Every group the user manages, all pages of them, so the group tree
-    // builds from this one list
-    private readonly _manageable_signage_groups = resource({
-        params: () => ({
+    // Compared by value: each reload of the user makes a new user object,
+    // and that must not reload the groups
+    private readonly _manageable_signage_groups_params = computed(
+        () => ({
             user_email: this._context.active_user()?.email || '',
             groups_change: this._context.groups_change(),
             can_manage_all: this._context.can_manage_all_groups(),
         }),
+        { equal: jsonEqual },
+    );
+    // Every group the user manages, all pages of them, so the group tree
+    // builds from this one list. The requests are shared with the context
+    // service, so they take no abort signal.
+    private readonly _manageable_signage_groups = resource({
+        params: () => this._manageable_signage_groups_params(),
         // A failed load fails the resource, so the last loaded list stays
         loader: async ({ params }) => {
             if (!params.user_email) return [] as Group[];
@@ -161,7 +175,9 @@ export class SignageGroupAdminService {
     // Each list keeps the group it was read for. Rows of the previous group
     // then stay hidden while the debounced group switch catches up, so they
     // can't be changed by mistake.
-    private _managedGroupResource<T>(load: (group_id: string) => Promise<T[]>) {
+    private _managedGroupResource<T>(
+        load: (group_id: string, signal: AbortSignal) => Promise<T[]>,
+    ) {
         const list = resource({
             params: () => ({
                 group_id: this._managed_group_id_debounced.value(),
@@ -169,9 +185,10 @@ export class SignageGroupAdminService {
             }),
             loader: async ({
                 params: { group_id },
+                abortSignal,
             }): Promise<ManagedGroupList<T>> => {
                 if (!group_id) return managedGroupList<T>('');
-                return load(group_id).then(
+                return load(group_id, abortSignal).then(
                     (items) => managedGroupList(group_id, items),
                     () => {
                         // Keep the rows already shown for the group, and
@@ -192,10 +209,10 @@ export class SignageGroupAdminService {
     }
 
     private readonly _managed_group_users = this._managedGroupResource(
-        async (group_id) => {
+        async (group_id, signal) => {
             const users = await queryAll(
                 groups_users
-                    .query({ group_id, limit: PAGE_SIZE })
+                    .query({ group_id, limit: PAGE_SIZE }, { signal })
                     .then(orThrowPage),
             );
             return users.sort((a, b) =>
@@ -216,10 +233,10 @@ export class SignageGroupAdminService {
         this._managedGroupFailed(this._managed_group_users()),
     );
     private readonly _managed_group_zones = this._managedGroupResource(
-        async (group_id) => {
+        async (group_id, signal) => {
             const zones = await queryAll(
                 groups_zones
-                    .query({ group_id, limit: PAGE_SIZE })
+                    .query({ group_id, limit: PAGE_SIZE }, { signal })
                     .then(orThrowPage),
             );
             return zones.sort((a, b) =>
@@ -253,12 +270,15 @@ export class SignageGroupAdminService {
     }
 
     /** Zones a managed group can be given access to, not just signage ones */
-    public queryGroupZones(search = ''): QueryResponse<Zone> | null {
+    public queryGroupZones(
+        search = '',
+        options: RequestOptions = {},
+    ): QueryResponse<Zone> | null {
         // The zone index of the server can filter by `authority_id`, but 7.x
         // of ts-client does not have the param. The server gives the zones
         // of the authority of the user.
         return zones_v7
-            .query({ limit: PAGE_SIZE, ...searchParam(search) })
+            .query({ limit: PAGE_SIZE, ...searchParam(search) }, options)
             .then(orThrowPage);
     }
 
@@ -351,9 +371,14 @@ export class SignageGroupAdminService {
 
     /** Search the organisation directory for AD groups. Fails when the
      * domain has no staff API tenant or the directory cannot list groups. */
-    public async searchDirectoryGroups(search = ''): Promise<DirectoryGroup[]> {
+    public async searchDirectoryGroups(
+        search = '',
+        options: RequestOptions = {},
+    ): Promise<DirectoryGroup[]> {
         const q = search.trim();
-        const list = await staff_groups.query(q ? { q } : {}).then(orThrow);
+        const list = await staff_groups
+            .query(q ? { q } : {}, options)
+            .then(orThrow);
         return list.filter((item) => !!item.id);
     }
 
@@ -435,16 +460,19 @@ export class SignageGroupAdminService {
         }
     }
 
-    public async searchGroupUsers(search = '') {
+    public async searchGroupUsers(search = '', options: RequestOptions = {}) {
         const group = this.managed_group();
         const { data } = await users_v7
-            .query({
-                q: search,
-                limit: 20,
-                ...(group?.authority_id
-                    ? { authority_id: group.authority_id }
-                    : {}),
-            })
+            .query(
+                {
+                    q: search,
+                    limit: 20,
+                    ...(group?.authority_id
+                        ? { authority_id: group.authority_id }
+                        : {}),
+                },
+                options,
+            )
             .then(orThrowPage);
         return data;
     }

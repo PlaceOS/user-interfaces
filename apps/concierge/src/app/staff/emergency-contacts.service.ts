@@ -1,4 +1,11 @@
-import { effect, inject, Injectable, signal } from '@angular/core';
+import {
+    computed,
+    effect,
+    inject,
+    Injectable,
+    signal,
+    untracked,
+} from '@angular/core';
 import {
     queryAssets,
     saveAsset,
@@ -59,30 +66,67 @@ export class EmergencyContactsService {
     /** Roles (stored in category description as JSON) */
     public readonly roles = signal<string[]>([]);
 
+    /** Id of the active building. Changes only when the id changes. */
+    private readonly _building_id = computed(
+        () => this._org.active_building()?.id,
+    );
+    /** Category requests in progress for each building, shared by callers */
+    private readonly _category_requests = new Map<
+        string,
+        Promise<AssetCategory | null>
+    >();
+    /** Asset type requests in progress for each category, shared by callers */
+    private readonly _type_requests = new Map<
+        string,
+        Promise<AssetGroup | null>
+    >();
+
     constructor() {
-        effect(() => {
-            const bld = this._org.active_building();
+        effect((on_cleanup) => {
+            const id = this._building_id();
             this._change();
-            if (!bld) return;
-            this._load(bld);
+            if (!id) return;
+            const controller = new AbortController();
+            on_cleanup(() => controller.abort());
+            untracked(() => this._load({ id }, controller.signal));
         });
         // Initialize category and asset type on first load if needed
         this.ensureCategoryAndTypeExist();
     }
 
-    /** Load category, asset type, roles and contacts for the active building */
-    private async _load(bld: { id: string }) {
+    /**
+     * Load category, asset type, roles and contacts for the active building.
+     * Stops when `signal` aborts, as a newer load replaces this one.
+     */
+    private async _load(bld: { id: string }, signal: AbortSignal) {
         const category = await this._queryCategory(bld);
+        if (signal.aborted) return;
         this.category.set(category);
         this.roles.set(this._rolesFromCategory(category));
         const asset_type = await this._queryAssetType(bld, category);
+        if (signal.aborted) return;
         this.asset_type.set(asset_type);
-        const contacts = await this._queryContacts(bld, asset_type);
+        const contacts = await this._queryContacts(bld, asset_type, signal);
+        if (signal.aborted) return;
         this.contacts.set(contacts);
     }
 
-    /** Query the hidden emergency contacts category for a building */
-    private async _queryCategory(bld: {
+    /**
+     * Query the hidden emergency contacts category for a building. Concurrent
+     * calls for one building share one request.
+     */
+    private _queryCategory(bld: { id: string }) {
+        let request = this._category_requests.get(bld.id);
+        if (!request) {
+            request = this._fetchCategory(bld).finally(() =>
+                this._category_requests.delete(bld.id),
+            );
+            this._category_requests.set(bld.id, request);
+        }
+        return request;
+    }
+
+    private async _fetchCategory(bld: {
         id: string;
     }): Promise<AssetCategory | null> {
         try {
@@ -100,12 +144,30 @@ export class EmergencyContactsService {
         }
     }
 
-    /** Query the emergency contacts asset type for a building/category */
-    private async _queryAssetType(
+    /**
+     * Query the emergency contacts asset type for a building/category.
+     * Concurrent calls for one building and category share one request.
+     */
+    private _queryAssetType(
         bld: { id: string },
         category: AssetCategory | null,
     ): Promise<AssetGroup | null> {
-        if (!category) return null;
+        if (!category) return Promise.resolve(null);
+        const key = `${bld.id}|${category.id}`;
+        let request = this._type_requests.get(key);
+        if (!request) {
+            request = this._fetchAssetType(bld, category).finally(() =>
+                this._type_requests.delete(key),
+            );
+            this._type_requests.set(key, request);
+        }
+        return request;
+    }
+
+    private async _fetchAssetType(
+        bld: { id: string },
+        category: AssetCategory,
+    ): Promise<AssetGroup | null> {
         try {
             const { data } = await asset_types
                 .query({ zone_id: bld.id, q: category.name })
@@ -126,14 +188,18 @@ export class EmergencyContactsService {
     private async _queryContacts(
         bld: { id: string },
         asset_type: AssetGroup | null,
+        signal: AbortSignal,
     ): Promise<EmergencyContact[]> {
         if (!asset_type) return [];
         try {
-            const { data } = await queryAssets({
-                zone_id: bld.id,
-                type_id: asset_type.id,
-                limit: 200,
-            });
+            const { data } = await queryAssets(
+                {
+                    zone_id: bld.id,
+                    type_id: asset_type.id,
+                    limit: 200,
+                },
+                { signal },
+            );
             return data
                 .filter((a) => a.asset_type_id === asset_type.id)
                 .map((a) => this.assetToContact(a));

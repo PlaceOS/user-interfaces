@@ -71,6 +71,10 @@ export class AvailabilityPollingService extends AsyncHandler {
     private _zone_id = '';
     /** Bumped on every restart so a slow poll cannot write stale states */
     private _run = 0;
+    /** Cancels the poll requests of the current run */
+    private _controller = new AbortController();
+    /** Set while a live poll waits for PlaceOS */
+    private _polling = false;
 
     /** Points the poller at a new set of objects and restarts the schedule */
     public start(objects: MapObject[], level_zone_id = '') {
@@ -88,8 +92,17 @@ export class AvailabilityPollingService extends AsyncHandler {
 
     public stop() {
         this._run++;
+        this._controller.abort();
+        this._controller = new AbortController();
+        this._polling = false;
         this.clearTimeout('first-poll');
         this.clearInterval('poll');
+    }
+
+    /** Cancels a poll that is still running when the kiosk closes */
+    protected override destroy() {
+        this.stop();
+        super.destroy();
     }
 
     private _isLive() {
@@ -103,8 +116,16 @@ export class AvailabilityPollingService extends AsyncHandler {
             this._apply(this._simulate(), true);
             return;
         }
+        // A slow poll is still running. Skip this tick, so polls do not
+        // overlap.
+        if (this._polling) return;
+        this._polling = true;
         try {
-            const systems = await this._placeos.getSystems(this._zone_id);
+            const systems = await this._placeos.getSystems(
+                this._zone_id,
+                undefined,
+                { signal: this._controller.signal },
+            );
             if (run !== this._run) return;
             // First system wins when two share a map id
             const by_map_id = new Map<string, PlaceOSSystem>();
@@ -130,6 +151,8 @@ export class AvailabilityPollingService extends AsyncHandler {
         } catch {
             // Keep the last good states; the kiosk shows how old they are
             if (run === this._run) this._failures.update((count) => count + 1);
+        } finally {
+            if (run === this._run) this._polling = false;
         }
     }
 

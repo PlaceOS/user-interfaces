@@ -58,10 +58,10 @@ export class ExploreLockersService extends AsyncHandler {
             const changed = this._change();
             return scope_id ? { scope_id, changed } : undefined;
         },
-        loader: async ({ params: { scope_id } }) => {
-            const assets = await queryLockerBankAssetsForZones([
-                scope_id,
-            ]).catch(() => []);
+        loader: async ({ params: { scope_id }, abortSignal }) => {
+            const assets = await queryLockerBankAssetsForZones([scope_id], {
+                signal: abortSignal,
+            }).catch(() => []);
             const banks = assets.map(lockerBankFromAsset);
             for (const bank of banks) {
                 bank.zone = this._org.levelWithID(bank.zones || []) as any;
@@ -79,10 +79,10 @@ export class ExploreLockersService extends AsyncHandler {
             const banks = this.locker_banks();
             return scope_id && banks.length ? { scope_id, banks } : undefined;
         },
-        loader: async ({ params: { scope_id, banks } }) => {
-            const assets = await queryLockerAssetsForZones([scope_id]).catch(
-                () => [],
-            );
+        loader: async ({ params: { scope_id, banks }, abortSignal }) => {
+            const assets = await queryLockerAssetsForZones([scope_id], {
+                signal: abortSignal,
+            }).catch(() => []);
             const lockers = assets.map((_) => lockerFromAsset(_, banks));
             for (const bank of banks) {
                 bank.lockers = lockers

@@ -18,6 +18,7 @@ import { ActivatedRoute } from '@angular/router';
 import {
     AsyncHandler,
     downloadFile,
+    jsonEqual,
     jsonToCsv,
     nextValueFrom,
     OrganisationService,
@@ -366,12 +367,17 @@ export class RoomBookingsComponent extends AsyncHandler implements OnInit {
     public readonly downloading = signal(false);
     public readonly view = signal<'timeline' | 'list'>('timeline');
     public readonly ui_options = this._state.options;
-    private readonly _levels = resource({
-        params: () => ({
+    /** Zone ids for the levels list. Reloads only when the ids change. */
+    private readonly _levels_params = computed(
+        () => ({
             building: this._org.active_building()?.id,
             region: this._org.active_region()?.id,
-            use_region: this.use_region,
+            use_region: !!this.use_region,
         }),
+        { equal: jsonEqual },
+    );
+    private readonly _levels = resource({
+        params: () => this._levels_params(),
         defaultValue: [],
         loader: async ({ params }) => {
             const zone_id = params.use_region ? params.region : params.building;
@@ -489,9 +495,12 @@ export class RoomBookingsComponent extends AsyncHandler implements OnInit {
                     if (zones.length) {
                         const level = this._org.levelWithID(zones);
                         if (!level) return;
-                        this._org.building = this._org.buildings.find(
-                            (bld) => bld.id === level.parent_id,
-                        );
+                        // Setting the same building again reapplies its settings
+                        if (level.parent_id !== this._org.building?.id) {
+                            this._org.building = this._org.buildings.find(
+                                (bld) => bld.id === level.parent_id,
+                            );
+                        }
                         this.updateZones(zones);
                     }
                 }

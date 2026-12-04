@@ -23,6 +23,7 @@ import {
     getTimeInTimezone,
     i18n,
     isMock,
+    jsonEqual,
     notifyError,
     OrganisationService,
     parseWebUrl,
@@ -1871,30 +1872,39 @@ export class ParkingRequestFormDetailsComponent
             },
             { equal: (a, b) => a.date === b.date && a.duration === b.duration },
         );
+        // A new building object or space list with the same IDs does not
+        // count again
+        const building_id = computed(() => this.building()?.id || '');
+        const bookable_space_ids = computed(
+            () =>
+                this._parking
+                    .spaces()
+                    .filter((space) => space.bookable !== false)
+                    .map((space) => space.id),
+            { equal: jsonEqual },
+        );
         runInInjectionContext(this._injector, () =>
             effect((onCleanup) => {
                 if (this.hide_availability_counter()) {
                     this.availability_loading.set(false);
                     return;
                 }
-                const bld = this.building();
-                const spaces = this._parking.spaces();
+                const bld_id = building_id();
+                const bookable_ids = bookable_space_ids();
                 const { date, duration } = availability_window();
                 let active = true;
+                // A new window or building aborts the lookup in progress
+                const controller = new AbortController();
                 // 300ms trailing debounce: each re-run clears the pending timer
                 // via onCleanup, so the lookup fires 300ms after the last
                 // change, not 300ms after the first.
                 const timeout = setTimeout(async () => {
                     if (!active) return;
-                    if (!bld?.id) {
+                    if (!bld_id) {
                         this.availability_loading.set(false);
                         return;
                     }
-                    const space_ids = new Set(
-                        spaces
-                            .filter((space) => space.bookable !== false)
-                            .map((space) => space.id),
-                    );
+                    const space_ids = new Set(bookable_ids);
                     this.total_space_count.set(space_ids.size);
                     if (!space_ids.size) {
                         this.available_space_count.set(0);
@@ -1909,15 +1919,19 @@ export class ParkingRequestFormDetailsComponent
                     const start_date = date || Date.now();
                     const window_duration = duration || 540;
                     this.availability_loading.set(true);
-                    const booked_assets = await bookedResourceList({
-                        period_start: getUnixTime(start_date),
-                        period_end: getUnixTime(
-                            addMinutes(start_date, window_duration),
-                        ),
-                        type: 'parking',
-                        zones: bld.id,
-                        rejected: false,
-                    }).catch(() => []);
+                    const booked_assets = await bookedResourceList(
+                        {
+                            period_start: getUnixTime(start_date),
+                            period_end: getUnixTime(
+                                addMinutes(start_date, window_duration),
+                            ),
+                            type: 'parking',
+                            zones: bld_id,
+                            rejected: false,
+                        },
+                        undefined,
+                        { signal: controller.signal },
+                    ).catch(() => []);
                     if (!active) return;
                     const booked_ids = new Set(
                         booked_assets.filter((id) => space_ids.has(id)),
@@ -1931,6 +1945,7 @@ export class ParkingRequestFormDetailsComponent
                 onCleanup(() => {
                     active = false;
                     clearTimeout(timeout);
+                    controller.abort();
                 });
             }),
         );
@@ -1949,9 +1964,16 @@ export class ParkingRequestFormDetailsComponent
                     a.date === b.date && a.email === b.email && a.id === b.id,
             },
         );
+        // The org sets new building objects on a refresh. Only a change of
+        // the building IDs looks up the desk booking again.
+        const building_ids = computed(
+            () => this.building_list().map((bld) => bld.id),
+            { equal: jsonEqual },
+        );
         runInInjectionContext(this._injector, () =>
-            effect(async () => {
-                const buildings = this.building_list();
+            effect(async (onCleanup) => {
+                building_ids();
+                const buildings = untracked(this.building_list);
                 const { date, email: model_email, id } = desk_lookup_inputs();
                 if (
                     !this.default_location_from_desk_booking() ||
@@ -1967,13 +1989,20 @@ export class ParkingRequestFormDetailsComponent
                 if (!email) return;
                 const period_start = getUnixTime(startOfDay(date));
                 const period_end = getUnixTime(endOfDay(date));
-                const bookings = await queryBookings({
-                    type: 'desk',
-                    period_start,
-                    period_end,
-                    email,
-                    rejected: false,
-                }).catch(() => []);
+                // A new date, user or building list aborts the lookup
+                const controller = new AbortController();
+                onCleanup(() => controller.abort());
+                const bookings = await queryBookings(
+                    {
+                        type: 'desk',
+                        period_start,
+                        period_end,
+                        email,
+                        rejected: false,
+                    },
+                    { signal: controller.signal },
+                ).catch(() => []);
+                if (controller.signal.aborted) return;
                 const booking = bookings.find(
                     (_) => _.user_email?.toLowerCase() === email.toLowerCase(),
                 );

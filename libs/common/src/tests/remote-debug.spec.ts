@@ -126,7 +126,9 @@ describe('RemoteDebugService', () => {
     let session: FakeSession;
     let org: {
         initialised: ReturnType<typeof signal<boolean>>;
-        organisation: { id: string } | undefined;
+        organisation:
+            | { id: string; bindings?: Record<string, unknown> }
+            | undefined;
     };
     let service: RemoteDebugService;
     const upload = vi.fn(async (_file: File) => 'upload-1');
@@ -208,6 +210,17 @@ describe('RemoteDebugService', () => {
             name: 'bindings',
         });
         expect(driver.bound()).toEqual(['sys-debug RemoteDebug_1']);
+    });
+
+    it('should use the bindings that the org service loaded', async () => {
+        org.organisation = {
+            id: 'org-1',
+            bindings: { remote_debug: { id: 'sys-loaded' } },
+        };
+        await connect();
+
+        expect(metadata.show).not.toHaveBeenCalled();
+        expect(driver.bound()).toEqual(['sys-loaded RemoteDebug_1']);
     });
 
     it('should keep capture and read the bindings again after a failed read', async () => {

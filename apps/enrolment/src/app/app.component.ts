@@ -4,10 +4,10 @@ import { SettingsDebugPanelLauncherComponent } from '@placeos/components/setting
 
 import {
     AsyncHandler,
+    authority,
     currentUser,
     failInitialisation,
     firstTruthyValueFrom,
-    HashMap,
     initialisationFailure,
     initSentryFromSettings,
     markInitialisationComplete,
@@ -26,11 +26,6 @@ import {
     GlobalBannerComponent,
     ServiceWorkerUpdateCardComponent,
 } from '@placeos/components';
-
-/** The part of `/auth/authority` that the app reads before sign in */
-interface EnrolmentAuthority {
-    config?: { enrolment?: HashMap };
-}
 
 @Component({
     selector: 'app-root',
@@ -105,48 +100,35 @@ export class AppComponent extends AsyncHandler implements OnInit {
         // notifications emitted during initialisation are not missed.
         setupCache(this._cache);
         const mock = mockModeRequested();
-        // Mock mode has no server, so it has no enrolment overrides
-        let authority: EnrolmentAuthority = {};
         if (mock) {
             await import('@placeos/mocks').then(({ mocksInit }) => mocksInit());
-        } else {
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), 10_000);
-            try {
-                const response = await fetch('/auth/authority', {
-                    signal: controller.signal,
-                }).finally(() => clearTimeout(timer));
-                if (!response.ok) {
-                    throw new Error(
-                        `Authority request failed: ${response.status}`,
-                    );
-                }
-                authority = await response.json();
-            } catch (error) {
-                this._error_handler.handleError(error);
-                failInitialisation(
-                    'Enrolment could not connect to the server. Check the connection, then try again.',
-                );
-                return;
-            }
         }
         /** Wait for settings to initialise */
         await firstTruthyValueFrom(this._settings.initialised);
         setAppName(this._settings.get('app.short_name'));
         const settings = this._settings.get('composer') || {};
         settings.mock = mock || !!this._settings.get('mock');
-        // Apply the domain config before sign in. It sets `internal_user_domain`.
-        this._settings.setOverrides([authority.config?.enrolment || {}]);
         /** Wait for authentication details to load */
         try {
             await setupPlace(settings);
         } catch (error) {
             this._error_handler.handleError(error);
+            // Without the authority the server did not answer
             failInitialisation(
-                'Enrolment could not authenticate. Check the connection, then try again.',
+                authority()
+                    ? 'Enrolment could not authenticate. Check the connection, then try again.'
+                    : 'Enrolment could not connect to the server. Check the connection, then try again.',
             );
             return;
         }
+        // The domain config of the authority that sign in loaded. It sets
+        // `internal_user_domain`. Mock mode has no enrolment config.
+        const config = authority()?.config?.['enrolment'];
+        this._settings.setOverrides([
+            config && typeof config === 'object' && !Array.isArray(config)
+                ? config
+                : {},
+        ]);
         setupCache(this._cache, this._settings.get('service_worker') || {});
         setInternalUserDomain(
             this._settings.get('app.internal_user_domain') ||

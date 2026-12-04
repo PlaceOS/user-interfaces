@@ -586,10 +586,10 @@ describe('CateringStateService', () => {
             TestBed.tick();
             await flush();
 
-            expect(ts_client.metadata.show).toHaveBeenCalledWith({
-                id: 'bld-1',
-                name: 'catering-settings',
-            });
+            expect(ts_client.metadata.show).toHaveBeenCalledWith(
+                { id: 'bld-1', name: 'catering-settings' },
+                { signal: expect.any(AbortSignal) },
+            );
             expect(spectator.service.charge_codes()).toEqual(['CC-1']);
             expect(spectator.service.availability()).toEqual(['room-1']);
             expect(spectator.inject(SettingsService).post).toHaveBeenCalledWith(

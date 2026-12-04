@@ -34,7 +34,9 @@ describe('PlaylistSelectModalComponent', () => {
         fixture.detectChanges();
         await flush();
 
-        expect(queryPlaylists).toHaveBeenCalledWith('');
+        expect(queryPlaylists).toHaveBeenCalledWith('', {
+            signal: expect.any(AbortSignal),
+        });
         expect(fixture.componentInstance.list.items().map((_) => _.id)).toEqual(
             ['p1', 'p2'],
         );

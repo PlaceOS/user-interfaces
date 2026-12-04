@@ -155,6 +155,8 @@ export class PanelStateService extends AsyncHandler {
     private _system = signal<string>('');
     private _clock = signal(Date.now());
     private _load_id = 0;
+    /** Request of the system details. A change of system aborts it */
+    private _system_request?: AbortController;
     /** Current time. Updates every 5 seconds */
     public readonly clock = this._clock.asReadonly();
     /** Time the websocket disconnected. `0` while connected */
@@ -234,6 +236,7 @@ export class PanelStateService extends AsyncHandler {
         this.clearTimeout('load_system');
         this.clearTimeout('reload_system');
         this._load_id += 1;
+        this._system_request?.abort();
         this._resetPanelState();
         if (!id) return;
         this._loadSystem(id);
@@ -381,10 +384,14 @@ export class PanelStateService extends AsyncHandler {
             'load_system',
             async () => {
                 log('Panel', `Loading system "${id}"...`);
+                const request = new AbortController();
+                this._system_request = request;
                 const system = await systems
-                    .show({ sys_id: id })
+                    .show({ sys_id: id }, { signal: request.signal })
                     .then(orThrow)
                     .catch(({ status, message }) => {
+                        // A new system replaced this one. Do not try again
+                        if (request.signal.aborted) return null;
                         log(
                             'Panel',
                             'Error loading system details:',

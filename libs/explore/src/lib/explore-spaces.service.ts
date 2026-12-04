@@ -65,7 +65,12 @@ export class ExploreSpacesService extends AsyncHandler implements OnDestroy {
     private _dialog = inject(Dialog);
     private _org = inject(OrganisationService);
 
-    private _building = this._org.active_building;
+    /** ID of the active building. A refresh of the same building does not change it */
+    private _building_id = computed(() => this._org.active_building()?.id);
+    /** ID of the organisation zone, once a building is active */
+    private _org_id = computed(() =>
+        this._building_id() ? this._org.organisation?.id : undefined,
+    );
 
     /** Tooltip values by space ID. Map features share these signals */
     private _space_info: Record<string, SpaceInfoSignals> = {};
@@ -75,18 +80,20 @@ export class ExploreSpacesService extends AsyncHandler implements OnDestroy {
     private _last_action = '';
 
     private _booking_rules = resource({
-        params: () => this._building() || undefined,
-        loader: ({ params: bld }) => loadBookingRules(bld.id, 'room'),
+        params: () => this._building_id() || undefined,
+        loader: ({ params: id, abortSignal }) =>
+            loadBookingRules(id, 'room', { signal: abortSignal }),
     });
     public readonly booking_rules = computed<BookingRuleset[]>(
         () => this._booking_rules.value() ?? [],
     );
 
+    /** Room alerts of the organisation. A building change does not reload them */
     private _room_alerts = resource({
-        params: () => this._building() || undefined,
-        loader: () =>
+        params: () => this._org_id() || undefined,
+        loader: ({ params: id, abortSignal }) =>
             metadata
-                .show({ id: this._org.organisation.id, name: `room_alerts` })
+                .show({ id, name: `room_alerts` }, { signal: abortSignal })
                 .then(orThrow)
                 .then((data) => data[`room_alerts`])
                 .then((_) => _.details || {})

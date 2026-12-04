@@ -197,13 +197,10 @@ describe('LockerStateService', () => {
     it('should apply building timezone to locker booking listing requests', () => {
         const date = new Date('2026-06-15T12:00:00').valueOf();
         spectator = createService();
-        const first_page = (spectator.service as any)._buildFirstPage({ date });
-        first_page();
+        const query = (spectator.service as any)._buildFirstPage({ date });
 
         const timezone = spectator.service.timezone;
-        const paged = pagedBookingCalls();
-        expect(paged.length).toBeGreaterThan(0);
-        expect(paged[paged.length - 1][0]).toEqual(
+        expect(query).toEqual(
             expect.objectContaining({
                 period_start: getUnixTime(buildingDayStart(date, timezone)),
                 period_end: getUnixTime(buildingDayEnd(date, timezone)),
@@ -216,6 +213,29 @@ describe('LockerStateService', () => {
         await settle();
 
         expect(pagedBookingCalls()).toHaveLength(1);
+    });
+
+    it('should not reload locker bookings on the first visit', async () => {
+        spectator = createService();
+        // The filters start the first load, as the page opens
+        TestBed.flushEffects();
+        spectator.service.refreshLoaded();
+        await settle();
+
+        expect(pagedBookingCalls()).toHaveLength(1);
+    });
+
+    it('should cancel the last bookings request when a new one starts', async () => {
+        spectator = createService();
+        await settle();
+
+        spectator.service.refresh();
+        spectator.service.refresh();
+        await settle();
+
+        const [, superseded, latest] = pagedBookingCalls();
+        expect(superseded[1].signal.aborted).toBe(true);
+        expect(latest[1].signal.aborted).toBe(false);
     });
 
     it('should reload locker bookings on refresh', async () => {

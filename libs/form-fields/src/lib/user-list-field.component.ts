@@ -482,7 +482,7 @@ export class UserListFieldComponent
         // independently of staff/host directory restrictions.
         return this._use_basic_user_search()
             ? users_v7
-                  .query({ q, authority_id: authority()?.id })
+                  .query({ q, authority_id: authority()?.id }, { signal })
                   .then(orThrowPage)
                   .then((_) => _.data.map((u) => new User(u)))
             : searchStaff(q, { signal, exclude_guests: false });
@@ -498,7 +498,7 @@ export class UserListFieldComponent
                     return await this.searchStaff(q, abortSignal);
                 const [staff_results, guests] = await Promise.all([
                     this.searchStaff(q, abortSignal),
-                    searchGuests(q),
+                    searchGuests(q, { signal: abortSignal }),
                 ]);
                 const staff = this.guests_only() ? [] : staff_results;
                 const visitors_list = [];

@@ -309,6 +309,7 @@ describe('AssetStateService', () => {
         });
         expect(ts_client.asset_types.query).toHaveBeenCalledWith(
             expect.objectContaining({ zone_id: 'zone-pending' }),
+            expect.anything(),
         );
 
         resolve_types({ data: [], total: 0, next: () => null });
@@ -359,10 +360,35 @@ describe('AssetStateService', () => {
             TestBed.tick();
             expect(spectator.service.disabled_rooms()).toEqual(['room-1']);
         });
-        expect(ts_client.metadata.show).toHaveBeenCalledWith({
-            id: 'bld-1',
-            name: 'assets-settings',
+        expect(ts_client.metadata.show).toHaveBeenCalledWith(
+            { id: 'bld-1', name: 'assets-settings' },
+            { signal: expect.any(AbortSignal) },
+        );
+    });
+
+    it('should load availability once with the options a form sets as it opens', async () => {
+        spectator.service.setOptions({ zone: 'zone-once' });
+        spectator.service.available_groups();
+
+        await vi.waitFor(() => {
+            TestBed.tick();
+            expect(bookings.query).toHaveBeenCalled();
         });
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        TestBed.tick();
+
+        // A timer of the test before can still run, so check the zones.
+        // No load with the default options (the building) before the
+        // debounce ends
+        const zones = vi
+            .mocked(bookings.query)
+            .mock.calls.map(([query]) => query.zones);
+        expect(zones).not.toContain('bld-1');
+        expect(zones.filter((_) => _ === 'zone-once')).toHaveLength(1);
+        expect(bookings.query).toHaveBeenCalledWith(
+            expect.objectContaining({ zones: 'zone-once' }),
+            { signal: expect.any(AbortSignal) },
+        );
     });
 
     it('should apply visitor type zone rules without an event', async () => {

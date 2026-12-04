@@ -200,9 +200,10 @@ describe('MeetingFormDetailsComponent', () => {
             organiser: { email: 'other@place.tech' } as any,
         }));
         await flush();
-        expect(calendars.checkPermission).toHaveBeenCalledWith({
-            user_email: 'other@place.tech',
-        });
+        expect(calendars.checkPermission).toHaveBeenCalledWith(
+            { user_email: 'other@place.tech' },
+            { signal: expect.any(AbortSignal) },
+        );
         expect(spectator.component.permission_error()).toBe('');
         expect(spectator.component.model().organiser.email).toBe(
             'other@place.tech',

@@ -1,3 +1,4 @@
+import { type RequestOptions } from '@placeos/common';
 import { short_url } from '@placeos/ts-client';
 import { orThrow, orThrowPage, type Page } from '@placeos/ts-client/compat';
 import { surveys_questions } from '@placeos/ts-client/staff';
@@ -36,13 +37,23 @@ export async function queryAllPages<T>(
 /** Survey questions. The staff API sends every question in one response. */
 export async function queryAllSurveyQuestions(
     query_params: Parameters<typeof surveys_questions.query>[0] = {},
+    options: RequestOptions = {},
 ) {
-    return [...(await surveys_questions.query(query_params).then(orThrow))];
+    return [
+        ...(await surveys_questions
+            .query(query_params, { signal: options.signal })
+            .then(orThrow)),
+    ];
 }
 
 /** Every short URL of the domain that matches the query. */
 export function queryAllShortURLs(
     query_params: Parameters<typeof short_url.query>[0] = {},
+    options: RequestOptions = {},
 ) {
-    return queryAllPages(short_url.query(query_params).then(orThrowPage));
+    return queryAllPages(
+        short_url
+            .query(query_params, { signal: options.signal })
+            .then(orThrowPage),
+    );
 }

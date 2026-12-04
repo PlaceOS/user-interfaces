@@ -1211,7 +1211,7 @@ export class ParkingBookingsListComponent
     }
 
     public ngOnInit() {
-        this._state.refresh();
+        this._state.refreshLoaded();
     }
 
     private customExtensionColumnKey(field: string) {

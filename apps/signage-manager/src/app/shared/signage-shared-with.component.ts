@@ -87,14 +87,18 @@ export class SignageSharedWithComponent {
     public readonly compact_label = input(false);
     public readonly unsharing_group_id = signal('');
 
+    // The list does not depend on the viewed group, so a group change does
+    // not load it again
     private readonly _shared_groups = resource({
         params: () => ({
             type: this.type(),
             id: this.item_id(),
-            group_id: this.group_id(),
             shared_groups_change: signage_shared_groups_change(),
         }),
-        loader: ({ params }) => listSignageSharedGroups(params.type, params.id),
+        loader: ({ params, abortSignal }) =>
+            listSignageSharedGroups(params.type, params.id, {
+                signal: abortSignal,
+            }),
         defaultValue: [] as SignageSharedGroup[],
     });
 

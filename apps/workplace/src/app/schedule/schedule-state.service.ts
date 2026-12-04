@@ -7,6 +7,8 @@ import {
     Injectable,
     Injector,
     signal,
+    untracked,
+    WritableSignal,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import {
@@ -27,6 +29,7 @@ import {
     flatten,
     getModule,
     i18n,
+    jsonEqual,
     MINUTES,
     notifyError,
     notifySuccess,
@@ -218,6 +221,24 @@ function deduplicateEventsByIcalUid(
     return result;
 }
 
+/** Inputs of the schedule requests. `poll` is the time of the last poll */
+interface ScheduleQueryParams {
+    date: number;
+    end_date: number | null;
+    period: ScheduleOptions['period'];
+    poll: number;
+}
+
+/**
+ * Start and end of a schedule request period, in seconds. `poll` is the time
+ * of the last poll, so that a poll makes a new query.
+ */
+interface PeriodQuery {
+    period_start: number;
+    period_end: number;
+    poll: number;
+}
+
 /** A locker of the user, from `lockers_allocated_to_me` of `LockerLocations` */
 interface LockerAllocation {
     locker_id: string;
@@ -266,8 +287,8 @@ export class ScheduleStateService extends AsyncHandler {
     private _ignore_cancel: string[] = [];
     private _network_requested = false;
     private _network_started = false;
-    private _booking_query_requests = new Map<string, Promise<Booking[]>>();
-    private _event_query_requests = new Map<string, Promise<CalendarEvent[]>>();
+    /** Whether a booking request has settled, so the schedule has data */
+    private _has_loaded = false;
 
     private _space_bookings = signal<CalendarEvent[]>([]);
     private _user_bookings = signal<CalendarEvent[]>([]);
@@ -310,18 +331,40 @@ export class ScheduleStateService extends AsyncHandler {
     public readonly failed = computed(() => this._failed_sources().length > 0);
     public readonly event_sources = this._event_sources.asReadonly();
 
-    private readonly _query_params = computed(() => {
-        this._poll();
-        if (!this._requests_ready()) return undefined;
-        return {
-            date: this._date(),
-            end_date: this.end_date(),
-            period: this._options().period,
-        };
-    });
+    /**
+     * Inputs of the schedule requests. `poll` is the time of the last poll,
+     * so that a poll loads the data again. Undefined until requests can start.
+     */
+    private readonly _query_params = computed<ScheduleQueryParams | undefined>(
+        () => {
+            const poll = this._poll();
+            if (!this._requests_ready()) return undefined;
+            return {
+                date: this._date(),
+                end_date: this.end_date(),
+                period: this._options().period,
+                poll,
+            };
+        },
+        { equal: jsonEqual },
+    );
     private readonly _query_params_debounced = debounced(
         this._query_params,
         300,
+    );
+    /**
+     * Period of the schedule requests, with the poll time. A change to an
+     * unrelated setting or signal does not make a new value, so the
+     * requests load again only when the period changes or a poll occurs.
+     */
+    private readonly _period_query = computed<PeriodQuery | undefined>(
+        () => {
+            const params = this._query_params_debounced.value();
+            if (!params) return undefined;
+            const { period, date, end_date, poll } = params;
+            return { ...this._periodQuery(period, date, end_date), poll };
+        },
+        { equal: jsonEqual },
     );
 
     public readonly week_date = computed(() =>
@@ -494,9 +537,13 @@ export class ScheduleStateService extends AsyncHandler {
             this._org.active_building();
             this._setConfiguredEventSources();
         });
+        // Reload when the chat completes a task. The first run only reads
+        // the signal: a poll then would send the first requests again.
+        let chat_listening = false;
         effect(() => {
             this._settings.listen('CHAT:task_complete')();
-            this.triggerPoll();
+            if (chat_listening) untracked(() => this.triggerPoll());
+            chat_listening = true;
         });
     }
 
@@ -576,11 +623,19 @@ export class ScheduleStateService extends AsyncHandler {
         return this._event_sources();
     }
 
-    /** Reload bookings. Drops in-flight requests so a change made just now is not masked by a stale response. */
+    /** Reload bookings. Aborts requests in progress so a change made just now is not masked by a stale response. */
     public triggerPoll() {
-        this._booking_query_requests.clear();
-        this._event_query_requests.clear();
         this._poll.set(Date.now());
+    }
+
+    /**
+     * Reload bookings, for example when a page opens. Does nothing before
+     * the first load settles or while bookings load, as those requests are
+     * already up to date. Use `triggerPoll` after a change to bookings.
+     */
+    public refresh() {
+        if (!this._has_loaded || untracked(this.loading)) return;
+        this.triggerPoll();
     }
 
     public startPolling(delay = 3 * MINUTES) {
@@ -677,15 +732,20 @@ export class ScheduleStateService extends AsyncHandler {
     }
 
     private _loadSpaceBookings() {
+        /** Building to bind room bookings for. Undefined when not used */
+        const zone_id = computed(() => {
+            const bld = this._org.active_building();
+            return this._usesSource('ws') &&
+                this.hasFeature('spaces') &&
+                this._requests_ready() &&
+                bld?.id
+                ? bld.id
+                : undefined;
+        });
         effect(
-            async (onCleanup) => {
-                const bld = this._org.active_building();
-                if (
-                    !this._usesSource('ws') ||
-                    !this.hasFeature('spaces') ||
-                    !this._requests_ready() ||
-                    !bld?.id
-                ) {
+            (onCleanup) => {
+                const bld_id = zone_id();
+                if (!bld_id) {
                     this._space_bookings.set([]);
                     return;
                 }
@@ -695,106 +755,150 @@ export class ScheduleStateService extends AsyncHandler {
                     active = false;
                     for (const cleanup of cleanups) cleanup();
                 });
-                const spaces = await this._track(
-                    requestSpacesForZone(bld.id).toPromise(),
-                ).catch(() => []);
-                // The source or building can change while the list loads
-                if (!active) return;
-                const events_by_space: CalendarEvent[][] = [];
-                for (const [idx, space] of (spaces || []).entries()) {
-                    const binding = getModule(space.id, 'Bookings').variable<
-                        Partial<CalendarEvent>[]
-                    >('bookings');
-                    cleanups.push(
-                        binding.subscribe((event_list) => {
-                            events_by_space[idx] = (event_list || []).map(
-                                (i) =>
-                                    // Without `resources`, the event takes
-                                    // the attendees that are resources or
-                                    // have the email of the space
-                                    new CalendarEvent({
-                                        ...i,
-                                        resources: undefined,
-                                        system: space,
-                                    }),
-                            );
-                            if (active) {
-                                this._space_bookings.set(
-                                    flatten<CalendarEvent>(events_by_space),
+                untracked(async () => {
+                    // Shared and cached list request, so it is not aborted
+                    const spaces = await this._track(
+                        requestSpacesForZone(bld_id).toPromise(),
+                    ).catch(() => []);
+                    // The source or building can change while the list loads
+                    if (!active) return;
+                    const events_by_space: CalendarEvent[][] = [];
+                    for (const [idx, space] of (spaces || []).entries()) {
+                        const binding = getModule(
+                            space.id,
+                            'Bookings',
+                        ).variable<Partial<CalendarEvent>[]>('bookings');
+                        cleanups.push(
+                            binding.subscribe((event_list) => {
+                                events_by_space[idx] = (event_list || []).map(
+                                    (i) =>
+                                        // Without `resources`, the event takes
+                                        // the attendees that are resources or
+                                        // have the email of the space
+                                        new CalendarEvent({
+                                            ...i,
+                                            resources: undefined,
+                                            system: space,
+                                        }),
                                 );
-                            }
-                        }),
-                    );
-                }
+                                if (active) {
+                                    this._space_bookings.set(
+                                        flatten<CalendarEvent>(events_by_space),
+                                    );
+                                }
+                            }),
+                        );
+                    }
+                });
             },
             { injector: this._injector },
         );
     }
 
     private _loadUserBookings() {
-        effect(
-            async () => {
+        /** Inputs of the driver request. Undefined when not used */
+        const params = computed<(PeriodQuery & { bld_id: string }) | undefined>(
+            () => {
                 const bld = this._org.active_building();
-                const query = this._query_params_debounced.value();
+                const period = this._period_query();
                 if (
                     !this._usesSource('driver') ||
                     !this.hasFeature('spaces') ||
-                    !query ||
+                    !period ||
                     !bld?.id
                 ) {
+                    return undefined;
+                }
+                return { bld_id: bld.id, ...period };
+            },
+            { equal: jsonEqual },
+        );
+        effect(
+            (onCleanup) => {
+                if (!params()) {
                     this._user_bookings.set([]);
                     this._setFailed('driver', false);
                     return;
                 }
-                const mod = this._org.module(
-                    'location_services',
-                    'LocationServices',
-                );
-                let failed = false;
-                const list = mod
-                    ? await this._track(
-                          mod.execute<Partial<CalendarEvent>[]>('my_bookings'),
-                      ).catch(() => {
-                          failed = true;
-                          return [];
-                      })
-                    : [];
-                this._user_bookings.set(
-                    (list || []).map((_) => new CalendarEvent(_)),
-                );
-                this._setFailed('driver', failed);
+                // A driver request cannot be aborted, so drop a stale result
+                let active = true;
+                onCleanup(() => (active = false));
+                untracked(async () => {
+                    const mod = this._org.module(
+                        'location_services',
+                        'LocationServices',
+                    );
+                    let failed = false;
+                    const list = mod
+                        ? await this._track(
+                              mod.execute<Partial<CalendarEvent>[]>(
+                                  'my_bookings',
+                              ),
+                          ).catch(() => {
+                              failed = true;
+                              return [];
+                          })
+                        : [];
+                    if (!active) return;
+                    this._user_bookings.set(
+                        (list || []).map((_) => new CalendarEvent(_)),
+                    );
+                    this._setFailed('driver', failed);
+                });
             },
             { injector: this._injector },
         );
     }
 
     private _loadApiEvents() {
-        effect(
-            async () => {
-                const query_params = this._query_params_debounced.value();
+        /** Query of the events request. Undefined when not used */
+        const params = computed<
+            (PeriodQuery & { use_bookings: boolean }) | undefined
+        >(
+            () => {
+                const period = this._period_query();
                 if (
                     !this._usesSource('api') ||
                     !this._canLoadEvents() ||
-                    !query_params
+                    !period
                 ) {
+                    return undefined;
+                }
+                return {
+                    ...period,
+                    use_bookings: !!this._settings.get(
+                        'app.events.use_bookings',
+                    ),
+                };
+            },
+            { equal: jsonEqual },
+        );
+        effect(
+            (onCleanup) => {
+                const query = params();
+                if (!query) {
                     this._api_events.set([]);
                     this._setFailed('api', false);
                     return;
                 }
-                const { date, end_date, period } = query_params;
-                const query = this._periodQuery(period, date, end_date);
-                let failed = false;
-                const list = await this._track(
-                    this._eventQuery(
-                        query,
-                        !!this._settings.get('app.events.use_bookings'),
-                    ),
-                ).catch(() => {
-                    failed = true;
-                    return [];
+                const controller = new AbortController();
+                onCleanup(() => controller.abort());
+                untracked(async () => {
+                    let failed = false;
+                    const list = await this._track(
+                        this._eventQuery(
+                            query,
+                            query.use_bookings,
+                            controller.signal,
+                        ),
+                    ).catch(() => {
+                        failed = true;
+                        return [];
+                    });
+                    if (controller.signal.aborted) return;
+                    this._api_events.set(list);
+                    this._setFailed('api', failed);
                 });
-                this._api_events.set(list);
-                this._setFailed('api', failed);
             },
             { injector: this._injector },
         );
@@ -802,21 +906,33 @@ export class ScheduleStateService extends AsyncHandler {
 
     private _loadBookingType(
         type: BookingType,
-        target,
+        target: WritableSignal<Booking[]>,
         map_list: (list: Booking[]) => Booking[] = (list) => list,
     ) {
+        /** Period of the request. Undefined when the type is not used */
+        const params = computed<PeriodQuery | undefined>(
+            () => {
+                const period = this._period_query();
+                return this._canLoadBookingType(type) ? period : undefined;
+            },
+            { equal: jsonEqual },
+        );
         effect(
-            async () => {
-                const query_params = this._query_params_debounced.value();
-                if (!this._canLoadBookingType(type) || !query_params) {
+            (onCleanup) => {
+                const period = params();
+                if (!period) {
                     target.set([]);
                     return;
                 }
-                const { date, end_date, period } = query_params;
-                const list = await this._track(
-                    this._bookingQuery(type, period, date, end_date),
-                );
-                target.set(map_list(list));
+                const controller = new AbortController();
+                onCleanup(() => controller.abort());
+                untracked(async () => {
+                    const list = await this._track(
+                        this._bookingQuery(type, period, controller.signal),
+                    );
+                    if (controller.signal.aborted) return;
+                    target.set(map_list(list));
+                });
             },
             { injector: this._injector },
         );
@@ -842,59 +958,67 @@ export class ScheduleStateService extends AsyncHandler {
     }
 
     private _loadLockers() {
+        /** Zone to list lockers for. Undefined when not used */
+        const scope = computed(() => {
+            if (
+                !this._canLoadBookingType('locker') ||
+                !this._requests_ready()
+            ) {
+                return undefined;
+            }
+            return this._settings.get('app.use_region')
+                ? this._org.active_region()?.id || this._org.region?.id
+                : this._org.active_building()?.id;
+        });
         effect(
-            async () => {
-                const bld = this._org.active_building();
-                const region = this._org.active_region();
-                if (
-                    !this._canLoadBookingType('locker') ||
-                    !this._requests_ready()
-                ) {
-                    this._lockers.set([]);
-                    return;
-                }
-                const scope_id = this._settings.get('app.use_region')
-                    ? region?.id || this._org.region?.id
-                    : bld?.id;
+            (onCleanup) => {
+                const scope_id = scope();
                 if (!scope_id) {
                     this._lockers.set([]);
                     return;
                 }
-                const lockers = await loadLockerResources(this._org, scope_id);
-                const mod = this._org.module('lockers', 'LockerLocations');
-                const my_lockers = mod
-                    ? await mod
-                          .execute<
-                              LockerAllocation[]
-                          >('lockers_allocated_to_me')
-                          .catch((): LockerAllocation[] => [])
-                    : [];
-                this._lockers.set(
-                    my_lockers
-                        .map((i) => {
-                            const locker = lockers.find(
-                                (lkr) => lkr.id === i.locker_id,
-                            );
-                            if (!locker && (!i.level || !i.building)) {
-                                return null;
-                            }
-                            return new Booking({
-                                date: startOfDay(Date.now()).valueOf(),
-                                duration: 24 * 60 - 1,
-                                title: 'Locker Booking',
-                                description: i.locker_name,
-                                booking_type: 'locker',
-                                all_day: true,
-                                asset_id: locker.map_id,
-                                asset_name: i.locker_name,
-                                zones: [...(locker.bank?.zones || [])],
-                                extension_data: {},
-                            });
-                        })
-                        .filter((item) => item),
-                );
+                // `loadLockerResources` has no abort option, so drop a stale result
+                let active = true;
+                onCleanup(() => (active = false));
+                untracked(() => this._loadLockerList(scope_id, () => active));
             },
             { injector: this._injector },
+        );
+    }
+
+    /** Load the lockers of the user in `scope_id`. Sets the list while `isActive` returns true */
+    private async _loadLockerList(scope_id: string, isActive: () => boolean) {
+        const lockers = await loadLockerResources(this._org, scope_id);
+        const mod = this._org.module('lockers', 'LockerLocations');
+        const my_lockers = mod
+            ? await mod
+                  .execute<LockerAllocation[]>('lockers_allocated_to_me')
+                  .catch((): LockerAllocation[] => [])
+            : [];
+        if (!isActive()) return;
+        this._lockers.set(
+            my_lockers
+                .map((i) => {
+                    const locker = lockers.find(
+                        (lkr) => lkr.id === i.locker_id,
+                    );
+                    if (!locker && (!i.level || !i.building)) {
+                        return null;
+                    }
+                    return new Booking({
+                        date: startOfDay(Date.now()).valueOf(),
+                        duration: 24 * 60 - 1,
+                        title: 'Locker Booking',
+                        description: i.locker_name,
+                        booking_type: 'locker',
+                        all_day: true,
+                        asset_id: locker.map_id,
+                        asset_name: i.locker_name,
+                        zones: [...(locker.bank?.zones || [])],
+                        extension_data: {},
+                    });
+                })
+                .filter((item) => item),
         );
     }
 
@@ -905,6 +1029,7 @@ export class ScheduleStateService extends AsyncHandler {
             return await request;
         } finally {
             this._pending.update((count) => Math.max(0, count - 1));
+            this._has_loaded = true;
         }
     }
 
@@ -981,37 +1106,33 @@ export class ScheduleStateService extends AsyncHandler {
 
     /**
      * Events for the period, from the calendar API, or from room bookings
-     * when `use_bookings` is set. Identical requests in flight share one
-     * response. Rejects only when the calendar API request fails.
+     * when `use_bookings` is set. Rejects only when the calendar API request
+     * fails. `signal` aborts the request.
      */
     private _eventQuery(
-        query: ReturnType<ScheduleStateService['_periodQuery']>,
+        { period_start, period_end }: Omit<PeriodQuery, 'poll'>,
         use_bookings: boolean,
+        signal?: AbortSignal,
     ) {
-        const key = JSON.stringify({ ...query, use_bookings });
-        const existing = this._event_query_requests.get(key);
-        if (existing) return existing;
-        const request = (
-            use_bookings
-                ? queryAllBookings({ ...query, type: 'room' })
-                      .then((list) =>
-                          list.map((i) => newCalendarEventFromBooking(i)),
-                      )
-                      .catch(() => [] as CalendarEvent[])
-                : queryEventsOrThrow({ ...query })
-        ).finally(() => this._event_query_requests.delete(key));
-        this._event_query_requests.set(key, request);
-        return request;
+        const query = { period_start, period_end };
+        return use_bookings
+            ? queryAllBookings({ ...query, type: 'room' }, { signal })
+                  .then((list) =>
+                      list.map((i) => newCalendarEventFromBooking(i)),
+                  )
+                  .catch(() => [] as CalendarEvent[])
+            : queryEventsOrThrow(query, { signal });
     }
 
+    /** Bookings of `type` for the period. `signal` aborts the request */
     private _bookingQuery(
         type: BookingType,
-        period: 'day' | 'week' | 'month' | 'range',
-        date: number,
-        end_date?: number | null,
+        { period_start, period_end }: Omit<PeriodQuery, 'poll'>,
+        signal?: AbortSignal,
     ) {
         const query = {
-            ...this._periodQuery(period, date, end_date),
+            period_start,
+            period_end,
             type,
             include_checked_out: true,
             include_booked_by: true,
@@ -1021,12 +1142,9 @@ export class ScheduleStateService extends AsyncHandler {
             // multi-day parking booking is dropped from the response.
             deleted: true,
         };
-        const key = JSON.stringify(query);
-        const existing = this._booking_query_requests.get(key);
-        if (existing) return existing;
         // Every page: the listing shows a user's whole day, and a hundred
         // cancelled rows must not hide a live one.
-        const request = queryAllBookings(query)
+        return queryAllBookings(query, { signal })
             .then((list) =>
                 type === 'visitor'
                     ? list.filter(
@@ -1036,10 +1154,7 @@ export class ScheduleStateService extends AsyncHandler {
                       )
                     : list,
             )
-            .catch(() => [])
-            .finally(() => this._booking_query_requests.delete(key));
-        this._booking_query_requests.set(key, request);
-        return request;
+            .catch((): Booking[] => []);
     }
 
     private async _checkCancel() {

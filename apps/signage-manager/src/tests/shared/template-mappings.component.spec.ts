@@ -101,9 +101,10 @@ describe('TemplateMappingsComponent', () => {
     it('loads mappings for a display and builds preview layout items', async () => {
         const { component } = await setup('display', 'display-1');
 
-        expect(list_mappings).toHaveBeenCalledWith({
-            control_system_id: 'display-1',
-        });
+        expect(list_mappings).toHaveBeenCalledWith(
+            { control_system_id: 'display-1' },
+            { signal: expect.any(AbortSignal) },
+        );
         expect(component.mapping_cards()[0].mapping).toBe(mapping);
         expect(component.mapping_cards()[0].layout_items[0]).toEqual(
             expect.objectContaining({ plugin_id: 'clock' }),

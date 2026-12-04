@@ -111,18 +111,27 @@ describe('VisitorKioskSettingsFormModalComponent', () => {
 
     it('should load metadata from org, parent, and zone', async () => {
         await spectator.component.ngOnInit();
-        expect(ts_client.metadata.show).toHaveBeenCalledWith({
-            id: 'org-1',
-            name: 'visitor-kiosk_app',
-        });
-        expect(ts_client.metadata.show).toHaveBeenCalledWith({
-            id: 'zone-parent',
-            name: 'visitor-kiosk_app',
-        });
-        expect(ts_client.metadata.show).toHaveBeenCalledWith({
-            id: 'zone-1',
-            name: 'visitor-kiosk_app',
-        });
+        expect(ts_client.metadata.show).toHaveBeenCalledWith(
+            {
+                id: 'org-1',
+                name: 'visitor-kiosk_app',
+            },
+            expect.anything(),
+        );
+        expect(ts_client.metadata.show).toHaveBeenCalledWith(
+            {
+                id: 'zone-parent',
+                name: 'visitor-kiosk_app',
+            },
+            expect.anything(),
+        );
+        expect(ts_client.metadata.show).toHaveBeenCalledWith(
+            {
+                id: 'zone-1',
+                name: 'visitor-kiosk_app',
+            },
+            expect.anything(),
+        );
     });
 
     it('should compare organisation settings against application defaults', async () => {

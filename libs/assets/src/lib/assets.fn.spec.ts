@@ -217,9 +217,12 @@ describe('[Assets]', () => {
 
             const res = await assets_fn.queryAssetCategories({ hidden: true });
             expect(res.data.map((c: any) => c.id)).toEqual(['c1']);
-            expect(ts_client.asset_categories.query).toHaveBeenCalledWith({
-                hidden: true,
-            });
+            expect(ts_client.asset_categories.query).toHaveBeenCalledWith(
+                {
+                    hidden: true,
+                },
+                expect.anything(),
+            );
         });
 
         it('should filter out hidden categories by default', async () => {
@@ -720,11 +723,14 @@ describe('[Assets]', () => {
             const assets = await assets_fn.queryTypeAssetsInZone('t1', 'bld-1');
 
             expect(assets).toHaveLength(100);
-            expect(ts_client.assets.query).toHaveBeenCalledWith({
-                zones: ['bld-1'],
-                type_id: 't1',
-                limit: 500,
-            });
+            expect(ts_client.assets.query).toHaveBeenCalledWith(
+                {
+                    zones: ['bld-1'],
+                    type_id: 't1',
+                    limit: 500,
+                },
+                expect.anything(),
+            );
         });
     });
 

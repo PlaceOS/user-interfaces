@@ -42,6 +42,8 @@ export class StaffStateService extends AsyncHandler {
     private readonly _poll = signal(0);
     /** Cancels the directory load that is in progress. */
     private _users_abort?: AbortController;
+    /** Cancels the check-in load that is in progress. */
+    private _events_abort?: AbortController;
 
     public readonly loading = signal<boolean>(false);
     /** True while the staff directory is loading. */
@@ -81,8 +83,8 @@ export class StaffStateService extends AsyncHandler {
     constructor() {
         super();
         this.loadUsers();
+        // The check-in query does not use the building, so only polls reload it
         effect(() => {
-            this._org.active_building();
             this._poll();
             this.timeout('load-events', () => this._loadEvents(), 300);
         });
@@ -148,14 +150,22 @@ export class StaffStateService extends AsyncHandler {
         this.user_events.update((map) => ({ ...map, [email]: onsite }));
     }
 
+    /** Loads the check-in state. A new call cancels a load in progress. */
     private async _loadEvents() {
+        this._events_abort?.abort();
+        const abort = new AbortController();
+        this._events_abort = abort;
         this.loading.set(true);
         try {
-            const bookings = await queryBookingsOrThrow({
-                period_start: getUnixTime(startOfDay(Date.now())),
-                period_end: getUnixTime(endOfDay(Date.now())),
-                type: 'staff',
-            });
+            const bookings = await queryBookingsOrThrow(
+                {
+                    period_start: getUnixTime(startOfDay(Date.now())),
+                    period_end: getUnixTime(endOfDay(Date.now())),
+                    type: 'staff',
+                },
+                { signal: abort.signal },
+            );
+            if (abort.signal.aborted) return;
             const checkin_map: Record<string, boolean> = {};
             const now = new Date().valueOf();
             for (const bkn of bookings) {
@@ -174,11 +184,12 @@ export class StaffStateService extends AsyncHandler {
             this.user_events.set(checkin_map);
             this._events_failed = false;
         } catch (err) {
+            if (abort.signal.aborted) return;
             console.error('Staff check-in load failed:', err);
             if (!this._events_failed) notifyError(i18n('COMMON.LOAD_ERROR'));
             this._events_failed = true;
         } finally {
-            this.loading.set(false);
+            if (this._events_abort === abort) this.loading.set(false);
         }
     }
 

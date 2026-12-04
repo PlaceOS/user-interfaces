@@ -19,8 +19,9 @@ export class SupportService {
     public readonly loading = signal(true);
 
     constructor() {
-        // Systems of the selected group, loaded again when it changes
-        effect(() => {
+        // Systems of the selected group, loaded again when it changes. A
+        // change cancels the load of the previous group.
+        effect((onCleanup) => {
             const scope = this._groups.scope();
             const group_id = this._groups.group_id();
             if (!this._groups.scope_ready()) {
@@ -28,13 +29,18 @@ export class SupportService {
                 this._load_count++;
                 return this.loading.set(true);
             }
-            untracked(() => this._loadSpaces(group_id, scope));
+            const controller = new AbortController();
+            onCleanup(() => controller.abort());
+            untracked(() =>
+                this._loadSpaces(group_id, scope, controller.signal),
+            );
         });
     }
 
     private async _loadSpaces(
         group_id: string,
         scope: ReturnType<SupportGroupsService['scope']>,
+        signal: AbortSignal,
     ) {
         const load = ++this._load_count;
         this.space_list.set([]);
@@ -42,13 +48,17 @@ export class SupportService {
         if (scope && !scope.reachable.size) return this.loading.set(false);
         this.loading.set(true);
         await this._org.waitUntilInitialised();
+        if (signal.aborted) return;
         const response = await systems
-            .query({
-                ...(group_id
-                    ? { group_id }
-                    : { zone_id: [this._org.organisation.id] }),
-                limit: 5000,
-            })
+            .query(
+                {
+                    ...(group_id
+                        ? { group_id }
+                        : { zone_id: [this._org.organisation.id] }),
+                    limit: 5000,
+                },
+                { signal },
+            )
             .then(orThrowPage)
             .catch(() => ({ data: [] as any[] }));
         if (load !== this._load_count) return;

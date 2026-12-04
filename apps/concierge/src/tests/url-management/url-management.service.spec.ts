@@ -86,10 +86,13 @@ describe('UrlManagementService', () => {
         TestBed.flushEffects();
         await vi.advanceTimersByTimeAsync(400);
 
-        expect(short_url.query).toHaveBeenCalledWith({
-            q: undefined,
-            limit: 200,
-        });
+        expect(short_url.query).toHaveBeenCalledWith(
+            {
+                q: undefined,
+                limit: 200,
+            },
+            expect.anything(),
+        );
         expect(spectator.service.url_list()).toHaveLength(2);
         expect(next_page).toHaveBeenCalledTimes(1);
         expect(short_url.svgQr).toHaveBeenCalledWith({ id: 'url-1' });
@@ -104,10 +107,13 @@ describe('UrlManagementService', () => {
         await vi.advanceTimersByTimeAsync(400);
 
         expect(spectator.service.options()).toEqual({ search: 'meeting' });
-        expect(short_url.query).toHaveBeenLastCalledWith({
-            q: 'meeting',
-            limit: 200,
-        });
+        expect(short_url.query).toHaveBeenLastCalledWith(
+            {
+                q: 'meeting',
+                limit: 200,
+            },
+            expect.anything(),
+        );
     });
 
     it('should merge partial filter updates into the current options', () => {

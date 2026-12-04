@@ -6,7 +6,14 @@ import {
 } from '@angular/cdk/drag-drop';
 
 import { DIALOG_DATA, Dialog } from '@angular/cdk/dialog';
-import { Component, Injector, inject, resource, signal } from '@angular/core';
+import {
+    Component,
+    Injector,
+    computed,
+    inject,
+    resource,
+    signal,
+} from '@angular/core';
 import {
     BookingRuleConditions,
     BookingRuleset,
@@ -476,25 +483,30 @@ export class BookingRulesModalComponent {
     /** True when the stored rulesets could not be read. */
     public readonly load_failed = signal(false);
     public readonly show_children = signal<Record<string, boolean>>({});
+    /** Id of the active building. Changes only when the id changes. */
+    private readonly _building_id = computed(
+        () => this._org.active_building()?.id,
+    );
     private readonly _booking_rules = resource({
         params: () => ({
-            building: this._org.active_building()?.id,
+            building: this._building_id(),
             change: this.change(),
         }),
         defaultValue: [] as BookingRuleset[],
-        loader: async ({ params }) => {
+        loader: async ({ params, abortSignal }) => {
             this.load_failed.set(false);
             if (!params.building) return [];
             try {
                 const { details } = await showMetadata(
                     params.building,
                     `${this._data.type}_booking_rules`,
+                    { signal: abortSignal },
                 );
                 return this.normaliseRulesetIds(
                     jsonList<BookingRuleset>(details),
                 );
             } catch {
-                this.load_failed.set(true);
+                if (!abortSignal.aborted) this.load_failed.set(true);
                 return [];
             }
         },

@@ -80,9 +80,10 @@ describe('MediaSharedGroupsComponent', () => {
 
         // The server checks access through the groups of the media, so the
         // lookup takes only the id
-        expect(playlist_media.show).toHaveBeenCalledExactlyOnceWith({
-            id: 'media-1',
-        });
+        expect(playlist_media.show).toHaveBeenCalledExactlyOnceWith(
+            { id: 'media-1' },
+            { signal: expect.any(AbortSignal) },
+        );
     });
 
     it('shows the groups only when shared beyond the group in view', async () => {

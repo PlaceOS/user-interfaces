@@ -528,9 +528,11 @@ describe('ScheduleStateService', () => {
         expect(spectator.service.end_date()).toBeNull();
         await spectator.service['_bookingQuery'](
             'desk',
-            spectator.service.options().period,
-            spectator.service.date(),
-            spectator.service.end_date(),
+            spectator.service['_periodQuery'](
+                spectator.service.options().period,
+                spectator.service.date(),
+                spectator.service.end_date(),
+            ),
         );
         const params = vi.mocked(staff_bookings.query).mock.lastCall?.[0];
         expect(params).toMatchObject({
@@ -584,64 +586,6 @@ describe('ScheduleStateService', () => {
         ).toBe(false);
     });
 
-    it('should share identical in-flight booking queries', async () => {
-        const date = new Date(2026, 5, 22, 9).valueOf();
-
-        await Promise.all([
-            (spectator.service as any)._bookingQuery('desk', 'day', date),
-            (spectator.service as any)._bookingQuery('desk', 'day', date),
-        ]);
-
-        expect(staff_bookings.query).toHaveBeenCalledTimes(1);
-    });
-
-    it('should not reuse in-flight booking queries after a poll is triggered', async () => {
-        const date = new Date(2026, 5, 22, 9).valueOf();
-
-        const first = (spectator.service as any)._bookingQuery(
-            'desk',
-            'day',
-            date,
-        );
-        spectator.service.triggerPoll();
-        const second = (spectator.service as any)._bookingQuery(
-            'desk',
-            'day',
-            date,
-        );
-        await Promise.all([first, second]);
-
-        expect(staff_bookings.query).toHaveBeenCalledTimes(2);
-    });
-
-    it('should share identical in-flight event queries', async () => {
-        const query = (spectator.service as any)._periodQuery(
-            'day',
-            new Date(2026, 5, 22, 9).valueOf(),
-        );
-
-        await Promise.all([
-            (spectator.service as any)._eventQuery(query, false),
-            (spectator.service as any)._eventQuery(query, false),
-        ]);
-
-        expect(staff_events.query).toHaveBeenCalledTimes(1);
-    });
-
-    it('should not reuse in-flight event queries after a poll is triggered', async () => {
-        const query = (spectator.service as any)._periodQuery(
-            'day',
-            new Date(2026, 5, 22, 9).valueOf(),
-        );
-
-        const first = (spectator.service as any)._eventQuery(query, false);
-        spectator.service.triggerPoll();
-        const second = (spectator.service as any)._eventQuery(query, false);
-        await Promise.all([first, second]);
-
-        expect(staff_events.query).toHaveBeenCalledTimes(2);
-    });
-
     it('should make one events request while the schedule settings load', async () => {
         const org = spectator.inject(OrganisationService) as any;
         org.initialised = signal(true);
@@ -692,6 +636,106 @@ describe('ScheduleStateService', () => {
         }
     });
 
+    it('should load bookings again only for a new period, and abort the old request', async () => {
+        const org = spectator.inject(OrganisationService) as any;
+        org.initialised = signal(true);
+        org.regions = [];
+        const settings = spectator.inject(SettingsService) as any;
+        settings.overrides = signal([{}, {}]);
+        settings.get.mockImplementation((key: string) =>
+            key === 'app.features' ? ['visitor-invite'] : undefined,
+        );
+        const visitor_calls = () =>
+            vi
+                .mocked(staff_bookings.query)
+                .mock.calls.filter(([q]) => q?.type === 'visitor');
+        const settle = async () => {
+            for (let i = 0; i < 4; i++) {
+                TestBed.tick();
+                await vi.advanceTimersByTimeAsync(400);
+            }
+        };
+        // The organisation mock is shared between tests
+        try {
+            org.active_building.set({ id: 'bld-1' });
+            spectator.service.visitors();
+            await settle();
+            expect(visitor_calls()).toHaveLength(1);
+
+            // A settings change after the response does not load again
+            settings.overrides.set([{}, {}, {}]);
+            await settle();
+            expect(visitor_calls()).toHaveLength(1);
+
+            vi.mocked(staff_bookings.query).mockImplementation(
+                () => new Promise(() => undefined),
+            );
+            spectator.service.setDate(new Date(2026, 5, 22, 9).valueOf());
+            await settle();
+            spectator.service.setDate(new Date(2026, 5, 23, 9).valueOf());
+            await settle();
+
+            const calls = visitor_calls();
+            expect(calls).toHaveLength(3);
+            expect(calls[1][1]?.signal?.aborted).toBe(true);
+            expect(calls[2][1]?.signal?.aborted).toBe(false);
+        } finally {
+            org.initialised.set(false);
+            org.active_building.set({});
+            TestBed.tick();
+        }
+    });
+
+    it('should refresh only when no bookings load', async () => {
+        const org = spectator.inject(OrganisationService) as any;
+        org.initialised = signal(true);
+        org.regions = [];
+        const settings = spectator.inject(SettingsService) as any;
+        settings.overrides = signal([{}, {}]);
+        settings.get.mockImplementation((key: string) =>
+            key === 'app.features' ? ['visitor-invite'] : undefined,
+        );
+        const visitor_calls = () =>
+            vi
+                .mocked(staff_bookings.query)
+                .mock.calls.filter(([q]) => q?.type === 'visitor');
+        const settle = async () => {
+            for (let i = 0; i < 4; i++) {
+                TestBed.tick();
+                await vi.advanceTimersByTimeAsync(400);
+            }
+        };
+        // The organisation mock is shared between tests
+        try {
+            let resolve_first: (value: unknown) => void = () => undefined;
+            vi.mocked(staff_bookings.query).mockImplementationOnce(
+                () => new Promise((resolve) => (resolve_first = resolve)),
+            );
+            // A page that opens before the first load starts uses it
+            spectator.service.refresh();
+            org.active_building.set({ id: 'bld-1' });
+            spectator.service.visitors();
+            await settle();
+            expect(spectator.service.loading()).toBe(true);
+
+            // A page that opens while the bookings load uses that request
+            spectator.service.refresh();
+            await settle();
+            expect(visitor_calls()).toHaveLength(1);
+            expect(visitor_calls()[0][1]?.signal?.aborted).toBe(false);
+
+            resolve_first(mockPage({ data: [] } as any));
+            await settle();
+            spectator.service.refresh();
+            await settle();
+            expect(visitor_calls()).toHaveLength(2);
+        } finally {
+            org.initialised.set(false);
+            org.active_building.set({});
+            TestBed.tick();
+        }
+    });
+
     it('should list every page of a day, not only the first', async () => {
         vi.mocked(staff_bookings.query).mockImplementationOnce(
             fromV1Mock(
@@ -720,8 +764,10 @@ describe('ScheduleStateService', () => {
 
         const bookings = await spectator.service['_bookingQuery'](
             'desk',
-            'day',
-            new Date(2026, 5, 22, 9).valueOf(),
+            spectator.service['_periodQuery'](
+                'day',
+                new Date(2026, 5, 22, 9).valueOf(),
+            ),
         );
 
         expect(bookings.map((booking) => booking.id)).toEqual([
@@ -768,8 +814,10 @@ describe('ScheduleStateService', () => {
 
         const bookings = await spectator.service['_bookingQuery'](
             'visitor',
-            'day',
-            new Date(2026, 5, 22, 9).valueOf(),
+            spectator.service['_periodQuery'](
+                'day',
+                new Date(2026, 5, 22, 9).valueOf(),
+            ),
         );
 
         expect(bookings.map((booking) => booking.id)).toEqual([
@@ -780,10 +828,12 @@ describe('ScheduleStateService', () => {
     });
 
     it('should request cancelled and ended bookings', async () => {
-        await (spectator.service as any)._bookingQuery(
+        await spectator.service['_bookingQuery'](
             'visitor',
-            'day',
-            new Date(2026, 5, 22, 9).valueOf(),
+            spectator.service['_periodQuery'](
+                'day',
+                new Date(2026, 5, 22, 9).valueOf(),
+            ),
         );
 
         const params = vi.mocked(staff_bookings.query).mock.lastCall?.[0];

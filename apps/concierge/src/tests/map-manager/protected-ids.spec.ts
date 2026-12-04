@@ -26,10 +26,13 @@ describe('conciergeProtectedIdSources', () => {
 
         const desks = await conciergeProtectedIdSources(level, 'org-1').desks();
 
-        expect(metadata.show).toHaveBeenCalledWith({
-            id: 'lvl-1',
-            name: 'desks',
-        });
+        expect(metadata.show).toHaveBeenCalledWith(
+            {
+                id: 'lvl-1',
+                name: 'desks',
+            },
+            expect.anything(),
+        );
         expect(desks).toEqual([
             { id: 'table-1', kind: 'desk', label: 'Desk 1' },
             { id: 'desk-2', kind: 'desk', label: 'desk-2' },
@@ -64,10 +67,13 @@ describe('conciergeProtectedIdSources', () => {
             'org-1',
         ).points_of_interest();
 
-        expect(metadata.show).toHaveBeenCalledWith({
-            id: 'org-1',
-            name: 'points-of-interest',
-        });
+        expect(metadata.show).toHaveBeenCalledWith(
+            {
+                id: 'org-1',
+                name: 'points-of-interest',
+            },
+            expect.anything(),
+        );
         expect(points).toEqual([{ id: 'area-1', kind: 'poi', label: 'Lift' }]);
     });
 });

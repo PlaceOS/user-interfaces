@@ -108,6 +108,7 @@ describe('VisitorsReportService', () => {
                 zones: 'building-1',
                 include_deleted: true,
             }),
+            expect.anything(),
         );
         expect(spectator.service.bookings()).toHaveLength(2);
     });

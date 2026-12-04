@@ -119,8 +119,10 @@ export class LockerMapComponent {
             const scope_id = this._scope_id();
             return scope_id ? { scope_id } : undefined;
         },
-        loader: ({ params: { scope_id } }) =>
-            loadLockerBanksForScope(this._org, scope_id),
+        loader: ({ params: { scope_id }, abortSignal }) =>
+            loadLockerBanksForScope(this._org, scope_id, {
+                signal: abortSignal,
+            }),
     });
     public readonly lockers_banks = computed(
         () => this._locker_banks_resource.value() ?? [],
@@ -132,8 +134,10 @@ export class LockerMapComponent {
             const banks = this.lockers_banks();
             return scope_id && banks.length ? { scope_id, banks } : undefined;
         },
-        loader: ({ params: { scope_id, banks } }) =>
-            loadLockersForScope(this._org, scope_id, banks),
+        loader: ({ params: { scope_id, banks }, abortSignal }) =>
+            loadLockersForScope(this._org, scope_id, banks, {
+                signal: abortSignal,
+            }),
     });
     public readonly lockers = computed(
         () => this._lockers_resource.value() ?? [],

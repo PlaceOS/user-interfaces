@@ -106,7 +106,7 @@ export class MediaSelectModalComponent {
     /** Items picked so far, in the order they were picked */
     public readonly picked = signal<PlaylistItem[]>([]);
     public readonly list = new PagedSearch<PlaylistItem>(
-        (search) => this._media_service.queryMedia(search),
+        (search, signal) => this._media_service.queryMedia(search, { signal }),
         byName,
     );
 

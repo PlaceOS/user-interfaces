@@ -216,6 +216,7 @@ describe('booking resource loaders', () => {
                     zones: ['bld-1'],
                     type_id: 'type-1',
                 }),
+                expect.anything(),
             );
         });
 

@@ -177,6 +177,7 @@ describe('CheckinPreferencesComponent', () => {
             );
             expect(assets.query).toHaveBeenCalledWith(
                 expect.objectContaining({ zone_id: 'bld-1' }),
+                { signal: expect.any(AbortSignal) },
             );
             expect(spectator.inject(Router).navigate).not.toHaveBeenCalled();
         });

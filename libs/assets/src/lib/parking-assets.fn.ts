@@ -1,4 +1,4 @@
-import { jsonRecord, jsonText } from '@placeos/common';
+import { jsonRecord, jsonText, type RequestOptions } from '@placeos/common';
 import { type Asset, assets as assets_v7 } from '@placeos/ts-client';
 import { orThrow } from '@placeos/ts-client/compat';
 import {
@@ -17,16 +17,28 @@ export function resolveParkingTypeId(): Promise<string> {
 }
 
 /** Query parking spaces for a single zone */
-export async function queryParkingSpaces(zone_id: string): Promise<Asset[]> {
-    return queryTypeAssetsForZones(await resolveParkingTypeId(), [zone_id]);
+export async function queryParkingSpaces(
+    zone_id: string,
+    options: RequestOptions = {},
+): Promise<Asset[]> {
+    return queryTypeAssetsForZones(
+        await resolveParkingTypeId(),
+        [zone_id],
+        options,
+    );
 }
 
 /** Query parking spaces across multiple zones, flattening results */
 export async function queryParkingSpacesForZones(
     zone_ids: string[],
+    options: RequestOptions = {},
 ): Promise<Asset[]> {
     if (!zone_ids?.length) return [];
-    return queryTypeAssetsForZones(await resolveParkingTypeId(), zone_ids);
+    return queryTypeAssetsForZones(
+        await resolveParkingTypeId(),
+        zone_ids,
+        options,
+    );
 }
 
 /**
@@ -35,10 +47,15 @@ export async function queryParkingSpacesForZones(
  */
 export async function queryParkingSpacesInZone(
     zone_id: string,
+    options: RequestOptions = {},
 ): Promise<Asset[]> {
     // an empty `zones` filter is not a scope, e.g. the building is not loaded
     if (!zone_id) return [];
-    return queryTypeAssetsInZone(await resolveParkingTypeId(), zone_id);
+    return queryTypeAssetsInZone(
+        await resolveParkingTypeId(),
+        zone_id,
+        options,
+    );
 }
 
 /** Save (create or update) a parking space asset */
@@ -118,10 +135,12 @@ export function fromParkingUser(
 /** Query parking users for a zone */
 export async function queryParkingUsers(
     zone_id: string,
+    options: RequestOptions = {},
 ): Promise<ParkingUser[]> {
     const assets = await queryTypeAssetsForZones(
         await resolveParkingUserTypeId(),
         [zone_id],
+        options,
     );
     return assets.map(toParkingUser);
 }
@@ -198,10 +217,12 @@ export function fromParkingFleetVehicle(
 /** Query fleet vehicles for a zone */
 export async function queryParkingFleetVehicles(
     zone_id: string,
+    options: RequestOptions = {},
 ): Promise<ParkingFleetVehicle[]> {
     const assets = await queryTypeAssetsForZones(
         await resolveParkingFleetTypeId(),
         [zone_id],
+        options,
     );
     return assets.map(toParkingFleetVehicle);
 }

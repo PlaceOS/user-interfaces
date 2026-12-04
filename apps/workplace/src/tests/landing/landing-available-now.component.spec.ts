@@ -178,10 +178,10 @@ describe('LandingAvailableNowComponent', () => {
             name: 'desks',
         });
         expect(ts_client.metadata.show).toHaveBeenCalledTimes(1);
-        expect(ts_client.metadata.show).toHaveBeenCalledWith({
-            id: 'bld-1',
-            name: 'desk_booking_rules',
-        });
+        expect(ts_client.metadata.show).toHaveBeenCalledWith(
+            { id: 'bld-1', name: 'desk_booking_rules' },
+            { signal: expect.any(AbortSignal) },
+        );
         expect(staff_bookings.booked).toHaveBeenCalledTimes(1);
     });
 

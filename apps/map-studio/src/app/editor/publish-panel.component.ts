@@ -1,6 +1,7 @@
 import {
     Component,
     computed,
+    DestroyRef,
     inject,
     signal,
     WritableSignal,
@@ -477,6 +478,8 @@ export class PublishPanelComponent {
     public readonly placeos = inject(PlaceOSService);
     private readonly _toasts = inject(ToastService);
     private readonly _store = inject(StoreService);
+    /** Cancels the open load of each list when a new pick replaces it */
+    private readonly _loads = new Map<object, AbortController>();
 
     public readonly buildings = signal(idle<PlaceOSZone>());
     public readonly levels = signal(idle<PlaceOSZone>());
@@ -557,12 +560,16 @@ export class PublishPanelComponent {
 
     constructor() {
         if (this.placeos.config.configured) this.loadBuildings();
+        inject(DestroyRef).onDestroy(() => {
+            for (const controller of this._loads.values()) controller.abort();
+        });
     }
 
     public loadBuildings() {
         return this._load(
             this.buildings,
-            () => this.placeos.getZones('building'),
+            (signal) =>
+                this.placeos.getZones('building', undefined, { signal }),
             () => true,
         );
     }
@@ -570,17 +577,19 @@ export class PublishPanelComponent {
     public pickBuilding(id: string) {
         this.building.set(id);
         this.pickLevel('');
+        this._loads.get(this.levels)?.abort();
         this.levels.set(idle());
         if (!id) return;
         return this._load(
             this.levels,
-            () => this.placeos.getZones('level', id),
+            (signal) => this.placeos.getZones('level', id, { signal }),
             () => this.building() === id,
         );
     }
 
     public pickLevel(id: string) {
         this.level.set(id);
+        this._loads.get(this.systems)?.abort();
         this.systems.set(idle());
         this.pending.set({});
         this.confirming.set(false);
@@ -589,7 +598,7 @@ export class PublishPanelComponent {
         this._check3D(id);
         return this._load(
             this.systems,
-            () => this.placeos.getSystems(id),
+            (signal) => this.placeos.getSystems(id, undefined, { signal }),
             () => this.level() === id,
         );
     }
@@ -618,12 +627,15 @@ export class PublishPanelComponent {
     /** Loads a list into `target`, dropping the response once `isCurrent` fails */
     private async _load<T>(
         target: WritableSignal<Loadable<T>>,
-        request: () => Promise<T[]>,
+        request: (signal: AbortSignal) => Promise<T[]>,
         isCurrent: () => boolean,
     ) {
+        this._loads.get(target)?.abort();
+        const controller = new AbortController();
+        this._loads.set(target, controller);
         target.set({ state: 'loading', items: [], error: '' });
         try {
-            const items = await request();
+            const items = await request(controller.signal);
             if (isCurrent()) target.set({ state: 'ready', items, error: '' });
         } catch (error) {
             if (!isCurrent()) return;

@@ -1,9 +1,14 @@
-import { CateringItem, flatten, toJsonValue } from '@placeos/common';
 import {
-    type Asset,
-    type AssetType,
+    CateringItem,
+    flatten,
+    toJsonValue,
+    type RequestOptions,
+} from '@placeos/common';
+import {
     asset_types,
     assets as assets_v7,
+    type Asset,
+    type AssetType,
 } from '@placeos/ts-client';
 import { orThrow, orThrowPage } from '@placeos/ts-client/compat';
 import {
@@ -160,6 +165,7 @@ function to_asset_data(
 
 export async function queryCateringItems(
     zone_id: string,
+    options: RequestOptions = {},
 ): Promise<CateringItem[]> {
     if (!zone_id) return [];
     const types = await query_catering_types();
@@ -167,7 +173,10 @@ export async function queryCateringItems(
     const results = await Promise.all(
         types.map((type) =>
             assets_v7
-                .query({ zone_id, type_id: type.id, limit: 500 })
+                .query(
+                    { zone_id, type_id: type.id, limit: 500 },
+                    { signal: options.signal },
+                )
                 .then(orThrowPage)
                 .then((assets) =>
                     assets.data.map((asset) =>

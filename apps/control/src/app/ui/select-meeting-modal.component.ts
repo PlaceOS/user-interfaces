@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import {
     CalendarEvent,
     i18n,
+    jsonEqual,
     notifyError,
     notifySuccess,
 } from '@placeos/common';
@@ -124,18 +125,27 @@ export class SelectMeetingModalComponent {
     public readonly calendar = this._service.calendar;
 
     /** Today's joinable events for the active calendar. Loads only while the modal is open */
-    private readonly _events = resource({
-        params: () => ({
+    // Compared by value, so a new object of the same calendar does not load
+    // the events again
+    private readonly _events_params = computed(
+        () => ({
             url: this._service.meeting_url(),
-            calendar: this.calendar(),
+            calendar_id: this.calendar()?.id || '',
         }),
-        loader: async ({ params: { url, calendar } }) => {
-            if (!calendar || !url) return [] as CalendarEvent[];
-            const list = await queryEvents({
-                period_start: getUnixTime(Date.now()),
-                period_end: getUnixTime(endOfDay(Date.now())),
-                calendars: calendar.id,
-            });
+        { equal: jsonEqual },
+    );
+    private readonly _events = resource({
+        params: () => this._events_params(),
+        loader: async ({ params: { url, calendar_id }, abortSignal }) => {
+            if (!calendar_id || !url) return [] as CalendarEvent[];
+            const list = await queryEvents(
+                {
+                    period_start: getUnixTime(Date.now()),
+                    period_end: getUnixTime(endOfDay(Date.now())),
+                    calendars: calendar_id,
+                },
+                { signal: abortSignal },
+            );
             return list.filter((_) => _.meeting_url?.startsWith(url));
         },
     });

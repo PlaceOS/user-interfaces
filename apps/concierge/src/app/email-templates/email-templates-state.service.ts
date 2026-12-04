@@ -1,12 +1,23 @@
 import { Dialog } from '@angular/cdk/dialog';
-import { computed, inject, Injectable, resource, signal } from '@angular/core';
+import {
+    computed,
+    inject,
+    Injectable,
+    Injector,
+    resource,
+    signal,
+    untracked,
+} from '@angular/core';
 import {
     AsyncHandler,
+    firstValueWhere,
     i18n,
+    jsonEqual,
     notifyError,
     notifySuccess,
     OrganisationService,
     randomString,
+    type RequestOptions,
     SettingsService,
     unique,
 } from '@placeos/common';
@@ -53,22 +64,36 @@ export class EmailTemplatesStateService extends AsyncHandler {
     private _org = inject(OrganisationService);
     private _settings = inject(SettingsService);
     private _dialog = inject(Dialog);
+    private _injector = inject(Injector);
 
     private _filters = signal<EmailTemplatesFilters>({});
     private _change = signal(0);
 
-    private readonly _template_definitions = resource({
-        params: () => ({
+    /** Zone ids of the templates. Changes only when an id changes. */
+    private readonly _zone_ids = computed(
+        () => ({
             building: this._org.active_building()?.id,
             region: this._org.active_region()?.id,
+        }),
+        { equal: jsonEqual },
+    );
+    /** Whether a building is active. The definitions are for the organisation. */
+    private readonly _has_building = computed(
+        () => !!this._zone_ids().building,
+    );
+
+    private readonly _template_definitions = resource({
+        params: () => ({
+            has_building: this._has_building(),
             change: this._change(),
         }),
         defaultValue: [] as EmailTemplateDefinition[],
-        loader: async ({ params }) => {
-            if (!params.building) return [];
+        loader: async ({ params, abortSignal }) => {
+            if (!params.has_building) return [];
             const metadata = await showMetadata(
                 this._org.organisation.id,
                 'email_template_fields',
+                { signal: abortSignal },
             ).catch(() => null);
             const definitions = jsonRecord<
                 Record<string, EmailTemplateDefinition>
@@ -135,20 +160,25 @@ export class EmailTemplatesStateService extends AsyncHandler {
     private async _queryTemplates(
         building: string,
         region: string,
+        options: RequestOptions = {},
     ): Promise<EmailTemplate[]> {
         if (!building) return [];
         const [org_templates, bld_templates, region_templates] =
             await Promise.all([
-                showMetadata(this._org.organisation.id, 'email_templates')
+                showMetadata(
+                    this._org.organisation.id,
+                    'email_templates',
+                    options,
+                )
                     .then((_) =>
                         this._processTemplates(_, this._org.organisation.id),
                     )
                     .catch(() => [] as EmailTemplate[]),
-                showMetadata(building, 'email_templates')
+                showMetadata(building, 'email_templates', options)
                     .then((_) => this._processTemplates(_, building))
                     .catch(() => [] as EmailTemplate[]),
                 region
-                    ? showMetadata(region, 'email_templates')
+                    ? showMetadata(region, 'email_templates', options)
                           .then((_) => this._processTemplates(_, region))
                           .catch(() => [] as EmailTemplate[])
                     : Promise.resolve([] as EmailTemplate[]),
@@ -157,14 +187,12 @@ export class EmailTemplatesStateService extends AsyncHandler {
     }
 
     private readonly _templates = resource({
-        params: () => ({
-            building: this._org.active_building()?.id,
-            region: this._org.active_region()?.id,
-            change: this._change(),
-        }),
+        params: () => ({ ...this._zone_ids(), change: this._change() }),
         defaultValue: [] as EmailTemplate[],
-        loader: ({ params }) =>
-            this._queryTemplates(params.building, params.region),
+        loader: ({ params, abortSignal }) =>
+            this._queryTemplates(params.building, params.region, {
+                signal: abortSignal,
+            }),
     });
     public readonly templates = this._templates.value;
 
@@ -178,7 +206,21 @@ export class EmailTemplatesStateService extends AsyncHandler {
         );
     });
 
+    /**
+     * The template with `id`. When the templates list is loading, it waits
+     * for that load, so it does not send the same requests again.
+     */
     public async loadTemplate(id: string) {
+        if (untracked(this._templates.isLoading)) {
+            const status = await firstValueWhere(
+                this._templates.status,
+                (status) => status !== 'loading' && status !== 'reloading',
+                this._injector,
+            );
+            if (status === 'resolved') {
+                return this.templates().find((_) => _.id === id);
+            }
+        }
         const template_list = await this._queryTemplates(
             this._org.active_building()?.id,
             this._org.active_region()?.id,

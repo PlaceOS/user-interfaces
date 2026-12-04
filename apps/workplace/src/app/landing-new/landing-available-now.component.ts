@@ -16,6 +16,7 @@ import {
 import {
     BookingRuleset,
     currentUser,
+    jsonEqual,
     jsonList,
     OrganisationService,
     rulesForResource,
@@ -240,14 +241,21 @@ export class LandingAvailableNowComponent {
      * not show the time of a booking that the user started earlier. It loads
      * again only when the tab or the building changes.
      */
-    private readonly _available = resource({
-        params: () => {
+    /** Inputs of the list request. A refresh of the building does not change them */
+    private readonly _available_params = computed<
+        { type: 'desk' | 'locker'; building_id: string } | undefined
+    >(
+        () => {
             const type = this.tab_details[this.active_tab()]?.type;
             const building_id = this._org.active_building()?.id;
             return type && building_id ? { type, building_id } : undefined;
         },
-        loader: ({ params: { type, building_id } }) =>
-            this._loadAvailable(type, building_id),
+        { equal: jsonEqual },
+    );
+    private readonly _available = resource({
+        params: this._available_params,
+        loader: ({ params: { type, building_id }, abortSignal }) =>
+            this._loadAvailable(type, building_id, abortSignal),
     });
     public readonly available_resources = computed(() =>
         this._available.hasValue()
@@ -294,11 +302,12 @@ export class LandingAvailableNowComponent {
      * `AVAILABLE_WINDOW` minutes from now.
      * Requests: the resource list, then the booking rules and the booked
      * resources of the building. The count does not grow with the number of
-     * desks or levels.
+     * desks or levels. `signal` aborts the rules and bookings requests.
      */
     private async _loadAvailable(
         type: 'desk' | 'locker',
         building_id: string,
+        signal: AbortSignal,
     ): Promise<BookingAsset[]> {
         const date = Date.now();
         const resources =
@@ -311,7 +320,10 @@ export class LandingAvailableNowComponent {
         if (!resources.length) return [];
         const [rules, booked_ids] = await Promise.all([
             metadata_v7
-                .show({ id: building_id, name: `${type}_booking_rules` })
+                .show(
+                    { id: building_id, name: `${type}_booking_rules` },
+                    { signal },
+                )
                 .then(orThrow)
                 .then((data) =>
                     jsonList<BookingRuleset>(
@@ -327,6 +339,7 @@ export class LandingAvailableNowComponent {
                     zones: building_id,
                 },
                 resources.length,
+                { signal },
             ),
         ]);
         const host = currentUser();

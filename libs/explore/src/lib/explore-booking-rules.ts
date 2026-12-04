@@ -6,6 +6,7 @@ import {
     jsonRecords,
     jsonStrings,
     type JsonRecord,
+    type RequestOptions,
 } from '@placeos/common';
 import { metadata, type JsonValue } from '@placeos/ts-client';
 import { orThrow } from '@placeos/ts-client/compat';
@@ -87,14 +88,16 @@ export function bookingRulesetsFromJson(
  * Gives an empty list when the building has no rules or the request fails.
  * @param building_id ID of the building zone
  * @param type Prefix of the metadata key, e.g. `desk` for `desk_booking_rules`
+ * @param options `signal` aborts the request
  */
 export function loadBookingRules(
     building_id: string,
     type: 'desk' | 'parking' | 'room',
+    options: RequestOptions = {},
 ): Promise<BookingRuleset[]> {
     const name = `${type}_booking_rules`;
     return metadata
-        .show({ id: building_id, name })
+        .show({ id: building_id, name }, { signal: options.signal })
         .then(orThrow)
         .then((data) => bookingRulesetsFromJson(data[name]?.details))
         .catch(() => [] as BookingRuleset[]);

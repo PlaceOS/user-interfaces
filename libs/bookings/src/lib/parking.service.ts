@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import {
     AsyncHandler,
+    jsonEqual,
     OrganisationService,
     SettingsService,
     userSignal,
@@ -38,7 +39,6 @@ export class ParkingService extends AsyncHandler {
     private _booked_space = signal<ParkingSpace>(null);
     private _home_building_id = signal<string>(null);
     private _load_bookings = signal(false);
-    private _bookings_request: Promise<any[]> = null;
 
     public readonly loading = computed(() => this._loading().length > 0);
     /** List of available parking levels for the current building */
@@ -68,6 +68,34 @@ export class ParkingService extends AsyncHandler {
                 lvl.tags.includes('parking'),
         );
     });
+    /** IDs of the parking levels. Equal lists do not load the spaces again */
+    private readonly _level_ids = computed(
+        () => this.levels().map((lvl) => lvl.id),
+        { equal: jsonEqual },
+    );
+    /** ID of the active building */
+    private readonly _building_id = computed(
+        () => this._org.active_building()?.id || '',
+    );
+    /** IDs of the loaded spaces. Equal lists do not load the bookings again */
+    private readonly _space_ids = computed(
+        () => this._spaces().map((space) => space.id),
+        { equal: jsonEqual },
+    );
+    /** Inputs of the home location scan */
+    private readonly _home_params = computed(
+        () => ({
+            restrict: !!this._settings.get(
+                'app.parking.restrict_home_location',
+            ),
+            use_assets: !!this._settings.get('app.desks.use_assets'),
+            // Read the user here, so the scan runs again when the user loads
+            email: userSignal()().email,
+            building_ids: this._org.building_list().map((bld) => bld.id),
+            building_id: this._building_id(),
+        }),
+        { equal: jsonEqual },
+    );
     /** List of parking spaces for the current building/level */
     public spaces = this._spaces.asReadonly();
 
@@ -111,28 +139,26 @@ export class ParkingService extends AsyncHandler {
 
     constructor() {
         super();
-        effect(() => {
-            const levels = this.levels();
-            if (levels[0]?.id)
-                untracked(() => this._loadSpaces(levels.map((l) => l.id)));
+        // Each load runs again only when its inputs really change. A new load
+        // or the end of the service aborts the request in progress.
+        effect((onCleanup) => {
+            const level_ids = this._level_ids();
+            if (!level_ids.length) return;
+            const signal = this._abortOnCleanup(onCleanup);
+            untracked(() => this._loadSpaces(level_ids, signal));
         });
-        effect(() => {
-            const bld = this._org.active_building();
-            if (!bld?.id) return;
-            untracked(() => this._loadUsers(bld.id));
+        effect((onCleanup) => {
+            const building_id = this._building_id();
+            if (!building_id) return;
+            const signal = this._abortOnCleanup(onCleanup);
+            untracked(() => this._loadUsers(building_id, signal));
         });
         // The home location scan reads desks in every building, so it runs
-        // only while the restriction is enabled. Settings change with the
-        // active building, so this also refreshes on a building change.
+        // only while the restriction is enabled. It runs again on a building
+        // change. The scan shares requests with other callers, so it is not
+        // aborted.
         effect((onCleanup) => {
-            const restrict = !!this._settings.get(
-                'app.parking.restrict_home_location',
-            );
-            const use_assets = !!this._settings.get('app.desks.use_assets');
-            // Read the user here, so the scan runs again when the user loads
-            const email = userSignal()().email;
-            this._org.building_list();
-            this._org.active_building();
+            const { restrict, use_assets, email } = this._home_params();
             if (!restrict) return this._home_building_id.set(null);
             let active = true;
             onCleanup(() => (active = false));
@@ -142,11 +168,11 @@ export class ParkingService extends AsyncHandler {
                 ),
             );
         });
-        effect(() => {
-            const spaces = this._spaces();
-            if (this._load_bookings() && spaces.length) {
-                untracked(() => this._loadBookings(spaces));
-            }
+        effect((onCleanup) => {
+            const space_ids = this._space_ids();
+            if (!this._load_bookings() || !space_ids.length) return;
+            const signal = this._abortOnCleanup(onCleanup);
+            untracked(() => this._loadBookings(this._spaces(), signal));
         });
     }
 
@@ -154,29 +180,51 @@ export class ParkingService extends AsyncHandler {
         this._load_bookings.set(true);
     }
 
-    private async _loadSpaces(level_ids: string[]) {
+    /** Signal that aborts when the effect runs again or is destroyed */
+    private _abortOnCleanup(onCleanup: (fn: () => void) => void): AbortSignal {
+        const controller = new AbortController();
+        onCleanup(() => controller.abort());
+        return controller.signal;
+    }
+
+    private async _loadSpaces(level_ids: string[], signal: AbortSignal) {
         this._loading.set([...this._loading(), 'spaces']);
-        this._spaces.set(await queryParkingSpacesForZones(level_ids));
-        this._loading.set(this._loading().filter((_) => _ !== 'spaces'));
+        const spaces = await queryParkingSpacesForZones(level_ids, {
+            signal,
+        })
+            // A failed or aborted load keeps the list from before
+            .catch(() => null)
+            .finally(() =>
+                this._loading.set(
+                    this._loading().filter((_) => _ !== 'spaces'),
+                ),
+            );
+        if (spaces && !signal.aborted) this._spaces.set(spaces);
     }
 
-    private async _loadUsers(building_id: string) {
+    private async _loadUsers(building_id: string, signal: AbortSignal) {
         this._loading.set([...this._loading(), 'users']);
-        this._users.set(await queryParkingUsers(building_id));
-        this._loading.set(this._loading().filter((_) => _ !== 'users'));
+        const users = await queryParkingUsers(building_id, {
+            signal,
+        })
+            // A failed or aborted load keeps the list from before
+            .catch(() => null)
+            .finally(() =>
+                this._loading.set(this._loading().filter((_) => _ !== 'users')),
+            );
+        if (users && !signal.aborted) this._users.set(users);
     }
 
-    private async _loadBookings(spaces: ParkingSpace[]) {
-        this._bookings_request =
-            this._bookings_request ||
-            queryBookings({
+    private async _loadBookings(spaces: ParkingSpace[], signal: AbortSignal) {
+        const bookings = await queryBookings(
+            {
                 period_start: getUnixTime(startOfDay(Date.now())),
                 period_end: getUnixTime(endOfDay(Date.now())),
                 type: 'parking',
-            })
-                .catch(() => [])
-                .finally(() => (this._bookings_request = null));
-        const bookings = await this._bookings_request;
+            },
+            { signal },
+        );
+        if (signal.aborted) return;
         this._has_booking.set(bookings.length > 0);
         const booked_spaces = bookings
             .map((booking) =>

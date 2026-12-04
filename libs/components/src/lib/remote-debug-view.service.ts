@@ -14,7 +14,6 @@ import {
     readRemoteDebugModule,
     realtimeConnected,
     REMOTE_DEBUG_DEVICES,
-    remoteDebugOrgId,
     RemoteDebugSeenDevice,
     type ModuleHandle,
 } from '@placeos/common';
@@ -57,7 +56,7 @@ export class RemoteDebugViewService extends AsyncHandler {
     /** Find the driver again, for example after a failed read */
     public async load() {
         this._state.set('loading');
-        const mod = await readRemoteDebugModule(remoteDebugOrgId(this._org));
+        const mod = await readRemoteDebugModule(this._org);
         this.unsub('devices');
         this._module.set(mod ?? null);
         this._state.set(mod ? 'ready' : mod === null ? 'missing' : 'failed');

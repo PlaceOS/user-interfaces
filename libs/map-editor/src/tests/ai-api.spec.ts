@@ -260,6 +260,30 @@ describe('map AI client', () => {
             expect(slow.job_polls).toHaveLength(1);
         });
 
+        it('aborts the poll in flight when the signal aborts', async () => {
+            const controller = new AbortController();
+            let poll_signal: AbortSignal | undefined;
+            const transport: MapAiTransport = {
+                get: (_url, options) => {
+                    poll_signal = options?.signal;
+                    return new Promise((_resolve, reject) =>
+                        poll_signal?.addEventListener('abort', () =>
+                            reject(new Error('aborted')),
+                        ),
+                    );
+                },
+                post: async () => ({}),
+            };
+            const watch = watchJob('j', {
+                transport,
+                signal: controller.signal,
+                sleep: no_sleep,
+            });
+            controller.abort();
+            await expect(watch).rejects.toBeInstanceOf(WatchAbortedError);
+            expect(poll_signal?.aborted).toBe(true);
+        });
+
         it('times out when the job never finishes', async () => {
             let clock = 0;
             const transport = new FakeTransport({

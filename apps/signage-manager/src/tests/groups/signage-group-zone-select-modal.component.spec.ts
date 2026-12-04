@@ -51,7 +51,9 @@ describe('SignageGroupZoneSelectModalComponent', () => {
     it('lists the zones the group can be given', async () => {
         const component = await make();
 
-        expect(queryGroupZones).toHaveBeenCalledWith('');
+        expect(queryGroupZones).toHaveBeenCalledWith('', {
+            signal: expect.any(AbortSignal),
+        });
         expect(component.list.items().map((zone) => zone.id)).toEqual([
             'zone-1',
             'zone-2',

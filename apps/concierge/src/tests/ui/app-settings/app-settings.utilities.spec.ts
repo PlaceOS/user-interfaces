@@ -249,10 +249,13 @@ describe('application settings utilities', () => {
                 { default_route: 'default', use_region: true },
             );
 
-            expect(ts_client.metadata.show).toHaveBeenCalledWith({
-                id: 'org-1',
-                name: 'app_key',
-            });
+            expect(ts_client.metadata.show).toHaveBeenCalledWith(
+                {
+                    id: 'org-1',
+                    name: 'app_key',
+                },
+                expect.anything(),
+            );
             expect(layers).toEqual({
                 inherited: { default_route: 'parent-1', use_region: true },
                 stored: { default_route: 'zone-1' },

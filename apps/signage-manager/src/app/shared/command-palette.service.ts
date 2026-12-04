@@ -1,7 +1,7 @@
 import { Dialog, DialogRef } from '@angular/cdk/dialog';
 import { createGlobalPositionStrategy } from '@angular/cdk/overlay';
 import { inject, Injectable, Injector } from '@angular/core';
-import { i18n } from '@placeos/common';
+import { i18n, type RequestOptions } from '@placeos/common';
 import {
     playlist,
     type Playlist,
@@ -72,7 +72,11 @@ export class CommandPaletteService {
      * @param search Text to search for
      * @param limit Most results to return for each type
      */
-    public async searchAll(search: string, limit = 5) {
+    public async searchAll(
+        search: string,
+        limit = 5,
+        options: RequestOptions = {},
+    ) {
         const term = search.trim();
         if (!term || !this._context.canQueryLists()) {
             return EMPTY_SEARCH_RESULTS;
@@ -96,22 +100,29 @@ export class CommandPaletteService {
         const [displays, playlists, templates, zones, media] =
             await Promise.all([
                 settle(
-                    querySignageDisplays({ ...display_params, signage: true }),
+                    querySignageDisplays(
+                        { ...display_params, signage: true },
+                        options,
+                    ),
                 ),
-                settle(playlist.query(group_params).then(orThrowPage)),
+                settle(playlist.query(group_params, options).then(orThrowPage)),
                 this._context.templates_enabled()
                     ? settle(
                           signage_templates
-                              .query(group_params)
+                              .query(group_params, options)
                               .then(orThrowPage),
                       )
                     : Promise.resolve([] as SignageTemplate[]),
                 settle(
                     zones_v7
-                        .query({ ...group_params, tags: ['signage'] })
+                        .query({ ...group_params, tags: ['signage'] }, options)
                         .then(orThrowPage),
                 ),
-                settle(playlist_media.query(group_params).then(orThrowPage)),
+                settle(
+                    playlist_media
+                        .query(group_params, options)
+                        .then(orThrowPage),
+                ),
             ]);
         return { displays, playlists, templates, zones, media };
     }

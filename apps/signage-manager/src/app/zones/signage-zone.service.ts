@@ -11,9 +11,11 @@ import {
 } from '@angular/core';
 import {
     i18n,
+    jsonEqual,
     notifyError,
     notifySuccess,
     OrganisationService,
+    type RequestOptions,
 } from '@placeos/common';
 import {
     type Playlist,
@@ -61,11 +63,14 @@ export class SignageZoneService {
         search: string,
         parent_id = '',
         group_id = this._context.api_group_id_debounced.value(),
+        options: RequestOptions = {},
     ): QueryResponse<Zone> | null {
         if (!this._context.canQueryLists() || !search.trim()) {
             return null;
         }
-        if (parent_id) return this._queryChildZones(parent_id, search.trim());
+        if (parent_id) {
+            return this._queryChildZones(parent_id, search.trim(), options);
+        }
         return zones_v7
             .query(
                 this._context.groupQueryParams(
@@ -77,6 +82,7 @@ export class SignageZoneService {
                     },
                     group_id,
                 ),
+                options,
             )
             .then(orThrowPage);
     }
@@ -86,24 +92,35 @@ export class SignageZoneService {
         return (data || []).map(decodeEntityNames);
     }
 
-    private _queryChildZones(parent_id: string, q?: string) {
+    private _queryChildZones(
+        parent_id: string,
+        q?: string,
+        options: RequestOptions = {},
+    ) {
         return zones_v7
-            .query({
-                ...(q ? { q } : {}),
-                parent_id: [parent_id],
-                limit: 2500,
-                include_children_count: true,
-            })
+            .query(
+                {
+                    ...(q ? { q } : {}),
+                    parent_id: [parent_id],
+                    limit: 2500,
+                    include_children_count: true,
+                },
+                options,
+            )
             .then(orThrowPage);
     }
 
     /**
      * Zones of the debounced group, loaded again after each save. Empty when
      * the lists cannot be queried or when `load` gives no query. A failed
-     * query puts the resource in its error state.
+     * query puts the resource in its error state. `signal` cancels the
+     * query when the params change.
      */
     private _zoneResource(
-        load: (group_id: string) => QueryResponse<Zone> | null,
+        load: (
+            group_id: string,
+            signal: AbortSignal,
+        ) => QueryResponse<Zone> | null,
     ) {
         return resource({
             params: () => ({
@@ -112,10 +129,10 @@ export class SignageZoneService {
                 group_id: this._context.api_group_id_debounced.value(),
                 can_query: this._context.can_query_group_data(),
             }),
-            loader: async ({ params }): Promise<ZoneList> => {
+            loader: async ({ params, abortSignal }): Promise<ZoneList> => {
                 const query =
                     params.initialised && params.can_query
-                        ? load(params.group_id)
+                        ? load(params.group_id, abortSignal)
                         : null;
                 const result = await query;
                 return {
@@ -126,13 +143,14 @@ export class SignageZoneService {
         });
     }
 
-    private readonly _zone_list = this._zoneResource((group_id) =>
+    private readonly _zone_list = this._zoneResource((group_id, signal) =>
         zones_v7
             .query(
                 this._context.groupQueryParams(
                     { limit: 250, tags: ['signage'] },
                     group_id,
                 ),
+                { signal },
             )
             .then(orThrowPage),
     );
@@ -147,13 +165,14 @@ export class SignageZoneService {
         this._zone_list.hasValue() ? this._zone_list.value().total : null,
     );
 
-    private readonly _all_zone_list = this._zoneResource((group_id) =>
+    private readonly _all_zone_list = this._zoneResource((group_id, signal) =>
         zones_v7
             .query(
                 this._context.groupQueryParams(
                     { limit: 500, include_children_count: true },
                     group_id,
                 ),
+                { signal },
             )
             .then(orThrowPage),
     );
@@ -163,15 +182,18 @@ export class SignageZoneService {
 
     // A selected group has its own zones as roots, which the all zones list
     // already holds. "All groups" has the organisation zone as its root.
-    private readonly _org_root_list = this._zoneResource((group_id) =>
+    private readonly _org_root_list = this._zoneResource((group_id, signal) =>
         group_id
             ? null
             : zones_v7
-                  .query({
-                      limit: 500,
-                      include_children_count: true,
-                      parent_id: ['root'],
-                  })
+                  .query(
+                      {
+                          limit: 500,
+                          include_children_count: true,
+                          parent_id: ['root'],
+                      },
+                      { signal },
+                  )
                   .then(orThrowPage),
     );
     public readonly root_zones = computed(() => {
@@ -225,8 +247,17 @@ export class SignageZoneService {
             roots: this.root_zones,
             zones: this.all_zones,
             load_children: (parent_id: string) => this.zoneChildren(parent_id),
-            query_zones: (search: string, parent_id: string) =>
-                this.querySelectableZones(search, parent_id),
+            query_zones: (
+                search: string,
+                parent_id: string,
+                options?: RequestOptions,
+            ) =>
+                this.querySelectableZones(
+                    search,
+                    parent_id,
+                    undefined,
+                    options,
+                ),
         };
     }
 
@@ -284,19 +315,26 @@ export class SignageZoneService {
         this.zone_search_term,
         400,
     );
-    private readonly _zone_search_results = resource({
-        params: () => ({
+    // Compared by value, so a new object of the same selected zone does not
+    // search again
+    private readonly _zone_search_params = computed(
+        () => ({
             initialised: this._org.initialised(),
             can_query: this._context.can_query_group_data(),
             parent_id: this.selected_zone()?.id || '',
             group_id: this._context.api_group_id_debounced.value(),
             search: this._zone_search_debounced.value().trim(),
         }),
-        loader: async ({ params }) => {
+        { equal: jsonEqual },
+    );
+    private readonly _zone_search_results = resource({
+        params: () => this._zone_search_params(),
+        loader: async ({ params, abortSignal }) => {
             const result = await this.querySelectableZones(
                 params.search,
                 params.parent_id,
                 params.group_id,
+                { signal: abortSignal },
             )?.catch(() => null);
             return (result?.data || []).map(decodeEntityNames);
         },

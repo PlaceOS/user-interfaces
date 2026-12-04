@@ -56,7 +56,7 @@ describe('ExploreDesksService', () => {
             },
             MockProvider(OrganisationService, {
                 binding: vi.fn(() => 'sys-1'),
-                active_building: signal(new Building()),
+                active_building: signal(new Building({ id: 'bld-1' })),
                 initialised: signal(true),
                 levels: [],
                 buildings: [],

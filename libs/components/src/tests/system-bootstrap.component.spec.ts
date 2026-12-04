@@ -152,6 +152,7 @@ describe('SystemBootstrapComponent', () => {
         await vi.advanceTimersByTimeAsync(0);
         expect(client.systems.query).toHaveBeenCalledWith(
             expect.objectContaining({ q: 'Room', zone_id: ['org-1'] }),
+            { signal: expect.any(AbortSignal) },
         );
     });
 });

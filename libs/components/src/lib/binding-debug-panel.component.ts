@@ -12,7 +12,7 @@ import {
     signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AsyncHandler, HotkeysService } from '@placeos/common';
+import { AsyncHandler, HotkeysService, jsonEqual } from '@placeos/common';
 import { systems as systems_v7 } from '@placeos/ts-client';
 import { orThrow } from '@placeos/ts-client/compat';
 import {
@@ -886,25 +886,35 @@ export class BindingDebugPanelComponent extends AsyncHandler implements OnInit {
     public readonly open_values = signal<ReadonlySet<string>>(new Set());
     private readonly _refresh = signal(0);
 
-    private readonly _system_names = resource({
-        params: () => {
+    /**
+     * IDs of the systems in the open panel. A new binding or message for a
+     * known system does not load the names again
+     */
+    private readonly _system_ids = computed<string[] | undefined>(
+        () => {
             if (!this.show()) return undefined;
             return [
                 ...new Set([
                     ...binding_records().map((record) => record.system_id),
                     ...execute_messages().map((message) => message.system_id),
                 ]),
-            ];
+            ].sort();
         },
-        loader: async ({ params }) =>
+        { equal: jsonEqual },
+    );
+    private readonly _system_names = resource({
+        params: this._system_ids,
+        loader: async ({ params, abortSignal }) =>
             Object.fromEntries(
                 await Promise.all(
                     params.map(async (id) => {
                         if (!system_name_cache.has(id)) {
                             const system = await systems_v7
-                                .show({ sys_id: id })
+                                .show({ sys_id: id }, { signal: abortSignal })
                                 .then(orThrow)
                                 .catch(() => null);
+                            // An aborted load must not keep the ID as the name
+                            if (abortSignal.aborted) return [id, id] as const;
                             system_name_cache.set(
                                 id,
                                 system?.display_name || system?.name || id,

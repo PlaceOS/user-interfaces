@@ -382,6 +382,7 @@ describe('ReportsStateService', () => {
                 zones: 'z1',
                 limit: 200,
             }),
+            expect.anything(),
         );
         // The staff API sends numeric booking IDs
         expect(spectator.service.bookings().map((_) => `${_.id}`)).toEqual([
@@ -421,6 +422,7 @@ describe('ReportsStateService', () => {
                 period_end: getUnixTime(new Date('2026-04-06T11:59:59Z')),
                 type: 'parking',
             }),
+            expect.anything(),
         );
     });
 

@@ -12,9 +12,11 @@ import {
 } from '@angular/core';
 import {
     i18n,
+    jsonEqual,
     notifyError,
     notifySuccess,
     OrganisationService,
+    type RequestOptions,
     withTimeout,
 } from '@placeos/common';
 import {
@@ -103,6 +105,47 @@ export class SignageDisplayService {
     );
     public readonly displays_loading = this._display_list.loading;
     public readonly displays_has_more = this._display_list.has_more;
+    // Compared by value, so a new object of the same display does not
+    // load again
+    private readonly _selected_display_zones_params = computed(
+        () => {
+            const display = this.selected_display();
+            if (!display?.id || !this._context.canQueryLists())
+                return undefined;
+            return {
+                id: display.id,
+                zone_ids: display.zones,
+                group_id: this._context.api_group_id(),
+                change: this._context.data_change(),
+            };
+        },
+        { equal: jsonEqual },
+    );
+    // Compared by value, so a new object of the same zone does not load
+    // again
+    private readonly _selected_zone_displays_params = computed(
+        () => {
+            const id = this._zone_service.selected_zone()?.id;
+            if (!id || !this._context.canQueryLists()) return undefined;
+            return { id, change: this._context.data_change() };
+        },
+        { equal: jsonEqual },
+    );
+    // Compared by value, so a new object of the same display does not
+    // load again
+    private readonly _selected_display_template_mappings_params = computed(
+        () => {
+            const id = this.selected_display()?.id;
+            return this._context.templates_enabled() && id
+                ? {
+                      id,
+                      revision:
+                          this._template_service.template_mappings_revision(),
+                  }
+                : undefined;
+        },
+        { equal: jsonEqual },
+    );
     /** Whether the last page of displays failed to load */
     public readonly displays_error = this._display_list.error;
     /** Number of displays the server has for the current query */
@@ -139,12 +182,19 @@ export class SignageDisplayService {
             }
             this._display_list.reset(
                 initialised && can_query
-                    ? querySignageDisplays({
-                          ...this._context.orgZoneQueryParams({}, group_id),
-                          limit,
-                          signage: true,
-                          ...searchParam(search),
-                      })
+                    ? (signal) =>
+                          querySignageDisplays(
+                              {
+                                  ...this._context.orgZoneQueryParams(
+                                      {},
+                                      group_id,
+                                  ),
+                                  limit,
+                                  signage: true,
+                                  ...searchParam(search),
+                              },
+                              { signal },
+                          )
                     : null,
                 { keep_items: same_query },
             );
@@ -155,14 +205,20 @@ export class SignageDisplayService {
      * Paged queries for the picker modals, which search on their own without
      * disturbing the lists behind them. Null when the user may not query.
      */
-    public queryDisplays(search = ''): QueryResponse<System> | null {
+    public queryDisplays(
+        search = '',
+        options: RequestOptions = {},
+    ): QueryResponse<System> | null {
         if (!this._context.canQueryLists()) return null;
-        return querySignageDisplays({
-            ...this._context.orgZoneQueryParams({}),
-            limit: PAGE_SIZE,
-            signage: true,
-            ...searchParam(search),
-        });
+        return querySignageDisplays(
+            {
+                ...this._context.orgZoneQueryParams({}),
+                limit: PAGE_SIZE,
+                signage: true,
+                ...searchParam(search),
+            },
+            options,
+        );
     }
 
     public loadMoreDisplays() {
@@ -259,17 +315,7 @@ export class SignageDisplayService {
      * `all_zones` holds only the first 500 zones of the group.
      */
     private readonly _selected_display_zones = resource({
-        params: () => {
-            const display = this.selected_display();
-            if (!display?.id || !this._context.canQueryLists())
-                return undefined;
-            return {
-                id: display.id,
-                zone_ids: display.zones,
-                group_id: this._context.api_group_id(),
-                change: this._context.data_change(),
-            };
-        },
+        params: () => this._selected_display_zones_params(),
         loader: async ({ params, abortSignal }) => {
             // Users without admin rights may only query zones in a group, and
             // may not get the zones of a system. The zone index has no
@@ -310,20 +356,19 @@ export class SignageDisplayService {
      * holds only the pages loaded so far.
      */
     private readonly _selected_zone_displays = resource({
-        params: () => {
-            const id = this._zone_service.selected_zone()?.id;
-            if (!id || !this._context.canQueryLists()) return undefined;
-            return { id, change: this._context.data_change() };
-        },
-        loader: ({ params }) =>
+        params: () => this._selected_zone_displays_params(),
+        loader: ({ params, abortSignal }) =>
             queryAll(
-                querySignageDisplays({
-                    ...this._context.orgZoneQueryParams({
-                        limit: PAGE_SIZE,
-                        signage: true,
-                    }),
-                    zone_id: [params.id],
-                }),
+                querySignageDisplays(
+                    {
+                        ...this._context.orgZoneQueryParams({
+                            limit: PAGE_SIZE,
+                            signage: true,
+                        }),
+                        zone_id: [params.id],
+                    },
+                    { signal: abortSignal },
+                ),
             ),
     });
     public readonly selected_zone_displays = computed(() => {
@@ -347,20 +392,12 @@ export class SignageDisplayService {
      * count and the schedule. Empty when templates are off.
      */
     private readonly _selected_display_template_mappings = resource({
-        params: () => {
-            const id = this.selected_display()?.id;
-            return this._context.templates_enabled() && id
-                ? {
-                      id,
-                      revision:
-                          this._template_service.template_mappings_revision(),
-                  }
-                : undefined;
-        },
-        loader: ({ params }) =>
-            this._template_service.listTemplateMappings({
-                control_system_id: params.id,
-            }),
+        params: () => this._selected_display_template_mappings_params(),
+        loader: ({ params, abortSignal }) =>
+            this._template_service.listTemplateMappings(
+                { control_system_id: params.id },
+                { signal: abortSignal },
+            ),
     });
     public readonly selected_display_template_mappings = computed(() =>
         this._selected_display_template_mappings.hasValue()

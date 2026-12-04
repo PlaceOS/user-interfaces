@@ -114,6 +114,7 @@ describe('CommandPaletteService', () => {
             expect(results.zones.map(({ id }) => id)).toEqual(['z1', 'z2']);
             expect(zones.query).toHaveBeenCalledWith(
                 expect.objectContaining({ q: 'lobby', tags: ['signage'] }),
+                {},
             );
         });
 

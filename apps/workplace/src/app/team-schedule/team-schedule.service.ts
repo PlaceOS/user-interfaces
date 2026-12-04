@@ -89,6 +89,8 @@ export class TeamScheduleService {
     private _users: StaffUser[] = [];
     /** Number of the last booking load. A response for an old load is dropped */
     private _request_id = 0;
+    /** Aborts the bookings requests of the last member load */
+    private _members_controller?: AbortController;
 
     // Selection mode state
     public readonly select_mode = signal(false);
@@ -333,9 +335,11 @@ export class TeamScheduleService {
     constructor() {
         // Load the colleagues while a screen shows them, and their bookings
         // again when the week changes or the screen opens again
-        effect(() => {
+        effect((onCleanup) => {
             if (!this._active()) return;
             this._week_start();
+            // A week change or a closed screen aborts the bookings requests
+            onCleanup(() => this._members_controller?.abort());
             untracked(() =>
                 this._initialized
                     ? this._refreshBookings()
@@ -387,6 +391,9 @@ export class TeamScheduleService {
     /** Load the bookings of the colleagues for the selected week */
     private async _updateMembers() {
         const request_id = ++this._request_id;
+        this._members_controller?.abort();
+        const controller = new AbortController();
+        this._members_controller = controller;
         this.loading.set(true);
         try {
             // Favourites and team members are subsets of the colleagues.
@@ -399,9 +406,12 @@ export class TeamScheduleService {
                 this._users,
                 favorite_ids,
                 team_ids,
+                controller.signal,
             );
             // A newer load started. Do not show the bookings of an old week.
-            if (request_id !== this._request_id) return;
+            if (request_id !== this._request_id || controller.signal.aborted) {
+                return;
+            }
             this._team_members.set(team_members);
         } catch (error) {
             console.error('Error loading team schedule bookings:', error);
@@ -495,11 +505,12 @@ export class TeamScheduleService {
         return undefined;
     }
 
-    /** Build TeamMember objects with booking data for each user */
+    /** Build TeamMember objects with booking data for each user. `signal` aborts the requests */
     private async _buildTeamMembers(
         users: StaffUser[],
         favorite_ids: Set<string>,
         team_ids: Set<string>,
+        signal?: AbortSignal,
     ): Promise<TeamMember[]> {
         const week_days = this.week_days();
         const building = this._org.building;
@@ -514,12 +525,15 @@ export class TeamScheduleService {
             users,
             COLLEAGUE_REQUEST_LIMIT,
             (user) =>
-                queryBookings({
-                    email: user.email,
-                    type: 'desk',
-                    period_start: getUnixTime(week_start),
-                    period_end: getUnixTime(week_end),
-                }).catch(() => [] as Booking[]),
+                queryBookings(
+                    {
+                        email: user.email,
+                        type: 'desk',
+                        period_start: getUnixTime(week_start),
+                        period_end: getUnixTime(week_end),
+                    },
+                    { signal },
+                ).catch(() => [] as Booking[]),
         );
 
         // Build team members with their booking data

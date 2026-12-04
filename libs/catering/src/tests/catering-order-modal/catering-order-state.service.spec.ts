@@ -209,6 +209,17 @@ describe('CateringOrderStateService', () => {
             expect(spectator.service.filters().caterer).toBe('Deli');
         });
 
+        it('should not load again for a refresh of the same building', async () => {
+            vi.mocked(ts_client.metadata.show).mockClear();
+            await loadFor([item('1')]);
+            active_building.set({ id: 'bld-1' });
+            TestBed.tick();
+            await flush();
+
+            expect(loadMenu).toHaveBeenCalledTimes(1);
+            expect(ts_client.metadata.show).toHaveBeenCalledTimes(1);
+        });
+
         it('should ignore a slow response from an older load', async () => {
             let resolveOld: (items: CateringItem[]) => void = () => undefined;
             loadMenu.mockReturnValueOnce(

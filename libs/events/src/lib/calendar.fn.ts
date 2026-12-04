@@ -1,4 +1,4 @@
-import { Calendar, Space } from '@placeos/common';
+import { Calendar, Space, type RequestOptions } from '@placeos/common';
 import { orThrow } from '@placeos/ts-client/compat';
 import {
     calendars,
@@ -69,9 +69,10 @@ export async function queryCalendars(): Promise<Calendar[]> {
 /** List room calendars for available spaces based on the given query */
 export async function queryCalendarAvailability(
     q: CalendarAvailabilityQueryParams,
+    options: RequestOptions = {},
 ): Promise<Calendar[]> {
     const list = await calendars
-        .availability(availabilityQuery(q))
+        .availability(availabilityQuery(q), { signal: options.signal })
         .then(orThrow);
     // The API sends 204 without data when no calendar matches
     return (list || []).map(toCalendar);
@@ -93,16 +94,22 @@ const calendarsToSpaces = (list: Calendar[], org?: OrganisationService) =>
 /** Busy times of the given calendars, as the API sends them */
 export async function queryUserFreeBusy(
     q: CalendarAvailabilityQueryParams,
+    options: RequestOptions = {},
 ): Promise<readonly CalendarsAvailability[]> {
-    return calendars.freeBusy(availabilityQuery(q)).then(orThrow);
+    return calendars
+        .freeBusy(availabilityQuery(q), { signal: options.signal })
+        .then(orThrow);
 }
 
 /** List room calendars for available spaces based on the given query */
 export async function querySpaceFreeBusy(
     q: CalendarAvailabilityQueryParams,
     org?: OrganisationService,
+    options: RequestOptions = {},
 ): Promise<Space[]> {
-    const list = await calendars.freeBusy(availabilityQuery(q)).then(orThrow);
+    const list = await calendars
+        .freeBusy(availabilityQuery(q), { signal: options.signal })
+        .then(orThrow);
     return calendarsToSpaces(list.map(toCalendar), org);
 }
 
@@ -112,7 +119,10 @@ export async function querySpaceFreeBusy(
  */
 export async function queryCalendarPermission(
     user_email: string,
+    options: RequestOptions = {},
 ): Promise<CalendarPermission> {
-    const data = await calendars.checkPermission({ user_email }).then(orThrow);
+    const data = await calendars
+        .checkPermission({ user_email }, { signal: options.signal })
+        .then(orThrow);
     return { can_edit: data.can_edit, has_access: false, role: '' };
 }

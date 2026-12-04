@@ -48,7 +48,9 @@ describe('MediaSelectModalComponent', () => {
         fixture.detectChanges();
         await flush();
 
-        expect(queryMedia).toHaveBeenCalledWith('');
+        expect(queryMedia).toHaveBeenCalledWith('', {
+            signal: expect.any(AbortSignal),
+        });
         expect(fixture.componentInstance.isSelected(welcome)).toBe(true);
         expect(
             fixture.componentInstance.list.items().map((item) => item.id),

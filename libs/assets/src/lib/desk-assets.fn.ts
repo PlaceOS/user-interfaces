@@ -1,4 +1,4 @@
-import { Desk, jsonRecord } from '@placeos/common';
+import { Desk, jsonRecord, type RequestOptions } from '@placeos/common';
 import {
     type Asset,
     assets as assets_v7,
@@ -25,26 +25,37 @@ export function resolveDeskTypeId(): Promise<string> {
 }
 
 /** Query desk assets for one level. */
-export async function queryDeskAssets(zone_id: string): Promise<Asset[]> {
-    return queryDeskAssetsForZones([zone_id]);
+export async function queryDeskAssets(
+    zone_id: string,
+    options: RequestOptions = {},
+): Promise<Asset[]> {
+    return queryDeskAssetsForZones([zone_id], options);
 }
 
 /** Query desk assets for multiple levels. */
 export async function queryDeskAssetsForZones(
     zone_ids: string[],
+    options: RequestOptions = {},
 ): Promise<Asset[]> {
     if (!zone_ids.length) return [];
-    return queryTypeAssetsForZones(await resolveDeskTypeId(), zone_ids);
+    return queryTypeAssetsForZones(
+        await resolveDeskTypeId(),
+        zone_ids,
+        options,
+    );
 }
 
 /**
  * Query the desk assets within a building or region. Desk assets list every
  * zone they are in (org, region, building and level) in `zones`.
  */
-export async function queryDeskAssetsInZone(zone_id: string): Promise<Asset[]> {
+export async function queryDeskAssetsInZone(
+    zone_id: string,
+    options: RequestOptions = {},
+): Promise<Asset[]> {
     // an empty `zones` filter is not a scope, e.g. the building is not loaded
     if (!zone_id) return [];
-    return queryTypeAssetsInZone(await resolveDeskTypeId(), zone_id);
+    return queryTypeAssetsInZone(await resolveDeskTypeId(), zone_id, options);
 }
 
 /**

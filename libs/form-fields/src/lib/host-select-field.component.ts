@@ -1,19 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, resource, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { ControlValueAccessor, FormsModule } from '@angular/forms';
-import {
-    Calendar,
-    currentUser,
-    StaffUser,
-    unique,
-    User,
-} from '@placeos/common';
+import { currentUser, StaffUser, unique, User } from '@placeos/common';
 import { provideValueAccessor } from '@placeos/common/value-accessor';
 import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
 import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
 import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
-import { queryCalendars } from 'libs/events/src/lib/calendar.fn';
+import { CalendarService } from 'libs/events/src/lib/calendar.service';
 
 @Component({
     selector: 'host-select-field',
@@ -57,12 +51,13 @@ import { queryCalendars } from 'libs/events/src/lib/calendar.fn';
 })
 export class HostSelectFieldComponent implements ControlValueAccessor {
     public readonly item = signal<User | null>(null);
-    private readonly _calendars = resource({
-        params: () => true,
-        loader: () => queryCalendars().catch(() => [] as Calendar[]),
-    });
+    /**
+     * Shares the calendar list with the event form, so the field does not
+     * request the calendars again.
+     */
+    private readonly _calendar = inject(CalendarService);
     public readonly users = computed(() => {
-        const list = this._calendars.value() ?? [];
+        const list = this._calendar.calendar_list();
         const mapped = list
             .filter((_) => _.can_edit)
             .map((_) =>
@@ -79,6 +74,10 @@ export class HostSelectFieldComponent implements ControlValueAccessor {
 
     private _onChange: (_: User) => void;
     private _onTouch: (_: User) => void;
+
+    constructor() {
+        this._calendar.loadCalendars();
+    }
 
     /**
      * Update the form field value

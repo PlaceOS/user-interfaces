@@ -259,15 +259,28 @@ describe('SupportGroupsService', () => {
     it("loads the user's support groups and works in the first", async () => {
         create();
         await settle();
-        expect(groups_v7.current).toHaveBeenCalledWith({
-            subsystem: 'support',
-        });
+        expect(groups_v7.current).toHaveBeenCalledWith(
+            { subsystem: 'support' },
+            { signal: expect.any(AbortSignal) },
+        );
         expect(service.groups().map(({ group }) => group.id)).toEqual([
             'g1',
             'g2',
         ]);
         expect(service.group_id()).toBe('g1');
         expect(localStorage.getItem(STORAGE_KEY)).toBe('g1');
+    });
+
+    // The user loads again at 2 s and 10 s. The new user object has the
+    // same email and role, so it must not load the groups again.
+    it('does not load the groups again when the same user reloads', async () => {
+        create();
+        await settle();
+
+        signIn();
+        await settle();
+
+        expect(groups_v7.current).toHaveBeenCalledTimes(1);
     });
 
     it('keeps the group saved from last time', async () => {
@@ -299,6 +312,7 @@ describe('SupportGroupsService', () => {
         await settle();
         expect(zones_v7.query).toHaveBeenCalledWith(
             expect.objectContaining({ group_id: 'g1', descendants: true }),
+            { signal: expect.any(AbortSignal) },
         );
         const scope = service.scope();
         expect([...scope.reachable]).toEqual(['bld-1', 'lvl-1']);
@@ -349,7 +363,10 @@ describe('SupportGroupsService', () => {
         create();
         await settle();
         // The query has no subsystem filter, so the service filters
-        expect(groups_v7.query).toHaveBeenCalledWith({ limit: 200 });
+        expect(groups_v7.query).toHaveBeenCalledWith(
+            { limit: 200 },
+            { signal: expect.any(AbortSignal) },
+        );
         expect(service.groups().map(({ group }) => group.id)).toEqual([
             'all-1',
             'all-2',

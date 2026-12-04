@@ -678,6 +678,7 @@ describe('SignageTemplateService', () => {
         expect(mappings[0].template_details.id).toBe('template-1');
         expect(signage_template_mappings.query).toHaveBeenCalledWith(
             expect.objectContaining({ zone_id: 'zone-1' }),
+            {},
         );
     });
 
@@ -1008,6 +1009,7 @@ describe('SignageTemplateService', () => {
                 TestBed.flushEffects();
                 expect(signage_templates.query).toHaveBeenLastCalledWith(
                     expect.objectContaining({ q: 'bulk-19' }),
+                    { signal: expect.any(AbortSignal) },
                 );
             });
             await vi.waitFor(() =>

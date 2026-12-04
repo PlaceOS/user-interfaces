@@ -1,6 +1,7 @@
 import {
     Component,
     computed,
+    DestroyRef,
     inject,
     Injector,
     input,
@@ -422,6 +423,8 @@ export class MeetingFormDetailsComponent extends AsyncHandler {
     public readonly form = input<EventFormService['form']>(undefined);
     public readonly checking_permission = signal(false);
     public readonly permission_error = signal('');
+    /** Aborts the calendar permission check in progress */
+    private _permission_check: AbortController | null = null;
 
     public readonly minimum_duration = 30;
 
@@ -465,6 +468,7 @@ export class MeetingFormDetailsComponent extends AsyncHandler {
             },
             this._injector,
         );
+        inject(DestroyRef).onDestroy(() => this._permission_check?.abort());
     }
 
     private _setOrganiserTimezone(user: User) {
@@ -484,16 +488,29 @@ export class MeetingFormDetailsComponent extends AsyncHandler {
      * Native bookings do not write to calendars, so they skip this check.
      */
     private async _checkCalendarPermission(user: User) {
+        // A new host replaces the check in progress
+        this._permission_check?.abort();
+        this._permission_check = null;
+        this.checking_permission.set(false);
         if (!user?.email || !this.can_book_for_anyone()) return;
         if (this._use_bookings()) return;
         const current = currentUser();
         if (user.email.toLowerCase() === current?.email?.toLowerCase()) return;
         this.permission_error.set('');
         const checked_email = user.email;
+        const controller = new AbortController();
+        this._permission_check = controller;
         this.checking_permission.set(true);
         try {
-            const permission = await queryCalendarPermission(checked_email);
-            if (this.model()?.organiser?.email !== checked_email) return;
+            const permission = await queryCalendarPermission(checked_email, {
+                signal: controller.signal,
+            });
+            if (
+                controller.signal.aborted ||
+                this.model()?.organiser?.email !== checked_email
+            ) {
+                return;
+            }
             const can_book =
                 (permission.has_access &&
                     ALLOWED_CALENDAR_ROLES.includes(permission.role)) ||
@@ -505,13 +522,18 @@ export class MeetingFormDetailsComponent extends AsyncHandler {
                 this._resetHostToCurrentUser();
             }
         } catch (_) {
-            if (this.model()?.organiser?.email !== checked_email) return;
+            if (
+                controller.signal.aborted ||
+                this.model()?.organiser?.email !== checked_email
+            ) {
+                return;
+            }
             this.permission_error.set(
                 `You don't have permission to book on behalf of the user "${checked_email}", please select a user which has shared their calendar with Edit or Delegate permissions.`,
             );
             this._resetHostToCurrentUser();
         } finally {
-            this.checking_permission.set(false);
+            if (!controller.signal.aborted) this.checking_permission.set(false);
         }
     }
 

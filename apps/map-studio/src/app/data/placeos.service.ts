@@ -8,13 +8,20 @@ import {
     toJsonValue,
     token,
     withTimeout,
+    type RequestOptions,
 } from '@placeos/common';
-import { metadata as metadata_v7 } from '@placeos/ts-client';
+import {
+    browserEnvironment,
+    metadata as metadata_v7,
+    type AuthEnvironment,
+} from '@placeos/ts-client';
 import { CallFailed, orThrow } from '@placeos/ts-client/compat';
 
 import type { Floorplan } from './types';
 
 const SETTINGS_KEY = 'MAP_BUILDER.placeos';
+/** Path of the authority of the domain, relative to the page origin */
+const AUTHORITY_PATH = '/auth/authority';
 const FLOORPLAN_METADATA_KEY = 'map-studio';
 const PLACEOS_REQUEST_TIMEOUT = 10 * 1000;
 const HANDOFF_MIN_DELAY_MS = 30 * 1000;
@@ -48,6 +55,31 @@ export function withoutLocalFields(
  * @param send `fetch`, or `placeFetch` for a request with the session
  * credential
  */
+/**
+ * The browser environment of the login session, with the authority that
+ * `init` already loaded. The session reads it from there, so the page does
+ * not request `/auth/authority` two times. Later reads of the authority, such
+ * as after a token renewal fails, go to the server.
+ */
+function environmentWithAuthority(body: string): AuthEnvironment {
+    const environment = browserEnvironment();
+    let preloaded: string | null = body;
+    return {
+        ...environment,
+        fetch: (url, init) => {
+            if (preloaded === null || url !== AUTHORITY_PATH) {
+                return environment.fetch(url, init);
+            }
+            const response = new Response(preloaded, {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' },
+            });
+            preloaded = null;
+            return Promise.resolve(response);
+        },
+    };
+}
+
 function fetchWithDeadline<T>(
     input: string,
     init: RequestInit,
@@ -55,6 +87,13 @@ function fetchWithDeadline<T>(
     send: (input: string, init: RequestInit) => Promise<Response> = fetch,
 ): Promise<T> {
     const controller = new AbortController();
+    // The signal of the caller also cancels the request
+    const caller_signal = init.signal;
+    if (caller_signal?.aborted) controller.abort();
+    caller_signal?.addEventListener('abort', () => controller.abort(), {
+        once: true,
+        signal: controller.signal,
+    });
     const request = send(input, { ...init, signal: controller.signal }).then(
         read,
     );
@@ -223,12 +262,12 @@ export class PlaceOSService {
      * flow if an authority is available on the current origin.
      */
     public async init(): Promise<void> {
-        const resolved = await fetchWithDeadline(
-            '/auth/authority',
+        const body = await fetchWithDeadline(
+            AUTHORITY_PATH,
             { credentials: 'same-origin' },
-            (resp) => resp.ok,
-        ).catch(() => false);
-        if (!resolved) return this._mode.set('manual');
+            (resp) => (resp.ok ? resp.text() : null),
+        ).catch(() => null);
+        if (body === null) return this._mode.set('manual');
         // Not `setupPlace`: Map Studio has no mock mode, and it asks the
         // opener for a token before it sends the user to the login page.
         const { session } = startPlaceClient({
@@ -236,6 +275,7 @@ export class PlaceOSService {
             mock: false,
             headers: {},
             auth: {
+                environment: environmentWithAuthority(body),
                 redirect_uri: new URL(
                     'oauth-resp.html',
                     document.baseURI,
@@ -388,12 +428,23 @@ export class PlaceOSService {
 
     // ── Zones ───────────────────────────────────────────────────────────────
 
-    /** Every matching zone, reading one page after another */
-    public getZones(tags?: string, parent_id?: string): Promise<PlaceOSZone[]> {
-        return this._requestAll<PlaceOSZone>('/zones', {
-            ...(tags ? { tags } : {}),
-            ...(parent_id ? { parent_id } : {}),
-        });
+    /**
+     * Every matching zone, reading one page after another. `options.signal`
+     * cancels the requests.
+     */
+    public getZones(
+        tags?: string,
+        parent_id?: string,
+        options: RequestOptions = {},
+    ): Promise<PlaceOSZone[]> {
+        return this._requestAll<PlaceOSZone>(
+            '/zones',
+            {
+                ...(tags ? { tags } : {}),
+                ...(parent_id ? { parent_id } : {}),
+            },
+            options,
+        );
     }
 
     public async getActiveOrganisation(): Promise<PlaceOSZone | null> {
@@ -532,14 +583,20 @@ export class PlaceOSService {
 
     // ── Systems ─────────────────────────────────────────────────────────────
 
+    /** Every matching system. `options.signal` cancels the requests. */
     public getSystems(
         zone_id?: string,
         bookable?: boolean,
+        options: RequestOptions = {},
     ): Promise<PlaceOSSystem[]> {
-        return this._requestAll<PlaceOSSystem>('/systems', {
-            ...(zone_id ? { zone_id } : {}),
-            ...(bookable === undefined ? {} : { bookable: `${bookable}` }),
-        });
+        return this._requestAll<PlaceOSSystem>(
+            '/systems',
+            {
+                ...(zone_id ? { zone_id } : {}),
+                ...(bookable === undefined ? {} : { bookable: `${bookable}` }),
+            },
+            options,
+        );
     }
 
     public updateSystem(
@@ -650,14 +707,19 @@ export class PlaceOSService {
     private async _requestAll<T>(
         path: string,
         params: Record<string, string>,
+        { signal }: RequestOptions = {},
     ): Promise<T[]> {
         const items: T[] = [];
         for (let page = 0; page < PAGE_LIMIT; page++) {
-            const results = await this._request<T[]>(path, {
-                ...params,
-                limit: `${PAGE_SIZE}`,
-                offset: `${page * PAGE_SIZE}`,
-            });
+            const results = await this._request<T[]>(
+                path,
+                {
+                    ...params,
+                    limit: `${PAGE_SIZE}`,
+                    offset: `${page * PAGE_SIZE}`,
+                },
+                { signal },
+            );
             items.push(...results);
             if (results.length < PAGE_SIZE) break;
         }

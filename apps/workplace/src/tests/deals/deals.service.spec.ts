@@ -72,10 +72,10 @@ describe('DealsService', () => {
         TestBed.flushEffects();
         await wait(10);
 
-        expect(ts_client.metadata.show).toHaveBeenCalledWith({
-            id: 'bld-1',
-            name: 'deals-n-offers',
-        });
+        expect(ts_client.metadata.show).toHaveBeenCalledWith(
+            { id: 'bld-1', name: 'deals-n-offers' },
+            { signal: expect.any(AbortSignal) },
+        );
         expect(spectator.service.deals()).toEqual(deals);
         expect(spectator.service.loading()).toBe(false);
     });

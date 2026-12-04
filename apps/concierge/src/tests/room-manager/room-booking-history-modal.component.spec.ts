@@ -107,6 +107,7 @@ describe('RoomBookingHistoryModalComponent', () => {
         expect(spectator.component.expanded()['e1']).toBe(true);
         expect(events.history).toHaveBeenCalledWith(
             expect.objectContaining({ system_ids: 'sys-1' }),
+            expect.anything(),
         );
         expect(spectator.component.histories()['e1'].map((c) => c.id)).toEqual([
             'c2',

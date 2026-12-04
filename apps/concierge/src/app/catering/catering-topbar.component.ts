@@ -281,9 +281,12 @@ export class CateringTopbarComponent extends AsyncHandler implements OnInit {
                 const level = this._org.levelWithID(zones);
                 this.zones.set(zones);
                 if (!level) return;
-                this._org.building = this._org.buildings.find(
-                    (bld) => bld.id === level.parent_id,
-                );
+                // Setting the same building again reapplies its settings
+                if (level.parent_id !== this._org.building?.id) {
+                    this._org.building = this._org.buildings.find(
+                        (bld) => bld.id === level.parent_id,
+                    );
+                }
             }),
         );
         this.subscription(

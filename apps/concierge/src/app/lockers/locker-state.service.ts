@@ -19,6 +19,7 @@ import {
 } from '@placeos/assets';
 import {
     approveBooking,
+    type BookingsQueryParams,
     Locker,
     LockerBank,
     lockerBankFromAsset,
@@ -34,6 +35,7 @@ import {
     AsyncHandler,
     Booking,
     i18n,
+    jsonEqual,
     nextValueFrom,
     notifyError,
     notifyInfo,
@@ -169,13 +171,14 @@ export class LockerStateService extends AsyncHandler {
             region: this._org.active_region()?.id,
             change: this._change(),
         }),
-        loader: async ({ params }) => {
+        loader: async ({ params, abortSignal }) => {
             const scope_id = this._settings.get('app.use_region')
                 ? params.region
                 : params.building;
             if (!scope_id) return [] as LockerBank[];
             const assets = await queryLockerBankAssetsForZones(
                 this._lockerZoneIds(scope_id),
+                { signal: abortSignal },
             );
             return unique(assets, 'id').map(lockerBankFromAsset);
         },
@@ -209,14 +212,16 @@ export class LockerStateService extends AsyncHandler {
                 : undefined;
         },
         defaultValue: [] as Locker[],
-        loader: async ({ params }) => {
+        loader: async ({ params, abortSignal }) => {
             const scope_id = this._settings.get('app.use_region')
                 ? params.region
                 : params.building;
             if (!scope_id) return [] as Locker[];
             const banks = params.banks;
             const assets = unique(
-                await queryLockerAssetsForZones(this._lockerZoneIds(scope_id)),
+                await queryLockerAssetsForZones(this._lockerZoneIds(scope_id), {
+                    signal: abortSignal,
+                }),
                 'id',
             );
             const lockers = assets.map((_) => lockerFromAsset(_, banks));
@@ -320,11 +325,13 @@ export class LockerStateService extends AsyncHandler {
 
     private _all_zones_keys = ['All', -1, '-1'];
     /** Query for the first page of bookings for the active filters */
-    private _first_page: (() => QueryResponse<Booking>) | null = null;
-    /** Query for the next page of bookings */
+    private _first_page: BookingsQueryParams | null = null;
+    /** Query for the next page of bookings. Uses the signal of the first page. */
     private _next_page_fn: (() => QueryResponse<Booking> | null) | null = null;
     /** Token used to discard responses from superseded page loads */
     private _load_token = 0;
+    /** Cancels the page requests of the last first page load */
+    private _page_controller: AbortController | null = null;
     /** Params of the first page query, and of the bookings that loaded */
     private _first_page_params: unknown = null;
     private _bookings_loaded_for: unknown = null;
@@ -364,18 +371,25 @@ export class LockerStateService extends AsyncHandler {
             const { filters, loaded } = params;
             if (!loaded) return;
             untracked(() => {
-                this._first_page = this._buildFirstPage(filters);
-                this._next_page_fn = this._first_page;
+                const query = this._buildFirstPage(filters);
+                const same_query =
+                    jsonEqual(query, this._first_page) && !this._load_error();
+                // The loaded bookings are also for the new params
+                if (this._bookings_loaded_for === this._first_page_params) {
+                    this._bookings_loaded_for = same_query ? params : null;
+                }
                 this._first_page_params = params;
+                // The params changed and changed back, so the query is the
+                // same. Keep the bookings of the last load.
+                if (same_query) return;
+                this._first_page = query;
                 this._loadPage(true);
             });
         });
     }
 
-    /** Build the first page query function for the given filters */
-    private _buildFirstPage(
-        filters: LockerFilters,
-    ): () => QueryResponse<Booking> {
+    /** Build the first page query for the given filters */
+    private _buildFirstPage(filters: LockerFilters): BookingsQueryParams {
         const date = filters.date || Date.now();
         const period_start = buildingDayStart(date, this.timezone);
         const period_end = buildingDayEnd(date, this.timezone);
@@ -386,23 +400,32 @@ export class LockerStateService extends AsyncHandler {
                     ? [this._org.region.id]
                     : [this._org.building.id]
                 : filters.zones;
-        return () =>
-            queryPagedBookings({
-                period_start: getUnixTime(period_start),
-                period_end: getUnixTime(period_end),
-                type: 'locker',
-                zones: zones.join(','),
-                include_checked_out: true,
-                limit: 200,
-            });
+        return {
+            period_start: getUnixTime(period_start),
+            period_end: getUnixTime(period_end),
+            type: 'locker',
+            zones: zones.join(','),
+            include_checked_out: true,
+            limit: 200,
+        };
     }
 
     /**
      * Load a page of locker bookings, either resetting the list or appending
      * the next page. Stale responses are discarded if a newer load started.
+     * A reset cancels the requests of the last reset and its next pages.
      */
     private async _loadPage(reset: boolean) {
-        const fetch = reset ? this._first_page : this._next_page_fn;
+        if (reset) {
+            this._page_controller?.abort();
+            this._page_controller = new AbortController();
+        }
+        const controller = this._page_controller;
+        const query = this._first_page;
+        const fetch = reset
+            ? query &&
+              (() => queryPagedBookings(query, { signal: controller.signal }))
+            : this._next_page_fn;
         if (!fetch) {
             if (reset) {
                 this._bookings_state.set({
@@ -460,6 +483,16 @@ export class LockerStateService extends AsyncHandler {
     /** Reload the first page of bookings with the current filters. */
     public refresh() {
         this._loadPage(true);
+    }
+
+    /**
+     * Reload the bookings of an earlier visit to the page. Does nothing on
+     * the first visit, because the filters load the bookings then.
+     */
+    public refreshLoaded() {
+        if (this._bookings_loaded_for !== null || this._load_error()) {
+            this.refresh();
+        }
     }
 
     public viewLockerBank(bank: LockerBank) {

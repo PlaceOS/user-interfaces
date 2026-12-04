@@ -306,6 +306,7 @@ describe('SiteAttendanceReportService', () => {
                 type: 'desk',
                 include_checked_out: true,
             }),
+            expect.anything(),
         );
         expect(staff_bookings.query).toHaveBeenCalledWith(
             expect.objectContaining({
@@ -314,6 +315,7 @@ describe('SiteAttendanceReportService', () => {
                 include_checked_out: true,
                 limit: 200,
             }),
+            expect.anything(),
         );
         expect(report.total_attendance).toBe(9);
         expect(report.total_bookings).toBe(6);
@@ -587,20 +589,27 @@ describe('SiteAttendanceReportService', () => {
                 type: 'desk',
                 include_checked_out: true,
             }),
+            expect.anything(),
         );
         expect(staff_bookings.query).not.toHaveBeenCalledWith(
             expect.objectContaining({ type: 'visitor' }),
         );
         // parking disabled -> parking asset lookup never runs
         expect(ts_client_mod.assets.query).not.toHaveBeenCalled();
-        expect(ts_client_mod.metadata.show).toHaveBeenCalledWith({
-            id: 'level-1',
-            name: 'desks',
-        });
-        expect(ts_client_mod.metadata.show).toHaveBeenCalledWith({
-            id: 'level-2',
-            name: 'desks',
-        });
+        expect(ts_client_mod.metadata.show).toHaveBeenCalledWith(
+            {
+                id: 'level-1',
+                name: 'desks',
+            },
+            expect.anything(),
+        );
+        expect(ts_client_mod.metadata.show).toHaveBeenCalledWith(
+            {
+                id: 'level-2',
+                name: 'desks',
+            },
+            expect.anything(),
+        );
         expect(ts_client_mod.metadata.show).not.toHaveBeenCalledWith({
             id: expect.any(String),
             name: 'lockers-spaces',

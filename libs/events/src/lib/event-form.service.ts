@@ -28,6 +28,7 @@ import {
     getInvalidSignalFields,
     i18n,
     isEmptyUser,
+    jsonEqual,
     notifyError,
     notifyWarn,
     onFieldChange,
@@ -171,7 +172,6 @@ export class EventFormService extends AsyncHandler {
     private readonly _loaded_space_lists = signal<Record<string, Space[]>>({});
     /** Bookable room lists loaded during the current selection session. */
     public readonly loaded_space_lists = this._loaded_space_lists.asReadonly();
-    private _availability_requests = new Map<string, Promise<boolean[]>>();
     private _form_ref = generateEventForm(
         undefined,
         this._settings,
@@ -262,21 +262,32 @@ export class EventFormService extends AsyncHandler {
     public readonly filters = this._filters.asReadonly();
     public readonly last_success = signal<CalendarEvent | null>(null);
 
+    /**
+     * IDs of the active buildings. A new building list with the same IDs
+     * does not load the rules again.
+     */
+    private readonly _building_ids = computed<string[]>(
+        () => this._org.building_list().map((bld) => bld.id),
+        { equal: jsonEqual },
+    );
     /** Booking rules for the active buildings, grouped by building id */
     private readonly _booking_rules_resource = resource({
         params: () => {
             if (!this._network_active() || !this._requests_ready()) {
                 return undefined;
             }
-            const list = this._org.building_list();
-            return list.length ? list.map((bld) => bld.id) : undefined;
+            const ids = this._building_ids();
+            return ids.length ? ids : undefined;
         },
-        loader: ({ params: ids }) => {
+        loader: ({ params: ids, abortSignal }) => {
             this.addLoadingTag(Tags.BookingRules);
             return Promise.all(
                 ids.map((id) =>
                     metadata
-                        .show({ id, name: 'room_booking_rules' })
+                        .show(
+                            { id, name: 'room_booking_rules' },
+                            { signal: abortSignal },
+                        )
                         .then(orThrow)
                         .then((data) => data['room_booking_rules'])
                         .then((_) => ({
@@ -365,9 +376,9 @@ export class EventFormService extends AsyncHandler {
             this._network_active() && this._requests_ready()
                 ? this._org.organisation?.id || undefined
                 : undefined,
-        loader: ({ params: id }) =>
+        loader: ({ params: id, abortSignal }) =>
             metadata
-                .show({ id, name: 'room_alerts' })
+                .show({ id, name: 'room_alerts' }, { signal: abortSignal })
                 .then(orThrow)
                 .then((data) => data['room_alerts'])
                 .then((r) => r.details as Record<string, [string, string]>)
@@ -423,15 +434,31 @@ export class EventFormService extends AsyncHandler {
         });
     });
 
-    /** Params driving the available space calculation */
-    private readonly _available_params = computed(() => ({
-        spaces: this.filtered_spaces(),
-        rules: this.booking_rules(),
-        // Booking rules can depend on the current user's groups
-        groups: user_group_names(),
-        event: this._event(),
-        options: this._options(),
-    }));
+    /**
+     * Params driving the available space calculation. The params change only
+     * when a value changes, not when a signal gives a new copy of the same
+     * value, e.g. the filtered list after a settings change.
+     */
+    private readonly _available_params = computed(
+        () => ({
+            spaces: this.filtered_spaces(),
+            rules: this.booking_rules(),
+            // Booking rules can depend on the current user's groups
+            groups: user_group_names(),
+            event: this._event(),
+            options: this._options(),
+        }),
+        {
+            equal: (a, b) =>
+                a.event === b.event &&
+                a.spaces.length === b.spaces.length &&
+                a.spaces.every((space, i) => space === b.spaces[i]) &&
+                jsonEqual(
+                    [a.rules, a.groups, a.options],
+                    [b.rules, b.groups, b.options],
+                ),
+        },
+    );
     /** Debounced params to coalesce rapid form and filter changes */
     private readonly _available_params_debounced = debounced(
         this._available_params,
@@ -452,10 +479,19 @@ export class EventFormService extends AsyncHandler {
             }
             return this._available_params_debounced.value();
         },
-        loader: ({ params: { spaces, rules, event, options } }) => {
+        loader: ({
+            params: { spaces, rules, event, options },
+            abortSignal,
+        }) => {
             if (!spaces.length) return Promise.resolve([] as Space[]);
             this.addLoadingTag(Tags.Availability);
-            return this._computeAvailableSpaces(spaces, rules, event, options)
+            return this._computeAvailableSpaces(
+                spaces,
+                rules,
+                event,
+                options,
+                abortSignal,
+            )
                 .catch(() => [] as Space[])
                 .finally(() => this.removeLoadingTag(Tags.Availability));
         },
@@ -631,43 +667,33 @@ export class EventFormService extends AsyncHandler {
         return request;
     }
 
+    /** Availability of the spaces `ids`. `signal` aborts the request */
     private _queryAvailability(
         ids: string[],
         date: number,
         duration: number,
         ignore: string[],
         event: CalendarEvent,
+        signal?: AbortSignal,
     ) {
-        const key = JSON.stringify({
-            book_internal: this.book_internal,
-            ids,
-            date,
-            duration,
-            ignore,
-            event: [event?.date, event?.duration],
-        });
-        const existing = this._availability_requests.get(key);
-        if (existing) return existing;
-        const request = (
-            this.book_internal
-                ? queryResourceAvailability(
-                      ids,
-                      date,
-                      duration,
-                      ignore[0],
-                      undefined,
-                  )
-                : querySpaceAvailability(
-                      ids,
-                      date,
-                      duration,
-                      ignore,
-                      undefined,
-                      [event?.date, event?.duration],
-                  )
-        ).finally(() => this._availability_requests.delete(key));
-        this._availability_requests.set(key, request);
-        return request;
+        return this.book_internal
+            ? queryResourceAvailability(
+                  ids,
+                  date,
+                  duration,
+                  ignore[0],
+                  undefined,
+                  { signal },
+              )
+            : querySpaceAvailability(
+                  ids,
+                  date,
+                  duration,
+                  ignore,
+                  undefined,
+                  [event?.date, event?.duration],
+                  { signal },
+              );
     }
 
     /** Filter the given spaces down to those available for the selection */
@@ -676,6 +702,7 @@ export class EventFormService extends AsyncHandler {
         rules: Record<string, BookingRuleset[]>,
         event: CalendarEvent,
         { date, duration, all_day }: EventFormOptions,
+        signal?: AbortSignal,
     ): Promise<Space[]> {
         const period = all_day
             ? this._allDayTimeRange(date)
@@ -697,6 +724,7 @@ export class EventFormService extends AsyncHandler {
             period.duration || 60,
             ignore,
             event,
+            signal,
         );
         let list = spaces.filter((_, i) => availability[i]);
         list = filterResourcesFromRules(

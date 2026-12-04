@@ -297,7 +297,10 @@ describe('SignageDisplayService and SignageZoneService', () => {
         expect(displays.selected_display_zones().map(({ id }) => id)).toEqual([
             'z1',
         ]);
-        expect(playlist.show).toHaveBeenCalledExactlyOnceWith({ id: 'p9' });
+        expect(playlist.show).toHaveBeenCalledExactlyOnceWith(
+            { id: 'p9' },
+            { signal: expect.any(AbortSignal) },
+        );
     });
 
     it('stops the zone lookup of a display when another display is selected', async () => {

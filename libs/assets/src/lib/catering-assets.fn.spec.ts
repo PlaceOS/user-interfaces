@@ -197,11 +197,14 @@ describe('[Catering Assets]', () => {
         const items = await catering_assets.queryCateringItems('bld-1');
 
         expect(ts_client.assets.query).toHaveBeenCalledTimes(1);
-        expect(ts_client.assets.query).toHaveBeenCalledWith({
-            zone_id: 'bld-1',
-            type_id: 'type-1',
-            limit: 500,
-        });
+        expect(ts_client.assets.query).toHaveBeenCalledWith(
+            {
+                zone_id: 'bld-1',
+                type_id: 'type-1',
+                limit: 500,
+            },
+            expect.anything(),
+        );
         expect(items[0].name).toBe('Coffee');
         expect(items[0].caterer).toBe('Acme Catering');
         expect(items[0].category).toBe('Drinks');

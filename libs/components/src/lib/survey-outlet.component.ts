@@ -1,5 +1,6 @@
 import {
     Component,
+    DestroyRef,
     inject,
     input,
     model,
@@ -392,6 +393,21 @@ export class SurveyOutletComponent
 
     public readonly logo = themedLogo();
 
+    /** Controller of the survey load in progress */
+    private _load?: AbortController;
+
+    constructor() {
+        super();
+        inject(DestroyRef).onDestroy(() => this._load?.abort());
+    }
+
+    /** Abort the load in progress and give the signal of a new load */
+    private _newLoad(): AbortSignal {
+        this._load?.abort();
+        this._load = new AbortController();
+        return this._load.signal;
+    }
+
     public ngOnInit() {
         this.subscription(
             'route.params',
@@ -474,22 +490,26 @@ export class SurveyOutletComponent
         // request, so the server cannot answer 404 for them.
         const id = Number(this.survey_id());
         if (!Number.isSafeInteger(id)) return this.not_found.emit(true);
+        const signal = this._newLoad();
         this.loading.set('Loading survey details...');
         let survey: Survey | null = null;
         try {
-            survey = await surveys.show({ id }).then(orThrow);
+            survey = await surveys.show({ id }, { signal }).then(orThrow);
         } catch (e) {
+            if (signal.aborted) return;
             if ((e as { status?: number })?.status !== 404) {
                 this.loading.set('');
                 return notifyError('Failed to load survey.');
             }
         }
+        if (signal.aborted) return;
         if (!survey) return this.not_found.emit(true);
         this.survey.set(survey);
-        await this._loadQuestions();
+        await this._loadQuestions(signal);
     }
 
-    private async _loadQuestions() {
+    /** Load the questions of the survey. A new load aborts this one */
+    private async _loadQuestions(signal = this._newLoad()) {
         // Drop questions, form and progress from a previous survey
         for (const id in this.questions) delete this.questions[id];
         this.form.set(null);
@@ -502,7 +522,9 @@ export class SurveyOutletComponent
         for (const page of this.survey().pages) {
             for (const question_id of page.question_order) {
                 requests.push(
-                    surveys_questions.show({ id: question_id }).then(orThrow),
+                    surveys_questions
+                        .show({ id: question_id }, { signal })
+                        .then(orThrow),
                 );
             }
         }
@@ -510,6 +532,7 @@ export class SurveyOutletComponent
         try {
             questions = await Promise.all(requests);
         } catch {
+            if (signal.aborted) return;
             notifyError('Failed to load survey questions.');
             return this.loading.set('');
         }

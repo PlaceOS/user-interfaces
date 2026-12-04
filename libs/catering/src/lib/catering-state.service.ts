@@ -1,4 +1,11 @@
-import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import {
+    Injectable,
+    computed,
+    effect,
+    inject,
+    signal,
+    untracked,
+} from '@angular/core';
 import {
     deleteCateringItem,
     queryCateringItems,
@@ -19,6 +26,7 @@ import {
     errorMessage,
     flatten,
     i18n,
+    jsonEqual,
     notifyError,
     notifySuccess,
     responseErrorMessage,
@@ -121,14 +129,41 @@ export class CateringStateService extends AsyncHandler {
         return unique(menu.map((i) => i.caterer));
     }
 
+    /**
+     * Building of the menu and settings, and the time of the last change.
+     * A refresh of the same building does not load them again
+     */
+    private readonly _load_params = computed<
+        { id: string; currency: string; change: number } | undefined
+    >(
+        () => {
+            const bld = this._org.active_building();
+            if (!bld?.id) return undefined;
+            return {
+                id: bld.id,
+                currency: bld.currency,
+                change: this._change(),
+            };
+        },
+        { equal: jsonEqual },
+    );
+
     constructor() {
         super();
-        effect(() => {
-            const bld = this._org.active_building();
-            this._change();
-            if (!bld?.id) return;
-            this._loadBuilding(bld.id, bld.currency);
-            this._loadSettings(bld.id);
+        // A new building or change aborts the load before it
+        effect((on_cleanup) => {
+            const params = this._load_params();
+            if (!params) return;
+            const controller = new AbortController();
+            on_cleanup(() => controller.abort());
+            untracked(() => {
+                this._loadBuilding(
+                    params.id,
+                    params.currency,
+                    controller.signal,
+                );
+                this._loadSettings(params.id, controller.signal);
+            });
         });
     }
 
@@ -507,10 +542,17 @@ export class CateringStateService extends AsyncHandler {
             .then(orThrow);
     }
 
-    private async _loadBuilding(building_id: string, currency: string) {
+    private async _loadBuilding(
+        building_id: string,
+        currency: string,
+        signal: AbortSignal,
+    ) {
         this._loading.set(true);
         this._menu.set([]);
-        const menu = await queryCateringItems(building_id).catch(() => []);
+        const menu = await queryCateringItems(building_id, { signal }).catch(
+            () => [],
+        );
+        if (signal.aborted) return;
         this._currency.set(
             this._settings.get('app.currency') || currency || 'USD',
         );
@@ -518,12 +560,13 @@ export class CateringStateService extends AsyncHandler {
         this.timeout('loaded', () => this._menu.set(menu), 1000);
     }
 
-    private async _loadSettings(building_id: string) {
+    private async _loadSettings(building_id: string, signal: AbortSignal) {
         const metadata = await metadata_v7
-            .show({ id: building_id, name: 'catering-settings' })
+            .show({ id: building_id, name: 'catering-settings' }, { signal })
             .then(orThrow)
             .then((data) => data['catering-settings'])
             .catch(() => null);
+        if (signal.aborted) return;
         const settings = cateringSettingsFromJson(metadata?.details);
         this._settings_data.set(settings);
         this._settings.post(

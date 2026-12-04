@@ -75,10 +75,15 @@ export class ZoneSelectModalComponent {
     public readonly roots = this._zone_service.root_zones;
     // Start with no zone, so one click cannot assign to the whole organisation
     public readonly selected_zone = signal<Zone | null>(null);
-    public readonly list = new PagedSearch<Zone>((search) => {
+    public readonly list = new PagedSearch<Zone>((search, signal) => {
         const parent_id = this.selected_zone()?.id;
         return search.trim()
-            ? this._zone_service.querySelectableZones(search, parent_id || '')
+            ? this._zone_service.querySelectableZones(
+                  search,
+                  parent_id || '',
+                  undefined,
+                  { signal },
+              )
             : null;
     }, byDisplayName);
     public readonly loadChildren = (parent_id: string) =>

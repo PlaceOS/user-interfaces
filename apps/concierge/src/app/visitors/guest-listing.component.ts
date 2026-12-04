@@ -1,4 +1,11 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import {
+    Component,
+    computed,
+    effect,
+    inject,
+    signal,
+    untracked,
+} from '@angular/core';
 
 import {
     AsyncHandler,
@@ -995,23 +1002,48 @@ export class GuestListingComponent extends AsyncHandler {
 
     constructor() {
         super();
-        effect(() => {
-            const bld = this._org.active_building();
-            if (!bld) return;
-            this._loadVisitorKioskConfig(bld);
+        // Load the kiosk config when the building id changes
+        effect((on_cleanup) => {
+            const building_id = this._building_id();
+            if (!building_id) return;
+            const controller = new AbortController();
+            on_cleanup(() => controller.abort());
+            untracked(() =>
+                this._loadVisitorKioskConfig(
+                    building_id,
+                    controller.signal,
+                ).catch((e) => {
+                    // A cancelled load is not an error
+                    if (!controller.signal.aborted) throw e;
+                }),
+            );
         });
     }
 
-    private async _loadVisitorKioskConfig(bld: any) {
+    /** Id of the active building. Changes only when the id changes. */
+    private readonly _building_id = computed(
+        () => this._org.active_building()?.id,
+    );
+
+    private async _loadVisitorKioskConfig(
+        building_id: string,
+        signal: AbortSignal,
+    ) {
         const visitor_kiosk_app = appMetadataKey(
             this._settings,
             'visitor-kiosk',
         );
-        const metadata: any = await showMetadata(bld.id, visitor_kiosk_app);
+        const metadata: any = await showMetadata(
+            building_id,
+            visitor_kiosk_app,
+            { signal },
+        );
         const org_metadata: any = await showMetadata(
             this._org.organisation.id,
             visitor_kiosk_app,
+            { signal },
         );
+        if (signal.aborted) return;
         const data = {
             ...(org_metadata.details || {}),
             ...(metadata.details || {}),

@@ -238,7 +238,7 @@ export class ReportsStateService extends AsyncHandler {
             return spaces ? { ...inventory, spaces } : undefined;
         },
         defaultValue: {} as HashMap<number>,
-        loader: async ({ params }) => {
+        loader: async ({ params, abortSignal }) => {
             const { type, levels: zones, scope_id } = params;
             let list: [string, number][] = [];
             if (type === 'events' || type === 'catering') {
@@ -248,9 +248,10 @@ export class ReportsStateService extends AsyncHandler {
                 ]);
             } else if (type === 'parking') {
                 if (scope_id) {
-                    const spaces = await queryParkingSpacesForZones([
+                    // Shares the request of the parking report counts
+                    const spaces = await this.queryParkingSpaces(
                         scope_id,
-                    ]).catch(() => []);
+                    ).catch(() => []);
                     list = zones.map((z) => [
                         z,
                         spaces.filter((space) => space.zones?.includes(z))
@@ -262,7 +263,12 @@ export class ReportsStateService extends AsyncHandler {
             } else if (zones.length) {
                 list = await Promise.all(
                     zones.map((z) =>
-                        this._resourceCountForZone(z, type, params.use_assets),
+                        this._resourceCountForZone(
+                            z,
+                            type,
+                            params.use_assets,
+                            abortSignal,
+                        ),
                     ),
                 );
             }
@@ -280,6 +286,16 @@ export class ReportsStateService extends AsyncHandler {
     public queryLockers(zone_id: string) {
         return this._sharedInventory(`lockers:${zone_id}`, () =>
             queryLockerAssetsForZones([zone_id]),
+        );
+    }
+
+    /**
+     * Load parking spaces for a building or region. Calls that run at the
+     * same time share one request. The result is not kept.
+     */
+    public queryParkingSpaces(scope_id: string) {
+        return this._sharedInventory(`parking:${scope_id}`, () =>
+            queryParkingSpacesForZones([scope_id]),
         );
     }
 
@@ -350,13 +366,18 @@ export class ReportsStateService extends AsyncHandler {
         zone_id: string,
         resource_type: ReportOptions['type'],
         use_assets: boolean,
+        signal: AbortSignal,
     ): Promise<[string, number]> {
         if (resource_type !== 'desks') return [zone_id, 0];
         if (use_assets) {
-            const desks = await queryDeskAssets(zone_id).catch(() => []);
+            const desks = await queryDeskAssets(zone_id, { signal }).catch(
+                () => [],
+            );
             return [zone_id, desks.length];
         }
-        const metadata = await showMetadata(zone_id, 'desks').catch(() => null);
+        const metadata = await showMetadata(zone_id, 'desks', {
+            signal,
+        }).catch(() => null);
         return [zone_id, jsonList(metadata?.details).length];
     }
 

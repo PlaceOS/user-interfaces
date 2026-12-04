@@ -1,9 +1,6 @@
 import { formatDate } from '@angular/common';
 import { computed, inject, Injectable, resource, signal } from '@angular/core';
-import {
-    queryAssetGroupsExtended,
-    queryAssetPurchaseOrders,
-} from '@placeos/assets';
+import { queryAssetGroupsExtended } from '@placeos/assets';
 import { queryBookings } from '@placeos/bookings';
 import {
     AssetGroup,
@@ -17,6 +14,8 @@ import {
     SettingsService,
     unique,
 } from '@placeos/common';
+import { asset_purchase_orders } from '@placeos/ts-client';
+import { orThrowPage } from '@placeos/ts-client/compat';
 import {
     addDays,
     endOfDay,
@@ -81,33 +80,39 @@ export class AssetsReportService {
     private readonly _bookings = resource({
         params: () => this._generate(),
         defaultValue: [] as Booking[],
-        loader: async ({ params: gen }) => {
+        loader: async ({ params: gen, abortSignal }) => {
             if (gen <= 0) return [];
             const options = this._options();
             this._loading.set(true);
             const { start, end, zones } = options;
             try {
-                const list = await queryBookings({
-                    period_start: getUnixTime(startOfDay(start || Date.now())),
-                    period_end: getUnixTime(
-                        endOfDay(end || start || Date.now()),
-                    ),
-                    type: 'asset-request',
-                    include_deleted: true,
-                    include_checked_out: true,
-                    zones:
-                        (zones || [])?.join(',') ||
-                        (this._settings.get('app.use_region')
-                            ? this._org.region?.id
-                            : '') ||
-                        this._org.building?.id,
-                });
-                if (!list.length) {
+                const list = await queryBookings(
+                    {
+                        period_start: getUnixTime(
+                            startOfDay(start || Date.now()),
+                        ),
+                        period_end: getUnixTime(
+                            endOfDay(end || start || Date.now()),
+                        ),
+                        type: 'asset-request',
+                        include_deleted: true,
+                        include_checked_out: true,
+                        zones:
+                            (zones || [])?.join(',') ||
+                            (this._settings.get('app.use_region')
+                                ? this._org.region?.id
+                                : '') ||
+                            this._org.building?.id,
+                    },
+                    { signal: abortSignal },
+                );
+                if (!list.length && !abortSignal.aborted) {
                     notifyError(i18n('APP.CONCIERGE.REPORTS_LOAD_ERROR'));
                 }
                 return list;
             } finally {
-                this._loading.set(false);
+                // A newer load owns the loading state
+                if (!abortSignal.aborted) this._loading.set(false);
             }
         },
     });
@@ -140,19 +145,23 @@ export class AssetsReportService {
     private readonly _expired_items = resource({
         params: () => this._generate(),
         defaultValue: [] as any[],
-        loader: async ({ params: gen }) => {
+        loader: async ({ params: gen, abortSignal }) => {
             if (gen <= 0) return [];
             const options = this._options();
             this._loading.set(true);
             try {
-                const purchase_orders = await queryAssetPurchaseOrders({});
+                // `queryAssetPurchaseOrders` has no signal option
+                const purchase_orders = await asset_purchase_orders
+                    .query({}, { signal: abortSignal })
+                    .then(orThrowPage);
                 return purchase_orders.data.filter(
                     (order) =>
                         order.expected_service_end_date <
                         getUnixTime(options.start || Date.now()),
                 );
             } finally {
-                this._loading.set(false);
+                // A newer load owns the loading state
+                if (!abortSignal.aborted) this._loading.set(false);
             }
         },
     });

@@ -28,13 +28,16 @@ describe('loadTemplateApprovalVersions', () => {
         await expect(
             loadTemplateApprovalVersions('template-1'),
         ).resolves.toEqual([pending, approved]);
-        expect(signage_templates.show).toHaveBeenNthCalledWith(1, {
-            id: 'template-1',
-        });
-        expect(signage_templates.show).toHaveBeenNthCalledWith(2, {
-            id: 'template-1',
-            approved: true,
-        });
+        expect(signage_templates.show).toHaveBeenNthCalledWith(
+            1,
+            { id: 'template-1' },
+            {},
+        );
+        expect(signage_templates.show).toHaveBeenNthCalledWith(
+            2,
+            { id: 'template-1', approved: true },
+            {},
+        );
     });
 
     it('keeps the pending version when no approved version exists', async () => {

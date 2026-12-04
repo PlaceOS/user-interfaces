@@ -33,9 +33,11 @@ import {
     isEmptyUser,
     isMock,
     isWithinBookableHours,
+    jsonEqual,
     notifyError,
     notifyWarn,
     OrganisationService,
+    type RequestOptions,
     responseErrorMessage,
     rulesForResource,
     SETTING_KEYS,
@@ -486,11 +488,16 @@ export class BookingFormService extends AsyncHandler {
     });
 
     /** Params driving the resource list, debounced to coalesce rapid changes */
-    private readonly _resource_params = computed(() => {
-        const building = this._org.active_building();
-        if (!building?.id) return undefined;
-        return { building: building.id, type: this._options().type };
-    });
+    private readonly _resource_params = computed(
+        () => {
+            const building = this._org.active_building();
+            if (!building?.id) return undefined;
+            return { building: building.id, type: this._options().type };
+        },
+        // A new building object or options object with the same values
+        // does not load the list again
+        { equal: jsonEqual },
+    );
     private readonly _resource_params_debounced = debounced(
         this._resource_params,
         300,
@@ -502,7 +509,8 @@ export class BookingFormService extends AsyncHandler {
             this._network_active() && this._requests_ready()
                 ? this._resource_params_debounced.value()
                 : undefined,
-        loader: ({ params }) => this._loadResourcesForType(params.type),
+        loader: ({ params, abortSignal }) =>
+            this._loadResourcesForType(params.type, abortSignal),
     });
     /**
      * Signal for the list of resources for the current booking type.
@@ -534,13 +542,19 @@ export class BookingFormService extends AsyncHandler {
         return unique(list).sort((a, b) => a.localeCompare(b));
     });
 
-    private readonly _booking_rules_params = computed(() => {
-        const list = this._org.building_list();
-        const { type } = this._options();
-        return list.length
-            ? { ids: list.map((bld) => bld.id), type }
-            : undefined;
-    });
+    private readonly _booking_rules_params = computed(
+        () => {
+            const list = this._org.building_list();
+            const { type } = this._options();
+            return list.length
+                ? { ids: list.map((bld) => bld.id), type }
+                : undefined;
+        },
+        // The org sets a new building list on each region load and refresh,
+        // and the form sets new options on each reset. Load again only when
+        // the building IDs or the type change.
+        { equal: jsonEqual },
+    );
     private readonly _booking_rules_params_debounced = debounced(
         this._booking_rules_params,
         300,
@@ -552,13 +566,13 @@ export class BookingFormService extends AsyncHandler {
             this._network_active() && this._requests_ready()
                 ? this._booking_rules_params_debounced.value()
                 : undefined,
-        loader: ({ params }) => {
+        loader: ({ params, abortSignal }) => {
             const { ids, type } = params;
             const name = `${type}_booking_rules`;
             return Promise.all(
                 ids.map((id) =>
                     metadata
-                        .show({ id, name })
+                        .show({ id, name }, { signal: abortSignal })
                         .then(orThrow)
                         .then((data) => data[name]?.details),
                 ),
@@ -583,16 +597,24 @@ export class BookingFormService extends AsyncHandler {
         },
     );
 
-    /** Whether the current user has an assigned desk in any active building */
-    private readonly _has_assigned_desk_resource = resource({
-        params: () => {
-            if (!this._network_active() || !this._requests_ready()) {
-                return undefined;
-            }
-            const buildings = this._org.building_list();
+    /** Building IDs and user email for the assigned desk check */
+    private readonly _assigned_desk_params = computed(
+        () => {
+            const ids = this._org.building_list().map((bld) => bld.id);
             const email = currentUser()?.email;
-            return buildings.length && email ? { buildings, email } : undefined;
+            return ids.length && email ? { ids, email } : undefined;
         },
+        { equal: jsonEqual },
+    );
+    /**
+     * Whether the current user has an assigned desk in any active building.
+     * The scan shares requests with other callers, so it takes no abort signal.
+     */
+    private readonly _has_assigned_desk_resource = resource({
+        params: () =>
+            this._network_active() && this._requests_ready()
+                ? this._assigned_desk_params()
+                : undefined,
         loader: () => this._computeHasAssignedDesk(),
     });
     /** Whether the current user has a desk reserved (assigned) to them */
@@ -600,9 +622,12 @@ export class BookingFormService extends AsyncHandler {
         return this._has_assigned_desk_resource.value() ?? false;
     });
 
-    /** Resources available to book for the current form selection */
-    private readonly _available_resource = resource({
-        params: () => {
+    /**
+     * Inputs of the availability check. New options or groups with the same
+     * values, e.g. after a form reset, do not run the check again.
+     */
+    private readonly _available_params = computed(
+        () => {
             if (!this._network_active() || !this._requests_ready()) {
                 return undefined;
             }
@@ -621,6 +646,21 @@ export class BookingFormService extends AsyncHandler {
                 form: this._form_value_debounced.value(),
             };
         },
+        {
+            equal: (a, b) =>
+                a === b ||
+                (!!a &&
+                    !!b &&
+                    a.resources === b.resources &&
+                    a.rules === b.rules &&
+                    a.form === b.form &&
+                    jsonEqual(a.options, b.options) &&
+                    jsonEqual(a.groups, b.groups)),
+        },
+    );
+    /** Resources available to book for the current form selection */
+    private readonly _available_resource = resource({
+        params: () => this._available_params(),
         loader: ({ params: { options, resources, rules, form } }) => {
             const raw = form;
             if (!(raw?.date > 0 && raw?.duration > 0)) {
@@ -729,36 +769,57 @@ export class BookingFormService extends AsyncHandler {
         );
     }
 
-    /** Load the resource list for the given booking type */
-    private _loadResourcesForType(type: string): Promise<BookingAsset[]> {
+    /**
+     * Load the resource list for the given booking type. `signal` aborts the
+     * parking and locker requests. Desk lists share requests between callers,
+     * so they do not take it.
+     */
+    private _loadResourcesForType(
+        type: string,
+        signal?: AbortSignal,
+    ): Promise<BookingAsset[]> {
         switch (type) {
             case 'desk':
                 this._loading.set(i18n('BOOKINGS.DESKS_LOADING'));
-                return this._finishResourceLoad(this.loadResourceList('desks'));
+                return this._finishResourceLoad(
+                    this.loadResourceList('desks'),
+                    signal,
+                );
             case 'parking':
                 this._loading.set(i18n('BOOKINGS.PARKING_LOADING'));
-                return this._finishResourceLoad(this.loadParkingResources());
+                return this._finishResourceLoad(
+                    this.loadParkingResources({ signal }),
+                    signal,
+                );
             case 'locker':
                 this._loading.set(i18n('BOOKINGS.LOCKERS_LOADING'));
-                return this._finishResourceLoad(this._loadLockerResources());
+                return this._finishResourceLoad(
+                    this._loadLockerResources({ signal }),
+                    signal,
+                );
         }
         return Promise.resolve([]);
     }
 
+    /**
+     * Set the failed and loading state when a resource load ends. An aborted
+     * load leaves the state to the load that replaced it.
+     */
     private _finishResourceLoad(
         load: Promise<BookingAsset[]>,
+        signal?: AbortSignal,
     ): Promise<BookingAsset[]> {
         return load
             .then((list) => {
-                this._resources_failed.set(false);
+                if (!signal?.aborted) this._resources_failed.set(false);
                 return list;
             })
             .catch(() => {
-                this._resources_failed.set(true);
+                if (!signal?.aborted) this._resources_failed.set(true);
                 return [] as BookingAsset[];
             })
             .then((list) => {
-                this._loading.set('');
+                if (!signal?.aborted) this._loading.set('');
                 return list;
             });
     }
@@ -2738,21 +2799,26 @@ export class BookingFormService extends AsyncHandler {
     }
 
     /** Load the locker resources for the active building or region */
-    private _loadLockerResources(): Promise<BookingAsset[]> {
+    private _loadLockerResources(
+        options: RequestOptions = {},
+    ): Promise<BookingAsset[]> {
         const use_region = this._settings.get('app.use_region');
         const scope_id = use_region
             ? this._org.region?.id
             : this._org.building?.id;
-        return loadLockerResources(this._org, scope_id) as Promise<
+        return loadLockerResources(this._org, scope_id, options) as Promise<
             BookingAsset[]
         >;
     }
 
     /** Load parking spaces for the active building or region. */
-    public loadParkingResources(): Promise<BookingAsset[]> {
+    public loadParkingResources(
+        options: RequestOptions = {},
+    ): Promise<BookingAsset[]> {
         return loadParkingResources(
             this._org,
             this._settings.get('app.use_region'),
+            options,
         );
     }
 

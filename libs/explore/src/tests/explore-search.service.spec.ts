@@ -66,9 +66,10 @@ describe('ExploreSearchService', () => {
                 initialised: signal(true),
                 organisation: new Organisation(),
                 binding: vi.fn(() => 'sys-1'),
-                active_building: signal(new Building()),
+                active_building: signal(new Building({ id: 'bld-1' })),
                 building: new Building(),
                 buildings: [],
+                levelsForBuilding: vi.fn(() => []),
                 levelWithID: vi.fn(
                     (ids: string[]) =>
                         ['lvl-1', 'lvl-2']

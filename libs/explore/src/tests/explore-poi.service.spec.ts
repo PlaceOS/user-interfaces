@@ -5,7 +5,10 @@ import { OrganisationService } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 
 import { ExplorePointOfInterestModalComponent } from '../lib/explore-poi-modal.component';
-import { ExplorePointOfInterestService } from '../lib/explore-poi.service';
+import {
+    ExplorePointOfInterestService,
+    loadPointsOfInterest,
+} from '../lib/explore-poi.service';
 import { ExploreStateService } from '../lib/explore-state.service';
 
 vi.mock('@placeos/ts-client', { spy: true });
@@ -51,6 +54,17 @@ describe('ExplorePointOfInterestService', () => {
             ),
         );
         spectator = createService();
+    });
+
+    it('should share one request between concurrent loads', async () => {
+        vi.mocked(ts_client.metadata.show).mockClear();
+        await Promise.all([
+            loadPointsOfInterest('org-2'),
+            loadPointsOfInterest('org-2'),
+        ]);
+        expect(ts_client.metadata.show).toHaveBeenCalledTimes(1);
+        await loadPointsOfInterest('org-2');
+        expect(ts_client.metadata.show).toHaveBeenCalledTimes(2);
     });
 
     it('should register features and actions for valid points of interest', () => {

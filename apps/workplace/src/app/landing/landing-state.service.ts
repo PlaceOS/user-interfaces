@@ -65,6 +65,8 @@ export class LandingStateService extends AsyncHandler {
     /** Number of open screens that show live room statuses */
     private _status_watchers = signal(0);
     private _watch_statuses = computed(() => this._status_watchers() > 0);
+    /** ID of the active building. A refresh of the building does not change it */
+    private _building_id = computed(() => this._org.active_building()?.id);
 
     private _filtered_spaces = computed(
         () =>
@@ -105,35 +107,21 @@ export class LandingStateService extends AsyncHandler {
         this._settings.get('app.basic_user_search') ||
         this._settings.get('app.colleagues_require_auth') !== false
             ? users_v7
-                  .query({ q, authority_id: authority()?.id })
+                  .query({ q, authority_id: authority()?.id }, { signal })
                   .then(orThrowPage)
                   .then(({ data }) => data.map((_) => new StaffUser(_)))
             : searchStaff(q, { signal });
 
     constructor() {
         super();
-        effect(async (onCleanup) => {
-            const bld = this._org.active_building();
-            if (!bld) return;
-            let active = true;
-            onCleanup(() => (active = false));
-            this._loading_spaces.set(true);
-            const metadata = await metadata_v7
-                .show({ id: bld.id, name: `room_booking_rules` })
-                .then(orThrow)
-                .then((data) => data[`room_booking_rules`])
-                .catch(() => ({ details: [] }));
-            const spaces = await requestSpacesForZone(bld.id)
-                .toPromise()
-                .catch(() => []);
-            if (!active) return;
-            this._loading_spaces.set(false);
-            this._booking_rules.set(
-                jsonList<BookingRuleset>(metadata?.details),
+        effect((onCleanup) => {
+            const bld_id = this._building_id();
+            if (!bld_id) return;
+            const controller = new AbortController();
+            onCleanup(() => controller.abort());
+            untracked(() =>
+                this._loadBuildingSpaces(bld_id, controller.signal),
             );
-            this._space_list.set((spaces || []).filter((s) => s.bookable));
-            this.updateBuildingMetadata();
-            this.updateOccupancy({});
         });
         effect((onCleanup) => {
             const list = this._watch_statuses() ? this._filtered_spaces() : [];
@@ -235,7 +223,7 @@ export class LandingStateService extends AsyncHandler {
 
     public pollUpcomingEvents(delay: number = 2 * 60 * 1000) {
         this._schedule.setDate(Date.now());
-        this._schedule.triggerPoll();
+        this._schedule.refresh();
         return this._schedule.startPolling(delay);
     }
 
@@ -299,6 +287,26 @@ export class LandingStateService extends AsyncHandler {
             })
             .then(orThrow);
         this.updateContacts(true);
+    }
+
+    /** Load the room booking rules and bookable spaces of a building */
+    private async _loadBuildingSpaces(bld_id: string, signal: AbortSignal) {
+        this._loading_spaces.set(true);
+        const metadata = await metadata_v7
+            .show({ id: bld_id, name: `room_booking_rules` }, { signal })
+            .then(orThrow)
+            .then((data) => data[`room_booking_rules`])
+            .catch(() => ({ details: [] }));
+        // Shared and cached list request, so it is not aborted
+        const spaces = await requestSpacesForZone(bld_id)
+            .toPromise()
+            .catch(() => []);
+        if (signal.aborted) return;
+        this._loading_spaces.set(false);
+        this._booking_rules.set(jsonList<BookingRuleset>(metadata?.details));
+        this._space_list.set((spaces || []).filter((s) => s.bookable));
+        this.updateBuildingMetadata();
+        this.updateOccupancy({});
     }
 
     private async updateOccupancy(map: HashMap<{ recommendation: number }>) {

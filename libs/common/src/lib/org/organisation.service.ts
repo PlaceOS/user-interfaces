@@ -147,7 +147,14 @@ export class OrganisationService implements OnDestroy {
             ),
     );
     private _loaded_data: Record<string, boolean> = {};
-    /** Whether any cached data was used during the initial load */
+    /**
+     * When the service started. A cache entry written after it holds data
+     * of this load, so it does not need a refresh.
+     */
+    private readonly _started_at = Date.now();
+    /** Requests in progress, by cache key, which concurrent loads share */
+    private readonly _pending = new Map<string, Promise<unknown>>();
+    /** Whether cached data from an earlier load was used during the initial load */
     private _served_cache = false;
     /** Number of background refreshes currently in flight */
     private readonly _refresh_count = signal(0);
@@ -383,7 +390,13 @@ export class OrganisationService implements OnDestroy {
         let was_online = online_state();
         effect(() => {
             const is_online = online_state();
-            if (is_online && !was_online) untracked(() => this._scheduleInit());
+            if (is_online && !was_online) {
+                // A stuck request must not be shared with the new load
+                untracked(() => {
+                    this._pending.clear();
+                    this._scheduleInit();
+                });
+            }
             was_online = is_online;
         });
         effect(() => {
@@ -795,7 +808,7 @@ export class OrganisationService implements OnDestroy {
     public async loadRegionData(region: Region): Promise<void> {
         if (this._loaded_data[region.id] && !this._refreshing) return;
         const load_metadata = !this._service.get('dont_load_metadata');
-        const from_cache = this._zoneDataCached(region.id);
+        const refresh = this._needsOwnRefresh(region.id);
         const [settings, bindings, buildings] = await Promise.all([
             load_metadata
                 ? this._bulkMetadataDetails(this.app_key, [region.id]).then(
@@ -818,7 +831,7 @@ export class OrganisationService implements OnDestroy {
         (region as any).bindings = bindings;
         this._region_settings[region.id] = settings;
         // Cached data is shown immediately, then replaced with the latest.
-        if (from_cache) this._refresh(() => this.loadRegionData(region));
+        if (refresh) this._refresh(() => this.loadRegionData(region));
     }
 
     /**
@@ -839,7 +852,7 @@ export class OrganisationService implements OnDestroy {
 
     public async loadBuildingData(bld: Building) {
         if (!bld || (this._loaded_data[bld.id] && !this._refreshing)) return;
-        const from_cache = this._zoneDataCached(bld.id);
+        const refresh = this._needsOwnRefresh(bld.id);
         const [settings, bindings, booking_rules, driver_settings]: any =
             await Promise.all([
                 this._bulkMetadataDetails(this.app_key, [bld.id]).then(
@@ -889,17 +902,22 @@ export class OrganisationService implements OnDestroy {
         }
         this._updateSettingOverrides();
         // Cached data is shown immediately, then replaced with the latest.
-        if (from_cache) this._refresh(() => this.loadBuildingData(bld));
+        if (refresh) this._refresh(() => this.loadBuildingData(bld));
     }
 
     /**
-     * Whether the zone's settings metadata would be loaded from the cache.
-     * Always false while refreshing, so a refresh never schedules another one.
+     * Whether the zone needs its own refresh after a load: its settings
+     * metadata comes from the cache of an earlier load. Before
+     * initialisation completes, `init` refreshes the active region and
+     * building, so a zone does not refresh itself. Always false while
+     * refreshing, so a refresh never schedules another one.
      */
-    private _zoneDataCached(id: string): boolean {
-        return !!this._getCachedItem(
+    private _needsOwnRefresh(id: string): boolean {
+        if (this._refreshing || !this._initialised()) return false;
+        const item = this._readCache(
             this._metadataCacheKey(this.app_key, [id]),
         );
+        return !!item && item.cached_at < this._started_at;
     }
 
     /**
@@ -1132,20 +1150,37 @@ export class OrganisationService implements OnDestroy {
         const cache_key = this._metadataCacheKey(name, ids);
         const cached_metadata = this._getCachedItem<MetadataMap>(cache_key);
         if (cached_metadata) return cached_metadata;
-        const metadata = await metadata_v7
-            .bulkFetch({ name, parent_ids })
-            .then(orThrow)
-            .catch((err) =>
-                err?.status === 404
-                    ? this._individualMetadata(name, ids)
-                    : ({} as Record<string, any>),
-            );
-        const metadata_details = ids.reduce((map, id) => {
-            map[id] = metadata[id]?.details || {};
-            return map;
-        }, {} as MetadataMap);
-        this._setCachedItem(cache_key, metadata_details);
-        return metadata_details;
+        return this._shared(cache_key, async () => {
+            const metadata = await metadata_v7
+                .bulkFetch({ name, parent_ids })
+                .then(orThrow)
+                .catch((err) =>
+                    err?.status === 404
+                        ? this._individualMetadata(name, ids)
+                        : ({} as Record<string, any>),
+                );
+            const metadata_details = ids.reduce((map, id) => {
+                map[id] = metadata[id]?.details || {};
+                return map;
+            }, {} as MetadataMap);
+            this._setCachedItem(cache_key, metadata_details);
+            return metadata_details;
+        });
+    }
+
+    /**
+     * Gives the request in progress for `key`, or starts `request`. Concurrent
+     * loads of the same data, such as two quick building changes, then send
+     * one request.
+     */
+    private _shared<T>(key: string, request: () => Promise<T>): Promise<T> {
+        const pending = this._pending.get(key) as Promise<T> | undefined;
+        if (pending) return pending;
+        const promise = request().finally(() => {
+            if (this._pending.get(key) === promise) this._pending.delete(key);
+        });
+        this._pending.set(key, promise);
+        return promise;
     }
 
     /** Fallback for backends without the bulk metadata endpoint (404) */
@@ -1176,12 +1211,15 @@ export class OrganisationService implements OnDestroy {
         const cache_key = this._zoneCacheKey(params);
         const cached_zones = this._getCachedItem<Zone[]>(cache_key);
         if (cached_zones) return cached_zones;
-        // The server limits zones to the authority of the domain
-        const zones = [
-            ...((await zones_v7.query(params).then(orThrowPage)).data || []),
-        ];
-        this._setCachedItem(cache_key, zones);
-        return zones;
+        return this._shared(cache_key, async () => {
+            // The server limits zones to the authority of the domain
+            const zones = [
+                ...((await zones_v7.query(params).then(orThrowPage)).data ||
+                    []),
+            ];
+            this._setCachedItem(cache_key, zones);
+            return zones;
+        });
     }
 
     private _metadataCacheKey(name: string, ids: string[]): string {
@@ -1213,8 +1251,21 @@ export class OrganisationService implements OnDestroy {
         )}`;
     }
 
+    /**
+     * Cached data for the key, or `null` while refreshing. Data that an
+     * earlier load cached marks the load as served from the cache, so `init`
+     * refreshes it.
+     */
     private _getCachedItem<T>(cache_key: string): T | null {
         if (this._refreshing) return null;
+        const cached_item = this._readCache<T>(cache_key);
+        if (!cached_item) return null;
+        if (cached_item.cached_at < this._started_at) this._served_cache = true;
+        return cached_item.data;
+    }
+
+    /** The valid cache entry for the key. Removes an old or invalid entry. */
+    private _readCache<T>(cache_key: string): CacheItem<T> | null {
         try {
             const cached_item = JSON.parse(
                 localStorage.getItem(cache_key) || 'null',
@@ -1227,8 +1278,7 @@ export class OrganisationService implements OnDestroy {
                 localStorage.removeItem(cache_key);
                 return null;
             }
-            this._served_cache = true;
-            return cached_item.data;
+            return cached_item;
         } catch {
             localStorage.removeItem(cache_key);
             return null;

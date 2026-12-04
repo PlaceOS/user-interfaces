@@ -133,9 +133,10 @@ describe('TemplateLayoutListComponent', () => {
 
         await vi.waitFor(() => expect(component.mappings()).toHaveLength(2));
 
-        expect(list_mappings).toHaveBeenCalledWith({
-            template_id: 'template-live',
-        });
+        expect(list_mappings).toHaveBeenCalledWith(
+            { template_id: 'template-live' },
+            { signal: expect.any(AbortSignal) },
+        );
         expect(component.mappingTargetLabel(component.mappings()[0])).toBe(
             'Reception display',
         );
