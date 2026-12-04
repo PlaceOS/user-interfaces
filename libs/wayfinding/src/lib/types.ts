@@ -18,6 +18,16 @@ export interface NavPosition {
     y: number;
 }
 
+/** Place of the centre of a level map on the earth */
+export interface MapPlacement {
+    /** Latitude of the centre of the map, in degrees */
+    lat: number;
+    /** Longitude of the centre of the map, in degrees */
+    lng: number;
+    /** Degrees clockwise from north that the top of the map points to */
+    bearing: number;
+}
+
 export const POINT_KINDS = ['exit', 'fire-exit', 'lift', 'stairs'] as const;
 export type NavPointKind = (typeof POINT_KINDS)[number];
 
@@ -58,6 +68,12 @@ export interface LevelNavData {
      * have moved. Only making the grid again changes it.
      */
     map_id?: string;
+    /**
+     * Place of the map on the earth. Routes between buildings go out by the
+     * exits of levels that have a place. Without it, apps use the location
+     * of the building, with the top of the map to the north.
+     */
+    geo?: MapPlacement;
 }
 
 export function isPointKind(value: unknown): value is NavPointKind {
@@ -71,6 +87,17 @@ function finite(value: unknown, min: number, max: number): number | null {
         value <= max
         ? value
         : null;
+}
+
+/** Check a map placement. Answers `null` when it is not usable. */
+export function parsePlacement(value: unknown): MapPlacement | null {
+    if (!value || typeof value !== 'object') return null;
+    const item = value as Record<string, unknown>;
+    const lat = finite(item['lat'], -90, 90);
+    const lng = finite(item['lng'], -180, 180);
+    const bearing = finite(item['bearing'] ?? 0, -360, 360);
+    if (lat === null || lng === null || bearing === null) return null;
+    return { lat, lng, bearing };
 }
 
 function parsePoint(value: unknown): NavPoint | null {
@@ -122,6 +149,7 @@ export function parseLevelNavData(value: unknown): LevelNavData | null {
     ) {
         return null;
     }
+    const geo = parsePlacement(data['geo']);
     const points = Array.isArray(data['points'])
         ? data['points']
               .slice(0, MAX_POINTS)
@@ -140,5 +168,6 @@ export function parseLevelNavData(value: unknown): LevelNavData | null {
         ...(typeof data['map_id'] === 'string'
             ? { map_id: data['map_id'] }
             : {}),
+        ...(geo ? { geo } : {}),
     };
 }

@@ -1,3 +1,4 @@
+import { GeoPosition } from './geo';
 import { NavGrid } from './grid';
 import { CellHeap, findPath, pathLength } from './path';
 import {
@@ -54,8 +55,8 @@ export interface RouteLeg {
     distance_m: number;
 }
 
-/** Move between levels at the end of a leg */
-export interface RouteTransfer {
+/** Move between levels of a building at the end of a leg */
+export interface LevelTransfer {
     kind: 'lift' | 'stairs';
     name: string;
     from_level_id: string;
@@ -64,11 +65,29 @@ export interface RouteTransfer {
     floors: number;
 }
 
+/** Walk outside from an exit of one building to an exit of another */
+export interface OutdoorTransfer {
+    kind: 'outdoor';
+    /** Name of the exit to leave by */
+    name: string;
+    /** Name of the exit to go in by */
+    to_name: string;
+    from_level_id: string;
+    to_level_id: string;
+    /** Line to walk outside, from the exit to the other exit */
+    path: GeoPosition[];
+    distance_m: number;
+    /** A straight line, as no walkways join the exits. Its distance is approximate. */
+    straight?: boolean;
+}
+
+export type RouteTransfer = LevelTransfer | OutdoorTransfer;
+
 export interface Route {
     legs: RouteLeg[];
     /** Transfers between the legs. One fewer than the legs. */
     transfers: RouteTransfer[];
-    /** Walking distance in metres, without the transfers */
+    /** Walking distance in metres, with walks outside, without lifts and stairs */
     distance_m: number;
     /** Point the route ends at, when it was found by kind such as a fire exit */
     end_point: NavPoint | null;
@@ -213,6 +232,19 @@ export class NavBuilding {
         options: RouteOptions = {},
     ): Route | null {
         return this._toMatches(from, match, options, 1)[0] ?? null;
+    }
+
+    /**
+     * Routes from a position to the `limit` points that match with the lowest
+     * cost, lowest first, in one search. See `route`.
+     */
+    public routesToNearest(
+        from: RouteEnd,
+        match: (point: NavPoint, level: NavLevel) => boolean,
+        options: RouteOptions,
+        limit: number,
+    ): Route[] {
+        return this._toMatches(from, match, options, limit);
     }
 
     /** Routes to the `limit` points that match with the lowest cost, lowest first */
@@ -447,7 +479,7 @@ export class NavBuilding {
                             floor,
                     );
                     const ride = this._ride(
-                        point.kind as RouteTransfer['kind'],
+                        point.kind as LevelTransfer['kind'],
                         floors,
                         options,
                     );
@@ -516,7 +548,7 @@ export class NavBuilding {
     /** Turn the nodes a search passed into legs and transfers, by the same cost */
     private _build(chain: Node[], by_distance: boolean): Route | null {
         const legs: RouteLeg[] = [];
-        const transfers: RouteTransfer[] = [];
+        const transfers: LevelTransfer[] = [];
         let leg: RouteLeg | null = null;
         for (let i = 0; i < chain.length; i++) {
             const node = chain[i];
@@ -533,7 +565,7 @@ export class NavBuilding {
             if (before.level_id !== node.level_id) {
                 const point = before.point as NavPoint;
                 transfers.push({
-                    kind: point.kind as RouteTransfer['kind'],
+                    kind: point.kind as LevelTransfer['kind'],
                     name: point.name,
                     from_level_id: before.level_id,
                     to_level_id: node.level_id,
@@ -565,4 +597,37 @@ export class NavBuilding {
             end_point: last?.point || null,
         };
     }
+}
+
+/**
+ * The same route walked the other way. Lifts and stairs cost the same both
+ * ways, so a route from a place to an exit gives the route in by that exit.
+ * The reversed route has no end point.
+ */
+export function reverseRoute(route: Route): Route {
+    return {
+        legs: [...route.legs].reverse().map((leg) => ({
+            ...leg,
+            points: [...leg.points].reverse(),
+        })),
+        transfers: [...route.transfers].reverse().map((transfer) =>
+            transfer.kind === 'outdoor'
+                ? {
+                      ...transfer,
+                      name: transfer.to_name,
+                      to_name: transfer.name,
+                      from_level_id: transfer.to_level_id,
+                      to_level_id: transfer.from_level_id,
+                      path: [...transfer.path].reverse(),
+                  }
+                : {
+                      ...transfer,
+                      from_level_id: transfer.to_level_id,
+                      to_level_id: transfer.from_level_id,
+                      floors: -transfer.floors,
+                  },
+        ),
+        distance_m: route.distance_m,
+        end_point: null,
+    };
 }

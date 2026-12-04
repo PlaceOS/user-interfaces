@@ -38,6 +38,7 @@ import { ExploreDesksService } from './explore-desks.service';
 import { ExploreDirectionsComponent } from './explore-directions.component';
 import { ExploreLockersService } from './explore-lockers.service';
 import { ExploreMapControlComponent } from './explore-map-control.component';
+import { ExploreOutdoorViewComponent } from './explore-outdoor-view.component';
 import { ExploreParkingService } from './explore-parking.service';
 import { ExplorePointOfInterestService } from './explore-poi.service';
 import { ExploreRouteOverviewComponent } from './explore-route-overview.component';
@@ -56,7 +57,7 @@ const EMPTY = [];
     selector: 'explore-map-view',
     template: `
         <interactive-map
-            [attr.inert]="wayfinding.overview() ? '' : null"
+            [attr.inert]="wayfinding.map_covered() ? '' : null"
             [src]="url()"
             [styles]="styles()"
             [features]="features()"
@@ -72,7 +73,7 @@ const EMPTY = [];
         @if (!use_mapsindoors()) {
             <div
                 controls
-                [attr.inert]="wayfinding.overview() ? '' : null"
+                [attr.inert]="wayfinding.map_covered() ? '' : null"
                 class="border-base-300 bg-base-100 absolute top-2 left-2 flex max-w-[calc(100vw-1rem)] flex-col gap-2 overflow-hidden rounded-lg border p-2 shadow-xl"
             >
                 <explore-map-controls></explore-map-controls>
@@ -124,7 +125,7 @@ const EMPTY = [];
         @if (show_legend() && legend().length) {
             <div
                 legend
-                [attr.inert]="wayfinding.overview() ? '' : null"
+                [attr.inert]="wayfinding.map_covered() ? '' : null"
                 class="border-base-300 bg-base-100 absolute bottom-2 left-2 gap-2 rounded-lg border"
             >
                 @if (legend().length > 3) {
@@ -164,6 +165,9 @@ const EMPTY = [];
         }
         @if (wayfinding.overview() && wayfinding.stack()) {
             <explore-route-overview class="absolute inset-0" />
+        }
+        @if (wayfinding.outdoor() && wayfinding.outdoor_view()) {
+            <explore-outdoor-view class="absolute inset-0" />
         }
         @if (wayfinding.active()) {
             <!-- Left of the map controls, so a long route does not cover them. At the bottom on phones, clear of the level selector -->
@@ -225,6 +229,7 @@ const EMPTY = [];
         SettingsToggleComponent,
         ExploreDirectionsComponent,
         ExploreRouteOverviewComponent,
+        ExploreOutdoorViewComponent,
         IconComponent,
     ],
 })

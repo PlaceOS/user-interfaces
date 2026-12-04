@@ -6,6 +6,7 @@ import {
     inject,
     Injector,
 } from '@angular/core';
+import { i18n } from '@placeos/common';
 import { NavPoint } from '@placeos/wayfinding';
 import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
 import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
@@ -21,6 +22,8 @@ import {
 
 interface StepGroup {
     level_id: string;
+    /** The walk outside between buildings, shown on the outdoor map */
+    outdoor: boolean;
     level_name: string;
     steps: WayfindingStepView[];
 }
@@ -144,11 +147,7 @@ interface StepGroup {
                                 type="button"
                                 class="border-base-300 hover:bg-base-200 flex w-full items-center gap-2 border-b px-3 py-2 text-left font-medium"
                                 [attr.aria-pressed]="wayfinding.overview()"
-                                (click)="
-                                    wayfinding.overview.set(
-                                        !wayfinding.overview()
-                                    )
-                                "
+                                (click)="toggleOverview()"
                             >
                                 <icon class="text-lg">stacks</icon>
                                 <span class="flex-1">{{
@@ -168,28 +167,52 @@ interface StepGroup {
                             "
                         >
                             @for (group of groups(); track $index) {
-                                <button
-                                    level
-                                    type="button"
-                                    class="bg-base-200 hover:bg-base-300 flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs font-medium"
-                                    [attr.aria-pressed]="
-                                        group.level_id === level_id()
-                                    "
-                                    (click)="showLevel(group.level_id)"
-                                >
-                                    <icon class="text-base">layers</icon>
-                                    <span class="flex-1 truncate">{{
-                                        group.level_name
-                                    }}</span>
-                                    @if (
-                                        group.level_id === level_id() &&
-                                        !wayfinding.overview()
-                                    ) {
-                                        <icon class="text-info text-base"
-                                            >visibility</icon
-                                        >
-                                    }
-                                </button>
+                                @if (group.outdoor) {
+                                    <button
+                                        outdoor
+                                        type="button"
+                                        class="bg-base-200 hover:bg-base-300 flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs font-medium"
+                                        [attr.aria-pressed]="
+                                            wayfinding.outdoor()
+                                        "
+                                        (click)="wayfinding.showOutdoor(true)"
+                                    >
+                                        <icon class="text-base">map</icon>
+                                        <span class="flex-1 truncate">{{
+                                            group.level_name
+                                        }}</span>
+                                        @if (wayfinding.outdoor()) {
+                                            <icon class="text-info text-base"
+                                                >visibility</icon
+                                            >
+                                        }
+                                    </button>
+                                } @else {
+                                    <button
+                                        level
+                                        type="button"
+                                        class="bg-base-200 hover:bg-base-300 flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs font-medium"
+                                        [attr.aria-pressed]="
+                                            group.level_id === level_id() &&
+                                            !wayfinding.outdoor()
+                                        "
+                                        (click)="showLevel(group.level_id)"
+                                    >
+                                        <icon class="text-base">layers</icon>
+                                        <span class="flex-1 truncate">{{
+                                            group.level_name
+                                        }}</span>
+                                        @if (
+                                            group.level_id === level_id() &&
+                                            !wayfinding.overview() &&
+                                            !wayfinding.outdoor()
+                                        ) {
+                                            <icon class="text-info text-base"
+                                                >visibility</icon
+                                            >
+                                        }
+                                    </button>
+                                }
                                 <ol class="flex flex-col">
                                     @for (step of group.steps; track $index) {
                                         <li
@@ -259,15 +282,33 @@ export class ExploreDirectionsComponent {
     }
 
     public readonly level_id = computed(() => this._state.level()?.id || '');
-    /** Steps in runs on the same level, so each run has a level heading */
+    /**
+     * Steps in runs on the same level, so each run has a level heading. The
+     * walk outside between buildings is a run of its own. On a route between
+     * buildings, the headings name the building too.
+     */
     public readonly groups = computed<StepGroup[]>(() => {
         const groups: StepGroup[] = [];
-        for (const step of this.wayfinding.steps()) {
+        const steps = this.wayfinding.steps();
+        const campus = steps.some((step) => step.outdoor);
+        for (const step of steps) {
             let group = groups[groups.length - 1];
-            if (group?.level_id !== step.level_id) {
+            if (
+                group?.level_id !== step.level_id ||
+                group.outdoor !== step.outdoor
+            ) {
+                const level = this.wayfinding.levelName(step.level_id);
+                const building = campus
+                    ? this.wayfinding.buildingName(step.level_id)
+                    : '';
                 group = {
                     level_id: step.level_id,
-                    level_name: this.wayfinding.levelName(step.level_id),
+                    outdoor: step.outdoor,
+                    level_name: step.outdoor
+                        ? i18n('EXPLORE.WAYFINDING_OUTSIDE')
+                        : building
+                          ? `${building} · ${level}`
+                          : level,
                     steps: [],
                 };
                 groups.push(group);
@@ -299,9 +340,13 @@ export class ExploreDirectionsComponent {
         afterNextRender(() => this._focus(), { injector: this._injector });
     }
 
-    /** Show a level on the map, in place of the overview */
+    /** Show a level on the map, in place of the overview or outdoor map */
     public showLevel(level_id: string) {
-        this._state.setLevel(level_id);
-        this.wayfinding.overview.set(false);
+        this.wayfinding.showLevel(level_id);
+    }
+
+    public toggleOverview() {
+        this.wayfinding.overview.set(!this.wayfinding.overview());
+        this.wayfinding.outdoor.set(false);
     }
 }

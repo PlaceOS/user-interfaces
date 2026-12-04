@@ -44,7 +44,10 @@ export interface TurnStep extends StepBase {
     landmark: string | null;
 }
 
-/** Take a lift or stairs to another level */
+/**
+ * Take a lift or stairs to another level, or walk outside to another
+ * building. A walk outside has its metres in `distance_m`.
+ */
 export interface TransferStep extends StepBase {
     kind: 'transfer';
     transfer: RouteTransfer;
@@ -216,7 +219,8 @@ export function routeDirections(
                       transfer,
                       level_id: leg.level_id,
                       position: end,
-                      distance_m: 0,
+                      distance_m:
+                          transfer.kind === 'outdoor' ? transfer.distance_m : 0,
                   }
                 : {
                       kind: 'arrive',

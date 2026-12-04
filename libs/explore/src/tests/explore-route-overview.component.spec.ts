@@ -63,6 +63,7 @@ describe('ExploreRouteOverviewComponent', () => {
                 variant: signal('route'),
                 levelName: (id: string) => (id === 'l1' ? 'Level 1' : 'Ground'),
                 levelMap: (id: string) => `/maps/${id}.svg`,
+                showLevel: vi.fn(() => overview.set(false)),
             } as never),
         ],
         overrideComponents: [
@@ -99,7 +100,7 @@ describe('ExploreRouteOverviewComponent', () => {
     it('shows a level on the map in place of the overview', () => {
         spectator.click(spectator.queryAll('[level]')[1]);
         expect(
-            spectator.inject(ExploreStateService).setLevel,
+            spectator.inject(ExploreWayfindingService).showLevel,
         ).toHaveBeenCalledWith('l1');
         expect(overview()).toBe(false);
     });

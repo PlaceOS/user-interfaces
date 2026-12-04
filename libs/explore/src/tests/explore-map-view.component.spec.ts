@@ -101,6 +101,8 @@ describe('ExploreMapViewComponent', () => {
                 active: signal(false),
                 picking: signal(false),
                 overview: signal(false),
+                outdoor: signal(false),
+                map_covered: signal(false),
                 lines: signal([]),
                 pick_actions: [],
                 clear: vi.fn(),

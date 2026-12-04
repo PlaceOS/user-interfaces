@@ -51,6 +51,7 @@ import { showStaff } from 'libs/users/src/lib/staff.fn';
 import { AccessibilityControlsComponent } from './accessibility-controls.component';
 import { ExploreDesksService } from './explore-desks.service';
 import { ExploreDirectionsComponent } from './explore-directions.component';
+import { ExploreOutdoorViewComponent } from './explore-outdoor-view.component';
 import { ExploreParkingService } from './explore-parking.service';
 import { ExploreRouteOverviewComponent } from './explore-route-overview.component';
 import { ExploreSearchComponent } from './explore-search.component';
@@ -272,7 +273,7 @@ import { ExploreZonesService } from './explore-zones.service';
             <div class="relative h-full flex-1">
                 <div
                     class="absolute inset-0"
-                    [attr.inert]="wayfinding.overview() ? '' : null"
+                    [attr.inert]="wayfinding.map_covered() ? '' : null"
                 >
                     <interactive-map
                         [src]="url()"
@@ -296,6 +297,9 @@ import { ExploreZonesService } from './explore-zones.service';
                 </div>
                 @if (wayfinding.overview() && wayfinding.stack()) {
                     <explore-route-overview class="absolute inset-0" />
+                }
+                @if (wayfinding.outdoor() && wayfinding.outdoor_view()) {
+                    <explore-outdoor-view class="absolute inset-0" />
                 }
                 @if (wayfinding.active()) {
                     <!-- Left of the map controls, so a long route does not cover them. At the bottom on phones, clear of the level selector -->
@@ -383,6 +387,7 @@ import { ExploreZonesService } from './explore-zones.service';
         InteractiveMapComponent,
         ExploreDirectionsComponent,
         ExploreRouteOverviewComponent,
+        ExploreOutdoorViewComponent,
         TranslatePipe,
     ],
 })
@@ -718,7 +723,8 @@ export class ExploreComponent
         const level = localStorage.getItem('KIOSK.level');
         this._state.setPositions(1, { x: 0.5, y: 0.5 });
         this._map()?.resetView();
-        if (level) this._state.setLevel(level);
+        // Also goes back to the kiosk building, which a route can change
+        if (level) this.wayfinding.showLevel(level);
         this.wayfinding.clear();
         this._dialog.closeAll();
         if (navigate) this._router.navigate(['/']);

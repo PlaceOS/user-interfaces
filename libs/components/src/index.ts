@@ -28,6 +28,7 @@ export * from './lib/map-route.component';
 export * from './lib/map-viewer.class';
 export * from './lib/maps-indoors.component';
 export * from './lib/misconfigured.component';
+export * from './lib/outdoor-map.component';
 export * from './lib/plugin-embed.component';
 export * from './lib/printable.component';
 export * from './lib/redirect.component';

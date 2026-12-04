@@ -1,8 +1,8 @@
 import type {
+    LevelTransfer,
     NavPoint,
     NavPosition,
     Route,
-    RouteTransfer,
 } from '@placeos/wayfinding';
 
 /** Turn of each level in the overview, in radians */
@@ -51,7 +51,7 @@ export interface StackPlate {
 export interface StackLink {
     from: NavPosition;
     to: NavPosition;
-    transfer: RouteTransfer;
+    transfer: LevelTransfer;
 }
 
 /** A route over many levels, drawn as a stack of the levels it goes through */
@@ -71,7 +71,8 @@ export interface RouteStack {
  * the route arrives on the next, so the lifts and stairs are upright lines.
  * Levels go up in floor order. A lift or stairs that goes past levels
  * shows them too, faint and without a route; other floors leave no gap.
- * @returns Nothing for a route on one level, or with a level not known
+ * @returns Nothing for a route on one level, with a level not known, or
+ * through more than one building
  */
 export function routeStack(
     route: Route,
@@ -79,6 +80,12 @@ export function routeStack(
 ): RouteStack | null {
     const { legs } = route;
     if (legs.length < 2) return null;
+    // Levels of other buildings do not stack, the outdoor map shows them
+    const transfers: LevelTransfer[] = [];
+    for (const transfer of route.transfers) {
+        if (transfer.kind === 'outdoor') return null;
+        transfers.push(transfer);
+    }
     const sizes: StackLevel[] = [];
     for (const leg of legs) {
         const size = levels.get(leg.level_id);
@@ -117,8 +124,8 @@ export function routeStack(
         leg: i,
     }));
     const on_route = new Set(legs.map((leg) => leg.level_id));
-    for (let i = 0; i < legs.length - 1 && i < route.transfers.length; i++) {
-        const transfer = route.transfers[i];
+    for (let i = 0; i < legs.length - 1 && i < transfers.length; i++) {
+        const transfer = transfers[i];
         const low = Math.min(sizes[i].floor, sizes[i + 1].floor);
         const high = Math.max(sizes[i].floor, sizes[i + 1].floor);
         if (high - low < 2) continue;
@@ -201,7 +208,7 @@ export function routeStack(
         };
     });
 
-    const links = route.transfers
+    const links = transfers
         .slice(0, legs.length - 1)
         .map((transfer, i): StackLink => {
             const leave = legs[i].points[legs[i].points.length - 1];

@@ -299,4 +299,58 @@ describe('WayfindingPageComponent', () => {
         component.pointerUp();
         expect(component.isolated().has(id)).toBe(true);
     });
+
+    it('places the map where it is dragged on the world map, and undo puts it back', async () => {
+        await mount();
+        const { component } = spectator;
+        await component.generate();
+        // No place and no building location, so nothing to drag yet
+        expect(component.world_size()).toEqual({ width_m: 20, height_m: 10 });
+        expect(component.world_edit()).toBeNull();
+
+        const placement = { lat: -27.47, lng: 153.02, bearing: 30 };
+        component.placeOnWorldMap(placement);
+        expect(component.geo()).toEqual(placement);
+        expect(component.world_edit()?.placement).toEqual(placement);
+        expect(component.world_overlays()[0].corners.length).toBe(4);
+        expect(component.dirty()).toBe(true);
+
+        component.undo();
+        expect(component.geo()).toBeNull();
+
+        component.placeOnWorldMap(placement);
+        await component.save();
+        const [{ body: form }] = vi.mocked(ts_client.metadata.update).mock
+            .calls[0];
+        expect(parseLevelNavData(form.details)?.geo).toEqual(placement);
+    });
+
+    it('counts a place still being typed as unsaved, and flags a value out of range', async () => {
+        await mount();
+        const { component } = spectator;
+        await component.generate();
+        component.setGeo('lat', '10');
+        await component.save();
+        expect(component.unsaved()).toBe(false);
+        // As the input event of the field does
+        component.geo_typing.set(true);
+        expect(component.hasUnsavedChanges()).toBe(true);
+        component.setGeo('lat', '91');
+        expect(component.geo_error()).toBe('lat');
+        expect(component.geo()?.lat).toBe(10);
+        expect(component.unsaved()).toBe(false);
+        component.setGeo('lat', '20');
+        expect(component.geo_error()).toBeNull();
+    });
+
+    it('keeps each change of a place field as one step for Undo', async () => {
+        await mount();
+        const { component } = spectator;
+        await component.generate();
+        component.setGeo('lat', '10');
+        component.setGeo('lat', '20');
+        expect(component.dirty()).toBe(true);
+        component.undo();
+        expect(component.geo()?.lat).toBe(10);
+    });
 });

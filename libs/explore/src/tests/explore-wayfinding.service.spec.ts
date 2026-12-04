@@ -1,10 +1,16 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { createServiceFactory, SpectatorService } from '@ngneat/spectator';
-import { BuildingLevel, OrganisationService } from '@placeos/common';
+import { Building, BuildingLevel, OrganisationService } from '@placeos/common';
 import * as ts_client from '@placeos/ts-client';
 import { mockReply } from '@placeos/ts-client/compat';
-import { NavGrid, NavPoint } from '@placeos/wayfinding';
+import {
+    geoDistance,
+    GeoPosition,
+    NavGrid,
+    NavPoint,
+    Walkway,
+} from '@placeos/wayfinding';
 import { SpacesService } from 'libs/events/src/lib/spaces.service';
 import { MockProvider } from 'ng-mocks';
 
@@ -13,6 +19,7 @@ import {
     ExploreWayfindingService,
     routeArrows,
     WAYFINDING_MAP_BOUNDS,
+    WAYFINDING_WALKWAYS,
 } from '../lib/explore-wayfinding.service';
 
 vi.mock('@placeos/ts-client', { spy: true });
@@ -69,14 +76,32 @@ describe('ExploreWayfindingService', () => {
     let mapBounds: (url: string) => Promise<typeof BOUNDS>;
     const level = signal<BuildingLevel | null>(null);
     const levelFor = (id: string) =>
-        ['l0', 'l1'].includes(id)
+        ['l0', 'l1', 'm0'].includes(id)
             ? ({
                   id,
-                  parent_id: 'b1',
+                  parent_id: id === 'm0' ? 'b2' : 'b1',
                   map_id: `/maps/${id}.svg`,
-                  display_name: id === 'l0' ? 'Ground' : 'Level 1',
+                  display_name: id === 'l1' ? 'Level 1' : 'Ground',
               } as BuildingLevel)
             : null;
+    /** Place a number of metres east and north of the centre of building 1 */
+    const near = (east: number, north: number): GeoPosition => ({
+        lat: -27.47 + north / 111_195,
+        lng: 153 + east / (111_195 * Math.cos((27.47 * Math.PI) / 180)),
+    });
+    // Building 2 is 100 m east of building 1
+    const BUILDINGS = [
+        { id: 'b1', display_name: 'North', location: '-27.47,153' },
+        {
+            id: 'b2',
+            display_name: 'South',
+            location: `-27.47,${near(100, 0).lng}`,
+        },
+    ] as Building[];
+    /** Walkways outside for the service, set for each test */
+    let walkways: Walkway[] = [];
+    /** Loads the walkways for the service, set for each test */
+    let loadWalkways: (signal: AbortSignal) => Promise<Walkway[]>;
 
     const createService = createServiceFactory({
         service: ExploreWayfindingService,
@@ -88,6 +113,8 @@ describe('ExploreWayfindingService', () => {
             }),
             MockProvider(OrganisationService, {
                 levelWithID: vi.fn(([id]: string[]) => levelFor(id)) as never,
+                buildings: BUILDINGS,
+                building: BUILDINGS[0],
                 module: vi.fn(() => null) as never,
                 binding: vi.fn(() => undefined) as never,
             }),
@@ -96,12 +123,19 @@ describe('ExploreWayfindingService', () => {
                 provide: WAYFINDING_MAP_BOUNDS,
                 useValue: (url: string) => mapBounds(url),
             },
+            {
+                provide: WAYFINDING_WALKWAYS,
+                useValue: (_: unknown, signal: AbortSignal) =>
+                    loadWalkways(signal),
+            },
         ],
     });
 
     beforeEach(() => {
         vi.clearAllMocks();
         mapBounds = async () => BOUNDS;
+        walkways = [];
+        loadWalkways = async () => walkways;
         localStorage.removeItem('KIOSK.level');
         localStorage.removeItem('KIOSK.location');
         level.set(levelFor('l1'));
@@ -110,6 +144,7 @@ describe('ExploreWayfindingService', () => {
     });
 
     afterEach(() => {
+        vi.useRealTimers();
         localStorage.removeItem('KIOSK.level');
         localStorage.removeItem('KIOSK.location');
     });
@@ -155,6 +190,167 @@ describe('ExploreWayfindingService', () => {
             'wayfinding-arrow-1',
         ]);
         expect(service.lines().length).toBe(1);
+    });
+
+    /**
+     * Building 1 with an exit at the east of its ground floor, and building
+     * 2 with one level that has an exit at the west and a saved place, by
+     * default 20 m north of the building location
+     */
+    function useCampus(place = near(100, 20)) {
+        const exit = (id: string, x: number) =>
+            ({ id, kind: 'exit', name: `Door ${id}`, x, y: 0.5 }) as const;
+        const [first, ground] = METADATA;
+        const details = ground.metadata.wayfinding.details;
+        vi.mocked(ts_client.metadata.childrenMetadata).mockImplementation(
+            async ({ id }) =>
+                mockReply(
+                    (id === 'b2'
+                        ? [
+                              {
+                                  zone: { id: 'm0' },
+                                  metadata: {
+                                      wayfinding: {
+                                          details: {
+                                              ...levelData(0, [
+                                                  exit('w', 0.05),
+                                              ]),
+                                              geo: { ...place, bearing: 0 },
+                                          },
+                                      },
+                                  },
+                              },
+                          ]
+                        : [
+                              first,
+                              {
+                                  ...ground,
+                                  metadata: {
+                                      wayfinding: {
+                                          details: {
+                                              ...details,
+                                              points: [
+                                                  ...details.points,
+                                                  exit('e', 0.95),
+                                              ],
+                                          },
+                                      },
+                                  },
+                              },
+                          ]) as never,
+                ),
+        );
+    }
+
+    it('routes to another building by its exits, with a walk outside', async () => {
+        useCampus();
+        // A footpath from the east door of building 1 that goes 30 m north
+        // and around to the west door of building 2
+        walkways = [
+            {
+                points: [near(9, 0), near(9, 30), near(91, 30), near(91, 20)],
+            },
+        ];
+        localStorage.setItem('KIOSK.level', 'l1');
+        localStorage.setItem('KIOSK.location', 'kiosk-spot');
+        const { service } = spectator;
+        await service.directionsTo({
+            level_id: 'm0',
+            location: { x: 0.5, y: 0.5 },
+            name: 'Lobby',
+        });
+
+        expect(service.status()).toBe('ready');
+        const route = service.route()!;
+        expect(route.legs.map((leg) => leg.level_id)).toEqual([
+            'l1',
+            'l0',
+            'm0',
+        ]);
+        expect(route.transfers.map((item) => item.kind)).toEqual([
+            'stairs',
+            'outdoor',
+        ]);
+        const texts = service.steps().map((step) => step.text);
+        // Along the footpath, not straight across
+        const outside = route.transfers[1];
+        if (outside.kind !== 'outdoor') throw new Error('not outdoor');
+        // Building 1 has the building location, building 2 its saved place
+        expect(outside.path.length).toBe(4);
+        outside.path.forEach((point, i) =>
+            expect(geoDistance(point, walkways[0].points[i])).toBeLessThan(0.1),
+        );
+        expect(outside.distance_m).toBeCloseTo(30 + 82 + 10, 0);
+        expect(texts).toContain('EXPLORE.WAYFINDING_STEP_OUTDOOR');
+        expect(texts).toContain('EXPLORE.WAYFINDING_STEP_ENTER');
+        expect(service.steps().filter((step) => step.outdoor).length).toBe(1);
+        // Levels of two buildings do not stack. The outdoor map shows them.
+        expect(service.stack()).toBeNull();
+        const view = service.outdoor_view()!;
+        expect(view.overlays.map((item) => item.map_url)).toEqual([
+            '/maps/l0.svg',
+            '/maps/m0.svg',
+        ]);
+        expect(view.lines.map((line) => !!line.dashed)).toEqual([
+            false,
+            false,
+            true,
+        ]);
+        service.showOutdoor(true);
+        expect(service.outdoor()).toBe(true);
+        expect(service.map_covered()).toBe(true);
+
+        // A level of the other building makes that building active
+        service.showLevel('m0');
+        const org = spectator.inject(OrganisationService);
+        expect(org.building.id).toBe('b2');
+        expect(level()?.id).toBe('m0');
+        expect(service.outdoor()).toBe(false);
+    });
+
+    it('walks in a straight line when the walkways do not load in time', async () => {
+        useCampus();
+        // Never answers, as for a stalled request
+        let aborted: AbortSignal | null = null;
+        loadWalkways = (signal) => {
+            aborted = signal;
+            return new Promise(() => undefined);
+        };
+        localStorage.setItem('KIOSK.level', 'l1');
+        localStorage.setItem('KIOSK.location', 'kiosk-spot');
+        vi.useFakeTimers();
+        const { service } = spectator;
+        const done = service.directionsTo({
+            level_id: 'm0',
+            location: { x: 0.5, y: 0.5 },
+            name: 'Lobby',
+        });
+        await vi.advanceTimersByTimeAsync(5000);
+        await done;
+        expect(service.status()).toBe('ready');
+        const outside = service.route()!.transfers[1];
+        expect(outside.kind === 'outdoor' && outside.straight).toBe(true);
+        expect(service.steps().map((step) => step.text)).toContain(
+            'EXPLORE.WAYFINDING_STEP_OUTDOOR_STRAIGHT',
+        );
+        // The requests that are left stop
+        expect(aborted!.aborted).toBe(true);
+    });
+
+    it('loads no walkways for a building too far away for a walk', async () => {
+        useCampus(near(5000, 0));
+        const load = vi.fn(async () => walkways);
+        loadWalkways = load;
+        localStorage.setItem('KIOSK.level', 'l1');
+        localStorage.setItem('KIOSK.location', 'kiosk-spot');
+        const { service } = spectator;
+        await service.directionsTo({
+            level_id: 'm0',
+            location: { x: 0.5, y: 0.5 },
+            name: 'Lobby',
+        });
+        expect(service.status()).toBe('no-route');
+        expect(load).not.toHaveBeenCalled();
     });
 
     it('asks where the user is when nothing knows, then routes from the tap', async () => {
