@@ -8,7 +8,7 @@ import {
 } from "./chunk-NMHBRGF4.js";
 import {
   CustomTooltipComponent
-} from "./chunk-FV73TQW6.js";
+} from "./chunk-HBUHQEFR.js";
 import {
   CdkMenu,
   CdkMenuItem,
@@ -40,7 +40,7 @@ import {
   orderLocation,
   requestSpacesForZone,
   subDays
-} from "./chunk-6QDZWLQR.js";
+} from "./chunk-PXFO2JVT.js";
 import {
   AnnounceDirective
 } from "./chunk-MNVMXUOX.js";
@@ -57,7 +57,7 @@ import {
   PushNotificationService,
   UploadsService,
   jsonEqual
-} from "./chunk-YZWFTI46.js";
+} from "./chunk-BC4PWJTZ.js";
 import {
   AssetRequest,
   AsyncHandler,
@@ -84,7 +84,7 @@ import {
   toJsonValue,
   token,
   user_group_names
-} from "./chunk-FSZWF3DI.js";
+} from "./chunk-IZ4Z6NSG.js";
 import {
   CallFailed,
   addDays,
@@ -9703,11 +9703,12 @@ var AutocompleteTriggerDirective = class _AutocompleteTriggerDirective {
 // libs/components/src/lib/simple-table.component.ts
 var _c010 = ["table_row"];
 var _c15 = ["table_header"];
-var _c22 = (a0) => ({ count: a0 });
-var _c3 = (a0, a1, a2) => ({ $implicit: a0, key: a1, rows: a2 });
-var _c4 = (a0, a1, a2) => ({ column: a0, row: a1, i: a2 });
-var _c5 = (a0, a1, a2, a3) => ({ first: a0, last: a1, index: a2, row: a3 });
-var _c6 = (a0, a1, a2, a3, a4, a5, a6) => ({ first: a0, last: a1, index: a2, data: a3, row: a4, key: a5, name: a6 });
+var _c22 = ["*"];
+var _c3 = (a0) => ({ count: a0 });
+var _c4 = (a0, a1, a2) => ({ $implicit: a0, key: a1, rows: a2 });
+var _c5 = (a0, a1, a2) => ({ column: a0, row: a1, i: a2 });
+var _c6 = (a0, a1, a2, a3) => ({ first: a0, last: a1, index: a2, row: a3 });
+var _c7 = (a0, a1, a2, a3, a4, a5, a6) => ({ first: a0, last: a1, index: a2, data: a3, row: a4, key: a5, name: a6 });
 function _forTrack02($index, $item) {
   return this.rowKey($item) || $item;
 }
@@ -9727,7 +9728,7 @@ function SimpleTableComponent_Conditional_1_Conditional_2_Conditional_2_Template
     \u0275\u0275advance();
     \u0275\u0275textInterpolate1(" +", ctx_r0.collapsed_columns().length, " ");
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind2(4, 2, "COMMON.HIDDEN_COLUMNS", \u0275\u0275pureFunction1(5, _c22, ctx_r0.collapsed_columns().length)), " ");
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind2(4, 2, "COMMON.HIDDEN_COLUMNS", \u0275\u0275pureFunction1(5, _c3, ctx_r0.collapsed_columns().length)), " ");
   }
 }
 function SimpleTableComponent_Conditional_1_Conditional_2_Template(rf, ctx) {
@@ -9741,7 +9742,7 @@ function SimpleTableComponent_Conditional_1_Conditional_2_Template(rf, ctx) {
     const ctx_r0 = \u0275\u0275nextContext(2);
     \u0275\u0275styleProp("left", ctx_r0.sticky().lead?.[0])("grid-column", "1 / 2");
     \u0275\u0275classProp("sticky-start", ctx_r0.sticky().lead);
-    \u0275\u0275attribute("title", ctx_r0.collapsed_columns().length ? \u0275\u0275pipeBind2(1, 8, "COMMON.HIDDEN_COLUMNS", \u0275\u0275pureFunction1(11, _c22, ctx_r0.collapsed_columns().length)) : null);
+    \u0275\u0275attribute("title", ctx_r0.collapsed_columns().length ? \u0275\u0275pipeBind2(1, 8, "COMMON.HIDDEN_COLUMNS", \u0275\u0275pureFunction1(11, _c3, ctx_r0.collapsed_columns().length)) : null);
     \u0275\u0275advance(2);
     \u0275\u0275conditional(ctx_r0.collapsed_columns().length ? 2 : -1);
   }
@@ -9878,7 +9879,7 @@ function SimpleTableComponent_For_4_Conditional_3_Conditional_2_Template(rf, ctx
     \u0275\u0275nextContext(2);
     const group_r10 = \u0275\u0275readContextLet(2);
     const ctx_r0 = \u0275\u0275nextContext();
-    \u0275\u0275property("ngTemplateOutlet", ctx_r0.group_template())("ngTemplateOutletContext", \u0275\u0275pureFunction3(2, _c3, group_r10.key, group_r10.key, group_r10.rows));
+    \u0275\u0275property("ngTemplateOutlet", ctx_r0.group_template())("ngTemplateOutletContext", \u0275\u0275pureFunction3(2, _c4, group_r10.key, group_r10.key, group_r10.rows));
   }
 }
 function SimpleTableComponent_For_4_Conditional_3_Conditional_3_Template(rf, ctx) {
@@ -10013,13 +10014,13 @@ function SimpleTableComponent_For_4_For_10_Template(rf, ctx) {
     const last_r15 = \u0275\u0275readContextLet(1);
     const open_r14 = \u0275\u0275readContextLet(4);
     const ctx_r0 = \u0275\u0275nextContext();
-    const cell_content_r24 = \u0275\u0275reference(9);
+    const cell_content_r24 = \u0275\u0275reference(10);
     const pin_r25 = ctx_r0.sticky().columns[\u0275$index_87_r21];
     \u0275\u0275styleProp("grid-column", ctx_r0.gridColumn(ctx_r0.lead_count() + \u0275$index_87_r21))("left", pin_r25.side === "start" ? pin_r25.offset : null)("right", pin_r25.side === "end" ? pin_r25.offset : null);
     \u0275\u0275classProp("justify-between", column_r20.align !== "end")("justify-end", column_r20.align === "end")("tabular-nums", column_r20.align === "end")("border-b", !last_r15 || open_r14)("sticky-start", pin_r25.side === "start")("sticky-end", pin_r25.side === "end");
     \u0275\u0275attribute("sticky-edge", pin_r25.edge ? pin_r25.side : null);
     \u0275\u0275advance();
-    \u0275\u0275property("ngTemplateOutlet", cell_content_r24)("ngTemplateOutletContext", \u0275\u0275pureFunction3(21, _c4, column_r20, row_r12, \u0275$index_46_r23));
+    \u0275\u0275property("ngTemplateOutlet", cell_content_r24)("ngTemplateOutletContext", \u0275\u0275pureFunction3(21, _c5, column_r20, row_r12, \u0275$index_46_r23));
   }
 }
 function SimpleTableComponent_For_4_Conditional_11_For_2_ng_container_4_Template(rf, ctx) {
@@ -10042,11 +10043,11 @@ function SimpleTableComponent_For_4_Conditional_11_For_2_Template(rf, ctx) {
     const row_r12 = ctx_r21.$implicit;
     const \u0275$index_46_r23 = ctx_r21.$index;
     \u0275\u0275nextContext();
-    const cell_content_r24 = \u0275\u0275reference(9);
+    const cell_content_r24 = \u0275\u0275reference(10);
     \u0275\u0275advance(2);
     \u0275\u0275textInterpolate1(" ", column_r26.name || column_r26.key, " ");
     \u0275\u0275advance(2);
-    \u0275\u0275property("ngTemplateOutlet", cell_content_r24)("ngTemplateOutletContext", \u0275\u0275pureFunction3(3, _c4, column_r26, row_r12, \u0275$index_46_r23));
+    \u0275\u0275property("ngTemplateOutlet", cell_content_r24)("ngTemplateOutletContext", \u0275\u0275pureFunction3(3, _c5, column_r26, row_r12, \u0275$index_46_r23));
   }
 }
 function SimpleTableComponent_For_4_Conditional_11_Template(rf, ctx) {
@@ -10090,7 +10091,7 @@ function SimpleTableComponent_For_4_Conditional_12_Template(rf, ctx) {
     const ctx_r0 = \u0275\u0275nextContext();
     \u0275\u0275styleProp("grid-column", "span " + ctx_r0.column_count());
     \u0275\u0275advance();
-    \u0275\u0275property("ngTemplateOutlet", ctx_r0.child_template())("ngTemplateOutletContext", \u0275\u0275pureFunction4(4, _c5, \u0275$index_46_r23 === 0 && (!ctx_r0.virtual_scroll() || ctx_r0.row_offset() === 0), \u0275$index_46_r23 === ctx_r0.rendered_data().length - 1 && (!ctx_r0.virtual_scroll() || \u0275$index_46_r23 + ctx_r0.row_offset() === ctx_r0.data_view().length - 1), \u0275$index_46_r23 + ctx_r0.row_offset(), row_r12));
+    \u0275\u0275property("ngTemplateOutlet", ctx_r0.child_template())("ngTemplateOutletContext", \u0275\u0275pureFunction4(4, _c6, \u0275$index_46_r23 === 0 && (!ctx_r0.virtual_scroll() || ctx_r0.row_offset() === 0), \u0275$index_46_r23 === ctx_r0.rendered_data().length - 1 && (!ctx_r0.virtual_scroll() || \u0275$index_46_r23 + ctx_r0.row_offset() === ctx_r0.data_view().length - 1), \u0275$index_46_r23 + ctx_r0.row_offset(), row_r12));
   }
 }
 function SimpleTableComponent_For_4_Template(rf, ctx) {
@@ -10188,7 +10189,7 @@ function SimpleTableComponent_Conditional_7_Template(rf, ctx) {
     \u0275\u0275textInterpolate1(" ", ctx_r0.loading() ? \u0275\u0275pipeBind1(2, 4, "COMMON.LOADING") : ctx_r0.empty_message(), " ");
   }
 }
-function SimpleTableComponent_ng_template_8_Case_0_Conditional_1_Conditional_1_Template(rf, ctx) {
+function SimpleTableComponent_ng_template_9_Case_0_Conditional_1_Conditional_1_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275text(0);
   }
@@ -10197,7 +10198,7 @@ function SimpleTableComponent_ng_template_8_Case_0_Conditional_1_Conditional_1_T
     \u0275\u0275textInterpolate1(" ", column_r32.empty, " ");
   }
 }
-function SimpleTableComponent_ng_template_8_Case_0_Conditional_1_Conditional_2_Template(rf, ctx) {
+function SimpleTableComponent_ng_template_9_Case_0_Conditional_1_Conditional_2_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "span", 55);
     \u0275\u0275text(1, "\u2014");
@@ -10212,10 +10213,10 @@ function SimpleTableComponent_ng_template_8_Case_0_Conditional_1_Conditional_2_T
     \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(4, 1, "COMMON.EMPTY"), " ");
   }
 }
-function SimpleTableComponent_ng_template_8_Case_0_Conditional_1_Template(rf, ctx) {
+function SimpleTableComponent_ng_template_9_Case_0_Conditional_1_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "span", 53);
-    \u0275\u0275conditionalCreate(1, SimpleTableComponent_ng_template_8_Case_0_Conditional_1_Conditional_1_Template, 1, 1)(2, SimpleTableComponent_ng_template_8_Case_0_Conditional_1_Conditional_2_Template, 5, 3);
+    \u0275\u0275conditionalCreate(1, SimpleTableComponent_ng_template_9_Case_0_Conditional_1_Conditional_1_Template, 1, 1)(2, SimpleTableComponent_ng_template_9_Case_0_Conditional_1_Conditional_2_Template, 5, 3);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
@@ -10224,11 +10225,11 @@ function SimpleTableComponent_ng_template_8_Case_0_Conditional_1_Template(rf, ct
     \u0275\u0275conditional(column_r32.empty ? 1 : 2);
   }
 }
-function SimpleTableComponent_ng_template_8_Case_0_Conditional_2_Template(rf, ctx) {
+function SimpleTableComponent_ng_template_9_Case_0_Conditional_2_Template(rf, ctx) {
   if (rf & 1) {
     const _r33 = \u0275\u0275getCurrentView();
     \u0275\u0275elementStart(0, "span", 56);
-    \u0275\u0275listener("mouseenter", function SimpleTableComponent_ng_template_8_Case_0_Conditional_2_Template_span_mouseenter_0_listener($event) {
+    \u0275\u0275listener("mouseenter", function SimpleTableComponent_ng_template_9_Case_0_Conditional_2_Template_span_mouseenter_0_listener($event) {
       \u0275\u0275restoreView(_r33);
       const ctx_r0 = \u0275\u0275nextContext(3);
       return \u0275\u0275resetView(ctx_r0.titleIfTruncated($event));
@@ -10243,10 +10244,10 @@ function SimpleTableComponent_ng_template_8_Case_0_Conditional_2_Template(rf, ct
     \u0275\u0275textInterpolate1(" ", value_r34, " ");
   }
 }
-function SimpleTableComponent_ng_template_8_Case_0_Template(rf, ctx) {
+function SimpleTableComponent_ng_template_9_Case_0_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275declareLet(0);
-    \u0275\u0275conditionalCreate(1, SimpleTableComponent_ng_template_8_Case_0_Conditional_1_Template, 3, 1, "span", 53)(2, SimpleTableComponent_ng_template_8_Case_0_Conditional_2_Template, 2, 1, "span", 54);
+    \u0275\u0275conditionalCreate(1, SimpleTableComponent_ng_template_9_Case_0_Conditional_1_Template, 3, 1, "span", 53)(2, SimpleTableComponent_ng_template_9_Case_0_Conditional_2_Template, 2, 1, "span", 54);
   }
   if (rf & 2) {
     const ctx_r34 = \u0275\u0275nextContext();
@@ -10258,14 +10259,14 @@ function SimpleTableComponent_ng_template_8_Case_0_Template(rf, ctx) {
     \u0275\u0275conditional(value_r38 === null || value_r38 === void 0 || value_r38 === "" ? 1 : 2);
   }
 }
-function SimpleTableComponent_ng_template_8_Case_1_ng_container_0_Template(rf, ctx) {
+function SimpleTableComponent_ng_template_9_Case_1_ng_container_0_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementContainer(0);
   }
 }
-function SimpleTableComponent_ng_template_8_Case_1_Template(rf, ctx) {
+function SimpleTableComponent_ng_template_9_Case_1_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275template(0, SimpleTableComponent_ng_template_8_Case_1_ng_container_0_Template, 1, 0, "ng-container", 36);
+    \u0275\u0275template(0, SimpleTableComponent_ng_template_9_Case_1_ng_container_0_Template, 1, 0, "ng-container", 36);
   }
   if (rf & 2) {
     const ctx_r34 = \u0275\u0275nextContext();
@@ -10273,12 +10274,12 @@ function SimpleTableComponent_ng_template_8_Case_1_Template(rf, ctx) {
     const row_r36 = ctx_r34.row;
     const i_r37 = ctx_r34.i;
     const ctx_r0 = \u0275\u0275nextContext();
-    \u0275\u0275property("ngTemplateOutlet", ctx_r0.template(column_r32))("ngTemplateOutletContext", \u0275\u0275pureFunction7(2, _c6, i_r37 === 0 && (!ctx_r0.virtual_scroll() || ctx_r0.row_offset() === 0), i_r37 === ctx_r0.rendered_data().length - 1 && (!ctx_r0.virtual_scroll() || i_r37 + ctx_r0.row_offset() === ctx_r0.data_view().length - 1), i_r37 + ctx_r0.row_offset(), row_r36[column_r32.key], row_r36, column_r32.key, column_r32.name || column_r32.key));
+    \u0275\u0275property("ngTemplateOutlet", ctx_r0.template(column_r32))("ngTemplateOutletContext", \u0275\u0275pureFunction7(2, _c7, i_r37 === 0 && (!ctx_r0.virtual_scroll() || ctx_r0.row_offset() === 0), i_r37 === ctx_r0.rendered_data().length - 1 && (!ctx_r0.virtual_scroll() || i_r37 + ctx_r0.row_offset() === ctx_r0.data_view().length - 1), i_r37 + ctx_r0.row_offset(), row_r36[column_r32.key], row_r36, column_r32.key, column_r32.name || column_r32.key));
   }
 }
-function SimpleTableComponent_ng_template_8_Template(rf, ctx) {
+function SimpleTableComponent_ng_template_9_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275conditionalCreate(0, SimpleTableComponent_ng_template_8_Case_0_Template, 3, 2)(1, SimpleTableComponent_ng_template_8_Case_1_Template, 1, 10, "ng-container");
+    \u0275\u0275conditionalCreate(0, SimpleTableComponent_ng_template_9_Case_0_Template, 3, 2)(1, SimpleTableComponent_ng_template_9_Case_1_Template, 1, 10, "ng-container");
   }
   if (rf & 2) {
     let tmp_5_0;
@@ -10287,7 +10288,7 @@ function SimpleTableComponent_ng_template_8_Template(rf, ctx) {
     \u0275\u0275conditional((tmp_5_0 = ctx_r0.columnType(column_r32)) === "template" ? 1 : 0);
   }
 }
-function SimpleTableComponent_Conditional_10_Template(rf, ctx) {
+function SimpleTableComponent_Conditional_11_Template(rf, ctx) {
   if (rf & 1) {
     const _r39 = \u0275\u0275getCurrentView();
     \u0275\u0275elementStart(0, "div", 57)(1, "div", 58);
@@ -10295,7 +10296,7 @@ function SimpleTableComponent_Conditional_10_Template(rf, ctx) {
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(3, "button", 59);
     \u0275\u0275pipe(4, "translate");
-    \u0275\u0275listener("click", function SimpleTableComponent_Conditional_10_Template_button_click_3_listener() {
+    \u0275\u0275listener("click", function SimpleTableComponent_Conditional_11_Template_button_click_3_listener() {
       \u0275\u0275restoreView(_r39);
       const ctx_r0 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r0.setPage(0));
@@ -10305,7 +10306,7 @@ function SimpleTableComponent_Conditional_10_Template(rf, ctx) {
     \u0275\u0275elementEnd()();
     \u0275\u0275elementStart(7, "button", 59);
     \u0275\u0275pipe(8, "translate");
-    \u0275\u0275listener("click", function SimpleTableComponent_Conditional_10_Template_button_click_7_listener() {
+    \u0275\u0275listener("click", function SimpleTableComponent_Conditional_11_Template_button_click_7_listener() {
       \u0275\u0275restoreView(_r39);
       const ctx_r0 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r0.setPage(ctx_r0.page() - 1));
@@ -10315,7 +10316,7 @@ function SimpleTableComponent_Conditional_10_Template(rf, ctx) {
     \u0275\u0275elementEnd()();
     \u0275\u0275elementStart(11, "button", 59);
     \u0275\u0275pipe(12, "translate");
-    \u0275\u0275listener("click", function SimpleTableComponent_Conditional_10_Template_button_click_11_listener() {
+    \u0275\u0275listener("click", function SimpleTableComponent_Conditional_11_Template_button_click_11_listener() {
       \u0275\u0275restoreView(_r39);
       const ctx_r0 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r0.setPage(ctx_r0.page() + 1));
@@ -10325,7 +10326,7 @@ function SimpleTableComponent_Conditional_10_Template(rf, ctx) {
     \u0275\u0275elementEnd()();
     \u0275\u0275elementStart(15, "button", 59);
     \u0275\u0275pipe(16, "translate");
-    \u0275\u0275listener("click", function SimpleTableComponent_Conditional_10_Template_button_click_15_listener() {
+    \u0275\u0275listener("click", function SimpleTableComponent_Conditional_11_Template_button_click_15_listener() {
       \u0275\u0275restoreView(_r39);
       const ctx_r0 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r0.setPage(ctx_r0.total_pages() - 1));
@@ -10467,6 +10468,20 @@ var SimpleTableComponent = class _SimpleTableComponent {
     this.virtual_scroll = input(
       false,
       ...ngDevMode ? [{ debugName: "virtual_scroll" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.fill = input(
+      false,
+      ...ngDevMode ? [{ debugName: "fill" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.wrap = input(
+      false,
+      ...ngDevMode ? [{ debugName: "wrap" }] : (
         /* istanbul ignore next */
         []
       )
@@ -10805,12 +10820,19 @@ var SimpleTableComponent = class _SimpleTableComponent {
       if (!width || !columns.some((_) => _.priority != null))
         return [];
       const rem = this._rem;
-      const lead = (this.selectable() ? parseFloat(SELECT_WIDTH) : 0) * rem + parseFloat(EXPAND_WIDTH) * rem;
+      const expand = parseFloat(EXPAND_WIDTH) * rem;
+      const children = this.data_view().some((_) => this.hasChildren(_));
+      const lead = (this.selectable() ? parseFloat(SELECT_WIDTH) : 0) * rem + (children ? expand : 0);
       let required2 = columns.reduce((total, _) => total + columnMinWidth(_.size, rem), lead);
       const order = columns.map((column, index) => ({ column, index })).filter((_) => _.column.priority != null).sort((a, b) => b.column.priority - a.column.priority || b.index - a.index);
       const hidden = /* @__PURE__ */ new Set();
+      const space = width - (this.bordered() ? 2 : 0);
+      if (required2 <= space)
+        return [];
+      if (!children)
+        required2 += expand;
       for (const { column } of order) {
-        if (required2 <= width)
+        if (required2 <= space)
           break;
         hidden.add(column);
         required2 -= columnMinWidth(column.size, rem);
@@ -11230,18 +11252,19 @@ var SimpleTableComponent = class _SimpleTableComponent {
       if (rf & 2) {
         \u0275\u0275queryAdvance(2);
       }
-    }, hostVars: 4, hostBindings: function SimpleTableComponent_HostBindings(rf, ctx) {
+    }, hostVars: 8, hostBindings: function SimpleTableComponent_HostBindings(rf, ctx) {
       if (rf & 1) {
         \u0275\u0275listener("scroll", function SimpleTableComponent_scroll_HostBindingHandler() {
           return ctx.readViewport(true);
         });
       }
       if (rf & 2) {
-        \u0275\u0275styleProp("min-width", ctx.virtual_scroll() ? null : ctx.min_width() || null);
-        \u0275\u0275classProp("virtual-scroll", ctx.virtual_scroll());
+        \u0275\u0275styleProp("min-width", ctx.virtual_scroll() || ctx.fill() ? null : ctx.min_width() || null);
+        \u0275\u0275classProp("virtual-scroll", ctx.virtual_scroll())("fill", ctx.fill() || ctx.virtual_scroll())("wrap", ctx.wrap());
       }
-    }, inputs: { data: [1, "data"], columns: [1, "columns"], selectable: [1, "selectable"], row_key: [1, "row_key"], can_select: [1, "can_select"], filter: [1, "filter"], sortable: [1, "sortable"], show_header: [1, "show_header"], selected: [1, "selected"], page_size: [1, "page_size"], virtual_scroll: [1, "virtual_scroll"], min_width: [1, "min_width"], empty_message: [1, "empty_message"], child_template: [1, "child_template"], show_children: [1, "show_children"], expand_children: [1, "expand_children"], filter_on: [1, "filter_on"], error: [1, "error"], loading: [1, "loading"], density: [1, "density"], bordered: [1, "bordered"], group_by: [1, "group_by"], group_template: [1, "group_template"] }, outputs: { selected: "selectedChange", show_children: "show_childrenChange", rowClicked: "rowClicked", retry: "retry" }, decls: 11, vars: 16, consts: [["cell_content", ""], ["table_header", ""], ["select_all", ""], ["table_row", ""], ["select_row", ""], ["role", "table", 1, "grid", "min-w-min", "border-(--table-border)"], ["table-header", "", "role", "row"], ["aria-hidden", "true", 1, "col-span-full", 3, "height"], [3, "gridColumnStart"], [1, "flex", "items-center", "justify-center", "p-8", "opacity-70", 3, "gridColumnStart"], [1, "bg-base-100", "sticky", "bottom-0", "left-0", "z-30", "flex", "w-full", "max-w-full", "items-center", "justify-end", "gap-1", "px-2", "py-1", "text-sm", 3, "width"], ["row-expander", "", "role", "columnheader", 1, "border-base-300", "flex", "h-8", "items-center", "justify-center", "border-b", "text-xs", 3, "sticky-start", "left", "gridColumn"], ["row-selector", "", "role", "columnheader", 1, "border-base-300", "flex", "h-8", "items-center", "justify-center", "border-b", 3, "sticky-start", "left", "gridColumn"], ["header", "", "role", "columnheader", 1, "border-base-300", "flex", "h-8", "min-w-0", "border-b", "text-xs", "font-medium", 3, "id", "gridColumn", "sticky-start", "sticky-end", "left", "right", "active"], ["row-expander", "", "role", "columnheader", 1, "border-base-300", "flex", "h-8", "items-center", "justify-center", "border-b", "text-xs"], ["aria-hidden", "true", 1, "opacity-60"], [1, "sr-only"], ["row-selector", "", "role", "columnheader", 1, "border-base-300", "flex", "h-8", "items-center", "justify-center", "border-b"], ["type", "checkbox", 3, "change", "checked", "indeterminate", "disabled"], ["header", "", "role", "columnheader", 1, "border-base-300", "flex", "h-8", "min-w-0", "border-b", "text-xs", "font-medium", 3, "id"], ["type", "button", 1, "flex", "min-w-0", "flex-1", "items-center", "gap-1", "px-3", "text-left", 3, "flex-row-reverse"], [1, "flex", "min-w-0", "flex-1", "items-center", "px-3", 3, "justify-end"], ["type", "button", 1, "flex", "min-w-0", "flex-1", "items-center", "gap-1", "px-3", "text-left", 3, "click"], [1, "truncate", 3, "mouseenter"], ["aria-hidden", "true", 1, "text-[1.25em]"], [1, "flex", "min-w-0", "flex-1", "items-center", "px-3"], ["aria-hidden", "true", 1, "col-span-full"], ["table-group", "", "role", "row", 1, "border-base-300", "col-span-full", "border-b", "text-xs", 3, "top"], ["table-row", "", "role", "row", 3, "click", "keydown.enter", "keydown.space"], ["row-expander", "", "role", "cell", 1, "flex", "min-h-(--table-row-height)", "items-center", "justify-center", "border-(--table-border)", 3, "border-b", "sticky-start", "left", "gridColumn"], ["row-selector", "", "role", "cell", 1, "flex", "min-h-(--table-row-height)", "items-center", "justify-center", "border-(--table-border)", 3, "border-b", "sticky-start", "left", "gridColumn"], ["role", "cell", 1, "flex", "min-h-(--table-row-height)", "items-center", "border-(--table-border)", 3, "justify-between", "justify-end", "tabular-nums", "gridColumn", "border-b", "sticky-start", "sticky-end", "left", "right"], ["row-details", "", 1, "col-span-full", "m-0", "grid", "grid-cols-[repeat(auto-fill,minmax(12rem,1fr))]", "gap-x-6", "gap-y-1", "border-(--table-border)", "py-2", "pr-3", "pl-8", 3, "id", "border-b"], ["child-node", "", 1, "relative", "border-b", "border-(--table-border)", "last:border-t", "last:border-b-0", 3, "gridColumn"], ["table-group", "", "role", "row", 1, "border-base-300", "col-span-full", "border-b", "text-xs"], ["role", "rowheader", 1, "sticky", "left-0", "flex", "min-h-8", "w-fit", "items-center", "gap-2", "px-3"], [4, "ngTemplateOutlet", "ngTemplateOutletContext"], [1, "font-medium"], [1, "opacity-60"], ["row-expander", "", "role", "cell", 1, "flex", "min-h-(--table-row-height)", "items-center", "justify-center", "border-(--table-border)"], ["type", "button", 1, "hover:bg-base-200", "flex", "size-7", "items-center", "justify-center", "rounded-md"], ["type", "button", 1, "hover:bg-base-200", "flex", "size-7", "items-center", "justify-center", "rounded-md", 3, "click"], ["aria-hidden", "true", 1, "text-xl", "transition-transform", "duration-(--motion-fast)"], ["row-selector", "", "role", "cell", 1, "flex", "min-h-(--table-row-height)", "items-center", "justify-center", "border-(--table-border)", 3, "click"], ["type", "checkbox", 3, "change", "checked", "disabled"], ["role", "cell", 1, "flex", "min-h-(--table-row-height)", "items-center", "border-(--table-border)"], ["row-details", "", 1, "col-span-full", "m-0", "grid", "grid-cols-[repeat(auto-fill,minmax(12rem,1fr))]", "gap-x-6", "gap-y-1", "border-(--table-border)", "py-2", "pr-3", "pl-8", 3, "id"], [1, "min-w-0"], [1, "px-3", "text-xs", "opacity-60"], [1, "m-0", "flex", "min-h-8", "items-center"], ["child-node", "", 1, "relative", "border-b", "border-(--table-border)", "last:border-t", "last:border-b-0"], [3, "retry"], [1, "flex", "items-center", "justify-center", "p-8", "opacity-70"], [1, "px-3", "opacity-50"], [1, "min-w-0", "truncate", "px-3", "py-1"], ["aria-hidden", "true"], [1, "min-w-0", "truncate", "px-3", "py-1", 3, "mouseenter"], [1, "bg-base-100", "sticky", "bottom-0", "left-0", "z-30", "flex", "w-full", "max-w-full", "items-center", "justify-end", "gap-1", "px-2", "py-1", "text-sm"], [1, "px-3", "tabular-nums", "opacity-70"], ["icon", "", "ripple", "", 3, "click", "disabled"]], template: function SimpleTableComponent_Template(rf, ctx) {
+    }, inputs: { data: [1, "data"], columns: [1, "columns"], selectable: [1, "selectable"], row_key: [1, "row_key"], can_select: [1, "can_select"], filter: [1, "filter"], sortable: [1, "sortable"], show_header: [1, "show_header"], selected: [1, "selected"], page_size: [1, "page_size"], virtual_scroll: [1, "virtual_scroll"], fill: [1, "fill"], wrap: [1, "wrap"], min_width: [1, "min_width"], empty_message: [1, "empty_message"], child_template: [1, "child_template"], show_children: [1, "show_children"], expand_children: [1, "expand_children"], filter_on: [1, "filter_on"], error: [1, "error"], loading: [1, "loading"], density: [1, "density"], bordered: [1, "bordered"], group_by: [1, "group_by"], group_template: [1, "group_template"] }, outputs: { selected: "selectedChange", show_children: "show_childrenChange", rowClicked: "rowClicked", retry: "retry" }, ngContentSelectors: _c22, decls: 12, vars: 16, consts: [["cell_content", ""], ["table_header", ""], ["select_all", ""], ["table_row", ""], ["select_row", ""], ["role", "table", 1, "grid", "min-w-min", "border-(--table-border)"], ["table-header", "", "role", "row"], ["aria-hidden", "true", 1, "col-span-full", 3, "height"], [3, "gridColumnStart"], [1, "flex", "items-center", "justify-center", "p-8", "opacity-70", 3, "gridColumnStart"], [1, "bg-base-100", "sticky", "bottom-0", "left-0", "z-30", "flex", "w-full", "max-w-full", "items-center", "justify-end", "gap-1", "px-2", "py-1", "text-sm", 3, "width"], ["row-expander", "", "role", "columnheader", 1, "border-base-300", "flex", "h-8", "items-center", "justify-center", "border-b", "text-xs", 3, "sticky-start", "left", "gridColumn"], ["row-selector", "", "role", "columnheader", 1, "border-base-300", "flex", "h-8", "items-center", "justify-center", "border-b", 3, "sticky-start", "left", "gridColumn"], ["header", "", "role", "columnheader", 1, "border-base-300", "flex", "h-8", "min-w-0", "border-b", "text-xs", "font-medium", 3, "id", "gridColumn", "sticky-start", "sticky-end", "left", "right", "active"], ["row-expander", "", "role", "columnheader", 1, "border-base-300", "flex", "h-8", "items-center", "justify-center", "border-b", "text-xs"], ["aria-hidden", "true", 1, "opacity-60"], [1, "sr-only"], ["row-selector", "", "role", "columnheader", 1, "border-base-300", "flex", "h-8", "items-center", "justify-center", "border-b"], ["type", "checkbox", 3, "change", "checked", "indeterminate", "disabled"], ["header", "", "role", "columnheader", 1, "border-base-300", "flex", "h-8", "min-w-0", "border-b", "text-xs", "font-medium", 3, "id"], ["type", "button", 1, "flex", "min-w-0", "flex-1", "items-center", "gap-1", "px-3", "text-left", 3, "flex-row-reverse"], [1, "flex", "min-w-0", "flex-1", "items-center", "px-3", 3, "justify-end"], ["type", "button", 1, "flex", "min-w-0", "flex-1", "items-center", "gap-1", "px-3", "text-left", 3, "click"], [1, "truncate", 3, "mouseenter"], ["aria-hidden", "true", 1, "text-[1.25em]"], [1, "flex", "min-w-0", "flex-1", "items-center", "px-3"], ["aria-hidden", "true", 1, "col-span-full"], ["table-group", "", "role", "row", 1, "border-base-300", "col-span-full", "border-b", "text-xs", 3, "top"], ["table-row", "", "role", "row", 3, "click", "keydown.enter", "keydown.space"], ["row-expander", "", "role", "cell", 1, "flex", "min-h-(--table-row-height)", "items-center", "justify-center", "border-(--table-border)", 3, "border-b", "sticky-start", "left", "gridColumn"], ["row-selector", "", "role", "cell", 1, "flex", "min-h-(--table-row-height)", "items-center", "justify-center", "border-(--table-border)", 3, "border-b", "sticky-start", "left", "gridColumn"], ["role", "cell", 1, "flex", "min-h-(--table-row-height)", "items-center", "border-(--table-border)", 3, "justify-between", "justify-end", "tabular-nums", "gridColumn", "border-b", "sticky-start", "sticky-end", "left", "right"], ["row-details", "", 1, "col-span-full", "m-0", "grid", "grid-cols-[repeat(auto-fill,minmax(12rem,1fr))]", "gap-x-6", "gap-y-1", "border-(--table-border)", "py-2", "pr-3", "pl-8", 3, "id", "border-b"], ["child-node", "", 1, "relative", "border-b", "border-(--table-border)", "last:border-t", "last:border-b-0", 3, "gridColumn"], ["table-group", "", "role", "row", 1, "border-base-300", "col-span-full", "border-b", "text-xs"], ["role", "rowheader", 1, "sticky", "left-0", "flex", "min-h-8", "w-fit", "items-center", "gap-2", "px-3"], [4, "ngTemplateOutlet", "ngTemplateOutletContext"], [1, "font-medium"], [1, "opacity-60"], ["row-expander", "", "role", "cell", 1, "flex", "min-h-(--table-row-height)", "items-center", "justify-center", "border-(--table-border)"], ["type", "button", 1, "hover:bg-base-200", "flex", "size-7", "items-center", "justify-center", "rounded-md"], ["type", "button", 1, "hover:bg-base-200", "flex", "size-7", "items-center", "justify-center", "rounded-md", 3, "click"], ["aria-hidden", "true", 1, "text-xl", "transition-transform", "duration-(--motion-fast)"], ["row-selector", "", "role", "cell", 1, "flex", "min-h-(--table-row-height)", "items-center", "justify-center", "border-(--table-border)", 3, "click"], ["type", "checkbox", 3, "change", "checked", "disabled"], ["role", "cell", 1, "flex", "min-h-(--table-row-height)", "items-center", "border-(--table-border)"], ["row-details", "", 1, "col-span-full", "m-0", "grid", "grid-cols-[repeat(auto-fill,minmax(12rem,1fr))]", "gap-x-6", "gap-y-1", "border-(--table-border)", "py-2", "pr-3", "pl-8", 3, "id"], [1, "min-w-0"], [1, "px-3", "text-xs", "opacity-60"], [1, "m-0", "flex", "min-h-8", "items-center"], ["child-node", "", 1, "relative", "border-b", "border-(--table-border)", "last:border-t", "last:border-b-0"], [3, "retry"], [1, "flex", "items-center", "justify-center", "p-8", "opacity-70"], [1, "px-3", "opacity-50"], [1, "min-w-0", "truncate", "px-3", "py-1"], ["aria-hidden", "true"], [1, "min-w-0", "truncate", "px-3", "py-1", 3, "mouseenter"], [1, "bg-base-100", "sticky", "bottom-0", "left-0", "z-30", "flex", "w-full", "max-w-full", "items-center", "justify-end", "gap-1", "px-2", "py-1", "text-sm"], [1, "px-3", "tabular-nums", "opacity-70"], ["icon", "", "ripple", "", 3, "click", "disabled"]], template: function SimpleTableComponent_Template(rf, ctx) {
       if (rf & 1) {
+        \u0275\u0275projectionDef();
         \u0275\u0275elementStart(0, "div", 5);
         \u0275\u0275conditionalCreate(1, SimpleTableComponent_Conditional_1_Template, 6, 2, "div", 6);
         \u0275\u0275conditionalCreate(2, SimpleTableComponent_Conditional_2_Template, 1, 2, "div", 7);
@@ -11249,8 +11272,9 @@ var SimpleTableComponent = class _SimpleTableComponent {
         \u0275\u0275conditionalCreate(5, SimpleTableComponent_Conditional_5_Template, 1, 2, "div", 7);
         \u0275\u0275conditionalCreate(6, SimpleTableComponent_Conditional_6_Template, 1, 2, "load-error", 8)(7, SimpleTableComponent_Conditional_7_Template, 3, 6, "div", 9);
         \u0275\u0275elementEnd();
-        \u0275\u0275template(8, SimpleTableComponent_ng_template_8_Template, 2, 1, "ng-template", null, 0, \u0275\u0275templateRefExtractor);
-        \u0275\u0275conditionalCreate(10, SimpleTableComponent_Conditional_10_Template, 19, 21, "div", 10);
+        \u0275\u0275projection(8);
+        \u0275\u0275template(9, SimpleTableComponent_ng_template_9_Template, 2, 1, "ng-template", null, 0, \u0275\u0275templateRefExtractor);
+        \u0275\u0275conditionalCreate(11, SimpleTableComponent_Conditional_11_Template, 19, 21, "div", 10);
       }
       if (rf & 2) {
         \u0275\u0275styleProp("grid-template-columns", ctx.column_template())("min-width", ctx.min_width() || null);
@@ -11266,10 +11290,10 @@ var SimpleTableComponent = class _SimpleTableComponent {
         \u0275\u0275conditional(ctx.virtual_scroll() ? 5 : -1);
         \u0275\u0275advance();
         \u0275\u0275conditional(ctx.error() ? 6 : !ctx.data_view().length ? 7 : -1);
-        \u0275\u0275advance(4);
-        \u0275\u0275conditional(ctx.page_size() && !ctx.virtual_scroll() ? 10 : -1);
+        \u0275\u0275advance(5);
+        \u0275\u0275conditional(ctx.page_size() && !ctx.virtual_scroll() ? 11 : -1);
       }
-    }, dependencies: [CommonModule, NgTemplateOutlet, IconComponent, LoadErrorComponent, TranslatePipe], styles: ["\n[_nghost-%COMP%] {\n  display: block;\n  --%NS%table-background: var(--%NS%base-100);\n  --%NS%table-tint: color-mix( in srgb, var(--%NS%base-content) 4%, transparent );\n  --%NS%table-header: color-mix( in srgb, var(--%NS%base-content) 4%, var(--%NS%table-background) );\n  --%NS%table-border: color-mix( in srgb, var(--%NS%base-content) 14%, var(--%NS%table-background) );\n}\n[_nghost-%COMP%], \n[_nghost-%COMP%]    > button[_ngcontent-%COMP%] {\n  min-width: 100%;\n}\n[role=table][_ngcontent-%COMP%] {\n  --%NS%table-row-height: 2.5rem;\n}\n[role=table][data-density=comfortable][_ngcontent-%COMP%] {\n  --%NS%table-row-height: 3rem;\n}\n[table-header][_ngcontent-%COMP%], \n[table-row][_ngcontent-%COMP%] {\n  display: contents;\n}\n[role=columnheader][_ngcontent-%COMP%] {\n  position: sticky;\n  top: 0;\n  z-index: 20;\n  background-color: var(--%NS%table-header);\n  color: color-mix(in srgb, var(--%NS%base-content) 70%, transparent);\n}\n[data-bordered][_ngcontent-%COMP%]    > [table-header][_ngcontent-%COMP%]    > [_ngcontent-%COMP%]:first-child {\n  border-top-left-radius: 0.5rem;\n}\n[data-bordered][_ngcontent-%COMP%]    > [table-header][_ngcontent-%COMP%]    > [_ngcontent-%COMP%]:last-child {\n  border-top-right-radius: 0.5rem;\n}\n[role=columnheader].active[_ngcontent-%COMP%] {\n  color: var(--%NS%base-content);\n}\n[table-row][_ngcontent-%COMP%] {\n  --%NS%row-tint: transparent;\n}\n[table-row][_ngcontent-%COMP%]:hover {\n  --%NS%row-tint: var(--%NS%table-tint);\n}\n[table-row][data-selected][_ngcontent-%COMP%] {\n  --%NS%row-tint: color-mix(in srgb, var(--%NS%primary) 9%, transparent);\n}\n[table-row][_ngcontent-%COMP%]    > [role=cell][_ngcontent-%COMP%] {\n  z-index: 10;\n  background-image: linear-gradient(var(--%NS%row-tint), var(--%NS%row-tint));\n}\n[table-group][_ngcontent-%COMP%] {\n  position: sticky;\n  z-index: 15;\n  background-color: color-mix(in srgb, var(--%NS%base-content) 7%, var(--%NS%table-background));\n}\n.sticky-start[_ngcontent-%COMP%], \n.sticky-end[_ngcontent-%COMP%] {\n  position: sticky;\n}\n[table-row][_ngcontent-%COMP%]    > .sticky-start[_ngcontent-%COMP%], \n[table-row][_ngcontent-%COMP%]    > .sticky-end[_ngcontent-%COMP%] {\n  z-index: 12;\n  background-color: var(--%NS%table-background);\n}\n[role=columnheader].sticky-start[_ngcontent-%COMP%], \n[role=columnheader].sticky-end[_ngcontent-%COMP%] {\n  z-index: 30;\n}\n@supports not (animation-timeline: scroll()) {\n  [sticky-edge=start][_ngcontent-%COMP%] {\n    border-right: 1px solid var(--%NS%table-border);\n  }\n  [sticky-edge=end][_ngcontent-%COMP%] {\n    border-left: 1px solid var(--%NS%table-border);\n  }\n}\n@supports (animation-timeline: scroll()) {\n  [sticky-edge=start][_ngcontent-%COMP%] {\n    animation: _ngcontent-%COMP%_table-edge-start linear both;\n    animation-timeline: scroll(nearest inline);\n  }\n  [sticky-edge=end][_ngcontent-%COMP%] {\n    animation: _ngcontent-%COMP%_table-edge-end linear both;\n    animation-timeline: scroll(nearest inline);\n  }\n}\n@keyframes _ngcontent-%COMP%_table-edge-start {\n  from {\n    box-shadow: none;\n  }\n  1%, to {\n    box-shadow: 6px 0 8px -6px color-mix(in srgb, black 30%, transparent);\n  }\n}\n@keyframes _ngcontent-%COMP%_table-edge-end {\n  from, 99% {\n    box-shadow: -6px 0 8px -6px color-mix(in srgb, black 30%, transparent);\n  }\n  to {\n    box-shadow: none;\n  }\n}\n.virtual-scroll[_nghost-%COMP%] {\n  display: block;\n  height: 100%;\n  min-height: 0;\n  overflow: auto;\n  overflow-anchor: none;\n}\n.virtual-scroll[_nghost-%COMP%]   [table-header][_ngcontent-%COMP%], \n.virtual-scroll[_nghost-%COMP%]   [table-row][_ngcontent-%COMP%] {\n  display: grid;\n  grid-column: 1 / -1;\n  grid-template-columns: subgrid;\n}\n.virtual-scroll[_nghost-%COMP%]   [table-header][_ngcontent-%COMP%] {\n  position: sticky;\n  top: 0;\n  z-index: 20;\n}\n.virtual-scroll[_nghost-%COMP%]   [role=cell][_ngcontent-%COMP%] {\n  min-width: 0;\n  overflow-wrap: anywhere;\n}\n.virtual-scroll[_nghost-%COMP%]   [role=cell][_ngcontent-%COMP%]    > *[_ngcontent-%COMP%] {\n  min-width: 0;\n  max-width: 100%;\n}\n[table-row][tabindex][_ngcontent-%COMP%] {\n  display: grid;\n  grid-column: 1 / -1;\n  grid-template-columns: subgrid;\n  outline-offset: -2px;\n}\n[header][_ngcontent-%COMP%]   icon[_ngcontent-%COMP%] {\n  opacity: 0;\n}\n[header][_ngcontent-%COMP%]:hover   icon[_ngcontent-%COMP%] {\n  opacity: 0.4;\n}\n[header].active[_ngcontent-%COMP%]   icon[_ngcontent-%COMP%] {\n  opacity: 1;\n}\n/*# sourceMappingURL=simple-table.component.css.map */"] });
+    }, dependencies: [CommonModule, NgTemplateOutlet, IconComponent, LoadErrorComponent, TranslatePipe], styles: ["\n[_nghost-%COMP%] {\n  display: block;\n  --%NS%table-background: var(--%NS%base-100);\n  --%NS%table-tint: color-mix( in srgb, var(--%NS%base-content) 4%, transparent );\n  --%NS%table-header: color-mix( in srgb, var(--%NS%base-content) 4%, var(--%NS%table-background) );\n  --%NS%table-border: color-mix( in srgb, var(--%NS%base-content) 14%, var(--%NS%table-background) );\n}\n[_nghost-%COMP%], \n[_nghost-%COMP%]    > button[_ngcontent-%COMP%] {\n  min-width: 100%;\n}\n[role=table][_ngcontent-%COMP%] {\n  --%NS%table-row-height: 2.5rem;\n}\n[role=table][data-density=comfortable][_ngcontent-%COMP%] {\n  --%NS%table-row-height: 3rem;\n}\n[table-header][_ngcontent-%COMP%], \n[table-row][_ngcontent-%COMP%] {\n  display: contents;\n}\n[role=columnheader][_ngcontent-%COMP%] {\n  position: sticky;\n  top: 0;\n  z-index: 20;\n  background-color: var(--%NS%table-header);\n  color: color-mix(in srgb, var(--%NS%base-content) 70%, transparent);\n}\n[data-bordered][_ngcontent-%COMP%]    > [table-header][_ngcontent-%COMP%]    > [_ngcontent-%COMP%]:first-child {\n  border-top-left-radius: 0.5rem;\n}\n[data-bordered][_ngcontent-%COMP%]    > [table-header][_ngcontent-%COMP%]    > [_ngcontent-%COMP%]:last-child {\n  border-top-right-radius: 0.5rem;\n}\n[role=columnheader].active[_ngcontent-%COMP%] {\n  color: var(--%NS%base-content);\n}\n[table-row][_ngcontent-%COMP%] {\n  --%NS%row-tint: transparent;\n}\n[table-row][_ngcontent-%COMP%]:hover {\n  --%NS%row-tint: var(--%NS%table-tint);\n}\n[table-row][data-selected][_ngcontent-%COMP%] {\n  --%NS%row-tint: color-mix(in srgb, var(--%NS%primary) 9%, transparent);\n}\n[table-row][_ngcontent-%COMP%]    > [role=cell][_ngcontent-%COMP%] {\n  z-index: 10;\n  background-image: linear-gradient(var(--%NS%row-tint), var(--%NS%row-tint));\n}\n[table-group][_ngcontent-%COMP%] {\n  position: sticky;\n  z-index: 15;\n  background-color: color-mix(in srgb, var(--%NS%base-content) 7%, var(--%NS%table-background));\n}\n.sticky-start[_ngcontent-%COMP%], \n.sticky-end[_ngcontent-%COMP%] {\n  position: sticky;\n}\n[table-row][_ngcontent-%COMP%]    > .sticky-start[_ngcontent-%COMP%], \n[table-row][_ngcontent-%COMP%]    > .sticky-end[_ngcontent-%COMP%] {\n  z-index: 12;\n  background-color: var(--%NS%table-background);\n}\n[role=columnheader].sticky-start[_ngcontent-%COMP%], \n[role=columnheader].sticky-end[_ngcontent-%COMP%] {\n  z-index: 30;\n}\n@supports not (animation-timeline: scroll()) {\n  [sticky-edge=start][_ngcontent-%COMP%] {\n    border-right: 1px solid var(--%NS%table-border);\n  }\n  [sticky-edge=end][_ngcontent-%COMP%] {\n    border-left: 1px solid var(--%NS%table-border);\n  }\n}\n@supports (animation-timeline: scroll()) {\n  [sticky-edge=start][_ngcontent-%COMP%] {\n    animation: _ngcontent-%COMP%_table-edge-start linear both;\n    animation-timeline: scroll(nearest inline);\n  }\n  [sticky-edge=end][_ngcontent-%COMP%] {\n    animation: _ngcontent-%COMP%_table-edge-end linear both;\n    animation-timeline: scroll(nearest inline);\n  }\n}\n@keyframes _ngcontent-%COMP%_table-edge-start {\n  from {\n    box-shadow: none;\n  }\n  1%, to {\n    box-shadow: 6px 0 8px -6px color-mix(in srgb, black 30%, transparent);\n  }\n}\n@keyframes _ngcontent-%COMP%_table-edge-end {\n  from, 99% {\n    box-shadow: -6px 0 8px -6px color-mix(in srgb, black 30%, transparent);\n  }\n  to {\n    box-shadow: none;\n  }\n}\n.fill[_nghost-%COMP%] {\n  display: block;\n  height: 100%;\n  min-height: 0;\n  min-width: 0;\n  overflow: auto;\n}\n@media print {\n  .fill[_nghost-%COMP%] {\n    height: auto;\n    overflow: visible;\n  }\n}\n.virtual-scroll[_nghost-%COMP%] {\n  overflow-anchor: none;\n}\n.virtual-scroll[_nghost-%COMP%]   [table-header][_ngcontent-%COMP%], \n.virtual-scroll[_nghost-%COMP%]   [table-row][_ngcontent-%COMP%] {\n  display: grid;\n  grid-column: 1 / -1;\n  grid-template-columns: subgrid;\n}\n.virtual-scroll[_nghost-%COMP%]   [table-header][_ngcontent-%COMP%] {\n  position: sticky;\n  top: 0;\n  z-index: 20;\n}\n.virtual-scroll[_nghost-%COMP%]   [role=cell][_ngcontent-%COMP%] {\n  min-width: 0;\n  overflow-wrap: anywhere;\n}\n.virtual-scroll[_nghost-%COMP%]   [role=cell][_ngcontent-%COMP%]    > *[_ngcontent-%COMP%] {\n  min-width: 0;\n  max-width: 100%;\n}\n[table-row][tabindex][_ngcontent-%COMP%] {\n  display: grid;\n  grid-column: 1 / -1;\n  grid-template-columns: subgrid;\n  outline-offset: -2px;\n}\n[header][_ngcontent-%COMP%]   icon[_ngcontent-%COMP%] {\n  opacity: 0;\n}\n[header][_ngcontent-%COMP%]:hover   icon[_ngcontent-%COMP%] {\n  opacity: 0.4;\n}\n[header].active[_ngcontent-%COMP%]   icon[_ngcontent-%COMP%] {\n  opacity: 1;\n}\n/*# sourceMappingURL=simple-table.component.css.map */"] });
   }
 };
 (() => {
@@ -11701,6 +11725,9 @@ var SimpleTableComponent = class _SimpleTableComponent {
                 </div>
             }
         </div>
+        <!-- Content after the rows, e.g. a load-more sentinel. It scrolls with
+             the rows when the table scrolls itself. -->
+        <ng-content />
         <!-- Content of one cell. Rows and the row details use it. -->
         <ng-template #cell_content let-column="column" let-row="row" let-i="i">
             @switch (columnType(column)) {
@@ -11809,14 +11836,16 @@ var SimpleTableComponent = class _SimpleTableComponent {
             </div>
         }
     `, host: {
-      "[style.min-width]": "virtual_scroll() ? null : min_width() || null",
+      "[style.min-width]": "virtual_scroll() || fill() ? null : min_width() || null",
       "[class.virtual-scroll]": "virtual_scroll()",
+      "[class.fill]": "fill() || virtual_scroll()",
+      "[class.wrap]": "wrap()",
       "(scroll)": "readViewport(true)"
-    }, imports: [CommonModule, TranslatePipe, IconComponent, LoadErrorComponent], styles: ["/* angular:styles/component:css;212a292b91e42e1f9e3e667bd4c1f84e482ae7e655ea839c8b959aff2fa8c2aa;/home/runner/work/user-interfaces/user-interfaces/libs/components/src/lib/simple-table.component.ts */\n:host {\n  display: block;\n  --table-background: var(--base-100);\n  --table-tint: color-mix( in srgb, var(--base-content) 4%, transparent );\n  --table-header: color-mix( in srgb, var(--base-content) 4%, var(--table-background) );\n  --table-border: color-mix( in srgb, var(--base-content) 14%, var(--table-background) );\n}\n:host,\n:host > button {\n  min-width: 100%;\n}\n[role=table] {\n  --table-row-height: 2.5rem;\n}\n[role=table][data-density=comfortable] {\n  --table-row-height: 3rem;\n}\n[table-header],\n[table-row] {\n  display: contents;\n}\n[role=columnheader] {\n  position: sticky;\n  top: 0;\n  z-index: 20;\n  background-color: var(--table-header);\n  color: color-mix(in srgb, var(--base-content) 70%, transparent);\n}\n[data-bordered] > [table-header] > :first-child {\n  border-top-left-radius: 0.5rem;\n}\n[data-bordered] > [table-header] > :last-child {\n  border-top-right-radius: 0.5rem;\n}\n[role=columnheader].active {\n  color: var(--base-content);\n}\n[table-row] {\n  --row-tint: transparent;\n}\n[table-row]:hover {\n  --row-tint: var(--table-tint);\n}\n[table-row][data-selected] {\n  --row-tint: color-mix(in srgb, var(--primary) 9%, transparent);\n}\n[table-row] > [role=cell] {\n  z-index: 10;\n  background-image: linear-gradient(var(--row-tint), var(--row-tint));\n}\n[table-group] {\n  position: sticky;\n  z-index: 15;\n  background-color: color-mix(in srgb, var(--base-content) 7%, var(--table-background));\n}\n.sticky-start,\n.sticky-end {\n  position: sticky;\n}\n[table-row] > .sticky-start,\n[table-row] > .sticky-end {\n  z-index: 12;\n  background-color: var(--table-background);\n}\n[role=columnheader].sticky-start,\n[role=columnheader].sticky-end {\n  z-index: 30;\n}\n@supports not (animation-timeline: scroll()) {\n  [sticky-edge=start] {\n    border-right: 1px solid var(--table-border);\n  }\n  [sticky-edge=end] {\n    border-left: 1px solid var(--table-border);\n  }\n}\n@supports (animation-timeline: scroll()) {\n  [sticky-edge=start] {\n    animation: table-edge-start linear both;\n    animation-timeline: scroll(nearest inline);\n  }\n  [sticky-edge=end] {\n    animation: table-edge-end linear both;\n    animation-timeline: scroll(nearest inline);\n  }\n}\n@keyframes table-edge-start {\n  from {\n    box-shadow: none;\n  }\n  1%, to {\n    box-shadow: 6px 0 8px -6px color-mix(in srgb, black 30%, transparent);\n  }\n}\n@keyframes table-edge-end {\n  from, 99% {\n    box-shadow: -6px 0 8px -6px color-mix(in srgb, black 30%, transparent);\n  }\n  to {\n    box-shadow: none;\n  }\n}\n:host.virtual-scroll {\n  display: block;\n  height: 100%;\n  min-height: 0;\n  overflow: auto;\n  overflow-anchor: none;\n}\n:host.virtual-scroll [table-header],\n:host.virtual-scroll [table-row] {\n  display: grid;\n  grid-column: 1 / -1;\n  grid-template-columns: subgrid;\n}\n:host.virtual-scroll [table-header] {\n  position: sticky;\n  top: 0;\n  z-index: 20;\n}\n:host.virtual-scroll [role=cell] {\n  min-width: 0;\n  overflow-wrap: anywhere;\n}\n:host.virtual-scroll [role=cell] > * {\n  min-width: 0;\n  max-width: 100%;\n}\n[table-row][tabindex] {\n  display: grid;\n  grid-column: 1 / -1;\n  grid-template-columns: subgrid;\n  outline-offset: -2px;\n}\n[header] icon {\n  opacity: 0;\n}\n[header]:hover icon {\n  opacity: 0.4;\n}\n[header].active icon {\n  opacity: 1;\n}\n/*# sourceMappingURL=simple-table.component.css.map */\n"] }]
-  }], () => [], { data: [{ type: Input, args: [{ isSignal: true, alias: "data", required: false }] }], columns: [{ type: Input, args: [{ isSignal: true, alias: "columns", required: false }] }], selectable: [{ type: Input, args: [{ isSignal: true, alias: "selectable", required: false }] }], row_key: [{ type: Input, args: [{ isSignal: true, alias: "row_key", required: false }] }], can_select: [{ type: Input, args: [{ isSignal: true, alias: "can_select", required: false }] }], filter: [{ type: Input, args: [{ isSignal: true, alias: "filter", required: false }] }], sortable: [{ type: Input, args: [{ isSignal: true, alias: "sortable", required: false }] }], show_header: [{ type: Input, args: [{ isSignal: true, alias: "show_header", required: false }] }], selected: [{ type: Input, args: [{ isSignal: true, alias: "selected", required: false }] }, { type: Output, args: ["selectedChange"] }], page_size: [{ type: Input, args: [{ isSignal: true, alias: "page_size", required: false }] }], virtual_scroll: [{ type: Input, args: [{ isSignal: true, alias: "virtual_scroll", required: false }] }], min_width: [{ type: Input, args: [{ isSignal: true, alias: "min_width", required: false }] }], empty_message: [{ type: Input, args: [{ isSignal: true, alias: "empty_message", required: false }] }], child_template: [{ type: Input, args: [{ isSignal: true, alias: "child_template", required: false }] }], show_children: [{ type: Input, args: [{ isSignal: true, alias: "show_children", required: false }] }, { type: Output, args: ["show_childrenChange"] }], expand_children: [{ type: Input, args: [{ isSignal: true, alias: "expand_children", required: false }] }], filter_on: [{ type: Input, args: [{ isSignal: true, alias: "filter_on", required: false }] }], error: [{ type: Input, args: [{ isSignal: true, alias: "error", required: false }] }], loading: [{ type: Input, args: [{ isSignal: true, alias: "loading", required: false }] }], density: [{ type: Input, args: [{ isSignal: true, alias: "density", required: false }] }], bordered: [{ type: Input, args: [{ isSignal: true, alias: "bordered", required: false }] }], group_by: [{ type: Input, args: [{ isSignal: true, alias: "group_by", required: false }] }], group_template: [{ type: Input, args: [{ isSignal: true, alias: "group_template", required: false }] }], rowClicked: [{ type: Output, args: ["rowClicked"] }], retry: [{ type: Output, args: ["retry"] }], _rows: [{ type: ViewChildren, args: ["table_row", { isSignal: true }] }], _header: [{ type: ViewChild, args: ["table_header", { isSignal: true }] }] });
+    }, imports: [CommonModule, TranslatePipe, IconComponent, LoadErrorComponent], styles: ["/* angular:styles/component:css;cd48b4f6aad79f71456ed6946aa75491d1bbbd96d34e1b104eaf6530abd846fc;/home/runner/work/user-interfaces/user-interfaces/libs/components/src/lib/simple-table.component.ts */\n:host {\n  display: block;\n  --table-background: var(--base-100);\n  --table-tint: color-mix( in srgb, var(--base-content) 4%, transparent );\n  --table-header: color-mix( in srgb, var(--base-content) 4%, var(--table-background) );\n  --table-border: color-mix( in srgb, var(--base-content) 14%, var(--table-background) );\n}\n:host,\n:host > button {\n  min-width: 100%;\n}\n[role=table] {\n  --table-row-height: 2.5rem;\n}\n[role=table][data-density=comfortable] {\n  --table-row-height: 3rem;\n}\n[table-header],\n[table-row] {\n  display: contents;\n}\n[role=columnheader] {\n  position: sticky;\n  top: 0;\n  z-index: 20;\n  background-color: var(--table-header);\n  color: color-mix(in srgb, var(--base-content) 70%, transparent);\n}\n[data-bordered] > [table-header] > :first-child {\n  border-top-left-radius: 0.5rem;\n}\n[data-bordered] > [table-header] > :last-child {\n  border-top-right-radius: 0.5rem;\n}\n[role=columnheader].active {\n  color: var(--base-content);\n}\n[table-row] {\n  --row-tint: transparent;\n}\n[table-row]:hover {\n  --row-tint: var(--table-tint);\n}\n[table-row][data-selected] {\n  --row-tint: color-mix(in srgb, var(--primary) 9%, transparent);\n}\n[table-row] > [role=cell] {\n  z-index: 10;\n  background-image: linear-gradient(var(--row-tint), var(--row-tint));\n}\n[table-group] {\n  position: sticky;\n  z-index: 15;\n  background-color: color-mix(in srgb, var(--base-content) 7%, var(--table-background));\n}\n.sticky-start,\n.sticky-end {\n  position: sticky;\n}\n[table-row] > .sticky-start,\n[table-row] > .sticky-end {\n  z-index: 12;\n  background-color: var(--table-background);\n}\n[role=columnheader].sticky-start,\n[role=columnheader].sticky-end {\n  z-index: 30;\n}\n@supports not (animation-timeline: scroll()) {\n  [sticky-edge=start] {\n    border-right: 1px solid var(--table-border);\n  }\n  [sticky-edge=end] {\n    border-left: 1px solid var(--table-border);\n  }\n}\n@supports (animation-timeline: scroll()) {\n  [sticky-edge=start] {\n    animation: table-edge-start linear both;\n    animation-timeline: scroll(nearest inline);\n  }\n  [sticky-edge=end] {\n    animation: table-edge-end linear both;\n    animation-timeline: scroll(nearest inline);\n  }\n}\n@keyframes table-edge-start {\n  from {\n    box-shadow: none;\n  }\n  1%, to {\n    box-shadow: 6px 0 8px -6px color-mix(in srgb, black 30%, transparent);\n  }\n}\n@keyframes table-edge-end {\n  from, 99% {\n    box-shadow: -6px 0 8px -6px color-mix(in srgb, black 30%, transparent);\n  }\n  to {\n    box-shadow: none;\n  }\n}\n:host.fill {\n  display: block;\n  height: 100%;\n  min-height: 0;\n  min-width: 0;\n  overflow: auto;\n}\n@media print {\n  :host.fill {\n    height: auto;\n    overflow: visible;\n  }\n}\n:host.virtual-scroll {\n  overflow-anchor: none;\n}\n:host.virtual-scroll [table-header],\n:host.virtual-scroll [table-row] {\n  display: grid;\n  grid-column: 1 / -1;\n  grid-template-columns: subgrid;\n}\n:host.virtual-scroll [table-header] {\n  position: sticky;\n  top: 0;\n  z-index: 20;\n}\n:host.virtual-scroll [role=cell] {\n  min-width: 0;\n  overflow-wrap: anywhere;\n}\n:host.virtual-scroll [role=cell] > * {\n  min-width: 0;\n  max-width: 100%;\n}\n[table-row][tabindex] {\n  display: grid;\n  grid-column: 1 / -1;\n  grid-template-columns: subgrid;\n  outline-offset: -2px;\n}\n[header] icon {\n  opacity: 0;\n}\n[header]:hover icon {\n  opacity: 0.4;\n}\n[header].active icon {\n  opacity: 1;\n}\n/*# sourceMappingURL=simple-table.component.css.map */\n"] }]
+  }], () => [], { data: [{ type: Input, args: [{ isSignal: true, alias: "data", required: false }] }], columns: [{ type: Input, args: [{ isSignal: true, alias: "columns", required: false }] }], selectable: [{ type: Input, args: [{ isSignal: true, alias: "selectable", required: false }] }], row_key: [{ type: Input, args: [{ isSignal: true, alias: "row_key", required: false }] }], can_select: [{ type: Input, args: [{ isSignal: true, alias: "can_select", required: false }] }], filter: [{ type: Input, args: [{ isSignal: true, alias: "filter", required: false }] }], sortable: [{ type: Input, args: [{ isSignal: true, alias: "sortable", required: false }] }], show_header: [{ type: Input, args: [{ isSignal: true, alias: "show_header", required: false }] }], selected: [{ type: Input, args: [{ isSignal: true, alias: "selected", required: false }] }, { type: Output, args: ["selectedChange"] }], page_size: [{ type: Input, args: [{ isSignal: true, alias: "page_size", required: false }] }], virtual_scroll: [{ type: Input, args: [{ isSignal: true, alias: "virtual_scroll", required: false }] }], fill: [{ type: Input, args: [{ isSignal: true, alias: "fill", required: false }] }], wrap: [{ type: Input, args: [{ isSignal: true, alias: "wrap", required: false }] }], min_width: [{ type: Input, args: [{ isSignal: true, alias: "min_width", required: false }] }], empty_message: [{ type: Input, args: [{ isSignal: true, alias: "empty_message", required: false }] }], child_template: [{ type: Input, args: [{ isSignal: true, alias: "child_template", required: false }] }], show_children: [{ type: Input, args: [{ isSignal: true, alias: "show_children", required: false }] }, { type: Output, args: ["show_childrenChange"] }], expand_children: [{ type: Input, args: [{ isSignal: true, alias: "expand_children", required: false }] }], filter_on: [{ type: Input, args: [{ isSignal: true, alias: "filter_on", required: false }] }], error: [{ type: Input, args: [{ isSignal: true, alias: "error", required: false }] }], loading: [{ type: Input, args: [{ isSignal: true, alias: "loading", required: false }] }], density: [{ type: Input, args: [{ isSignal: true, alias: "density", required: false }] }], bordered: [{ type: Input, args: [{ isSignal: true, alias: "bordered", required: false }] }], group_by: [{ type: Input, args: [{ isSignal: true, alias: "group_by", required: false }] }], group_template: [{ type: Input, args: [{ isSignal: true, alias: "group_template", required: false }] }], rowClicked: [{ type: Output, args: ["rowClicked"] }], retry: [{ type: Output, args: ["retry"] }], _rows: [{ type: ViewChildren, args: ["table_row", { isSignal: true }] }], _header: [{ type: ViewChild, args: ["table_header", { isSignal: true }] }] });
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(SimpleTableComponent, { className: "SimpleTableComponent", filePath: "libs/components/src/lib/simple-table.component.ts", lineNumber: 889 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(SimpleTableComponent, { className: "SimpleTableComponent", filePath: "libs/components/src/lib/simple-table.component.ts", lineNumber: 908 });
 })();
 
 // libs/components/src/lib/controls/chip-list.component.ts
@@ -15123,18 +15152,18 @@ var CateringStateService = class _CateringStateService extends AsyncHandler {
 var _c013 = (a0) => ({ count: a0 });
 var _c17 = (a0) => ({ key: "active", name: " ", content: a0, size: "2.5rem", sortable: false, sticky: "start" });
 var _c23 = (a0) => ({ key: "name", name: a0, size: "minmax(12rem, 2fr)", sticky: "start" });
-var _c32 = (a0) => ({ key: "category", name: a0, size: "minmax(8rem, 1fr)" });
-var _c42 = (a0, a1) => ({ key: "caterer", name: a0, show: a1, size: "minmax(8rem, 1fr)", priority: 1 });
-var _c52 = (a0, a1) => ({ key: "unit_price", name: a0, content: a1, size: "7rem", align: "end" });
+var _c32 = (a0) => ({ key: "category", name: a0, size: "minmax(8rem, 1fr)", priority: 1 });
+var _c42 = (a0, a1) => ({ key: "caterer", name: a0, show: a1, size: "minmax(8rem, 1fr)", priority: 3 });
+var _c52 = (a0, a1) => ({ key: "unit_price", name: a0, content: a1, size: "7rem", align: "end", priority: 2 });
 var _c62 = (a0) => ({ key: "actions", name: " ", content: a0, size: "3rem", sortable: false, sticky: "end" });
-var _c7 = (a0, a1, a2, a3, a4, a5) => [a0, a1, a2, a3, a4, a5];
-function CateringMenuComponent_ng_template_17_Template(rf, ctx) {
+var _c72 = (a0, a1, a2, a3, a4, a5) => [a0, a1, a2, a3, a4, a5];
+function CateringMenuComponent_ng_template_16_Template(rf, ctx) {
   if (rf & 1) {
     const _r2 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "input", 11);
+    \u0275\u0275elementStart(0, "input", 10);
     \u0275\u0275pipe(1, "translate");
     \u0275\u0275pipe(2, "translate");
-    \u0275\u0275listener("ngModelChange", function CateringMenuComponent_ng_template_17_Template_input_ngModelChange_0_listener($event) {
+    \u0275\u0275listener("ngModelChange", function CateringMenuComponent_ng_template_16_Template_input_ngModelChange_0_listener($event) {
       const row_r3 = \u0275\u0275restoreView(_r2).row;
       const ctx_r3 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r3.setEnabled(row_r3, $event));
@@ -15150,9 +15179,9 @@ function CateringMenuComponent_ng_template_17_Template(rf, ctx) {
     \u0275\u0275control();
   }
 }
-function CateringMenuComponent_ng_template_19_Template(rf, ctx) {
+function CateringMenuComponent_ng_template_18_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "span", 12);
+    \u0275\u0275elementStart(0, "span", 11);
     \u0275\u0275text(1);
     \u0275\u0275pipe(2, "currency");
     \u0275\u0275elementEnd();
@@ -15164,59 +15193,59 @@ function CateringMenuComponent_ng_template_19_Template(rf, ctx) {
     \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind2(2, 1, data_r5 / 100, ctx_r3.currency_code()), " ");
   }
 }
-function CateringMenuComponent_ng_template_21_ng_template_5_Template(rf, ctx) {
+function CateringMenuComponent_ng_template_20_ng_template_5_Template(rf, ctx) {
   if (rf & 1) {
     const _r6 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 16)(1, "button", 17);
-    \u0275\u0275listener("click", function CateringMenuComponent_ng_template_21_ng_template_5_Template_button_click_1_listener() {
+    \u0275\u0275elementStart(0, "div", 15)(1, "button", 16);
+    \u0275\u0275listener("click", function CateringMenuComponent_ng_template_20_ng_template_5_Template_button_click_1_listener() {
       \u0275\u0275restoreView(_r6);
       const row_r7 = \u0275\u0275nextContext().row;
       const ctx_r3 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r3.addOption(row_r7));
     });
-    \u0275\u0275elementStart(2, "div", 18)(3, "icon");
+    \u0275\u0275elementStart(2, "div", 17)(3, "icon");
     \u0275\u0275text(4, "add");
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(5, "div");
     \u0275\u0275text(6);
     \u0275\u0275pipe(7, "translate");
     \u0275\u0275elementEnd()()();
-    \u0275\u0275elementStart(8, "button", 17);
-    \u0275\u0275listener("click", function CateringMenuComponent_ng_template_21_ng_template_5_Template_button_click_8_listener() {
+    \u0275\u0275elementStart(8, "button", 16);
+    \u0275\u0275listener("click", function CateringMenuComponent_ng_template_20_ng_template_5_Template_button_click_8_listener() {
       \u0275\u0275restoreView(_r6);
       const row_r7 = \u0275\u0275nextContext().row;
       const ctx_r3 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r3.editItem(row_r7));
     });
-    \u0275\u0275elementStart(9, "div", 18)(10, "icon");
+    \u0275\u0275elementStart(9, "div", 17)(10, "icon");
     \u0275\u0275text(11, "edit");
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(12, "div");
     \u0275\u0275text(13);
     \u0275\u0275pipe(14, "translate");
     \u0275\u0275elementEnd()()();
-    \u0275\u0275elementStart(15, "button", 17);
-    \u0275\u0275listener("click", function CateringMenuComponent_ng_template_21_ng_template_5_Template_button_click_15_listener() {
+    \u0275\u0275elementStart(15, "button", 16);
+    \u0275\u0275listener("click", function CateringMenuComponent_ng_template_20_ng_template_5_Template_button_click_15_listener() {
       \u0275\u0275restoreView(_r6);
       const row_r7 = \u0275\u0275nextContext().row;
       const ctx_r3 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r3.duplicateItem(row_r7));
     });
-    \u0275\u0275elementStart(16, "div", 18)(17, "icon");
+    \u0275\u0275elementStart(16, "div", 17)(17, "icon");
     \u0275\u0275text(18, "content_copy");
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(19, "div");
     \u0275\u0275text(20);
     \u0275\u0275pipe(21, "translate");
     \u0275\u0275elementEnd()()();
-    \u0275\u0275elementStart(22, "button", 17);
-    \u0275\u0275listener("click", function CateringMenuComponent_ng_template_21_ng_template_5_Template_button_click_22_listener() {
+    \u0275\u0275elementStart(22, "button", 16);
+    \u0275\u0275listener("click", function CateringMenuComponent_ng_template_20_ng_template_5_Template_button_click_22_listener() {
       \u0275\u0275restoreView(_r6);
       const row_r7 = \u0275\u0275nextContext().row;
       const ctx_r3 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r3.removeItem(row_r7));
     });
-    \u0275\u0275elementStart(23, "div", 18)(24, "icon", 19);
+    \u0275\u0275elementStart(23, "div", 17)(24, "icon", 18);
     \u0275\u0275text(25, "delete");
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(26, "div");
@@ -15235,14 +15264,14 @@ function CateringMenuComponent_ng_template_21_ng_template_5_Template(rf, ctx) {
     \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(28, 10, "CATERING.ITEM_REMOVE"), " ");
   }
 }
-function CateringMenuComponent_ng_template_21_Template(rf, ctx) {
+function CateringMenuComponent_ng_template_20_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 13)(1, "button", 14);
+    \u0275\u0275elementStart(0, "div", 12)(1, "button", 13);
     \u0275\u0275pipe(2, "translate");
-    \u0275\u0275elementStart(3, "icon", 15);
+    \u0275\u0275elementStart(3, "icon", 14);
     \u0275\u0275text(4, "more_vert");
     \u0275\u0275elementEnd()();
-    \u0275\u0275template(5, CateringMenuComponent_ng_template_21_ng_template_5_Template, 29, 12, "ng-template", null, 4, \u0275\u0275templateRefExtractor);
+    \u0275\u0275template(5, CateringMenuComponent_ng_template_20_ng_template_5_Template, 29, 12, "ng-template", null, 4, \u0275\u0275templateRefExtractor);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
@@ -15254,33 +15283,33 @@ function CateringMenuComponent_ng_template_21_Template(rf, ctx) {
     \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(2, 5, "COMMON.MORE_OPTIONS"));
   }
 }
-function CateringMenuComponent_ng_template_23_For_1_Conditional_6_Template(rf, ctx) {
+function CateringMenuComponent_ng_template_22_For_1_Conditional_6_Template(rf, ctx) {
   if (rf & 1) {
     const _r9 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 13)(1, "button", 24);
+    \u0275\u0275elementStart(0, "div", 12)(1, "button", 23);
     \u0275\u0275pipe(2, "translate");
     \u0275\u0275pipe(3, "translate");
-    \u0275\u0275listener("click", function CateringMenuComponent_ng_template_23_For_1_Conditional_6_Template_button_click_1_listener() {
+    \u0275\u0275listener("click", function CateringMenuComponent_ng_template_22_For_1_Conditional_6_Template_button_click_1_listener() {
       \u0275\u0275restoreView(_r9);
       const option_r10 = \u0275\u0275nextContext().$implicit;
       const row_r11 = \u0275\u0275nextContext().row;
       const ctx_r3 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r3.editOption(row_r11, option_r10));
     });
-    \u0275\u0275elementStart(4, "icon", 15);
+    \u0275\u0275elementStart(4, "icon", 14);
     \u0275\u0275text(5, "edit");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(6, "button", 24);
+    \u0275\u0275elementStart(6, "button", 23);
     \u0275\u0275pipe(7, "translate");
     \u0275\u0275pipe(8, "translate");
-    \u0275\u0275listener("click", function CateringMenuComponent_ng_template_23_For_1_Conditional_6_Template_button_click_6_listener() {
+    \u0275\u0275listener("click", function CateringMenuComponent_ng_template_22_For_1_Conditional_6_Template_button_click_6_listener() {
       \u0275\u0275restoreView(_r9);
       const option_r10 = \u0275\u0275nextContext().$implicit;
       const row_r11 = \u0275\u0275nextContext().row;
       const ctx_r3 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r3.removeOption(row_r11, option_r10));
     });
-    \u0275\u0275elementStart(9, "icon", 25);
+    \u0275\u0275elementStart(9, "icon", 24);
     \u0275\u0275text(10, "delete");
     \u0275\u0275elementEnd()()();
   }
@@ -15293,15 +15322,15 @@ function CateringMenuComponent_ng_template_23_For_1_Conditional_6_Template(rf, c
     \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(8, 10, "CATERING.ITEM_OPTION_REMOVE"));
   }
 }
-function CateringMenuComponent_ng_template_23_For_1_Template(rf, ctx) {
+function CateringMenuComponent_ng_template_22_For_1_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 20)(1, "div", 21)(2, "span", 22);
+    \u0275\u0275elementStart(0, "div", 19)(1, "div", 20)(2, "span", 21);
     \u0275\u0275text(3);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(4, "span", 23);
+    \u0275\u0275elementStart(4, "span", 22);
     \u0275\u0275text(5);
     \u0275\u0275elementEnd()();
-    \u0275\u0275conditionalCreate(6, CateringMenuComponent_ng_template_23_For_1_Conditional_6_Template, 11, 12, "div", 13);
+    \u0275\u0275conditionalCreate(6, CateringMenuComponent_ng_template_22_For_1_Conditional_6_Template, 11, 12, "div", 12);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
@@ -15315,9 +15344,9 @@ function CateringMenuComponent_ng_template_23_For_1_Template(rf, ctx) {
     \u0275\u0275conditional(ctx_r3.can_edit() ? 6 : -1);
   }
 }
-function CateringMenuComponent_ng_template_23_Template(rf, ctx) {
+function CateringMenuComponent_ng_template_22_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275repeaterCreate(0, CateringMenuComponent_ng_template_23_For_1_Template, 7, 3, "div", 20, \u0275\u0275repeaterTrackByIdentity);
+    \u0275\u0275repeaterCreate(0, CateringMenuComponent_ng_template_22_For_1_Template, 7, 3, "div", 19, \u0275\u0275repeaterTrackByIdentity);
   }
   if (rf & 2) {
     const row_r11 = ctx.row;
@@ -15396,7 +15425,7 @@ var CateringMenuComponent = class _CateringMenuComponent {
     };
   }
   static {
-    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _CateringMenuComponent, selectors: [["catering-menu"]], decls: 25, vars: 52, consts: [["active_template", ""], ["price_template", ""], ["actions_template", ""], ["child_template", ""], ["menu", ""], [1, "mb-2", "flex", "items-center", "gap-2", "text-sm"], [1, "flex-1", "opacity-60"], ["btn", "", "ripple", "", "allow-all", "", 1, "inverse", 3, "click", "disabled"], ["btn", "", "ripple", "", "stop-all", "", 1, "inverse", 3, "click", "disabled"], [1, "min-h-0", "flex-1", "overflow-auto"], [1, "text-sm", 3, "show_childrenChange", "data", "columns", "show_children", "expand_children", "child_template", "sortable", "empty_message"], ["type", "checkbox", "appTooltipPosition", "right", 1, "mx-auto", 3, "ngModelChange", "appTooltip", "ngModel"], [1, "truncate", "px-3"], ["row-actions", ""], ["icon", "", "ripple", "", 1, "text-[0.8rem]", 3, "disabled", "cdkMenuTriggerFor"], [1, "text-[1.5em]"], ["cdkMenu", ""], ["cdkMenuItem", "", 1, "flex", "items-center", 3, "click"], [1, "flex", "items-center", "space-x-2", "pr-2"], [1, "text-error"], [1, "border-base-200", "flex", "min-h-8", "items-center", "gap-1", "border-b", "pr-1", "pl-18", "last:border-b-0"], [1, "flex", "min-w-0", "flex-1", "items-baseline", "gap-2", "px-3"], [1, "truncate"], [1, "min-w-0", "truncate", "text-xs", "opacity-60"], ["icon", "", "ripple", "", 1, "text-[0.8rem]", 3, "click", "appTooltip"], [1, "text-error", "text-[1.5em]"]], template: function CateringMenuComponent_Template(rf, ctx) {
+    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _CateringMenuComponent, selectors: [["catering-menu"]], decls: 24, vars: 53, consts: [["active_template", ""], ["price_template", ""], ["actions_template", ""], ["child_template", ""], ["menu", ""], [1, "mb-2", "flex", "items-center", "gap-2", "text-sm"], [1, "flex-1", "opacity-60"], ["btn", "", "ripple", "", "allow-all", "", 1, "inverse", 3, "click", "disabled"], ["btn", "", "ripple", "", "stop-all", "", 1, "inverse", 3, "click", "disabled"], [1, "min-h-0", "flex-1", "text-sm", 3, "show_childrenChange", "fill", "data", "columns", "show_children", "expand_children", "child_template", "sortable", "empty_message"], ["type", "checkbox", "appTooltipPosition", "right", 1, "mx-auto", 3, "ngModelChange", "appTooltip", "ngModel"], [1, "truncate", "px-3"], ["row-actions", ""], ["icon", "", "ripple", "", 1, "text-[0.8rem]", 3, "disabled", "cdkMenuTriggerFor"], [1, "text-[1.5em]"], ["cdkMenu", ""], ["cdkMenuItem", "", 1, "flex", "items-center", 3, "click"], [1, "flex", "items-center", "space-x-2", "pr-2"], [1, "text-error"], [1, "border-base-200", "flex", "min-h-8", "items-center", "gap-1", "border-b", "pr-1", "pl-18", "last:border-b-0"], [1, "flex", "min-w-0", "flex-1", "items-baseline", "gap-2", "px-3"], [1, "truncate"], [1, "min-w-0", "truncate", "text-xs", "opacity-60"], ["icon", "", "ripple", "", 1, "text-[0.8rem]", 3, "click", "appTooltip"], [1, "text-error", "text-[1.5em]"]], template: function CateringMenuComponent_Template(rf, ctx) {
       if (rf & 1) {
         const _r1 = \u0275\u0275getCurrentView();
         \u0275\u0275elementStart(0, "div", 5)(1, "div", 6);
@@ -15417,39 +15446,39 @@ var CateringMenuComponent = class _CateringMenuComponent {
         \u0275\u0275text(8);
         \u0275\u0275pipe(9, "translate");
         \u0275\u0275elementEnd()();
-        \u0275\u0275elementStart(10, "div", 9)(11, "simple-table", 10);
+        \u0275\u0275elementStart(10, "simple-table", 9);
+        \u0275\u0275pipe(11, "translate");
         \u0275\u0275pipe(12, "translate");
         \u0275\u0275pipe(13, "translate");
         \u0275\u0275pipe(14, "translate");
         \u0275\u0275pipe(15, "translate");
-        \u0275\u0275pipe(16, "translate");
-        \u0275\u0275twoWayListener("show_childrenChange", function CateringMenuComponent_Template_simple_table_show_childrenChange_11_listener($event) {
+        \u0275\u0275twoWayListener("show_childrenChange", function CateringMenuComponent_Template_simple_table_show_childrenChange_10_listener($event) {
           \u0275\u0275restoreView(_r1);
           \u0275\u0275twoWayBindingSet(ctx.show_children, $event) || (ctx.show_children = $event);
           return \u0275\u0275resetView($event);
         });
-        \u0275\u0275elementEnd()();
-        \u0275\u0275template(17, CateringMenuComponent_ng_template_17_Template, 3, 7, "ng-template", null, 0, \u0275\u0275templateRefExtractor)(19, CateringMenuComponent_ng_template_19_Template, 3, 4, "ng-template", null, 1, \u0275\u0275templateRefExtractor)(21, CateringMenuComponent_ng_template_21_Template, 7, 7, "ng-template", null, 2, \u0275\u0275templateRefExtractor)(23, CateringMenuComponent_ng_template_23_Template, 2, 0, "ng-template", null, 3, \u0275\u0275templateRefExtractor);
+        \u0275\u0275elementEnd();
+        \u0275\u0275template(16, CateringMenuComponent_ng_template_16_Template, 3, 7, "ng-template", null, 0, \u0275\u0275templateRefExtractor)(18, CateringMenuComponent_ng_template_18_Template, 3, 4, "ng-template", null, 1, \u0275\u0275templateRefExtractor)(20, CateringMenuComponent_ng_template_20_Template, 7, 7, "ng-template", null, 2, \u0275\u0275templateRefExtractor)(22, CateringMenuComponent_ng_template_22_Template, 2, 0, "ng-template", null, 3, \u0275\u0275templateRefExtractor);
       }
       if (rf & 2) {
-        const active_template_r12 = \u0275\u0275reference(18);
-        const price_template_r13 = \u0275\u0275reference(20);
-        const actions_template_r14 = \u0275\u0275reference(22);
-        const child_template_r15 = \u0275\u0275reference(24);
+        const active_template_r12 = \u0275\u0275reference(17);
+        const price_template_r13 = \u0275\u0275reference(19);
+        const actions_template_r14 = \u0275\u0275reference(21);
+        const child_template_r15 = \u0275\u0275reference(23);
         \u0275\u0275advance(2);
-        \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind2(3, 12, "CATERING.MENU_SHOWN", \u0275\u0275pureFunction1(29, _c013, ctx.menu().length)), " ");
-        \u0275\u0275advance(2);
-        \u0275\u0275property("disabled", !ctx.menu().length);
-        \u0275\u0275advance();
-        \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(6, 15, "CATERING.MENU_ALLOW_ALL"), " ");
+        \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind2(3, 13, "CATERING.MENU_SHOWN", \u0275\u0275pureFunction1(30, _c013, ctx.menu().length)), " ");
         \u0275\u0275advance(2);
         \u0275\u0275property("disabled", !ctx.menu().length);
         \u0275\u0275advance();
-        \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(9, 17, "CATERING.MENU_STOP_ALL"), " ");
-        \u0275\u0275advance(3);
-        \u0275\u0275property("data", ctx.menu())("columns", \u0275\u0275pureFunction6(45, _c7, \u0275\u0275pureFunction1(31, _c17, active_template_r12), \u0275\u0275pureFunction1(33, _c23, \u0275\u0275pipeBind1(12, 19, "FORM.NAME")), \u0275\u0275pureFunction1(35, _c32, \u0275\u0275pipeBind1(13, 21, "COMMON.CATEGORY")), \u0275\u0275pureFunction2(37, _c42, \u0275\u0275pipeBind1(14, 23, "CATERING.CATERER"), !ctx.filters()?.caterer && ctx.caterers().length > 1), \u0275\u0275pureFunction2(40, _c52, \u0275\u0275pipeBind1(15, 25, "CATERING.ITEM_PRICE"), price_template_r13), \u0275\u0275pureFunction1(43, _c62, actions_template_r14)));
+        \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(6, 16, "CATERING.MENU_ALLOW_ALL"), " ");
+        \u0275\u0275advance(2);
+        \u0275\u0275property("disabled", !ctx.menu().length);
+        \u0275\u0275advance();
+        \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(9, 18, "CATERING.MENU_STOP_ALL"), " ");
+        \u0275\u0275advance(2);
+        \u0275\u0275property("fill", true)("data", ctx.menu())("columns", \u0275\u0275pureFunction6(46, _c72, \u0275\u0275pureFunction1(32, _c17, active_template_r12), \u0275\u0275pureFunction1(34, _c23, \u0275\u0275pipeBind1(11, 20, "FORM.NAME")), \u0275\u0275pureFunction1(36, _c32, \u0275\u0275pipeBind1(12, 22, "COMMON.CATEGORY")), \u0275\u0275pureFunction2(38, _c42, \u0275\u0275pipeBind1(13, 24, "CATERING.CATERER"), !ctx.filters()?.caterer && ctx.caterers().length > 1), \u0275\u0275pureFunction2(41, _c52, \u0275\u0275pipeBind1(14, 26, "CATERING.ITEM_PRICE"), price_template_r13), \u0275\u0275pureFunction1(44, _c62, actions_template_r14)));
         \u0275\u0275twoWayProperty("show_children", ctx.show_children);
-        \u0275\u0275property("expand_children", ctx.hasOptions)("child_template", child_template_r15)("sortable", true)("empty_message", \u0275\u0275pipeBind1(16, 27, "CATERING.ITEM_LIST_EMPTY"));
+        \u0275\u0275property("expand_children", ctx.hasOptions)("child_template", child_template_r15)("sortable", true)("empty_message", \u0275\u0275pipeBind1(15, 28, "CATERING.ITEM_LIST_EMPTY"));
       }
     }, dependencies: [
       CommonModule,
@@ -15499,61 +15528,64 @@ var CateringMenuComponent = class _CateringMenuComponent {
                 {{ 'CATERING.MENU_STOP_ALL' | translate }}
             </button>
         </div>
-        <!-- One scroll container for both axes, so the table header and pinned columns stick -->
-        <div class="min-h-0 flex-1 overflow-auto">
-            <simple-table
-                class="text-sm"
-                [data]="menu()"
-                [columns]="[
-                    {
-                        key: 'active',
-                        name: ' ',
-                        content: active_template,
-                        size: '2.5rem',
-                        sortable: false,
-                        sticky: 'start',
-                    },
-                    {
-                        key: 'name',
-                        name: 'FORM.NAME' | translate,
-                        size: 'minmax(12rem, 2fr)',
-                        sticky: 'start',
-                    },
-                    {
-                        key: 'category',
-                        name: 'COMMON.CATEGORY' | translate,
-                        size: 'minmax(8rem, 1fr)',
-                    },
-                    {
-                        key: 'caterer',
-                        name: 'CATERING.CATERER' | translate,
-                        show: !filters()?.caterer && caterers().length > 1,
-                        size: 'minmax(8rem, 1fr)',
-                        priority: 1,
-                    },
-                    {
-                        key: 'unit_price',
-                        name: 'CATERING.ITEM_PRICE' | translate,
-                        content: price_template,
-                        size: '7rem',
-                        align: 'end',
-                    },
-                    {
-                        key: 'actions',
-                        name: ' ',
-                        content: actions_template,
-                        size: '3rem',
-                        sortable: false,
-                        sticky: 'end',
-                    },
-                ]"
-                [(show_children)]="show_children"
-                [expand_children]="hasOptions"
-                [child_template]="child_template"
-                [sortable]="true"
-                [empty_message]="'CATERING.ITEM_LIST_EMPTY' | translate"
-            />
-        </div>
+        <!-- The table fills the rest of the height and scrolls itself.
+             Columns fold into the row details until the rest fit, so it does
+             not scroll sideways. -->
+        <simple-table
+            class="min-h-0 flex-1 text-sm"
+            [fill]="true"
+            [data]="menu()"
+            [columns]="[
+                {
+                    key: 'active',
+                    name: ' ',
+                    content: active_template,
+                    size: '2.5rem',
+                    sortable: false,
+                    sticky: 'start',
+                },
+                {
+                    key: 'name',
+                    name: 'FORM.NAME' | translate,
+                    size: 'minmax(12rem, 2fr)',
+                    sticky: 'start',
+                },
+                {
+                    key: 'category',
+                    name: 'COMMON.CATEGORY' | translate,
+                    size: 'minmax(8rem, 1fr)',
+                    priority: 1,
+                },
+                {
+                    key: 'caterer',
+                    name: 'CATERING.CATERER' | translate,
+                    show: !filters()?.caterer && caterers().length > 1,
+                    size: 'minmax(8rem, 1fr)',
+                    priority: 3,
+                },
+                {
+                    key: 'unit_price',
+                    name: 'CATERING.ITEM_PRICE' | translate,
+                    content: price_template,
+                    size: '7rem',
+                    align: 'end',
+                    priority: 2,
+                },
+                {
+                    key: 'actions',
+                    name: ' ',
+                    content: actions_template,
+                    size: '3rem',
+                    sortable: false,
+                    sticky: 'end',
+                },
+            ]"
+            [(show_children)]="show_children"
+            [expand_children]="hasOptions"
+            [child_template]="child_template"
+            [sortable]="true"
+            [empty_message]="'CATERING.ITEM_LIST_EMPTY' | translate"
+        />
         <ng-template #active_template let-row="row">
             <input
                 type="checkbox"
@@ -15699,7 +15731,7 @@ var CateringMenuComponent = class _CateringMenuComponent {
   }], null, null);
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(CateringMenuComponent, { className: "CateringMenuComponent", filePath: "libs/catering/src/lib/catering-menu.component.ts", lineNumber: 254 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(CateringMenuComponent, { className: "CateringMenuComponent", filePath: "libs/catering/src/lib/catering-menu.component.ts", lineNumber: 257 });
 })();
 
 // libs/catering/src/lib/catering-order-item.component.ts
@@ -15901,12 +15933,12 @@ var CateringOrderItemComponent = class _CateringOrderItemComponent {
 // libs/catering/src/lib/catering-order-list.component.ts
 var _c014 = (a0) => ({ key: "state", name: " ", size: "2.5rem", sortable: false, content: a0, sticky: "start" });
 var _c18 = (a0, a1) => ({ key: "deliver_at", name: a0, content: a1, size: "minmax(17rem, 1.3fr)", sticky: "start" });
-var _c24 = (a0, a1) => ({ key: "caterer", name: a0, show: a1, size: "minmax(8rem, 1fr)", priority: 3 });
-var _c33 = (a0, a1) => ({ key: "event", name: a0, content: a1, sortable: false, size: "minmax(9rem, 1.4fr)" });
-var _c43 = (a0, a1) => ({ key: "event", name: a0, content: a1, sortable: false, size: "minmax(12rem, 1.6fr)" });
-var _c53 = (a0) => ({ key: "charge_code", name: a0, size: "minmax(7rem, 1fr)", priority: 1 });
-var _c63 = (a0, a1) => ({ key: "invoice_number", name: a0, empty: a1, size: "minmax(7rem, 1fr)", priority: 2 });
-var _c72 = (a0, a1) => ({ key: "status", name: a0, content: a1, size: "minmax(10.5rem, max-content)" });
+var _c24 = (a0, a1) => ({ key: "caterer", name: a0, show: a1, size: "minmax(8rem, 1fr)", priority: 4 });
+var _c33 = (a0, a1) => ({ key: "event", name: a0, content: a1, sortable: false, size: "minmax(9rem, 1.4fr)", priority: 1 });
+var _c43 = (a0, a1) => ({ key: "event", name: a0, content: a1, sortable: false, size: "minmax(12rem, 1.6fr)", priority: 3 });
+var _c53 = (a0) => ({ key: "charge_code", name: a0, size: "minmax(7rem, 1fr)", priority: 5 });
+var _c63 = (a0, a1) => ({ key: "invoice_number", name: a0, empty: a1, size: "minmax(7rem, 1fr)", priority: 6 });
+var _c73 = (a0, a1) => ({ key: "status", name: a0, content: a1, size: "minmax(10.5rem, max-content)", priority: 2 });
 var _c8 = (a0, a1) => ({ key: "actions", name: " ", size: a0, content: a1, sortable: false, sticky: "end" });
 var _c9 = (a0, a1, a2, a3, a4, a5, a6, a7, a8) => [a0, a1, a2, a3, a4, a5, a6, a7, a8];
 var _c10 = (a0) => ({ time: a0 });
@@ -15915,7 +15947,7 @@ var _c122 = (a0) => ({ status: a0 });
 var _forTrack04 = ($index, $item) => $item.id;
 function CateringOrderListComponent_Conditional_2_Conditional_6_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 23);
+    \u0275\u0275elementStart(0, "div", 22);
     \u0275\u0275text(1);
     \u0275\u0275pipe(2, "date");
     \u0275\u0275pipe(3, "translate");
@@ -15929,14 +15961,14 @@ function CateringOrderListComponent_Conditional_2_Conditional_6_Template(rf, ctx
 }
 function CateringOrderListComponent_Conditional_2_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 21)(1, "icon", 16);
+    \u0275\u0275elementStart(0, "div", 20)(1, "icon", 16);
     \u0275\u0275text(2, "cloud_off");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "div", 22);
+    \u0275\u0275elementStart(3, "div", 21);
     \u0275\u0275text(4);
     \u0275\u0275pipe(5, "translate");
     \u0275\u0275elementEnd();
-    \u0275\u0275conditionalCreate(6, CateringOrderListComponent_Conditional_2_Conditional_6_Template, 4, 9, "div", 23);
+    \u0275\u0275conditionalCreate(6, CateringOrderListComponent_Conditional_2_Conditional_6_Template, 4, 9, "div", 22);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
@@ -15950,7 +15982,7 @@ function CateringOrderListComponent_Conditional_2_Template(rf, ctx) {
 }
 function CateringOrderListComponent_For_5_Conditional_1_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275element(0, "span", 27);
+    \u0275\u0275element(0, "span", 26);
   }
   if (rf & 2) {
     const option_r4 = \u0275\u0275nextContext().$implicit;
@@ -15960,15 +15992,15 @@ function CateringOrderListComponent_For_5_Conditional_1_Template(rf, ctx) {
 function CateringOrderListComponent_For_5_Template(rf, ctx) {
   if (rf & 1) {
     const _r3 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "button", 24);
+    \u0275\u0275elementStart(0, "button", 23);
     \u0275\u0275listener("click", function CateringOrderListComponent_For_5_Template_button_click_0_listener() {
       const option_r4 = \u0275\u0275restoreView(_r3).$implicit;
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.setStatusFilter(option_r4.id));
     });
-    \u0275\u0275conditionalCreate(1, CateringOrderListComponent_For_5_Conditional_1_Template, 1, 2, "span", 25);
+    \u0275\u0275conditionalCreate(1, CateringOrderListComponent_For_5_Conditional_1_Template, 1, 2, "span", 24);
     \u0275\u0275text(2);
-    \u0275\u0275elementStart(3, "span", 26);
+    \u0275\u0275elementStart(3, "span", 25);
     \u0275\u0275text(4);
     \u0275\u0275elementEnd()();
   }
@@ -15984,9 +16016,9 @@ function CateringOrderListComponent_For_5_Template(rf, ctx) {
     \u0275\u0275textInterpolate1(" ", ctx_r1.status_counts()[option_r4.id] || 0, " ");
   }
 }
-function CateringOrderListComponent_ng_template_22_Template(rf, ctx) {
+function CateringOrderListComponent_ng_template_21_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 28)(1, "div", 29)(2, "icon");
+    \u0275\u0275elementStart(0, "div", 27)(1, "div", 28)(2, "icon");
     \u0275\u0275text(3, "room_service");
     \u0275\u0275elementEnd()()();
   }
@@ -15997,7 +16029,7 @@ function CateringOrderListComponent_ng_template_22_Template(rf, ctx) {
     \u0275\u0275classProp("bg-base-200", !urgency_r6)("bg-error", urgency_r6 === "overdue")("text-error-content", urgency_r6 === "overdue")("bg-warning", urgency_r6 === "soon")("text-warning-content", urgency_r6 === "soon");
   }
 }
-function CateringOrderListComponent_ng_template_24_Conditional_6_Conditional_1_Template(rf, ctx) {
+function CateringOrderListComponent_ng_template_23_Conditional_6_Conditional_1_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275text(0);
     \u0275\u0275pipe(1, "translate");
@@ -16006,7 +16038,7 @@ function CateringOrderListComponent_ng_template_24_Conditional_6_Conditional_1_T
     \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(1, 1, "CATERING.ORDERS_OVERDUE"), " ");
   }
 }
-function CateringOrderListComponent_ng_template_24_Conditional_6_Conditional_2_Template(rf, ctx) {
+function CateringOrderListComponent_ng_template_23_Conditional_6_Conditional_2_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275text(0);
     \u0275\u0275pipe(1, "translate");
@@ -16017,10 +16049,10 @@ function CateringOrderListComponent_ng_template_24_Conditional_6_Conditional_2_T
     \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind2(1, 1, "CATERING.ORDERS_DUE_SOON", \u0275\u0275pureFunction1(4, _c11, ctx_r1.minutesUntil(row_r7))), " ");
   }
 }
-function CateringOrderListComponent_ng_template_24_Conditional_6_Template(rf, ctx) {
+function CateringOrderListComponent_ng_template_23_Conditional_6_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "span", 34);
-    \u0275\u0275conditionalCreate(1, CateringOrderListComponent_ng_template_24_Conditional_6_Conditional_1_Template, 2, 3)(2, CateringOrderListComponent_ng_template_24_Conditional_6_Conditional_2_Template, 2, 6);
+    \u0275\u0275elementStart(0, "span", 33);
+    \u0275\u0275conditionalCreate(1, CateringOrderListComponent_ng_template_23_Conditional_6_Conditional_1_Template, 2, 3)(2, CateringOrderListComponent_ng_template_23_Conditional_6_Conditional_2_Template, 2, 6);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
@@ -16031,16 +16063,16 @@ function CateringOrderListComponent_ng_template_24_Conditional_6_Template(rf, ct
     \u0275\u0275conditional(urgency_r8 === "overdue" ? 1 : 2);
   }
 }
-function CateringOrderListComponent_ng_template_24_Template(rf, ctx) {
+function CateringOrderListComponent_ng_template_23_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275declareLet(0);
-    \u0275\u0275elementStart(1, "div", 30)(2, "span", 31);
+    \u0275\u0275elementStart(1, "div", 29)(2, "span", 30);
     \u0275\u0275text(3);
     \u0275\u0275pipe(4, "date");
     \u0275\u0275pipe(5, "translate");
     \u0275\u0275elementEnd();
-    \u0275\u0275conditionalCreate(6, CateringOrderListComponent_ng_template_24_Conditional_6_Template, 3, 3, "span", 32);
-    \u0275\u0275elementStart(7, "span", 33);
+    \u0275\u0275conditionalCreate(6, CateringOrderListComponent_ng_template_23_Conditional_6_Template, 3, 3, "span", 31);
+    \u0275\u0275elementStart(7, "span", 32);
     \u0275\u0275pipe(8, "date");
     \u0275\u0275pipe(9, "date");
     \u0275\u0275pipe(10, "date");
@@ -16065,7 +16097,7 @@ function CateringOrderListComponent_ng_template_24_Template(rf, ctx) {
     \u0275\u0275textInterpolate2(" ", \u0275\u0275pipeBind2(13, 24, row_r7?.event?.date, ctx_r1.time_format()), "\u2013", \u0275\u0275pipeBind2(14, 27, row_r7?.event?.date_end, ctx_r1.time_format()), " ");
   }
 }
-function CateringOrderListComponent_ng_template_26_Conditional_2_Template(rf, ctx) {
+function CateringOrderListComponent_ng_template_25_Conditional_2_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275text(0);
   }
@@ -16075,9 +16107,9 @@ function CateringOrderListComponent_ng_template_26_Conditional_2_Template(rf, ct
     \u0275\u0275textInterpolate1(" ", name_r11, " ");
   }
 }
-function CateringOrderListComponent_ng_template_26_Conditional_3_Template(rf, ctx) {
+function CateringOrderListComponent_ng_template_25_Conditional_3_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "span", 36);
+    \u0275\u0275elementStart(0, "span", 35);
     \u0275\u0275text(1);
     \u0275\u0275pipe(2, "translate");
     \u0275\u0275elementEnd();
@@ -16087,11 +16119,11 @@ function CateringOrderListComponent_ng_template_26_Conditional_3_Template(rf, ct
     \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(2, 1, "CATERING.ORDERS_LOCATION_EMPTY"), " ");
   }
 }
-function CateringOrderListComponent_ng_template_26_Template(rf, ctx) {
+function CateringOrderListComponent_ng_template_25_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275declareLet(0);
-    \u0275\u0275elementStart(1, "div", 35);
-    \u0275\u0275conditionalCreate(2, CateringOrderListComponent_ng_template_26_Conditional_2_Template, 1, 1)(3, CateringOrderListComponent_ng_template_26_Conditional_3_Template, 3, 3, "span", 36);
+    \u0275\u0275elementStart(1, "div", 34);
+    \u0275\u0275conditionalCreate(2, CateringOrderListComponent_ng_template_25_Conditional_2_Template, 1, 1)(3, CateringOrderListComponent_ng_template_25_Conditional_3_Template, 3, 3, "span", 35);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
@@ -16105,9 +16137,9 @@ function CateringOrderListComponent_ng_template_26_Template(rf, ctx) {
     \u0275\u0275conditional(name_r15 ? 2 : 3);
   }
 }
-function CateringOrderListComponent_ng_template_28_Conditional_3_Conditional_2_Template(rf, ctx) {
+function CateringOrderListComponent_ng_template_27_Conditional_3_Conditional_2_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "span", 40);
+    \u0275\u0275elementStart(0, "span", 39);
     \u0275\u0275text(1);
     \u0275\u0275elementEnd();
   }
@@ -16119,12 +16151,12 @@ function CateringOrderListComponent_ng_template_28_Conditional_3_Conditional_2_T
     \u0275\u0275textInterpolate1(" ", email_r16, " ");
   }
 }
-function CateringOrderListComponent_ng_template_28_Conditional_3_Template(rf, ctx) {
+function CateringOrderListComponent_ng_template_27_Conditional_3_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "span", 39);
+    \u0275\u0275elementStart(0, "span", 38);
     \u0275\u0275text(1);
     \u0275\u0275elementEnd();
-    \u0275\u0275conditionalCreate(2, CateringOrderListComponent_ng_template_28_Conditional_3_Conditional_2_Template, 2, 2, "span", 40);
+    \u0275\u0275conditionalCreate(2, CateringOrderListComponent_ng_template_27_Conditional_3_Conditional_2_Template, 2, 2, "span", 39);
   }
   if (rf & 2) {
     \u0275\u0275nextContext();
@@ -16136,9 +16168,9 @@ function CateringOrderListComponent_ng_template_28_Conditional_3_Template(rf, ct
     \u0275\u0275conditional(email_r16 && email_r16 !== name_r17 ? 2 : -1);
   }
 }
-function CateringOrderListComponent_ng_template_28_Conditional_4_Template(rf, ctx) {
+function CateringOrderListComponent_ng_template_27_Conditional_4_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "span", 38);
+    \u0275\u0275elementStart(0, "span", 37);
     \u0275\u0275text(1);
     \u0275\u0275pipe(2, "translate");
     \u0275\u0275elementEnd();
@@ -16148,11 +16180,11 @@ function CateringOrderListComponent_ng_template_28_Conditional_4_Template(rf, ct
     \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(2, 1, "CATERING.ORDERS_HOST_EMPTY"), " ");
   }
 }
-function CateringOrderListComponent_ng_template_28_Template(rf, ctx) {
+function CateringOrderListComponent_ng_template_27_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275declareLet(0)(1);
-    \u0275\u0275elementStart(2, "div", 37);
-    \u0275\u0275conditionalCreate(3, CateringOrderListComponent_ng_template_28_Conditional_3_Template, 3, 2)(4, CateringOrderListComponent_ng_template_28_Conditional_4_Template, 3, 3, "span", 38);
+    \u0275\u0275elementStart(2, "div", 36);
+    \u0275\u0275conditionalCreate(3, CateringOrderListComponent_ng_template_27_Conditional_3_Template, 3, 2)(4, CateringOrderListComponent_ng_template_27_Conditional_4_Template, 3, 3, "span", 37);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
@@ -16164,20 +16196,20 @@ function CateringOrderListComponent_ng_template_28_Template(rf, ctx) {
     \u0275\u0275conditional(name_r19 ? 3 : 4);
   }
 }
-function CateringOrderListComponent_ng_template_30_Conditional_7_Template(rf, ctx) {
+function CateringOrderListComponent_ng_template_29_Conditional_7_Template(rf, ctx) {
   if (rf & 1) {
     const _r20 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "button", 46);
+    \u0275\u0275elementStart(0, "button", 45);
     \u0275\u0275pipe(1, "translate");
     \u0275\u0275pipe(2, "translate");
-    \u0275\u0275listener("click", function CateringOrderListComponent_ng_template_30_Conditional_7_Template_button_click_0_listener() {
+    \u0275\u0275listener("click", function CateringOrderListComponent_ng_template_29_Conditional_7_Template_button_click_0_listener() {
       \u0275\u0275restoreView(_r20);
       const row_r21 = \u0275\u0275nextContext().row;
       const next_r22 = \u0275\u0275readContextLet(6);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.updateStatus(row_r21, next_r22));
     });
-    \u0275\u0275elementStart(3, "icon", 47);
+    \u0275\u0275elementStart(3, "icon", 46);
     \u0275\u0275text(4);
     \u0275\u0275elementEnd()();
   }
@@ -16192,19 +16224,19 @@ function CateringOrderListComponent_ng_template_30_Conditional_7_Template(rf, ct
     \u0275\u0275textInterpolate1(" ", next_r22 === "delivered" ? "done_all" : "arrow_forward", " ");
   }
 }
-function CateringOrderListComponent_ng_template_30_ng_template_8_For_2_Template(rf, ctx) {
+function CateringOrderListComponent_ng_template_29_ng_template_8_For_2_Template(rf, ctx) {
   if (rf & 1) {
     const _r23 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "button", 50);
-    \u0275\u0275listener("click", function CateringOrderListComponent_ng_template_30_ng_template_8_For_2_Template_button_click_0_listener() {
+    \u0275\u0275elementStart(0, "button", 49);
+    \u0275\u0275listener("click", function CateringOrderListComponent_ng_template_29_ng_template_8_For_2_Template_button_click_0_listener() {
       const status_r24 = \u0275\u0275restoreView(_r23).$implicit;
       const row_r21 = \u0275\u0275nextContext(2).row;
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.updateStatus(row_r21, status_r24.id));
     });
-    \u0275\u0275elementStart(1, "div", 51);
-    \u0275\u0275element(2, "div", 52);
-    \u0275\u0275elementStart(3, "span", 53);
+    \u0275\u0275elementStart(1, "div", 50);
+    \u0275\u0275element(2, "div", 51);
+    \u0275\u0275elementStart(3, "span", 52);
     \u0275\u0275text(4);
     \u0275\u0275elementEnd()()();
   }
@@ -16216,10 +16248,10 @@ function CateringOrderListComponent_ng_template_30_ng_template_8_For_2_Template(
     \u0275\u0275textInterpolate(status_r24.name);
   }
 }
-function CateringOrderListComponent_ng_template_30_ng_template_8_Template(rf, ctx) {
+function CateringOrderListComponent_ng_template_29_ng_template_8_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 48);
-    \u0275\u0275repeaterCreate(1, CateringOrderListComponent_ng_template_30_ng_template_8_For_2_Template, 5, 3, "button", 49, \u0275\u0275repeaterTrackByIdentity);
+    \u0275\u0275elementStart(0, "div", 47);
+    \u0275\u0275repeaterCreate(1, CateringOrderListComponent_ng_template_29_ng_template_8_For_2_Template, 5, 3, "button", 48, \u0275\u0275repeaterTrackByIdentity);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
@@ -16228,18 +16260,18 @@ function CateringOrderListComponent_ng_template_30_ng_template_8_Template(rf, ct
     \u0275\u0275repeater(ctx_r1.statuses());
   }
 }
-function CateringOrderListComponent_ng_template_30_Template(rf, ctx) {
+function CateringOrderListComponent_ng_template_29_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 41)(1, "button", 42);
-    \u0275\u0275element(2, "span", 43);
+    \u0275\u0275elementStart(0, "div", 40)(1, "button", 41);
+    \u0275\u0275element(2, "span", 42);
     \u0275\u0275text(3);
-    \u0275\u0275elementStart(4, "icon", 44);
+    \u0275\u0275elementStart(4, "icon", 43);
     \u0275\u0275text(5, "expand_more");
     \u0275\u0275elementEnd()();
     \u0275\u0275declareLet(6);
-    \u0275\u0275conditionalCreate(7, CateringOrderListComponent_ng_template_30_Conditional_7_Template, 5, 15, "button", 45);
+    \u0275\u0275conditionalCreate(7, CateringOrderListComponent_ng_template_29_Conditional_7_Template, 5, 15, "button", 44);
     \u0275\u0275elementEnd();
-    \u0275\u0275template(8, CateringOrderListComponent_ng_template_30_ng_template_8_Template, 3, 0, "ng-template", null, 8, \u0275\u0275templateRefExtractor);
+    \u0275\u0275template(8, CateringOrderListComponent_ng_template_29_ng_template_8_Template, 3, 0, "ng-template", null, 8, \u0275\u0275templateRefExtractor);
   }
   if (rf & 2) {
     const data_r25 = ctx.data;
@@ -16256,13 +16288,13 @@ function CateringOrderListComponent_ng_template_30_Template(rf, ctx) {
     \u0275\u0275conditional(next_r27 ? 7 : -1);
   }
 }
-function CateringOrderListComponent_ng_template_32_ng_template_5_Template(rf, ctx) {
+function CateringOrderListComponent_ng_template_31_ng_template_5_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 57)(1, "div", 58);
+    \u0275\u0275elementStart(0, "div", 56)(1, "div", 57);
     \u0275\u0275text(2);
     \u0275\u0275pipe(3, "translate");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(4, "p", 59);
+    \u0275\u0275elementStart(4, "p", 58);
     \u0275\u0275text(5);
     \u0275\u0275elementEnd()();
   }
@@ -16274,19 +16306,19 @@ function CateringOrderListComponent_ng_template_32_ng_template_5_Template(rf, ct
     \u0275\u0275textInterpolate1(" ", row_r29.notes, " ");
   }
 }
-function CateringOrderListComponent_ng_template_32_Conditional_7_Template(rf, ctx) {
+function CateringOrderListComponent_ng_template_31_Conditional_7_Template(rf, ctx) {
   if (rf & 1) {
     const _r30 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "button", 60);
+    \u0275\u0275elementStart(0, "button", 59);
     \u0275\u0275pipe(1, "translate");
     \u0275\u0275pipe(2, "translate");
-    \u0275\u0275listener("click", function CateringOrderListComponent_ng_template_32_Conditional_7_Template_button_click_0_listener() {
+    \u0275\u0275listener("click", function CateringOrderListComponent_ng_template_31_Conditional_7_Template_button_click_0_listener() {
       \u0275\u0275restoreView(_r30);
       const row_r29 = \u0275\u0275nextContext().row;
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.printDocket(row_r29));
     });
-    \u0275\u0275elementStart(3, "icon", 47);
+    \u0275\u0275elementStart(3, "icon", 46);
     \u0275\u0275text(4, "print");
     \u0275\u0275elementEnd()();
   }
@@ -16295,21 +16327,21 @@ function CateringOrderListComponent_ng_template_32_Conditional_7_Template(rf, ct
     \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(2, 4, "CATERING.DOCKET_PRINT"));
   }
 }
-function CateringOrderListComponent_ng_template_32_Template(rf, ctx) {
+function CateringOrderListComponent_ng_template_31_Template(rf, ctx) {
   if (rf & 1) {
     const _r28 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 54)(1, "button", 55);
+    \u0275\u0275elementStart(0, "div", 53)(1, "button", 54);
     \u0275\u0275pipe(2, "translate");
-    \u0275\u0275listener("click", function CateringOrderListComponent_ng_template_32_Template_button_click_1_listener() {
+    \u0275\u0275listener("click", function CateringOrderListComponent_ng_template_31_Template_button_click_1_listener() {
       const row_r29 = \u0275\u0275restoreView(_r28).row;
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.toggleExpanded(row_r29.id));
     });
-    \u0275\u0275elementStart(3, "icon", 47);
+    \u0275\u0275elementStart(3, "icon", 46);
     \u0275\u0275text(4, "description");
     \u0275\u0275elementEnd()();
-    \u0275\u0275template(5, CateringOrderListComponent_ng_template_32_ng_template_5_Template, 6, 4, "ng-template", null, 9, \u0275\u0275templateRefExtractor);
-    \u0275\u0275conditionalCreate(7, CateringOrderListComponent_ng_template_32_Conditional_7_Template, 5, 6, "button", 56);
+    \u0275\u0275template(5, CateringOrderListComponent_ng_template_31_ng_template_5_Template, 6, 4, "ng-template", null, 9, \u0275\u0275templateRefExtractor);
+    \u0275\u0275conditionalCreate(7, CateringOrderListComponent_ng_template_31_Conditional_7_Template, 5, 6, "button", 55);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
@@ -16324,9 +16356,9 @@ function CateringOrderListComponent_ng_template_32_Template(rf, ctx) {
     \u0275\u0275conditional(ctx_r1.can_print() ? 7 : -1);
   }
 }
-function CateringOrderListComponent_ng_template_34_Conditional_0_Template(rf, ctx) {
+function CateringOrderListComponent_ng_template_33_Conditional_0_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 61)(1, "span", 63);
+    \u0275\u0275elementStart(0, "div", 60)(1, "span", 62);
     \u0275\u0275text(2);
     \u0275\u0275pipe(3, "translate");
     \u0275\u0275elementEnd();
@@ -16341,9 +16373,9 @@ function CateringOrderListComponent_ng_template_34_Conditional_0_Template(rf, ct
     \u0275\u0275textInterpolate1(" ", row_r32.notes, " ");
   }
 }
-function CateringOrderListComponent_ng_template_34_Conditional_1_For_2_Template(rf, ctx) {
+function CateringOrderListComponent_ng_template_33_Conditional_1_For_2_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275element(0, "li", 64);
+    \u0275\u0275element(0, "li", 63);
   }
   if (rf & 2) {
     const item_r33 = ctx.$implicit;
@@ -16351,10 +16383,10 @@ function CateringOrderListComponent_ng_template_34_Conditional_1_For_2_Template(
     \u0275\u0275property("order_id", row_r32?.id)("item", item_r33);
   }
 }
-function CateringOrderListComponent_ng_template_34_Conditional_1_Template(rf, ctx) {
+function CateringOrderListComponent_ng_template_33_Conditional_1_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "ul", 62);
-    \u0275\u0275repeaterCreate(1, CateringOrderListComponent_ng_template_34_Conditional_1_For_2_Template, 1, 2, "li", 64, \u0275\u0275repeaterTrackByIdentity);
+    \u0275\u0275elementStart(0, "ul", 61);
+    \u0275\u0275repeaterCreate(1, CateringOrderListComponent_ng_template_33_Conditional_1_For_2_Template, 1, 2, "li", 63, \u0275\u0275repeaterTrackByIdentity);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
@@ -16363,10 +16395,10 @@ function CateringOrderListComponent_ng_template_34_Conditional_1_Template(rf, ct
     \u0275\u0275repeater(row_r32.items);
   }
 }
-function CateringOrderListComponent_ng_template_34_Template(rf, ctx) {
+function CateringOrderListComponent_ng_template_33_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275conditionalCreate(0, CateringOrderListComponent_ng_template_34_Conditional_0_Template, 5, 4, "div", 61);
-    \u0275\u0275conditionalCreate(1, CateringOrderListComponent_ng_template_34_Conditional_1_Template, 3, 0, "ul", 62);
+    \u0275\u0275conditionalCreate(0, CateringOrderListComponent_ng_template_33_Conditional_0_Template, 5, 4, "div", 60);
+    \u0275\u0275conditionalCreate(1, CateringOrderListComponent_ng_template_33_Conditional_1_Template, 3, 0, "ul", 61);
   }
   if (rf & 2) {
     const row_r32 = ctx.row;
@@ -16375,18 +16407,18 @@ function CateringOrderListComponent_ng_template_34_Template(rf, ctx) {
     \u0275\u0275conditional(row_r32?.items.length ? 1 : -1);
   }
 }
-function CateringOrderListComponent_ng_template_42_For_2_Template(rf, ctx) {
+function CateringOrderListComponent_ng_template_41_For_2_Template(rf, ctx) {
   if (rf & 1) {
     const _r34 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "button", 66);
-    \u0275\u0275listener("click", function CateringOrderListComponent_ng_template_42_For_2_Template_button_click_0_listener() {
+    \u0275\u0275elementStart(0, "button", 65);
+    \u0275\u0275listener("click", function CateringOrderListComponent_ng_template_41_For_2_Template_button_click_0_listener() {
       const status_r35 = \u0275\u0275restoreView(_r34).$implicit;
       const ctx_r1 = \u0275\u0275nextContext(2);
       return \u0275\u0275resetView(ctx_r1.setSelectedStatus(status_r35.id));
     });
-    \u0275\u0275elementStart(1, "div", 51);
-    \u0275\u0275element(2, "div", 52);
-    \u0275\u0275elementStart(3, "span", 67);
+    \u0275\u0275elementStart(1, "div", 50);
+    \u0275\u0275element(2, "div", 51);
+    \u0275\u0275elementStart(3, "span", 66);
     \u0275\u0275text(4);
     \u0275\u0275elementEnd()()();
   }
@@ -16398,10 +16430,10 @@ function CateringOrderListComponent_ng_template_42_For_2_Template(rf, ctx) {
     \u0275\u0275textInterpolate(status_r35.name);
   }
 }
-function CateringOrderListComponent_ng_template_42_Template(rf, ctx) {
+function CateringOrderListComponent_ng_template_41_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 48);
-    \u0275\u0275repeaterCreate(1, CateringOrderListComponent_ng_template_42_For_2_Template, 5, 3, "button", 65, _forTrack04);
+    \u0275\u0275elementStart(0, "div", 47);
+    \u0275\u0275repeaterCreate(1, CateringOrderListComponent_ng_template_41_For_2_Template, 5, 3, "button", 64, _forTrack04);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
@@ -16575,7 +16607,7 @@ var CateringOrderListComponent = class _CateringOrderListComponent extends Async
     };
   }
   static {
-    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _CateringOrderListComponent, selectors: [["catering-order-list"]], inputs: { can_print: [1, "can_print"], bulk_actions: [1, "bulk_actions"], edge_to_edge: [1, "edge_to_edge"] }, features: [\u0275\u0275InheritDefinitionFeature], decls: 44, vars: 80, consts: [["state_template", ""], ["time_template", ""], ["location_template", ""], ["host_template", ""], ["status_template", ""], ["actions_template", ""], ["child_template", ""], ["bulk_status_menu", ""], ["menu", ""], ["notes_template", ""], [1, "flex", "h-full", "w-full", "flex-col"], [1, "w-full"], ["load-error", "", 1, "bg-error", "text-error-content", "mb-2", "flex", "items-center", "space-x-2", "rounded-sm", "px-4", "py-2", "text-sm", 3, "mx-8"], [1, "mb-2", "flex", "flex-wrap", "items-center", "gap-2", "py-1"], ["ripple", "", "status-filter", "", 1, "border-base-300", "flex", "shrink-0", "items-center", "gap-2", "rounded-full", "border", "px-3", "py-1", "text-sm", "whitespace-nowrap", 3, "bg-secondary", "text-secondary-content", "border-transparent"], ["btn", "", "ripple", "", "expand-all", "", 1, "clear", "ml-auto", "flex", "items-center", "gap-2", "whitespace-nowrap", 3, "click", "disabled"], [1, "text-xl"], [1, "min-h-0", "flex-1", "overflow-auto"], [1, "text-sm", 3, "selectedChange", "show_childrenChange", "data", "columns", "sortable", "selectable", "selected", "show_children", "expand_children", "child_template", "empty_message"], [3, "clear", "count"], ["btn", "", "ripple", "", 1, "inverse", "flex", "items-center", "gap-2", 3, "disabled", "cdkMenuTriggerFor"], ["load-error", "", 1, "bg-error", "text-error-content", "mb-2", "flex", "items-center", "space-x-2", "rounded-sm", "px-4", "py-2", "text-sm"], [1, "flex-1"], [1, "opacity-80"], ["ripple", "", "status-filter", "", 1, "border-base-300", "flex", "shrink-0", "items-center", "gap-2", "rounded-full", "border", "px-3", "py-1", "text-sm", "whitespace-nowrap", 3, "click"], [1, "h-3", "w-3", "rounded-full", 3, "background-color"], [1, "font-mono", "text-xs", "opacity-60"], [1, "h-3", "w-3", "rounded-full"], [1, "flex", "w-full", "justify-center"], [1, "flex", "size-6", "items-center", "justify-center", "rounded-full", "text-base"], [1, "flex", "min-w-0", "items-center", "gap-2", "px-3", "py-1", "whitespace-nowrap", "tabular-nums"], [1, "shrink-0"], ["urgency", "", "status-chip", "", 1, "shrink-0", 3, "--%NS%chip"], [1, "min-w-0", "truncate", "text-xs", "opacity-60", 3, "title"], ["urgency", "", "status-chip", "", 1, "shrink-0"], [1, "min-w-0", "truncate", "px-3", "py-1", 3, "title"], [1, "opacity-50"], [1, "flex", "min-w-0", "items-baseline", "gap-2", "px-3", "py-1"], [1, "truncate", "opacity-50"], [1, "truncate", "select-all"], [1, "min-w-0", "flex-1", "truncate", "text-xs", "opacity-60", "select-all", 3, "title"], [1, "flex", "items-center", "gap-1", "px-2"], ["type", "button", "status", "", "status-chip", "", 3, "cdkMenuTriggerFor"], ["dot", "", "aria-hidden", "true"], ["chevron", "", "aria-hidden", "true"], ["icon", "", "ripple", "", "next-status", "", 1, "text-[0.8rem]", 3, "color", "appTooltip"], ["icon", "", "ripple", "", "next-status", "", 1, "text-[0.8rem]", 3, "click", "appTooltip"], [1, "text-[1.5em]"], ["cdkMenu", ""], ["cdkMenuItem", "", 1, "flex", "items-center"], ["cdkMenuItem", "", 1, "flex", "items-center", 3, "click"], [1, "flex", "items-center", "space-x-2"], [1, "mr-2", "h-4", "w-4", "rounded-full"], [1, "mr-2", "w-20"], ["row-actions", ""], ["icon", "", "notes", "", "ripple", "", "customTooltip", "", "xPosition", "end", "yPosition", "top", 1, "text-[0.8rem]", 3, "click", "hover", "content", "disabled"], ["icon", "", "ripple", "", "print-docket", "", 1, "text-[0.8rem]", 3, "appTooltip"], [1, "border-base-200", "bg-base-100", "text-base-content", "max-w-lg", "min-w-32", "rounded-lg", "border", "p-2", "shadow-sm"], [1, "mb-2"], [1, "bg-base-200", "rounded-sm", "px-4", "py-2", "text-sm"], ["icon", "", "ripple", "", "print-docket", "", 1, "text-[0.8rem]", 3, "click", "appTooltip"], ["order-notes", "", 1, "bg-warning/20", "mx-4", "my-2", "rounded-sm", "px-4", "py-2", "text-sm", "whitespace-pre-line"], [1, "relative", "z-0", "m-0", "w-full", "list-none", "p-0"], [1, "font-medium"], ["catering-order-item", "", 1, "flex", "items-center", 3, "order_id", "item"], ["cdkMenuItem", ""], ["cdkMenuItem", "", 3, "click"], [1, "mr-2"]], template: function CateringOrderListComponent_Template(rf, ctx) {
+    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _CateringOrderListComponent, selectors: [["catering-order-list"]], inputs: { can_print: [1, "can_print"], bulk_actions: [1, "bulk_actions"], edge_to_edge: [1, "edge_to_edge"] }, features: [\u0275\u0275InheritDefinitionFeature], decls: 43, vars: 81, consts: [["state_template", ""], ["time_template", ""], ["location_template", ""], ["host_template", ""], ["status_template", ""], ["actions_template", ""], ["child_template", ""], ["bulk_status_menu", ""], ["menu", ""], ["notes_template", ""], [1, "flex", "h-full", "w-full", "flex-col"], [1, "w-full"], ["load-error", "", 1, "bg-error", "text-error-content", "mb-2", "flex", "items-center", "space-x-2", "rounded-sm", "px-4", "py-2", "text-sm", 3, "mx-8"], [1, "mb-2", "flex", "flex-wrap", "items-center", "gap-2", "py-1"], ["ripple", "", "status-filter", "", 1, "border-base-300", "flex", "shrink-0", "items-center", "gap-2", "rounded-full", "border", "px-3", "py-1", "text-sm", "whitespace-nowrap", 3, "bg-secondary", "text-secondary-content", "border-transparent"], ["btn", "", "ripple", "", "expand-all", "", 1, "clear", "ml-auto", "flex", "items-center", "gap-2", "whitespace-nowrap", 3, "click", "disabled"], [1, "text-xl"], [1, "min-h-0", "flex-1", "text-sm", 3, "selectedChange", "show_childrenChange", "fill", "data", "columns", "sortable", "selectable", "selected", "show_children", "expand_children", "child_template", "empty_message"], [3, "clear", "count"], ["btn", "", "ripple", "", 1, "inverse", "flex", "items-center", "gap-2", 3, "disabled", "cdkMenuTriggerFor"], ["load-error", "", 1, "bg-error", "text-error-content", "mb-2", "flex", "items-center", "space-x-2", "rounded-sm", "px-4", "py-2", "text-sm"], [1, "flex-1"], [1, "opacity-80"], ["ripple", "", "status-filter", "", 1, "border-base-300", "flex", "shrink-0", "items-center", "gap-2", "rounded-full", "border", "px-3", "py-1", "text-sm", "whitespace-nowrap", 3, "click"], [1, "h-3", "w-3", "rounded-full", 3, "background-color"], [1, "font-mono", "text-xs", "opacity-60"], [1, "h-3", "w-3", "rounded-full"], [1, "flex", "w-full", "justify-center"], [1, "flex", "size-6", "items-center", "justify-center", "rounded-full", "text-base"], [1, "flex", "min-w-0", "items-center", "gap-2", "px-3", "py-1", "whitespace-nowrap", "tabular-nums"], [1, "shrink-0"], ["urgency", "", "status-chip", "", 1, "shrink-0", 3, "--%NS%chip"], [1, "min-w-0", "truncate", "text-xs", "opacity-60", 3, "title"], ["urgency", "", "status-chip", "", 1, "shrink-0"], [1, "min-w-0", "truncate", "px-3", "py-1", 3, "title"], [1, "opacity-50"], [1, "flex", "min-w-0", "items-baseline", "gap-2", "px-3", "py-1"], [1, "truncate", "opacity-50"], [1, "truncate", "select-all"], [1, "min-w-0", "flex-1", "truncate", "text-xs", "opacity-60", "select-all", 3, "title"], [1, "flex", "items-center", "gap-1", "px-2"], ["type", "button", "status", "", "status-chip", "", 3, "cdkMenuTriggerFor"], ["dot", "", "aria-hidden", "true"], ["chevron", "", "aria-hidden", "true"], ["icon", "", "ripple", "", "next-status", "", 1, "text-[0.8rem]", 3, "color", "appTooltip"], ["icon", "", "ripple", "", "next-status", "", 1, "text-[0.8rem]", 3, "click", "appTooltip"], [1, "text-[1.5em]"], ["cdkMenu", ""], ["cdkMenuItem", "", 1, "flex", "items-center"], ["cdkMenuItem", "", 1, "flex", "items-center", 3, "click"], [1, "flex", "items-center", "space-x-2"], [1, "mr-2", "h-4", "w-4", "rounded-full"], [1, "mr-2", "w-20"], ["row-actions", ""], ["icon", "", "notes", "", "ripple", "", "customTooltip", "", "xPosition", "end", "yPosition", "top", 1, "text-[0.8rem]", 3, "click", "hover", "content", "disabled"], ["icon", "", "ripple", "", "print-docket", "", 1, "text-[0.8rem]", 3, "appTooltip"], [1, "border-base-200", "bg-base-100", "text-base-content", "max-w-lg", "min-w-32", "rounded-lg", "border", "p-2", "shadow-sm"], [1, "mb-2"], [1, "bg-base-200", "rounded-sm", "px-4", "py-2", "text-sm"], ["icon", "", "ripple", "", "print-docket", "", 1, "text-[0.8rem]", 3, "click", "appTooltip"], ["order-notes", "", 1, "bg-warning/20", "mx-4", "my-2", "rounded-sm", "px-4", "py-2", "text-sm", "whitespace-pre-line"], [1, "relative", "z-0", "m-0", "w-full", "list-none", "p-0"], [1, "font-medium"], ["catering-order-item", "", 1, "flex", "items-center", 3, "order_id", "item"], ["cdkMenuItem", ""], ["cdkMenuItem", "", 3, "click"], [1, "mr-2"]], template: function CateringOrderListComponent_Template(rf, ctx) {
       if (rf & 1) {
         const _r1 = \u0275\u0275getCurrentView();
         \u0275\u0275elementStart(0, "div", 10);
@@ -16593,7 +16625,8 @@ var CateringOrderListComponent = class _CateringOrderListComponent extends Async
         \u0275\u0275text(9);
         \u0275\u0275pipe(10, "translate");
         \u0275\u0275elementEnd()();
-        \u0275\u0275elementStart(11, "div", 17)(12, "simple-table", 18);
+        \u0275\u0275elementStart(11, "simple-table", 17);
+        \u0275\u0275pipe(12, "translate");
         \u0275\u0275pipe(13, "translate");
         \u0275\u0275pipe(14, "translate");
         \u0275\u0275pipe(15, "translate");
@@ -16602,40 +16635,39 @@ var CateringOrderListComponent = class _CateringOrderListComponent extends Async
         \u0275\u0275pipe(18, "translate");
         \u0275\u0275pipe(19, "translate");
         \u0275\u0275pipe(20, "translate");
-        \u0275\u0275pipe(21, "translate");
-        \u0275\u0275twoWayListener("selectedChange", function CateringOrderListComponent_Template_simple_table_selectedChange_12_listener($event) {
+        \u0275\u0275twoWayListener("selectedChange", function CateringOrderListComponent_Template_simple_table_selectedChange_11_listener($event) {
           \u0275\u0275restoreView(_r1);
           \u0275\u0275twoWayBindingSet(ctx.selected, $event) || (ctx.selected = $event);
           return \u0275\u0275resetView($event);
-        })("show_childrenChange", function CateringOrderListComponent_Template_simple_table_show_childrenChange_12_listener($event) {
+        })("show_childrenChange", function CateringOrderListComponent_Template_simple_table_show_childrenChange_11_listener($event) {
           \u0275\u0275restoreView(_r1);
           \u0275\u0275twoWayBindingSet(ctx.show_children, $event) || (ctx.show_children = $event);
           return \u0275\u0275resetView($event);
         });
-        \u0275\u0275elementEnd()();
-        \u0275\u0275template(22, CateringOrderListComponent_ng_template_22_Template, 4, 10, "ng-template", null, 0, \u0275\u0275templateRefExtractor)(24, CateringOrderListComponent_ng_template_24_Template, 15, 32, "ng-template", null, 1, \u0275\u0275templateRefExtractor)(26, CateringOrderListComponent_ng_template_26_Template, 4, 3, "ng-template", null, 2, \u0275\u0275templateRefExtractor)(28, CateringOrderListComponent_ng_template_28_Template, 5, 3, "ng-template", null, 3, \u0275\u0275templateRefExtractor)(30, CateringOrderListComponent_ng_template_30_Template, 10, 6, "ng-template", null, 4, \u0275\u0275templateRefExtractor)(32, CateringOrderListComponent_ng_template_32_Template, 8, 10, "ng-template", null, 5, \u0275\u0275templateRefExtractor)(34, CateringOrderListComponent_ng_template_34_Template, 2, 2, "ng-template", null, 6, \u0275\u0275templateRefExtractor);
         \u0275\u0275elementEnd();
-        \u0275\u0275elementStart(36, "bulk-actions-bar", 19);
-        \u0275\u0275listener("clear", function CateringOrderListComponent_Template_bulk_actions_bar_clear_36_listener() {
+        \u0275\u0275template(21, CateringOrderListComponent_ng_template_21_Template, 4, 10, "ng-template", null, 0, \u0275\u0275templateRefExtractor)(23, CateringOrderListComponent_ng_template_23_Template, 15, 32, "ng-template", null, 1, \u0275\u0275templateRefExtractor)(25, CateringOrderListComponent_ng_template_25_Template, 4, 3, "ng-template", null, 2, \u0275\u0275templateRefExtractor)(27, CateringOrderListComponent_ng_template_27_Template, 5, 3, "ng-template", null, 3, \u0275\u0275templateRefExtractor)(29, CateringOrderListComponent_ng_template_29_Template, 10, 6, "ng-template", null, 4, \u0275\u0275templateRefExtractor)(31, CateringOrderListComponent_ng_template_31_Template, 8, 10, "ng-template", null, 5, \u0275\u0275templateRefExtractor)(33, CateringOrderListComponent_ng_template_33_Template, 2, 2, "ng-template", null, 6, \u0275\u0275templateRefExtractor);
+        \u0275\u0275elementEnd();
+        \u0275\u0275elementStart(35, "bulk-actions-bar", 18);
+        \u0275\u0275listener("clear", function CateringOrderListComponent_Template_bulk_actions_bar_clear_35_listener() {
           return ctx.selected.set([]);
         });
-        \u0275\u0275elementStart(37, "button", 20);
-        \u0275\u0275text(38);
-        \u0275\u0275pipe(39, "translate");
-        \u0275\u0275elementStart(40, "icon");
-        \u0275\u0275text(41, "arrow_drop_down");
+        \u0275\u0275elementStart(36, "button", 19);
+        \u0275\u0275text(37);
+        \u0275\u0275pipe(38, "translate");
+        \u0275\u0275elementStart(39, "icon");
+        \u0275\u0275text(40, "arrow_drop_down");
         \u0275\u0275elementEnd()()();
-        \u0275\u0275template(42, CateringOrderListComponent_ng_template_42_Template, 3, 0, "ng-template", null, 7, \u0275\u0275templateRefExtractor);
+        \u0275\u0275template(41, CateringOrderListComponent_ng_template_41_Template, 3, 0, "ng-template", null, 7, \u0275\u0275templateRefExtractor);
       }
       if (rf & 2) {
-        const state_template_r36 = \u0275\u0275reference(23);
-        const time_template_r37 = \u0275\u0275reference(25);
-        const location_template_r38 = \u0275\u0275reference(27);
-        const host_template_r39 = \u0275\u0275reference(29);
-        const status_template_r40 = \u0275\u0275reference(31);
-        const actions_template_r41 = \u0275\u0275reference(33);
-        const child_template_r42 = \u0275\u0275reference(35);
-        const bulk_status_menu_r43 = \u0275\u0275reference(43);
+        const state_template_r36 = \u0275\u0275reference(22);
+        const time_template_r37 = \u0275\u0275reference(24);
+        const location_template_r38 = \u0275\u0275reference(26);
+        const host_template_r39 = \u0275\u0275reference(28);
+        const status_template_r40 = \u0275\u0275reference(30);
+        const actions_template_r41 = \u0275\u0275reference(32);
+        const child_template_r42 = \u0275\u0275reference(34);
+        const bulk_status_menu_r43 = \u0275\u0275reference(42);
         \u0275\u0275advance();
         \u0275\u0275classProp("opacity-0", !ctx.loading());
         \u0275\u0275advance();
@@ -16649,19 +16681,18 @@ var CateringOrderListComponent = class _CateringOrderListComponent extends Async
         \u0275\u0275advance(2);
         \u0275\u0275textInterpolate1(" ", ctx.all_expanded() ? "unfold_less" : "unfold_more", " ");
         \u0275\u0275advance();
-        \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(10, 23, ctx.all_expanded() ? "COMMON.COLLAPSE_ALL" : "COMMON.EXPAND_ALL"), " ");
+        \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(10, 24, ctx.all_expanded() ? "COMMON.COLLAPSE_ALL" : "COMMON.EXPAND_ALL"), " ");
         \u0275\u0275advance(2);
-        \u0275\u0275classProp("px-8", ctx.edge_to_edge());
-        \u0275\u0275advance();
-        \u0275\u0275property("data", ctx.order_list())("columns", \u0275\u0275pureFunctionV(70, _c9, [\u0275\u0275pureFunction1(45, _c014, state_template_r36), \u0275\u0275pureFunction2(47, _c18, \u0275\u0275pipeBind1(13, 25, "COMMON.TIME"), time_template_r37), \u0275\u0275pureFunction2(50, _c24, \u0275\u0275pipeBind1(14, 27, "CATERING.CATERER"), !ctx.filters()?.caterer && ctx.caterers().length > 1), \u0275\u0275pureFunction2(53, _c33, \u0275\u0275pipeBind1(15, 29, "COMMON.LOCATION"), location_template_r38), \u0275\u0275pureFunction2(56, _c43, \u0275\u0275pipeBind1(16, 31, "FORM.HOST"), host_template_r39), \u0275\u0275pureFunction1(59, _c53, \u0275\u0275pipeBind1(17, 33, "CATERING.CHARGE_CODE")), \u0275\u0275pureFunction2(61, _c63, \u0275\u0275pipeBind1(18, 35, "CATERING.INVOICE_NUMBER"), \u0275\u0275pipeBind1(19, 37, "CATERING.ORDERS_INVOICE_EMPTY")), \u0275\u0275pureFunction2(64, _c72, \u0275\u0275pipeBind1(20, 39, "COMMON.STATUS"), status_template_r40), \u0275\u0275pureFunction2(67, _c8, ctx.can_print() ? "5.5rem" : "3rem", actions_template_r41)]))("sortable", true)("selectable", ctx.bulk_actions());
+        \u0275\u0275classProp("mx-8", ctx.edge_to_edge());
+        \u0275\u0275property("fill", true)("data", ctx.order_list())("columns", \u0275\u0275pureFunctionV(71, _c9, [\u0275\u0275pureFunction1(46, _c014, state_template_r36), \u0275\u0275pureFunction2(48, _c18, \u0275\u0275pipeBind1(12, 26, "COMMON.TIME"), time_template_r37), \u0275\u0275pureFunction2(51, _c24, \u0275\u0275pipeBind1(13, 28, "CATERING.CATERER"), !ctx.filters()?.caterer && ctx.caterers().length > 1), \u0275\u0275pureFunction2(54, _c33, \u0275\u0275pipeBind1(14, 30, "COMMON.LOCATION"), location_template_r38), \u0275\u0275pureFunction2(57, _c43, \u0275\u0275pipeBind1(15, 32, "FORM.HOST"), host_template_r39), \u0275\u0275pureFunction1(60, _c53, \u0275\u0275pipeBind1(16, 34, "CATERING.CHARGE_CODE")), \u0275\u0275pureFunction2(62, _c63, \u0275\u0275pipeBind1(17, 36, "CATERING.INVOICE_NUMBER"), \u0275\u0275pipeBind1(18, 38, "CATERING.ORDERS_INVOICE_EMPTY")), \u0275\u0275pureFunction2(65, _c73, \u0275\u0275pipeBind1(19, 40, "COMMON.STATUS"), status_template_r40), \u0275\u0275pureFunction2(68, _c8, ctx.can_print() ? "5.5rem" : "3rem", actions_template_r41)]))("sortable", true)("selectable", ctx.bulk_actions());
         \u0275\u0275twoWayProperty("selected", ctx.selected)("show_children", ctx.show_children);
-        \u0275\u0275property("expand_children", true)("child_template", child_template_r42)("empty_message", \u0275\u0275pipeBind1(21, 41, "CATERING.ORDERS_EMPTY"));
+        \u0275\u0275property("expand_children", true)("child_template", child_template_r42)("empty_message", \u0275\u0275pipeBind1(20, 42, "CATERING.ORDERS_EMPTY"));
         \u0275\u0275advance(24);
         \u0275\u0275property("count", ctx.selected().length);
         \u0275\u0275advance();
         \u0275\u0275property("disabled", ctx.bulk_busy())("cdkMenuTriggerFor", bulk_status_menu_r43);
         \u0275\u0275advance();
-        \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(39, 43, "CATERING.ORDERS_SET_STATUS"), " ");
+        \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(38, 44, "CATERING.ORDERS_SET_STATUS"), " ");
       }
     }, dependencies: [
       CommonModule,
@@ -16763,89 +16794,91 @@ var CateringOrderListComponent = class _CateringOrderListComponent extends Async
                     }}
                 </button>
             </div>
-            <!-- One scroll container for both axes, so the table header and pinned columns stick -->
-            <div
-                class="min-h-0 flex-1 overflow-auto"
-                [class.px-8]="edge_to_edge()"
+            <!-- The table fills the rest of the height and scrolls itself.
+                 Columns fold into the row details until the rest fit, so it
+                 does not scroll sideways. -->
+            <simple-table
+                class="min-h-0 flex-1 text-sm"
+                [class.mx-8]="edge_to_edge()"
+                [fill]="true"
+                [data]="order_list()"
+                [columns]="[
+                    {
+                        key: 'state',
+                        name: ' ',
+                        size: '2.5rem',
+                        sortable: false,
+                        content: state_template,
+                        sticky: 'start',
+                    },
+                    {
+                        key: 'deliver_at',
+                        name: 'COMMON.TIME' | translate,
+                        content: time_template,
+                        size: 'minmax(17rem, 1.3fr)',
+                        sticky: 'start',
+                    },
+                    {
+                        key: 'caterer',
+                        name: 'CATERING.CATERER' | translate,
+                        show: !filters()?.caterer && caterers().length > 1,
+                        size: 'minmax(8rem, 1fr)',
+                        priority: 4,
+                    },
+                    {
+                        key: 'event',
+                        name: 'COMMON.LOCATION' | translate,
+                        content: location_template,
+                        sortable: false,
+                        size: 'minmax(9rem, 1.4fr)',
+                        priority: 1,
+                    },
+                    {
+                        key: 'event',
+                        name: 'FORM.HOST' | translate,
+                        content: host_template,
+                        sortable: false,
+                        size: 'minmax(12rem, 1.6fr)',
+                        priority: 3,
+                    },
+                    {
+                        key: 'charge_code',
+                        name: 'CATERING.CHARGE_CODE' | translate,
+                        size: 'minmax(7rem, 1fr)',
+                        priority: 5,
+                    },
+                    {
+                        key: 'invoice_number',
+                        name: 'CATERING.INVOICE_NUMBER' | translate,
+                        empty: 'CATERING.ORDERS_INVOICE_EMPTY' | translate,
+                        size: 'minmax(7rem, 1fr)',
+                        priority: 6,
+                    },
+                    {
+                        key: 'status',
+                        name: 'COMMON.STATUS' | translate,
+                        content: status_template,
+                        size: 'minmax(10.5rem, max-content)',
+                        priority: 2,
+                    },
+                    {
+                        key: 'actions',
+                        name: ' ',
+                        size: can_print() ? '5.5rem' : '3rem',
+                        content: actions_template,
+                        sortable: false,
+                        sticky: 'end',
+                    },
+                ]"
+                [sortable]="true"
+                [selectable]="bulk_actions()"
+                [(selected)]="selected"
+                [(show_children)]="show_children"
+                [expand_children]="true"
+                [child_template]="child_template"
+                [empty_message]="'CATERING.ORDERS_EMPTY' | translate"
             >
-                <simple-table
-                    class="text-sm"
-                    [data]="order_list()"
-                    [columns]="[
-                        {
-                            key: 'state',
-                            name: ' ',
-                            size: '2.5rem',
-                            sortable: false,
-                            content: state_template,
-                            sticky: 'start',
-                        },
-                        {
-                            key: 'deliver_at',
-                            name: 'COMMON.TIME' | translate,
-                            content: time_template,
-                            size: 'minmax(17rem, 1.3fr)',
-                            sticky: 'start',
-                        },
-                        {
-                            key: 'caterer',
-                            name: 'CATERING.CATERER' | translate,
-                            show: !filters()?.caterer && caterers().length > 1,
-                            size: 'minmax(8rem, 1fr)',
-                            priority: 3,
-                        },
-                        {
-                            key: 'event',
-                            name: 'COMMON.LOCATION' | translate,
-                            content: location_template,
-                            sortable: false,
-                            size: 'minmax(9rem, 1.4fr)',
-                        },
-                        {
-                            key: 'event',
-                            name: 'FORM.HOST' | translate,
-                            content: host_template,
-                            sortable: false,
-                            size: 'minmax(12rem, 1.6fr)',
-                        },
-                        {
-                            key: 'charge_code',
-                            name: 'CATERING.CHARGE_CODE' | translate,
-                            size: 'minmax(7rem, 1fr)',
-                            priority: 1,
-                        },
-                        {
-                            key: 'invoice_number',
-                            name: 'CATERING.INVOICE_NUMBER' | translate,
-                            empty: 'CATERING.ORDERS_INVOICE_EMPTY' | translate,
-                            size: 'minmax(7rem, 1fr)',
-                            priority: 2,
-                        },
-                        {
-                            key: 'status',
-                            name: 'COMMON.STATUS' | translate,
-                            content: status_template,
-                            size: 'minmax(10.5rem, max-content)',
-                        },
-                        {
-                            key: 'actions',
-                            name: ' ',
-                            size: can_print() ? '5.5rem' : '3rem',
-                            content: actions_template,
-                            sortable: false,
-                            sticky: 'end',
-                        },
-                    ]"
-                    [sortable]="true"
-                    [selectable]="bulk_actions()"
-                    [(selected)]="selected"
-                    [(show_children)]="show_children"
-                    [expand_children]="true"
-                    [child_template]="child_template"
-                    [empty_message]="'CATERING.ORDERS_EMPTY' | translate"
-                >
-                </simple-table>
-            </div>
+            </simple-table>
             <ng-template #state_template let-row="row">
                 @let urgency = urgencyOf(row);
                 <div class="flex w-full justify-center">
@@ -17138,7 +17171,7 @@ var CateringOrderListComponent = class _CateringOrderListComponent extends Async
   }], () => [], { can_print: [{ type: Input, args: [{ isSignal: true, alias: "can_print", required: false }] }], bulk_actions: [{ type: Input, args: [{ isSignal: true, alias: "bulk_actions", required: false }] }], edge_to_edge: [{ type: Input, args: [{ isSignal: true, alias: "edge_to_edge", required: false }] }] });
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(CateringOrderListComponent, { className: "CateringOrderListComponent", filePath: "libs/catering/src/lib/catering-order-list.component.ts", lineNumber: 526 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(CateringOrderListComponent, { className: "CateringOrderListComponent", filePath: "libs/catering/src/lib/catering-order-list.component.ts", lineNumber: 528 });
 })();
 
 // libs/catering/src/lib/catering-prep-summary.component.ts
@@ -19332,5 +19365,5 @@ var CateringComponent = class _CateringComponent {
 export {
   CateringComponent
 };
-//# debugId=5e1c3457-3f61-5759-bd56-535553b6a60d
-//# sourceMappingURL=catering.component-ZV6ZCFFQ.js.map
+//# debugId=c6170837-c24b-50f5-9862-165bb448e2cb
+//# sourceMappingURL=catering.component-MYDJLGQ3.js.map
