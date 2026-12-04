@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["catering-order-list.component.ts"],
+  "sourcesContent": ["\n            :host {\n                display: flex;\n                flex-direction: column;\n                height: 100%;\n                width: 100%;\n                /* The table scrolls inside, so the host must not grow sideways */\n                min-width: 0;\n            }\n        "],
+  "mappings": ";AACY;AACI,WAAA;AACA,kBAAA;AACA,UAAA;AACA,SAAA;AAEA,aAAA;AACJ;",
+  "names": []
+}
