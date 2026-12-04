@@ -6,7 +6,20 @@ const now = new Date('2027-01-01T10:00:00Z');
 const epoch = now.getTime() / 1000;
 const contact = 'visits@example.org';
 
-async function openInvitation(page: Page, minutes: number, guest = false) {
+interface InvitationOptions {
+    /** Open a calendar event invitation instead of a VIP booking */
+    guest?: boolean;
+    /** The guest already confirmed this event */
+    confirmed?: boolean;
+    /** The building confirmation settings fail to load */
+    settings_error?: boolean;
+}
+
+async function openInvitation(
+    page: Page,
+    minutes: number,
+    { guest, confirmed, settings_error }: InvitationOptions = {},
+) {
     await page.clock.setFixedTime(now);
     const start = epoch + minutes * 60;
     const booking = {
@@ -50,26 +63,33 @@ async function openInvitation(page: Page, minutes: number, guest = false) {
                     event_start: start,
                     event_end: start + 3600,
                     host: 'host@example.org',
+                    extension_data: confirmed
+                        ? { [`guest_confirmed_${profile.id}`]: true }
+                        : {},
                 },
             });
         if (
             pathname.endsWith('/metadata/zone-building') &&
             searchParams.get('name') === 'enrolment_app'
         )
-            return route.fulfill({
-                json: {
-                    enrolment_app: {
-                        details: {
-                            confirmation: {
-                                closes_before_minutes: 60,
-                                closed_message:
-                                    'Confirmation closed. Call reception on 1234.',
-                                change_request_email: contact,
-                            },
-                        },
-                    },
-                },
-            });
+            return route.fulfill(
+                settings_error
+                    ? { status: 500, json: {} }
+                    : {
+                          json: {
+                              enrolment_app: {
+                                  details: {
+                                      confirmation: {
+                                          closes_before_minutes: 60,
+                                          closed_message:
+                                              'Confirmation closed. Call reception on 1234.',
+                                          change_request_email: contact,
+                                      },
+                                  },
+                              },
+                          },
+                      },
+            );
         if (pathname.endsWith('/zones')) {
             const tag = searchParams.get('tags') || 'org';
             return route.fulfill({
@@ -110,7 +130,12 @@ async function openInvitation(page: Page, minutes: number, guest = false) {
     );
     await expect(
         page.getByRole('link', { name: 'Request a change' }),
-    ).toHaveAttribute('href', /^mailto:visits@example\.org\?/);
+    ).toHaveAttribute(
+        'href',
+        settings_error
+            ? /^mailto:host@example\.org\?/
+            : /^mailto:visits@example\.org\?/,
+    );
     return writes;
 }
 
@@ -187,7 +212,7 @@ test('shows a rejected submission and preserves edits for retry', async ({
 test('a calendar guest confirms the appointment without checking in', async ({
     page,
 }) => {
-    const writes = await openInvitation(page, 240, true);
+    const writes = await openInvitation(page, 240, { guest: true });
     await page.getByRole('checkbox').check();
     await page.getByRole('button', { name: 'Confirm appointment' }).click();
     await expect(
@@ -197,4 +222,27 @@ test('a calendar guest confirms the appointment without checking in', async ({
         '/api/staff/v1/guests/guest-1',
         '/api/staff/v1/events/event-1/metadata/sys-room',
     ]);
+});
+
+test('a calendar guest who already confirmed sees the confirmation again', async ({
+    page,
+}) => {
+    const writes = await openInvitation(page, 240, {
+        guest: true,
+        confirmed: true,
+    });
+    await expect(
+        page.getByText('Your appointment is confirmed.'),
+    ).toBeVisible();
+    await expect(
+        page.getByRole('button', { name: 'Confirm appointment' }),
+    ).toHaveCount(0);
+    expect(writes).toEqual([]);
+});
+
+test('requests a change from the host when the settings do not load', async ({
+    page,
+}) => {
+    // openInvitation checks that the change link goes to the host
+    await openInvitation(page, 240, { settings_error: true });
 });

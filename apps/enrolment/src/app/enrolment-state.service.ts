@@ -46,6 +46,29 @@ export interface EnrolmentFormValue {
     accepted_terms_conditions: boolean;
 }
 
+/** `confirmation` settings from the building's `enrolment_app` metadata */
+export interface ConfirmationSettings {
+    closes_before_minutes?: number;
+    closed_message?: string;
+    change_request_email?: string;
+}
+
+/** Keeps only the confirmation settings that have the expected types */
+export function parseConfirmationSettings(
+    value: unknown,
+): ConfirmationSettings {
+    if (!value || typeof value !== 'object') return {};
+    const raw = value as Record<string, unknown>;
+    const settings: ConfirmationSettings = {};
+    if (typeof raw['closes_before_minutes'] === 'number')
+        settings.closes_before_minutes = raw['closes_before_minutes'];
+    if (typeof raw['closed_message'] === 'string')
+        settings.closed_message = raw['closed_message'];
+    if (typeof raw['change_request_email'] === 'string')
+        settings.change_request_email = raw['change_request_email'];
+    return settings;
+}
+
 export function parseJWT(token: string) {
     const base64Url = token.split('.')[1];
     const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
@@ -133,7 +156,7 @@ export class EnrolmentStateService {
             if (!params.guest || !params.id || params.error) return undefined;
             this._loading.set('Loading your meeting details...');
             const event = await showEvent(params.id).catch(() => null);
-            this._checkEvent(event);
+            this._checkEvent(event, params.guest.id);
             return event;
         },
     });
@@ -153,16 +176,20 @@ export class EnrolmentStateService {
         params: () => this._building_id() || undefined,
         loader: async ({ params: building }) => {
             const metadata = await showMetadata(building, 'enrolment_app');
-            return metadata.details['confirmation'] ?? {};
+            const details = metadata.details as Record<string, unknown>;
+            return parseConfirmationSettings(details?.['confirmation']);
         },
     });
 
+    /** Uses the configured change email, else the host when the settings are missing or failed */
     public readonly change_request_url = computed(() => {
-        if (!this._confirmation_settings.hasValue()) return '';
+        // Wait while loading so the host does not get a request meant for the configured address
+        if (this._confirmation_settings.isLoading()) return '';
+        const configured = this._confirmation_settings.hasValue()
+            ? this._confirmation_settings.value().change_request_email?.trim()
+            : '';
         const recipient =
-            this._confirmation_settings.value().change_request_email?.trim() ||
-            this.vip_booking()?.user_email ||
-            this.event()?.host;
+            configured || this.vip_booking()?.user_email || this.event()?.host;
         if (!recipient) return '';
         const reference =
             this._booking_id() || this.event()?.title || this._event_id();
@@ -331,10 +358,14 @@ export class EnrolmentStateService {
         }
     }
 
-    private _checkEvent(event: CalendarEvent) {
+    private _checkEvent(event: CalendarEvent, guest_id: string) {
+        // confirmGuest stores this flag in the event metadata
+        const metadata = event?.extension_data as Record<string, unknown>;
         if (!event) this.setError('meeting');
         else if (event.state === 'done') this.setError('link');
         else if (event.status === 'declined') this.setError('cancelled');
+        else if (metadata?.[`guest_confirmed_${guest_id}`] === true)
+            this._view.set('complete');
         else if (this._view() !== 'event') this._view.set('guest');
         this._loading.set('');
     }
