@@ -1,4 +1,5 @@
 import { signal } from '@angular/core';
+import { By } from '@angular/platform-browser';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockComponent } from 'ng-mocks';
 
@@ -223,8 +224,17 @@ describe('ParkingReportNoShowsComponent', () => {
             { ...incident, user_email: 'alex@x.com' },
         ]);
         const [first, second] = spectator.component.user_no_shows();
+        // The table's row expander sends the new state
+        const table = spectator.debugElement.query(
+            By.directive(SimpleTableComponent),
+        );
+        const expand = (id: string, open: boolean) =>
+            table.triggerEventHandler('show_childrenChange', {
+                ...spectator.component.show_children(),
+                [id]: open,
+            });
         expect(spectator.component.show_children()).toEqual({});
-        spectator.component.toggleRow(first.id);
+        expand(first.id, true);
         expect(spectator.component.show_children()).toEqual({
             [first.id]: true,
         });
@@ -234,9 +244,12 @@ describe('ParkingReportNoShowsComponent', () => {
             [second.id]: true,
         });
         spectator.setInput('print', false);
-        spectator.component.toggleRow(first.id);
+        expect(spectator.component.show_children()).toEqual({
+            [first.id]: true,
+        });
+        expand(first.id, false);
         expect(spectator.component.show_children()[first.id]).toBe(false);
-        spectator.component.toggleRow(second.id);
+        expand(second.id, true);
         bookings.set([]);
         expect(spectator.component.show_children()).toEqual({});
     });

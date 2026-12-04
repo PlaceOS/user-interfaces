@@ -105,60 +105,87 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                                 [inline]="true"
                             />
                         </div>
-                        <simple-table
-                            class="block w-full text-sm"
-                            [data]="tracing_events()"
-                            [columns]="[
-                                {
-                                    key: 'date',
-                                    name: 'Time of Contact',
-                                    content: date_template,
-                                },
-                                {
-                                    key: 'user_id',
-                                    name: 'Person',
-                                    content: user_template,
-                                },
-                                {
-                                    key: 'contact_id',
-                                    name: 'Close Contact',
-                                    content: user_template,
-                                },
-                                {
-                                    key: 'duration',
-                                    name: 'Duration',
-                                    content: duration_template,
-                                },
-                            ]"
-                            [sortable]="true"
-                            [page_size]="printing() ? 0 : 30"
-                            empty_message="No contact tracing events for selected period"
-                        ></simple-table>
+                        <!-- The card border frames the table. Wide tables scroll here. -->
+                        <div class="overflow-x-auto">
+                            <simple-table
+                                class="text-sm"
+                                [bordered]="false"
+                                [data]="tracing_events()"
+                                [columns]="[
+                                    {
+                                        key: 'date',
+                                        name: 'Time of Contact',
+                                        content: date_template,
+                                        size: 'minmax(8.5rem, auto)',
+                                    },
+                                    {
+                                        key: 'user_id',
+                                        name: 'Person',
+                                        content: user_template,
+                                        size: 'minmax(8.5rem, auto)',
+                                    },
+                                    {
+                                        key: 'contact_id',
+                                        name: 'Close Contact',
+                                        content: user_template,
+                                        size: 'minmax(8.5rem, auto)',
+                                    },
+                                    {
+                                        key: 'duration',
+                                        name: 'Duration',
+                                        content: duration_template,
+                                        size: 'minmax(5rem, auto)',
+                                        align: 'end',
+                                    },
+                                ]"
+                                [sortable]="true"
+                                [page_size]="printing() ? 0 : 30"
+                                empty_message="No contact tracing events for selected period"
+                            ></simple-table>
+                        </div>
+                        <!-- Name and email on one line. Falls back to the MAC address. -->
                         <ng-template
                             #user_template
                             let-data="data"
                             let-row="row"
                         >
-                            <div class="p-4">
-                                {{
-                                    (data | user | async)?.name ||
-                                        row.mac_address
-                                }}
-                            </div>
+                            @let user = data | user | async;
+                            @let name = user?.name || row.mac_address;
+                            @if (name) {
+                                <div
+                                    class="flex min-w-0 items-baseline gap-2 px-3"
+                                >
+                                    <span class="truncate">{{ name }}</span>
+                                    @if (user?.name && user?.email) {
+                                        <span
+                                            class="min-w-0 flex-1 truncate text-xs opacity-60"
+                                        >
+                                            {{ user.email }}
+                                        </span>
+                                    }
+                                </div>
+                            } @else {
+                                <span class="px-3 opacity-50">
+                                    <span aria-hidden="true">&mdash;</span>
+                                    <span class="sr-only">
+                                        {{ 'COMMON.EMPTY' | translate }}
+                                    </span>
+                                </span>
+                            }
                         </ng-template>
                         <ng-template #date_template let-data="data">
-                            <div class="p-4">
+                            <span class="truncate px-3 tabular-nums">
                                 {{ data | date: 'mediumDate' }},
                                 {{ data | date: time_format }}
-                            </div>
+                            </span>
                         </ng-template>
                         <ng-template #duration_template let-data="data">
-                            <div class="p-4">
+                            <span class="truncate px-3">
                                 {{
                                     formatDuration(data || 0) ||
                                         'Less than a minute'
                                 }}
-                            </div>
+                            </span>
                         </ng-template>
                     </div>
                 } @else {

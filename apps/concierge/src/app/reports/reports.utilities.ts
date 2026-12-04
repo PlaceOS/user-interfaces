@@ -78,6 +78,25 @@ export function reportEventStatus(event: CalendarEvent): string {
     return event.status || 'tentative';
 }
 
+/**
+ * Colour of a status chip for a `reportBookingStatus` or `reportEventStatus`
+ * value. Statuses that are not final, e.g. tentative, are pending.
+ */
+export function reportStatusColor(status: string): string {
+    switch (status?.toLowerCase()) {
+        case 'approved':
+            return 'var(--success)';
+        case 'rejected':
+        case 'declined':
+            return 'var(--error)';
+        case 'cancelled':
+        case 'ended':
+            return 'var(--base-content)';
+        default:
+            return 'var(--warn)';
+    }
+}
+
 export function formatReportPercentage(value = 0, total = 0): string {
     const percent = total ? Math.floor((value / total) * 1000) / 10 : 0;
     return `${value || 0} (${percent}%)`;

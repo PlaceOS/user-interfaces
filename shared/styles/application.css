@@ -1452,6 +1452,25 @@ app-chip-list {
     }
 }
 
+/* Printed tables wrap long text instead of cutting it off, and pin nothing.
+   Utilities sit under #placeos, so these rules use it too. */
+@media print {
+    #placeos simple-table .truncate {
+        overflow: visible;
+        white-space: normal;
+        text-overflow: clip;
+    }
+
+    #placeos simple-table [role='columnheader'] {
+        height: auto;
+        min-height: 2rem;
+    }
+
+    #placeos simple-table :is(.sticky-start, .sticky-end) {
+        position: static;
+    }
+}
+
 /* Row actions stay quiet until the table row has the pointer or focus */
 [row-actions] {
     opacity: 0.5;

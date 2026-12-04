@@ -48,6 +48,22 @@ describe('SimpleTableComponent', () => {
         expect(spectator.query('[role="table"]')).not.toContainText('30');
     });
 
+    it('should align end columns and drop the border when asked', () => {
+        spectator.setInput({
+            columns: [COLUMNS[0], { ...COLUMNS[1], align: 'end' }],
+            data: DATA,
+        });
+        expect('[role="table"]').toHaveClass('border');
+        expect('#column-age').toHaveAttribute('data-align', 'end');
+        const cells = spectator.queryAll('[data-row-index="0"] [role="cell"]');
+        expect(cells[1]).toHaveClass(['justify-end', 'tabular-nums']);
+        expect(cells[0]).not.toHaveClass('justify-end');
+
+        spectator.setInput({ bordered: false });
+        expect('[role="table"]').not.toHaveClass('border');
+        expect('[role="table"]').not.toHaveAttribute('data-bordered');
+    });
+
     it('should show the empty message when there is no data', () => {
         spectator.setInput({
             columns: COLUMNS,

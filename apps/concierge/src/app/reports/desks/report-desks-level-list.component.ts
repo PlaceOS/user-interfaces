@@ -79,41 +79,62 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                         [inline]="true"
                     />
                 </div>
-                <simple-table
-                    class="block w-full text-sm"
-                    [data]="level_list()"
-                    [columns]="[
-                        { key: 'name', name: 'RESOURCE.LEVEL' | translate },
-                        {
-                            key: 'avg_usage',
-                            name: 'APP.CONCIERGE.REPORTS_AVG_DESKS' | translate,
-                        },
-                        {
-                            key: 'approved',
-                            name: 'APP.CONCIERGE.REPORTS_APPROVED' | translate,
-                        },
-                        {
-                            key: 'count',
-                            name:
-                                'APP.CONCIERGE.REPORTS_TOTAL_REQUESTS'
-                                | translate,
-                        },
-                        {
-                            key: 'utilisation',
-                            name:
-                                'APP.CONCIERGE.REPORTS_UTILISATION' | translate,
-                            content: percent_view,
-                        },
-                    ]"
-                    [page_size]="print() ? 0 : 10"
-                    [sortable]="true"
-                    [empty_message]="
-                        'APP.CONCIERGE.REPORTS_DAILY_EMPTY' | translate
-                    "
-                >
-                </simple-table>
+                <!-- The card border frames the table. Wide tables scroll here. -->
+                <div class="overflow-x-auto">
+                    <simple-table
+                        class="text-sm"
+                        [bordered]="false"
+                        [data]="level_list()"
+                        [columns]="[
+                            {
+                                key: 'name',
+                                name: 'RESOURCE.LEVEL' | translate,
+                                size: 'minmax(7rem, auto)',
+                            },
+                            {
+                                key: 'avg_usage',
+                                name:
+                                    'APP.CONCIERGE.REPORTS_AVG_DESKS'
+                                    | translate,
+                                size: 'minmax(5rem, auto)',
+                                align: 'end',
+                            },
+                            {
+                                key: 'approved',
+                                name:
+                                    'APP.CONCIERGE.REPORTS_APPROVED'
+                                    | translate,
+                                size: 'minmax(5rem, auto)',
+                                align: 'end',
+                            },
+                            {
+                                key: 'count',
+                                name:
+                                    'APP.CONCIERGE.REPORTS_TOTAL_REQUESTS'
+                                    | translate,
+                                size: 'minmax(5rem, auto)',
+                                align: 'end',
+                            },
+                            {
+                                key: 'utilisation',
+                                name:
+                                    'APP.CONCIERGE.REPORTS_UTILISATION'
+                                    | translate,
+                                content: percent_view,
+                                size: 'minmax(5rem, auto)',
+                                align: 'end',
+                            },
+                        ]"
+                        [page_size]="print() ? 0 : 10"
+                        [sortable]="true"
+                        [empty_message]="
+                            'APP.CONCIERGE.REPORTS_DAILY_EMPTY' | translate
+                        "
+                    >
+                    </simple-table>
+                </div>
                 <ng-template #percent_view let-data="data">
-                    <div class="p-4">{{ data || '0' }}%</div>
+                    <span class="px-3">{{ data || '0' }}%</span>
                 </ng-template>
             </div>
         </div>

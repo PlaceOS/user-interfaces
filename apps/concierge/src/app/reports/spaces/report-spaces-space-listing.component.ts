@@ -94,69 +94,102 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                     [inline]="true"
                 />
             </div>
-            <simple-table
-                class="block w-full text-sm"
-                [data]="space_list()"
-                [columns]="[
-                    { key: 'name', name: 'FORM.NAME' | translate },
-                    {
-                        key: 'capacity',
-                        name: 'COMMON.CAPACITY' | translate,
-                        content: capacity_template,
-                    },
-                    {
-                        key: 'booking_count',
-                        name: 'RESOURCE.BOOKINGS' | translate,
-                    },
-                    {
-                        key: 'utilisation',
-                        name:
-                            'APP.CONCIERGE.REPORTS_BOOKED_TIME_UTILISATION'
-                            | translate,
-                    },
-                    {
-                        key: 'avg_attendees',
-                        name:
-                            'APP.CONCIERGE.REPORTS_AVG_BOOKING_INVITES'
-                            | translate,
-                    },
-                    {
-                        key: 'no_shows',
-                        name: 'APP.CONCIERGE.REPORTS_NO_SHOWS' | translate,
-                        show: has_attendance(),
-                    },
-                    {
-                        key: 'min_attendance',
-                        name:
-                            'APP.CONCIERGE.REPORTS_MIN_ATTENDANCE' | translate,
-                        show: has_attendance(),
-                    },
-                    {
-                        key: 'max_attendance',
-                        name:
-                            'APP.CONCIERGE.REPORTS_MAX_ATTENDANCE' | translate,
-                        show: has_attendance(),
-                    },
-                    {
-                        key: 'occupancy',
-                        name: 'APP.CONCIERGE.REPORTS_OCCUPANCY' | translate,
-                    },
-                ]"
-                [sortable]="true"
-                [page_size]="print() ? 0 : 10"
-                [empty_message]="
-                    'APP.CONCIERGE.REPORTS_DAILY_EMPTY' | translate
-                "
-            ></simple-table>
+            <!-- The card border frames the table. Wide tables scroll here. -->
+            <div class="overflow-x-auto">
+                <simple-table
+                    class="text-sm"
+                    [bordered]="false"
+                    [data]="space_list()"
+                    [columns]="[
+                        {
+                            key: 'name',
+                            name: 'FORM.NAME' | translate,
+                            size: 'minmax(8.5rem, auto)',
+                            sticky: 'start',
+                        },
+                        {
+                            key: 'capacity',
+                            name: 'COMMON.CAPACITY' | translate,
+                            content: capacity_template,
+                            size: 'minmax(5rem, auto)',
+                            align: 'end',
+                        },
+                        {
+                            key: 'booking_count',
+                            name: 'RESOURCE.BOOKINGS' | translate,
+                            size: 'minmax(5rem, auto)',
+                            align: 'end',
+                        },
+                        {
+                            key: 'utilisation',
+                            name:
+                                'APP.CONCIERGE.REPORTS_BOOKED_TIME_UTILISATION'
+                                | translate,
+                            size: 'minmax(5rem, auto)',
+                            align: 'end',
+                        },
+                        {
+                            key: 'avg_attendees',
+                            name:
+                                'APP.CONCIERGE.REPORTS_AVG_BOOKING_INVITES'
+                                | translate,
+                            size: 'minmax(5rem, auto)',
+                            align: 'end',
+                        },
+                        {
+                            key: 'no_shows',
+                            name: 'APP.CONCIERGE.REPORTS_NO_SHOWS' | translate,
+                            show: has_attendance(),
+                            size: 'minmax(5rem, auto)',
+                            align: 'end',
+                        },
+                        {
+                            key: 'min_attendance',
+                            name:
+                                'APP.CONCIERGE.REPORTS_MIN_ATTENDANCE'
+                                | translate,
+                            show: has_attendance(),
+                            size: 'minmax(5rem, auto)',
+                            align: 'end',
+                        },
+                        {
+                            key: 'max_attendance',
+                            name:
+                                'APP.CONCIERGE.REPORTS_MAX_ATTENDANCE'
+                                | translate,
+                            show: has_attendance(),
+                            size: 'minmax(5rem, auto)',
+                            align: 'end',
+                        },
+                        {
+                            key: 'occupancy',
+                            name: 'APP.CONCIERGE.REPORTS_OCCUPANCY' | translate,
+                            size: 'minmax(5rem, auto)',
+                            align: 'end',
+                        },
+                    ]"
+                    [sortable]="true"
+                    [page_size]="print() ? 0 : 10"
+                    [empty_message]="
+                        'APP.CONCIERGE.REPORTS_DAILY_EMPTY' | translate
+                    "
+                ></simple-table>
+            </div>
             <ng-template #capacity_template let-data="data">
-                <div class="p-4">
-                    {{ data < 1 ? '' : data }}
-                    @if (data < 1) {
-                        <span class="opacity-70">{{
-                            'COMMON.CAPACITY_EMPTY' | translate
-                        }}</span>
-                    }
-                </div>
+                @if (data == null) {
+                    <span class="px-3 opacity-50">
+                        <span aria-hidden="true">&mdash;</span>
+                        <span class="sr-only">
+                            {{ 'COMMON.EMPTY' | translate }}
+                        </span>
+                    </span>
+                } @else if (data < 1) {
+                    <span class="truncate px-3 opacity-70">
+                        {{ 'COMMON.CAPACITY_EMPTY' | translate }}
+                    </span>
+                } @else {
+                    <span class="px-3">{{ data }}</span>
+                }
             </ng-template>
         </div>
     `,
