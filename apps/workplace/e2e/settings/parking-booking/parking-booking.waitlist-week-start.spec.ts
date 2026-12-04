@@ -204,6 +204,9 @@ async function openSchedule(page: Page, minute: number) {
             id: 'e2e-waitlist-authority',
             name: 'Browser-only authority',
             domain: new URL(APP_URL).host,
+            // Required by ts-client 7; without them the app stops at boot.
+            login_url: '/login?continue={{url}}',
+            logout_url: '/auth/logout',
             version: '3.0.0',
             session: false,
             production: false,
