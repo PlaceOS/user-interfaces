@@ -72,7 +72,9 @@ describe('AvailabilityPollingService', () => {
         expect(service.simulated()).toBe(false);
 
         await vi.advanceTimersByTimeAsync(2_000);
-        expect(getSystems).toHaveBeenCalledWith('zone-1');
+        expect(getSystems).toHaveBeenCalledWith('zone-1', undefined, {
+            signal: expect.any(AbortSignal),
+        });
         expect(service.states()).toEqual({ 'room-1': 'out-of-service' });
         expect(service.last_updated()).not.toBeNull();
     });
@@ -133,13 +135,24 @@ describe('AvailabilityPollingService', () => {
         expect(service.offline()).toBe(true);
     });
 
-    it('ignores a poll that lands after the floor changed', async () => {
+    it('does not start a poll while the last one is still running', async () => {
+        getSystems.mockReturnValue(new Promise(() => undefined));
+        service.start([object('room-1')], 'zone-1');
+
+        await vi.advanceTimersByTimeAsync(2_000 + 30_000 * 2);
+
+        expect(getSystems).toHaveBeenCalledTimes(1);
+    });
+
+    it('cancels and ignores a poll that lands after the floor changed', async () => {
         let resolve: (systems: unknown[]) => void = () => undefined;
         getSystems.mockReturnValueOnce(new Promise((done) => (resolve = done)));
         service.start([object('room-1')], 'zone-1');
         await vi.advanceTimersByTimeAsync(2_000);
+        const { signal } = getSystems.mock.calls[0][2];
 
         service.start([object('room-2')], 'zone-2');
+        expect(signal.aborted).toBe(true);
         resolve([{ map_id: 'room-1', bookable: false }]);
         await vi.advanceTimersByTimeAsync(0);
         expect(service.states()).toEqual({});

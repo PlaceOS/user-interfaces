@@ -1,13 +1,20 @@
+import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockProvider } from 'ng-mocks';
 
-import { EMPTY_USER, StaffUser, User } from '@placeos/common';
+import {
+    EMPTY_USER,
+    OrganisationService,
+    SettingsService,
+    StaffUser,
+    User,
+} from '@placeos/common';
 import { setCurrentUser } from 'libs/common/src/lib/user-state';
 import { HostSelectFieldComponent } from '../lib/host-select-field.component';
 
-// queryCalendars (libs/events) runs for real; only the staff API operation
-// it calls beneath is stubbed.
+// CalendarService and queryCalendars (libs/events) run for real; only the
+// staff API operation beneath them is stubbed.
 vi.mock('@placeos/ts-client/staff', { spy: true });
 
 import { mockReply } from '@placeos/ts-client/compat';
@@ -16,6 +23,7 @@ import { mockData } from 'libs/common/src/tests/mock-data';
 import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
 import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
 import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
+import { CalendarService } from 'libs/events/src/lib/calendar.service';
 
 describe('HostSelectFieldComponent', () => {
     let spectator: Spectator<HostSelectFieldComponent>;
@@ -27,6 +35,13 @@ describe('HostSelectFieldComponent', () => {
             MockComponent(SelectComponent),
             MockComponent(OptionComponent),
             FormsModule,
+        ],
+        providers: [
+            CalendarService,
+            MockProvider(OrganisationService, {
+                initialised: signal(true),
+            } as unknown as Partial<OrganisationService>),
+            MockProvider(SettingsService),
         ],
     });
 

@@ -7,6 +7,7 @@ import {
     signal,
 } from '@angular/core';
 import { form, FormField, required, submit } from '@angular/forms/signals';
+import { type RequestOptions } from '@placeos/common';
 import {
     FormFieldComponent,
     FullscreenModalShellComponent,
@@ -27,6 +28,7 @@ export interface ZoneEditModalData {
     query_zones: (
         search: string,
         parent_id: string,
+        options?: RequestOptions,
     ) => QueryResponse<Zone> | null;
     onSave: (zone: Zone, data: ZoneEditFormModel) => Promise<Zone | null>;
 }
@@ -183,10 +185,10 @@ export class ZoneEditModalComponent {
     });
     // The tree can clear its search scope, but that keeps the parent
     public readonly search_scope = linkedSignal(() => this.selected_parent());
-    public readonly zone_list = new PagedSearch<Zone>((search) => {
+    public readonly zone_list = new PagedSearch<Zone>((search, signal) => {
         const parent_id = this.search_scope()?.id;
         return search.trim()
-            ? this._data.query_zones(search, parent_id || '')
+            ? this._data.query_zones(search, parent_id || '', { signal })
             : null;
     }, byDisplayName);
     public readonly loadChildren = this._data.load_children;

@@ -1,4 +1,12 @@
-import { debounced, effect, Signal, signal, untracked } from '@angular/core';
+import {
+    debounced,
+    DestroyRef,
+    effect,
+    inject,
+    Signal,
+    signal,
+    untracked,
+} from '@angular/core';
 import { PagedList, type QueryResponse } from './paged-list';
 
 /**
@@ -20,8 +28,14 @@ export class PagedSearch<T extends { id: string }> {
     public readonly term = signal('');
 
     constructor(
-        /** Builds the first page of results, null when the user may not query */
-        private readonly _query: (search: string) => QueryResponse<T> | null,
+        /**
+         * Builds the first page of results, null when the user may not query.
+         * `signal` cancels the request when a new term replaces it.
+         */
+        private readonly _query: (
+            search: string,
+            signal: AbortSignal,
+        ) => QueryResponse<T> | null,
         sort?: (a: T, b: T) => number,
         debounce_ms = 400,
     ) {
@@ -35,9 +49,11 @@ export class PagedSearch<T extends { id: string }> {
             const term = search_debounced.value();
             untracked(() => {
                 this.term.set(term);
-                this._list.reset(this._query(term));
+                this._list.reset((signal) => this._query(term, signal));
             });
         });
+        // Cancel the open request when the modal closes
+        inject(DestroyRef).onDestroy(() => this._list.reset(null));
     }
 
     public loadMore() {
@@ -54,7 +70,8 @@ export class PagedSearch<T extends { id: string }> {
 
     /** Run the current query again, as when its scope changes */
     public refresh() {
-        this._list.reset(this._query(this.term()));
+        const term = this.term();
+        this._list.reset((signal) => this._query(term, signal));
     }
 }
 

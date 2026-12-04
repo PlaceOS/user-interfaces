@@ -120,11 +120,13 @@ export class TemplateApproveModalComponent {
 
     private readonly _template_versions = resource({
         params: () => this._data?.template?.id || '',
-        loader: async ({ params }) => {
+        loader: async ({ params, abortSignal }) => {
             if (!params) return [];
             this.loading.set(i18n('SIGNAGE_MANAGER.LOADING_VERSIONS'));
             try {
-                return await loadTemplateApprovalVersions(params);
+                return await loadTemplateApprovalVersions(params, {
+                    signal: abortSignal,
+                });
             } finally {
                 this.loading.set('');
             }

@@ -70,7 +70,12 @@ describe('ZoneSelectModalComponent', () => {
         fixture.componentInstance.list.search.set(' lobby ');
         // wait out the search debounce, slow under parallel test load
         await vi.waitFor(() =>
-            expect(querySelectableZones).toHaveBeenCalledWith(' lobby ', 'z1'),
+            expect(querySelectableZones).toHaveBeenCalledWith(
+                ' lobby ',
+                'z1',
+                undefined,
+                { signal: expect.any(AbortSignal) },
+            ),
         );
     });
 
@@ -80,7 +85,12 @@ describe('ZoneSelectModalComponent', () => {
         fixture.componentInstance.list.search.set(' lobby ');
         // wait out the search debounce, slow under parallel test load
         await vi.waitFor(() =>
-            expect(querySelectableZones).toHaveBeenCalledWith(' lobby ', ''),
+            expect(querySelectableZones).toHaveBeenCalledWith(
+                ' lobby ',
+                '',
+                undefined,
+                { signal: expect.any(AbortSignal) },
+            ),
         );
     });
 
@@ -91,7 +101,12 @@ describe('ZoneSelectModalComponent', () => {
         fixture.componentInstance.list.search.set('lobby');
         // wait out the search debounce, slow under parallel test load
         await vi.waitFor(() =>
-            expect(querySelectableZones).toHaveBeenCalledWith('lobby', ''),
+            expect(querySelectableZones).toHaveBeenCalledWith(
+                'lobby',
+                '',
+                undefined,
+                { signal: expect.any(AbortSignal) },
+            ),
         );
         expect(fixture.componentInstance.list.items()).toEqual([]);
     });

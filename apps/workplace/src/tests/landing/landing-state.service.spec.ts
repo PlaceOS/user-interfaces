@@ -351,6 +351,7 @@ describe('LandingStateService', () => {
             await vi.advanceTimersByTimeAsync(1);
             expect(ts_client.users.query).toHaveBeenCalledExactlyOnceWith(
                 expect.objectContaining({ q: 'an' }),
+                { signal: expect.any(AbortSignal) },
             );
             expect(emails()).toEqual(['ann@example.com']);
             expect(spectator.service.loading()).toBe('');

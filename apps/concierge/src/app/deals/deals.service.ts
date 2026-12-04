@@ -1,5 +1,12 @@
 import { Dialog } from '@angular/cdk/dialog';
-import { inject, Injectable, resource, Signal, signal } from '@angular/core';
+import {
+    computed,
+    inject,
+    Injectable,
+    resource,
+    Signal,
+    signal,
+} from '@angular/core';
 import {
     AsyncHandler,
     Deal,
@@ -22,17 +29,22 @@ export class DealsService extends AsyncHandler {
     private _dialog = inject(Dialog);
     private _changed = signal(0);
 
+    /** Id of the active building. Changes only when the id changes. */
+    private readonly _building_id = computed(
+        () => this._org.active_building()?.id,
+    );
     private readonly _deals = resource({
         params: () => ({
-            building: this._org.active_building()?.id,
+            building: this._building_id(),
             change: this._changed(),
         }),
         defaultValue: [] as Deal[],
-        loader: async ({ params }) => {
+        loader: async ({ params, abortSignal }) => {
             if (!params.building) return [];
             const metadata = await showMetadata(
                 params.building,
                 'deals-n-offers',
+                { signal: abortSignal },
             ).catch(() => null);
             return jsonList<Deal>(metadata?.details);
         },

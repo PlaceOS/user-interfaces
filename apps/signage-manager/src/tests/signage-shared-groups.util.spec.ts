@@ -27,7 +27,7 @@ describe('signage shared groups util', () => {
 
         const result = await listSignageSharedGroups('media', 'media-1');
 
-        expect(playlist_media.show).toHaveBeenCalledWith({ id: 'media-1' });
+        expect(playlist_media.show).toHaveBeenCalledWith({ id: 'media-1' }, {});
         expect(result).toEqual(GROUPS);
     });
 
@@ -38,9 +38,10 @@ describe('signage shared groups util', () => {
 
         const result = await listSignageSharedGroups('templates', 'template-1');
 
-        expect(signage_templates.show).toHaveBeenCalledWith({
-            id: 'template-1',
-        });
+        expect(signage_templates.show).toHaveBeenCalledWith(
+            { id: 'template-1' },
+            {},
+        );
         expect(result).toEqual(GROUPS);
     });
 
@@ -51,7 +52,7 @@ describe('signage shared groups util', () => {
 
         const result = await listSignageSharedGroups('playlists', 'playlist-1');
 
-        expect(playlist.show).toHaveBeenCalledWith({ id: 'playlist-1' });
+        expect(playlist.show).toHaveBeenCalledWith({ id: 'playlist-1' }, {});
         expect(result).toEqual(GROUPS);
     });
 

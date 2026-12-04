@@ -1,4 +1,4 @@
-import { errorStatus } from 'libs/common/src/lib/api';
+import { errorStatus, type RequestOptions } from 'libs/common/src/lib/api';
 import { API_PATH, placeFetchJson } from 'libs/common/src/lib/place-client';
 
 import {
@@ -15,7 +15,8 @@ import {
 
 /** How requests reach the server; specs substitute a fake. */
 export interface MapAiTransport {
-    get(url: string): Promise<unknown>;
+    /** `options.signal` aborts the request */
+    get(url: string, options?: RequestOptions): Promise<unknown>;
     post(url: string, body: unknown): Promise<unknown>;
 }
 
@@ -25,7 +26,8 @@ export interface MapAiTransport {
  * so these requests keep the types of `./types`.
  */
 export const PLACEOS_TRANSPORT: MapAiTransport = {
-    get: (url) => placeFetchJson<unknown>(url),
+    get: (url, options = {}) =>
+        placeFetchJson<unknown>(url, { signal: options.signal }),
     post: (url, body) =>
         placeFetchJson<unknown>(url, {
             method: 'POST',
@@ -68,15 +70,17 @@ export function submitMapAIEdit(
 
 /**
  * One job, optionally holding the request open until it changes past `since`
- * or `wait` seconds pass.
+ * or `wait` seconds pass. `options.signal` aborts the request.
  */
 export function showMapAIJob(
     id: string,
     query_params: MapAIJobShowOptions = {},
     transport: MapAiTransport = PLACEOS_TRANSPORT,
+    options: RequestOptions = {},
 ): Promise<MapAIJob> {
     return transport.get(
         `${PATH()}/jobs/${encodeURIComponent(id)}${toQuery(query_params)}`,
+        options,
     ) as Promise<MapAIJob>;
 }
 
@@ -254,7 +258,7 @@ export function sleep(ms: number, signal?: AbortSignal): Promise<void> {
 
 export interface WatchJobOptions {
     transport?: MapAiTransport;
-    /** Aborting stops the watch after the poll in flight returns. */
+    /** Aborting stops the watch and aborts the poll in flight. */
     signal?: AbortSignal;
     /** The version already seen; the first poll returns once the job moves past it. */
     since?: number;
@@ -291,7 +295,9 @@ export async function watchJob(
         let job: MapAIJob;
         try {
             job = await withTimeout(
-                showMapAIJob(id, { wait, since }, transport),
+                showMapAIJob(id, { wait, since }, transport, {
+                    signal: options.signal,
+                }),
                 (wait + POLL_GRACE_SECONDS) * 1000,
             );
             if (!isJobBody(job)) throw new Error('the job poll had no job');

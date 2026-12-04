@@ -153,10 +153,10 @@ describe('SignageGroupAdminService', () => {
             { features: ['templates', 'ai-generation'] },
         );
 
-        expect(groups_v7.features).toHaveBeenCalledWith({
-            id: 'parent',
-            subsystem: 'signage',
-        });
+        expect(groups_v7.features).toHaveBeenCalledWith(
+            { id: 'parent', subsystem: 'signage' },
+            {},
+        );
         expect(groups_v7.update).toHaveBeenCalledWith({
             id: 'child',
             body: {
@@ -394,9 +394,10 @@ describe('SignageGroupAdminService', () => {
 
             const groups = await service.searchDirectoryGroups(' staff team ');
 
-            expect(staff_groups.query).toHaveBeenCalledWith({
-                q: 'staff team',
-            });
+            expect(staff_groups.query).toHaveBeenCalledWith(
+                { q: 'staff team' },
+                {},
+            );
             expect(groups).toEqual([
                 { id: 'ad-1', name: 'Staff', email: null, description: null },
             ]);

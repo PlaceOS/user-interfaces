@@ -18,6 +18,8 @@ import { SpacesService } from '../lib/spaces.service';
 describe('SpacesService', () => {
     let spectator: SpectatorService<SpacesService>;
     const settings_get = vi.fn();
+    /** Stands in for the settings overrides signal that `get` reads */
+    const overrides = signal(0);
     const createService = createServiceFactory({
         service: SpacesService,
         providers: [
@@ -27,7 +29,12 @@ describe('SpacesService', () => {
                 building: { id: 'bld-1' },
                 levelWithID: vi.fn(),
             } as unknown as Partial<OrganisationService>),
-            MockProvider(SettingsService, { get: settings_get }),
+            MockProvider(SettingsService, {
+                get: ((key: string) => {
+                    overrides();
+                    return settings_get(key);
+                }) as SettingsService['get'],
+            }),
         ],
     });
     const systems = [
@@ -67,15 +74,22 @@ describe('SpacesService', () => {
 
     it('should list only the organisation spaces that are on a map', async () => {
         await loadService();
-        expect(ts_client.systems.query).toHaveBeenCalledWith({
-            zone_id: ['org-1'],
-            limit: 5000,
-        });
+        expect(ts_client.systems.query).toHaveBeenCalledWith(
+            { zone_id: ['org-1'], limit: 5000 },
+            { signal: expect.any(AbortSignal) },
+        );
         expect(spectator.service.all_spaces()).toHaveLength(3);
         expect(spectator.service.list().map((_) => _.id)).toEqual([
             'room-1',
             'room-2',
         ]);
+    });
+
+    it('should not load spaces again when the settings change', async () => {
+        await loadService();
+        overrides.update((value) => value + 1);
+        TestBed.tick();
+        expect(ts_client.systems.query).toHaveBeenCalledTimes(1);
     });
 
     it('should find listed spaces by ID or email', async () => {

@@ -251,26 +251,30 @@ export class SystemBootstrapComponent implements OnInit {
         // Wait for the organisation so the search is scoped to its zone
         params: () =>
             this._org.initialised() ? this._debounced_search.value() : '',
-        loader: async ({ params: search }) => {
+        loader: async ({ params: search, abortSignal }) => {
             if (search.length < 2) return [] as Space[];
             this.loading.set('search');
             try {
                 const { data } = await systems
-                    .query({
-                        q: search,
-                        limit: 20,
-                        fields: ['id', 'name', 'display_name', 'email'],
-                        zone_id: this._org.organisation?.id
-                            ? [this._org.organisation.id]
-                            : undefined,
-                    })
+                    .query(
+                        {
+                            q: search,
+                            limit: 20,
+                            fields: ['id', 'name', 'display_name', 'email'],
+                            zone_id: this._org.organisation?.id
+                                ? [this._org.organisation.id]
+                                : undefined,
+                        },
+                        { signal: abortSignal },
+                    )
                     .then(orThrowPage);
                 return data.map(
                     ({ id, name, display_name, email }) =>
                         new Space({ id, name, display_name, email }),
                 );
             } finally {
-                this.loading.set('');
+                // An aborted search leaves the flag to the search after it
+                if (!abortSignal.aborted) this.loading.set('');
             }
         },
     });

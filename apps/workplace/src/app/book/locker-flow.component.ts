@@ -6,6 +6,7 @@ import {
     inject,
     OnInit,
     signal,
+    untracked,
 } from '@angular/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import {
@@ -99,15 +100,24 @@ export class BookLockerFlowComponent extends AsyncHandler implements OnInit {
 
     public readonly has_booking = signal(false);
 
+    /** Zone to list lockers for. A settings or building refresh does not change it */
+    private readonly _scope_id = computed(() =>
+        this._settings.get('app.use_region')
+            ? this._org.active_region()?.id || this._org.region?.id
+            : this._org.active_building()?.id,
+    );
+
     constructor() {
         super();
-        effect(async () => {
-            const bld = this._org.active_building();
-            const region = this._org.active_region();
-            const scope_id = this._settings.get('app.use_region')
-                ? region?.id || this._org.region?.id
-                : bld?.id;
-            this._lockers.set(await loadLockerResources(this._org, scope_id));
+        effect((onCleanup) => {
+            const scope_id = this._scope_id();
+            // `loadLockerResources` has no abort option, so drop a stale result
+            let active = true;
+            onCleanup(() => (active = false));
+            untracked(async () => {
+                const lockers = await loadLockerResources(this._org, scope_id);
+                if (active) this._lockers.set(lockers);
+            });
         });
         void this._loadTodaysBookings();
     }

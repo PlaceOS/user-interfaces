@@ -365,7 +365,10 @@ export class SignageGroupAccessModalComponent {
     private readonly _search_debounced = debounced(this.search, 300);
     private readonly _directory = resource({
         params: () => this._search_debounced.value() ?? '',
-        loader: ({ params }) => this._group_admin.searchDirectoryGroups(params),
+        loader: ({ params, abortSignal }) =>
+            this._group_admin.searchDirectoryGroups(params, {
+                signal: abortSignal,
+            }),
     });
     /** Without a staff API tenant that lists groups, the ID is typed in */
     public readonly directory_unavailable = computed(

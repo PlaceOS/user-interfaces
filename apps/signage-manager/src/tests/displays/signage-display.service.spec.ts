@@ -348,9 +348,10 @@ describe('SignageDisplayService', () => {
                 1,
             ),
         );
-        expect(list).toHaveBeenCalledExactlyOnceWith({
-            control_system_id: 'd1',
-        });
+        expect(list).toHaveBeenCalledExactlyOnceWith(
+            { control_system_id: 'd1' },
+            { signal: expect.any(AbortSignal) },
+        );
 
         list.mockResolvedValue([]);
         templates.template_mappings_revision.update((value) => value + 1);

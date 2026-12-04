@@ -18,6 +18,37 @@ import {
 } from './explore-poi-modal.component';
 import { ExploreStateService } from './explore-state.service';
 
+/** Requests in progress for `loadPointsOfInterest`, by org zone ID */
+const _poi_requests = new Map<
+    string,
+    ReturnType<typeof requestPointsOfInterest>
+>();
+
+function requestPointsOfInterest(org_id: string) {
+    return (
+        metadata_v7
+            .show({ id: org_id, name: 'points-of-interest' })
+            .then(orThrow)
+            // An org without points of interest has no entry
+            .then((data) => data['points-of-interest'] ?? { details: {} })
+            .catch(() => ({ details: {} }))
+    );
+}
+
+/**
+ * The `points-of-interest` metadata of the org zone. Concurrent callers share
+ * one request, so it takes no abort signal. Gives empty details on failure.
+ */
+export function loadPointsOfInterest(org_id: string) {
+    const existing = _poi_requests.get(org_id);
+    if (existing) return existing;
+    const request = requestPointsOfInterest(org_id).finally(() =>
+        _poi_requests.delete(org_id),
+    );
+    _poi_requests.set(org_id, request);
+    return request;
+}
+
 @Injectable({
     providedIn: 'root',
 })
@@ -26,20 +57,15 @@ export class ExplorePointOfInterestService extends AsyncHandler {
     private _explore = inject(ExploreStateService);
     private _dialog = inject(Dialog);
 
-    private _building = this._org.active_building;
+    /** ID of the active building. A refresh of the same building does not change it */
+    private _building_id = computed(() => this._org.active_building()?.id);
 
     private _features = resource({
-        params: () => this._building() || undefined,
+        params: () => this._building_id() || undefined,
         loader: async () => {
-            const metadata = await metadata_v7
-                .show({
-                    id: this._org.organisation.id,
-                    name: 'points-of-interest',
-                })
-                .then(orThrow)
-                // A building without points of interest has no entry
-                .then((data) => data['points-of-interest'] ?? { details: {} })
-                .catch((_) => ({ details: {} }));
+            const metadata = await loadPointsOfInterest(
+                this._org.organisation.id,
+            );
             const mapping = metadata.details || {};
             const levels = this._org.levelsForBuilding(this._org.building);
             const list = flatten(

@@ -1,3 +1,4 @@
+import { type RequestOptions } from '@placeos/common';
 import { playlist_media } from '@placeos/ts-client';
 import { orThrow } from '@placeos/ts-client/compat';
 
@@ -19,6 +20,7 @@ function sortTagNames(tags: readonly string[]) {
  */
 export async function listSignageMediaTagCounts(
     query_params: { group_id?: string; include_child_data?: boolean } = {},
+    options: RequestOptions = {},
 ): Promise<SignageMediaTagCounts> {
     // Leave out an empty group, which the API would read as a group ID
     const params = query_params.group_id
@@ -30,14 +32,16 @@ export async function listSignageMediaTagCounts(
           }
         : {};
     try {
-        const response = await playlist_media.tagCounts(params).then(orThrow);
+        const response = await playlist_media
+            .tagCounts(params, options)
+            .then(orThrow);
         const counts: Record<string, number> = {};
         for (const [tag, count] of Object.entries(response || {})) {
             counts[tag] = Number(count) || 0;
         }
         return { tags: sortTagNames(Object.keys(counts)), counts };
     } catch {
-        const tags = await playlist_media.tags(params).then(orThrow);
+        const tags = await playlist_media.tags(params, options).then(orThrow);
         return { tags: sortTagNames(tags), counts: {} };
     }
 }

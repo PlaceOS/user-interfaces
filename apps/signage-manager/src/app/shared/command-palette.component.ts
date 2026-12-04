@@ -160,7 +160,10 @@ export class CommandPaletteComponent {
     private readonly _search_debounced = debounced(this.search, 250);
     private readonly _matches = resource({
         params: () => ({ search: this._search_debounced.value() }),
-        loader: ({ params }) => this._palette.searchAll(params.search),
+        loader: ({ params, abortSignal }) =>
+            this._palette.searchAll(params.search, undefined, {
+                signal: abortSignal,
+            }),
     });
 
     public readonly loading = computed(

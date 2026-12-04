@@ -359,10 +359,11 @@ export class TemplateMappingsComponent {
             target_type: this.target_type(),
             target_id: this.target_id(),
         }),
-        loader: ({ params }) =>
+        loader: ({ params, abortSignal }) =>
             params.target_id
                 ? this._template_service.listTemplateMappings(
                       this._target(params.target_type, params.target_id),
+                      { signal: abortSignal },
                   )
                 : Promise.resolve([]),
     });

@@ -91,7 +91,10 @@ describe('SurveyOutletComponent', () => {
             ],
         });
         await settle();
-        expect(surveys.show).toHaveBeenCalledWith({ id: 12 });
+        expect(surveys.show).toHaveBeenCalledWith(
+            { id: 12 },
+            { signal: expect.any(AbortSignal) },
+        );
         expect('header h2').toContainText('Workplace Feedback');
         expect('main[page] h3').toContainText('First Page');
     });

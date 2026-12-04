@@ -26,6 +26,7 @@ import {
     i18n,
     initialisationComplete,
     isRemoteSetupCommand,
+    jsonEqual,
     ModuleHandle,
     notifyError,
     notifySuccess,
@@ -662,26 +663,37 @@ export class RemoteSetupFlowComponent {
         this.state() === 'list' ? this.clear_system_id() : this.system_id(),
     );
     private readonly _debounced_search = debounced(this._search, 300);
-    private readonly _systems = resource({
-        params: () => ({
+    /** Search params of the system list. Equal values do not load again */
+    private readonly _systems_params = computed<{
+        q: string;
+        signage: boolean;
+    }>(
+        () => ({
             q: this._org.initialised() ? this._debounced_search.value() : '',
             signage:
                 (this.setup_app() ??
                     (this.state() === 'list' ? this.clear_app() : '')) ===
                 'signage',
         }),
-        loader: async ({ params }) => {
+        { equal: jsonEqual },
+    );
+    private readonly _systems = resource({
+        params: this._systems_params,
+        loader: async ({ params, abortSignal }) => {
             if (params.q.length < 2) return [] as System[];
             const { data } = await systems
-                .query({
-                    q: params.q,
-                    limit: 20,
-                    zone_id: this._org.organisation?.id
-                        ? [this._org.organisation.id]
-                        : undefined,
-                    fields: ['id', 'name', 'display_name'],
-                    ...(params.signage ? { signage: true } : {}),
-                })
+                .query(
+                    {
+                        q: params.q,
+                        limit: 20,
+                        zone_id: this._org.organisation?.id
+                            ? [this._org.organisation.id]
+                            : undefined,
+                        fields: ['id', 'name', 'display_name'],
+                        ...(params.signage ? { signage: true } : {}),
+                    },
+                    { signal: abortSignal },
+                )
                 .then(orThrowPage);
             return data;
         },
@@ -693,10 +705,10 @@ export class RemoteSetupFlowComponent {
 
     private readonly _templates = resource({
         params: () => this.setup_app() === 'signage',
-        loader: async ({ params: enabled }) => {
+        loader: async ({ params: enabled, abortSignal }) => {
             if (!enabled) return [] as SignageTemplate[];
             const { data } = await signage_templates
-                .query({ limit: 500 })
+                .query({ limit: 500 }, { signal: abortSignal })
                 .then(orThrowPage)
                 .catch(() => ({ data: [] as SignageTemplate[] }));
             return [...data].sort((a, b) => a.name.localeCompare(b.name));

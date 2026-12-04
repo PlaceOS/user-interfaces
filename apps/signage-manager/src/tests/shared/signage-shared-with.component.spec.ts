@@ -150,7 +150,7 @@ describe('SignageSharedWithComponent', () => {
             signageGroup({ id: 'grp-2', name: 'Marketing' }),
         );
 
-        expect(playlist_media.show).toHaveBeenCalledWith({ id: 'media-1' });
+        expect(playlist_media.show).toHaveBeenCalledWith({ id: 'media-1' }, {});
         expect(playlist_media.destroy).not.toHaveBeenCalled();
     });
 

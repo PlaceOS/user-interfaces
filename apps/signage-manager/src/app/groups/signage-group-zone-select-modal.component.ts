@@ -56,7 +56,8 @@ export class SignageGroupZoneSelectModalComponent {
     );
 
     public readonly list = new PagedSearch<Zone>(
-        (search) => this._group_admin.queryGroupZones(search),
+        (search, signal) =>
+            this._group_admin.queryGroupZones(search, { signal }),
         byDisplayName,
         300,
     );

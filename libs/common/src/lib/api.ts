@@ -34,3 +34,12 @@ export function errorStatus(error: unknown): number | undefined {
     const nested_status = nested['status'];
     return typeof nested_status === 'number' ? nested_status : undefined;
 }
+
+/** Options of a request that a newer request can replace */
+export interface RequestOptions {
+    /**
+     * Cancels the request, for example the `abortSignal` of a `resource`
+     * loader. Callers must discard the result of a cancelled request.
+     */
+    readonly signal?: AbortSignal;
+}

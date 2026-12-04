@@ -95,7 +95,11 @@ export class UserReportService {
     private readonly _rows = resource({
         params: () => this._params(),
         defaultValue: [] as LoadedUserReportRow[],
-        loader: async ({ params: { start, end, email, zone } }) => {
+        loader: async ({
+            params: { start, end, email, zone },
+            abortSignal,
+        }) => {
+            const signal = abortSignal;
             if (!email || !zone) return [];
             const period = {
                 period_start: getUnixTime(startOfDay(start)),
@@ -108,25 +112,31 @@ export class UserReportService {
             // user who made the booking.
             const [events, ...booking_lists] = await Promise.all([
                 // Tell the user when the room events are too many to load
-                queryAllEvents({
-                    ...period,
-                    zone_ids: zone,
-                    include_cancelled: true,
-                    limit: 200,
-                }).catch(() => {
-                    notifyError(i18n('COMMON.LOAD_ERROR'));
+                queryAllEvents(
+                    {
+                        ...period,
+                        zone_ids: zone,
+                        include_cancelled: true,
+                        limit: 200,
+                    },
+                    { signal },
+                ).catch(() => {
+                    if (!signal.aborted) notifyError(i18n('COMMON.LOAD_ERROR'));
                     return [] as CalendarEvent[];
                 }),
                 ...BOOKING_TYPES.map((type) =>
-                    queryAllBookings({
-                        ...period,
-                        type,
-                        zones: zone,
-                        email,
-                        include_deleted: true,
-                        include_checked_out: true,
-                        limit: 200,
-                    }),
+                    queryAllBookings(
+                        {
+                            ...period,
+                            type,
+                            zones: zone,
+                            email,
+                            include_deleted: true,
+                            include_checked_out: true,
+                            limit: 200,
+                        },
+                        { signal },
+                    ),
                 ),
             ]);
             const host = email.toLowerCase();

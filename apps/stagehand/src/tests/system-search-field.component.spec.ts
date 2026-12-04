@@ -172,16 +172,19 @@ describe('SystemSearchFieldComponent', () => {
 
             await search('room');
 
-            expect(systems.query).toHaveBeenCalledWith({
-                q: 'room',
-                group_id: 'group-1',
-            });
+            expect(systems.query).toHaveBeenCalledWith(
+                { q: 'room', group_id: 'group-1' },
+                { signal: expect.any(AbortSignal) },
+            );
             expect(component.item_list().map((_) => _.id)).toEqual(['in']);
         });
 
         it('should search every system for "All groups"', async () => {
             await search('room');
-            expect(systems.query).toHaveBeenCalledWith({ q: 'room' });
+            expect(systems.query).toHaveBeenCalledWith(
+                { q: 'room' },
+                { signal: expect.any(AbortSignal) },
+            );
         });
 
         it('should find nothing, without a query, for a user in no group', async () => {

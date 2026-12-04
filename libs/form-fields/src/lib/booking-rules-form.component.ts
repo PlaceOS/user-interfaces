@@ -3,12 +3,13 @@ import {
     Component,
     OnChanges,
     SimpleChanges,
+    computed,
     inject,
     input,
     output,
+    resource,
     signal,
 } from '@angular/core';
-import { toObservable } from '@angular/core/rxjs-interop';
 import {
     FormControl,
     FormGroup,
@@ -33,7 +34,6 @@ import { OptionComponent } from 'libs/components/src/lib/controls/option.compone
 import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
 import { SettingsToggleComponent } from 'libs/components/src/lib/settings-toggle.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
-import { filter, map, shareReplay, switchMap } from 'rxjs/operators';
 import { DateFieldComponent } from './date-field.component';
 import { DurationFieldComponent } from './duration-field.component';
 import {
@@ -57,7 +57,7 @@ const ITEM_LIST_CONDITIONS = ['groups', 'locations', 'tags', 'resource_ids'];
                             <app-option value="*">{{
                                 'COMMON.ZONE_ANY' | translate
                             }}</app-option>
-                            @for (zone of building_zones | async; track zone) {
+                            @for (zone of building_zones(); track zone) {
                                 <app-option [value]="zone.id">
                                     {{ zone.display_name || zone.name }}
                                 </app-option>
@@ -452,18 +452,23 @@ export class BookingRulesFormComponent implements OnChanges {
 
     public readonly available_conditions = signal<string[]>([]);
 
-    public readonly building_zones = toObservable(
-        this._org.active_building,
-    ).pipe(
-        filter((_) => !!_),
-        switchMap((bld) =>
+    /** ID of the active building. A refreshed copy keeps the same ID */
+    private readonly _building_id = computed(
+        () => this._org.active_building()?.id || undefined,
+    );
+    /** Child zones of the active building. A building change aborts the old load */
+    private readonly _building_zones = resource({
+        params: this._building_id,
+        loader: ({ params: parent_id, abortSignal }) =>
             zones
-                .query({ parent_id: [bld.id] })
+                .query({ parent_id: [parent_id] }, { signal: abortSignal })
                 .then(orThrowPage)
-                .catch(() => ({ data: [] })),
-        ),
-        map((res) => res.data),
-        shareReplay(1),
+                .then((res) => res.data)
+                .catch(() => []),
+    });
+    /** Signal of the child zones of the active building */
+    public readonly building_zones = computed(
+        () => this._building_zones.value() ?? [],
     );
 
     public readonly time_blocks = new Array(24 * 4).fill(0).map((_, idx) => {

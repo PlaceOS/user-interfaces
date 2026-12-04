@@ -1,6 +1,19 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import {
+    Component,
+    computed,
+    effect,
+    inject,
+    signal,
+    untracked,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Params, Router, RouterModule } from '@angular/router';
+import {
+    ActivatedRoute,
+    ParamMap,
+    Params,
+    Router,
+    RouterModule,
+} from '@angular/router';
 
 import {
     CateringDocketsService,
@@ -350,25 +363,34 @@ export class CateringTopbarComponent extends AsyncHandler {
                 this._org.building?.id;
         });
 
+        // Only the route changes this. A refresh of the org lists must not set
+        // the building again, as each set loads the building data again.
         effect(() => {
             if (!this._org_initialised()) return;
             const params = this._query_param_map();
-            if (params.has('zone_ids')) {
-                const zones = params.get('zone_ids').split(',');
-                const level = this._org.levelWithID(zones);
-                this.zones.set(zones);
-                if (!level) return;
-                this._org.building = this._org.buildings.find(
-                    (bld) => bld.id === level.parent_id,
-                );
-            }
-            if (params.has('building_id')) {
-                const building = this._org.buildings.find(
-                    (bld) => bld.id === params.get('building_id'),
-                );
-                if (building) this._org.building = building;
-            }
+            untracked(() => this._applyQueryParams(params));
         });
+    }
+
+    /** Set the levels and building from the route query parameters */
+    private _applyQueryParams(params: ParamMap) {
+        if (params.has('zone_ids')) {
+            const zones = params.get('zone_ids').split(',');
+            const level = this._org.levelWithID(zones);
+            this.zones.set(zones);
+            if (!level) return;
+            this._setBuilding(level.parent_id);
+        }
+        if (params.has('building_id')) {
+            this._setBuilding(params.get('building_id'));
+        }
+    }
+
+    /** Make the building active, when it is not active already */
+    private _setBuilding(id: string) {
+        if (this._org.building?.id === id) return;
+        const building = this._org.buildings.find((bld) => bld.id === id);
+        if (building) this._org.building = building;
     }
 
     public toggleSummary() {

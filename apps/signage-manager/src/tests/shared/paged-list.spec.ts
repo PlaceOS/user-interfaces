@@ -24,7 +24,7 @@ describe('PagedList', () => {
 
     /** List settled on `first_page` */
     const load = async (first_page: any, list = new PagedList<Row>()) => {
-        list.reset(Promise.resolve(first_page));
+        list.reset(() => Promise.resolve(first_page));
         await flush();
         return list;
     };
@@ -121,18 +121,23 @@ describe('PagedList', () => {
 
     it('leaves a failed first page to the owner to reset', async () => {
         const list = new PagedList<Row>();
-        list.reset(Promise.reject(new Error('offline')));
+        list.reset(() => Promise.reject(new Error('offline')));
         await flush();
 
         expect(list.error()).toBe(true);
         expect(list.retry()).toBe(false);
     });
 
-    it('discards pages from a superseded query', async () => {
+    it('cancels and discards pages from a superseded query', async () => {
         const list = new PagedList<Row>();
         let resolveStale: (page: unknown) => void = () => {};
-        list.reset(new Promise((resolve) => (resolveStale = resolve)));
-        list.reset(Promise.resolve(pageOf(['fresh'], 1)));
+        let stale_signal: AbortSignal | undefined;
+        list.reset((signal) => {
+            stale_signal = signal;
+            return new Promise((resolve) => (resolveStale = resolve));
+        });
+        list.reset(() => Promise.resolve(pageOf(['fresh'], 1)));
+        expect(stale_signal?.aborted).toBe(true);
         await flush();
         resolveStale(pageOf(['stale'], 1));
         await flush();
@@ -145,7 +150,7 @@ describe('PagedList', () => {
     it('stops loading when cleared while a page is in flight', async () => {
         const list = new PagedList<Row>();
         let resolveStale: (page: unknown) => void = () => {};
-        list.reset(new Promise((resolve) => (resolveStale = resolve)));
+        list.reset(() => new Promise((resolve) => (resolveStale = resolve)));
         expect(list.loading()).toBe(true);
 
         list.reset(null);
@@ -160,7 +165,7 @@ describe('PagedList', () => {
         const list = await load(pageOf(['a', 'b'], 2));
         let resolveReload: (page: unknown) => void = () => {};
 
-        list.reset(new Promise((resolve) => (resolveReload = resolve)), {
+        list.reset(() => new Promise((resolve) => (resolveReload = resolve)), {
             keep_items: true,
         });
         expect(idsOf(list)).toEqual(['a', 'b']);
@@ -175,7 +180,7 @@ describe('PagedList', () => {
 
     it('counts filtered out rows when it pages', async () => {
         const list = new PagedList<Row>({ filter: (row) => !!row.signage });
-        list.reset(
+        list.reset(() =>
             Promise.resolve({
                 data: [
                     { id: 'a', name: 'a', signage: true },

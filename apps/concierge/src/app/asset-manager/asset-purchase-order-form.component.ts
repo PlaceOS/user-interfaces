@@ -1,4 +1,11 @@
-import { Component, OnInit, inject, resource, signal } from '@angular/core';
+import {
+    Component,
+    OnInit,
+    computed,
+    inject,
+    resource,
+    signal,
+} from '@angular/core';
 import { FormField } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
@@ -218,21 +225,26 @@ export class AssetPurchaseOrderFormComponent
     public readonly _id = signal('');
     public readonly item = signal<AssetPurchaseOrder | null>(null);
     public readonly from = addYears(Date.now(), -5);
+    /** Id of the active building. Changes only when the id changes. */
+    private readonly _building_id = computed(
+        () => this._org.active_building()?.id,
+    );
     private readonly _asset_list = resource({
         params: () => ({
             id: this._id(),
-            building: this._org.active_building()?.id,
+            building: this._building_id(),
         }),
         defaultValue: [] as any[],
-        loader: async ({ params }) => {
+        loader: async ({ params, abortSignal }) => {
             if (!params.id || !params.building) return [];
+            const signal = abortSignal;
             const [asset_list, groups] = await Promise.all([
-                queryAssets({ order_id: params.id }),
+                queryAssets({ order_id: params.id }, { signal }),
                 queryAllPages(
-                    queryAssetTypes({
-                        zone_id: this._org.building.id,
-                        limit: 200,
-                    }),
+                    queryAssetTypes(
+                        { zone_id: this._org.building.id, limit: 200 },
+                        { signal },
+                    ),
                 ),
             ]);
             return asset_list.data.map((asset) => ({

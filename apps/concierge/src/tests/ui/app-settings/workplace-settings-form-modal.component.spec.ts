@@ -121,18 +121,27 @@ describe('WorkplaceSettingsFormModalComponent', () => {
 
     it('should load metadata from org, parent, and zone', async () => {
         await spectator.component.ngOnInit();
-        expect(ts_client.metadata.show).toHaveBeenCalledWith({
-            id: 'org-1',
-            name: 'workplace_app',
-        });
-        expect(ts_client.metadata.show).toHaveBeenCalledWith({
-            id: 'zone-parent',
-            name: 'workplace_app',
-        });
-        expect(ts_client.metadata.show).toHaveBeenCalledWith({
-            id: 'zone-1',
-            name: 'workplace_app',
-        });
+        expect(ts_client.metadata.show).toHaveBeenCalledWith(
+            {
+                id: 'org-1',
+                name: 'workplace_app',
+            },
+            expect.anything(),
+        );
+        expect(ts_client.metadata.show).toHaveBeenCalledWith(
+            {
+                id: 'zone-parent',
+                name: 'workplace_app',
+            },
+            expect.anything(),
+        );
+        expect(ts_client.metadata.show).toHaveBeenCalledWith(
+            {
+                id: 'zone-1',
+                name: 'workplace_app',
+            },
+            expect.anything(),
+        );
     });
 
     it('should hide devices and sensors on the explore map by default', () => {

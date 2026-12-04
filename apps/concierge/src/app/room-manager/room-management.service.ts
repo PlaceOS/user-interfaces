@@ -7,7 +7,11 @@ import {
     Signal,
     signal,
 } from '@angular/core';
-import { OrganisationService, SettingsService } from '@placeos/common';
+import {
+    jsonEqual,
+    OrganisationService,
+    SettingsService,
+} from '@placeos/common';
 import { type System, systems } from '@placeos/ts-client';
 import { orThrowPage } from '@placeos/ts-client/compat';
 import { showMetadata } from '../metadata';
@@ -34,21 +38,29 @@ export class RoomManagementService {
 
     public readonly options = this._options.asReadonly();
 
+    /** Alerts of the organisation. A building change does not change them. */
     private readonly _room_alerts = resource({
-        params: () => ({
-            change: this._change(),
-            building: this._org.active_building()?.id,
-        }),
-        loader: async () => {
+        params: () => ({ change: this._change() }),
+        loader: async ({ abortSignal }) => {
             const metadata = await showMetadata(
                 this._org.organisation.id,
                 'room_alerts',
+                { signal: abortSignal },
             ).catch(() => ({ details: {} }) as any);
             return (metadata.details as Record<string, [string, string]>) || {};
         },
     });
     public readonly room_alerts = computed<Record<string, [string, string]>>(
         () => this._room_alerts.value() ?? {},
+    );
+
+    /** Building and region ids. Changes only when an id changes. */
+    private readonly _zone_ids = computed(
+        () => ({
+            building: this._org.active_building()?.id,
+            region: this._org.active_region()?.id,
+        }),
+        { equal: jsonEqual },
     );
 
     private readonly _load_error = signal(false);
@@ -59,16 +71,11 @@ export class RoomManagementService {
         params: () => {
             const alerts = this._room_alerts.value();
             return alerts
-                ? {
-                      building: this._org.active_building()?.id,
-                      region: this._org.active_region()?.id,
-                      change: this._change(),
-                      alerts,
-                  }
+                ? { ...this._zone_ids(), change: this._change(), alerts }
                 : undefined;
         },
         defaultValue: [] as System[],
-        loader: async ({ params }) => {
+        loader: async ({ params, abortSignal }) => {
             if (!params?.building) return [];
             const zone_id =
                 (this._settings.get('app.use_region') ? params.region : '') ||
@@ -76,12 +83,16 @@ export class RoomManagementService {
             let failed = false;
             const list: any[] = await queryAllPages(
                 systems
-                    .query({ zone_id: [zone_id], limit: 200 })
+                    .query(
+                        { zone_id: [zone_id], limit: 200 },
+                        { signal: abortSignal },
+                    )
                     .then(orThrowPage),
             ).catch(() => {
                 failed = true;
                 return [];
             });
+            if (abortSignal.aborted) return [];
             this._load_error.set(failed);
             const alerts = params.alerts;
             for (const id in alerts) {

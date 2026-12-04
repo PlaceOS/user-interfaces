@@ -45,9 +45,13 @@ export class NewSurveyService {
     private readonly _survey = resource({
         params: () => this._survey_id(),
         defaultValue: null as Survey | null,
-        loader: async ({ params: id }) =>
+        loader: async ({ params: id, abortSignal }) =>
             // Survey IDs are numbers. The route gives the ID as a string.
-            !Number(id) ? null : surveys.show({ id: Number(id) }).then(orThrow),
+            !Number(id)
+                ? null
+                : surveys
+                      .show({ id: Number(id) }, { signal: abortSignal })
+                      .then(orThrow),
     });
     public readonly survey: Signal<Survey | null> = this._survey.value;
 
@@ -55,7 +59,8 @@ export class NewSurveyService {
     private readonly _questions = resource({
         params: () => this._change(),
         defaultValue: [] as SurveyQuestion[],
-        loader: async () => queryAllSurveyQuestions(),
+        loader: async ({ abortSignal }) =>
+            queryAllSurveyQuestions({}, { signal: abortSignal }),
     });
     public readonly questions: Signal<SurveyQuestion[]> = this._questions.value;
     /** Whether the question list has loaded and is not loading again */

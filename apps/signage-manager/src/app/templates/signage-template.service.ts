@@ -15,6 +15,7 @@ import {
     notifySuccess,
     notifyWarn,
     OrganisationService,
+    type RequestOptions,
 } from '@placeos/common';
 import {
     type PlaylistSchedule,
@@ -145,14 +146,16 @@ export class SignageTemplateService {
             this._templates_queried.set(active);
             this._template_list.reset(
                 active
-                    ? signage_templates
-                          .query(
-                              this._context.groupQueryParams(
-                                  { limit, ...searchParam(search) },
-                                  group_id,
-                              ),
-                          )
-                          .then(orThrowPage)
+                    ? (signal) =>
+                          signage_templates
+                              .query(
+                                  this._context.groupQueryParams(
+                                      { limit, ...searchParam(search) },
+                                      group_id,
+                                  ),
+                                  { signal },
+                              )
+                              .then(orThrowPage)
                     : null,
                 { keep_items: same_query },
             );
@@ -227,10 +230,11 @@ export class SignageTemplateService {
 
     public async listTemplateMappings(
         query_params: SignageTemplateMappingQuery,
+        options: RequestOptions = {},
     ) {
         if (!this._context.canQueryLists()) return [];
         const result = await signage_template_mappings
-            .query({ ...query_params, limit: 10_000 })
+            .query({ ...query_params, limit: 10_000 }, options)
             .then(orThrowPage);
         return result.data.map((data) =>
             hydratedTemplateMapping({

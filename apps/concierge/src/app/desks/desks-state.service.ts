@@ -189,8 +189,9 @@ export class DesksStateService extends AsyncHandler {
     private readonly _desks = resource({
         params: () => this._desk_params_debounced.value(),
         defaultValue: [] as Desk[],
-        loader: async ({ params }) => {
+        loader: async ({ params, abortSignal }) => {
             if (params.view !== 'manage' && params.view !== 'events') return [];
+            const signal = abortSignal;
             this._loading.set(true);
             try {
                 const zones = this._getActiveZones(params.zones);
@@ -204,9 +205,10 @@ export class DesksStateService extends AsyncHandler {
                     // all levels are one query for the building or region
                     const assets =
                         zones.length && !params.zones.includes('All')
-                            ? await queryDeskAssetsForZones(zones)
+                            ? await queryDeskAssetsForZones(zones, { signal })
                             : await queryDeskAssetsInZone(
                                   this._currentScopeId(),
+                                  { signal },
                               );
                     return assets
                         .map((asset) =>
@@ -219,7 +221,9 @@ export class DesksStateService extends AsyncHandler {
                     const metadata = await Promise.all(
                         zones.map(async (zone) => ({
                             zone,
-                            details: await showMetadata(zone, 'desks')
+                            details: await showMetadata(zone, 'desks', {
+                                signal,
+                            })
                                 .then((item) =>
                                     jsonList<Partial<Desk>>(item.details),
                                 )
@@ -234,10 +238,10 @@ export class DesksStateService extends AsyncHandler {
                     );
                 } else {
                     const metadata = await metadata_v7
-                        .childrenMetadata({
-                            id: this._org.building?.id,
-                            name: 'desks',
-                        })
+                        .childrenMetadata(
+                            { id: this._org.building?.id, name: 'desks' },
+                            { signal },
+                        )
                         .then(orThrow)
                         .catch(() => [] as unknown[]);
                     // Tag each desk with its level so per-desk saves can
@@ -258,50 +262,12 @@ export class DesksStateService extends AsyncHandler {
                 list.sort((a, b) => a.name?.localeCompare(b.name));
                 return list.map((i) => new Desk({ ...i, qr_code: '' }));
             } finally {
-                this._loading.set(false);
+                // A newer load owns the loading state
+                if (!signal.aborted) this._loading.set(false);
             }
         },
     });
     public readonly desks: Signal<Desk[]> = this._desks.value;
-
-    /** List of levels with bookable desk resources */
-    private readonly _levels = resource({
-        params: () => ({
-            levels: this._org.active_levels(),
-            use_assets: !!this._settings.get('app.desks.use_assets'),
-        }),
-        defaultValue: [] as BuildingLevel[],
-        loader: async ({ params: { levels, use_assets } }) => {
-            if (!levels.length) return [];
-            const results = await Promise.all(
-                levels.map(async (level) => {
-                    if (use_assets) {
-                        const desks = await queryDeskAssets(level.id).catch(
-                            () => [],
-                        );
-                        return {
-                            level,
-                            has_bookable: desks.some((desk) => desk.bookable),
-                        };
-                    }
-                    const metadata = await showMetadata(
-                        level.id,
-                        'desks',
-                    ).catch(() => null);
-                    return {
-                        level,
-                        has_bookable: jsonList<Partial<Desk>>(
-                            metadata?.details,
-                        ).some((desk) => desk.bookable),
-                    };
-                }),
-            );
-            return results
-                .filter((item) => item.has_bookable)
-                .map((item) => item.level);
-        },
-    });
-    public readonly levels: Signal<BuildingLevel[]> = this._levels.value;
 
     /** Accumulated paged desk bookings for the events view */
     private readonly _bookings_state = signal<{
@@ -342,11 +308,15 @@ export class DesksStateService extends AsyncHandler {
     public readonly last_updated = this._last_updated.asReadonly();
 
     /** Query for the first page of bookings for the active filters */
-    private _first_page: (() => QueryResponse<Booking>) | null = null;
-    /** Query for the next page of bookings */
+    private _first_page:
+        | ((signal: AbortSignal) => QueryResponse<Booking>)
+        | null = null;
+    /** Query for the next page of bookings. Uses the signal of the first page. */
     private _next_page_fn: (() => QueryResponse<Booking> | null) | null = null;
     /** Token used to discard responses from superseded page loads */
     private _load_token = 0;
+    /** Cancels the page requests of the last first page load */
+    private _page_controller: AbortController | null = null;
     private _all_zones_keys = ['All', -1, '-1', ''];
     private readonly _bookings_params = computed(
         () => ({
@@ -383,9 +353,11 @@ export class DesksStateService extends AsyncHandler {
         effect(() => {
             const { filters, loaded } = this._bookings_params_debounced.value();
             // Only load bookings when on events view
-            if (!loaded || filters.view !== 'events') return;
+            if (!loaded || filters.view !== 'events') {
+                this._page_controller?.abort();
+                return;
+            }
             this._first_page = this._buildFirstPage(filters);
-            this._next_page_fn = this._first_page;
             this._loadPage(true);
         });
     }
@@ -393,7 +365,7 @@ export class DesksStateService extends AsyncHandler {
     /** Build the first page query function for the given filters */
     private _buildFirstPage(
         filters: DeskFilters,
-    ): () => QueryResponse<Booking> {
+    ): (signal: AbortSignal) => QueryResponse<Booking> {
         const date = filters.date || Date.now();
         const period_start = buildingDayStart(date, this.timezone);
         const period_end = buildingDayEnd(date, this.timezone);
@@ -405,24 +377,36 @@ export class DesksStateService extends AsyncHandler {
                 ? this._org.buildingsForRegion().map((_) => _.id)
                 : [this._org.building.id]
             : active_zones;
-        return () =>
-            queryPagedBookings({
-                period_start: getUnixTime(period_start),
-                period_end: getUnixTime(period_end),
-                type: 'desk',
-                zones: zones.join(','),
-                include_checked_out: true,
-                include_deleted: true,
-                limit: 200,
-            });
+        return (signal) =>
+            queryPagedBookings(
+                {
+                    period_start: getUnixTime(period_start),
+                    period_end: getUnixTime(period_end),
+                    type: 'desk',
+                    zones: zones.join(','),
+                    include_checked_out: true,
+                    include_deleted: true,
+                    limit: 200,
+                },
+                { signal },
+            );
     }
 
     /**
      * Load a page of desk bookings, either resetting the list or appending the
      * next page. Stale responses are discarded if a newer load has started.
+     * A reset cancels the requests of the last reset and its next pages.
      */
     private async _loadPage(reset: boolean) {
-        const fetch = reset ? this._first_page : this._next_page_fn;
+        if (reset) {
+            this._page_controller?.abort();
+            this._page_controller = new AbortController();
+        }
+        const controller = this._page_controller;
+        const first_page = this._first_page;
+        const fetch = reset
+            ? first_page && (() => first_page(controller.signal))
+            : this._next_page_fn;
         if (!fetch) {
             if (reset) {
                 this._bookings_state.set({
@@ -442,6 +426,10 @@ export class DesksStateService extends AsyncHandler {
             return { data: [], total: 0, next: null };
         });
         if (token !== this._load_token) return;
+        if (controller?.signal.aborted) {
+            this._loading.set(false);
+            return;
+        }
         this._load_error.set(failed);
         const { data = [], total = 0, next = null } = resp || {};
         const list = data.map((booking) => this._normaliseBooking(booking));
@@ -493,8 +481,15 @@ export class DesksStateService extends AsyncHandler {
 
     public refresh() {
         this._loading.set(true);
-        this._next_page_fn = this._first_page;
         this._loadPage(true);
+    }
+
+    /**
+     * Reload the bookings of an earlier visit to the page. Does nothing on
+     * the first visit, because the filters load the bookings then.
+     */
+    public refreshLoaded() {
+        if (this._last_updated()) this.refresh();
     }
 
     /** Download the current desk list as a CSV file */

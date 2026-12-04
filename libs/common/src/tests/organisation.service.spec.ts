@@ -21,6 +21,18 @@ import { fromV1Mock, mockPage, mockReply } from '@placeos/ts-client/compat';
 // service is overridden per-test via `vi.mocked(...)` in `beforeEach`.
 vi.mock('@placeos/ts-client', { spy: true });
 
+/** Sets the time at which each cached org entry was written */
+function ageOrgCache(cached_at: number) {
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+        const key = localStorage.key(i);
+        if (!key?.startsWith('PLACEOS.org.')) continue;
+        if (key === 'PLACEOS.org.authority') continue;
+        const item = JSON.parse(localStorage.getItem(key));
+        item.cached_at = cached_at;
+        localStorage.setItem(key, JSON.stringify(item));
+    }
+}
+
 describe('OrganisationService', () => {
     let spectator: SpectatorService<OrganisationService>;
     const createService = createServiceFactory({
@@ -413,10 +425,29 @@ describe('OrganisationService', () => {
         );
 
         await spectator.service.loadBuildings('org-1');
+        await spectator.service.loadBuildings('org-1');
+        // Data that this load cached is already the latest
         expect((spectator.service as any)._served_cache).toBe(false);
+        ageOrgCache((spectator.service as any)._started_at - 1);
         await spectator.service.loadBuildings('org-1');
 
         expect((spectator.service as any)._served_cache).toBe(true);
+    });
+
+    it('should send one request for concurrent loads of the same zones', async () => {
+        vi.mocked(ts_client.zones.query).mockResolvedValue(
+            mockPage({
+                data: [{ id: 'bld-1', tags: ['building'] }],
+            } as any),
+        );
+
+        const [first, second] = await Promise.all([
+            spectator.service.loadBuildings('org-1'),
+            spectator.service.loadBuildings('org-1'),
+        ]);
+
+        expect(ts_client.zones.query).toHaveBeenCalledTimes(1);
+        expect(second.map(({ id }) => id)).toEqual(first.map(({ id }) => id));
     });
 
     it('should skip the cache while refreshing', async () => {
@@ -444,13 +475,7 @@ describe('OrganisationService', () => {
         );
 
         await spectator.service.loadBuildings('org-1');
-        for (let i = localStorage.length - 1; i >= 0; i--) {
-            const key = localStorage.key(i);
-            if (!key?.startsWith('PLACEOS.org')) continue;
-            const item = JSON.parse(localStorage.getItem(key));
-            item.cached_at -= 8 * 24 * 60 * 60 * 1000;
-            localStorage.setItem(key, JSON.stringify(item));
-        }
+        ageOrgCache(Date.now() - 8 * 24 * 60 * 60 * 1000);
         await spectator.service.loadBuildings('org-1');
 
         expect(ts_client.zones.query).toHaveBeenCalledTimes(2);
@@ -485,6 +510,13 @@ describe('OrganisationService', () => {
         );
 
         await spectator.service.loadBuildingData({ id: 'bld_1' } as any);
+        (spectator.service as any)._loaded_data = {};
+        await spectator.service.loadBuildingData({ id: 'bld_1' } as any);
+        // Data that this load cached is not requested again
+        expect(ts_client.metadata.bulkFetch).toHaveBeenCalledTimes(3);
+
+        ageOrgCache((spectator.service as any)._started_at - 1);
+        (spectator.service as any)._initialised.set(true);
         (spectator.service as any)._loaded_data = {};
         const building: any = { id: 'bld_1' };
         await spectator.service.loadBuildingData(building);

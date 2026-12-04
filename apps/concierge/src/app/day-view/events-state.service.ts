@@ -258,7 +258,7 @@ export class EventsStateService extends AsyncHandler {
     private readonly _api_events = resource({
         params: () => this._api_events_params_debounced.value(),
         defaultValue: [] as CalendarEvent[],
-        loader: async ({ params }) => {
+        loader: async ({ params, abortSignal }) => {
             if (!params) return [];
             const { period, date, spaces } = params;
             const zones = this._active_zone_ids(params.zones);
@@ -274,15 +274,20 @@ export class EventsStateService extends AsyncHandler {
                 this._week_start,
             );
             let failed = false;
-            const { events, failed_calendars } = await queryEventListOrThrow({
-                strict: 'limit',
-                zone_ids: zones.join(','),
-                period_start: getUnixTime(start),
-                period_end: getUnixTime(end),
-            }).catch((): CalendarEventList => {
+            const { events, failed_calendars } = await queryEventListOrThrow(
+                {
+                    strict: 'limit',
+                    zone_ids: zones.join(','),
+                    period_start: getUnixTime(start),
+                    period_end: getUnixTime(end),
+                },
+                { signal: abortSignal },
+            ).catch((): CalendarEventList => {
                 failed = true;
                 return { events: [], failed_calendars: [] };
             });
+            // A newer load replaced this one, so keep its error state
+            if (abortSignal.aborted) return [];
             this._load_error.set(failed);
             this._failed_calendars.set(failed_calendars);
             return events.filter((event) =>

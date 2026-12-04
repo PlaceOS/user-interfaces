@@ -142,6 +142,7 @@ describe('AssetsReportService', () => {
                 include_checked_out: true,
                 zones: 'building-1',
             }),
+            expect.anything(),
         );
         expect(spectator.service.bookings()).toHaveLength(2);
         expect(spectator.service.products()).toHaveLength(1);

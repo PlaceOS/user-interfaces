@@ -1,7 +1,12 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { computed, inject, Injectable, resource } from '@angular/core';
 
-import { errorMessage, i18n, OrganisationService } from '@placeos/common';
+import {
+    errorMessage,
+    i18n,
+    jsonEqual,
+    OrganisationService,
+} from '@placeos/common';
 import {
     CheckoutCancelledError,
     openPaymentWindow,
@@ -114,11 +119,22 @@ export class PaymentsService {
         return this._org.initialised() && this.enabled;
     });
 
-    private readonly _config = resource({
-        params: () =>
+    /**
+     * Building and payment binding of the driver settings. A refresh of the
+     * same building does not load the settings again
+     */
+    private readonly _config_params = computed(
+        () =>
             this.is_enabled()
-                ? { building: this._org.active_building()?.id }
+                ? {
+                      building: this._org.active_building()?.id,
+                      binding: this._org.binding?.(PAYMENT_BINDING) ?? null,
+                  }
                 : undefined,
+        { equal: jsonEqual },
+    );
+    private readonly _config = resource({
+        params: this._config_params,
         loader: () => this.call('get_config'),
     });
 

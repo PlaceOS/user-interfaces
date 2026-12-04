@@ -217,16 +217,20 @@ export class UserSearchFieldComponent
     public readonly query_fn = input<
         (_: string, signal?: AbortSignal) => Promise<User[]>
     >(async (q, signal) => {
-        const guest_query = () => searchGuests(q).catch(() => [] as User[]);
+        const guest_query = () =>
+            searchGuests(q, { signal }).catch(() => [] as User[]);
         if (this.guests_only()) return guest_query();
         const staff = this.use_basic_search()
             ? await users
-                  .query({
-                      q,
-                      // No `fields`: the response schema needs all the
-                      // required fields of a user
-                      authority_id: authority()?.id,
-                  })
+                  .query(
+                      {
+                          q,
+                          // No `fields`: the response schema needs all the
+                          // required fields of a user
+                          authority_id: authority()?.id,
+                      },
+                      { signal },
+                  )
                   .then(orThrowPage)
                   .then((_) => _.data.map((u) => new User(u)))
                   .catch(() => [] as User[])

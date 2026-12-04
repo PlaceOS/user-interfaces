@@ -687,9 +687,12 @@ export class ParkingTopbarComponent extends AsyncHandler implements OnInit {
         if (!zones.length) return;
         const level = this._org.levelWithID(zones);
         if (!level) return;
-        this._org.building = this._org.buildings.find(
-            (bld) => bld.id === level.parent_id,
-        );
+        // Setting the same building again reapplies its settings
+        if (level.parent_id !== this._org.building?.id) {
+            this._org.building = this._org.buildings.find(
+                (bld) => bld.id === level.parent_id,
+            );
+        }
         this._state.setOptions({ zones });
     }
 

@@ -99,6 +99,7 @@ describe('VisitorStateService', () => {
                 include_deleted: true,
                 limit: 200,
             }),
+            expect.anything(),
         );
     });
 
@@ -192,6 +193,7 @@ describe('VisitorStateService', () => {
                 period_start: getUnixTime(start),
                 period_end: getUnixTime(end),
             }),
+            expect.anything(),
         );
     });
 

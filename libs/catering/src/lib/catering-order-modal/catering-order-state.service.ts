@@ -1,9 +1,17 @@
-import { computed, effect, inject, Injectable, signal } from '@angular/core';
+import {
+    computed,
+    effect,
+    inject,
+    Injectable,
+    signal,
+    untracked,
+} from '@angular/core';
 import { queryCateringItems } from '@placeos/assets';
 import {
     CateringItem,
     CateringOrder,
     ExternalCateringService,
+    jsonEqual,
     OrganisationService,
     SettingsService,
     Space,
@@ -52,8 +60,28 @@ export class CateringOrderStateService {
     private _settings_data = signal<CateringSettings>({});
     private _available_menu = signal<CateringItem[]>([]);
     private _filtered_menu = signal<CateringItem[]>([]);
-    /** Incrementing token so a stale menu load can't overwrite a newer one */
-    private _menu_load = 0;
+    /** Building of the catering settings. `undefined` until there is one */
+    private readonly _building_id = computed(
+        () => this._options().building || this._org.active_building()?.id,
+    );
+    /**
+     * Zone and backend of the menu. The backend setting arrives after the
+     * building is first set, so the menu loads again from the external
+     * backend when it changes. Equal values do not load the menu again.
+     */
+    private readonly _menu_params = computed<
+        { zone_id: string; external: boolean } | undefined
+    >(
+        () => {
+            const building_id = this._building_id();
+            if (!building_id) return undefined;
+            return {
+                zone_id: this._options().zone || building_id,
+                external: this._external_catering.enabled,
+            };
+        },
+        { equal: jsonEqual },
+    );
 
     public readonly loading = this._loading.asReadonly();
     public readonly filters = this._filters.asReadonly();
@@ -80,17 +108,26 @@ export class CateringOrderStateService {
     }
 
     constructor() {
-        effect(() => {
-            const bld = this._org.active_building();
-            const { zone, building } = this._options();
-            // Depend on the catering backend setting so the menu reloads via
-            // the external backend once the org settings finish loading (they arrive after the
-            // building is first set, so reading it non-reactively would race)
-            this._settings.signal('catering.backend')();
-            const building_id = building || bld?.id;
+        // A new building or menu load aborts the load before it
+        effect((on_cleanup) => {
+            const building_id = this._building_id();
             if (!building_id) return;
-            this._loadSettings(building_id);
-            this._loadMenu(zone || building_id);
+            const controller = new AbortController();
+            on_cleanup(() => controller.abort());
+            untracked(() => this._loadSettings(building_id, controller.signal));
+        });
+        effect((on_cleanup) => {
+            const params = this._menu_params();
+            if (!params) return;
+            const controller = new AbortController();
+            on_cleanup(() => controller.abort());
+            untracked(() =>
+                this._loadMenu(
+                    params.zone_id,
+                    params.external,
+                    controller.signal,
+                ),
+            );
         });
         effect(() => {
             const filters = this._filters();
@@ -142,12 +179,13 @@ export class CateringOrderStateService {
         );
     }
 
-    private async _loadSettings(building_id: string) {
+    private async _loadSettings(building_id: string, signal: AbortSignal) {
         const metadata = await metadata_v7
-            .show({ id: building_id, name: 'catering-settings' })
+            .show({ id: building_id, name: 'catering-settings' }, { signal })
             .then(orThrow)
             .then((data) => data['catering-settings'])
             .catch(() => null);
+        if (signal.aborted) return;
         const settings = cateringSettingsFromJson(metadata?.details);
         this._settings_data.set(settings);
         this._settings.post(
@@ -156,19 +194,26 @@ export class CateringOrderStateService {
         );
     }
 
-    private async _loadMenu(zone_id: string) {
-        const load = ++this._menu_load;
+    /**
+     * Load the menu of the zone, or the menu of the external backend. The
+     * external menu comes from a driver, which cannot abort a call.
+     */
+    private async _loadMenu(
+        zone_id: string,
+        external: boolean,
+        signal: AbortSignal,
+    ) {
         this._loading.set('[MENU]');
-        const items = this._external_catering.enabled
+        const items = external
             ? await this._external_catering
                   .loadMenu()
                   .catch(() => [] as CateringItem[])
-            : await queryCateringItems(zone_id).catch(
+            : await queryCateringItems(zone_id, { signal }).catch(
                   () => [] as CateringItem[],
               );
         // A newer load (e.g. native -> external after settings arrive) started
         // while this one was in flight; drop this stale result.
-        if (load !== this._menu_load) return;
+        if (signal.aborted) return;
         this._loading.set(this._loading().replace('[MENU]', ''));
         if (this._settings.get('app.catering_provider')) {
             this.setFilters({

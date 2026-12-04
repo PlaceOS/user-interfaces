@@ -52,7 +52,8 @@ export class PlaylistSelectModalComponent {
     private readonly _playlist_service = inject(SignagePlaylistService);
 
     public readonly list = new PagedSearch<Playlist>(
-        (search) => this._playlist_service.queryPlaylists(search),
+        (search, signal) =>
+            this._playlist_service.queryPlaylists(search, { signal }),
         byName,
     );
 }

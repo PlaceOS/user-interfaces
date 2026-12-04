@@ -74,7 +74,7 @@ function stubFetch(authority_ok: boolean) {
     const fetch = vi.fn(async (url: string, options: RequestInit = {}) => {
         calls.push([url, options]);
         if (url.endsWith('/auth/authority'))
-            return { ok: authority_ok, json: async () => ({}) };
+            return { ok: authority_ok, text: async () => '{}' };
         if (url.endsWith('/zones/level-1'))
             return {
                 ok: true,
@@ -192,6 +192,22 @@ describe('PlaceOSService', () => {
         expect(new Headers(options.headers).get('Authorization')).toBe(
             'Bearer session-token',
         );
+    });
+
+    it('gives the login session the authority it loaded, so it is requested once', async () => {
+        stubFetch(true);
+        await service.init();
+        const fetch = vi.mocked(globalThis.fetch);
+        const { environment } = vi.mocked(createAuthSession).mock.calls[0][0];
+        const requests = fetch.mock.calls.length;
+
+        const response = await environment!.fetch('/auth/authority', {});
+
+        expect(await response.text()).toBe('{}');
+        expect(fetch).toHaveBeenCalledTimes(requests);
+        // A later read of the authority goes to the server
+        await environment!.fetch('/auth/authority', {});
+        expect(fetch).toHaveBeenCalledTimes(requests + 1);
     });
 
     it('sends a domain request again with the renewed credential after a 401', async () => {

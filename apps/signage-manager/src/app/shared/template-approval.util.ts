@@ -1,3 +1,4 @@
+import { type RequestOptions } from '@placeos/common';
 import {
     signage_templates,
     type SignageTemplate,
@@ -97,12 +98,15 @@ export function signageTemplateVersionsEqual(
     );
 }
 
-export async function loadTemplateApprovalVersions(template_id: string) {
+export async function loadTemplateApprovalVersions(
+    template_id: string,
+    options: RequestOptions = {},
+) {
     const [pending_template, approved_template] = await Promise.all([
-        signage_templates.show({ id: template_id }).then(orThrow),
+        signage_templates.show({ id: template_id }, options).then(orThrow),
         // A new template has no approved version to compare or restore.
         signage_templates
-            .show({ id: template_id, approved: true })
+            .show({ id: template_id, approved: true }, options)
             .then(orThrow)
             .catch((): SignageTemplate | null => null),
     ]);

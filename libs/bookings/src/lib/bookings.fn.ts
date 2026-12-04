@@ -21,6 +21,7 @@ import {
     fromBookingRecurrence,
     isRecurrenceInstanceDate,
     readAttendeeFlags,
+    type RequestOptions,
     setting,
     unique,
     User,
@@ -232,8 +233,9 @@ function bookingBody(data: NewBookingData) {
  */
 export async function queryBookings(
     q: BookingsQueryParams,
+    options: RequestOptions = {},
 ): Promise<Booking[]> {
-    return queryBookingsOrThrow(q).catch(() => []);
+    return queryBookingsOrThrow(q, options).catch(() => []);
 }
 
 /**
@@ -243,8 +245,11 @@ export async function queryBookings(
  */
 export async function queryBookingsOrThrow(
     q: BookingsQueryParams,
+    options: RequestOptions = {},
 ): Promise<Booking[]> {
-    const list = await bookings.query(bookingQuery(q)).then(orThrow);
+    const list = await bookings
+        .query(bookingQuery(q), { signal: options.signal })
+        .then(orThrow);
     return list.map(toBooking);
 }
 
@@ -255,10 +260,13 @@ export async function queryBookingsOrThrow(
 export async function bookedResourceList(
     q: BookingsQueryParams,
     resource_count?: number,
+    options: RequestOptions = {},
 ): Promise<string[]> {
     try {
         let page = await bookings
-            .booked(bookedQuery(q, Math.max(200, resource_count || 0)))
+            .booked(bookedQuery(q, Math.max(200, resource_count || 0)), {
+                signal: options.signal,
+            })
             .then(orThrowPage);
         const list = [...page.data];
         let count = 1;
@@ -335,9 +343,10 @@ export async function findBookingClashes(
  */
 export function queryPagedBookings(
     q: BookingsQueryParams,
+    options: RequestOptions = {},
 ): Promise<Page<Booking[]>> {
     return bookings
-        .query(bookingQuery(q))
+        .query(bookingQuery(q), { signal: options.signal })
         .then(orThrowPage)
         .then((page) => mapPage(page, toBooking));
 }
@@ -391,7 +400,8 @@ async function queryAllBookingPages(
     signal?: AbortSignal,
 ): Promise<Booking[]> {
     if (signal?.aborted) return [];
-    let page = await queryPagedBookings(q);
+    // The next pages keep the signal of the first request
+    let page = await queryPagedBookings(q, { signal });
     const list = [...page.data];
     let count = 1;
     while (page.next && count <= MAX_PAGES) {
@@ -809,12 +819,16 @@ export async function queryResourceAvailability(
     duration: number,
     ignore?: string | number,
     type: BookingType = 'room',
+    options: RequestOptions = {},
 ): Promise<boolean[]> {
-    const bookings = await queryBookings({
-        type,
-        period_start: getUnixTime(start),
-        period_end: getUnixTime(addMinutes(start, duration)),
-    });
+    const bookings = await queryBookings(
+        {
+            type,
+            period_start: getUnixTime(start),
+            period_end: getUnixTime(addMinutes(start, duration)),
+        },
+        options,
+    );
     return id_list.map(
         (id) =>
             !bookings.find(

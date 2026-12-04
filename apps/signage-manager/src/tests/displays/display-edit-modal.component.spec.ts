@@ -74,7 +74,9 @@ describe('DisplayEditModalComponent', () => {
         component.zone_list.search.set('lobby');
         // wait out the search debounce, slow under parallel test load
         await vi.waitFor(() =>
-            expect(query_zones).toHaveBeenCalledWith('lobby', ''),
+            expect(query_zones).toHaveBeenCalledWith('lobby', '', {
+                signal: expect.any(AbortSignal),
+            }),
         );
     });
 

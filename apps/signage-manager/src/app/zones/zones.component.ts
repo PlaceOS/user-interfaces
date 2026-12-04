@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, resource } from '@angular/core';
 import { Router } from '@angular/router';
+import { jsonEqual } from '@placeos/common';
 import {
     IconComponent,
     TooltipDirective,
@@ -176,8 +177,10 @@ export class ZonesSectionComponent {
         );
     });
 
-    private readonly _template_mappings = resource({
-        params: () => {
+    // Compared by value, so a new object of the same zone does not load
+    // again
+    private readonly _template_mappings_params = computed(
+        () => {
             const id = this.selected_zone()?.id;
             return this.templates_enabled() && id
                 ? {
@@ -187,8 +190,15 @@ export class ZonesSectionComponent {
                   }
                 : undefined;
         },
-        loader: ({ params }) =>
-            this._template_service.listTemplateMappings({ zone_id: params.id }),
+        { equal: jsonEqual },
+    );
+    private readonly _template_mappings = resource({
+        params: () => this._template_mappings_params(),
+        loader: ({ params, abortSignal }) =>
+            this._template_service.listTemplateMappings(
+                { zone_id: params.id },
+                { signal: abortSignal },
+            ),
     });
     public readonly template_count_loading = this._template_mappings.isLoading;
     public readonly playlist_count_loading =

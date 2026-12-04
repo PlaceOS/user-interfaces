@@ -188,7 +188,20 @@ describe('FindAvailabilityModalComponent', () => {
                 period_start: getUnixTime(new Date('2030-06-01T00:00:00')),
                 period_end: getUnixTime(new Date('2030-06-01T23:59:59')),
             }),
+            expect.anything(),
         );
+    });
+
+    it('should not request free/busy again for a new time on the same day', async () => {
+        await vi.waitFor(() => expect(freeBusy).toHaveBeenCalled());
+        freeBusy.mockClear();
+        // The timeline scrolls after 300ms, and jsdom has no `scrollTo`
+        spectator.query<HTMLElement>('[scroll]')!.scrollTo = () => undefined;
+        spectator.component.onDateChange(NINE_AM + 2 * 60 * 60 * 1000);
+        // Wait longer than the 300ms date debounce
+        await new Promise((resolve) => setTimeout(resolve, 350));
+        await spectator.fixture.whenStable();
+        expect(freeBusy).not.toHaveBeenCalled();
     });
 
     it('should show no busy periods when the free/busy request fails', async () => {

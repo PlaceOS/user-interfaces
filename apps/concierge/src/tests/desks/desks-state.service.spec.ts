@@ -1285,8 +1285,7 @@ describe('DesksStateService', () => {
 
         spectator.service.refresh();
 
-        expect((spectator.service as any)._next_page_fn).toBe(first_page);
-        expect(first_page).toHaveBeenCalled();
+        expect(first_page).toHaveBeenCalledWith(expect.any(AbortSignal));
     });
 
     it('should load more desk bookings when the first page has a next link but no total', async () => {

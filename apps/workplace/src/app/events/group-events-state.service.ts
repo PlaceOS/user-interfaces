@@ -1,6 +1,14 @@
-import { computed, effect, inject, Injectable, signal } from '@angular/core';
+import {
+    computed,
+    effect,
+    inject,
+    Injectable,
+    signal,
+    untracked,
+} from '@angular/core';
 import {
     currentUser,
+    jsonEqual,
     OrganisationService,
     SettingsService,
     unique,
@@ -13,6 +21,14 @@ import { endOfDay, getUnixTime, startOfDay } from 'date-fns';
 export interface GroupEventOptions {
     date: number;
     end?: number;
+}
+
+/** Inputs of the group events request. `reload` changes on each reload */
+interface GroupEventQuery {
+    calendar: string | undefined;
+    period_start: number;
+    period_end: number;
+    reload: number;
 }
 
 export interface GroupEventFilters {
@@ -65,68 +81,94 @@ export class GroupEventsStateService {
     });
     public readonly options = this._options.asReadonly();
 
-    constructor() {
-        effect(async (onCleanup) => {
-            const building = this._org.active_building();
+    /** Number of reloads, so that a reload makes a new query */
+    private _reload = signal(0);
+    /**
+     * Inputs of the events request. Undefined when there is no building.
+     * A change to an unrelated setting does not make a new value.
+     */
+    private _query = computed<GroupEventQuery | undefined>(
+        () => {
+            const reload = this._reload();
+            if (!this._org.active_building()) return undefined;
             const options = this._options();
-            if (!building) {
+            return {
+                calendar: this.calendar,
+                period_start: getUnixTime(startOfDay(options.date)),
+                period_end: getUnixTime(
+                    endOfDay(options.end || options.date || Date.now()),
+                ),
+                reload,
+            };
+        },
+        { equal: jsonEqual },
+    );
+
+    constructor() {
+        effect((onCleanup) => {
+            const query = this._query();
+            if (!query) {
                 this._events.set([]);
                 this._loading.set(false);
                 return;
             }
-            // A slow response for an old period must not replace the new one
-            let active = true;
-            onCleanup(() => (active = false));
-            this._loading.set(true);
-            this._failed.set(false);
-            let failed = false;
-            const onError = () => {
-                failed = true;
-                return null;
-            };
-            // ts-client 7 refuses a string for `in`, so send a list
-            const calendar = this.calendar;
-            const sys = calendar
-                ? await systems
-                      .findByEmail({ in: [calendar] })
-                      .then(orThrowPage)
-                      .then((r) => r.data?.[0])
-                      .catch(onError)
-                : null;
-            const list = sys
-                ? await queryEventsOrThrow({
-                      period_start: getUnixTime(startOfDay(options.date)),
-                      period_end: getUnixTime(
-                          endOfDay(options.end || options.date || Date.now()),
-                      ),
-                      system_ids: sys.id,
-                  }).catch(onError)
-                : null;
-            if (!active) return;
-            this._loading.set(false);
-            this._failed.set(failed);
-            // Private (draft) events show only to their creator or host.
-            // Do not use `mailbox`: Staff API sets it to the viewer's email.
-            const events = (list || [])
-                .filter(
-                    (_) =>
-                        (_.permission !== 'private' ||
-                            currentUser()?.email === _.creator ||
-                            currentUser()?.email === _.host) &&
-                        _.extension_data.shared_event,
-                )
-                .sort((a, b) => a.date - b.date);
-            this._events.set(events);
-            const tags = events
-                .map((event) => event.extension_data.tags || [])
-                .flat();
-            this._tag_list.set(unique(tags));
+            // A new period or reload aborts the old requests
+            const controller = new AbortController();
+            onCleanup(() => controller.abort());
+            untracked(() => this._load(query, controller.signal));
         });
+    }
+
+    /** Load the group events of the period. Ignores the result when `signal` aborts */
+    private async _load(
+        { calendar, period_start, period_end }: GroupEventQuery,
+        signal: AbortSignal,
+    ) {
+        this._loading.set(true);
+        this._failed.set(false);
+        let failed = false;
+        const onError = () => {
+            failed = true;
+            return null;
+        };
+        // ts-client 7 refuses a string for `in`, so send a list
+        const sys = calendar
+            ? await systems
+                  .findByEmail({ in: [calendar] }, { signal })
+                  .then(orThrowPage)
+                  .then((r) => r.data?.[0])
+                  .catch(onError)
+            : null;
+        const list = sys
+            ? await queryEventsOrThrow(
+                  { period_start, period_end, system_ids: sys.id },
+                  { signal },
+              ).catch(onError)
+            : null;
+        if (signal.aborted) return;
+        this._loading.set(false);
+        this._failed.set(failed);
+        // Private (draft) events show only to their creator or host.
+        // Do not use `mailbox`: Staff API sets it to the viewer's email.
+        const events = (list || [])
+            .filter(
+                (_) =>
+                    (_.permission !== 'private' ||
+                        currentUser()?.email === _.creator ||
+                        currentUser()?.email === _.host) &&
+                    _.extension_data.shared_event,
+            )
+            .sort((a, b) => a.date - b.date);
+        this._events.set(events);
+        const tags = events
+            .map((event) => event.extension_data.tags || [])
+            .flat();
+        this._tag_list.set(unique(tags));
     }
 
     /** Load the events of the selected period again */
     public reload() {
-        this._options.update((options) => ({ ...options }));
+        this._reload.update((count) => count + 1);
     }
 
     public setOptions(options: Partial<GroupEventOptions>) {

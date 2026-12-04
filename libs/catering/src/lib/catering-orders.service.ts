@@ -119,8 +119,10 @@ export class CateringOrdersService extends AsyncHandler {
     private _orders = signal<CateringOrder[]>([]);
     private _load_error = signal<boolean>(false);
     private _last_updated = signal<number>(0);
-    /** ID of the latest load request. Older responses are discarded. */
-    private _load_id = 0;
+    /** ID of the active building. A refresh of it does not load again */
+    private readonly _building_id = computed(
+        () => this._org.active_building()?.id,
+    );
     /** Query and building of the orders currently in the list */
     private _loaded_key = '';
     /** Only the filters that need new data from the server */
@@ -214,12 +216,17 @@ export class CateringOrdersService extends AsyncHandler {
     constructor() {
         super();
         this._space_pipe.org = this._org;
-        effect(() => {
-            const building = this._org.active_building();
+        // A new query or poll aborts the load before it
+        effect((on_cleanup) => {
+            const building_id = this._building_id();
             const query = this._query();
             this._poll();
-            if (!building?.id) return;
-            untracked(() => this._loadOrders(query, building.id));
+            if (!building_id) return;
+            const controller = new AbortController();
+            on_cleanup(() => controller.abort());
+            untracked(() =>
+                this._loadOrders(query, building_id, controller.signal),
+            );
         });
         // Lock the caterer filter when the user has one caterer or none
         effect(() => {
@@ -344,16 +351,19 @@ export class CateringOrdersService extends AsyncHandler {
         return booking;
     }
 
-    private async _loadOrders(query: CateringOrderQuery, building_id: string) {
-        const load_id = ++this._load_id;
+    private async _loadOrders(
+        query: CateringOrderQuery,
+        building_id: string,
+        signal: AbortSignal,
+    ) {
         const day = format(query.date || Date.now(), 'yyyy-MM-dd');
         const key = `${building_id}|${day}|${(query.zones || []).join()}`;
         this._loading.set(true);
         try {
             const orders = this.using_bookings
-                ? await this._loadBookingOrders(query)
-                : await this._loadEmbeddedOrders(query);
-            if (load_id !== this._load_id) return;
+                ? await this._loadBookingOrders(query, signal)
+                : await this._loadEmbeddedOrders(query, signal);
+            if (signal.aborted) return;
             const next = unique(
                 orders.filter(
                     (o) => format(o.deliver_at, 'yyyy-MM-dd') === day,
@@ -371,17 +381,20 @@ export class CateringOrdersService extends AsyncHandler {
             this._load_error.set(false);
             this._last_updated.set(Date.now());
         } catch (error) {
-            if (load_id !== this._load_id) return;
+            if (signal.aborted) return;
             log('Catering', 'Failed to load catering orders', error, 'error');
             // Keep the old list only when it is for the same day and zones
             if (this._loaded_key !== key) this._orders.set([]);
             this._load_error.set(true);
         } finally {
-            if (load_id === this._load_id) this._loading.set(false);
+            if (!signal.aborted) this._loading.set(false);
         }
     }
 
-    private async _loadEmbeddedOrders({ date, zones }: CateringOrderQuery) {
+    private async _loadEmbeddedOrders(
+        { date, zones }: CateringOrderQuery,
+        signal: AbortSignal,
+    ) {
         const start = getUnixTime(startOfDay(date || Date.now()));
         const end = getUnixTime(endOfDay(date || Date.now()));
         if (!zones?.length) {
@@ -389,11 +402,14 @@ export class CateringOrdersService extends AsyncHandler {
                 ? [this._org.region?.id]
                 : [this._org.building?.id];
         }
-        const events = await queryEventsOrThrow({
-            zone_ids: (zones || []).join(','),
-            period_start: start,
-            period_end: end,
-        });
+        const events = await queryEventsOrThrow(
+            {
+                zone_ids: (zones || []).join(','),
+                period_start: start,
+                period_end: end,
+            },
+            { signal },
+        );
         const orders = flatten(
             events.map((event) =>
                 event.valid_catering.map(
@@ -405,7 +421,10 @@ export class CateringOrdersService extends AsyncHandler {
         return orders;
     }
 
-    private async _loadBookingOrders({ date, zones }: CateringOrderQuery) {
+    private async _loadBookingOrders(
+        { date, zones }: CateringOrderQuery,
+        signal: AbortSignal,
+    ) {
         const start = getUnixTime(startOfDay(date || Date.now()));
         const end = getUnixTime(endOfDay(date || Date.now()));
         if (!zones?.length) {
@@ -413,12 +432,15 @@ export class CateringOrdersService extends AsyncHandler {
                 ? [this._org.region.id]
                 : [this._org.building.id];
         }
-        const bookings = await queryBookingsOrThrow({
-            type: 'catering-order',
-            zones: (zones || []).join(','),
-            period_start: start,
-            period_end: end,
-        });
+        const bookings = await queryBookingsOrThrow(
+            {
+                type: 'catering-order',
+                zones: (zones || []).join(','),
+                period_start: start,
+                period_end: end,
+            },
+            { signal },
+        );
         const orders = flatten(
             bookings.map((bkn) => {
                 const order = new CateringOrder({

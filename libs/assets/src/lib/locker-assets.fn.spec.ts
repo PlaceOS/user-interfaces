@@ -204,6 +204,7 @@ describe('[Locker Assets]', () => {
                     zones: ['bld-1'],
                     type_id: 'type-2',
                 }),
+                expect.anything(),
             );
         });
     });

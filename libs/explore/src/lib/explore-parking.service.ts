@@ -16,6 +16,7 @@ import {
     getAllDayTimeRange,
     i18n,
     isWithinBookableHours,
+    jsonEqual,
     notifyError,
     notifySuccess,
     rulesForResource,
@@ -93,7 +94,8 @@ export class ExploreParkingService extends AsyncHandler {
     private _options = signal<ParkingOptions>({});
     private _poll = signal<number>(0);
 
-    private _building = this._org.active_building;
+    /** ID of the active building. A refresh of the same building does not change it */
+    private _building_id = computed(() => this._org.active_building()?.id);
     private _active_levels = this._org.active_levels;
     private _parking_users = this._parking.users;
     private _assigned_space = this._parking.assigned_space;
@@ -109,16 +111,23 @@ export class ExploreParkingService extends AsyncHandler {
     );
 
     private _booking_rules = resource({
-        params: () => this._building() || undefined,
-        loader: ({ params: bld }) => loadBookingRules(bld.id, 'parking'),
+        params: () => this._building_id() || undefined,
+        loader: ({ params: id, abortSignal }) =>
+            loadBookingRules(id, 'parking', { signal: abortSignal }),
     });
     public readonly booking_rules = computed<BookingRuleset[]>(
         () => this._booking_rules.value() ?? [],
     );
 
-    /** List of current bookings for the current map level */
-    private _events = resource({
-        params: () => ({
+    /** Params of the booking list. Unrelated option changes do not reload it */
+    private readonly _events_params = computed<
+        Pick<ParkingOptions, 'date' | 'all_day' | 'duration'> & {
+            is_public: boolean;
+            level_id?: string;
+            poll: number;
+        }
+    >(
+        () => ({
             is_public: this._state.options().is_public,
             level_id: this._state.level()?.id,
             date: this._options().date,
@@ -126,8 +135,14 @@ export class ExploreParkingService extends AsyncHandler {
             duration: this._options().duration,
             poll: this._poll(),
         }),
+        { equal: jsonEqual },
+    );
+    /** List of current bookings for the current map level */
+    private _events = resource({
+        params: () => this._events_params(),
         loader: ({
             params: { is_public, level_id, date, all_day, duration },
+            abortSignal,
         }) => {
             if (is_public || !level_id) return Promise.resolve([]);
             const time = date ?? Date.now();
@@ -142,45 +157,65 @@ export class ExploreParkingService extends AsyncHandler {
             const end = all_day
                 ? day.date_end
                 : addMinutes(time, duration || 30);
-            return queryAllBookings({
-                period_start: getUnixTime(start),
-                period_end: getUnixTime(end),
-                type: 'parking',
-                zones: level_id,
-                rejected: false,
-            }).catch(() => []);
+            return queryAllBookings(
+                {
+                    period_start: getUnixTime(start),
+                    period_end: getUnixTime(end),
+                    type: 'parking',
+                    zones: level_id,
+                    rejected: false,
+                },
+                { signal: abortSignal },
+            ).catch(() => []);
         },
     });
     /** List of current bookings for the current map level */
     public readonly events = computed(() => this._events.value() ?? []);
 
-    /** Any event that the selected user has for the current date */
-    private _user_events = resource({
-        params: () => ({
+    /** Params of the user bookings. Unrelated option changes do not reload it */
+    private readonly _user_events_params = computed<
+        Pick<ParkingOptions, 'date' | 'user'>
+    >(
+        () => ({
             date: this._options().date,
             user: this._options().user,
         }),
-        loader: ({ params: { date, user } }) =>
-            queryBookings({
-                period_start: getUnixTime(startOfDay(date || Date.now())),
-                period_end: getUnixTime(endOfDay(date || Date.now())),
-                type: 'parking',
-                email: user || currentUser()?.email,
-            }).catch(() => []),
+        { equal: jsonEqual },
+    );
+    /** Any event that the selected user has for the current date */
+    private _user_events = resource({
+        params: () => this._user_events_params(),
+        loader: ({ params: { date, user }, abortSignal }) =>
+            queryBookings(
+                {
+                    period_start: getUnixTime(startOfDay(date || Date.now())),
+                    period_end: getUnixTime(endOfDay(date || Date.now())),
+                    type: 'parking',
+                    email: user || currentUser()?.email,
+                },
+                { signal: abortSignal },
+            ).catch(() => []),
     });
     /** Any event that the selected user has for the current date */
     public readonly user_events = computed(
         () => this._user_events.value() ?? [],
     );
 
-    /** List of parking spaces for the active building */
-    private _spaces = resource({
-        params: () => {
+    /** IDs of the parking levels. A level list refresh does not reload the spaces */
+    private readonly _spaces_params = computed<string[] | undefined>(
+        () => {
             const levels = this.levels();
             return levels.length ? levels.map((l) => l.id) : undefined;
         },
-        loader: ({ params: zones }) =>
-            queryParkingSpacesForZones(zones).catch(() => [] as ParkingSpace[]),
+        { equal: jsonEqual },
+    );
+    /** List of parking spaces for the active building */
+    private _spaces = resource({
+        params: () => this._spaces_params(),
+        loader: ({ params: zones, abortSignal }) =>
+            queryParkingSpacesForZones(zones, { signal: abortSignal }).catch(
+                () => [] as ParkingSpace[],
+            ),
     });
     /** List of parking spaces for the active building */
     public readonly spaces = computed<ParkingSpace[]>(

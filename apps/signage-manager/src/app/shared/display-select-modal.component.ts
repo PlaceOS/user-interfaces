@@ -54,7 +54,8 @@ export class DisplaySelectModalComponent {
     private readonly _display_service = inject(SignageDisplayService);
 
     public readonly list = new PagedSearch<System>(
-        (search) => this._display_service.queryDisplays(search),
+        (search, signal) =>
+            this._display_service.queryDisplays(search, { signal }),
         byDisplayName,
     );
 }

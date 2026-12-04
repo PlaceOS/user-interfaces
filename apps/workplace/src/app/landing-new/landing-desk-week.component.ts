@@ -19,6 +19,7 @@ import {
     AsyncHandler,
     Booking,
     i18n,
+    jsonEqual,
     OrganisationService,
     settingSignal,
     SettingsService,
@@ -507,21 +508,32 @@ export class LandingDeskWeekComponent
         this._weekHasBookableDay(this._nextMonday().valueOf()),
     );
 
-    private readonly _desk_bookings_resource = resource({
-        params: () => ({
-            date: this.selected_date(),
-            week_start: this.offset_weekday(),
-        }),
-        loader: ({ params: { date, week_start } }) => {
-            const start = startOfWeek(date, { weekStartsOn: week_start });
-            const end = endOfWeek(date, { weekStartsOn: week_start });
-            return queryBookingsOrThrow({
-                period_start: getUnixTime(start),
-                period_end: getUnixTime(end),
-                type: 'desk',
-                include_checked_out: true,
-            });
+    /** Period of the selected week. A new date in the same week does not change it */
+    private readonly _week_period = computed<{
+        period_start: number;
+        period_end: number;
+    }>(
+        () => {
+            const date = this.selected_date();
+            const week_start = this.offset_weekday();
+            return {
+                period_start: getUnixTime(
+                    startOfWeek(date, { weekStartsOn: week_start }),
+                ),
+                period_end: getUnixTime(
+                    endOfWeek(date, { weekStartsOn: week_start }),
+                ),
+            };
         },
+        { equal: jsonEqual },
+    );
+    private readonly _desk_bookings_resource = resource({
+        params: this._week_period,
+        loader: ({ params, abortSignal }) =>
+            queryBookingsOrThrow(
+                { ...params, type: 'desk', include_checked_out: true },
+                { signal: abortSignal },
+            ),
     });
 
     public readonly desk_bookings = computed(() =>

@@ -140,15 +140,20 @@ export class PlaylistApproveModalComponent {
     // must see the changes, so a failed load blocks approval.
     private readonly _playlist_versions = resource({
         params: () => this._data?.playlist?.id || '',
-        loader: async ({ params }) => {
+        loader: async ({ params, abortSignal }) => {
             if (!params) return [];
             this.loading.set(i18n('SIGNAGE_MANAGER.LOADING_VERSIONS'));
             try {
-                return await loadPlaylistApprovalVersions(params);
+                return await loadPlaylistApprovalVersions(params, {
+                    signal: abortSignal,
+                });
             } catch (error) {
-                notifyError(
-                    i18n('SIGNAGE_MANAGER.PLAYLIST_VERSIONS_LOAD_ERROR'),
-                );
+                // A closed modal cancels the load. That is not an error.
+                if (!abortSignal.aborted) {
+                    notifyError(
+                        i18n('SIGNAGE_MANAGER.PLAYLIST_VERSIONS_LOAD_ERROR'),
+                    );
+                }
                 throw error;
             } finally {
                 this.loading.set('');

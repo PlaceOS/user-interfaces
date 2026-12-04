@@ -6,6 +6,7 @@ import {
     GuestUser,
     isJsonRecord,
     jsonRecord,
+    type RequestOptions,
     toJsonValue,
 } from '@placeos/common';
 import { type JsonValue } from '@placeos/ts-client';
@@ -166,8 +167,9 @@ function withAppVersion<T extends { extension_data?: Record<string, unknown> }>(
  */
 export async function queryEvents(
     q: CalendarEventQueryParams,
+    options: RequestOptions = {},
 ): Promise<CalendarEvent[]> {
-    return queryEventsOrThrow(q).catch(() => []);
+    return queryEventsOrThrow(q, options).catch(() => []);
 }
 
 /**
@@ -177,8 +179,9 @@ export async function queryEvents(
  */
 export async function queryEventsOrThrow(
     q: CalendarEventQueryParams,
+    options: RequestOptions = {},
 ): Promise<CalendarEvent[]> {
-    return (await queryEventListOrThrow(q)).events;
+    return (await queryEventListOrThrow(q, options)).events;
 }
 
 /** Events from a list request, with the calendars that did not load */
@@ -197,8 +200,11 @@ export interface CalendarEventList {
  */
 export async function queryEventListOrThrow(
     q: CalendarEventQueryParams,
+    options: RequestOptions = {},
 ): Promise<CalendarEventList> {
-    const result = await events.query(eventQuery(q));
+    const result = await events.query(eventQuery(q), {
+        signal: options.signal,
+    });
     if (result.ok === false) throw new CallFailed(result.error);
     const issues = result.value.headers.get('x-calendar-issue') || '';
     return {
@@ -212,17 +218,21 @@ export async function queryEventListOrThrow(
 
 export async function queryEventHistory(
     q: CalendarEventHistoryQueryParams,
+    options: RequestOptions = {},
 ): Promise<CalendarEventChange[]> {
     try {
         const list = await events
-            .history({
-                period_start: q.period_start,
-                period_end: q.period_end,
-                zone_ids: q.zone_ids,
-                system_ids: q.system_ids,
-                calendars: q.calendars,
-                ical_uid: q.ical_uid,
-            })
+            .history(
+                {
+                    period_start: q.period_start,
+                    period_end: q.period_end,
+                    zone_ids: q.zone_ids,
+                    system_ids: q.system_ids,
+                    calendars: q.calendars,
+                    ical_uid: q.ical_uid,
+                },
+                { signal: options.signal },
+            )
             .then(orThrow);
         // A history entry does not change after it is made, so the API
         // sends only `created_at`
@@ -505,23 +515,31 @@ export async function querySpaceAvailability(
     ignore?: string | string[],
     type?: unknown,
     ignore_period: [number, number] = [0, 0],
+    options: RequestOptions = {},
 ): Promise<boolean[]> {
     const end = addMinutes(start, duration).valueOf();
     const ignore_ids = [ignore ?? []]
         .flat()
         .filter((id) => id_list.includes(id));
     const [spaces, ignore_check] = await Promise.all([
-        queryCalendarAvailability({
-            system_ids: id_list.join(),
-            period_start: getUnixTime(start),
-            period_end: getUnixTime(end),
-        }).catch(() => []),
+        queryCalendarAvailability(
+            {
+                system_ids: id_list.join(),
+                period_start: getUnixTime(start),
+                period_end: getUnixTime(end),
+            },
+            options,
+        ).catch(() => []),
         ignore_ids.length
-            ? querySpaceFreeBusy({
-                  period_start: getUnixTime(start),
-                  period_end: getUnixTime(end),
-                  system_ids: ignore_ids.join(),
-              })
+            ? querySpaceFreeBusy(
+                  {
+                      period_start: getUnixTime(start),
+                      period_end: getUnixTime(end),
+                      system_ids: ignore_ids.join(),
+                  },
+                  undefined,
+                  options,
+              )
             : Promise.resolve([]),
     ]);
     const short_list = id_list.map(

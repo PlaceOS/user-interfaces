@@ -140,10 +140,13 @@ describe('MapManagementService', () => {
                 tags: ['level'],
             }),
         );
-        expect(ts_client.metadata.show).toHaveBeenCalledWith({
-            id: 'l1',
-            name: MAP_HISTORY_KEY,
-        });
+        expect(ts_client.metadata.show).toHaveBeenCalledWith(
+            {
+                id: 'l1',
+                name: MAP_HISTORY_KEY,
+            },
+            expect.anything(),
+        );
         const [{ id: metadata_id, body: metadata }] = vi.mocked(
             ts_client.metadata.update,
         ).mock.calls[0] as any[];

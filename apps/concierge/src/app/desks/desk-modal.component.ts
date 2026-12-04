@@ -7,6 +7,7 @@ import {
     OnInit,
     output,
     signal,
+    untracked,
 } from '@angular/core';
 import { form, FormField, required } from '@angular/forms/signals';
 import { queryBookings } from '@placeos/bookings';
@@ -412,29 +413,39 @@ export class DeskModalComponent implements OnInit {
                 id: `desk-${randomString(3, CHARS)}_${randomString(5, CHARS)}`,
             }));
         }
-        effect(() => this._checkFutureBookings(this._assigned_email()));
+        effect((on_cleanup) => {
+            const email = this._assigned_email();
+            const controller = new AbortController();
+            on_cleanup(() => controller.abort());
+            untracked(() =>
+                this._checkFutureBookings(email, controller.signal),
+            );
+        });
     }
 
     /**
      * Warn when the assigned user already has upcoming desk bookings. The
      * desk being edited is excluded so its own assignment booking does not
-     * trigger the warning.
+     * trigger the warning. `signal` cancels the query when the email changes.
      */
-    private async _checkFutureBookings(email: string) {
+    private async _checkFutureBookings(email: string, signal: AbortSignal) {
         if (!email) {
             this.future_bookings.set([]);
             return;
         }
         const now = Date.now();
-        const bookings = await queryBookings({
-            period_start: getUnixTime(now),
-            period_end: getUnixTime(addMonths(now, 12)),
-            type: 'desk',
-            email,
-            include_checked_out: true,
-        });
+        const bookings = await queryBookings(
+            {
+                period_start: getUnixTime(now),
+                period_end: getUnixTime(addMonths(now, 12)),
+                type: 'desk',
+                email,
+                include_checked_out: true,
+            },
+            { signal },
+        );
         // Selection changed while the query was in flight; ignore stale result
-        if (this._assigned_email() !== email) return;
+        if (signal.aborted || this._assigned_email() !== email) return;
         this.future_bookings.set(
             bookings.filter((booking) => booking.asset_id !== this.id),
         );

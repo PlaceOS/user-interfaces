@@ -17,6 +17,7 @@ import {
     notifySuccess,
     notifyWarn,
     OrganisationService,
+    type RequestOptions,
     withTimeout,
 } from '@placeos/common';
 import { openConfirmModal } from '@placeos/components';
@@ -173,7 +174,10 @@ export class SignagePlaylistService {
             }
             this._playlist_list.reset(
                 initialised && can_query
-                    ? playlist_v7.query(query_params).then(orThrowPage)
+                    ? (signal) =>
+                          playlist_v7
+                              .query(query_params, { signal })
+                              .then(orThrowPage)
                     : null,
             );
         });
@@ -214,13 +218,19 @@ export class SignagePlaylistService {
         }
     }
 
-    public queryPlaylists(search = ''): QueryResponse<Playlist> | null {
+    public queryPlaylists(
+        search = '',
+        options: RequestOptions = {},
+    ): QueryResponse<Playlist> | null {
         if (!this._context.canQueryLists()) return null;
         return playlist_v7
-            .query({
-                ...this._context.groupQueryParams({ limit: PAGE_SIZE }),
-                ...searchParam(search),
-            })
+            .query(
+                {
+                    ...this._context.groupQueryParams({ limit: PAGE_SIZE }),
+                    ...searchParam(search),
+                },
+                options,
+            )
             .then(orThrowPage);
     }
 
@@ -390,6 +400,8 @@ export class SignagePlaylistService {
         {},
     );
     private _playlists_by_id_key = '';
+    // Cancels the fetches by id when the group or the data changes
+    private _playlists_by_id_controller = new AbortController();
     // Playlist ids of the views that resolve playlists by id
     private readonly _tracked_ids = signal<(() => readonly string[])[]>([]);
     private readonly _load_tracked_playlists = effect(() => {
@@ -402,7 +414,10 @@ export class SignagePlaylistService {
             if (key !== this._playlists_by_id_key) {
                 this._playlists_by_id_key = key;
                 this._playlists_by_id.set({});
+                this._playlists_by_id_controller.abort();
+                this._playlists_by_id_controller = new AbortController();
             }
+            const { signal } = this._playlists_by_id_controller;
             const known = this._playlists_by_id();
             const missing = [...new Set(ids)].filter(
                 (id) => !cache[id] && !(id in known),
@@ -414,7 +429,7 @@ export class SignagePlaylistService {
             }));
             for (const id of missing) {
                 playlist_v7
-                    .show({ id })
+                    .show({ id }, { signal })
                     .then(orThrow)
                     .then((playlist) => {
                         if (key !== this._playlists_by_id_key) return;
@@ -463,11 +478,11 @@ export class SignagePlaylistService {
             playlist_id: this._selected_playlist_id(),
             playlist_change: this._playlist_change(),
         }),
-        loader: async ({ params }) => {
+        loader: async ({ params, abortSignal }) => {
             const { playlist_id } = params;
             if (!playlist_id) return null as PlaylistRevision | null;
             const result = await playlist_v7
-                .media({ id: playlist_id })
+                .media({ id: playlist_id }, { signal: abortSignal })
                 .then(orThrow);
             this._setPlaylistMediaState(playlist_id, result.items || [], {
                 approved: result.approved,

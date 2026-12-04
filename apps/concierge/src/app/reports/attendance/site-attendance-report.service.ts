@@ -149,8 +149,8 @@ export class SiteAttendanceReportService {
         zones: [],
     });
     private _report = signal<SiteAttendanceReport>(EMPTY_REPORT);
-    /** Token used to discard responses from superseded report loads */
-    private _load_token = 0;
+    /** Cancels the requests of a superseded report load */
+    private _load_controller?: AbortController;
 
     public readonly loading = this._loading.asReadonly();
     public readonly options = this._options.asReadonly();
@@ -159,7 +159,7 @@ export class SiteAttendanceReportService {
     public setOptions(options: Partial<ReportOptions>) {
         // Cancel any in-flight load when the options change. The cancelled
         // load exits early, so clear its loading state here.
-        this._load_token++;
+        this._load_controller?.abort();
         this._loading.set(false);
         this._options.set({ ...this._options(), ...options });
     }
@@ -180,7 +180,10 @@ export class SiteAttendanceReportService {
             ...query,
             include_checked_out: true,
         };
-        const token = ++this._load_token;
+        this._load_controller?.abort();
+        const controller = new AbortController();
+        this._load_controller = controller;
+        const { signal } = controller;
         this._loading.set(true);
         try {
             const [
@@ -195,63 +198,76 @@ export class SiteAttendanceReportService {
                 locker_count,
             ] = await Promise.all([
                 enabled.events
-                    ? queryAllEvents({
-                          ...query,
-                          zone_ids: booking_zones,
-                          limit: 200,
-                      }).catch(() => {
+                    ? queryAllEvents(
+                          { ...query, zone_ids: booking_zones, limit: 200 },
+                          { signal },
+                      ).catch(() => {
                           // The events are too many to load
-                          notifyError(i18n('COMMON.LOAD_ERROR'));
+                          if (!signal.aborted) {
+                              notifyError(i18n('COMMON.LOAD_ERROR'));
+                          }
                           return [] as CalendarEvent[];
                       })
                     : Promise.resolve([]),
                 enabled.desks
-                    ? queryAllBookings({
-                          ...bookings_query,
-                          zones: booking_zones,
-                          type: 'desk',
-                          limit: 200,
-                      }).catch(() => [])
+                    ? queryAllBookings(
+                          {
+                              ...bookings_query,
+                              zones: booking_zones,
+                              type: 'desk',
+                              limit: 200,
+                          },
+                          { signal },
+                      ).catch(() => [])
                     : Promise.resolve([]),
                 enabled.parking
-                    ? queryAllBookings({
-                          ...bookings_query,
-                          zones: booking_zones,
-                          type: 'parking',
-                          limit: 200,
-                      }).catch(() => [])
+                    ? queryAllBookings(
+                          {
+                              ...bookings_query,
+                              zones: booking_zones,
+                              type: 'parking',
+                              limit: 200,
+                          },
+                          { signal },
+                      ).catch(() => [])
                     : Promise.resolve([]),
                 enabled.lockers
-                    ? queryAllBookings({
-                          ...bookings_query,
-                          zones: booking_zones,
-                          type: 'locker',
-                          limit: 200,
-                      }).catch(() => [])
+                    ? queryAllBookings(
+                          {
+                              ...bookings_query,
+                              zones: booking_zones,
+                              type: 'locker',
+                              limit: 200,
+                          },
+                          { signal },
+                      ).catch(() => [])
                     : Promise.resolve([]),
                 enabled.visitors
-                    ? queryAllBookings({
-                          ...bookings_query,
-                          type: 'visitor',
-                          zones: booking_zones,
-                          limit: 200,
-                      }).catch(() => [])
+                    ? queryAllBookings(
+                          {
+                              ...bookings_query,
+                              type: 'visitor',
+                              zones: booking_zones,
+                              limit: 200,
+                          },
+                          { signal },
+                      ).catch(() => [])
                     : Promise.resolve([]),
                 enabled.events
                     ? this.getRoomCount(space_zones)
                     : Promise.resolve(0),
                 enabled.desks
-                    ? this.getDeskCount(level_ids)
+                    ? this.getDeskCount(level_ids, signal)
                     : Promise.resolve(0),
                 enabled.parking
-                    ? this.getParkingCount(level_ids)
+                    ? this.getParkingCount(level_ids, signal)
                     : Promise.resolve(0),
                 enabled.lockers
-                    ? this.getLockerCount(level_ids)
+                    ? this.getLockerCount(level_ids, signal)
                     : Promise.resolve(0),
             ]);
             // Discard the response if the options changed before it completed
-            if (token !== this._load_token) return;
+            if (signal.aborted) return;
             const report = this.buildReport(
                 {
                     events,
@@ -273,7 +289,7 @@ export class SiteAttendanceReportService {
             }
             this._report.set(report);
         } finally {
-            if (token === this._load_token) this._loading.set(false);
+            if (!signal.aborted) this._loading.set(false);
         }
     }
 
@@ -369,15 +385,15 @@ export class SiteAttendanceReportService {
         return space_ids.size;
     }
 
-    private async getDeskCount(zones: string[]) {
+    private async getDeskCount(zones: string[], signal: AbortSignal) {
         if (!zones.length) return 0;
         const counts = await Promise.all(
             zones.map((zone) =>
                 this._settings.get('app.desks.use_assets')
-                    ? queryDeskAssets(zone)
+                    ? queryDeskAssets(zone, { signal })
                           .then((desks) => desks.length)
                           .catch(() => 0)
-                    : showMetadata(zone, 'desks')
+                    : showMetadata(zone, 'desks', { signal })
                           .then((metadata) => jsonList(metadata.details).length)
                           .catch(() => 0),
             ),
@@ -385,11 +401,11 @@ export class SiteAttendanceReportService {
         return counts.reduce((count, value) => count + value, 0);
     }
 
-    private async getParkingCount(zones: string[]) {
+    private async getParkingCount(zones: string[], signal: AbortSignal) {
         if (!zones.length) return 0;
         const counts = await Promise.all(
             zones.map((zone) =>
-                queryParkingSpaces(zone)
+                queryParkingSpaces(zone, { signal })
                     .then((spaces) => spaces.length || 0)
                     .catch(() => 0),
             ),
@@ -397,11 +413,11 @@ export class SiteAttendanceReportService {
         return counts.reduce((count, value) => count + value, 0);
     }
 
-    private async getLockerCount(zones: string[]) {
+    private async getLockerCount(zones: string[], signal: AbortSignal) {
         if (!zones.length) return 0;
         const counts = await Promise.all(
             zones.map((zone) =>
-                queryLockerAssets(zone)
+                queryLockerAssets(zone, { signal })
                     .then((lockers) => lockers.length || 0)
                     .catch(() => 0),
             ),

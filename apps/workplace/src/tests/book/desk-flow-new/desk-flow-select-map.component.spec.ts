@@ -245,6 +245,7 @@ describe('DeskFlowSelectMapComponent', () => {
                 period_start: date / 1000,
                 period_end: date / 1000 + 3600,
             }),
+            { signal: expect.any(AbortSignal) },
         );
         // Cancelled bookings do not name the desk user
         expect(spectator.component.features()[0].data.user()).toBe('');

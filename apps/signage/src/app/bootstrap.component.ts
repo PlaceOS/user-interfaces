@@ -2,6 +2,7 @@ import {
     Component,
     computed,
     inject,
+    linkedSignal,
     OnInit,
     resource,
     signal,
@@ -219,18 +220,36 @@ export class BootstrapComponent extends AsyncHandler implements OnInit {
     /** Set once a navigation to the player has started */
     private _opening = false;
 
+    /**
+     * Set the first time the picker shows, then stays set. A bootstrapped
+     * player that goes straight to its content does not load the lists.
+     */
+    private readonly _picker_shown = linkedSignal<boolean, boolean>({
+        source: () => !this.loading(),
+        computation: (shown, previous) => shown || !!previous?.value,
+    });
+
     private readonly _displays = resource({
-        params: () => this._org.initialised(),
-        loader: async ({ params: initialised }) => {
+        params: () => this._org.initialised() && this._picker_shown(),
+        loader: async ({ params: initialised, abortSignal }) => {
             if (!initialised) return [] as System[];
             const org_id = this._org.organisation?.id;
             const result = await systems
-                .query({
-                    zone_id: org_id ? [org_id] : undefined,
-                    limit: 500,
-                    fields: ['id', 'name', 'display_name', 'email', 'zones'],
-                    signage: true,
-                })
+                .query(
+                    {
+                        zone_id: org_id ? [org_id] : undefined,
+                        limit: 500,
+                        fields: [
+                            'id',
+                            'name',
+                            'display_name',
+                            'email',
+                            'zones',
+                        ],
+                        signage: true,
+                    },
+                    { signal: abortSignal },
+                )
                 .then(orThrowPage);
             return [...result.data].sort((a, b) =>
                 (a.display_name || a.name).localeCompare(
@@ -241,11 +260,14 @@ export class BootstrapComponent extends AsyncHandler implements OnInit {
     });
 
     private readonly _templates = resource({
-        params: () => this.templates_enabled() && this._org.initialised(),
-        loader: async ({ params: enabled }) => {
+        params: () =>
+            this.templates_enabled() &&
+            this._org.initialised() &&
+            this._picker_shown(),
+        loader: async ({ params: enabled, abortSignal }) => {
             if (!enabled) return [] as SignageTemplate[];
             const result = await signage_templates
-                .query({ limit: 500 })
+                .query({ limit: 500 }, { signal: abortSignal })
                 .then(orThrowPage)
                 .catch(() => ({ data: [] as SignageTemplate[] }));
             return [...result.data].sort((a, b) =>

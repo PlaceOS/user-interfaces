@@ -5,6 +5,13 @@ import { decodeEntityNames } from './decode-entity-names.util';
 /** First page of a paged query, as `orThrowPage` gives it */
 export type QueryResponse<T> = Promise<Page<readonly T[]>>;
 
+/**
+ * Starts the first page of a query, or gives null when there is no query.
+ * `signal` cancels the request. The later pages of a ts-client query use the
+ * same signal.
+ */
+export type QueryLoader<T> = (signal: AbortSignal) => QueryResponse<T> | null;
+
 export interface PagedListOptions<T> {
     /** Order of the loaded items. Without it, items keep their load order. */
     sort?: (a: T, b: T) => number;
@@ -47,6 +54,8 @@ export class PagedList<T extends { id: string }> {
     private _loaded_rows = 0;
     // Whether the next page replaces the loaded items instead of merging
     private _replace = false;
+    // Cancels the requests of the current query when a reset replaces it
+    private _controller?: AbortController;
 
     constructor(private readonly _options: PagedListOptions<T> = {}) {}
 
@@ -57,14 +66,18 @@ export class PagedList<T extends { id: string }> {
 
     /**
      * Start a new query from its first page. A null query clears the list.
+     * Cancels the requests of the old query.
      * @param keep_items Keep the loaded items on screen until the first page
      * replaces them, for a reload of the same query
      */
     public reset(
-        query: QueryResponse<T> | null,
+        load: QueryLoader<T> | null,
         { keep_items = false }: { keep_items?: boolean } = {},
     ) {
         const token = ++this._token;
+        this._controller?.abort();
+        this._controller = new AbortController();
+        const query = load?.(this._controller.signal) ?? null;
         this._next = null;
         this._has_more.set(false);
         this._error.set(false);

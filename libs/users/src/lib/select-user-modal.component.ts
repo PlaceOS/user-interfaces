@@ -90,9 +90,9 @@ export class SelectUserModalComponent {
     private readonly _debounced_search = debounced(this.search, 300);
     private readonly _users = resource({
         params: () => ({ q: this._debounced_search.value() }),
-        loader: ({ params: { q } }) =>
+        loader: ({ params: { q }, abortSignal }) =>
             users
-                .query({ q })
+                .query({ q }, { signal: abortSignal })
                 .then(orThrowPage)
                 .then((o) => o.data.map((u) => new StaffUser(u)))
                 .catch(() => [] as StaffUser[]),

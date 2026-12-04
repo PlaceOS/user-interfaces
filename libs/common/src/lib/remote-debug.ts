@@ -395,13 +395,19 @@ export function remoteDebugMediaUrl(upload_id: string) {
 
 /**
  * Module of the RemoteDebug driver from the `remote_debug` binding of the
- * organisation zone. The bindings are read from the zone, as some apps do
- * not load zone bindings (`dont_load_metadata`). `null` when the zone has no
- * binding, `undefined` when the bindings cannot be read.
+ * organisation zone. It uses the bindings that the org service loaded. It
+ * reads them from the zone when they are empty, as some apps do not load
+ * zone bindings (`dont_load_metadata`). `null` when the zone has no binding,
+ * `undefined` when the bindings cannot be read.
  */
 export async function readRemoteDebugModule(
-    org_id: string,
+    org: OrganisationService,
 ): Promise<ModuleHandle | null | undefined> {
+    const loaded = org.organisation?.bindings;
+    if (loaded && Object.keys(loaded).length) {
+        return remoteDebugModuleFrom(loaded);
+    }
+    const org_id = remoteDebugOrgId(org);
     if (!org_id) return undefined;
     const bindings = await metadata
         .show({ id: org_id, name: 'bindings' })
@@ -410,6 +416,16 @@ export async function readRemoteDebugModule(
         .then((_) => jsonRecord(_?.['bindings']?.details))
         .catch(() => null);
     if (!bindings) return undefined;
+    return remoteDebugModuleFrom(bindings);
+}
+
+/**
+ * Module of the RemoteDebug driver from the bindings of the organisation
+ * zone. `null` when the bindings have no `remote_debug` binding.
+ */
+function remoteDebugModuleFrom(
+    bindings: Record<string, unknown>,
+): ModuleHandle | null {
     const binding = bindings[REMOTE_DEBUG_BINDING];
     const { id, module } = (
         typeof binding === 'string' ? { id: binding } : (binding ?? {})
@@ -679,9 +695,8 @@ export class RemoteDebugService extends AsyncHandler {
     }
 
     /**
-     * Read the `remote_debug` binding of the organisation zone. The service
-     * reads it itself, as some apps do not load zone bindings
-     * (`dont_load_metadata`). Capture continues until a read shows that
+     * Read the `remote_debug` binding of the organisation zone (see
+     * `readRemoteDebugModule`). Capture continues until a read shows that
      * there is no binding. When there is no organisation zone yet, or the
      * read fails, for example after an offline start, the device tries again
      * each minute until a read succeeds.
@@ -689,7 +704,7 @@ export class RemoteDebugService extends AsyncHandler {
     private async _loadBinding() {
         this.clearTimeout('binding');
         const org_id = remoteDebugOrgId(this._org);
-        const mod = await readRemoteDebugModule(org_id);
+        const mod = await readRemoteDebugModule(this._org);
         if (mod === undefined) {
             log(LOG_TAG, `Failed to read the bindings of "${org_id}"`);
             this.timeout(

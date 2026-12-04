@@ -112,6 +112,7 @@ describe('BootstrapComponent', () => {
                 zone_id: ['org-1'],
                 fields: ['id', 'name', 'display_name', 'email', 'zones'],
             }),
+            { signal: expect.any(AbortSignal) },
         );
         expect(spectator.component.displays().map((_) => _.id)).toEqual([
             'display-1',
@@ -167,9 +168,10 @@ describe('BootstrapComponent', () => {
         });
 
         expect(spectator.query('[name="template"]')).not.toBeNull();
-        expect(ts_client.signage_templates.query).toHaveBeenCalledWith({
-            limit: 500,
-        });
+        expect(ts_client.signage_templates.query).toHaveBeenCalledWith(
+            { limit: 500 },
+            { signal: expect.any(AbortSignal) },
+        );
         expect(spectator.component.templates().map((item) => item.id)).toEqual([
             'template-1',
             'template-2',

@@ -137,9 +137,10 @@ describe('ZonesSectionComponent', () => {
         const [component, fixture] = await make(true);
         await fixture.whenStable();
 
-        expect(list_template_mappings).toHaveBeenCalledWith({
-            zone_id: 'target-1',
-        });
+        expect(list_template_mappings).toHaveBeenCalledWith(
+            { zone_id: 'target-1' },
+            { signal: expect.any(AbortSignal) },
+        );
         expect(component.template_count()).toBe(2);
         const element: HTMLElement = fixture.nativeElement;
         const tab = element.querySelector('#zone-templates-tab span');
@@ -154,9 +155,10 @@ describe('ZonesSectionComponent', () => {
         selected_zone.set({ id: 'target-2' });
         list_template_mappings.mockResolvedValue([]);
         await fixture.whenStable();
-        expect(list_template_mappings).toHaveBeenLastCalledWith({
-            zone_id: 'target-2',
-        });
+        expect(list_template_mappings).toHaveBeenLastCalledWith(
+            { zone_id: 'target-2' },
+            { signal: expect.any(AbortSignal) },
+        );
         expect(component.template_count()).toBe(0);
         expect(tab?.textContent?.trim()).toBe('0');
     });

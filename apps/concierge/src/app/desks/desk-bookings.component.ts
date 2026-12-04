@@ -525,7 +525,7 @@ export class DeskBookingsComponent implements OnInit {
     public readonly retryLoad = this.refresh;
 
     public ngOnInit() {
-        this._state.refresh();
+        this._state.refreshLoaded();
     }
 
     public get columns() {

@@ -123,7 +123,8 @@ export class SignageGroupUserSelectModalComponent {
     private readonly _search_debounced = debounced(this.search, 300);
     private readonly _users = resource({
         params: () => this._search_debounced.value() ?? '',
-        loader: ({ params }) => this._group_admin.searchGroupUsers(params),
+        loader: ({ params, abortSignal }) =>
+            this._group_admin.searchGroupUsers(params, { signal: abortSignal }),
     });
     public readonly loading = computed(() => this._users.isLoading());
     /** The search failed. Reading the value of a failed resource throws. */

@@ -133,6 +133,21 @@ describe('SignageContextService group context', () => {
             expect(mediaQueryGroups()).toEqual(['g1']);
         });
 
+        // An admin can query org-wide at once, so without the wait the
+        // lists load for "All groups" first and then for the saved group
+        it('loads the lists of an admin once, for the saved group', async () => {
+            signIn(['placeos_admin']);
+            vi.mocked(groups_v7.query).mockResolvedValue(
+                mockPage({ data: [groupWithId('g1')], total: 1 }) as never,
+            );
+            localStorage.setItem(STORAGE_KEY, 'g1');
+            TestBed.inject(SignageMediaService);
+
+            await settle();
+
+            expect(mediaQueryGroups()).toEqual(['g1']);
+        });
+
         it('sends one set of list queries, all for the new group', async () => {
             localStorage.setItem(STORAGE_KEY, 'g1');
             const service = TestBed.inject(SignageContextService);
@@ -366,9 +381,9 @@ describe('SignageContextService group context', () => {
             expect(signage_plugins.query).not.toHaveBeenCalled();
         });
 
-        // The plugin index takes no group, so the switch loads the
-        // plugins again for the features of the new group
-        it('queries the plugins again after a switch', async () => {
+        // The plugin index takes no group, and the features of the new
+        // group filter the loaded plugins, so a switch sends no request
+        it('does not query the plugins again after a switch', async () => {
             localStorage.setItem(STORAGE_KEY, 'g1');
             const service = TestBed.inject(SignageContextService);
             TestBed.inject(SignagePluginService);
@@ -379,7 +394,7 @@ describe('SignageContextService group context', () => {
             service.setSelectedGroup('g2');
             await settle();
 
-            expect(signage_plugins.query).toHaveBeenCalledTimes(4);
+            expect(signage_plugins.query).toHaveBeenCalledTimes(2);
         });
     });
 

@@ -14,9 +14,10 @@ import {
     ParkingService,
 } from '@placeos/bookings';
 import {
+    jsonEqual,
     OrganisationService,
-    SettingsService,
     settingSignal,
+    SettingsService,
 } from '@placeos/common';
 import {
     FormFieldComponent,
@@ -296,10 +297,19 @@ export class ParkingSearchComponent {
         () => !!this._form.loading() || this._outlook.loading(),
     );
 
-    private readonly _window = computed(() => {
-        const event = this._outlook.event();
-        return event ? bookingWindow(event, this.link.resource) : null;
-    });
+    /**
+     * Booking time of the Outlook event. A refresh that reads the same time
+     * does not make a new value, so the space search does not run again.
+     */
+    private readonly _window = computed<ReturnType<
+        typeof bookingWindow
+    > | null>(
+        () => {
+            const event = this._outlook.event();
+            return event ? bookingWindow(event, this.link.resource) : null;
+        },
+        { equal: jsonEqual },
+    );
     public readonly window_error = computed(() => this._window()?.reason || '');
     public readonly all_day_unknown = computed(
         () => this._outlook.event()?.all_day === null,

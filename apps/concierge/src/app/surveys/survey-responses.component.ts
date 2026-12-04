@@ -234,7 +234,7 @@ export class SurveyResponsesComponent extends AsyncHandler implements OnInit {
     private readonly _answers = resource({
         params: () => ({ survey: this.survey(), options: this.options() }),
         defaultValue: [] as SurveyAnswer[],
-        loader: async ({ params: { survey, options } }) => {
+        loader: async ({ params: { survey, options }, abortSignal }) => {
             if (!survey) return [];
             const q: any = { survey_id: survey.id };
             if (options.start || options.end) {
@@ -247,13 +247,13 @@ export class SurveyResponsesComponent extends AsyncHandler implements OnInit {
             }
             let failed = false;
             const answers = await surveys_answers
-                .query(q)
+                .query(q, { signal: abortSignal })
                 .then(orThrow)
                 .catch(() => {
                     failed = true;
                     return [] as SurveyAnswer[];
                 });
-            this.load_error.set(failed);
+            if (!abortSignal.aborted) this.load_error.set(failed);
             return answers;
         },
     });

@@ -26,7 +26,7 @@ describe('LockersComponent', () => {
         };
         state = {
             loading: signal(''),
-            refresh: vi.fn(),
+            refreshLoaded: vi.fn(),
         };
         spectator = createComponent({
             providers: [
@@ -40,8 +40,8 @@ describe('LockersComponent', () => {
         expect(spectator.component.path()).toBe('events');
     });
 
-    it('should refresh locker state on init', () => {
+    it('should refresh the locker bookings of an earlier visit on init', () => {
         spectator.component.ngOnInit();
-        expect(state.refresh).toHaveBeenCalledTimes(1);
+        expect(state.refreshLoaded).toHaveBeenCalledTimes(1);
     });
 });

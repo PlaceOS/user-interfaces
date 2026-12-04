@@ -1,12 +1,11 @@
 import { Dialog } from '@angular/cdk/dialog';
-import { effect, inject, Injectable, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import {
     AsyncHandler,
     deleteShortURL,
     getShortUrlQRCode,
     i18n,
     notifySuccess,
-    OrganisationService,
     ShortURL,
 } from '@placeos/common';
 import { queryAllShortURLs } from '../query-all-pages';
@@ -21,7 +20,6 @@ export interface UrlListOptions {
     providedIn: 'root',
 })
 export class UrlManagementService extends AsyncHandler {
-    private _org = inject(OrganisationService);
     private _dialog = inject(Dialog);
 
     private readonly _change = signal(0);
@@ -31,11 +29,15 @@ export class UrlManagementService extends AsyncHandler {
     /** Cache of loaded QR code object URLs, keyed by short URL id */
     public readonly qr_codes = signal<Record<string, string>>({});
 
+    /** Search text of the list. The list does not depend on the building. */
+    private readonly _search = computed(() => this.options().search);
+    /** Cancels the list load that is in progress */
+    private _load_controller?: AbortController;
+
     constructor() {
         super();
         effect(() => {
-            this._org.active_building();
-            const { search } = this.options();
+            const search = this._search();
             this._change();
             this.timeout('load', () => this._load(search), 300);
         });
@@ -90,8 +92,20 @@ export class UrlManagementService extends AsyncHandler {
         }));
     }
 
+    /** Load the list. A new load cancels the load in progress. */
     private async _load(search?: string) {
-        const list = await queryAllShortURLs({ q: search, limit: 200 });
+        this._load_controller?.abort();
+        const controller = new AbortController();
+        this._load_controller = controller;
+        const list = await queryAllShortURLs(
+            { q: search, limit: 200 },
+            { signal: controller.signal },
+        ).catch((e) => {
+            // A cancelled load is not an error
+            if (controller.signal.aborted) return null;
+            throw e;
+        });
+        if (!list) return;
         this.url_list.set(list);
         for (const item of list) {
             this.loadQrCode(item);

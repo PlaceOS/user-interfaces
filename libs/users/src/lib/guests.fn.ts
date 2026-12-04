@@ -3,6 +3,7 @@ import {
     GuestUser,
     placeFetchJson,
     toQueryString,
+    type RequestOptions,
 } from '@placeos/common';
 
 /*
@@ -21,10 +22,14 @@ const patch = <T>(path: string, body: unknown) =>
  * Search guests
  * @param q Search string for filtering guests
  */
-export async function searchGuests(q: string): Promise<GuestUser[]> {
+export async function searchGuests(
+    q: string,
+    options: RequestOptions = {},
+): Promise<GuestUser[]> {
     const query = toQueryString({ q });
-    const list = await get<Partial<GuestUser>[]>(
+    const list = await placeFetchJson<Partial<GuestUser>[]>(
         `${GUEST_ENDPOINT}${q ? '?' + query : ''}`,
+        { signal: options.signal },
     );
     return list.map((item) => new GuestUser(item));
 }

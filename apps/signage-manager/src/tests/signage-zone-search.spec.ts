@@ -122,6 +122,7 @@ describe('SignageZoneService zone search', () => {
         expect(service.signage_zone_count()).toBe(7);
         expect(zones.query).toHaveBeenCalledWith(
             expect.objectContaining({ tags: ['signage'] }),
+            { signal: expect.any(AbortSignal) },
         );
     });
 

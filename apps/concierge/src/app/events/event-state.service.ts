@@ -81,10 +81,17 @@ export class EventStateService extends AsyncHandler {
         return map;
     });
 
+    /** Id of the active building. Changes only when the id changes. */
+    private readonly _building_id = computed(
+        () => this._org.active_building()?.id,
+    );
+    /** Cancels the events load that is in progress */
+    private _load_controller?: AbortController;
+
     constructor() {
         super();
         effect(() => {
-            const bld = this._org.active_building();
+            const bld = this._building_id();
             const range = this._range();
             this._changed();
             this._poll();
@@ -93,22 +100,32 @@ export class EventStateService extends AsyncHandler {
         });
     }
 
+    /** Load the events. A new load cancels the load in progress. */
     private async _load(range: Pick<GroupEventOptions, 'date' | 'end'>) {
         // The events list sets the period range. Wait for it.
         if (!range.date) return;
+        this._load_controller?.abort();
+        const controller = new AbortController();
+        this._load_controller = controller;
+        const { signal } = controller;
         this.loading.set(i18n('APP.CONCIERGE.EVENTS_LOADING'));
         try {
-            const list = await queryEventsOrThrow({
-                period_start: getUnixTime(startOfDay(range.date)),
-                period_end: getUnixTime(endOfDay(range.end || range.date)),
-                calendars: this.calendar,
-            });
+            const list = await queryEventsOrThrow(
+                {
+                    period_start: getUnixTime(startOfDay(range.date)),
+                    period_end: getUnixTime(endOfDay(range.end || range.date)),
+                    calendars: this.calendar,
+                },
+                { signal },
+            );
+            if (signal.aborted) return;
             this._events.set(
                 list
                     .filter((_) => _.extension_data?.shared_event)
                     .sort((a, b) => a.date - b.date),
             );
         } catch (e) {
+            if (signal.aborted) return;
             // An empty list with an error, so a failed load does not look like no events
             this._events.set([]);
             notifyError(
@@ -117,7 +134,8 @@ export class EventStateService extends AsyncHandler {
                 }),
             );
         } finally {
-            this.loading.set('');
+            // A newer load owns the loading state
+            if (!signal.aborted) this.loading.set('');
         }
     }
 

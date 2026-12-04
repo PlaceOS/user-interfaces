@@ -1,4 +1,4 @@
-import { type JsonValue, metadata } from '@placeos/ts-client';
+import { type CallOptions, type JsonValue, metadata } from '@placeos/ts-client';
 import { orThrow } from '@placeos/ts-client/compat';
 import { NavLevel } from './route';
 import { LevelNavData, parseLevelNavData, WAYFINDING_METADATA } from './types';
@@ -10,13 +10,18 @@ export interface LoadedNavLevel extends NavLevel {
 
 /**
  * Wayfinding data of every level of a building that has it, in one request.
- * Levels with data that does not parse are left out.
+ * Levels with data that does not parse are left out. `options.signal`
+ * aborts the request.
  */
 export async function loadBuildingNav(
     building_id: string,
+    options: Pick<CallOptions, 'signal'> = {},
 ): Promise<LoadedNavLevel[]> {
     const items = await metadata
-        .childrenMetadata({ id: building_id, name: WAYFINDING_METADATA })
+        .childrenMetadata(
+            { id: building_id, name: WAYFINDING_METADATA },
+            { signal: options.signal },
+        )
         .then(orThrow);
     const levels: LoadedNavLevel[] = [];
     for (const item of items) {

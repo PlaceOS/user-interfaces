@@ -961,10 +961,13 @@ describe('EventFormService', () => {
 
             await vi.waitFor(() => {
                 TestBed.tick();
-                expect(ts_client.metadata.show).toHaveBeenCalledWith({
-                    id: 'bld-1',
-                    name: 'room_booking_rules',
-                });
+                expect(ts_client.metadata.show).toHaveBeenCalledWith(
+                    {
+                        id: 'bld-1',
+                        name: 'room_booking_rules',
+                    },
+                    { signal: expect.any(AbortSignal) },
+                );
             });
         });
 
@@ -1983,6 +1986,7 @@ describe('EventFormService', () => {
             expect.objectContaining({
                 zone_id: 'org-1,reg-1,bld-1',
             }),
+            expect.anything(),
         );
         expect(createdBookings()).toContainEqual(
             expect.objectContaining({

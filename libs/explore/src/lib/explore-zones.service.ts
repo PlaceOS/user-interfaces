@@ -76,6 +76,8 @@ export class ExploreZonesService extends AsyncHandler {
     private readonly _org = inject(OrganisationService);
     private readonly _settings = inject(SettingsService);
     private readonly _injector = inject(Injector);
+    /** Aborts the map region requests when the service is destroyed */
+    private readonly _abort = new AbortController();
 
     private _count_key: Record<string, string> = {};
     private _location: Record<string, Point | null> = {};
@@ -108,21 +110,28 @@ export class ExploreZonesService extends AsyncHandler {
         this.init();
     }
 
+    public override ngOnDestroy() {
+        this._abort.abort();
+        super.ngOnDestroy();
+    }
+
     public async init(): Promise<void> {
         await firstValueWhere(
             this._org.initialised,
             (_) => !!_,
             this._injector,
         );
+        const signal = this._abort.signal;
         const zone_metadata = await Promise.all(
             this._org.levels.map((bld) =>
                 metadata
-                    .show({ id: bld.id, name: 'map_regions' })
+                    .show({ id: bld.id, name: 'map_regions' }, { signal })
                     .then(orThrow)
                     .then((data) => data['map_regions'])
                     .catch(() => null),
             ),
         );
+        if (signal.aborted) return;
         this._capacity = {};
         this._count_key = {};
         this._location = {};

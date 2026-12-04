@@ -405,6 +405,7 @@ describe('[Desk Assets]', () => {
         expect(asset?.id).toBe('asset-2');
         expect(ts_client.assets.query).toHaveBeenCalledWith(
             expect.objectContaining({ zones: ['bld-1'], type_id: 'type-1' }),
+            expect.anything(),
         );
         expect(
             await desks.queryDeskAssetByLegacyId('bld-1', 'missing'),

@@ -8,6 +8,7 @@ import {
     untracked,
 } from '@angular/core';
 import {
+    jsonEqual,
     Point,
     ViewAction,
     ViewerFeature,
@@ -91,19 +92,30 @@ export class ExploreStateService {
         this._overrides();
         return this._normaliseDisabledSetting('app.explore.disable');
     });
-    /** Spaces associated with the active level */
-    private _spaces = resource({
-        params: () => ({
-            level: this._level(),
+    /** Params of the space list. A new object for the same level does not reload it */
+    private readonly _spaces_params = computed<{
+        level_id?: string;
+        initialised: boolean;
+    }>(
+        () => ({
+            level_id: this._level()?.id,
             initialised: this._initialised(),
         }),
-        loader: ({ params: { level, initialised } }) =>
+        { equal: jsonEqual },
+    );
+    /** Spaces associated with the active level */
+    private _spaces = resource({
+        params: () => this._spaces_params(),
+        loader: ({ params: { level_id, initialised }, abortSignal }) =>
             initialised
                 ? systems
-                      .query({
-                          zone_id: [level?.id || this._org.organisation.id],
-                          limit: 50,
-                      })
+                      .query(
+                          {
+                              zone_id: [level_id || this._org.organisation.id],
+                              limit: 50,
+                          },
+                          { signal: abortSignal },
+                      )
                       .then(orThrowPage)
                       .then(({ data }) => data.map((_) => new Space(_ as any)))
                       .catch((_) => [] as Space[])

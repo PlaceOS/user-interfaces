@@ -62,10 +62,10 @@ describe('SupportService', () => {
             fromV1Mock(() => Promise.resolve({ data: [] }), ['...'], 'page'),
         );
         await create();
-        expect(ts_client.systems.query).toHaveBeenCalledWith({
-            zone_id: ['org-1'],
-            limit: 5000,
-        });
+        expect(ts_client.systems.query).toHaveBeenCalledWith(
+            { zone_id: ['org-1'], limit: 5000 },
+            { signal: expect.any(AbortSignal) },
+        );
     });
 
     it('should keep only systems that expose a support surface', async () => {
@@ -149,10 +149,10 @@ describe('SupportService', () => {
                 mockPage({ data: [] }),
             );
             await create();
-            expect(ts_client.systems.query).toHaveBeenCalledWith({
-                group_id: 'group-1',
-                limit: 5000,
-            });
+            expect(ts_client.systems.query).toHaveBeenCalledWith(
+                { group_id: 'group-1', limit: 5000 },
+                { signal: expect.any(AbortSignal) },
+            );
         });
 
         it('leaves out systems in a zone the group is denied', async () => {
@@ -208,10 +208,10 @@ describe('SupportService', () => {
             scope_ready.set(true);
             TestBed.tick();
             await flush();
-            expect(ts_client.systems.query).toHaveBeenLastCalledWith({
-                group_id: 'group-2',
-                limit: 5000,
-            });
+            expect(ts_client.systems.query).toHaveBeenLastCalledWith(
+                { group_id: 'group-2', limit: 5000 },
+                { signal: expect.any(AbortSignal) },
+            );
         });
 
         it("drops the previous group's systems that arrive after a switch", async () => {

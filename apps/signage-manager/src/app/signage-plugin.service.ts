@@ -1,5 +1,4 @@
 import { computed, inject, Injectable, resource } from '@angular/core';
-import { OrganisationService } from '@placeos/common';
 import { signage_plugins, type SignagePlugin } from '@placeos/ts-client';
 import { orThrowPage } from '@placeos/ts-client/compat';
 import { decodeEntityNames } from './shared/decode-entity-names.util';
@@ -11,27 +10,23 @@ import { SignageContextService } from './signage-context.service';
     providedIn: 'root',
 })
 export class SignagePluginService {
-    private readonly _org = inject(OrganisationService);
     private readonly _context = inject(SignageContextService);
 
-    // Plugins available to the selected group. Signage edits never change
-    // plugins, so these lists follow the group but not `changed()`.
+    // Every enabled plugin. The plugin index takes no group or zone, and
+    // signage edits never change plugins, so these lists load once when the
+    // lists can be queried. They do not follow the group or `changed()`.
     private _pluginResource(plugin_type: SignagePlugin['plugin_type']) {
         return resource({
-            params: () => ({
-                initialised: this._org.initialised(),
-                can_query: this._context.can_query_group_data(),
-                group_id: this._context.api_group_id_debounced.value(),
-            }),
-            loader: async ({ params }) => {
-                if (!params.initialised || !params.can_query) {
-                    return [] as SignagePlugin[];
-                }
+            // Idle, with no plugins, until the lists can be queried
+            params: () => this._context.canQueryLists() || undefined,
+            loader: async ({ abortSignal }) => {
                 try {
-                    // The plugin index takes no group or zone. The group
-                    // features pick the plugins of the group.
+                    // The group features pick the plugins of the group
                     const result = await signage_plugins
-                        .query({ limit: 500, plugin_type })
+                        .query(
+                            { limit: 500, plugin_type },
+                            { signal: abortSignal },
+                        )
                         .then(orThrowPage);
                     return (result.data || [])
                         .filter((plugin: SignagePlugin) => plugin.enabled)

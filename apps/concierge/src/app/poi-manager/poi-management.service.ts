@@ -1,4 +1,4 @@
-import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, resource, signal } from '@angular/core';
 import { OrganisationService, notifySuccess } from '@placeos/common';
 import { ExplorePointOfInterestModalComponent } from '@placeos/explore';
 import { metadata as metadata_v7 } from '@placeos/ts-client';
@@ -38,7 +38,37 @@ export class POIManagementService {
 
     public readonly options = signal<POIListOptions>({});
 
-    private readonly _features = signal<PointOfInterest[]>([]);
+    private readonly _has_building = computed(
+        () => !!this._org.active_building(),
+    );
+    /**
+     * Points of interest of the organisation, by level id. A building
+     * change does not load them again, as they are for all buildings.
+     */
+    private readonly _mapping = resource({
+        // Wait for the organisation, which has loaded when a building is active
+        params: () =>
+            this._has_building() ? { change: this._change() } : undefined,
+        loader: async ({ abortSignal }) => {
+            const metadata = await showMetadata(
+                this._org.organisation.id,
+                'points-of-interest',
+                { signal: abortSignal },
+            ).catch(() => null);
+            return jsonRecord<Record<string, PointOfInterest[]>>(
+                metadata?.details,
+            );
+        },
+    });
+
+    /** Points of interest on the levels of the active building */
+    private readonly _features = computed<PointOfInterest[]>(() => {
+        const mapping = this._mapping.value();
+        if (!mapping) return [];
+        return this._org
+            .levelsForBuilding(this._org.active_building())
+            .flatMap((lvl) => mapping[lvl.id] || []);
+    });
 
     public readonly filtered_features = computed(() => {
         const list = this._features();
@@ -50,26 +80,6 @@ export class POIManagementService {
         }
         return list;
     });
-
-    constructor() {
-        effect(() => {
-            this._org.active_building();
-            this._change();
-            this._loadFeatures();
-        });
-    }
-
-    private async _loadFeatures() {
-        const metadata = await showMetadata(
-            this._org.organisation.id,
-            'points-of-interest',
-        ).catch(() => null);
-        const mapping = jsonRecord<Record<string, PointOfInterest[]>>(
-            metadata?.details,
-        );
-        const levels = this._org.levelsForBuilding(this._org.building);
-        this._features.set(levels.flatMap((lvl) => mapping[lvl.id] || []));
-    }
 
     public setFilters(options: Partial<POIListOptions>) {
         this.options.update((current) => ({ ...current, ...options }));

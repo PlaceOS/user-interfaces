@@ -2,6 +2,7 @@ import { DialogRef } from '@angular/cdk/dialog';
 import {
     Component,
     computed,
+    DestroyRef,
     effect,
     inject,
     signal,
@@ -193,6 +194,8 @@ export class BroadcastEmailModalComponent {
     public readonly recipients = signal<string[]>([]);
     public readonly recipient_count = computed(() => this.recipients().length);
     private _recipient_request = 0;
+    /** Cancels the recipient requests of the last update */
+    private _recipient_controller?: AbortController;
     public readonly recipient_options: {
         id: BroadcastRecipientGroup;
         name: string;
@@ -244,6 +247,7 @@ export class BroadcastEmailModalComponent {
             this.form.recipients().value();
             untracked(() => this.updateRecipients());
         });
+        inject(DestroyRef).onDestroy(() => this._recipient_controller?.abort());
     }
 
     public recipientsHasError(kind: string): boolean {
@@ -296,8 +300,12 @@ export class BroadcastEmailModalComponent {
         }
     }
 
+    /** Find the recipients. A new call cancels the requests of the last call. */
     public async updateRecipients() {
         const request_id = ++this._recipient_request;
+        this._recipient_controller?.abort();
+        const controller = new AbortController();
+        this._recipient_controller = controller;
         const recipient_group = this.model().recipient_group;
         if (recipient_group === 'custom') {
             this.resolving_recipients.set(false);
@@ -310,7 +318,7 @@ export class BroadcastEmailModalComponent {
         }
         this.resolving_recipients.set(true);
         try {
-            const recipient_list = await this._recipientList();
+            const recipient_list = await this._recipientList(controller.signal);
             if (request_id === this._recipient_request) {
                 this.recipients.set(recipient_list);
             }
@@ -321,7 +329,7 @@ export class BroadcastEmailModalComponent {
         }
     }
 
-    private async _recipientList() {
+    private async _recipientList(signal: AbortSignal) {
         const recipient_group = this.model().recipient_group;
         if (recipient_group === 'custom') {
             return this._validEmails(
@@ -338,25 +346,33 @@ export class BroadcastEmailModalComponent {
         const zone_ids = this._activeZoneIds().join(',');
         const rooms_request =
             recipient_group === 'rooms' || recipient_group === 'all'
-                ? queryAllEvents({ ...query, zone_ids }).catch(() => [])
+                ? queryAllEvents({ ...query, zone_ids }, { signal }).catch(
+                      () => [],
+                  )
                 : Promise.resolve([]);
         const desks_request =
             recipient_group === 'desks' || recipient_group === 'all'
-                ? queryAllBookings({
-                      ...query,
-                      zones: zone_ids,
-                      type: 'desk',
-                      include_checked_out: true,
-                  }).catch(() => [])
+                ? queryAllBookings(
+                      {
+                          ...query,
+                          zones: zone_ids,
+                          type: 'desk',
+                          include_checked_out: true,
+                      },
+                      { signal },
+                  ).catch(() => [])
                 : Promise.resolve([]);
         const parking_request =
             recipient_group === 'parking' || recipient_group === 'all'
-                ? queryAllBookings({
-                      ...query,
-                      zones: zone_ids,
-                      type: 'parking',
-                      include_checked_out: true,
-                  }).catch(() => [])
+                ? queryAllBookings(
+                      {
+                          ...query,
+                          zones: zone_ids,
+                          type: 'parking',
+                          include_checked_out: true,
+                      },
+                      { signal },
+                  ).catch(() => [])
                 : Promise.resolve([]);
         const [rooms, desks, parking] = await Promise.all([
             rooms_request,

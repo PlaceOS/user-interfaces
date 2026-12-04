@@ -14,7 +14,7 @@ import {
     viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AsyncHandler, User } from '@placeos/common';
+import { AsyncHandler, jsonEqual, User } from '@placeos/common';
 import {
     addMinutes,
     differenceInMinutes,
@@ -31,6 +31,7 @@ import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 import { UserAvatarComponent } from 'libs/components/src/lib/user-avatar.component';
 import { queryUserFreeBusy } from 'libs/events/src/lib/calendar.fn';
+import type { CalendarAvailabilityQueryParams } from 'libs/events/src/lib/calendar.interfaces';
 import { DateFieldComponent } from 'libs/form-fields/src/lib/date-field.component';
 import { UserSearchFieldComponent } from 'libs/form-fields/src/lib/user-search-field.component';
 import {
@@ -320,20 +321,32 @@ export class FindAvailabilityModalComponent
 
     private readonly _debounced_users = debounced(this.users, 300);
     private readonly _debounced_date = debounced(this.date, 300);
+    /**
+     * Free/busy query for the listed users on the selected day. A time change
+     * on the same day does not change it, so it does not load again.
+     */
+    private readonly _availability_query =
+        computed<CalendarAvailabilityQueryParams>(
+            () => {
+                const users = this._debounced_users.value();
+                const date = this._debounced_date.value();
+                return {
+                    calendars: [
+                        this.host.email,
+                        ...users.map((_) => _.email.toLowerCase()),
+                    ].join(','),
+                    period_start: getUnixTime(startOfDay(date)),
+                    period_end: getUnixTime(endOfDay(date)),
+                };
+            },
+            { equal: jsonEqual },
+        );
     private readonly _availability_resource = resource({
         injector: this._injector,
-        params: () => ({
-            users: this._debounced_users.value(),
-            date: this._debounced_date.value(),
-        }),
-        loader: async ({ params: { users, date } }) => {
-            const availability_list = await queryUserFreeBusy({
-                calendars: [
-                    this.host.email,
-                    ...users.map((_) => _.email.toLowerCase()),
-                ].join(','),
-                period_start: getUnixTime(startOfDay(date)),
-                period_end: getUnixTime(endOfDay(date)),
+        params: this._availability_query,
+        loader: async ({ params, abortSignal }) => {
+            const availability_list = await queryUserFreeBusy(params, {
+                signal: abortSignal,
             }).catch(() => []);
             const availability_map: Record<string, AvailabilityBlock[]> = {};
             for (const item of availability_list) {

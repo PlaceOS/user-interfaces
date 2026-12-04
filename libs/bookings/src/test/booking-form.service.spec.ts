@@ -386,6 +386,7 @@ describe('BookingFormService', () => {
                 zones: 'bld-1',
                 limit: 200,
             }),
+            expect.anything(),
         );
     });
 
@@ -737,6 +738,39 @@ describe('BookingFormService', () => {
                 'desk-1',
                 'desk-1',
             ]);
+        } finally {
+            settings_overrides.set([]);
+        }
+    });
+
+    it('should not load the booking rules again for the same buildings and type', async () => {
+        settings_overrides.set([{}, {}]);
+        try {
+            const org = spectator.inject(OrganisationService) as any;
+            const rules_requests = () =>
+                vi
+                    .mocked(ts_client.metadata.show)
+                    .mock.calls.filter(
+                        ([{ name }]) => name === 'desk_booking_rules',
+                    );
+            spectator.service.newForm('desk');
+            await vi.waitFor(() => {
+                TestBed.tick();
+                expect(rules_requests()).toHaveLength(1);
+            });
+            expect(rules_requests()[0][1]).toEqual({
+                signal: expect.any(AbortSignal),
+            });
+
+            // An org refresh sets a new list, and a form reset sets new
+            // options, with the same values
+            org.building_list.set([{ id: 'bld-1', parent_id: 'reg-1' }]);
+            spectator.service.newForm('desk');
+            TestBed.tick();
+            await new Promise((resolve) => setTimeout(resolve, 400));
+            TestBed.tick();
+
+            expect(rules_requests()).toHaveLength(1);
         } finally {
             settings_overrides.set([]);
         }
@@ -3595,6 +3629,7 @@ describe('BookingFormService', () => {
 
         expect(bookings.query).toHaveBeenCalledWith(
             expect.objectContaining({ include_booked_by: true }),
+            expect.anything(),
         );
     });
 
@@ -3630,6 +3665,7 @@ describe('BookingFormService', () => {
                 period_start: original_date / 1000,
                 period_end: original_date / 1000 + 60 * 60,
             }),
+            expect.anything(),
         );
     });
 

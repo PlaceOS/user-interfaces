@@ -100,6 +100,18 @@ describe('EmergencyContactsService', () => {
         vi.mocked(ts_client.assets.destroy).mockClear();
     });
 
+    it('should share one category request between calls that run together', async () => {
+        const service = spectator.service as any;
+        await Promise.all([
+            service._queryCategory({ id: 'bld-2' }),
+            service._queryCategory({ id: 'bld-2' }),
+        ]);
+        const calls = vi
+            .mocked(ts_client.asset_categories.query)
+            .mock.calls.filter(([query]: any[]) => query?.zone_id === 'bld-2');
+        expect(calls).toHaveLength(1);
+    });
+
     it('should generate prefixed contact ids', () => {
         expect(spectator.service.generateContactId()).toMatch(/^contact-/);
     });

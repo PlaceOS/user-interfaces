@@ -33,6 +33,8 @@ describe('ParkingReportService', () => {
                     timezone: 'Pacific/Auckland',
                 },
                 region: { id: 'region-1' },
+                active_building: signal({ id: 'building-1' }),
+                active_region: signal({ id: 'region-1' }),
                 levelsForBuilding: vi.fn(() => []),
                 levelsForRegion: vi.fn(() => []),
             } as any),
@@ -54,6 +56,8 @@ describe('ParkingReportService', () => {
                     useValue: {
                         bookings,
                         loading: signal(''),
+                        inventory_version: signal(0),
+                        queryParkingSpaces: vi.fn(async () => []),
                         setOptions: report_set_options,
                         generateReport: report_generate,
                     },

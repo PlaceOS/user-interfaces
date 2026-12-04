@@ -1,4 +1,4 @@
-import { isJsonRecord } from '@placeos/common';
+import { isJsonRecord, type RequestOptions } from '@placeos/common';
 import { type JsonValue, metadata, type Metadata } from '@placeos/ts-client';
 import { orThrow } from '@placeos/ts-client/compat';
 export { jsonList, toJsonValue } from '@placeos/common';
@@ -7,13 +7,18 @@ export { jsonList, toJsonValue } from '@placeos/common';
  * The metadata `name` of the zone, system or user `id`. Rejects when the request fails.
  * When the item has no metadata with this name, it gives an empty metadata with
  * `details` set to `{}`, as `showMetadata` of 6.x did. A JSON string `details`
- * is parsed, as 6.x did.
+ * is parsed, as 6.x did. `options.signal` cancels the request.
  */
 export async function showMetadata(
     id: string,
     name: string,
+    options: RequestOptions = {},
 ): Promise<Metadata> {
-    const item = (await metadata.show({ id, name }).then(orThrow))[name];
+    const item = (
+        await metadata
+            .show({ id, name }, { signal: options.signal })
+            .then(orThrow)
+    )[name];
     return {
         name,
         description: '',

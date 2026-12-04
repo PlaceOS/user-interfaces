@@ -90,7 +90,9 @@ describe('CommandPaletteComponent', () => {
 
         await type(component, 'lob');
 
-        expect(search_all).toHaveBeenLastCalledWith('lob');
+        expect(search_all).toHaveBeenLastCalledWith('lob', undefined, {
+            signal: expect.any(AbortSignal),
+        });
         expect(labels(component)).toEqual([
             'display:Lobby',
             'playlist:Lobby loop',

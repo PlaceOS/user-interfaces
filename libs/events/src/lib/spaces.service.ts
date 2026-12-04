@@ -1,4 +1,11 @@
-import { computed, effect, inject, Injectable, signal } from '@angular/core';
+import {
+    computed,
+    effect,
+    inject,
+    Injectable,
+    signal,
+    untracked,
+} from '@angular/core';
 import { systems as systems_v7 } from '@placeos/ts-client';
 import { orThrow, orThrowPage } from '@placeos/ts-client/compat';
 
@@ -63,18 +70,32 @@ export class SpacesService {
         return this.list();
     }
 
+    /**
+     * ID of the organisation zone to load spaces for, after the org data
+     * initialises. `undefined` while it is not ready.
+     */
+    private readonly _org_zone = computed(() =>
+        this._org.initialised() ? this._org.organisation?.id || '' : undefined,
+    );
+
     constructor() {
         SPACE_PIPE = new SpacePipe();
         if (!SPACE_PIPE.org) SPACE_PIPE.org = this._org;
-        effect(() => {
-            if (!this._org.initialised()) return;
-            this._init();
+        // Only the org zone starts a load. Settings are read untracked, so a
+        // settings change does not send the request again.
+        effect((onCleanup) => {
+            const zone_id = this._org_zone();
+            if (zone_id === undefined) return;
+            const controller = new AbortController();
+            onCleanup(() => controller.abort());
+            untracked(() => this._init(zone_id, controller.signal));
         });
     }
 
-    private _init() {
-        if (!this._settings.get('app.prevent_space_init')) this.loadSpaces();
-        else this._initialised.set(true);
+    private _init(zone_id: string, signal: AbortSignal) {
+        if (!this._settings.get('app.prevent_space_init')) {
+            this.loadSpaces(zone_id, signal);
+        } else this._initialised.set(true);
     }
 
     /**
@@ -108,23 +129,30 @@ export class SpacesService {
     }
 
     /**
-     * Load all spaces in the organisation. Runs from an effect, so a failed
-     * request is logged here. The previous space list stays in use.
+     * Load all spaces in the organisation zone `zone_id`. Runs from an
+     * effect, so a failed request is logged here. The previous space list
+     * stays in use. An aborted load changes nothing.
      */
-    private async loadSpaces(): Promise<void> {
+    private async loadSpaces(
+        zone_id: string,
+        signal: AbortSignal,
+    ): Promise<void> {
         const response = await systems_v7
-            .query({
-                zone_id: this._org.organisation?.id
-                    ? [this._org.organisation.id]
-                    : undefined,
-                limit: 5000,
-            })
+            .query(
+                { zone_id: zone_id ? [zone_id] : undefined, limit: 5000 },
+                { signal },
+            )
             .then(orThrowPage)
             .catch((error: unknown) => {
-                console.warn('Failed to load spaces.', loggableError(error));
+                if (!signal.aborted) {
+                    console.warn(
+                        'Failed to load spaces.',
+                        loggableError(error),
+                    );
+                }
                 return null;
             });
-        if (!response) return;
+        if (!response || signal.aborted) return;
         const systems = response.data;
         const space_list = systems.map(
             (sys) =>

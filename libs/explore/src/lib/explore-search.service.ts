@@ -6,6 +6,7 @@ import {
     inject,
     resource,
     signal,
+    untracked,
 } from '@angular/core';
 import {
     Asset,
@@ -27,6 +28,7 @@ import {
     jsonRecords,
     jsonStrings,
     jsonText,
+    type RequestOptions,
 } from '@placeos/common';
 import {
     asset_categories,
@@ -43,6 +45,7 @@ import {
     queryDeskAssetsInZone,
 } from 'libs/assets/src/lib/desk-assets.fn';
 import { searchStaff } from 'libs/users/src/lib/staff.fn';
+import { loadPointsOfInterest } from './explore-poi.service';
 import { ExploreStateService } from './explore-state.service';
 
 const EMERGENCY_CONTACTS_CATEGORY_NAME = '_EMERGENCY_CONTACTS_';
@@ -63,9 +66,10 @@ interface EmergencyContactFromAsset {
 /** Query asset categories directly to avoid circular dependency */
 function queryAssetCategoriesLocal(
     query: Parameters<typeof asset_categories.query>[0] = {},
+    options: RequestOptions = {},
 ): Promise<AssetCategory[]> {
     return asset_categories
-        .query(query)
+        .query(query, { signal: options.signal })
         .then(orThrow)
         .then((_) => [..._]);
 }
@@ -73,9 +77,10 @@ function queryAssetCategoriesLocal(
 /** Query asset types/groups directly to avoid circular dependency */
 function queryAssetTypesLocal(
     query: Parameters<typeof asset_types.query>[0] = {},
+    options: RequestOptions = {},
 ): Promise<AssetGroup[]> {
     return asset_types
-        .query(query)
+        .query(query, { signal: options.signal })
         .then(orThrow)
         .then((_) => [..._]);
 }
@@ -83,9 +88,10 @@ function queryAssetTypesLocal(
 /** Query assets directly to avoid circular dependency */
 function queryAssetsLocal(
     query: Parameters<typeof assets_v7.query>[0] = {},
+    options: RequestOptions = {},
 ): Promise<Asset[]> {
     return assets_v7
-        .query(query)
+        .query(query, { signal: options.signal })
         .then(orThrow)
         .then((_) => [..._]);
 }
@@ -183,6 +189,8 @@ export class ExploreSearchService {
 
     private _initialised = this._org.initialised;
     private _building = this._org.active_building;
+    /** ID of the active building. A refresh of the same building does not change it */
+    private _building_id = computed(() => this._building()?.id);
     private _maps_people_available = this._maps_people.available;
 
     /** In-progress bookings/events for sorting priority */
@@ -202,22 +210,24 @@ export class ExploreSearchService {
      * building. `search_results` filters them by the search text.
      */
     private _asset_based_contacts = resource({
-        params: () => this._building() || undefined,
-        loader: async ({ params: bld }) => {
+        params: () => this._building_id() || undefined,
+        loader: async ({ params: building_id, abortSignal }) => {
+            const options = { signal: abortSignal };
             // First get the category. The categories API has no zone filter.
-            const categories = await queryAssetCategoriesLocal().catch(
-                () => [] as AssetCategory[],
-            );
+            const categories = await queryAssetCategoriesLocal(
+                {},
+                options,
+            ).catch(() => [] as AssetCategory[]);
             const category =
                 categories.find(
                     (c) => c.name === EMERGENCY_CONTACTS_CATEGORY_NAME,
                 ) || null;
             if (!category) return [] as EmergencyContactFromAsset[];
             // Then get the asset type for that category
-            const groups = await queryAssetTypesLocal({
-                zone_id: bld.id,
-                q: `"${category.name}"`,
-            }).catch(() => [] as AssetGroup[]);
+            const groups = await queryAssetTypesLocal(
+                { zone_id: building_id, q: `"${category.name}"` },
+                options,
+            ).catch(() => [] as AssetGroup[]);
             const asset_type =
                 groups.find(
                     (g) =>
@@ -226,11 +236,10 @@ export class ExploreSearchService {
                 ) || null;
             if (!asset_type) return [] as EmergencyContactFromAsset[];
             // Finally get the assets for that type
-            const assets = await queryAssetsLocal({
-                zone_id: bld.id,
-                type_id: asset_type.id,
-                limit: 200,
-            }).catch(() => [] as Asset[]);
+            const assets = await queryAssetsLocal(
+                { zone_id: building_id, type_id: asset_type.id, limit: 200 },
+                options,
+            ).catch(() => [] as Asset[]);
             return assets
                 .filter((a) => a.asset_type_id === asset_type.id)
                 .map((a) => {
@@ -254,10 +263,13 @@ export class ExploreSearchService {
 
     /** Legacy metadata contacts (fallback for non-migrated data) */
     private _legacy_metadata_contacts = resource({
-        params: () => this._building() || undefined,
-        loader: async ({ params: bld }) => {
+        params: () => this._building_id() || undefined,
+        loader: async ({ params: id, abortSignal }) => {
             const { details } = await metadata_v7
-                .show({ id: bld.id, name: 'emergency_contacts' })
+                .show(
+                    { id, name: 'emergency_contacts' },
+                    { signal: abortSignal },
+                )
                 .then(orThrow)
                 // A building without emergency contacts has no entry
                 .then((data) => data['emergency_contacts'] ?? { details: {} })
@@ -290,10 +302,13 @@ export class ExploreSearchService {
 
     private _space_search = resource({
         params: () => ({ q: this._debounced_filter.value() }),
-        loader: ({ params: { q } }) =>
+        loader: ({ params: { q }, abortSignal }) =>
             q?.length > 2
                 ? systems
-                      .query({ q, zone_id: [this._org.organisation.id] })
+                      .query(
+                          { q, zone_id: [this._org.organisation.id] },
+                          { signal: abortSignal },
+                      )
                       .then(orThrowPage)
                       .then(({ data }) =>
                           data
@@ -313,11 +328,13 @@ export class ExploreSearchService {
     });
 
     private _desk_search = resource({
-        params: () => this._building() || undefined,
-        loader: ({ params: bld }) => {
+        params: () => this._building_id() || undefined,
+        loader: ({ params: id, abortSignal }) => {
             if (this._settings.get('app.desks.use_assets')) {
-                const levels = this._org.levelsForBuilding(bld);
-                return queryDeskAssetsInZone(bld.id)
+                const levels = this._org.levelsForBuilding(
+                    untracked(this._building),
+                );
+                return queryDeskAssetsInZone(id, { signal: abortSignal })
                     .then((assets) =>
                         assets.map((asset) =>
                             deskFromAsset(
@@ -331,7 +348,10 @@ export class ExploreSearchService {
                     .catch(() => [] as Desk[]);
             }
             return metadata_v7
-                .childrenMetadata({ id: bld.id, name: 'desks' })
+                .childrenMetadata(
+                    { id, name: 'desks' },
+                    { signal: abortSignal },
+                )
                 .then(orThrow)
                 .then((i) =>
                     flatten(
@@ -350,7 +370,7 @@ export class ExploreSearchService {
         params: () => ({
             available: this._maps_people_available(),
             q: this._slow_debounced_filter.value(),
-            bld: this._building(),
+            bld: this._building_id(),
         }),
         loader: async ({ params: { available, q } }) => {
             const list: any[] =
@@ -381,13 +401,13 @@ export class ExploreSearchService {
     });
 
     private _map_features = resource({
-        params: () => this._building() || undefined,
-        loader: async () => {
+        params: () => this._building_id() || undefined,
+        loader: async ({ params: id, abortSignal }) => {
             const data = await metadata_v7
-                .childrenMetadata({
-                    id: this._org.building.id,
-                    name: 'map_features',
-                })
+                .childrenMetadata(
+                    { id, name: 'map_features' },
+                    { signal: abortSignal },
+                )
                 .then(orThrow)
                 .catch(() => [] as MetadataChildren[]);
             const list = [];
@@ -408,17 +428,10 @@ export class ExploreSearchService {
         },
     });
 
+    /** Shares the request with `ExplorePointOfInterestService` */
     private _poi_metadata = resource({
         params: () => this._initialised() || undefined,
-        loader: () =>
-            metadata_v7
-                .show({
-                    id: this._org.organisation.id,
-                    name: 'points-of-interest',
-                })
-                .then(orThrow)
-                .then((data) => data['points-of-interest'])
-                .catch((_) => ({ details: {} })),
+        loader: () => loadPointsOfInterest(this._org.organisation.id),
     });
 
     private _poi_list = computed(() => {
@@ -636,7 +649,7 @@ export class ExploreSearchService {
     ): Promise<StaffUser[]> =>
         this._settings.get('app.basic_user_search')
             ? users_v7
-                  .query({ q, authority_id: authority()?.id })
+                  .query({ q, authority_id: authority()?.id }, { signal })
                   .then(orThrowPage)
                   .then((_) => _.data as any as StaffUser[])
             : searchStaff(q, { signal });

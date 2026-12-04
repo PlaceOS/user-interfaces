@@ -74,6 +74,9 @@ describe('SelectUserModalComponent', () => {
             spectator.detectChanges();
             expect(spectator.query('main button')).toHaveText('pat@place.tech');
         });
-        expect(queryUsers).toHaveBeenLastCalledWith({ q: 'Pat' });
+        expect(queryUsers).toHaveBeenLastCalledWith(
+            { q: 'Pat' },
+            { signal: expect.any(AbortSignal) },
+        );
     });
 });

@@ -103,6 +103,10 @@ describe('ParkingService', () => {
         );
         vi.mocked(bookings.query).mockResolvedValue(mockPage({ data: [] }));
         spectator = createService();
+        // The building signal is shared between tests, so reset it
+        (spectator.inject(OrganisationService) as any).active_building.set({
+            id: 'bld-1',
+        });
         TestBed.tick();
         await new Promise((resolve) => setTimeout(resolve, 50));
     });
@@ -153,6 +157,7 @@ describe('ParkingService', () => {
 
         expect(bookings.query).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({ type: 'parking' }),
+            expect.anything(),
         );
         expect(spectator.service.has_booking()).toBe(true);
         expect(spectator.service.booked_space()?.id).toBe('park-1');
@@ -211,8 +216,8 @@ describe('ParkingService', () => {
             ),
         );
         const org = spectator.inject(OrganisationService) as any;
-        // A new building object loads the parking users again
-        org.active_building.set({ id: 'bld-1' });
+        // A building change loads the parking users again
+        org.active_building.set({ id: 'bld-2' });
         TestBed.tick();
         await new Promise((resolve) => setTimeout(resolve, 50));
 
@@ -223,6 +228,16 @@ describe('ParkingService', () => {
         setCurrentUser(new StaffUser({ email: 'allowed@example.com' }));
         expect(spectator.service.user_details()?.id).toBe('pu-2');
         expect(spectator.service.deny_parking_access()).toBe(false);
+    });
+
+    it('should not load parking data again for a new object of the same building', async () => {
+        vi.mocked(ts_client.assets.query).mockClear();
+        const org = spectator.inject(OrganisationService) as any;
+        org.active_building.set({ id: 'bld-1' });
+        TestBed.tick();
+        await new Promise((resolve) => setTimeout(resolve, 50));
+
+        expect(ts_client.assets.query).not.toHaveBeenCalled();
     });
 
     it('should scan desks for the home location only while the restriction is enabled', async () => {

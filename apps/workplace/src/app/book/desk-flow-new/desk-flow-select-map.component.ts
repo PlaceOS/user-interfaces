@@ -252,14 +252,17 @@ export class DeskFlowSelectMapComponent extends AsyncHandler implements OnInit {
     /** Desk bookings on the active level within the search window */
     private readonly _level_bookings = resource({
         params: () => this._booking_query_debounced.value(),
-        loader: ({ params: { zone, start, end } }) =>
-            queryAllBookings({
-                type: 'desk',
-                zones: zone,
-                period_start: getUnixTime(start),
-                period_end: getUnixTime(end),
-                limit: 200,
-            }),
+        loader: ({ params: { zone, start, end }, abortSignal }) =>
+            queryAllBookings(
+                {
+                    type: 'desk',
+                    zones: zone,
+                    period_start: getUnixTime(start),
+                    period_end: getUnixTime(end),
+                    limit: 200,
+                },
+                { signal: abortSignal },
+            ),
     });
     /** Names of the people who booked each desk, mapped by desk ID */
     private readonly _booked_users = computed(() => {

@@ -5,12 +5,14 @@ import {
     inject,
     Injectable,
     Injector,
+    linkedSignal,
     signal,
     untracked,
 } from '@angular/core';
 import {
     AssetGroup,
     CalendarEvent,
+    jsonEqual,
     jsonRecord,
     OrganisationService,
     SettingsService,
@@ -45,6 +47,15 @@ function assetOptionsMatch(a: AssetOptions, b: AssetOptions) {
     return keys.every((key) => Object.is(a[key], b[key]));
 }
 
+/** Plain values that the rules and availability loads use */
+interface AssetLoadParams {
+    building_id: string;
+    zone: string;
+    date: number;
+    duration?: number;
+    ignore?: string[];
+}
+
 @Injectable({
     providedIn: 'root',
 })
@@ -64,14 +75,6 @@ export class AssetStateService {
     private _network_requested = false;
     private _network_consumed = signal(false);
     private _category_list_request: Promise<unknown> = null;
-    private _available_group_requests = new Map<
-        string,
-        Promise<AssetGroup[]>
-    >();
-    private _settings_requests = new Map<
-        string,
-        Promise<Record<string, unknown>>
-    >();
 
     private readonly _options_debounced = debounced(this._options, 300, {
         injector: this._injector,
@@ -87,6 +90,43 @@ export class AssetStateService {
             !!building?.id &&
             overrides.length >= (this._org.settings?.length || 0) + 2
         );
+    });
+    /** ID of the building to load settings for, when requests are ready */
+    private readonly _building_id = computed(() =>
+        this._requests_ready() ? this._org.active_building()?.id || '' : '',
+    );
+    /**
+     * Inputs of the rules and availability loads. While new options wait for
+     * the debounce, it keeps the last value, or stays empty before the first
+     * load. Thus a form that sets its options as it opens loads once, with
+     * its own options and not the defaults. Equal values do not load again.
+     */
+    private readonly _load_params = linkedSignal<
+        {
+            building_id: string;
+            pending: boolean;
+            options: AssetOptions | undefined;
+        },
+        AssetLoadParams | undefined
+    >({
+        source: () => ({
+            building_id: this._building_id(),
+            pending: this._options_debounced.isLoading(),
+            options: this._options_debounced.value(),
+        }),
+        computation: ({ building_id, pending, options }, previous) => {
+            if (!building_id || !options) return undefined;
+            if (pending) return previous?.value;
+            const { zone, zone_id, date, duration, ignore } = options;
+            return {
+                building_id,
+                zone: zone || zone_id || building_id,
+                date,
+                duration,
+                ignore,
+            };
+        },
+        equal: jsonEqual,
     });
 
     public readonly search = this._search.asReadonly();
@@ -138,14 +178,26 @@ export class AssetStateService {
     });
 
     constructor() {
-        effect(() => {
-            const options = this._options_debounced.value();
-            const bld = this._org.active_building();
-            if (!this._requests_ready() || !bld?.id || !options) return;
+        // A change of options or building aborts the availability request
+        // in progress
+        effect((onCleanup) => {
+            const params = this._load_params();
+            if (!params) return;
+            const controller = new AbortController();
+            onCleanup(() => controller.abort());
             untracked(() => {
-                this._loadRules(options, bld.id);
-                this._loadAvailableGroups(options, bld.id);
-                this._loadSettings(bld.id);
+                this._loadRules(params.zone, controller.signal);
+                this._loadAvailableGroups(params, controller.signal);
+            });
+        });
+        // Settings and categories do not change with the options
+        effect((onCleanup) => {
+            const building_id = this._building_id();
+            if (!building_id) return;
+            const controller = new AbortController();
+            onCleanup(() => controller.abort());
+            untracked(() => {
+                this._loadSettings(building_id, controller.signal);
                 this._loadCategories();
             });
         });
@@ -205,19 +257,21 @@ export class AssetStateService {
         this._loading.set(this._loading().split(value).join(''));
     }
 
-    private async _loadRules(options: AssetOptions, building_id: string) {
-        const zone_id = options.zone || options.zone_id || building_id || '';
+    /** Load the asset rules of the zone. The rules are cached per zone */
+    private async _loadRules(zone_id: string, signal: AbortSignal) {
         this._appendLoading('[Rules]');
-        this._rules.set(await getAssetRulesForZone(zone_id));
+        const rules = await getAssetRulesForZone(zone_id);
         this._removeLoading('[Rules]');
+        if (!signal.aborted) this._rules.set(rules);
     }
 
+    /** Load the asset groups that are free for the period. `signal` aborts it */
     private async _loadAvailableGroups(
-        { zone, zone_id, date, duration, ignore }: AssetOptions,
-        building_id: string,
+        { zone, date, duration, ignore }: AssetLoadParams,
+        signal: AbortSignal,
     ) {
         const query = {
-            zones: zone || zone_id || building_id || '',
+            zones: zone,
             period_start: getUnixTime(startOfMinute(date)),
             period_end: getUnixTime(
                 endOfMinute(addMinutes(date, duration || 30)),
@@ -225,19 +279,15 @@ export class AssetStateService {
             type: 'asset-request',
             rejected: false,
         } as any;
-        const key = JSON.stringify({ query, ignore });
-        const existing = this._available_group_requests.get(key);
-        const request =
-            existing ||
-            queryGroupAvailability(query, ignore).catch((e) => {
-                console.error(e);
-                return [] as AssetGroup[];
-            });
-        if (!existing) this._available_group_requests.set(key, request);
         this._appendLoading('[Availability]');
-        const list = await request;
+        const list = await queryGroupAvailability(query, ignore, {
+            signal,
+        }).catch((e) => {
+            if (!signal.aborted) console.error(e);
+            return [] as AssetGroup[];
+        });
         this._removeLoading('[Availability]');
-        request.finally(() => this._available_group_requests.delete(key));
+        if (signal.aborted) return;
         const sorted_list = list.sort((a, b) =>
             (a.name || '').localeCompare(b.name || ''),
         );
@@ -261,18 +311,14 @@ export class AssetStateService {
         return this._category_list_request;
     }
 
-    private async _loadSettings(building_id: string) {
-        const existing = this._settings_requests.get(building_id);
-        const request =
-            existing ||
-            metadata_v7
-                .show({ id: building_id, name: 'assets-settings' })
-                .then(orThrow)
-                .then((data) => data['assets-settings'])
-                .then((metadata) => jsonRecord(metadata?.details))
-                .catch(() => ({}));
-        if (!existing) this._settings_requests.set(building_id, request);
-        this._settings.set(await request);
-        request.finally(() => this._settings_requests.delete(building_id));
+    /** Load the asset settings of the building. `signal` aborts it */
+    private async _loadSettings(building_id: string, signal: AbortSignal) {
+        const settings = await metadata_v7
+            .show({ id: building_id, name: 'assets-settings' }, { signal })
+            .then(orThrow)
+            .then((data) => data['assets-settings'])
+            .then((metadata) => jsonRecord(metadata?.details))
+            .catch(() => ({}));
+        if (!signal.aborted) this._settings.set(settings);
     }
 }

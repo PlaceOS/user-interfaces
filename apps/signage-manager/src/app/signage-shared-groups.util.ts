@@ -1,4 +1,5 @@
 import { signal } from '@angular/core';
+import { type RequestOptions } from '@placeos/common';
 import {
     playlist,
     playlist_media,
@@ -22,14 +23,18 @@ export type SignageShareableType = 'media' | 'playlists' | 'templates';
 /** Signage group holding a copy of a shared signage item */
 export type SignageSharedGroup = PlaylistItem['shared_with'][number];
 
-function showSignageItem(type: SignageShareableType, id: string) {
+function showSignageItem(
+    type: SignageShareableType,
+    id: string,
+    options: RequestOptions,
+) {
     switch (type) {
         case 'media':
-            return playlist_media.show({ id }).then(orThrow);
+            return playlist_media.show({ id }, options).then(orThrow);
         case 'playlists':
-            return playlist.show({ id }).then(orThrow);
+            return playlist.show({ id }, options).then(orThrow);
         case 'templates':
-            return signage_templates.show({ id }).then(orThrow);
+            return signage_templates.show({ id }, options).then(orThrow);
     }
 }
 
@@ -41,10 +46,11 @@ function showSignageItem(type: SignageShareableType, id: string) {
 export async function listSignageSharedGroups(
     type: SignageShareableType,
     id: string,
+    options: RequestOptions = {},
 ): Promise<SignageSharedGroup[]> {
     if (!id) return [];
     try {
-        const item = await showSignageItem(type, id);
+        const item = await showSignageItem(type, id, options);
         return [...(item.shared_with ?? [])];
     } catch {
         return [];

@@ -732,10 +732,12 @@ export class SignageService extends AsyncHandler {
         }
         // The generated `signage.display` cannot send the validators, and its
         // schema (`ControlSystem`) removes the playlist fields of the reply.
+        // A timeout cancels the request, so late requests do not pile up.
+        const controller = new AbortController();
         const request = async () => {
             const response = await placeFetch(
                 displayRequestPath(id, query_params),
-                { headers, cache: 'no-store' },
+                { headers, cache: 'no-store', signal: controller.signal },
             );
             if (response.status === 304) return null;
             if (!response.ok) {
@@ -754,6 +756,7 @@ export class SignageService extends AsyncHandler {
                 request(),
                 DISPLAY_FETCH_TIMEOUT_MS,
                 'Display request timed out',
+                () => controller.abort(),
             );
             if (!response) return null;
             if (isDisplayPayload(response.body)) {

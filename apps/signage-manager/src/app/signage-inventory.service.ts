@@ -195,7 +195,8 @@ export class SignageInventoryService {
 
     /**
      * Find content that needs attention, for the report page
-     * @param signal Stops the review checks that have not started
+     * @param signal Cancels the report requests. The shared inventory load
+     * does not use it, as other callers can wait for it too.
      */
     public async loadContentReport(
         now = Date.now(),
@@ -204,7 +205,7 @@ export class SignageInventoryService {
         const [{ displays, zones, playlists }, expired_media_check] =
             await Promise.all([
                 this.loadSignageInventory(),
-                this._expiredMediaInPlaylists(now),
+                this._expiredMediaInPlaylists(now, signal),
             ]);
         const review_check = await this._playlistsAwaitingReview(
             playlists,
@@ -289,7 +290,7 @@ export class SignageInventoryService {
      * playlist's media list. Checks at most `MAX_REVIEW_CHECKS` playlists, a
      * few at a time, each bounded by `REVIEW_CHECK_TIMEOUT_MS`.
      * @returns The playlists, and the number of playlists not checked: over
-     * the limit, failed, late, or skipped after `signal` aborts
+     * the limit, failed, late, or cancelled by `signal`
      */
     private async _playlistsAwaitingReview(
         playlists: Playlist[],
@@ -306,7 +307,9 @@ export class SignageInventoryService {
                 signal?.aborted || timed_out
                     ? Promise.resolve(null)
                     : withTimeout(
-                          playlist_v7.media({ id: playlist.id }).then(orThrow),
+                          playlist_v7
+                              .media({ id: playlist.id }, { signal })
+                              .then(orThrow),
                           REVIEW_CHECK_TIMEOUT_MS,
                           'timeout',
                           () => (timed_out = true),
@@ -329,13 +332,15 @@ export class SignageInventoryService {
      * route. Checks at most `MAX_EXPIRED_MEDIA_CHECKS` items, a few at a time.
      * @returns The items in use and the number of expired items not checked
      */
-    private async _expiredMediaInPlaylists(now: number) {
+    private async _expiredMediaInPlaylists(now: number, signal?: AbortSignal) {
         if (!this._context.canQueryLists()) {
             return { items: [], unchecked: 0 };
         }
         const media = await queryAll(
             playlist_media
-                .query(this._context.groupQueryParams({ limit: PAGE_SIZE }))
+                .query(this._context.groupQueryParams({ limit: PAGE_SIZE }), {
+                    signal,
+                })
                 .then(orThrowPage),
         );
         const all_expired = media.filter(
@@ -348,7 +353,7 @@ export class SignageInventoryService {
             EXPIRED_MEDIA_CONCURRENCY,
             (media) =>
                 playlist_media
-                    .show({ id: media.id })
+                    .show({ id: media.id }, { signal })
                     .then(orThrow)
                     .then(
                         (detail) => ({

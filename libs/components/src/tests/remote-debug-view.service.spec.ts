@@ -46,4 +46,29 @@ describe('RemoteDebugViewService', () => {
         expect(client.exec).not.toHaveBeenCalled();
         TestBed.resetTestingModule();
     });
+
+    it('should use the org bindings that the org service loaded', async () => {
+        startTestPlaceClient();
+        vi.mocked(ts_client.metadata.show).mockClear();
+        TestBed.configureTestingModule({
+            providers: [
+                {
+                    provide: OrganisationService,
+                    useValue: {
+                        initialised: signal(false),
+                        organisation: {
+                            id: 'org-1',
+                            bindings: { remote_debug: { id: 'sys-debug' } },
+                        },
+                    },
+                },
+            ],
+        });
+        const service = TestBed.inject(RemoteDebugViewService);
+        await service.load();
+
+        expect(service.state()).toBe('ready');
+        expect(ts_client.metadata.show).not.toHaveBeenCalled();
+        TestBed.resetTestingModule();
+    });
 });

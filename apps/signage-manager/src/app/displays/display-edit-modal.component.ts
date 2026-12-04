@@ -8,7 +8,7 @@ import {
     signal,
 } from '@angular/core';
 import { form, FormField, required, submit } from '@angular/forms/signals';
-import { i18n, notifyError } from '@placeos/common';
+import { i18n, notifyError, type RequestOptions } from '@placeos/common';
 import {
     FormFieldComponent,
     FullscreenModalShellComponent,
@@ -32,6 +32,7 @@ export interface DisplayEditModalData {
     query_zones: (
         search: string,
         parent_id: string,
+        options?: RequestOptions,
     ) => QueryResponse<Zone> | null;
     /** Ids of a zone and its ancestors, parent first */
     zone_ids: (zone: Zone) => Promise<string[]>;
@@ -220,10 +221,10 @@ export class DisplayEditModalComponent {
         source: this.roots,
         computation: (roots, previous) => previous?.value || roots[0] || null,
     });
-    public readonly zone_list = new PagedSearch<Zone>((search) => {
+    public readonly zone_list = new PagedSearch<Zone>((search, signal) => {
         const parent_id = this.selected_zone()?.id;
         return search.trim()
-            ? this._data.query_zones(search, parent_id || '')
+            ? this._data.query_zones(search, parent_id || '', { signal })
             : null;
     }, byDisplayName);
     public readonly loadChildren = this._data.load_children;

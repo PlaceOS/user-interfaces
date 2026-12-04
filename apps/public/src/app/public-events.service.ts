@@ -197,9 +197,22 @@ export class PublicEventsService {
         window.addEventListener('storage', onStorage);
     }
 
-    /** Loads the PlaceOS authority once. A failure shows in `error`. */
-    public async init() {
-        if (this.authority()) return;
+    /** Authority load in progress, shared by the pages that open at once */
+    private _authority_load?: Promise<void>;
+
+    /**
+     * Loads the PlaceOS authority once. Calls at the same time share one
+     * request. A failure shows in `error`, and the next call tries again.
+     */
+    public init() {
+        if (this.authority()) return Promise.resolve();
+        this._authority_load ??= this._loadAuthority().finally(
+            () => (this._authority_load = undefined),
+        );
+        return this._authority_load;
+    }
+
+    private async _loadAuthority() {
         try {
             const resp = await fetch('/auth/authority');
             if (!resp.ok) throw new Error('Unable to load PlaceOS authority.');

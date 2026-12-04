@@ -1,5 +1,6 @@
 import {
     Component,
+    DestroyRef,
     effect,
     ElementRef,
     inject,
@@ -13,7 +14,7 @@ import { type System, systems } from '@placeos/ts-client';
 import { orThrowPage } from '@placeos/ts-client/compat';
 
 import { CommonModule } from '@angular/common';
-import { AsyncHandler } from '@placeos/common';
+import { AsyncHandler, type RequestOptions } from '@placeos/common';
 import { provideValueAccessor } from '@placeos/common/value-accessor';
 import {
     AutocompleteComponent,
@@ -133,6 +134,8 @@ export class SystemSearchFieldComponent
     implements OnInit, ControlValueAccessor
 {
     private _last_query = '';
+    /** Cancels the open search when a new search starts or the field closes */
+    private _search_controller?: AbortController;
     /** Name of the items being query'd */
     public readonly name = input<string>(undefined);
     /** Placeholder to display on the form input */
@@ -148,13 +151,16 @@ export class SystemSearchFieldComponent
     public readonly loading = signal(false);
     private _groups = inject(SupportGroupsService);
     /** Service used for searching items. By default, the systems of the
-     * selected support group. */
-    public readonly query_fn = input<(_: string) => Promise<System[]>>((q) => {
+     * selected support group. `options.signal` cancels a search that a new
+     * search replaces. */
+    public readonly query_fn = input<
+        (_: string, options?: RequestOptions) => Promise<System[]>
+    >((q, options = {}) => {
         const group_id = this._groups.group_id();
         const scope = this._groups.scope();
         if (scope && !scope.reachable.size) return Promise.resolve([]);
         return systems
-            .query({ q, ...(group_id ? { group_id } : {}) })
+            .query({ q, ...(group_id ? { group_id } : {}) }, options)
             .then(orThrowPage)
             .then((resp) =>
                 resp.data.filter((system) =>
@@ -188,6 +194,11 @@ export class SystemSearchFieldComponent
         this.timeout('search', () => this._loadSearchResults(query), 400);
     });
 
+    constructor() {
+        super();
+        inject(DestroyRef).onDestroy(() => this._search_controller?.abort());
+    }
+
     public ngOnInit(): void {
         this.timeout('init', () => {
             this.search_str.set('');
@@ -197,8 +208,13 @@ export class SystemSearchFieldComponent
     private async _loadSearchResults(query: string) {
         if (query === this._last_query) return;
         this._last_query = query;
+        this._search_controller?.abort();
+        const controller = new AbortController();
+        this._search_controller = controller;
         this.loading.set(true);
-        const raw_list = await this.query_fn()(query).catch(() => []);
+        const raw_list = await this.query_fn()(query, {
+            signal: controller.signal,
+        }).catch(() => []);
         if (query !== this.search_str()) return;
         const search = this.search_str().toLowerCase();
         const exclude = this.exclude();

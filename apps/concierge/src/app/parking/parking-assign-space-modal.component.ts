@@ -282,9 +282,11 @@ export class ParkingAssignSpaceModalComponent
 
     private readonly _all_spaces_resource = resource({
         params: () => this.selected_level(),
-        loader: ({ params: level }) =>
+        loader: ({ params: level, abortSignal }) =>
             level
-                ? queryParkingSpaces(level.id).catch(() => [])
+                ? queryParkingSpaces(level.id, { signal: abortSignal }).catch(
+                      () => [],
+                  )
                 : Promise.resolve([]),
     });
     private readonly _all_spaces = computed(
@@ -293,13 +295,19 @@ export class ParkingAssignSpaceModalComponent
 
     private readonly _booked_ids_resource = resource({
         params: () => this.selected_level(),
-        loader: ({ params: level }) =>
+        loader: ({ params: level, abortSignal }) =>
             level
-                ? bookedResourceList({
-                      ...bookedResourcePeriodForBooking(this._data.booking),
-                      type: 'parking',
-                      zones: bookingZonesForLevel(this._org, level).join(','),
-                  }).catch(() => [] as string[])
+                ? bookedResourceList(
+                      {
+                          ...bookedResourcePeriodForBooking(this._data.booking),
+                          type: 'parking',
+                          zones: bookingZonesForLevel(this._org, level).join(
+                              ',',
+                          ),
+                      },
+                      undefined,
+                      { signal: abortSignal },
+                  ).catch(() => [] as string[])
                 : Promise.resolve([] as string[]),
     });
     private readonly _booked_ids = computed(

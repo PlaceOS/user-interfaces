@@ -6,6 +6,7 @@ import {
     jsonText,
     OrganisationService,
     Point,
+    type RequestOptions,
     toBookingRecurrence,
     unique,
 } from '@placeos/common';
@@ -291,15 +292,17 @@ export function newBookingFromCalendarEvent(event: CalendarEvent) {
     });
 }
 
-/** Load locker banks for a single zone scope (signal/promise based) */
+/** Load locker banks for a single zone scope. `options.signal` aborts it */
 export async function loadLockerBanksForScope(
     org: OrganisationService,
     scope_id: string,
+    options: RequestOptions = {},
 ): Promise<LockerBank[]> {
     if (!scope_id) return [];
-    const assets = await queryLockerBankAssetsForZones([scope_id]).catch(
-        () => [],
-    );
+    const assets = await queryLockerBankAssetsForZones(
+        [scope_id],
+        options,
+    ).catch(() => []);
     const banks = assets.map(lockerBankFromAsset);
     for (const bank of banks) {
         bank.zone = org.levelWithID(bank.zones || []) as any;
@@ -307,14 +310,20 @@ export async function loadLockerBanksForScope(
     return banks;
 }
 
-/** Load lockers for a single zone scope, attaching them to their banks */
+/**
+ * Load lockers for a single zone scope, attaching them to their banks.
+ * `options.signal` aborts the request.
+ */
 export async function loadLockersForScope(
     org: OrganisationService,
     scope_id: string,
     banks: LockerBank[],
+    options: RequestOptions = {},
 ): Promise<Locker[]> {
     if (!scope_id) return [];
-    const assets = await queryLockerAssetsForZones([scope_id]).catch(() => []);
+    const assets = await queryLockerAssetsForZones([scope_id], options).catch(
+        () => [],
+    );
     const lockers = assets.map((_) => lockerFromAsset(_, banks));
     for (const bank of banks) {
         // Lockers listed under a bank carry a copy of the bank without its
@@ -327,11 +336,16 @@ export async function loadLockersForScope(
     return lockers.filter((_) => _.bank);
 }
 
-/** Load all locker resources for a single zone scope (signal/promise based) */
+/**
+ * Load all locker resources for a single zone scope. `options.signal` aborts
+ * the requests.
+ */
 export async function loadLockerResources(
     org: OrganisationService,
     scope_id: string,
+    options: RequestOptions = {},
 ): Promise<Locker[]> {
-    const banks = await loadLockerBanksForScope(org, scope_id);
-    return loadLockersForScope(org, scope_id, banks);
+    const banks = await loadLockerBanksForScope(org, scope_id, options);
+    if (options.signal?.aborted) return [];
+    return loadLockersForScope(org, scope_id, banks, options);
 }

@@ -19,6 +19,7 @@ import {
     notifyWarn,
     OrganisationService,
     parseWebUrl,
+    type RequestOptions,
     responseErrorMessage,
     SettingsService,
     UploadsService,
@@ -288,7 +289,10 @@ export class SignageMediaService {
         untracked(() =>
             this._media_list.reset(
                 initialised && can_query
-                    ? playlist_media.query(query_params).then(orThrowPage)
+                    ? (signal) =>
+                          playlist_media
+                              .query(query_params, { signal })
+                              .then(orThrowPage)
                     : null,
             ),
         );
@@ -354,7 +358,10 @@ export class SignageMediaService {
         untracked(() =>
             this._folder_list.reset(
                 tag && initialised && can_query
-                    ? playlist_media.query(query_params).then(orThrowPage)
+                    ? (signal) =>
+                          playlist_media
+                              .query(query_params, { signal })
+                              .then(orThrowPage)
                     : null,
             ),
         );
@@ -392,11 +399,13 @@ export class SignageMediaService {
             ),
             change: this._context.data_change(),
         }),
-        loader: async ({ params }) => {
+        loader: async ({ params, abortSignal }) => {
             const empty: SignageMediaTagCounts = { tags: [], counts: {} };
             if (!params.initialised || !params.can_query) return empty;
             try {
-                return await listSignageMediaTagCounts(params.query_params);
+                return await listSignageMediaTagCounts(params.query_params, {
+                    signal: abortSignal,
+                });
             } catch {
                 return empty;
             }
@@ -410,13 +419,19 @@ export class SignageMediaService {
         () => this._media_tags.value()?.counts || {},
     );
 
-    public queryMedia(search = ''): QueryResponse<PlaylistItem> | null {
+    public queryMedia(
+        search = '',
+        options: RequestOptions = {},
+    ): QueryResponse<PlaylistItem> | null {
         if (!this._context.canQueryLists()) return null;
         return playlist_media
-            .query({
-                ...this._context.groupQueryParams({ limit: PAGE_SIZE }),
-                ...searchParam(search),
-            })
+            .query(
+                {
+                    ...this._context.groupQueryParams({ limit: PAGE_SIZE }),
+                    ...searchParam(search),
+                },
+                options,
+            )
             .then(orThrowPage);
     }
 

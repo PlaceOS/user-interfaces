@@ -833,9 +833,11 @@ describe('ParkingStateService', () => {
 
         expect(ts_client.assets.query).toHaveBeenCalledWith(
             expect.objectContaining({ zone_id: 'lvl-1' }),
+            expect.anything(),
         );
         expect(ts_client.assets.query).toHaveBeenCalledWith(
             expect.objectContaining({ zone_id: 'lvl-2' }),
+            expect.anything(),
         );
         expect(spectator.service.spaces()).toEqual([
             expect.objectContaining({ id: 'space-1', zone_id: 'lvl-1' }),
@@ -1217,9 +1219,11 @@ describe('ParkingStateService', () => {
         // bookedResourceList -> bookings.booked()
         expect(bookings.booked).toHaveBeenCalledWith(
             expect.objectContaining({ zones: 'bld-1', type: 'parking' }),
+            expect.anything(),
         );
         expect(ts_client.assets.query).toHaveBeenCalledWith(
             expect.objectContaining({ zone_id: 'lvl-1' }),
+            expect.anything(),
         );
         // updateBooking('1', patch) -> bookings.update()
         const patch_call = vi

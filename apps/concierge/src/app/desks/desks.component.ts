@@ -371,14 +371,13 @@ export class DesksComponent extends AsyncHandler implements OnInit {
     private readonly _desk_levels = resource({
         params: () => this._all_levels(),
         defaultValue: [] as BuildingLevel[],
-        loader: async ({ params: levels }) => {
+        loader: async ({ params: levels, abortSignal }) => {
             if (!levels.length) return [];
             const results = await Promise.all(
                 levels.map(async (level) => {
-                    const metadata = await showMetadata(
-                        level.id,
-                        'desks',
-                    ).catch(() => null);
+                    const metadata = await showMetadata(level.id, 'desks', {
+                        signal: abortSignal,
+                    }).catch(() => null);
                     return metadata?.details instanceof Array &&
                         metadata.details.length
                         ? level
@@ -466,9 +465,12 @@ export class DesksComponent extends AsyncHandler implements OnInit {
                 const level = this._org.levelWithID(zones);
                 this._state.setFilters({ zones });
                 if (!level) return;
-                this._org.building = this._org.buildings.find(
-                    (bld) => bld.id === level.parent_id,
-                );
+                // Setting the same building again reapplies its settings
+                if (level.parent_id !== this._org.building?.id) {
+                    this._org.building = this._org.buildings.find(
+                        (bld) => bld.id === level.parent_id,
+                    );
+                }
             }),
         );
         const parts = this._router.url?.split('/') || [''];
