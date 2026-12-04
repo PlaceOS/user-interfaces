@@ -1,7 +1,7 @@
 {
   "version": 3,
   "sources": ["points-assets.component.ts"],
-  "sourcesContent": ["\n            /* The page scroller has side padding, which would stop pinned\n               columns short of the edge. This element scrolls the table on\n               both axes instead. Inline size containment keeps a wide table\n               from making the page wider. */\n            :host {\n                display: block;\n                height: 100%;\n                overflow: auto;\n                contain: inline-size;\n            }\n        "],
-  "mappings": ";AAKY;AACI,WAAA;AACA,UAAA;AACA,YAAA;AACA,WAAA;AACJ;",
+  "sourcesContent": ["\n            /* Fill the page box, so the table can fill it and scroll itself */\n            :host {\n                display: block;\n                height: 100%;\n            }\n        "],
+  "mappings": ";AAEY;AACI,WAAA;AACA,UAAA;AACJ;",
   "names": []
 }

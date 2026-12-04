@@ -1,7 +1,7 @@
 {
   "version": 3,
   "sources": ["room-bookings-list.component.ts"],
-  "sourcesContent": ["\n            :host {\n                position: relative;\n                display: flex;\n                flex-direction: column;\n                height: 100%;\n                width: 100%;\n                /* Let the table scroll sideways instead of widening the page */\n                min-width: 0;\n            }\n        "],
+  "sourcesContent": ["\n            :host {\n                position: relative;\n                display: flex;\n                flex-direction: column;\n                height: 100%;\n                width: 100%;\n                /* Let the table fit the page width, so its columns can fold */\n                min-width: 0;\n            }\n        "],
   "mappings": ";AACY;AACI,YAAA;AACA,WAAA;AACA,kBAAA;AACA,UAAA;AACA,SAAA;AAEA,aAAA;AACJ;",
   "names": []
 }
