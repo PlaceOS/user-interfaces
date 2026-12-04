@@ -1,0 +1,1 @@
+import{t as ep}from"./main-TCL2UEUG.js";function n(){ep(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
