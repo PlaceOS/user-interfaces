@@ -139,7 +139,10 @@ const DAY_START = Date.UTC(
 );
 
 type SyntheticBooking = {
-    id: string;
+    /** Booking id: an integer, as ts-client 7 requires. */
+    id: number;
+    /** Desk id: a synthetic asset id with the spec prefix. */
+    asset_id: string;
     name: string;
     start: number;
     end: number;
@@ -147,7 +150,8 @@ type SyntheticBooking = {
 };
 /** Timed desk booking that started 20 minutes ago (60 minutes long). */
 const T: SyntheticBooking = {
-    id: PREFIX + 'started',
+    id: 910_701,
+    asset_id: PREFIX + 'started',
     name: 'Auto Release Started Desk',
     start: NOW - 20 * MINUTE,
     end: NOW + 40 * MINUTE,
@@ -155,7 +159,8 @@ const T: SyntheticBooking = {
 };
 /** Timed desk booking that starts in 30 minutes. */
 const A: SyntheticBooking = {
-    id: PREFIX + 'ahead',
+    id: 910_702,
+    asset_id: PREFIX + 'ahead',
     name: 'Auto Release Ahead Desk',
     start: NOW + 30 * MINUTE,
     end: NOW + 90 * MINUTE,
@@ -163,7 +168,8 @@ const A: SyntheticBooking = {
 };
 /** All-day desk booking for the fixed day; it starts at all_day_start. */
 const AD: SyntheticBooking = {
-    id: PREFIX + 'all-day',
+    id: 910_703,
+    asset_id: PREFIX + 'all-day',
     name: 'Auto Release All Day Desk',
     start: DAY_START,
     end: DAY_START + 24 * 60 * MINUTE,
@@ -171,7 +177,8 @@ const AD: SyntheticBooking = {
 };
 /** Control: starts now, so it is inside every window used below. */
 const C: SyntheticBooking = {
-    id: PREFIX + 'control',
+    id: 910_704,
+    asset_id: PREFIX + 'control',
     name: 'Auto Release Control Desk',
     start: NOW,
     end: NOW + 60 * MINUTE,
@@ -429,7 +436,7 @@ async function syntheticGets(
                         id: booking.id,
                         booking_type: 'desk',
                         type: 'desk',
-                        asset_id: booking.id,
+                        asset_id: booking.asset_id,
                         asset_name: booking.name,
                         title: booking.name,
                         booking_start: booking.start / 1000,
