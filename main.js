@@ -4,7 +4,7 @@ import {
   RemoteSetupService,
   bookingRemoteSetup,
   remoteSetupCommandBinding
-} from "./chunk-KI6QDRSZ.js";
+} from "./chunk-RWT2AQLY.js";
 import {
   subMinutes
 } from "./chunk-UJC2243M.js";
@@ -12,7 +12,7 @@ import {
   generateMockSpace,
   setHours,
   subDays
-} from "./chunk-LJ3XYHXN.js";
+} from "./chunk-BLNHM5OO.js";
 import {
   AnnounceDirective
 } from "./chunk-4YJW66YM.js";
@@ -44,7 +44,7 @@ import {
   serviceWorkerUpdate,
   setMocks,
   toQueryString
-} from "./chunk-NKTKIIES.js";
+} from "./chunk-A2FTR5I2.js";
 import {
   AsyncHandler,
   GroupPermission,
@@ -61,7 +61,7 @@ import {
   user_groups_failed,
   user_groups_loaded,
   waitForOnline
-} from "./chunk-YHEOUMQQ.js";
+} from "./chunk-BCWNCSXN.js";
 import {
   LocaleService,
   addDays,
@@ -10967,11 +10967,11 @@ function mocksInit() {
 // apps/booking-panel/src/app/app.component.ts
 var AppComponent_Defer_5_DepsFn = () => [
   /* @ts-ignore */
-  import("./chat.component-ZBGWI5Z2.js").then((m) => m.ChatComponent)
+  import("./chat.component-4LYUPV3M.js").then((m) => m.ChatComponent)
 ];
 var AppComponent_Defer_10_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-VMINECPZ.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-RX6XYBNH.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
 function AppComponent_Defer_3_Template(rf, ctx) {
   if (rf & 1) {
@@ -11036,9 +11036,9 @@ var AppComponent = _AppComponent;
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./chat.component-ZBGWI5Z2.js").then((m) => m.ChatComponent),
+    import("./chat.component-4LYUPV3M.js").then((m) => m.ChatComponent),
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-VMINECPZ.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-RX6XYBNH.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (ChatComponent, SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -11089,22 +11089,22 @@ var routes = [
   { path: "unauthorised", component: UnauthorisedComponent },
   {
     path: "bootstrap",
-    loadComponent: () => import("./bootstrap.component-X3IT3XX3.js").then((m) => m.BootstrapComponent),
+    loadComponent: () => import("./bootstrap.component-4ERTTD5H.js").then((m) => m.BootstrapComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "panel/:system_id",
-    loadComponent: () => import("./panel-view.component-INC3TOX4.js").then((m) => m.PanelViewComponent),
+    loadComponent: () => import("./panel-view.component-TBAVYZQB.js").then((m) => m.PanelViewComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "checkin/:system_id",
-    loadComponent: () => import("./checkin-view.component-U6C65OUI.js").then((m) => m.CheckinViewComponent),
+    loadComponent: () => import("./checkin-view.component-ARE2NIAN.js").then((m) => m.CheckinViewComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "events/:system_id",
-    loadComponent: () => import("./event-panel.component-4HC6CGSW.js").then((m) => m.EventPanelComponent),
+    loadComponent: () => import("./event-panel.component-X7WYI4CZ.js").then((m) => m.EventPanelComponent),
     canActivate: [AuthorisedUserGuard]
   },
   { path: "**", redirectTo: "bootstrap" }
