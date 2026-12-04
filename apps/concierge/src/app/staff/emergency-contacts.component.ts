@@ -34,7 +34,7 @@ export type { EmergencyContact } from './emergency-contacts.service';
     template: `
         <div class="flex h-px flex-1">
             <app-sidebar></app-sidebar>
-            <main class="flex h-full w-1/2 flex-1 flex-col">
+            <main class="flex h-full w-1/2 min-w-0 flex-1 flex-col">
                 <section topbar class="flex flex-col px-8 py-4">
                     <div class="flex items-center justify-between">
                         <h2 class="text-2xl font-medium">
@@ -110,9 +110,10 @@ export type { EmergencyContact } from './emergency-contacts.service';
                         }
                     </div>
                 </section>
-                <section class="h-1/2 w-full flex-1 overflow-auto px-8">
+                <!-- One element scrolls the table both ways, so the header and pinned columns stay in view -->
+                <section class="min-h-0 min-w-0 flex-1 overflow-auto px-8">
                     <simple-table
-                        class="block min-w-208 text-sm"
+                        class="text-sm"
                         [data]="filtered_contacts()"
                         [filter]="search()"
                         [empty_message]="
@@ -126,66 +127,92 @@ export type { EmergencyContact } from './emergency-contacts.service';
                                 key: 'name',
                                 name: 'COMMON.PERSON' | translate,
                                 content: person_template,
+                                size: 'minmax(14rem, 2fr)',
                             },
                             {
                                 key: 'roles',
                                 name:
                                     'APP.CONCIERGE.CONTACTS_ROLES' | translate,
                                 content: roles_template,
+                                size: 'minmax(10rem, 1.5fr)',
                                 sortable: false,
                             },
                             {
                                 key: 'zone',
                                 name: 'RESOURCE.LEVEL' | translate,
                                 content: zone_template,
+                                size: 'minmax(8rem, 1fr)',
                                 sortable: false,
                             },
                             {
                                 key: 'actions',
                                 name: ' ',
                                 content: actions_template,
-                                size: '6rem',
+                                size: '5.5rem',
                                 sortable: false,
+                                sticky: 'end',
                             },
                         ]"
                         [sortable]="true"
                     ></simple-table>
                     <div class="h-12 w-full"></div>
+                    <!-- Name and email on one line. The email cuts off first. A click copies the email. -->
                     <ng-template #person_template let-row="row">
                         <button
-                            class="px-4 py-2 text-left leading-tight"
+                            type="button"
+                            class="flex min-w-0 items-baseline gap-2 px-3 py-1 text-left"
+                            [title]="row.email"
                             (click)="copyToClipboard(row.email)"
                         >
-                            <div class="">{{ row.name }}</div>
-                            <div class="font-mono text-[0.625rem] opacity-70">
+                            <span class="truncate">{{ row.name }}</span>
+                            <span
+                                class="min-w-0 flex-1 truncate text-xs opacity-60"
+                            >
                                 {{ row.email }}
-                            </div>
+                            </span>
                         </button>
                     </ng-template>
                     <ng-template #roles_template let-data="data">
-                        <div class="flex flex-wrap p-2">
+                        <span
+                            class="flex min-w-0 gap-1 overflow-hidden px-3"
+                            [attr.title]="data?.join(', ') || null"
+                        >
                             @for (role of data; track role) {
                                 <span
-                                    class="bg-info text-info-content m-1 rounded-2xl px-2 py-1 font-mono text-xs"
+                                    status-chip
+                                    [style.--chip]="'var(--info)'"
                                 >
                                     {{ role }}
                                 </span>
+                            } @empty {
+                                <span class="opacity-50">
+                                    <span aria-hidden="true">&mdash;</span>
+                                    <span class="sr-only">{{
+                                        'COMMON.EMPTY' | translate
+                                    }}</span>
+                                </span>
                             }
-                        </div>
+                        </span>
                     </ng-template>
                     <ng-template #zone_template let-data="data">
-                        <div class="p-4">
-                            {{ data ? (data | level)?.display_name : 'All' }}
-                        </div>
+                        @let level = data | level;
+                        @if (!data) {
+                            <span class="min-w-0 truncate px-3 opacity-60">
+                                {{ 'COMMON.LEVEL_ALL' | translate }}
+                            </span>
+                        } @else {
+                            <span class="min-w-0 truncate px-3">
+                                {{ level?.display_name || level?.name }}
+                            </span>
+                        }
                     </ng-template>
                     <ng-template #actions_template let-row="row">
-                        <div
-                            class="flex w-full items-center justify-end space-x-2 p-2"
-                        >
+                        <div row-actions>
                             <button
                                 icon
                                 default
                                 ripple
+                                class="text-[0.8rem]"
                                 [appTooltip]="
                                     'APP.CONCIERGE.CONTACTS_EDIT' | translate
                                 "
@@ -194,13 +221,14 @@ export type { EmergencyContact } from './emergency-contacts.service';
                                     'APP.CONCIERGE.CONTACTS_EDIT' | translate
                                 "
                             >
-                                <icon>edit</icon>
+                                <icon class="text-[1.5em]">edit</icon>
                             </button>
                             <button
                                 icon
                                 default
                                 ripple
                                 error
+                                class="text-[0.8rem]"
                                 (click)="removeContact(row)"
                                 [appTooltip]="
                                     'APP.CONCIERGE.CONTACTS_REMOVE' | translate
@@ -209,7 +237,7 @@ export type { EmergencyContact } from './emergency-contacts.service';
                                     'APP.CONCIERGE.CONTACTS_REMOVE' | translate
                                 "
                             >
-                                <icon>delete</icon>
+                                <icon class="text-[1.5em]">delete</icon>
                             </button>
                         </div>
                     </ng-template>

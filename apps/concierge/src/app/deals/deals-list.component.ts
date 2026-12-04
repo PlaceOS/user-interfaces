@@ -88,7 +88,8 @@ import { DealsService } from './deals.service';
                     </app-select>
                 </app-form-field>
             </div>
-            <div class="relative h-1/2 w-full flex-1 overflow-auto px-8">
+            <!-- One element scrolls the table both ways, so the header and pinned columns stay in view -->
+            <div class="relative min-h-0 min-w-0 flex-1 overflow-auto px-8">
                 @if (display() === 'grid') {
                     <div
                         class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
@@ -177,97 +178,86 @@ import { DealsService } from './deals.service';
                         }
                     </div>
                 } @else {
-                    <div class="mb-4 min-w-7xl">
-                        <simple-table
-                            [data]="filtered_deals()"
-                            class="text-sm"
-                            [sortable]="true"
-                            [columns]="[
-                                {
-                                    key: 'image',
-                                    name: 'COMMON.IMAGE' | translate,
-                                    content: image_template,
-                                    size: '5.5rem',
-                                    sortable: false,
-                                },
-                                {
-                                    key: 'name',
-                                    name: 'FORM.NAME' | translate,
-                                },
-                                {
-                                    key: 'description',
-                                    name: 'COMMON.DESCRIPTION' | translate,
-                                    content: description_template,
-                                },
-                                {
-                                    key: 'expires_at',
-                                    name: 'COMMON.VALID_UNTIL' | translate,
-                                    content: valid_until_template,
-                                },
-                                {
-                                    key: 'terms',
-                                    name: 'COMMON.TERMS' | translate,
-                                    content: description_template,
-                                },
-                                {
-                                    key: 'actions',
-                                    name: ' ',
-                                    size: '3.25rem',
-                                    content: actions_template,
-                                    sortable: false,
-                                },
-                            ]"
-                        ></simple-table>
-                    </div>
+                    <simple-table
+                        class="mb-4 text-sm"
+                        [data]="filtered_deals()"
+                        [sortable]="true"
+                        [columns]="[
+                            {
+                                key: 'image',
+                                name: 'COMMON.IMAGE' | translate,
+                                content: image_template,
+                                size: '4.5rem',
+                                sortable: false,
+                            },
+                            {
+                                key: 'name',
+                                name: 'FORM.NAME' | translate,
+                                size: 'minmax(10rem, 1.5fr)',
+                                sticky: 'start',
+                            },
+                            {
+                                key: 'description',
+                                name: 'COMMON.DESCRIPTION' | translate,
+                                size: 'minmax(12rem, 2fr)',
+                            },
+                            {
+                                key: 'expires_at',
+                                name: 'COMMON.VALID_UNTIL' | translate,
+                                content: valid_until_template,
+                                size: '8rem',
+                            },
+                            {
+                                key: 'terms',
+                                name: 'COMMON.TERMS' | translate,
+                                size: 'minmax(12rem, 2fr)',
+                                priority: 1,
+                            },
+                            {
+                                key: 'actions',
+                                name: ' ',
+                                content: actions_template,
+                                size: '3rem',
+                                sortable: false,
+                                sticky: 'end',
+                            },
+                        ]"
+                    ></simple-table>
+                    <!-- A small thumbnail that fits a compact row -->
                     <ng-template #image_template let-deal="row">
-                        <div
-                            class="flex h-full w-full items-center justify-center p-2"
-                        >
-                            <div
-                                class="bg-base-200 h-16 w-16 rounded-sm object-cover"
+                        <span class="px-3">
+                            <span
+                                class="bg-base-200 block size-8 overflow-hidden rounded-sm"
                             >
                                 @if (deal.image) {
                                     <img
                                         auth
-                                        class="bg-base-200 h-16 w-16 rounded-sm object-cover"
+                                        class="size-full object-cover"
                                         [source]="deal.image"
                                         alt="{{ deal.name }}"
                                     />
                                 }
-                            </div>
-                        </div>
-                    </ng-template>
-                    <ng-template #description_template let-data="data">
-                        <div
-                            class="flex max-h-24 overflow-hidden px-4 py-2 text-sm"
-                        >
-                            <div class="line-clamp-4">{{ data }}</div>
-                            @if (!data) {
-                                <span class="opacity-70"
-                                    >No description available</span
-                                >
-                            }
-                        </div>
+                            </span>
+                        </span>
                     </ng-template>
                     <ng-template #valid_until_template let-date="data">
-                        <div class="flex p-4">
+                        <span class="min-w-0 truncate px-3 tabular-nums">
                             {{ date | date: 'mediumDate' }}
-                        </div>
+                        </span>
                     </ng-template>
                     <ng-template #actions_template let-deal="row">
-                        <div
-                            class="flex h-full w-full items-center justify-end p-2"
-                        >
+                        <div row-actions>
                             <button
                                 icon
                                 default
                                 ripple
+                                class="text-[0.8rem]"
                                 [cdkMenuTriggerFor]="menu"
                                 [attr.aria-label]="
                                     'COMMON.MORE_OPTIONS' | translate
                                 "
                             >
-                                <icon>more_vert</icon>
+                                <icon class="text-[1.5em]">more_vert</icon>
                             </button>
                         </div>
                         <ng-template #menu

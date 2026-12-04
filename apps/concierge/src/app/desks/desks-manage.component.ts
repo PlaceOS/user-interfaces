@@ -1,6 +1,7 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 
 import { Dialog } from '@angular/cdk/dialog';
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import {
     AsyncHandler,
@@ -38,14 +39,15 @@ export function deskRowKey(desk: Desk): string {
 @Component({
     selector: 'desks-manage',
     template: `
+        <!-- The table scrolls itself on both axes. It uses margins, not
+             padding on this element, so pinned columns stop at its edges. -->
         <div
-            class="h-full w-full overflow-hidden px-8 pb-4"
+            class="h-full w-full overflow-hidden pb-4"
             (dragenter)="handleDrag('enter', $event)"
             (window:dragend)="handleDrag('end', $event)"
         >
             <simple-table
-                class="block w-full text-sm"
-                min_width="72rem"
+                class="mx-8 min-w-0 text-sm"
                 [filter]="filters().search"
                 [data]="desks()"
                 [row_key]="row_key"
@@ -55,48 +57,59 @@ export function deskRowKey(desk: Desk): string {
                         key: 'id',
                         name: 'APP.CONCIERGE.DESKS_ID' | translate,
                         content: name_template,
-                        size: '10rem',
+                        size: 'minmax(9rem, 1fr)',
+                        sticky: 'start',
                     },
                     {
                         key: 'name',
                         name: 'APP.CONCIERGE.DESKS_NAME' | translate,
+                        size: 'minmax(9rem, 1.4fr)',
                     },
                     {
                         key: 'assigned_to',
                         name: 'Assigned',
                         content: assigned_template,
+                        size: 'minmax(12rem, 1.6fr)',
                     },
                     {
                         key: 'features',
                         name: 'COMMON.FEATURES' | translate,
                         content: item_list_template,
-                        size: '12rem',
+                        size: 'minmax(9rem, 1.4fr)',
+                        priority: 1,
                     },
                     {
                         key: 'tags',
                         name: 'COMMON.TAGS' | translate,
                         content: item_list_template,
+                        size: 'minmax(8rem, 1fr)',
+                        priority: 3,
                     },
                     {
                         key: 'security',
                         name: 'APP.CONCIERGE.DESKS_SECURITY' | translate,
+                        size: 'minmax(7rem, 1fr)',
+                        priority: 2,
                     },
                     {
                         key: 'homebase',
                         name: 'APP.CONCIERGE.DESKS_HOMEBASE' | translate,
+                        size: 'minmax(7rem, 1fr)',
+                        priority: 2,
                     },
                     {
                         key: 'bookable',
                         name: 'COMMON.BOOKABLE' | translate,
                         content: bool_template,
-                        size: '5.5rem',
+                        size: '7rem',
                     },
                     {
                         key: 'actions',
                         name: ' ',
                         content: action_template,
-                        size: '8.5rem',
+                        size: '7.75rem',
                         sortable: false,
+                        sticky: 'end',
                     },
                 ]"
                 [sortable]="true"
@@ -107,70 +120,96 @@ export function deskRowKey(desk: Desk): string {
                     ) | translate
                 "
             ></simple-table>
+            <!-- Dash for a cell without a value, like the table's own empty cells -->
+            <ng-template #empty>
+                <span class="px-3 opacity-50">
+                    <span aria-hidden="true">&mdash;</span>
+                    <span class="sr-only">
+                        {{ 'COMMON.EMPTY' | translate }}
+                    </span>
+                </span>
+            </ng-template>
+            <!-- ID and map ID on one line. A click copies the map ID. -->
             <ng-template #name_template let-row="row">
                 <button
-                    class="flex flex-col px-4 py-2 text-left leading-tight"
+                    type="button"
+                    class="flex w-full min-w-0 items-baseline gap-2 px-3 py-1 text-left"
                     (click)="copyToClipboard(row.map_id || row.id)"
                 >
-                    <div>{{ row.id || row.map_id }}</div>
+                    <span class="truncate">{{ row.id || row.map_id }}</span>
                     @if (row.id && row.map_id !== row.id) {
-                        <div class="font-mono text-[0.625rem] opacity-70">
+                        <span
+                            class="min-w-0 flex-1 truncate font-mono text-xs opacity-60"
+                            [title]="row.map_id"
+                        >
                             {{ row.map_id }}
-                        </div>
+                        </span>
                     }
                 </button>
             </ng-template>
+            <!-- Tags on one line. The full list shows on hover. -->
             <ng-template #item_list_template let-data="data">
-                <div class="flex flex-wrap p-2">
-                    @for (item of data; track item) {
-                        <span
-                            class="bg-info text-info-content m-1 rounded-2xl px-2 py-1 font-mono text-xs"
-                        >
-                            {{ item }}
-                        </span>
-                    }
-                </div>
+                @if (data?.length) {
+                    <div
+                        class="flex min-w-0 gap-1 overflow-hidden px-3"
+                        [title]="data.join(', ')"
+                    >
+                        @for (item of data; track item) {
+                            <span status-chip [style.--chip]="'var(--info)'">
+                                {{ item }}
+                            </span>
+                        }
+                    </div>
+                } @else {
+                    <ng-container *ngTemplateOutlet="empty" />
+                }
             </ng-template>
             <ng-template #bool_template let-data="data">
-                <div
-                    [class.bg-error]="!data"
-                    [class.bg-success]="data"
-                    class="mx-auto flex h-8 w-8 items-center justify-center rounded-sm text-2xl text-white"
-                >
-                    <icon
-                        [label]="
-                            (data ? 'COMMON.YES' : 'COMMON.NO') | translate
+                <div class="px-2">
+                    <span
+                        status-chip
+                        [style.--chip]="
+                            data ? 'var(--success)' : 'var(--base-content)'
                         "
-                        >{{ data ? 'done' : 'close' }}</icon
                     >
+                        <span dot aria-hidden="true"></span>
+                        {{ (data ? 'COMMON.YES' : 'COMMON.NO') | translate }}
+                    </span>
                 </div>
             </ng-template>
+            <!-- Name and email on one line. A click copies the email. -->
             <ng-template #assigned_template let-row="row" let-data="data">
-                @if (!data) {
-                    <div class="p-4 opacity-70">
-                        {{ 'APP.CONCIERGE.UNASSIGNED' | translate }}
-                    </div>
-                }
                 @if (data) {
                     <button
-                        class="px-4 py-2 text-left leading-tight"
+                        type="button"
+                        class="flex w-full min-w-0 items-baseline gap-2 px-3 py-1 text-left"
                         (click)="copyToClipboard(data)"
                     >
-                        <div class="">{{ row.assigned_name || data }}</div>
+                        <span class="truncate">
+                            {{ row.assigned_name || data }}
+                        </span>
                         @if (row.assigned_name) {
-                            <div class="font-mono text-[0.625rem] opacity-70">
+                            <span
+                                class="min-w-0 flex-1 truncate text-xs opacity-60"
+                                [title]="data"
+                            >
                                 {{ data }}
-                            </div>
+                            </span>
                         }
                     </button>
+                } @else {
+                    <span class="min-w-0 truncate px-3 opacity-60">
+                        {{ 'APP.CONCIERGE.UNASSIGNED' | translate }}
+                    </span>
                 }
             </ng-template>
             <ng-template #action_template let-row="row">
-                <div class="flex items-center justify-end space-x-2 p-2">
+                <div row-actions>
                     <button
                         icon
                         default
                         ripple
+                        class="text-[0.8rem]"
                         customTooltip
                         [content]="qr_menu"
                         [appTooltip]="
@@ -181,25 +220,27 @@ export function deskRowKey(desk: Desk): string {
                             'APP.CONCIERGE.DESKS_ACTION_PRINT_QR' | translate
                         "
                     >
-                        <icon>qr_code</icon>
+                        <icon class="text-[1.5em]">qr_code</icon>
                     </button>
                     <button
                         icon
                         default
                         ripple
+                        class="text-[0.8rem]"
                         [appTooltip]="'APP.CONCIERGE.DESKS_EDIT' | translate"
                         (click)="editDesk(row)"
                         [attr.aria-label]="
                             'APP.CONCIERGE.DESKS_EDIT' | translate
                         "
                     >
-                        <icon>edit</icon>
+                        <icon class="text-[1.5em]">edit</icon>
                     </button>
                     <button
                         icon
                         default
                         error
                         ripple
+                        class="text-[0.8rem]"
                         [appTooltip]="
                             'APP.CONCIERGE.DESKS_ACTION_REMOVE' | translate
                         "
@@ -208,7 +249,7 @@ export function deskRowKey(desk: Desk): string {
                             'APP.CONCIERGE.DESKS_ACTION_REMOVE' | translate
                         "
                     >
-                        <icon>delete</icon>
+                        <icon class="text-[1.5em]">delete</icon>
                     </button>
                     <ng-template #qr_menu>
                         <div class="bg-base-100 rounded-sm py-2 shadow-sm">
@@ -282,6 +323,7 @@ export function deskRowKey(desk: Desk): string {
     `,
     styles: [``],
     imports: [
+        NgTemplateOutlet,
         SimpleTableComponent,
         TranslatePipe,
         SpinnerComponent,

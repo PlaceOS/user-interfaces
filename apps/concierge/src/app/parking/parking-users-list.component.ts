@@ -1,5 +1,6 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { i18n, notifySuccess } from '@placeos/common';
 import {
@@ -14,34 +15,45 @@ import { ParkingStateService } from './parking-state.service';
 @Component({
     selector: 'parking-users-list',
     template: `
-        <div class="w-fit min-w-full px-8">
+        <!-- The page scroller scrolls the table on both axes -->
+        <div class="px-8">
             <app-progress-bar
                 [class.opacity-0]="!loading().includes('users')"
                 class="w-full transition-opacity duration-(--motion-fast)"
             />
             <simple-table
-                class="block min-w-272 text-sm"
+                class="text-sm"
                 [data]="user_list()"
                 [columns]="[
                     {
                         key: 'name',
                         name: 'APP.CONCIERGE.PARKING_USER' | translate,
                         content: name_template,
+                        size: 'minmax(12rem, 1.8fr)',
+                        sticky: 'start',
                     },
                     {
                         key: 'car_colour',
                         name: 'APP.CONCIERGE.PARKING_CAR_COLOUR' | translate,
+                        size: 'minmax(6rem, 0.8fr)',
+                        priority: 1,
                     },
                     {
                         key: 'plate_number',
                         name: 'BOOKINGS.PARKING_PLATE_NUMBER' | translate,
                         content: plate_template,
+                        size: 'minmax(7rem, 0.8fr)',
                     },
-                    { key: 'notes', name: 'FORM.NOTES' | translate },
+                    {
+                        key: 'notes',
+                        name: 'FORM.NOTES' | translate,
+                        size: 'minmax(8rem, 1.5fr)',
+                        priority: 2,
+                    },
                     {
                         key: 'deny',
                         name: 'APP.CONCIERGE.PARKING_USER_DENY' | translate,
-                        size: '4.5rem',
+                        size: '5.5rem',
                         content: denied_template,
                     },
                     {
@@ -49,48 +61,69 @@ import { ParkingStateService } from './parking-state.service';
                         name: ' ',
                         content: action_template,
                         sortable: false,
-                        size: '6rem',
+                        size: '5.5rem',
+                        sticky: 'end',
                     },
                 ]"
                 [filter]="options().search"
                 [sortable]="true"
             />
+            <!-- Dash for a cell without a value, like the table's own empty cells -->
+            <ng-template #empty>
+                <span class="px-3 opacity-50">
+                    <span aria-hidden="true">&mdash;</span>
+                    <span class="sr-only">
+                        {{ 'COMMON.EMPTY' | translate }}
+                    </span>
+                </span>
+            </ng-template>
+            <!-- Name and email on one line. The email cuts off first.
+                 A click copies the user ID. -->
             <ng-template #name_template let-row="row" let-data="data">
                 <button
-                    class="px-4 py-2 text-left leading-tight"
+                    type="button"
+                    class="flex w-full min-w-0 items-baseline gap-2 px-3 py-1 text-left"
                     (click)="copyToClipboard(row.id)"
                 >
-                    <div class="">{{ data }}</div>
-                    <div class="font-mono text-[0.625rem] opacity-70">
-                        {{ row.email }}
-                    </div>
+                    <span class="truncate">{{ data }}</span>
+                    @if (row.email) {
+                        <span
+                            class="min-w-0 flex-1 truncate text-xs opacity-60"
+                            [title]="row.email"
+                        >
+                            {{ row.email }}
+                        </span>
+                    }
                 </button>
             </ng-template>
             <ng-template #denied_template let-data="data">
                 @if (data) {
-                    <div
-                        class="bg-error text-error-content mx-auto flex h-8 w-8 items-center justify-center rounded-sm text-2xl"
-                    >
-                        <icon [label]="'COMMON.YES' | translate">close</icon>
+                    <div class="px-2">
+                        <span status-chip [style.--chip]="'var(--error)'">
+                            <span dot aria-hidden="true"></span>
+                            {{ 'COMMON.YES' | translate }}
+                        </span>
                     </div>
                 }
             </ng-template>
             <ng-template #plate_template let-data="data">
-                <div class="p-4 font-mono text-sm uppercase">
-                    {{ data }}
-                    @if (!data) {
-                        <span class="opacity-70">
-                            {{ 'COMMON.EMPTY' | translate }}
-                        </span>
-                    }
-                </div>
+                @if (data) {
+                    <span
+                        class="min-w-0 truncate px-3 py-1 font-mono uppercase"
+                    >
+                        {{ data }}
+                    </span>
+                } @else {
+                    <ng-container *ngTemplateOutlet="empty" />
+                }
             </ng-template>
             <ng-template #action_template let-row="row">
-                <div class="mx-auto flex items-center gap-2">
+                <div row-actions>
                     <button
                         icon
                         default
                         ripple
+                        class="text-[0.8rem]"
                         (click)="editUser(row)"
                         [appTooltip]="
                             'APP.CONCIERGE.PARKING_USER_EDIT' | translate
@@ -99,13 +132,14 @@ import { ParkingStateService } from './parking-state.service';
                             'APP.CONCIERGE.PARKING_USER_EDIT' | translate
                         "
                     >
-                        <icon>edit</icon>
+                        <icon class="text-[1.5em]">edit</icon>
                     </button>
                     <button
                         icon
                         default
-                        (click)="removeUser(row)"
                         error
+                        class="text-[0.8rem]"
+                        (click)="removeUser(row)"
                         [appTooltip]="
                             'APP.CONCIERGE.PARKING_USER_REMOVE' | translate
                         "
@@ -113,7 +147,7 @@ import { ParkingStateService } from './parking-state.service';
                             'APP.CONCIERGE.PARKING_USER_REMOVE' | translate
                         "
                     >
-                        <icon>delete</icon>
+                        <icon class="text-[1.5em]">delete</icon>
                     </button>
                 </div>
             </ng-template>
@@ -122,6 +156,7 @@ import { ParkingStateService } from './parking-state.service';
     `,
     styles: [``],
     imports: [
+        NgTemplateOutlet,
         ProgressBarComponent,
         IconComponent,
         TranslatePipe,

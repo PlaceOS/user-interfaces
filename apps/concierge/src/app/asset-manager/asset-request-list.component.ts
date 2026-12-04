@@ -18,12 +18,60 @@ import { startOfDay } from 'date-fns';
 import { BookingApprovalBarComponent } from '../ui/booking-approval-bar.component';
 import { AssetManagerStateService } from './asset-manager-state.service';
 import { AssetRequestDetailsComponent } from './asset-request-details.component';
-import { SplitJoinPipe } from './split-join.pipe';
+
+/** Label and colour of a status chip */
+interface ChipStyle {
+    label: string;
+    color: string;
+}
+
+/** Chip of each asset tracking state */
+const TRACKING_CHIPS: Record<string, ChipStyle> = {
+    in_storage: {
+        label: 'APP.CONCIERGE.ASSETS_REQUESTS_TRACKING_STORAGE',
+        color: 'var(--base-content)',
+    },
+    in_transit: {
+        label: 'APP.CONCIERGE.ASSETS_REQUESTS_TRACKING_TRANSIT',
+        color: 'var(--info)',
+    },
+    at_location: {
+        label: 'APP.CONCIERGE.ASSETS_REQUESTS_TRACKING_LOCATION',
+        color: 'var(--success)',
+    },
+};
+
+/**
+ * Chip of an asset request's tracking state. No state means in storage.
+ * An unknown state shows its own words, e.g. `on_hold` shows "on hold".
+ */
+export function trackingChip(tracking?: string): ChipStyle {
+    if (!tracking) return TRACKING_CHIPS['in_storage'];
+    return (
+        TRACKING_CHIPS[tracking] ?? {
+            label: tracking.split('_').join(' '),
+            color: 'var(--base-content)',
+        }
+    );
+}
+
+/** Chip colour of each asset request approval status */
+const STATUS_COLORS: Record<string, string> = {
+    approved: 'var(--success)',
+    declined: 'var(--error)',
+    tentative: 'var(--warn)',
+};
+
+/** Item of an asset request */
+interface RequestItem {
+    name: string;
+    quantity?: number;
+}
 
 @Component({
     selector: 'app-asset-request-list',
     template: `
-        <div class="relative flex h-[calc(100%-1rem)] w-full flex-col">
+        <div class="relative flex h-[calc(100%-1rem)] w-full min-w-0 flex-col">
             <div class="flex items-center justify-between">
                 <div class="p-4 text-sm opacity-70">
                     {{
@@ -36,108 +84,113 @@ import { SplitJoinPipe } from './split-join.pipe';
                     (dateChange)="setDate($event)"
                 ></date-options>
             </div>
-            <!-- Bleed past the listing padding so the table scrolls to the edge. -->
-            <div class="-mx-8 h-1/2 flex-1 overflow-auto pt-2">
-                <div class="w-fit min-w-full px-8">
-                    <simple-table
-                        class="block min-w-328 text-sm"
-                        asset-requests
-                        [data]="requests()"
-                        [selectable]="bulk_actions()"
-                        [(selected)]="selected"
-                        [filter]="filters().search"
-                        [columns]="[
-                            {
-                                key: 'user_name',
-                                name:
-                                    'APP.CONCIERGE.ASSETS_REQUESTS_USER'
-                                    | translate,
-                                content: user_template,
-                            },
-                            {
-                                key: 'date',
-                                name:
-                                    'APP.CONCIERGE.ASSETS_REQUESTS_TIME'
-                                    | translate,
-                                content: date_template,
-                                size: '8rem',
-                            },
-                            {
-                                key: 'assets',
-                                name: 'RESOURCE.ASSETS' | translate,
-                                content: assets_template,
-                                sortable: false,
-                            },
-                            {
-                                key: 'level_code',
-                                name: 'RESOURCE.LEVEL' | translate,
-                                content: level_template,
-                                size: '9rem',
-                            },
-                            {
-                                key: 'description',
-                                name: 'COMMON.LOCATION' | translate,
-                            },
-                            {
-                                key: 'status',
-                                name:
-                                    'APP.CONCIERGE.ASSETS_REQUESTS_APPROVAL'
-                                    | translate,
-                                content: approval_template,
-                                size: '11rem',
-                            },
-                            {
-                                key: 'tracking',
-                                name:
-                                    'APP.CONCIERGE.ASSETS_REQUESTS_TRACKING'
-                                    | translate,
-                                content: tracking_template,
-                                size: '12rem',
-                                sortable: false,
-                            },
-                        ]"
-                        [empty_message]="
-                            (filters().search
-                                ? 'APP.CONCIERGE.ASSETS_REQUESTS_SEARCH_EMPTY'
-                                : 'APP.CONCIERGE.ASSETS_REQUESTS_EMPTY'
-                            ) | translate
-                        "
-                        [sortable]="true"
-                        (rowClicked)="request.set($event)"
-                    ></simple-table>
-                    <div class="h-20 w-full"></div>
-                </div>
+            <!-- One element scrolls both ways, so the header and the
+                 requester stay in view. It has a margin, not padding, so
+                 pinned columns reach its edge. -->
+            <div class="mt-2 h-1/2 min-w-0 flex-1 overflow-auto">
+                <simple-table
+                    class="text-sm"
+                    asset-requests
+                    [data]="requests()"
+                    [selectable]="bulk_actions()"
+                    [(selected)]="selected"
+                    [filter]="filters().search"
+                    [columns]="[
+                        {
+                            key: 'user_name',
+                            name:
+                                'APP.CONCIERGE.ASSETS_REQUESTS_USER'
+                                | translate,
+                            content: user_template,
+                            size: 'minmax(12rem, 1.6fr)',
+                            sticky: 'start',
+                        },
+                        {
+                            key: 'date',
+                            name:
+                                'APP.CONCIERGE.ASSETS_REQUESTS_TIME'
+                                | translate,
+                            content: date_template,
+                            size: '9rem',
+                        },
+                        {
+                            key: 'assets',
+                            name: 'RESOURCE.ASSETS' | translate,
+                            content: assets_template,
+                            size: 'minmax(9rem, 1.4fr)',
+                            sortable: false,
+                        },
+                        {
+                            key: 'level_code',
+                            name: 'RESOURCE.LEVEL' | translate,
+                            content: level_template,
+                            size: 'minmax(7rem, 0.8fr)',
+                            priority: 1,
+                        },
+                        {
+                            key: 'description',
+                            name: 'COMMON.LOCATION' | translate,
+                            size: 'minmax(9rem, 1fr)',
+                        },
+                        {
+                            key: 'status',
+                            name:
+                                'APP.CONCIERGE.ASSETS_REQUESTS_APPROVAL'
+                                | translate,
+                            content: approval_template,
+                            size: '8.5rem',
+                        },
+                        {
+                            key: 'tracking',
+                            name:
+                                'APP.CONCIERGE.ASSETS_REQUESTS_TRACKING'
+                                | translate,
+                            content: tracking_template,
+                            size: '9.5rem',
+                            sortable: false,
+                        },
+                    ]"
+                    [empty_message]="
+                        (filters().search
+                            ? 'APP.CONCIERGE.ASSETS_REQUESTS_SEARCH_EMPTY'
+                            : 'APP.CONCIERGE.ASSETS_REQUESTS_EMPTY'
+                        ) | translate
+                    "
+                    [sortable]="true"
+                    (rowClicked)="request.set($event)"
+                ></simple-table>
+                <!-- Room for the bulk approval bar -->
+                <div class="h-20 w-full"></div>
             </div>
         </div>
+        <!-- Requester name and booking period on one line. The period cuts off first. -->
         <ng-template #user_template let-row="row">
-            <div class="flex flex-col px-4 py-2 text-left">
-                <div>{{ row.user_name }}</div>
-                <div class="text-xs opacity-70">
+            <div class="flex min-w-0 items-baseline gap-2 px-3 py-1">
+                <span class="truncate">{{ row.user_name }}</span>
+                <span
+                    class="min-w-0 flex-1 truncate text-xs tabular-nums opacity-60"
+                >
                     {{ date(row) | date: 'MMM d, ' + time_format() }} &ndash;
                     {{
                         date(row) + row.duration * 60 * 1000
                             | date: 'MMM d, ' + time_format()
                     }}
-                </div>
+                </span>
             </div>
         </ng-template>
         <ng-template #assets_template let-row="row">
-            <div class="flex flex-col p-4">
-                @for (
-                    asset of row.extension_data?.request?.items || [];
-                    track asset
-                ) {
-                    <div>
-                        <span class="font-mono text-sm">
-                            {{ asset.quantity || 1 }}×
-                        </span>
-                        {{ asset.name }}
-                    </div>
-                }
-            </div>
+            @let items = row.extension_data?.request?.items || [];
+            @if (items.length) {
+                @let label = itemsLabel(items);
+                <span class="min-w-0 truncate px-3" [title]="label">
+                    {{ label }}
+                </span>
+            } @else {
+                <ng-container *ngTemplateOutlet="empty_template" />
+            }
         </ng-template>
         <ng-template #date_template let-row="row">
-            <div class="p-4">
+            <span class="truncate px-3 tabular-nums">
                 {{
                     row.date +
                         row.extension_data?.request?.deliver_offset *
@@ -149,42 +202,29 @@ import { SplitJoinPipe } from './split-join.pipe';
                             60 *
                             1000 | date: 'MMM d, ' + time_format()
                 }}
-            </div>
+            </span>
         </ng-template>
         <ng-template #level_template let-row="row">
-            <div class="p-4">
-                {{ level(row)?.display_name }}
-                @if (!level(row)) {
-                    <span class="opacity-70">N/A</span>
-                }
-            </div>
+            @let name = level(row)?.display_name;
+            @if (name) {
+                <span class="truncate px-3">{{ name }}</span>
+            } @else {
+                <ng-container *ngTemplateOutlet="empty_template" />
+            }
         </ng-template>
         <ng-template #approval_template let-row="row">
-            <div class="px-4 py-2">
+            <div class="min-w-0 px-2">
                 <button
-                    ripple
-                    class="!bg-opacity-20 flex w-full items-center space-x-2 rounded-3xl px-2 py-1 text-left"
-                    [class.bg-success]="row.status === 'approved'"
-                    [class.bg-error]="row.status === 'declined'"
-                    [class.bg-warning]="row.status === 'tentative'"
-                    [class.text-success-content]="row.status === 'approved'"
-                    [class.text-error-content]="row.status === 'declined'"
-                    [class.text-warning-content]="row.status === 'tentative'"
+                    type="button"
+                    status-chip
+                    class="capitalize"
+                    [style.--chip]="statusColor(row.status)"
                     [cdkMenuTriggerFor]="menu"
-                    (click)="$event.stopPropagation()"
                     [disabled]="loading()[row.id]"
                 >
-                    <icon class="text-xl">
-                        {{
-                            row.status === 'approved'
-                                ? 'done'
-                                : row.status === 'declined'
-                                  ? 'close'
-                                  : 'warning'
-                        }}
-                    </icon>
-                    <div class="flex-1 capitalize">{{ row.status }}</div>
-                    <icon class="text-2xl">expand_more</icon>
+                    <span dot aria-hidden="true"></span>
+                    {{ row.status }}
+                    <icon chevron aria-hidden="true">expand_more</icon>
                 </button>
             </div>
             <ng-template #menu
@@ -215,21 +255,19 @@ import { SplitJoinPipe } from './split-join.pipe';
             >
         </ng-template>
         <ng-template #tracking_template let-row="row">
-            <div class="px-4 py-2">
+            @let chip = trackingChip(row.extension_data?.tracking);
+            <div class="min-w-0 px-2">
                 <button
-                    ripple
-                    class="flex w-full items-center rounded-sm bg-none px-2 py-1 text-left"
+                    type="button"
+                    status-chip
+                    class="capitalize"
+                    [style.--chip]="chip.color"
                     [cdkMenuTriggerFor]="tracking_menu"
-                    (click)="$event.stopPropagation()"
                     [disabled]="loading()[row.id]"
                 >
-                    <div class="min-w-32 flex-1 capitalize">
-                        {{
-                            (row.extension_data?.tracking | splitjoin) ||
-                                'In Storage'
-                        }}
-                    </div>
-                    <icon class="text-2xl">expand_more</icon>
+                    <span dot aria-hidden="true"></span>
+                    {{ chip.label | translate }}
+                    <icon chevron aria-hidden="true">expand_more</icon>
                 </button>
             </div>
             <ng-template #tracking_menu
@@ -279,6 +317,13 @@ import { SplitJoinPipe } from './split-join.pipe';
                 </div></ng-template
             >
         </ng-template>
+        <!-- Matches the table's own empty cell -->
+        <ng-template #empty_template>
+            <span class="px-3 opacity-50">
+                <span aria-hidden="true">&mdash;</span>
+                <span class="sr-only">{{ 'COMMON.EMPTY' | translate }}</span>
+            </span>
+        </ng-template>
         <asset-request-details
             [request]="request()"
             (requestChange)="request.set($event)"
@@ -308,7 +353,6 @@ import { SplitJoinPipe } from './split-join.pipe';
         CdkMenuItem,
         CdkMenuTrigger,
         IconComponent,
-        SplitJoinPipe,
         TranslatePipe,
         BookingApprovalBarComponent,
     ],
@@ -334,6 +378,19 @@ export class AssetRequestListComponent extends AsyncHandler implements OnInit {
     public readonly selected = signal<string[]>([]);
     public readonly bulk_busy = signal(false);
     public readonly time_format = computed(() => this._settings.time_format);
+    public readonly trackingChip = trackingChip;
+
+    /** Chip colour of an approval status. Other statuses are neutral. */
+    public statusColor(status: string) {
+        return STATUS_COLORS[status] ?? 'var(--base-content)';
+    }
+
+    /** Requested items on one line, e.g. "2× Chair, 1× Desk" */
+    public itemsLabel(items: readonly RequestItem[]) {
+        return items
+            .map((item) => `${item.quantity || 1}× ${item.name}`)
+            .join(', ');
+    }
 
     public date(booking: Booking) {
         return booking.all_day
