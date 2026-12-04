@@ -5266,7 +5266,7 @@ app-chip-list {
   font-weight: 500;
   white-space: nowrap;
   background-color: color-mix(in srgb, var(--chip) 15%, transparent);
-  color: color-mix(in srgb, var(--chip) 70%, var(--base-content));
+  color: color-mix(in srgb, var(--chip) 50%, var(--base-content));
   border: 1px solid transparent;
 }
 [status-chip]:is(button):enabled {
@@ -5308,6 +5308,20 @@ app-chip-list {
   margin-left: -0.125rem;
   padding-left: 0.125rem;
   border-left: 1px solid color-mix(in srgb, var(--chip) 35%, transparent);
+}
+#placeos simple-table.wrap :is([role=cell], [role=columnheader]) .truncate {
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+#placeos simple-table.wrap [role=columnheader] {
+  height: auto;
+  min-height: 2rem;
+  padding-block: 0.25rem;
+}
+#placeos simple-table.wrap [role=columnheader]:not(.active) icon {
+  display: none;
 }
 @media print {
   #placeos simple-table :is([role=cell], [role=rowheader]) {
