@@ -101,7 +101,7 @@ import {
                         key: 'actions',
                         name: ' ',
                         content: action_template,
-                        size: can_delete() ? '4.5rem' : '2.75rem',
+                        size: can_delete() ? '5.5rem' : '3rem',
                         sortable: false,
                         sticky: 'end',
                     },
@@ -298,10 +298,7 @@ import {
                 >
             </ng-template>
             <ng-template #action_template let-row="row">
-                <div
-                    row-actions
-                    class="flex w-full items-center justify-end pr-1"
-                >
+                <div row-actions>
                     <button
                         icon
                         default

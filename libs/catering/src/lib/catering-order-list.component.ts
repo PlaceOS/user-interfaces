@@ -204,7 +204,7 @@ interface StatusFilterOption {
                         {
                             key: 'actions',
                             name: ' ',
-                            size: can_print() ? '4.5rem' : '2.5rem',
+                            size: can_print() ? '5.5rem' : '3rem',
                             content: actions_template,
                             sortable: false,
                             sticky: 'end',
@@ -390,10 +390,7 @@ interface StatusFilterOption {
                 >
             </ng-template>
             <ng-template #actions_template let-row="row">
-                <div
-                    row-actions
-                    class="flex w-full items-center justify-end pr-1"
-                >
+                <div row-actions>
                     <!-- Hover shows a preview. Click opens the row, which also works on touch screens. -->
                     <button
                         [attr.aria-label]="'FORM.NOTES' | translate"

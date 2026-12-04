@@ -55,7 +55,7 @@ import { DashboardsService } from './dashboards.service';
                             name: ' ',
                             content: actions_template,
                             sortable: false,
-                            size: below_sm() ? '2.75rem' : '6.5rem',
+                            size: below_sm() ? '3rem' : '7.75rem',
                             sticky: 'end',
                         },
                     ]"
@@ -104,7 +104,7 @@ import { DashboardsService } from './dashboards.service';
                             name: ' ',
                             content: alert_actions_template,
                             sortable: false,
-                            size: below_sm() ? '4.5rem' : '6.5rem',
+                            size: below_sm() ? '5.5rem' : '7.75rem',
                         },
                     ]"
                     [show_header]="false"
@@ -112,10 +112,7 @@ import { DashboardsService } from './dashboards.service';
                     empty_message="No alerts have been created"
                 />
                 <ng-template #alert_actions_template let-alert="row">
-                    <div
-                        row-actions
-                        class="flex w-full items-center justify-end pr-1"
-                    >
+                    <div row-actions>
                         <a
                             icon
                             default
@@ -169,10 +166,7 @@ import { DashboardsService } from './dashboards.service';
                 </span>
             </ng-template>
             <ng-template #actions_template let-dashboard="row">
-                <div
-                    row-actions
-                    class="flex w-full items-center justify-end pr-1"
-                >
+                <div row-actions>
                     <!-- Phones keep room for the name: the actions go in a menu -->
                     @if (below_sm()) {
                         <button

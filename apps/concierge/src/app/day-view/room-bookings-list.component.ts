@@ -103,7 +103,7 @@ import { EventsStateService } from './events-state.service';
                             key: 'actions',
                             name: ' ',
                             content: action_template,
-                            size: '2.75rem',
+                            size: '3rem',
                             sortable: false,
                             sticky: 'end',
                         },
@@ -196,10 +196,7 @@ import { EventsStateService } from './events-state.service';
             </ng-template>
             <ng-template #action_template let-row="row">
                 @if (show_actions(row)) {
-                    <div
-                        row-actions
-                        class="flex w-full items-center justify-end pr-1"
-                    >
+                    <div row-actions>
                         <button
                             icon
                             default

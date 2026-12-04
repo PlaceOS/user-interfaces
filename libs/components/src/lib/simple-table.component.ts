@@ -61,7 +61,7 @@ export interface TableGroupContext<T> {
     rows: T[];
 }
 
-/** Height of the rows. Compact rows are 2rem and comfortable rows are 2.5rem. */
+/** Height of the rows. Compact rows are 2.5rem and comfortable rows are 3rem. */
 export type TableDensity = 'compact' | 'comfortable';
 
 /** Widths of the selection and row details columns */
@@ -697,11 +697,11 @@ export function rowSearchText(
             }
 
             [role='table'] {
-                --table-row-height: 2rem;
+                --table-row-height: 2.5rem;
             }
 
             [role='table'][data-density='comfortable'] {
-                --table-row-height: 2.5rem;
+                --table-row-height: 3rem;
             }
 
             [table-header],
