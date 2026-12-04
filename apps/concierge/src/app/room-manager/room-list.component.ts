@@ -38,31 +38,34 @@ import { RoomManagementService } from './room-management.service';
                         name: 'RESOURCE.LEVEL' | translate,
                         content: level_template,
                         size: 'minmax(8rem, 1fr)',
+                        priority: 1,
                     },
                     {
                         key: 'capacity',
                         name: 'COMMON.CAPACITY' | translate,
                         size: '6.5rem',
+                        priority: 2,
                         align: 'end',
                     },
                     {
                         key: 'type',
                         name: 'APP.CONCIERGE.ROOMS_TYPE' | translate,
                         size: 'minmax(7rem, 0.8fr)',
-                        priority: 1,
+                        priority: 5,
                     },
                     {
                         key: 'features',
                         name: 'COMMON.FEATURES' | translate,
                         content: feature_list_template,
                         size: 'minmax(10rem, 1.4fr)',
-                        priority: 2,
+                        priority: 6,
                     },
                     {
                         key: 'approval',
                         name: 'COMMON.APPROVAL' | translate,
                         content: bool_template,
                         size: '6.5rem',
+                        priority: 4,
                         sortable: false,
                     },
                     {
@@ -70,6 +73,7 @@ import { RoomManagementService } from './room-management.service';
                         name: 'COMMON.BOOKABLE' | translate,
                         content: bool_template,
                         size: '6.5rem',
+                        priority: 3,
                         sortable: false,
                     },
                     {
@@ -77,6 +81,7 @@ import { RoomManagementService } from './room-management.service';
                         name: 'APP.CONCIERGE.ROOMS_ALERT' | translate,
                         content: alert_template,
                         size: '7.5rem',
+                        priority: 7,
                     },
                     {
                         key: 'actions',

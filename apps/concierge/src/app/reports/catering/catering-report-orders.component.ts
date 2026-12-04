@@ -71,6 +71,7 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                 <simple-table
                     class="text-sm"
                     [bordered]="false"
+                    [wrap]="true"
                     [data]="orders()"
                     [columns]="[
                         {
@@ -80,6 +81,7 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                                 | translate,
                             content: date_template,
                             size: 'minmax(9rem, auto)',
+                            sticky: 'start',
                         },
                         {
                             key: 'item_count',
@@ -105,9 +107,15 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                     "
                 ></simple-table>
             </div>
+            <!-- Date and time go onto two lines when the column is narrow -->
             <ng-template #date_template let-data="data">
-                <span class="truncate px-3 tabular-nums">
-                    {{ data | date }} at {{ data | date: time_format }}
+                <span
+                    class="flex min-w-0 flex-wrap items-baseline gap-x-2 px-3 tabular-nums"
+                >
+                    <span class="whitespace-nowrap">{{ data | date }}</span>
+                    <span class="whitespace-nowrap">
+                        at {{ data | date: time_format }}
+                    </span>
                 </span>
             </ng-template>
             <ng-template #cost_template let-data="data">

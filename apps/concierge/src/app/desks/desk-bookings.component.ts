@@ -28,16 +28,16 @@ import {
 @Component({
     selector: 'desk-bookings',
     template: `
-        <!-- The table is the scroll container for both axes, inside the page
-             margin. So the header sticks, and pinned columns stop at the
-             margin and not at the screen edge. -->
-        <div class="flex h-full min-h-0 w-full flex-col px-8">
+        <!-- The table fills the page and scrolls itself. Columns fold into
+             the row details until the rest fit, so it does not scroll sideways. -->
+        <div class="h-full px-8">
             <simple-table
                 [error]="load_error()"
                 [loading]="state_loading()"
                 (retry)="retryLoad()"
-                class="block min-h-0 min-w-0 flex-1 overflow-auto pb-16 text-sm"
+                class="pb-16 text-sm"
                 density="comfortable"
+                [fill]="true"
                 [data]="bookings()"
                 [filter]="filters().search"
                 [filter_on]="search_keys"
@@ -53,29 +53,33 @@ import {
                         key: 'asset_name',
                         name: 'RESOURCE.DESK' | translate,
                         size: 'minmax(7rem, 1fr)',
+                        priority: 2,
                     },
                     {
                         key: 'user_email',
                         name: 'COMMON.PERSON' | translate,
                         content: user_template,
                         size: 'minmax(12rem, 1.6fr)',
+                        priority: 1,
                     },
                     {
                         key: 'booked_by_email',
                         name: 'COMMON.BOOKED_BY' | translate,
                         content: booked_by_template,
                         size: 'minmax(9rem, 1.2fr)',
+                        priority: 6,
                     },
                     {
                         key: 'title',
                         name: 'FORM.TITLE' | translate,
                         size: 'minmax(9rem, 1.4fr)',
+                        priority: 5,
                     },
                     {
                         key: 'approver',
                         name: 'APP.CONCIERGE.APPROVER' | translate,
                         size: 'minmax(8rem, 1fr)',
-                        priority: 1,
+                        priority: 7,
                     },
                     {
                         key: 'status',
@@ -83,6 +87,7 @@ import {
                         content: status_template,
                         size: '7.5rem',
                         sortable: false,
+                        priority: 3,
                     },
                     {
                         key: 'checked_in',
@@ -90,6 +95,7 @@ import {
                         content: option_template,
                         size: '6.5rem',
                         sortable: false,
+                        priority: 4,
                     },
                     {
                         key: 'payment',
@@ -98,7 +104,7 @@ import {
                         size: '6rem',
                         sortable: false,
                         show: payments_enabled(),
-                        priority: 2,
+                        priority: 8,
                     },
                     {
                         key: 'actions',
@@ -120,7 +126,25 @@ import {
                 [row_key]="rowKey"
                 [can_select]="canChangeBooking"
                 [(selected)]="selected"
-            ></simple-table>
+            >
+                <!-- Load the next page when the end of the list scrolls into
+                     view. It is inside the table because the table scrolls.
+                     A new sentinel renders after each load, so a short list
+                     keeps loading until it fills the view. -->
+                @if (loading_more()) {
+                    <div class="flex w-full justify-center p-4">
+                        <app-spinner diameter="32" />
+                    </div>
+                } @else if (!state_loading() && has_more_pages()) {
+                    <div
+                        viewport-only
+                        root_margin="400px"
+                        aria-hidden="true"
+                        class="h-px w-full"
+                        (visibleChange)="$event && loadMore()"
+                    ></div>
+                }
+            </simple-table>
             <ng-template #payment_template let-row="row">
                 <booking-payment
                     class="block px-3"
@@ -369,22 +393,6 @@ import {
                     }
                 </div>
             </ng-template>
-            <!-- Load the next page when the end of the list scrolls into view.
-                 A new sentinel renders after each load, so a short list keeps
-                 loading until it fills the view. -->
-            @if (loading_more()) {
-                <div class="flex w-full justify-center p-4">
-                    <app-spinner diameter="32" />
-                </div>
-            } @else if (!state_loading() && has_more_pages()) {
-                <div
-                    viewport-only
-                    root_margin="400px"
-                    aria-hidden="true"
-                    class="h-px w-full"
-                    (visibleChange)="$event && loadMore()"
-                ></div>
-            }
         </div>
         <div
             class="bg-base-100 border-base-300 fixed right-8 bottom-4 z-30 flex items-center justify-end gap-2 rounded-xl border px-2 py-1 shadow-lg"

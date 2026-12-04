@@ -16,54 +16,54 @@ import { LevelManagementService } from './level-management.service';
 @Component({
     selector: 'level-list',
     template: `
-        <!-- One element scrolls both ways, so the header and the pinned
-             columns stay in view. Padding is on the inner block, because
-             pinned columns stop at the padding edge of the scroller. -->
-        <div class="absolute inset-0 overflow-auto">
-            <div class="px-8">
-                <simple-table
-                    class="text-sm"
-                    [data]="levels()"
-                    [empty_message]="'APP.CONCIERGE.LEVELS_EMPTY' | translate"
-                    [columns]="[
-                        {
-                            key: 'display_name',
-                            name: 'APP.CONCIERGE.LEVELS_NAME' | translate,
-                            content: name_template,
-                            size: 'minmax(14rem, 1.5fr)',
-                            sticky: 'start',
-                        },
-                        {
-                            key: 'building',
-                            name: 'RESOURCE.BUILDING' | translate,
-                            size: 'minmax(10rem, 1fr)',
-                        },
-                        {
-                            key: 'parking',
-                            name: 'RESOURCE.PARKING' | translate,
-                            content: parking_template,
-                            size: '6rem',
-                            sortable: false,
-                        },
-                        {
-                            key: 'room_count',
-                            name: 'RESOURCE.ROOMS' | translate,
-                            size: '6rem',
-                            align: 'end',
-                        },
-                        {
-                            key: 'actions',
-                            name: ' ',
-                            content: action_template,
-                            size: '3rem',
-                            sortable: false,
-                            sticky: 'end',
-                        },
-                    ]"
-                    [sortable]="true"
-                ></simple-table>
-                <div class="h-20 w-full"></div>
-            </div>
+        <!-- The table fills the page and scrolls itself. Columns fold into
+             the row details until the rest fit, so it does not scroll sideways. -->
+        <div class="absolute inset-0 px-8">
+            <simple-table
+                class="pb-20 text-sm"
+                [fill]="true"
+                [data]="levels()"
+                [empty_message]="'APP.CONCIERGE.LEVELS_EMPTY' | translate"
+                [columns]="[
+                    {
+                        key: 'display_name',
+                        name: 'APP.CONCIERGE.LEVELS_NAME' | translate,
+                        content: name_template,
+                        size: 'minmax(14rem, 1.5fr)',
+                        sticky: 'start',
+                    },
+                    {
+                        key: 'building',
+                        name: 'RESOURCE.BUILDING' | translate,
+                        size: 'minmax(10rem, 1fr)',
+                        priority: 1,
+                    },
+                    {
+                        key: 'parking',
+                        name: 'RESOURCE.PARKING' | translate,
+                        content: parking_template,
+                        size: '6rem',
+                        priority: 3,
+                        sortable: false,
+                    },
+                    {
+                        key: 'room_count',
+                        name: 'RESOURCE.ROOMS' | translate,
+                        size: '6rem',
+                        priority: 2,
+                        align: 'end',
+                    },
+                    {
+                        key: 'actions',
+                        name: ' ',
+                        content: action_template,
+                        size: '3rem',
+                        sortable: false,
+                        sticky: 'end',
+                    },
+                ]"
+                [sortable]="true"
+            ></simple-table>
         </div>
         <!-- Name and ID on one line. Click to copy the ID. -->
         <ng-template #name_template let-row="row" let-data="data">

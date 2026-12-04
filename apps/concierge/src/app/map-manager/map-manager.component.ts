@@ -88,62 +88,61 @@ import { MapManagementService } from './map-management.service';
                     </div>
                 </div>
                 <div class="content-area relative flex-1">
-                    <!-- One element scrolls both ways, so the header and the
-                         pinned columns stay in view. Padding is on the inner
-                         block, because pinned columns stop at the padding
-                         edge of the scroller. -->
-                    <div class="absolute inset-0 overflow-auto">
-                        <div class="px-8">
-                            <simple-table
-                                class="text-sm"
-                                density="comfortable"
-                                [data]="rows()"
-                                [empty_message]="
-                                    'APP.CONCIERGE.MAPS_EMPTY' | translate
-                                "
-                                [columns]="[
-                                    {
-                                        key: 'map_id',
-                                        name: ' ',
-                                        content: thumbnail_template,
-                                        size: '5.5rem',
-                                        sortable: false,
-                                    },
-                                    {
-                                        key: 'name',
-                                        name:
-                                            'APP.CONCIERGE.LEVELS_NAME'
-                                            | translate,
-                                        content: name_template,
-                                        size: 'minmax(14rem, 1.5fr)',
-                                        sticky: 'start',
-                                    },
-                                    {
-                                        key: 'building',
-                                        name: 'RESOURCE.BUILDING' | translate,
-                                        size: 'minmax(10rem, 1fr)',
-                                    },
-                                    {
-                                        key: 'map_short',
-                                        name:
-                                            'APP.CONCIERGE.LEVELS_MAP_URL'
-                                            | translate,
-                                        content: url_template,
-                                        size: 'minmax(12rem, 1.5fr)',
-                                    },
-                                    {
-                                        key: 'actions',
-                                        name: ' ',
-                                        content: action_template,
-                                        size: actions_size(),
-                                        sortable: false,
-                                        sticky: 'end',
-                                    },
-                                ]"
-                                [sortable]="true"
-                            ></simple-table>
-                            <div class="h-20 w-full"></div>
-                        </div>
+                    <!-- The table fills the page and scrolls itself. Columns
+                         fold into the row details until the rest fit, so it
+                         does not scroll sideways. -->
+                    <div class="absolute inset-0 px-8">
+                        <simple-table
+                            class="pb-20 text-sm"
+                            [fill]="true"
+                            density="comfortable"
+                            [data]="rows()"
+                            [empty_message]="
+                                'APP.CONCIERGE.MAPS_EMPTY' | translate
+                            "
+                            [columns]="[
+                                {
+                                    key: 'map_id',
+                                    name: ' ',
+                                    content: thumbnail_template,
+                                    size: '5.5rem',
+                                    priority: 3,
+                                    sortable: false,
+                                },
+                                {
+                                    key: 'name',
+                                    name:
+                                        'APP.CONCIERGE.LEVELS_NAME' | translate,
+                                    content: name_template,
+                                    size: 'minmax(14rem, 1.5fr)',
+                                    sticky: 'start',
+                                },
+                                {
+                                    key: 'building',
+                                    name: 'RESOURCE.BUILDING' | translate,
+                                    size: 'minmax(10rem, 1fr)',
+                                    priority: 1,
+                                },
+                                {
+                                    key: 'map_short',
+                                    name:
+                                        'APP.CONCIERGE.LEVELS_MAP_URL'
+                                        | translate,
+                                    content: url_template,
+                                    size: 'minmax(12rem, 1.5fr)',
+                                    priority: 2,
+                                },
+                                {
+                                    key: 'actions',
+                                    name: ' ',
+                                    content: action_template,
+                                    size: actions_size(),
+                                    sortable: false,
+                                    sticky: 'end',
+                                },
+                            ]"
+                            [sortable]="true"
+                        ></simple-table>
                     </div>
                 </div>
             </main>

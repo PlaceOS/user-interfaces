@@ -9,7 +9,6 @@ import {
     TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
-import { widthBelow } from '../ui/screen-width';
 import { DashboardsService } from './dashboards.service';
 
 @Component({
@@ -23,51 +22,53 @@ import { DashboardsService } from './dashboards.service';
                 [class.opacity-0]="loading().length <= 0"
                 [attr.aria-hidden]="loading().length <= 0 ? 'true' : null"
             />
-            <!-- One scroll container for both axes, so the table header and pinned columns stick -->
-            <div class="min-h-0 flex-1 overflow-auto">
-                <simple-table
-                    class="bg-base-100 text-sm"
-                    [data]="alert_list()"
-                    [filter]="search_term()"
-                    [columns]="[
-                        {
-                            key: 'name',
-                            name: 'Name',
-                            size: 'minmax(10rem, 1fr)',
-                            sticky: 'start',
-                        },
-                        {
-                            key: 'description',
-                            name: 'COMMON.DESCRIPTION' | translate,
-                            size: 'minmax(12rem, 2fr)',
-                            show: !below_md(),
-                        },
-                        {
-                            key: 'conditions',
-                            name: 'Conditions',
-                            content: conditions_template,
-                            size: '7.5rem',
-                            show: !below_sm(),
-                        },
-                        {
-                            key: 'enabled',
-                            name: 'Enabled',
-                            content: status_template,
-                            size: '6rem',
-                        },
-                        {
-                            key: 'actions',
-                            name: ' ',
-                            content: actions_template,
-                            sortable: false,
-                            size: '3rem',
-                            sticky: 'end',
-                        },
-                    ]"
-                    [sortable]="true"
-                    empty_message="No alerts have been created"
-                />
-            </div>
+            <!-- The table fills the page and scrolls itself, so the header and
+                 pinned columns stick. Columns fold into the row details until
+                 the rest fit, so it does not scroll sideways. -->
+            <simple-table
+                class="bg-base-100 min-h-0 flex-1 text-sm"
+                [fill]="true"
+                [data]="alert_list()"
+                [filter]="search_term()"
+                [columns]="[
+                    {
+                        key: 'name',
+                        name: 'Name',
+                        size: 'minmax(10rem, 1fr)',
+                        sticky: 'start',
+                    },
+                    {
+                        key: 'description',
+                        name: 'COMMON.DESCRIPTION' | translate,
+                        size: 'minmax(12rem, 2fr)',
+                        priority: 3,
+                    },
+                    {
+                        key: 'conditions',
+                        name: 'Conditions',
+                        content: conditions_template,
+                        size: '7.5rem',
+                        priority: 2,
+                    },
+                    {
+                        key: 'enabled',
+                        name: 'Enabled',
+                        content: status_template,
+                        size: '6rem',
+                        priority: 1,
+                    },
+                    {
+                        key: 'actions',
+                        name: ' ',
+                        content: actions_template,
+                        sortable: false,
+                        size: '3rem',
+                        sticky: 'end',
+                    },
+                ]"
+                [sortable]="true"
+                empty_message="No alerts have been created"
+            />
             <ng-template #status_template let-enabled="data">
                 <span class="min-w-0 px-3">
                     <span
@@ -187,9 +188,6 @@ export class DashboardAlertListComponent
     private _service = inject(DashboardsService);
     private _route = inject(ActivatedRoute);
     private _router = inject(Router);
-    /** Narrow screens hide the description and conditions columns */
-    public readonly below_sm = widthBelow('sm');
-    public readonly below_md = widthBelow('md');
 
     public readonly dashboard = this._service.dashboard;
     public readonly alert_list = this._service.alerts_list;

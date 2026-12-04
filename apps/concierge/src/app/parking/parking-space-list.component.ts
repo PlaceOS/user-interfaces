@@ -15,14 +15,16 @@ import { ParkingStateService } from './parking-state.service';
 @Component({
     selector: 'parking-space-list',
     template: `
-        <!-- The page scroller scrolls the table on both axes -->
-        <div class="px-8">
+        <!-- The table fills the page and scrolls itself. Columns fold into
+             the row details until the rest fit, so it does not scroll sideways. -->
+        <div class="flex h-full min-h-0 flex-col px-8">
             <app-progress-bar
                 [class.opacity-0]="!loading().includes('spaces')"
                 class="w-full transition-opacity duration-(--motion-fast)"
             />
             <simple-table
-                class="text-sm"
+                class="min-h-0 flex-1 pb-16 text-sm"
+                [fill]="true"
                 [data]="spaces()"
                 [columns]="[
                     {
@@ -37,24 +39,27 @@ import { ParkingStateService } from './parking-state.service';
                         name: 'Assigned',
                         content: assigned_template,
                         size: 'minmax(12rem, 1.6fr)',
+                        priority: 1,
                     },
                     {
                         key: 'features',
                         name: 'COMMON.FEATURES' | translate,
                         content: item_list_template,
                         size: 'minmax(9rem, 1.4fr)',
+                        priority: 4,
                     },
                     {
                         key: 'notes',
                         name: 'FORM.NOTES' | translate,
                         size: 'minmax(8rem, 1.4fr)',
-                        priority: 1,
+                        priority: 5,
                     },
                     {
                         key: 'bookable',
                         name: 'COMMON.BOOKABLE' | translate,
                         content: bookable_template,
                         size: '7rem',
+                        priority: 3,
                     },
                     {
                         key: 'status',
@@ -62,6 +67,7 @@ import { ParkingStateService } from './parking-state.service';
                         content: status_template,
                         sortable: false,
                         size: '7.5rem',
+                        priority: 2,
                     },
                     {
                         key: 'actions',
@@ -218,10 +224,16 @@ import { ParkingStateService } from './parking-state.service';
                     </span>
                 </div>
             </ng-template>
-            <div class="h-20 w-full"></div>
         </div>
     `,
-    styles: [],
+    styles: [
+        `
+            :host {
+                display: block;
+                height: 100%;
+            }
+        `,
+    ],
     imports: [
         NgTemplateOutlet,
         ProgressBarComponent,

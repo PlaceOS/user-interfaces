@@ -50,30 +50,41 @@ import { SurveyService } from './survey.service';
                 <icon class="text-xl">add</icon>
             </a>
         </div>
-        <!-- One element scrolls the table both ways, so the header and pinned columns stay in view -->
-        <div class="min-h-0 min-w-0 flex-1 overflow-auto px-8">
+        <!-- The table fills the page and scrolls itself. Columns fold into
+             the row details until the rest fit, so it does not scroll sideways. -->
+        <div class="min-h-0 min-w-0 flex-1 px-8">
             <simple-table
                 class="text-sm"
+                [fill]="true"
                 [data]="surveys()"
                 [columns]="[
                     {
                         key: 'title',
                         name: 'FORM.TITLE' | translate,
                         size: 'minmax(12rem, 2fr)',
+                        sticky: 'start',
                     },
                     {
                         key: 'zone_id',
                         name: 'RESOURCE.LEVEL' | translate,
                         content: level_template,
                         size: 'minmax(8rem, 1fr)',
+                        priority: 1,
                     },
                     {
                         key: 'trigger',
                         name: 'COMMON.TRIGGER' | translate,
                         content: trigger_template,
                         size: 'minmax(8rem, 1fr)',
+                        priority: 2,
                     },
-                    { key: 'id', name: 'Link', show: false },
+                    {
+                        key: 'id',
+                        name: 'Link',
+                        size: '8rem',
+                        priority: 3,
+                        show: false,
+                    },
                     {
                         key: 'actions',
                         name: ' ',

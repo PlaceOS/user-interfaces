@@ -90,13 +90,14 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                 <simple-table
                     class="text-sm"
                     [bordered]="false"
+                    [wrap]="true"
                     [data]="visitor_bookings()"
                     [columns]="[
                         {
                             key: 'visitor_name',
                             name: 'FORM.NAME' | translate,
                             content: visitor_template,
-                            size: 'minmax(10rem, auto)',
+                            size: 'minmax(8rem, auto)',
                             sticky: 'start',
                         },
                         {
@@ -109,25 +110,25 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                             key: 'host',
                             name: 'FORM.HOST' | translate,
                             content: host_template,
-                            size: 'minmax(10rem, auto)',
+                            size: 'minmax(8rem, auto)',
                         },
                         {
                             key: 'checked_in',
                             name: 'COMMON.CHECKED_IN' | translate,
-                            size: 'minmax(6rem, auto)',
+                            size: 'minmax(5rem, auto)',
                         },
                         {
                             key: 'self_registered',
                             name:
                                 'APP.CONCIERGE.REPORTS_VISITORS_SELF_REGISTERED'
                                 | translate,
-                            size: 'minmax(6.5rem, auto)',
+                            size: 'minmax(6rem, auto)',
                         },
                         {
                             key: 'international',
                             name: 'International',
                             show: allow_international,
-                            size: 'minmax(6.5rem, auto)',
+                            size: 'minmax(6rem, auto)',
                         },
                         {
                             key: 'visitor_internal_or_external',
@@ -135,7 +136,7 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                                 'BOOKINGS.VISITOR_INTERNAL_OR_EXTERNAL'
                                 | translate,
                             show: allow_visitor_internal_or_external,
-                            size: 'minmax(7.5rem, auto)',
+                            size: 'minmax(6.5rem, auto)',
                         },
                     ]"
                     [sortable]="true"
@@ -164,14 +165,18 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                     "
                 />
             </ng-template>
-            <!-- Name and email on one line. The email shows only when it adds information. -->
+            <!-- Name, then email. The email goes onto a second line when the column is narrow. The email shows only when it adds information. -->
             <ng-template #person let-name="name" let-email="email">
                 @if (name || email) {
-                    <div class="flex min-w-0 items-baseline gap-2 px-3">
-                        <span class="truncate">{{ name || email }}</span>
+                    <div
+                        class="flex min-w-0 flex-wrap items-baseline gap-x-2 px-3"
+                    >
+                        <span class="min-w-0 wrap-break-word">{{
+                            name || email
+                        }}</span>
                         @if (name && email && email !== name) {
                             <span
-                                class="min-w-0 flex-1 truncate text-xs opacity-60"
+                                class="min-w-0 text-xs wrap-break-word opacity-60"
                             >
                                 {{ email }}
                             </span>
@@ -187,7 +192,7 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                 }
             </ng-template>
             <ng-template #date_template let-row="row">
-                <span class="truncate px-3 tabular-nums">
+                <span class="min-w-0 px-3 wrap-break-word tabular-nums">
                     {{ row.date | date: 'mediumDate' }}
                 </span>
             </ng-template>

@@ -342,6 +342,7 @@ const PEOPLE_TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                             <simple-table
                                 class="text-sm"
                                 [bordered]="false"
+                                [wrap]="true"
                                 [data]="report().hosts"
                                 [columns]="[
                                     {
@@ -427,6 +428,7 @@ const PEOPLE_TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                             <simple-table
                                 class="text-sm"
                                 [bordered]="false"
+                                [wrap]="true"
                                 [data]="report().attendees"
                                 [columns]="[
                                     {
@@ -494,10 +496,16 @@ const PEOPLE_TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                 </div>
 
                 <ng-template #person_template let-row="row">
-                    <span class="flex min-w-0 items-baseline gap-2 px-3">
-                        <span class="truncate font-medium">{{ row.name }}</span>
+                    <span
+                        class="flex min-w-0 flex-wrap items-baseline gap-x-2 px-3"
+                    >
+                        <span class="min-w-0 font-medium wrap-break-word">{{
+                            row.name
+                        }}</span>
                         @if (row.name !== row.id) {
-                            <span class="truncate text-xs opacity-60">
+                            <span
+                                class="min-w-0 text-xs wrap-break-word opacity-60"
+                            >
                                 {{ row.id }}
                             </span>
                         }

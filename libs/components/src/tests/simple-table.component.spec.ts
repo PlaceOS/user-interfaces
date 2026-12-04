@@ -64,6 +64,17 @@ describe('SimpleTableComponent', () => {
         expect('[role="table"]').not.toHaveAttribute('data-bordered');
     });
 
+    it('should fill and wrap only when asked', () => {
+        spectator.setInput({ columns: COLUMNS, data: DATA });
+        expect(spectator.element).not.toHaveClass(['fill', 'wrap']);
+
+        spectator.setInput({ fill: true, wrap: true });
+        expect(spectator.element).toHaveClass(['fill', 'wrap']);
+
+        spectator.setInput({ fill: false, virtual_scroll: true });
+        expect(spectator.element).toHaveClass('fill');
+    });
+
     it('should show the empty message when there is no data', () => {
         spectator.setInput({
             columns: COLUMNS,
@@ -361,12 +372,30 @@ describe('SimpleTableComponent', () => {
         expect('#column-id').toExist();
         expect('[row-expander]').not.toExist();
 
-        // 10rem for Name and Age, and 2rem for the details button
-        width = 22 * 16;
+        // All three fit with the border, so no room is kept for the expander
+        width = 30 * 16 + 2;
+        resize();
+        spectator.detectChanges();
+        expect('#column-id').toExist();
+        expect('[row-expander]').not.toExist();
+
+        // 10rem for Name and Age, 2rem for the details button and 2px for
+        // the grid border
+        width = 22 * 16 + 2;
         resize();
         spectator.detectChanges();
         expect('#column-id').not.toExist();
         expect('#column-age').toExist();
+
+        // Without room for the border, Age folds too
+        width = 22 * 16;
+        resize();
+        spectator.detectChanges();
+        expect('#column-age').not.toExist();
+
+        width = 22 * 16 + 2;
+        resize();
+        spectator.detectChanges();
         expect(spectator.query('[table-header] [row-expander]')).toContainText(
             '+1',
         );

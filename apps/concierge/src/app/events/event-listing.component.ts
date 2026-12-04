@@ -30,8 +30,11 @@ import { EventStateService } from './event-state.service';
     selector: 'event-listing',
     template: `
         <app-progress-bar class="w-full" [class.opacity-0]="!loading()" />
+        <!-- The table fills the page and scrolls itself. Columns fold into
+             the row details until the rest fit, so it does not scroll sideways. -->
         <simple-table
-            class="w-full text-sm"
+            class="min-h-0 flex-1 pb-16 text-sm"
+            [fill]="true"
             [data]="sorted_events()"
             [group_by]="dayKey"
             [group_template]="day_header"
@@ -42,13 +45,14 @@ import { EventStateService } from './event-state.service';
                     name: 'Event',
                     content: event_template,
                     size: 'minmax(14rem, 1fr)',
+                    sticky: 'start',
                 },
                 {
                     key: 'level',
                     name: 'RESOURCE.LEVEL' | translate,
                     content: level_template,
                     size: '8rem',
-                    priority: 1,
+                    priority: 3,
                     sortable: false,
                 },
                 {
@@ -56,6 +60,7 @@ import { EventStateService } from './event-state.service';
                     name: 'RESOURCE.ROOM' | translate,
                     content: room_template,
                     size: '12rem',
+                    priority: 2,
                     sortable: false,
                 },
                 {
@@ -63,7 +68,7 @@ import { EventStateService } from './event-state.service';
                     name: 'CALENDAR_EVENT.GROUP_INTERESTED' | translate,
                     content: interested_template,
                     size: '6rem',
-                    priority: 2,
+                    priority: 6,
                     sortable: false,
                 },
                 {
@@ -71,7 +76,7 @@ import { EventStateService } from './event-state.service';
                     name: 'CALENDAR_EVENT.GROUP_ATTENDING_FIELD' | translate,
                     content: attending_template,
                     size: '6rem',
-                    priority: 2,
+                    priority: 5,
                     sortable: false,
                 },
                 {
@@ -79,13 +84,14 @@ import { EventStateService } from './event-state.service';
                     name: 'COMMON.STATUS' | translate,
                     content: status_template,
                     size: '8.5rem',
+                    priority: 1,
                 },
                 {
                     key: 'permission',
                     name: 'COMMON.PUBLISHED' | translate,
                     content: published_template,
                     size: '6rem',
-                    priority: 3,
+                    priority: 4,
                     sortable: false,
                 },
                 {
@@ -94,11 +100,11 @@ import { EventStateService } from './event-state.service';
                     content: actions_template,
                     size: '3.25rem',
                     sortable: false,
+                    sticky: 'end',
                 },
             ]"
             [sortable]="true"
         />
-        <div class="h-20 w-full"></div>
         <ng-template #day_header let-rows="rows">
             <span class="font-medium">
                 {{ rows[0].date | date: 'EEEE, d MMMM' }}
@@ -349,7 +355,15 @@ import { EventStateService } from './event-state.service';
             >
         </ng-template>
     `,
-    styles: [``],
+    styles: [
+        `
+            :host {
+                display: flex;
+                flex-direction: column;
+                height: 100%;
+            }
+        `,
+    ],
     imports: [
         CommonModule,
         SimpleTableComponent,

@@ -1394,7 +1394,8 @@ app-chip-list {
     font-weight: 500;
     white-space: nowrap;
     background-color: color-mix(in srgb, var(--chip) 15%, transparent);
-    color: color-mix(in srgb, var(--chip) 70%, var(--base-content));
+    /* Half text colour keeps light hues, e.g. --warn, at 4.5:1 or more */
+    color: color-mix(in srgb, var(--chip) 50%, var(--base-content));
     border: 1px solid transparent;
 
     /* A chip that opens a menu looks like a button: outline, pointer and hover */
@@ -1455,6 +1456,30 @@ app-chip-list {
 /* Printed tables wrap long text instead of cutting it off, pin nothing, and
    do not split a row across pages. Utilities sit under #placeos, so these
    rules use it too. */
+/* A simple-table with [wrap] wraps long cell and header text instead of
+   cutting it off. It is here, not in the component, because it must beat the
+   #placeos .truncate utility, and it must reach the cell templates of other
+   components. */
+#placeos simple-table.wrap :is([role='cell'], [role='columnheader']) .truncate {
+    overflow: visible;
+    white-space: normal;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+}
+
+/* All headers grow together, so their bottom borders stay level */
+#placeos simple-table.wrap [role='columnheader'] {
+    height: auto;
+    min-height: 2rem;
+    padding-block: 0.25rem;
+}
+
+/* Only the sorted column keeps room for its sort arrow, so narrow columns do
+   not break header words */
+#placeos simple-table.wrap [role='columnheader']:not(.active) icon {
+    display: none;
+}
+
 @media print {
     #placeos simple-table :is([role='cell'], [role='rowheader']) {
         break-inside: avoid;

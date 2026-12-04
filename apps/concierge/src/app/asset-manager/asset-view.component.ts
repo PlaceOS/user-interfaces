@@ -168,10 +168,14 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                     ]"
                     [(selectedIndex)]="tab"
                 />
+                <!-- The specifications scroll here. The tables fill the panel
+                     and scroll themselves, so their headers stick. -->
                 <div role="tabpanel" class="h-px flex-1 overflow-auto">
                     @switch (tab()) {
                         @case (0) {
-                            <div class="mx-auto max-w-[768px] px-8 py-4">
+                            <div
+                                class="mx-auto flex h-full max-w-[768px] flex-col px-8 py-4"
+                            >
                                 <div
                                     class="mb-2 flex w-full items-center space-x-2"
                                 >
@@ -213,7 +217,8 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                                     </a>
                                 </div>
                                 <simple-table
-                                    class="text-sm"
+                                    class="min-h-0 flex-1 text-sm"
+                                    [fill]="true"
                                     [data]="asset_list()"
                                     [columns]="[
                                         {
@@ -222,12 +227,14 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                                                 'APP.CONCIERGE.ASSETS_ITEM_ASSET_ID'
                                                 | translate,
                                             size: 'minmax(10rem, 1.2fr)',
+                                            sticky: 'start',
                                         },
                                         {
                                             key: 'identifier',
                                             name:
                                                 'FORM.DISPLAY_NAME' | translate,
                                             size: 'minmax(8rem, 1fr)',
+                                            priority: 1,
                                         },
                                         {
                                             key: 'serial_number',
@@ -235,6 +242,7 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                                                 'APP.CONCIERGE.ASSETS_ITEM_ASSET_SERIAL'
                                                 | translate,
                                             size: 'minmax(8rem, 1fr)',
+                                            priority: 2,
                                         },
                                         {
                                             key: 'actions',
@@ -335,7 +343,9 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                             </div>
                         }
                         @case (2) {
-                            <div class="mx-auto max-w-[768px] px-8 py-4">
+                            <div
+                                class="mx-auto flex h-full max-w-[768px] flex-col items-start px-8 py-4"
+                            >
                                 <a
                                     btn
                                     ripple
@@ -355,8 +365,9 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                                     }}
                                 </a>
                                 <simple-table
-                                    class="text-sm"
+                                    class="min-h-0 w-full flex-1 text-sm"
                                     asset-purchases
+                                    [fill]="true"
                                     [data]="item()?.purchase_orders || []"
                                     [columns]="[
                                         {
@@ -373,6 +384,7 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                                                 'APP.CONCIERGE.ASSETS_PURCHASE_INVOICE'
                                                 | translate,
                                             size: 'minmax(8rem, 1fr)',
+                                            priority: 1,
                                         },
                                         {
                                             key: 'expected_service_start_date',
@@ -381,6 +393,7 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                                                 | translate,
                                             content: date_template,
                                             size: '9rem',
+                                            priority: 3,
                                         },
                                         {
                                             key: 'expected_service_end_date',
@@ -389,6 +402,7 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                                                 | translate,
                                             content: date_template,
                                             size: '9rem',
+                                            priority: 2,
                                         },
                                         {
                                             key: 'actions',

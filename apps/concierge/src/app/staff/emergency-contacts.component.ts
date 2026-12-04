@@ -110,10 +110,13 @@ export type { EmergencyContact } from './emergency-contacts.service';
                         }
                     </div>
                 </section>
-                <!-- One element scrolls the table both ways, so the header and pinned columns stay in view -->
-                <section class="min-h-0 min-w-0 flex-1 overflow-auto px-8">
+                <!-- The table fills the page and scrolls itself. Columns fold
+                     into the row details until the rest fit, so it does not
+                     scroll sideways. -->
+                <section class="min-h-0 min-w-0 flex-1 px-8">
                     <simple-table
-                        class="text-sm"
+                        class="pb-12 text-sm"
+                        [fill]="true"
                         [data]="filtered_contacts()"
                         [filter]="search()"
                         [empty_message]="
@@ -128,6 +131,7 @@ export type { EmergencyContact } from './emergency-contacts.service';
                                 name: 'COMMON.PERSON' | translate,
                                 content: person_template,
                                 size: 'minmax(14rem, 2fr)',
+                                sticky: 'start',
                             },
                             {
                                 key: 'roles',
@@ -135,6 +139,7 @@ export type { EmergencyContact } from './emergency-contacts.service';
                                     'APP.CONCIERGE.CONTACTS_ROLES' | translate,
                                 content: roles_template,
                                 size: 'minmax(10rem, 1.5fr)',
+                                priority: 1,
                                 sortable: false,
                             },
                             {
@@ -142,6 +147,7 @@ export type { EmergencyContact } from './emergency-contacts.service';
                                 name: 'RESOURCE.LEVEL' | translate,
                                 content: zone_template,
                                 size: 'minmax(8rem, 1fr)',
+                                priority: 2,
                                 sortable: false,
                             },
                             {
@@ -155,7 +161,6 @@ export type { EmergencyContact } from './emergency-contacts.service';
                         ]"
                         [sortable]="true"
                     ></simple-table>
-                    <div class="h-12 w-full"></div>
                     <!-- Name and email on one line. The email cuts off first. A click copies the email. -->
                     <ng-template #person_template let-row="row">
                         <button

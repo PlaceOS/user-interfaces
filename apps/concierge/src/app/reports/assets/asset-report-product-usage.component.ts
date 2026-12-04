@@ -69,12 +69,14 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                 <simple-table
                     class="text-sm"
                     [bordered]="false"
+                    [wrap]="true"
                     [data]="products()"
                     [columns]="[
                         {
                             key: 'name',
                             name: 'FORM.NAME' | translate,
                             size: 'minmax(8.5rem, auto)',
+                            sticky: 'start',
                         },
                         {
                             key: 'booking_count',

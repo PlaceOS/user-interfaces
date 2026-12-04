@@ -14,10 +14,12 @@ import { UrlManagementService } from './url-management.service';
 @Component({
     selector: 'short-url-list',
     template: `
-        <!-- One element scrolls the table both ways, so the header and pinned columns stay in view -->
-        <div class="absolute inset-0 overflow-auto px-8">
+        <!-- The table fills the page and scrolls itself. Columns fold into
+             the row details until the rest fit, so it does not scroll sideways. -->
+        <div class="absolute inset-0 px-8">
             <simple-table
-                class="text-sm"
+                class="pb-12 text-sm"
+                [fill]="true"
                 [data]="features()"
                 [empty_message]="'APP.CONCIERGE.URLS_EMPTY' | translate"
                 [columns]="[
@@ -32,18 +34,19 @@ import { UrlManagementService } from './url-management.service';
                         name: 'APP.CONCIERGE.URLS_URI' | translate,
                         content: url_template,
                         size: 'minmax(14rem, 2fr)',
+                        priority: 1,
                     },
                     {
                         key: 'user_name',
                         name: 'APP.CONCIERGE.URLS_USER_NAME' | translate,
                         size: 'minmax(8rem, 1fr)',
-                        priority: 2,
+                        priority: 3,
                     },
                     {
                         key: 'description',
                         name: 'COMMON.DESCRIPTION' | translate,
                         size: 'minmax(10rem, 2fr)',
-                        priority: 1,
+                        priority: 2,
                     },
                     {
                         key: 'actions',
@@ -56,7 +59,6 @@ import { UrlManagementService } from './url-management.service';
                 ]"
                 [sortable]="true"
             ></simple-table>
-            <div class="h-12 w-full"></div>
         </div>
         <ng-template #url_template let-data="data">
             @if (data) {

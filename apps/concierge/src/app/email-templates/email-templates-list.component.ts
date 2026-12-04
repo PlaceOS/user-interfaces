@@ -61,10 +61,12 @@ import {
                 <icon class="text-2xl">add</icon>
             </a>
         </div>
-        <!-- One element scrolls the table both ways, so the header and pinned columns stay in view -->
-        <div class="min-h-0 min-w-0 flex-1 overflow-auto px-8">
+        <!-- The table fills the page and scrolls itself. Columns fold into
+             the row details until the rest fit, so it does not scroll sideways. -->
+        <div class="min-h-0 min-w-0 flex-1 px-8">
             <simple-table
                 class="text-sm"
+                [fill]="true"
                 [data]="templates()"
                 [empty_message]="
                     'APP.CONCIERGE.EMAIL_TEMPLATES_EMPTY' | translate
@@ -79,6 +81,8 @@ import {
                     {
                         key: 'category',
                         name: 'COMMON.CATEGORY' | translate,
+                        size: 'minmax(8rem, 1fr)',
+                        priority: 4,
                         show: !filters()?.category && false,
                     },
                     {
@@ -86,20 +90,21 @@ import {
                         name: 'COMMON.TRIGGER' | translate,
                         content: trigger_template,
                         size: 'minmax(12rem, 2fr)',
+                        priority: 1,
                     },
                     {
                         key: 'zone_id',
                         name: 'RESOURCE.BUILDING' | translate,
                         content: bld_template,
                         size: 'minmax(8rem, 1fr)',
-                        priority: 1,
+                        priority: 2,
                     },
                     {
                         key: 'created_at',
                         name: 'COMMON.CREATED_AT' | translate,
                         content: date_template,
                         size: '8rem',
-                        priority: 2,
+                        priority: 3,
                     },
                     {
                         key: 'actions',

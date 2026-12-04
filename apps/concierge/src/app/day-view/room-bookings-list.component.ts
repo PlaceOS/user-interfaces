@@ -42,12 +42,15 @@ import { EventsStateService } from './events-state.service';
                     [hide_today]="true"
                 ></date-options>
             </div>
-            <div class="min-h-0 min-w-0 flex-1 overflow-auto px-8 pb-16">
+            <!-- The table fills the page and scrolls itself. Columns fold into
+                 the row details until the rest fit, so it does not scroll sideways. -->
+            <div class="min-h-0 flex-1 px-8">
                 <simple-table
                     [error]="load_error()"
                     (retry)="retryLoad()"
-                    class="text-sm"
+                    class="pb-16 text-sm"
                     density="comfortable"
+                    [fill]="true"
                     [data]="bookings()"
                     [group_by]="dayKey"
                     [group_template]="day_header"
@@ -63,17 +66,20 @@ import { EventsStateService } from './events-state.service';
                             key: 'room_name',
                             name: 'RESOURCE.ROOM' | translate,
                             size: 'minmax(8rem, 1.2fr)',
+                            priority: 2,
                         },
                         {
                             key: 'host',
                             name: 'FORM.HOST' | translate,
                             content: user_template,
                             size: 'minmax(12rem, 1.6fr)',
+                            priority: 1,
                         },
                         {
                             key: 'title',
                             name: 'FORM.TITLE' | translate,
                             size: 'minmax(9rem, 1.6fr)',
+                            priority: 4,
                         },
                         {
                             key: 'type',
@@ -81,7 +87,7 @@ import { EventsStateService } from './events-state.service';
                             content: type_template,
                             size: '6.5rem',
                             sortable: false,
-                            priority: 1,
+                            priority: 5,
                         },
                         {
                             key: 'status',
@@ -89,6 +95,7 @@ import { EventsStateService } from './events-state.service';
                             content: status_template,
                             size: '7.5rem',
                             sortable: false,
+                            priority: 3,
                         },
                         {
                             key: 'payment',
@@ -97,7 +104,7 @@ import { EventsStateService } from './events-state.service';
                             size: '6rem',
                             sortable: false,
                             show: payments_enabled(),
-                            priority: 2,
+                            priority: 6,
                         },
                         {
                             key: 'actions',
@@ -308,7 +315,7 @@ import { EventsStateService } from './events-state.service';
                 flex-direction: column;
                 height: 100%;
                 width: 100%;
-                /* Let the table scroll sideways instead of widening the page */
+                /* Let the table fit the page width, so its columns can fold */
                 min-width: 0;
             }
         `,

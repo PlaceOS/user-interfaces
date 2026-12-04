@@ -84,12 +84,14 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                     <simple-table
                         class="text-sm"
                         [bordered]="false"
+                        [wrap]="true"
                         [data]="level_list()"
                         [columns]="[
                             {
                                 key: 'name',
                                 name: 'RESOURCE.LEVEL' | translate,
                                 size: 'minmax(7rem, auto)',
+                                sticky: 'start',
                             },
                             {
                                 key: 'avg_usage',

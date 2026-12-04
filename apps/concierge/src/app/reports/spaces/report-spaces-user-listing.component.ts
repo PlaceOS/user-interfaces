@@ -73,6 +73,7 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                 <simple-table
                     class="text-sm"
                     [bordered]="false"
+                    [wrap]="true"
                     [data]="user_list()"
                     [columns]="[
                         {
@@ -80,6 +81,7 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                             name: 'FORM.NAME' | translate,
                             content: person_template,
                             size: 'minmax(10rem, auto)',
+                            sticky: 'start',
                         },
                         {
                             key: 'booking_count',
@@ -116,13 +118,15 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                     "
                 ></simple-table>
             </div>
-            <!-- Host name and email on one line. The ID is the host email. -->
+            <!-- Host name, then email. The email goes onto a second line when the column is narrow. The ID is the host email. -->
             <ng-template #person_template let-row="row">
-                <div class="flex min-w-0 items-baseline gap-2 px-3">
-                    <span class="truncate">{{ row.name || row.id }}</span>
+                <div class="flex min-w-0 flex-wrap items-baseline gap-x-2 px-3">
+                    <span class="min-w-0 wrap-break-word">{{
+                        row.name || row.id
+                    }}</span>
                     @if (row.name) {
                         <span
-                            class="min-w-0 flex-1 truncate text-xs opacity-60"
+                            class="min-w-0 text-xs wrap-break-word opacity-60"
                         >
                             {{ row.id }}
                         </span>

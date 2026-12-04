@@ -110,6 +110,7 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                             <simple-table
                                 class="text-sm"
                                 [bordered]="false"
+                                [wrap]="true"
                                 [data]="tracing_events()"
                                 [columns]="[
                                     {
@@ -117,6 +118,7 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                                         name: 'Time of Contact',
                                         content: date_template,
                                         size: 'minmax(8.5rem, auto)',
+                                        sticky: 'start',
                                     },
                                     {
                                         key: 'user_id',
@@ -143,7 +145,7 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                                 empty_message="No contact tracing events for selected period"
                             ></simple-table>
                         </div>
-                        <!-- Name and email on one line. Falls back to the MAC address. -->
+                        <!-- Name, then email. The email goes onto a second line when the column is narrow. Falls back to the MAC address. -->
                         <ng-template
                             #user_template
                             let-data="data"
@@ -153,12 +155,14 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                             @let name = user?.name || row.mac_address;
                             @if (name) {
                                 <div
-                                    class="flex min-w-0 items-baseline gap-2 px-3"
+                                    class="flex min-w-0 flex-wrap items-baseline gap-x-2 px-3"
                                 >
-                                    <span class="truncate">{{ name }}</span>
+                                    <span class="min-w-0 wrap-break-word">{{
+                                        name
+                                    }}</span>
                                     @if (user?.name && user?.email) {
                                         <span
-                                            class="min-w-0 flex-1 truncate text-xs opacity-60"
+                                            class="min-w-0 text-xs wrap-break-word opacity-60"
                                         >
                                             {{ user.email }}
                                         </span>
@@ -173,14 +177,21 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                                 </span>
                             }
                         </ng-template>
+                        <!-- Date and time go onto two lines when the column is narrow -->
                         <ng-template #date_template let-data="data">
-                            <span class="truncate px-3 tabular-nums">
-                                {{ data | date: 'mediumDate' }},
-                                {{ data | date: time_format }}
+                            <span
+                                class="flex min-w-0 flex-wrap items-baseline gap-x-2 px-3 tabular-nums"
+                            >
+                                <span class="whitespace-nowrap">
+                                    {{ data | date: 'mediumDate' }}
+                                </span>
+                                <span class="whitespace-nowrap">
+                                    {{ data | date: time_format }}
+                                </span>
                             </span>
                         </ng-template>
                         <ng-template #duration_template let-data="data">
-                            <span class="truncate px-3">
+                            <span class="min-w-0 px-3 wrap-break-word">
                                 {{
                                     formatDuration(data || 0) ||
                                         'Less than a minute'

@@ -112,6 +112,7 @@ type HistoryPeriod = 'week' | 'month' | '3_months' | '12_months';
                                 content: date_template,
                                 size: '7.5rem',
                                 sortable: true,
+                                sticky: 'start',
                             },
                             {
                                 key: 'date',
@@ -119,23 +120,27 @@ type HistoryPeriod = 'week' | 'month' | '3_months' | '12_months';
                                 content: period_template,
                                 size: '9.5rem',
                                 sortable: false,
+                                priority: 4,
                             },
                             {
                                 key: 'title',
                                 name: 'FORM.TITLE' | translate,
                                 size: 'minmax(10rem, 1.4fr)',
+                                priority: 1,
                             },
                             {
                                 key: 'host',
                                 name: 'FORM.HOST' | translate,
                                 content: user_template,
                                 size: 'minmax(12rem, 1.6fr)',
+                                priority: 2,
                             },
                             {
                                 key: 'attendee_count',
                                 name: 'CALENDAR_EVENT.ATTENDEES' | translate,
                                 size: '6.5rem',
                                 align: 'end',
+                                priority: 5,
                             },
                             {
                                 key: 'status',
@@ -143,6 +148,7 @@ type HistoryPeriod = 'week' | 'month' | '3_months' | '12_months';
                                 content: status_template,
                                 size: '7.5rem',
                                 sortable: false,
+                                priority: 3,
                             },
                         ]"
                         [empty_message]="

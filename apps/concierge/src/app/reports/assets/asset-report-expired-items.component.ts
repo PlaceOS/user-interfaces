@@ -70,6 +70,7 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                 <simple-table
                     class="text-sm"
                     [bordered]="false"
+                    [wrap]="true"
                     [data]="expired_items()"
                     [columns]="[
                         {
@@ -78,6 +79,7 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                                 'APP.CONCIERGE.ASSETS_PURCHASE_NUMBER'
                                 | translate,
                             size: 'minmax(6.5rem, auto)',
+                            sticky: 'start',
                         },
                         {
                             key: 'invoice_number',
@@ -120,7 +122,7 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
             </div>
             <ng-template #date_template let-data="data">
                 @if (data) {
-                    <span class="truncate px-3 tabular-nums">
+                    <span class="min-w-0 px-3 wrap-break-word tabular-nums">
                         {{ data * 1000 | date: 'mediumDate' }}
                     </span>
                 } @else {

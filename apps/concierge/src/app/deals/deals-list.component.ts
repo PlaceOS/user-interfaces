@@ -88,8 +88,12 @@ import { DealsService } from './deals.service';
                     </app-select>
                 </app-form-field>
             </div>
-            <!-- One element scrolls the table both ways, so the header and pinned columns stay in view -->
-            <div class="relative min-h-0 min-w-0 flex-1 overflow-auto px-8">
+            <!-- The grid scrolls in this box. The table fills it and scrolls
+                 itself, so its header and pinned columns stay in view. -->
+            <div
+                class="relative min-h-0 min-w-0 flex-1 px-8"
+                [class.overflow-auto]="display() === 'grid'"
+            >
                 @if (display() === 'grid') {
                     <div
                         class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
@@ -179,7 +183,8 @@ import { DealsService } from './deals.service';
                     </div>
                 } @else {
                     <simple-table
-                        class="mb-4 text-sm"
+                        class="pb-4 text-sm"
+                        [fill]="true"
                         [data]="filtered_deals()"
                         [sortable]="true"
                         [columns]="[
@@ -188,6 +193,7 @@ import { DealsService } from './deals.service';
                                 name: 'COMMON.IMAGE' | translate,
                                 content: image_template,
                                 size: '4.5rem',
+                                priority: 3,
                                 sortable: false,
                             },
                             {
@@ -200,18 +206,20 @@ import { DealsService } from './deals.service';
                                 key: 'description',
                                 name: 'COMMON.DESCRIPTION' | translate,
                                 size: 'minmax(12rem, 2fr)',
+                                priority: 2,
                             },
                             {
                                 key: 'expires_at',
                                 name: 'COMMON.VALID_UNTIL' | translate,
                                 content: valid_until_template,
                                 size: '8rem',
+                                priority: 1,
                             },
                             {
                                 key: 'terms',
                                 name: 'COMMON.TERMS' | translate,
                                 size: 'minmax(12rem, 2fr)',
-                                priority: 1,
+                                priority: 4,
                             },
                             {
                                 key: 'actions',

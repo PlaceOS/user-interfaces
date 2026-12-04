@@ -37,7 +37,8 @@ import { trackingChip } from './asset-request-list.component';
                 <input placeholder="Search..." />
             </app-form-field>
             <div class="flex w-[90vw] items-center space-x-4 text-sm">
-                <!-- The frame border holds the table, and the frame scrolls -->
+                <!-- The frame border holds the table, and the frame scrolls.
+                     Columns fold into the row details, so it scrolls down only. -->
                 <div
                     class="border-base-200 bg-base-200 h-[60vh] w-1/2 min-w-0 flex-1 overflow-auto border"
                 >
@@ -50,22 +51,26 @@ import { trackingChip } from './asset-request-list.component';
                                 name: 'Level',
                                 content: level_template,
                                 size: 'minmax(7rem, auto)',
+                                sticky: 'start',
                             },
                             {
                                 key: 'description',
                                 name: 'Space',
                                 size: 'minmax(8rem, auto)',
+                                priority: 1,
                             },
                             {
                                 key: 'tracking',
                                 name: 'Tracking',
                                 content: tracking_template,
                                 size: 'minmax(9rem, auto)',
+                                priority: 2,
                             },
                             {
                                 key: 'user_name',
                                 name: 'Requestee',
                                 size: 'minmax(8rem, auto)',
+                                priority: 3,
                             },
                         ]"
                         [sortable]="true"
