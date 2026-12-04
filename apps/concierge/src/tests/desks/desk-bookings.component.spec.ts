@@ -119,7 +119,7 @@ describe('DeskBookingsComponent', () => {
             ]);
             await spectator.fixture.whenStable();
             const triggers = spectator.queryAll<HTMLButtonElement>(
-                'button[ripple][class*="rounded-3xl"]',
+                'button[status-chip]',
             );
             expect(triggers).toHaveLength(2);
             expect(triggers.every((button) => button.disabled)).toBe(true);
@@ -136,7 +136,7 @@ describe('DeskBookingsComponent', () => {
         ]);
         await spectator.fixture.whenStable();
         const triggers = spectator.queryAll<HTMLButtonElement>(
-            'button[ripple][class*="rounded-3xl"]',
+            'button[status-chip]',
         );
         expect(triggers).toHaveLength(2);
         expect(triggers.every((button) => !button.disabled)).toBe(true);

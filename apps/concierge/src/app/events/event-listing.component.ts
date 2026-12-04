@@ -1,7 +1,7 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import {
     CalendarEvent,
@@ -22,6 +22,7 @@ import {
     TranslatePipe,
 } from '@placeos/components';
 import { publicEventLink, SpacePipe } from '@placeos/events';
+import { format } from 'date-fns';
 import { AttendeeListComponent } from 'libs/events/src/lib/attendee-list.component';
 import { EventStateService } from './event-state.service';
 
@@ -30,8 +31,10 @@ import { EventStateService } from './event-state.service';
     template: `
         <app-progress-bar class="w-full" [class.opacity-0]="!loading()" />
         <simple-table
-            class="block w-full min-w-6xl text-sm"
-            [data]="event_list()"
+            class="w-full min-w-6xl text-sm"
+            [data]="sorted_events()"
+            [group_by]="dayKey"
+            [group_template]="day_header"
             [empty_message]="'APP.CONCIERGE.EVENTS_EMPTY' | translate"
             [columns]="[
                 { key: 'date', name: 'Event', content: event_template },
@@ -87,19 +90,19 @@ import { EventStateService } from './event-state.service';
             [sortable]="true"
         />
         <div class="h-20 w-full"></div>
+        <ng-template #day_header let-rows="rows">
+            <span class="font-medium">
+                {{ rows[0].date | date: 'EEEE, d MMMM' }}
+            </span>
+            <span class="opacity-60">
+                {{
+                    'APP.CONCIERGE.EVENTS_COUNT'
+                        | translate: { count: rows.length }
+                }}
+            </span>
+        </ng-template>
         <ng-template #event_template let-item="row">
             <div class="flex items-center space-x-2 px-3 py-2">
-                <div date class="flex w-8 flex-col items-center leading-tight">
-                    <div
-                        month
-                        class="relative top-0.5 text-sm font-medium opacity-70"
-                    >
-                        {{ item.date | date: 'MMM' }}
-                    </div>
-                    <div day class="relative -top-0.5 text-2xl font-light">
-                        {{ item.date | date: 'd' }}
-                    </div>
-                </div>
                 <div
                     class="border-base-200 bg-base-200 flex h-12 w-12 items-center justify-center overflow-hidden rounded-sm border"
                 >
@@ -363,6 +366,13 @@ export class EventListingComponent {
 
     public readonly loading = this._state.loading;
     public readonly event_list = this._state.event_list;
+    /** Events by start time, so that each day's events are together */
+    public readonly sorted_events = computed(() =>
+        [...this.event_list()].sort((a, b) => a.date - b.date),
+    );
+    /** Day of an event, to group the table rows */
+    public readonly dayKey = (event: CalendarEvent) =>
+        format(event.date, 'yyyy-MM-dd');
     public readonly time_format = this._settings.time_format;
 
     public readonly viewEvent = (event: any) => this._state.viewEvent(event);

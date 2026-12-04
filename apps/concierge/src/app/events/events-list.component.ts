@@ -204,10 +204,11 @@ function periodOptions(
                     </app-select>
                 </app-form-field>
             </div>
-            <div class="relative h-1/2 w-full flex-1 overflow-y-auto px-8">
+            <!-- One scroll container for both axes, so the table header and day headers stick -->
+            <div class="relative h-1/2 w-full flex-1 overflow-auto px-8">
                 @if (view() === 'list') {
                     <div
-                        class="min-h-full w-full overflow-x-auto"
+                        class="min-h-full w-full"
                         animate.enter="motion-fade-in"
                     >
                         <event-listing class="block"></event-listing>

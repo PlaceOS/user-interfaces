@@ -31,9 +31,61 @@ export interface TableColumn {
     size?: string;
     show?: boolean;
     empty?: string;
+    /**
+     * Pin the column to an edge while the table scrolls sideways. A pinned
+     * column that has other pinned columns between it and its edge needs a
+     * length `size` on those columns, e.g. `9rem`.
+     */
+    sticky?: 'start' | 'end';
+    /**
+     * Let the column move into the row details when the table is too narrow.
+     * Higher numbers move first. Columns without a priority always show.
+     * The table counts the first length in `size` as the column's smallest
+     * width, or 8rem when `size` has no length.
+     */
+    priority?: number;
 }
 
+/** Rows that share a `group_by` key and are next to each other */
+export interface TableGroup<T> {
+    key: string;
+    rows: T[];
+}
+
+/** Context of a `group_template` */
+export interface TableGroupContext<T> {
+    $implicit: string;
+    key: string;
+    rows: T[];
+}
+
+/** Height of the rows. Compact rows are 2rem and comfortable rows are 2.5rem. */
+export type TableDensity = 'compact' | 'comfortable';
+
+/** Widths of the selection and row details columns */
+const SELECT_WIDTH = '2.5rem';
+const EXPAND_WIDTH = '2rem';
+/** Smallest width of a column without a length in its `size`, in rem */
+const DEFAULT_MIN_WIDTH_REM = 8;
+
 const collator = new Intl.Collator();
+
+/**
+ * Smallest width of a column in pixels, from the first length in its `size`.
+ * Supports `px`, `rem` and `em`, alone or as the minimum of `minmax()`.
+ */
+function columnMinWidth(size: string | undefined, rem: number): number {
+    const min = size?.match(/^minmax\(\s*([^,]+),/)?.[1] ?? size ?? '';
+    const length = min.trim().match(/^(\d*\.?\d+)(px|rem|em)$/);
+    if (!length) return DEFAULT_MIN_WIDTH_REM * rem;
+    return Number(length[1]) * (length[2] === 'px' ? 1 : rem);
+}
+
+/** CSS sum of lengths, for the offset of a pinned column */
+function sumLengths(lengths: readonly string[]): string {
+    if (!lengths.length) return '0px';
+    return lengths.length === 1 ? lengths[0] : `calc(${lengths.join(' + ')})`;
+}
 
 /** Controls in a cell that handle their own clicks and keys */
 const CELL_CONTROLS =
@@ -84,19 +136,55 @@ export function rowSearchText(
     template: `
         <div
             role="table"
-            class="border-base-300 grid border"
+            class="border-base-200 grid min-w-min rounded-lg border"
+            [attr.data-density]="density()"
             [style.gridTemplateColumns]="column_template()"
             [style.minWidth]="min_width() || null"
-            [attr.aria-rowcount]="data_view().length + (show_header() ? 1 : 0)"
+            [attr.aria-rowcount]="
+                data_view().length + groups().count + (show_header() ? 1 : 0)
+            "
         >
             @if (show_header()) {
                 <div #table_header table-header role="row">
+                    @if (expandable()) {
+                        <div
+                            row-expander
+                            role="columnheader"
+                            class="border-base-300 flex h-8 items-center justify-center border-b text-xs"
+                            [class.sticky-start]="sticky().lead"
+                            [style.left]="sticky().lead?.[0]"
+                            [style.gridColumn]="'1 / 2'"
+                            [attr.title]="
+                                'COMMON.HIDDEN_COLUMNS'
+                                    | translate
+                                        : { count: collapsed_columns().length }
+                            "
+                        >
+                            <span aria-hidden="true" class="opacity-60">
+                                +{{ collapsed_columns().length }}
+                            </span>
+                            <span class="sr-only">
+                                {{
+                                    'COMMON.HIDDEN_COLUMNS'
+                                        | translate
+                                            : {
+                                                  count: collapsed_columns()
+                                                      .length,
+                                              }
+                                }}
+                            </span>
+                        </div>
+                    }
                     @if (selectable()) {
                         <div
                             row-selector
                             role="columnheader"
-                            class="border-base-200 bg-base-300 sticky top-0 z-20 flex min-h-full items-center justify-between border-r border-b px-2"
-                            [style.gridColumn]="'1 / 2'"
+                            class="border-base-300 flex h-8 items-center justify-center border-b"
+                            [class.sticky-start]="sticky().lead"
+                            [style.left]="sticky().lead?.[expandable() ? 1 : 0]"
+                            [style.gridColumn]="
+                                gridColumn(expandable() ? 1 : 0)
+                            "
                         >
                             <input
                                 #select_all
@@ -114,22 +202,26 @@ export function rowSearchText(
                         </div>
                     }
                     @for (
-                        column of active_columns();
+                        column of visible_columns();
                         track column.key + i;
                         let i = $index
                     ) {
+                        @let pin = sticky().columns[i];
                         <div
                             header
                             role="columnheader"
                             [id]="'column-' + column.key"
-                            class="border-base-200 bg-base-300 sticky top-0 z-20 flex min-h-full border-b"
-                            [style.gridColumn]="
-                                1 +
-                                i +
-                                (selectable() ? 1 : 0) +
-                                ' / ' +
-                                (2 + i + (selectable() ? 1 : 0))
+                            class="border-base-300 flex h-8 min-w-0 border-b text-xs font-medium"
+                            [style.gridColumn]="gridColumn(lead_count() + i)"
+                            [class.sticky-start]="pin.side === 'start'"
+                            [class.sticky-end]="pin.side === 'end'"
+                            [style.left]="
+                                pin.side === 'start' ? pin.offset : null
                             "
+                            [style.right]="
+                                pin.side === 'end' ? pin.offset : null
+                            "
+                            [attr.sticky-edge]="pin.edge ? pin.side : null"
                             [attr.aria-sort]="
                                 !sortable() || column.sortable === false
                                     ? null
@@ -140,19 +232,16 @@ export function rowSearchText(
                                         : 'ascending'
                             "
                             [class.active]="sort()?.key === column.key"
-                            [class.border-r]="i !== active_columns().length - 1"
-                            [class.width]="column.size"
                         >
                             @if (sortable() && column.sortable !== false) {
                                 <button
                                     type="button"
-                                    ripple
-                                    class="flex flex-1 items-center justify-between p-4"
+                                    class="flex min-w-0 flex-1 items-center gap-1 px-3 text-left"
                                     (click)="setSort(column.key)"
                                 >
-                                    <div class="font-medium">
+                                    <span class="truncate">
                                         {{ column.name || column.key }}
-                                    </div>
+                                    </span>
                                     <icon
                                         class="text-[1.25em]"
                                         aria-hidden="true"
@@ -167,11 +256,11 @@ export function rowSearchText(
                                 </button>
                             } @else {
                                 <div
-                                    class="flex flex-1 items-center p-4 text-center"
+                                    class="flex min-w-0 flex-1 items-center px-3"
                                 >
-                                    <div class="font-medium">
+                                    <span class="truncate">
                                         {{ column.name || column.key }}
-                                    </div>
+                                    </span>
                                 </div>
                             }
                         </div>
@@ -190,125 +279,187 @@ export function rowSearchText(
                 track rowKey(row) || row;
                 let i = $index
             ) {
+                @let index = row_offset() + i;
+                @let last =
+                    virtual_scroll()
+                        ? index === data_view().length - 1
+                        : i === rendered_data().length - 1;
+                @let group = groups().starts.get(index);
+                @if (group) {
+                    <div
+                        table-group
+                        role="row"
+                        class="border-base-300 col-span-full border-b text-xs"
+                        [style.top]="show_header() ? '2rem' : '0'"
+                        [attr.aria-rowindex]="
+                            index +
+                            (show_header() ? 1 : 0) +
+                            groups().before[index]
+                        "
+                    >
+                        <div
+                            role="rowheader"
+                            class="sticky left-0 flex min-h-8 w-fit items-center gap-2 px-3"
+                            [attr.aria-colspan]="column_count()"
+                        >
+                            @if (group_template()) {
+                                <ng-container
+                                    *ngTemplateOutlet="
+                                        group_template();
+                                        context: {
+                                            $implicit: group.key,
+                                            key: group.key,
+                                            rows: group.rows,
+                                        }
+                                    "
+                                ></ng-container>
+                            } @else {
+                                <span class="font-medium">{{ group.key }}</span>
+                                <span class="opacity-60">
+                                    {{ group.rows.length }}
+                                </span>
+                            }
+                        </div>
+                    </div>
+                }
+                @let open = expandable() && expanded().has(rowKey(row) ?? row);
                 <div
                     #table_row
                     table-row
                     role="row"
-                    [attr.data-row-index]="row_offset() + i"
+                    [attr.data-row-index]="index"
+                    [attr.data-selected]="
+                        selectable() && selected_keys().has(rowKey(row))
+                            ? ''
+                            : null
+                    "
                     [attr.aria-rowindex]="
-                        row_offset() + i + (show_header() ? 2 : 1)
+                        index +
+                        (show_header() ? 2 : 1) +
+                        (groups().before[index] || 0)
                     "
                     [attr.tabindex]="clickable_rows ? 0 : null"
                     (click)="activateRow($event, row)"
                     (keydown.enter)="activateRow($event, row)"
                     (keydown.space)="activateRow($event, row)"
                 >
+                    @if (expandable()) {
+                        <div
+                            row-expander
+                            role="cell"
+                            class="border-base-200 z-10 flex min-h-(--table-row-height) items-center justify-center"
+                            [class.border-b]="!last || open"
+                            [class.sticky-start]="sticky().lead"
+                            [style.left]="sticky().lead?.[0]"
+                            [style.gridColumn]="'1 / 2'"
+                        >
+                            <button
+                                type="button"
+                                class="hover:bg-base-200 flex size-7 items-center justify-center rounded-md"
+                                [attr.aria-expanded]="open"
+                                [attr.aria-controls]="'row-details-' + index"
+                                [attr.aria-label]="
+                                    (open
+                                        ? 'COMMON.HIDE_DETAILS'
+                                        : 'COMMON.SHOW_DETAILS'
+                                    ) | translate
+                                "
+                                (click)="toggleDetails(row)"
+                            >
+                                <icon
+                                    class="text-xl transition-transform duration-(--motion-fast)"
+                                    [class.rotate-90]="open"
+                                    aria-hidden="true"
+                                >
+                                    chevron_right
+                                </icon>
+                            </button>
+                        </div>
+                    }
                     @if (selectable()) {
                         @let key = rowKey(row);
                         <div
                             row-selector
                             role="cell"
-                            class="border-base-200 z-10 flex min-h-full items-center justify-between border-r px-2"
-                            [style.gridColumn]="'1 / 2'"
-                            [class.border-b]="
-                                virtual_scroll()
-                                    ? row_offset() + i !==
-                                      data_view().length - 1
-                                    : i !== rendered_data().length - 1
+                            class="border-base-200 z-10 flex min-h-(--table-row-height) items-center justify-center"
+                            [class.border-b]="!last || open"
+                            [class.sticky-start]="sticky().lead"
+                            [style.left]="sticky().lead?.[expandable() ? 1 : 0]"
+                            [style.gridColumn]="
+                                gridColumn(expandable() ? 1 : 0)
                             "
                             (click)="$event.stopPropagation()"
                         >
                             <input
                                 #select_row
                                 type="checkbox"
-                                [checked]="selected().includes(key)"
+                                [checked]="selected_keys().has(key)"
                                 [disabled]="!can_select()(row)"
                                 [attr.aria-label]="
                                     ('COMMON.SELECT_ROW' | translate) +
                                     ' ' +
-                                    rowLabel(row, row_offset() + i)
+                                    rowLabel(row, index)
                                 "
                                 (change)="select(key, select_row.checked)"
                             />
                         </div>
                     }
                     @for (
-                        column of active_columns();
+                        column of visible_columns();
                         track column.key + j;
                         let j = $index
                     ) {
+                        @let pin = sticky().columns[j];
                         <div
                             role="cell"
-                            class="border-base-200 z-10 flex min-h-full items-center justify-between"
-                            [style.gridColumn]="
-                                1 +
-                                j +
-                                (selectable() ? 1 : 0) +
-                                ' / ' +
-                                (2 + j + (selectable() ? 1 : 0))
+                            class="border-base-200 z-10 flex min-h-(--table-row-height) items-center justify-between"
+                            [style.gridColumn]="gridColumn(lead_count() + j)"
+                            [class.border-b]="!last || open"
+                            [class.sticky-start]="pin.side === 'start'"
+                            [class.sticky-end]="pin.side === 'end'"
+                            [style.left]="
+                                pin.side === 'start' ? pin.offset : null
                             "
-                            [class.border-b]="
-                                virtual_scroll()
-                                    ? row_offset() + i !==
-                                      data_view().length - 1
-                                    : i !== rendered_data().length - 1
+                            [style.right]="
+                                pin.side === 'end' ? pin.offset : null
                             "
-                            [class.border-r]="j !== active_columns().length - 1"
-                            [class.width]="column.size"
+                            [attr.sticky-edge]="pin.edge ? pin.side : null"
                         >
-                            @switch (columnType(column)) {
-                                @default {
-                                    <div class="p-4">
-                                        {{
-                                            row[column.key] ??
-                                                (column.key === '_index'
-                                                    ? i + 1 + row_offset()
-                                                    : row[column.key])
-                                        }}
-                                        @if (
-                                            (row[column.key] === null ||
-                                                row[column.key] === undefined ||
-                                                row[column.key] === '') &&
-                                            column.key !== '_index'
-                                        ) {
-                                            <span class="opacity-70">
-                                                {{
-                                                    column.empty ||
-                                                        ('COMMON.EMPTY'
-                                                            | translate)
-                                                }}
-                                            </span>
-                                        }
-                                    </div>
-                                }
-                                @case ('template') {
-                                    <ng-container
-                                        *ngTemplateOutlet="
-                                            template(column);
-                                            context: {
-                                                first:
-                                                    i === 0 &&
-                                                    (!virtual_scroll() ||
-                                                        row_offset() === 0),
-                                                last:
-                                                    i ===
-                                                        rendered_data().length -
-                                                            1 &&
-                                                    (!virtual_scroll() ||
-                                                        i + row_offset() ===
-                                                            data_view().length -
-                                                                1),
-                                                index: i + row_offset(),
-                                                data: row[column.key],
-                                                row: row,
-                                                key: column.key,
-                                                name: column.name || column.key,
-                                            }
-                                        "
-                                    ></ng-container>
-                                }
-                            }
+                            <ng-container
+                                *ngTemplateOutlet="
+                                    cell_content;
+                                    context: { column: column, row: row, i: i }
+                                "
+                            ></ng-container>
                         </div>
+                    }
+                    @if (open) {
+                        <dl
+                            row-details
+                            [id]="'row-details-' + index"
+                            class="border-base-200 col-span-full m-0 grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-x-6 gap-y-1 py-2 pr-3 pl-8"
+                            [class.border-b]="!last"
+                        >
+                            @for (column of collapsed_columns(); track $index) {
+                                <div class="min-w-0">
+                                    <dt class="px-3 text-xs opacity-60">
+                                        {{ column.name || column.key }}
+                                    </dt>
+                                    <dd class="m-0 flex min-h-8 items-center">
+                                        <ng-container
+                                            *ngTemplateOutlet="
+                                                cell_content;
+                                                context: {
+                                                    column: column,
+                                                    row: row,
+                                                    i: i,
+                                                }
+                                            "
+                                        ></ng-container>
+                                    </dd>
+                                </div>
+                            }
+                        </dl>
                     }
                     @if (show_children()[row['id']] && child_template()) {
                         <!-- Virtual scroll makes rows again as they scroll into view -->
@@ -372,12 +523,66 @@ export function rowSearchText(
                 </div>
             }
         </div>
+        <!-- Content of one cell. Rows and the row details use it. -->
+        <ng-template #cell_content let-column="column" let-row="row" let-i="i">
+            @switch (columnType(column)) {
+                @default {
+                    @let value =
+                        column.key === '_index'
+                            ? (row[column.key] ?? i + 1 + row_offset())
+                            : row[column.key];
+                    @if (
+                        value === null || value === undefined || value === ''
+                    ) {
+                        <span class="px-3 opacity-50">
+                            @if (column.empty) {
+                                {{ column.empty }}
+                            } @else {
+                                <span aria-hidden="true">&mdash;</span>
+                                <span class="sr-only">
+                                    {{ 'COMMON.EMPTY' | translate }}
+                                </span>
+                            }
+                        </span>
+                    } @else {
+                        <span
+                            class="min-w-0 truncate px-3 py-1"
+                            (mouseenter)="titleIfTruncated($event)"
+                        >
+                            {{ value }}
+                        </span>
+                    }
+                }
+                @case ('template') {
+                    <ng-container
+                        *ngTemplateOutlet="
+                            template(column);
+                            context: {
+                                first:
+                                    i === 0 &&
+                                    (!virtual_scroll() || row_offset() === 0),
+                                last:
+                                    i === rendered_data().length - 1 &&
+                                    (!virtual_scroll() ||
+                                        i + row_offset() ===
+                                            data_view().length - 1),
+                                index: i + row_offset(),
+                                data: row[column.key],
+                                row: row,
+                                key: column.key,
+                                name: column.name || column.key,
+                            }
+                        "
+                    ></ng-container>
+                }
+            }
+        </ng-template>
         @if (page_size() && !virtual_scroll()) {
             <div
-                class="bg-base-200 sticky bottom-0 left-0 z-30 flex w-full max-w-full items-center justify-end space-x-2 p-2"
+                class="bg-base-100 sticky bottom-0 left-0 z-30 flex w-full max-w-full items-center justify-end gap-1 px-2 py-1 text-sm"
                 [style.width]="min_width() ? '100cqw' : null"
             >
-                <div class="px-4 py-2">
+                <div class="px-3 tabular-nums opacity-70">
                     {{ total_count() ? page() * (page_size() || 9999) + 1 : 0 }}
                     &ndash;
                     {{
@@ -433,14 +638,150 @@ export function rowSearchText(
     },
     styles: [
         `
+            :host {
+                display: block;
+                --table-background: var(--base-100);
+                --table-tint: color-mix(
+                    in srgb,
+                    var(--base-content) 4%,
+                    transparent
+                );
+                --table-header: color-mix(
+                    in srgb,
+                    var(--base-content) 4%,
+                    var(--table-background)
+                );
+            }
+
             :host,
             :host > button {
                 min-width: 100%;
             }
 
+            [role='table'] {
+                --table-row-height: 2rem;
+            }
+
+            [role='table'][data-density='comfortable'] {
+                --table-row-height: 2.5rem;
+            }
+
             [table-header],
             [table-row] {
                 display: contents;
+            }
+
+            [role='columnheader'] {
+                position: sticky;
+                top: 0;
+                z-index: 20;
+                background-color: var(--table-header);
+                color: color-mix(in srgb, var(--base-content) 70%, transparent);
+            }
+
+            /* The table has rounded corners, and the header has a background */
+            [table-header] > :first-child {
+                border-top-left-radius: 0.5rem;
+            }
+
+            [table-header] > :last-child {
+                border-top-right-radius: 0.5rem;
+            }
+
+            [role='columnheader'].active {
+                color: var(--base-content);
+            }
+
+            /* Row tint for hover and selection. Cells draw it over their own background. */
+            [table-row] {
+                --row-tint: transparent;
+            }
+
+            [table-row]:hover {
+                --row-tint: var(--table-tint);
+            }
+
+            [table-row][data-selected] {
+                --row-tint: color-mix(in srgb, var(--primary) 9%, transparent);
+            }
+
+            [table-row] > [role='cell'] {
+                background-image: linear-gradient(
+                    var(--row-tint),
+                    var(--row-tint)
+                );
+            }
+
+            [table-group] {
+                position: sticky;
+                z-index: 15;
+                background-color: color-mix(
+                    in srgb,
+                    var(--base-content) 7%,
+                    var(--table-background)
+                );
+            }
+
+            /* Pinned columns. Body cells need a solid background to hide what scrolls under them. */
+            .sticky-start,
+            .sticky-end {
+                position: sticky;
+                z-index: 15;
+            }
+
+            [table-row] > .sticky-start,
+            [table-row] > .sticky-end {
+                background-color: var(--table-background);
+            }
+
+            [role='columnheader'].sticky-start,
+            [role='columnheader'].sticky-end {
+                z-index: 30;
+            }
+
+            /* A shadow shows that columns are out of view under a pinned edge */
+            @supports not (animation-timeline: scroll()) {
+                [sticky-edge='start'] {
+                    border-right: 1px solid var(--base-200);
+                }
+
+                [sticky-edge='end'] {
+                    border-left: 1px solid var(--base-200);
+                }
+            }
+
+            @supports (animation-timeline: scroll()) {
+                [sticky-edge='start'] {
+                    animation: table-edge-start linear both;
+                    animation-timeline: scroll(nearest inline);
+                }
+
+                [sticky-edge='end'] {
+                    animation: table-edge-end linear both;
+                    animation-timeline: scroll(nearest inline);
+                }
+            }
+
+            @keyframes table-edge-start {
+                from {
+                    box-shadow: none;
+                }
+                1%,
+                to {
+                    box-shadow: 6px 0 8px -6px
+                        color-mix(in srgb, black 30%, transparent);
+                }
+            }
+
+            @keyframes table-edge-end {
+                from,
+                99% {
+                    box-shadow: -6px 0 8px -6px
+                        color-mix(in srgb, black 30%, transparent);
+                }
+                to {
+                    box-shadow: none;
+                }
             }
 
             :host.virtual-scroll {
@@ -486,7 +827,7 @@ export function rowSearchText(
                 opacity: 0;
             }
             [header]:hover icon {
-                opacity: 0.3;
+                opacity: 0.4;
             }
             [header].active icon {
                 opacity: 1;
@@ -517,7 +858,10 @@ export class SimpleTableComponent<T extends object = any> {
     /**
      * Minimum width of the rows, e.g. `72rem`. Set `container-type:
      * inline-size` on the scroll wrapper so the page controls use its width
-     * and stay visible when the rows scroll sideways.
+     * and stay visible when the rows scroll sideways. Leave it empty when
+     * columns have a `priority`: the table is then never too narrow, so no
+     * column collapses. The table is always at least as wide as the
+     * smallest sizes of its columns.
      */
     public readonly min_width = input('');
     public readonly empty_message = input('No data to list');
@@ -528,6 +872,18 @@ export class SimpleTableComponent<T extends object = any> {
     public readonly error = input(false);
     /** Show a loading message instead of the empty message while data loads */
     public readonly loading = input(false);
+    /** Smallest height of the rows */
+    public readonly density = input<TableDensity>('compact');
+    /**
+     * Key of the group of a row, e.g. its day. Rows of a group show under a
+     * header that stays in view while the group scrolls. Groups show only
+     * when each group's rows are next to each other in the current sort.
+     * Virtual tables do not show groups.
+     */
+    public readonly group_by = input<((row: T) => string) | null>(null);
+    /** Content of a group header. Shows the key and row count without it. */
+    public readonly group_template =
+        input<TemplateRef<TableGroupContext<T>>>(null);
 
     // Outputs
     private readonly _row_clicked = new Subject<T>();
@@ -563,6 +919,13 @@ export class SimpleTableComponent<T extends object = any> {
     private _at_end = false;
     private _last_filter = '';
     private _last_sort: { key: string; reverse: boolean } | null = null;
+    /** Width of the table in pixels. Set only when a column has a priority. */
+    private readonly _width = signal(0);
+    /** Root font size in pixels, to convert column sizes */
+    private readonly _rem =
+        parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    /** Keys of the rows that show their collapsed columns */
+    public readonly expanded = signal<ReadonlySet<string | T>>(new Set());
 
     /**
      * Lower case text of each row for the filter, in data order. Rebuilt when
@@ -690,24 +1053,173 @@ export class SimpleTableComponent<T extends object = any> {
         return keys.length > 0 && keys.every((_) => selected.has(_));
     });
 
+    /** Keys of the selected rows, for fast lookup in each row */
+    public readonly selected_keys = computed(() => new Set(this.selected()));
+
+    /**
+     * Columns that move into the row details so that the rest fit the width
+     * of the table. Highest priority first, then the last column first.
+     */
+    public readonly collapsed_columns = computed(
+        () => {
+            const width = this._width();
+            const columns = this.active_columns();
+            if (!width || !columns.some((_) => _.priority != null)) return [];
+            const rem = this._rem;
+            const lead =
+                (this.selectable() ? parseFloat(SELECT_WIDTH) : 0) * rem +
+                parseFloat(EXPAND_WIDTH) * rem;
+            let required = columns.reduce(
+                (total, _) => total + columnMinWidth(_.size, rem),
+                lead,
+            );
+            const order = columns
+                .map((column, index) => ({ column, index }))
+                .filter((_) => _.column.priority != null)
+                .sort(
+                    (a, b) =>
+                        b.column.priority - a.column.priority ||
+                        b.index - a.index,
+                );
+            const hidden = new Set<TableColumn>();
+            for (const { column } of order) {
+                if (required <= width) break;
+                hidden.add(column);
+                required -= columnMinWidth(column.size, rem);
+            }
+            return columns.filter((_) => hidden.has(_));
+        },
+        {
+            equal: (a, b) =>
+                a.length === b.length && a.every((_, i) => _ === b[i]),
+        },
+    );
+
+    /** Columns that show as cells */
+    public readonly visible_columns = computed(() => {
+        const hidden = new Set(this.collapsed_columns());
+        return this.active_columns().filter((_) => !hidden.has(_));
+    });
+
+    /** Whether rows have a button that shows the collapsed columns */
+    public readonly expandable = computed(
+        () => this.collapsed_columns().length > 0,
+    );
+
+    /** Number of grid columns before the first data column */
+    public readonly lead_count = computed(
+        () => (this.expandable() ? 1 : 0) + (this.selectable() ? 1 : 0),
+    );
+
+    /**
+     * Pin side, offset and edge of each visible column. `lead` has the
+     * offsets of the row details and selection columns, which pin with the
+     * first start column.
+     */
+    public readonly sticky = computed(() => {
+        const columns = this.visible_columns();
+        const lead = [
+            ...(this.expandable() ? [EXPAND_WIDTH] : []),
+            ...(this.selectable() ? [SELECT_WIDTH] : []),
+        ];
+        const has_start = columns.some((_) => _.sticky === 'start');
+        const pins = columns.map((column) => ({
+            side: column.sticky ?? null,
+            offset: '',
+            edge: false,
+        }));
+        const start = has_start ? [...lead] : [];
+        let last_start = -1;
+        columns.forEach((column, index) => {
+            if (column.sticky !== 'start') return;
+            pins[index].offset = sumLengths(start);
+            start.push(column.size || '0px');
+            last_start = index;
+        });
+        const end: string[] = [];
+        let first_end = -1;
+        for (let index = columns.length - 1; index >= 0; index--) {
+            if (columns[index].sticky !== 'end') continue;
+            pins[index].offset = sumLengths(end);
+            end.push(columns[index].size || '0px');
+            first_end = index;
+        }
+        if (last_start >= 0) pins[last_start].edge = true;
+        if (first_end >= 0) pins[first_end].edge = true;
+        return {
+            lead: has_start
+                ? lead.map((_, index) => sumLengths(lead.slice(0, index)))
+                : null,
+            columns: pins,
+        };
+    });
+
+    /**
+     * Groups by the index of their first row, and the number of group
+     * headers at or before each row, for row positions.
+     */
+    public readonly groups = computed(() => {
+        const group_by = this.group_by();
+        const none = {
+            starts: new Map<number, TableGroup<T>>(),
+            before: [] as number[],
+            count: 0,
+        };
+        if (!group_by || this.virtual_scroll()) return none;
+        const data = this.data_view();
+        const starts = new Map<number, TableGroup<T>>();
+        const before: number[] = [];
+        const seen = new Set<string>();
+        let current: TableGroup<T> | null = null;
+        for (let index = 0; index < data.length; index++) {
+            const key = group_by(data[index]);
+            if (current?.key === key) {
+                current.rows.push(data[index]);
+            } else {
+                // A group split by the sort would show twice
+                if (seen.has(key)) return none;
+                seen.add(key);
+                current = { key, rows: [data[index]] };
+                starts.set(index, current);
+            }
+            before.push(starts.size);
+        }
+        return { starts, before, count: starts.size };
+    });
+
     // Computed column template
     public readonly column_template = computed(() => {
-        const template = this.active_columns()
-            .map(
-                (_) =>
-                    _.size ||
-                    (this.virtual_scroll() ? 'minmax(0, 1fr)' : 'auto'),
-            )
-            .join(' ');
-        return this.selectable() ? `3.5rem ${template}` : template;
+        const template = this.visible_columns().map(
+            (_) =>
+                _.size || (this.virtual_scroll() ? 'minmax(0, 1fr)' : 'auto'),
+        );
+        return [
+            ...(this.expandable() ? [EXPAND_WIDTH] : []),
+            ...(this.selectable() ? [SELECT_WIDTH] : []),
+            ...template,
+        ].join(' ');
     });
 
     // Computed column count
-    public readonly column_count = computed(() => {
-        return this.active_columns().length + (this.selectable() ? 1 : 0);
-    });
+    public readonly column_count = computed(
+        () => this.visible_columns().length + this.lead_count(),
+    );
 
     constructor() {
+        // Track the table width only when a column can collapse
+        afterRenderEffect((onCleanup) => {
+            const collapsible = this.active_columns().some(
+                (_) => _.priority != null,
+            );
+            if (!collapsible || typeof ResizeObserver === 'undefined') return;
+            const element = this._element.nativeElement;
+            const observer = new ResizeObserver(() =>
+                this._width.set(element.clientWidth),
+            );
+            observer.observe(element);
+            onCleanup(() => observer.disconnect());
+        });
+
         afterRenderEffect((onCleanup) => {
             if (!this.virtual_scroll()) return;
             const rows = this._rows();
@@ -926,6 +1438,26 @@ export class SimpleTableComponent<T extends object = any> {
 
     public gridSquare(row: number, column: number) {
         return `${row} / ${column} / ${row + 1} / ${column + 1}`;
+    }
+
+    /** Grid column of the cell at a zero based column position */
+    public gridColumn(position: number) {
+        return `${position + 1} / ${position + 2}`;
+    }
+
+    /** Show or hide the collapsed columns of a row */
+    public toggleDetails(row: T) {
+        const key = this.rowKey(row) ?? row;
+        const expanded = new Set(this.expanded());
+        if (!expanded.delete(key)) expanded.add(key);
+        this.expanded.set(expanded);
+    }
+
+    /** Show the full text of a cut-off cell as a native tooltip */
+    public titleIfTruncated(event: MouseEvent) {
+        const element = event.currentTarget as HTMLElement;
+        const cut = element.scrollWidth > element.clientWidth;
+        element.title = cut ? element.textContent.trim() : '';
     }
 
     public rowKey(row: T) {
