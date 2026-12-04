@@ -138,7 +138,7 @@ export function rowSearchText(
     template: `
         <div
             role="table"
-            class="border-base-200 grid min-w-min"
+            class="grid min-w-min border-(--table-border)"
             [class.rounded-lg]="bordered()"
             [class.border]="bordered()"
             [attr.data-bordered]="bordered() ? '' : null"
@@ -370,7 +370,7 @@ export function rowSearchText(
                         <div
                             row-expander
                             role="cell"
-                            class="border-base-200 z-10 flex min-h-(--table-row-height) items-center justify-center"
+                            class="flex min-h-(--table-row-height) items-center justify-center border-(--table-border)"
                             [class.border-b]="!last || open"
                             [class.sticky-start]="sticky().lead"
                             [style.left]="sticky().lead?.[0]"
@@ -412,7 +412,7 @@ export function rowSearchText(
                         <div
                             row-selector
                             role="cell"
-                            class="border-base-200 z-10 flex min-h-(--table-row-height) items-center justify-center"
+                            class="flex min-h-(--table-row-height) items-center justify-center border-(--table-border)"
                             [class.border-b]="!last || open"
                             [class.sticky-start]="sticky().lead"
                             [style.left]="sticky().lead?.[expandable() ? 1 : 0]"
@@ -443,7 +443,7 @@ export function rowSearchText(
                         @let pin = sticky().columns[j];
                         <div
                             role="cell"
-                            class="border-base-200 z-10 flex min-h-(--table-row-height) items-center"
+                            class="flex min-h-(--table-row-height) items-center border-(--table-border)"
                             [class.justify-between]="column.align !== 'end'"
                             [class.justify-end]="column.align === 'end'"
                             [class.tabular-nums]="column.align === 'end'"
@@ -471,7 +471,7 @@ export function rowSearchText(
                         <dl
                             row-details
                             [id]="'row-details-' + index"
-                            class="border-base-200 col-span-full m-0 grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-x-6 gap-y-1 py-2 pr-3 pl-8"
+                            class="col-span-full m-0 grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-x-6 gap-y-1 border-(--table-border) py-2 pr-3 pl-8"
                             [class.border-b]="!last"
                         >
                             @for (column of collapsed_columns(); track $index) {
@@ -507,7 +507,7 @@ export function rowSearchText(
                                 virtual_scroll() ? '' : 'motion-drop-in'
                             "
                             [style.gridColumn]="'span ' + column_count()"
-                            class="border-base-200 relative border-b last:border-t last:border-b-0"
+                            class="relative border-b border-(--table-border) last:border-t last:border-b-0"
                         >
                             <ng-container
                                 *ngTemplateOutlet="
@@ -689,6 +689,13 @@ export function rowSearchText(
                     var(--base-content) 4%,
                     var(--table-background)
                 );
+                /* Row lines and the outer border. Mixed from the text colour,
+                   so they show in light and dark themes. */
+                --table-border: color-mix(
+                    in srgb,
+                    var(--base-content) 14%,
+                    var(--table-background)
+                );
             }
 
             :host,
@@ -743,7 +750,12 @@ export function rowSearchText(
                 --row-tint: color-mix(in srgb, var(--primary) 9%, transparent);
             }
 
+            /* Layers, low to high: body cells 10, pinned body cells 12, day
+               headers 15, column headers 20, pinned column headers 30. A grid
+               item with a z-index paints in its own layer, so a pinned cell
+               must be above the cells that scroll under it. */
             [table-row] > [role='cell'] {
+                z-index: 10;
                 background-image: linear-gradient(
                     var(--row-tint),
                     var(--row-tint)
@@ -764,11 +776,11 @@ export function rowSearchText(
             .sticky-start,
             .sticky-end {
                 position: sticky;
-                z-index: 15;
             }
 
             [table-row] > .sticky-start,
             [table-row] > .sticky-end {
+                z-index: 12;
                 background-color: var(--table-background);
             }
 
@@ -780,11 +792,11 @@ export function rowSearchText(
             /* A shadow shows that columns are out of view under a pinned edge */
             @supports not (animation-timeline: scroll()) {
                 [sticky-edge='start'] {
-                    border-right: 1px solid var(--base-200);
+                    border-right: 1px solid var(--table-border);
                 }
 
                 [sticky-edge='end'] {
-                    border-left: 1px solid var(--base-200);
+                    border-left: 1px solid var(--table-border);
                 }
             }
 
