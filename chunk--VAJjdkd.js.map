@@ -1,0 +1,1 @@
+{"version":3,"file":"chunk--VAJjdkd.js","names":["mocksInit","log"],"sources":["../libs/mocks/src/empty.ts"],"sourcesContent":["import { log } from '@placeos/common';\n\nexport function mocksInit() {\n    log('MOCKS', 'No mocks available in production');\n}\n"],"mappings":"gGAEM,SAAUA,GAAS,CACrBC,GAAI,QAAS,kCAAkC,CACnD","debugId":"a7c0aa43-e30b-5149-8d63-0aae1969d46d"}
