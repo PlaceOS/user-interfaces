@@ -2,7 +2,7 @@ import {
   REMOTE_SETUP_MOCK_SYSTEM,
   REMOTE_SETUP_MODULE,
   remoteSetupCommandBinding
-} from "./chunk-PEN6JHVN.js";
+} from "./chunk-BX327DDJ.js";
 import {
   AnnounceDirective
 } from "./chunk-F6LUCGIY.js";
@@ -34,7 +34,7 @@ import {
   serviceWorkerUpdate,
   setMocks,
   toQueryString
-} from "./chunk-7ZIMTHIJ.js";
+} from "./chunk-QYJJKUKC.js";
 import {
   AsyncHandler,
   GroupPermission,
@@ -51,7 +51,7 @@ import {
   user_groups_failed,
   user_groups_loaded,
   waitForOnline
-} from "./chunk-QXM5673Y.js";
+} from "./chunk-2L5J4ZJA.js";
 import {
   addDays,
   addMinutes,
@@ -10906,11 +10906,11 @@ function mocksInit() {
 // apps/assistant-panel/src/app/app.component.ts
 var AppComponent_Defer_5_DepsFn = () => [
   /* @ts-ignore */
-  import("./chat.component-ZHIFNMGK.js").then((m) => m.ChatComponent)
+  import("./chat.component-LQQ4BKLE.js").then((m) => m.ChatComponent)
 ];
 var AppComponent_Defer_10_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-GONVCLX5.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-IZY3C5FW.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
 function AppComponent_Defer_3_Template(rf, ctx) {
   if (rf & 1) {
@@ -10974,9 +10974,9 @@ var AppComponent = class _AppComponent {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./chat.component-ZHIFNMGK.js").then((m) => m.ChatComponent),
+    import("./chat.component-LQQ4BKLE.js").then((m) => m.ChatComponent),
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-GONVCLX5.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-IZY3C5FW.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (ChatComponent, SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -11026,12 +11026,12 @@ var routes = [
   { path: "unauthorised", component: UnauthorisedComponent },
   {
     path: "bootstrap",
-    loadComponent: () => import("./bootstrap.component-LQFVZECF.js").then((m) => m.BootstrapComponent),
+    loadComponent: () => import("./bootstrap.component-GLIYNMKR.js").then((m) => m.BootstrapComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "panel/:system_id",
-    loadComponent: () => import("./panel-view.component-3A63364M.js").then((m) => m.PanelViewComponent),
+    loadComponent: () => import("./panel-view.component-RPJYOJWY.js").then((m) => m.PanelViewComponent),
     canActivate: [AuthorisedUserGuard]
   },
   { path: "**", redirectTo: "bootstrap" }
