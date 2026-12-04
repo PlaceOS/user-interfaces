@@ -1,0 +1,1 @@
+import{t as ep}from"./main-WFUEYGRP.js";function n(){ep(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
