@@ -44,6 +44,8 @@ export interface TableColumn {
      * width, or 8rem when `size` has no length.
      */
     priority?: number;
+    /** Put the header and value at the end of the cell, e.g. for numbers */
+    align?: 'start' | 'end';
 }
 
 /** Rows that share a `group_by` key and are next to each other */
@@ -136,7 +138,10 @@ export function rowSearchText(
     template: `
         <div
             role="table"
-            class="border-base-200 grid min-w-min rounded-lg border"
+            class="border-base-200 grid min-w-min"
+            [class.rounded-lg]="bordered()"
+            [class.border]="bordered()"
+            [attr.data-bordered]="bordered() ? '' : null"
             [attr.data-density]="density()"
             [style.gridTemplateColumns]="column_template()"
             [style.minWidth]="min_width() || null"
@@ -220,6 +225,7 @@ export function rowSearchText(
                             [id]="'column-' + column.key"
                             class="border-base-300 flex h-8 min-w-0 border-b text-xs font-medium"
                             [style.gridColumn]="gridColumn(lead_count() + i)"
+                            [attr.data-align]="column.align || null"
                             [class.sticky-start]="pin.side === 'start'"
                             [class.sticky-end]="pin.side === 'end'"
                             [style.left]="
@@ -244,9 +250,15 @@ export function rowSearchText(
                                 <button
                                     type="button"
                                     class="flex min-w-0 flex-1 items-center gap-1 px-3 text-left"
+                                    [class.flex-row-reverse]="
+                                        column.align === 'end'
+                                    "
                                     (click)="setSort(column.key)"
                                 >
-                                    <span class="truncate">
+                                    <span
+                                        class="truncate"
+                                        (mouseenter)="titleIfTruncated($event)"
+                                    >
                                         {{ column.name || column.key }}
                                     </span>
                                     <icon
@@ -264,8 +276,12 @@ export function rowSearchText(
                             } @else {
                                 <div
                                     class="flex min-w-0 flex-1 items-center px-3"
+                                    [class.justify-end]="column.align === 'end'"
                                 >
-                                    <span class="truncate">
+                                    <span
+                                        class="truncate"
+                                        (mouseenter)="titleIfTruncated($event)"
+                                    >
                                         {{ column.name || column.key }}
                                     </span>
                                 </div>
@@ -423,7 +439,10 @@ export function rowSearchText(
                         @let pin = sticky().columns[j];
                         <div
                             role="cell"
-                            class="border-base-200 z-10 flex min-h-(--table-row-height) items-center justify-between"
+                            class="border-base-200 z-10 flex min-h-(--table-row-height) items-center"
+                            [class.justify-between]="column.align !== 'end'"
+                            [class.justify-end]="column.align === 'end'"
+                            [class.tabular-nums]="column.align === 'end'"
                             [style.gridColumn]="gridColumn(lead_count() + j)"
                             [class.border-b]="!last || open"
                             [class.sticky-start]="pin.side === 'start'"
@@ -690,12 +709,12 @@ export function rowSearchText(
                 color: color-mix(in srgb, var(--base-content) 70%, transparent);
             }
 
-            /* The table has rounded corners, and the header has a background */
-            [table-header] > :first-child {
+            /* A bordered table has rounded corners, and the header has a background */
+            [data-bordered] > [table-header] > :first-child {
                 border-top-left-radius: 0.5rem;
             }
 
-            [table-header] > :last-child {
+            [data-bordered] > [table-header] > :last-child {
                 border-top-right-radius: 0.5rem;
             }
 
@@ -891,6 +910,11 @@ export class SimpleTableComponent<T extends object = any> {
     public readonly loading = input(false);
     /** Smallest height of the rows */
     public readonly density = input<TableDensity>('compact');
+    /**
+     * Draw a rounded border around the table. Turn it off when the table
+     * fills a card that has its own border.
+     */
+    public readonly bordered = input(true);
     /**
      * Key of the group of a row, e.g. its day. Rows of a group show under a
      * header that stays in view while the group scrolls. Groups show only

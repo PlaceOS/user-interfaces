@@ -56,58 +56,85 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                     [inline]="true"
                 />
             </div>
-            <simple-table
-                class="block w-full text-sm"
-                [data]="items()"
-                [columns]="[
-                    { key: 'name', name: 'FORM.NAME' | translate },
-                    {
-                        key: 'options',
-                        name: 'COMMON.OPTIONS' | translate,
-                        content: option_template,
-                    },
-                    {
-                        key: 'caterer',
-                        name: 'CATERING.CATERER' | translate,
-                    },
-                    {
-                        key: 'quantity',
-                        name: 'CATERING.QUANTITY' | translate,
-                    },
-                    {
-                        key: 'unit_price',
-                        name: 'COMMON.ITEM_PRICE' | translate,
-                        content: cost_template,
-                    },
-                    {
-                        key: 'total_cost',
-                        name: 'CATERING.TOTAL_COST' | translate,
-                        content: cost_template,
-                    },
-                ]"
-                [page_size]="print() ? 0 : 10"
-                [empty_message]="
-                    'APP.CONCIERGE.REPORTS_CATERING_ORDERS_EMPTY' | translate
-                "
-                [sortable]="true"
-            ></simple-table>
+            <!-- The card border frames the table. Wide tables scroll here. -->
+            <div class="overflow-x-auto">
+                <simple-table
+                    class="text-sm"
+                    [bordered]="false"
+                    [data]="items()"
+                    [columns]="[
+                        {
+                            key: 'name',
+                            name: 'FORM.NAME' | translate,
+                            size: 'minmax(8.5rem, auto)',
+                            sticky: 'start',
+                        },
+                        {
+                            key: 'options',
+                            name: 'COMMON.OPTIONS' | translate,
+                            content: option_template,
+                            size: 'minmax(6rem, auto)',
+                        },
+                        {
+                            key: 'caterer',
+                            name: 'CATERING.CATERER' | translate,
+                            size: 'minmax(7rem, auto)',
+                        },
+                        {
+                            key: 'quantity',
+                            name: 'CATERING.QUANTITY' | translate,
+                            size: 'minmax(5rem, auto)',
+                            align: 'end',
+                        },
+                        {
+                            key: 'unit_price',
+                            name: 'COMMON.ITEM_PRICE' | translate,
+                            content: cost_template,
+                            size: 'minmax(5rem, auto)',
+                            align: 'end',
+                        },
+                        {
+                            key: 'total_cost',
+                            name: 'CATERING.TOTAL_COST' | translate,
+                            content: cost_template,
+                            size: 'minmax(5rem, auto)',
+                            align: 'end',
+                        },
+                    ]"
+                    [page_size]="print() ? 0 : 10"
+                    [empty_message]="
+                        'APP.CONCIERGE.REPORTS_CATERING_ORDERS_EMPTY'
+                            | translate
+                    "
+                    [sortable]="true"
+                ></simple-table>
+            </div>
             <ng-template #option_template let-data="data">
-                <div class="p-4">
-                    @if (data.length) {
+                @if (data?.length) {
+                    <span class="px-3">
                         <span
-                            class="bg-base-200 rounded-sm px-2 py-1 text-xs"
+                            class="bg-base-200 rounded-sm px-2 py-0.5 text-xs"
                             [appTooltip]="options(data)"
                         >
                             {{
                                 'COMMON.OPTIONS'
-                                    | translate: { count: data?.length || 0 }
+                                    | translate: { count: data.length }
                             }}
                         </span>
-                    }
-                </div>
+                    </span>
+                } @else {
+                    <span class="px-3 opacity-50">
+                        <span aria-hidden="true">&mdash;</span>
+                        <span class="sr-only">
+                            {{ 'COMMON.EMPTY' | translate }}
+                        </span>
+                    </span>
+                }
             </ng-template>
             <ng-template #cost_template let-data="data">
-                <div class="p-4">{{ (data || 0) / 100 | currency: code }}</div>
+                <span class="px-3">{{
+                    (data || 0) / 100 | currency: code
+                }}</span>
             </ng-template>
         </div>
     `,

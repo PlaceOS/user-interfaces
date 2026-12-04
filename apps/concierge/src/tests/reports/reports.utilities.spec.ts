@@ -16,6 +16,7 @@ import {
     reportBookingStatusStats,
     reportEventStatusStats,
     reportQueryOptions,
+    reportStatusColor,
 } from 'apps/concierge/src/app/reports/reports.utilities';
 
 describe('report utilities', () => {
@@ -103,6 +104,15 @@ describe('report utilities', () => {
         it('should show zero percent when the total is zero', () => {
             expect(formatReportPercentage(4, 0)).toBe('4 (0%)');
             expect(formatReportPercentage()).toBe('0 (0%)');
+        });
+    });
+
+    describe('reportStatusColor', () => {
+        it('should colour final statuses and treat the rest as pending', () => {
+            expect(reportStatusColor('Approved')).toBe('var(--success)');
+            expect(reportStatusColor('Rejected')).toBe('var(--error)');
+            expect(reportStatusColor('Cancelled')).toBe('var(--base-content)');
+            expect(reportStatusColor('tentative')).toBe('var(--warn)');
         });
     });
 
