@@ -1,9 +1,9 @@
 name: 'PR Flow'
 
+# Only branch pushes. A pull request event has no branch ref to compare with
+# or deploy to. The push run of the source branch builds the same code.
 on:
     push:
-        branches: [feat/*, fix/*, custom/*, refactor/*]
-    pull_request:
         branches: [feat/*, fix/*, custom/*, refactor/*]
 
 # A workflow run is made up of one or more jobs that can run sequentially or in parallel
