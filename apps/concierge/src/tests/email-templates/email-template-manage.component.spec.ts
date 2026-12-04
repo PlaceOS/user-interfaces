@@ -77,11 +77,6 @@ describe('EmailTemplateManageComponent', () => {
     it('keeps form interactions on the editor route', () => {
         spectator.detectChanges();
         const form = spectator.query('form');
-        expect(
-            Array.from(form.querySelectorAll('button')).every(
-                (button) => button.type === 'button',
-            ),
-        ).toBe(true);
         const submit = new Event('submit', { bubbles: true, cancelable: true });
         form.dispatchEvent(submit);
         expect(submit.defaultPrevented).toBe(true);

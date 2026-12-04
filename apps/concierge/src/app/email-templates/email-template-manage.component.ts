@@ -138,7 +138,6 @@ import {
                             <ng-template #trigger_menu
                                 ><div cdkMenu class="max-h-96">
                                     <button
-                                        type="button"
                                         cdkMenuItem
                                         (click)="
                                             model.update((m) => ({
@@ -161,7 +160,6 @@ import {
                                             track tmpl.id
                                         ) {
                                             <button
-                                                type="button"
                                                 cdkMenuItem
                                                 (click)="
                                                     model.update((m) => ({
@@ -230,7 +228,6 @@ import {
                                     track field
                                 ) {
                                     <button
-                                        type="button"
                                         cdkMenuItem
                                         (click)="copyField(field.name)"
                                     >
@@ -247,11 +244,7 @@ import {
                                     </button>
                                 }
                                 @if (!(active_trigger()?.fields || []).length) {
-                                    <button
-                                        type="button"
-                                        cdkMenuItem
-                                        [disabled]="true"
-                                    >
+                                    <button cdkMenuItem [disabled]="true">
                                         {{
                                             'APP.CONCIERGE.EMAIL_TEMPLATES_PLACEHOLDERS_EMPTY'
                                                 | translate
