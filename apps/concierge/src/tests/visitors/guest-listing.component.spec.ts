@@ -65,6 +65,43 @@ describe('GuestListingComponent', () => {
         ).toBe('COMMON.TYPE_CANCELLED');
     });
 
+    it('should lock the status chip of ended, cancelled and on-site visitors', () => {
+        const { component } = spectator;
+        expect(component.statusChip({ status: 'cancelled' } as any)).toEqual({
+            label: 'COMMON.TYPE_CANCELLED',
+            color: 'var(--error)',
+        });
+        expect(component.canChangeStatus({ status: 'tentative' } as any)).toBe(
+            true,
+        );
+        expect(component.canChangeStatus({ status: 'ended' } as any)).toBe(
+            false,
+        );
+        expect(
+            component.canChangeStatus({
+                status: 'approved',
+                checked_in: true,
+            } as any),
+        ).toBe(false);
+    });
+
+    it('should show the check-in state of a visitor as a chip', () => {
+        const { component } = spectator;
+        expect(
+            component.checkinChip({
+                checked_in: true,
+                checked_in_at: 10,
+            } as any),
+        ).toMatchObject({ color: 'var(--success)', time: 10_000 });
+        expect(
+            component.checkinChip({ checked_out_at: 20 } as any),
+        ).toMatchObject({ label: 'COMMON.CHECKED_OUT', time: 20_000 });
+        expect(component.checkinChip({} as any)).toMatchObject({
+            color: 'var(--warn)',
+            tooltip: '',
+        });
+    });
+
     it('should show all visitor actions from 15 minutes before until 15 minutes after the booking', () => {
         const booking = {
             linked_event: { id: 'event-1' },

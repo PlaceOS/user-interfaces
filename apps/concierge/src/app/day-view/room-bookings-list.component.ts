@@ -22,6 +22,7 @@ import {
 import { DateOptionsComponent } from '@placeos/form-fields';
 import { BookingPaymentComponent, PaymentsService } from '@placeos/payments';
 import { UserPipe } from '@placeos/users';
+import { format } from 'date-fns';
 import { EventsStateService } from './events-state.service';
 
 @Component({
@@ -41,49 +42,52 @@ import { EventsStateService } from './events-state.service';
                     [hide_today]="true"
                 ></date-options>
             </div>
-            <div class="min-h-0 flex-1 overflow-auto px-8 pb-16">
+            <div class="min-h-0 min-w-0 flex-1 overflow-auto px-8 pb-16">
                 <simple-table
                     [error]="load_error()"
                     (retry)="retryLoad()"
-                    class="block min-w-240 text-sm"
+                    class="text-sm"
+                    density="comfortable"
                     [data]="bookings()"
+                    [group_by]="dayKey"
+                    [group_template]="day_header"
                     [columns]="[
                         {
                             key: 'date',
-                            name: 'FORM.DATE' | translate,
-                            content: date_template,
-                            size: '4rem',
-                            sortable: false,
-                        },
-                        {
-                            key: 'date',
-                            name: 'FORM.PERIOD' | translate,
+                            name: 'COMMON.TIME' | translate,
                             content: period_template,
-                            size: '9rem',
+                            size: '9.5rem',
+                            sticky: 'start',
                         },
                         {
                             key: 'room_name',
                             name: 'RESOURCE.ROOM' | translate,
+                            size: 'minmax(8rem, 1.2fr)',
                         },
                         {
                             key: 'host',
                             name: 'FORM.HOST' | translate,
                             content: user_template,
+                            size: 'minmax(12rem, 1.6fr)',
                         },
                         {
                             key: 'title',
                             name: 'FORM.TITLE' | translate,
+                            size: 'minmax(9rem, 1.6fr)',
                         },
                         {
                             key: 'type',
                             name: 'COMMON.TYPE' | translate,
                             content: type_template,
+                            size: '6.5rem',
                             sortable: false,
+                            priority: 1,
                         },
                         {
                             key: 'status',
                             name: 'COMMON.STATUS' | translate,
                             content: status_template,
+                            size: '7.5rem',
                             sortable: false,
                         },
                         {
@@ -93,13 +97,15 @@ import { EventsStateService } from './events-state.service';
                             size: '6rem',
                             sortable: false,
                             show: payments_enabled(),
+                            priority: 2,
                         },
                         {
                             key: 'actions',
                             name: ' ',
                             content: action_template,
-                            size: '3.25rem',
+                            size: '2.75rem',
                             sortable: false,
+                            sticky: 'end',
                         },
                     ]"
                     [empty_message]="'APP.CONCIERGE.SCHEDULE_EMPTY' | translate"
@@ -119,57 +125,56 @@ import { EventsStateService } from './events-state.service';
                     </p>
                 </div>
             }
+            <ng-template #day_header let-rows="rows">
+                <span class="font-medium">
+                    {{ rows[0].date | date: 'EEEE, d MMMM' }}
+                </span>
+                <span class="opacity-60">
+                    {{
+                        'APP.CONCIERGE.EVENTS_COUNT'
+                            | translate: { count: rows.length }
+                    }}
+                </span>
+            </ng-template>
             <ng-template #payment_template let-row="row">
                 <booking-payment
-                    class="block px-4"
+                    class="block px-3"
                     [payment_id]="row.extension_data?.payment_id"
                     [reference]="{ type: 'event', id: row.id }"
                     [resources]="row.resources"
                 ></booking-payment>
             </ng-template>
-            <ng-template #date_template let-date="data">
-                <div
-                    class="flex w-full flex-col items-center justify-center py-2"
-                >
-                    <div class="opacity-70">{{ date | date: 'MMM' }}</div>
-                    <div class="text-xl">{{ date | date: 'dd' }}</div>
-                </div>
-            </ng-template>
             <ng-template #period_template let-row="row">
-                <div class="p-2">
+                <div class="px-3 py-1 whitespace-nowrap tabular-nums">
                     @if (!row.all_day && row.duration <= 12 * 60) {
-                        <div class="p-2">
-                            {{ row.date | date: time_format }} &ndash;
-                            {{ row.date_end | date: time_format }}
-                        </div>
-                    }
-                    @if (row.all_day || row.duration > 12 * 60) {
-                        <div class="p-2">
-                            {{ 'COMMON.ALL_DAY' | translate }}
-                        </div>
+                        {{ row.date | date: time_format }}&ndash;{{
+                            row.date_end | date: time_format
+                        }}
+                    } @else {
+                        {{ 'COMMON.ALL_DAY' | translate }}
                     }
                 </div>
             </ng-template>
+            <!-- Host name and email on one line. The email cuts off first. -->
             <ng-template #user_template let-email="data" let-row="row">
                 @let user = email | user: 'email-prefix' | async;
-                @let attendee_name = hostAttendeeName(row.source_event);
-                <div class="flex flex-col justify-center px-4 py-2">
-                    <div class="select-all">
-                        {{
-                            user?.name || attendee_name || user?.email || email
-                        }}
-                    </div>
-                    @if (user?.name || attendee_name) {
-                        <div
-                            class="max-w-48 truncate text-xs opacity-70 select-all"
+                @let name = user?.name || hostAttendeeName(row.source_event);
+                <div class="flex min-w-0 items-baseline gap-2 px-3 py-1">
+                    <span class="truncate select-all">
+                        {{ name || user?.email || email }}
+                    </span>
+                    @if (name) {
+                        <span
+                            class="min-w-0 flex-1 truncate text-xs opacity-60 select-all"
+                            [title]="email"
                         >
                             {{ email }}
-                        </div>
+                        </span>
                     }
                 </div>
             </ng-template>
             <ng-template #type_template let-row="row">
-                <div class="px-4 py-2">
+                <div class="truncate px-3 py-1">
                     {{
                         (row.type === 'external'
                             ? 'COMMON.TYPE_EXTERNAL'
@@ -181,55 +186,31 @@ import { EventsStateService } from './events-state.service';
                 </div>
             </ng-template>
             <ng-template #status_template let-row="row">
-                <div class="px-4 py-2">
-                    <div
-                        class="bg-success text-success-content inline-flex rounded-full px-3 py-1 text-xs"
-                        [class.bg-error!]="
-                            !row.deleted &&
-                            (row.type === 'cancelled' ||
-                                row.status === 'declined')
-                        "
-                        [class.text-error-content!]="
-                            !row.deleted &&
-                            (row.type === 'cancelled' ||
-                                row.status === 'declined')
-                        "
-                        [class.bg-neutral!]="row.deleted"
-                        [class.text-neutral-content!]="row.deleted"
-                        [class.bg-warning!]="
-                            row.status === 'tentative' && !row.deleted
-                        "
-                        [class.text-warning-content!]="
-                            row.status === 'tentative' && !row.deleted
-                        "
-                    >
-                        {{
-                            (row.deleted
-                                ? 'APP.CONCIERGE.BOOKING_STATUS_DELETED'
-                                : row.type === 'cancelled' ||
-                                    row.status === 'declined'
-                                  ? 'APP.CONCIERGE.BOOKING_STATUS_DECLINED'
-                                  : row.status === 'tentative'
-                                    ? 'APP.CONCIERGE.BOOKING_STATUS_PENDING'
-                                    : 'APP.CONCIERGE.BOOKING_STATUS_APPROVED'
-                            ) | translate
-                        }}
-                    </div>
+                @let chip = statusChip(row);
+                <div class="px-2">
+                    <span status-chip [style.--chip]="chip.color">
+                        <span dot aria-hidden="true"></span>
+                        {{ chip.label | translate }}
+                    </span>
                 </div>
             </ng-template>
             <ng-template #action_template let-row="row">
                 @if (show_actions(row)) {
-                    <div class="mx-auto">
+                    <div
+                        row-actions
+                        class="flex w-full items-center justify-end pr-1"
+                    >
                         <button
                             icon
                             default
                             ripple
+                            class="text-[0.8rem]"
                             [cdkMenuTriggerFor]="action_menu"
                             [attr.aria-label]="
                                 'COMMON.MORE_OPTIONS' | translate
                             "
                         >
-                            <icon>more_vert</icon>
+                            <icon class="text-[1.5em]">more_vert</icon>
                         </button>
                         <ng-template #action_menu
                             ><div cdkMenu>
@@ -330,6 +311,8 @@ import { EventsStateService } from './events-state.service';
                 flex-direction: column;
                 height: 100%;
                 width: 100%;
+                /* Let the table scroll sideways instead of widening the page */
+                min-width: 0;
             }
         `,
     ],
@@ -385,6 +368,37 @@ export class RoomBookingsListComponent {
                       : 'internal',
             })),
     );
+    /** Day of a booking, to group the table rows. The bookings are in date order. */
+    public readonly dayKey = (event: Pick<CalendarEvent, 'date'>) =>
+        format(event.date, 'yyyy-MM-dd');
+
+    /** Label and colour of the status chip of a booking */
+    public statusChip(
+        event: Pick<CalendarEvent, 'deleted' | 'status'> & { type: string },
+    ): { label: string; color: string } {
+        if (event.deleted) {
+            return {
+                label: 'APP.CONCIERGE.BOOKING_STATUS_DELETED',
+                color: 'var(--base-content)',
+            };
+        }
+        if (event.type === 'cancelled' || event.status === 'declined') {
+            return {
+                label: 'APP.CONCIERGE.BOOKING_STATUS_DECLINED',
+                color: 'var(--error)',
+            };
+        }
+        if (event.status === 'tentative') {
+            return {
+                label: 'APP.CONCIERGE.BOOKING_STATUS_PENDING',
+                color: 'var(--warn)',
+            };
+        }
+        return {
+            label: 'APP.CONCIERGE.BOOKING_STATUS_APPROVED',
+            color: 'var(--success)',
+        };
+    }
 
     public readonly setDate = (date) => this._state.setDate(date);
     public readonly edit = (event) =>

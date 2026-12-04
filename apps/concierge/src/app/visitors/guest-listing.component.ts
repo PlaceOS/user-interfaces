@@ -42,75 +42,83 @@ import { VisitorsStateService } from './visitors-state.service';
 @Component({
     selector: 'guest-listings',
     template: `
+        <!-- The table is the scroll container for both axes (virtual scroll).
+             Margin, not padding: pinned columns stop at the padding edge. -->
         <simple-table
             [error]="load_error()"
             [loading]="loading()"
             (retry)="retryLoad()"
-            class="z-0 block px-8 text-sm print:hidden"
-            [min_width]="72 + extra_width + 'rem'"
+            class="z-0 mx-8 block min-w-0 text-sm print:hidden"
+            density="comfortable"
             [data]="guests()"
             [virtual_scroll]="true"
             [columns]="[
-                {
-                    key: 'state',
-                    name: 'COMMON.STATUS' | translate,
-                    content: state_template,
-                    size: '6.5rem',
-                    show: !hide_field('state'),
-                    sortable: false,
-                },
                 {
                     key: 'date',
                     name: 'COMMON.TIME' | translate,
                     content: date_template,
                     show: !hide_field('date'),
-                    size: '6rem',
+                    size: date_size(),
+                    sticky: 'start',
+                },
+                {
+                    key: 'state',
+                    name: 'COMMON.STATUS' | translate,
+                    content: state_template,
+                    size: '8.5rem',
+                    show: !hide_field('state'),
+                    sortable: false,
                 },
                 {
                     key: 'asset_name',
                     name: 'RESOURCE.VISITOR' | translate,
                     content: person_template,
+                    size: 'minmax(12rem, 1.6fr)',
                 },
                 {
                     key: 'user_name',
                     name: 'FORM.HOST' | translate,
                     content: host_template,
                     show: !hide_field('user_name'),
+                    size: 'minmax(11rem, 1.4fr)',
                 },
                 {
                     key: 'checked_in_at',
                     name: 'COMMON.CHECKED_IN' | translate,
                     content: time_template,
                     show: !hide_field('checked_in_at'),
-                    size: '6rem',
+                    size: time_size(),
                 },
                 {
                     key: 'checked_out_at',
                     name: 'COMMON.CHECKED_OUT' | translate,
                     content: time_template,
                     show: !hide_field('checked_out_at'),
-                    size: '6rem',
+                    size: time_size(),
                 },
                 {
                     key: 'induction',
                     name: 'BOOKINGS.INDUCTED' | translate,
                     content: induction_template,
                     show: !!inductions_enabled(),
-                    size: '5.5rem',
+                    size: '7rem',
+                    priority: 1,
                 },
                 {
                     key: 'pass_number',
                     name: 'BOOKINGS.PASS_NUMBER' | translate,
                     content: pass_template,
                     show: pass_number_enabled,
-                    size: '6rem',
+                    size: 'minmax(6.5rem, 0.8fr)',
+                    priority: 3,
                 },
                 {
                     key: 'international',
                     name: 'International',
                     content: international_template,
                     show: allow_international,
-                    size: '7rem',
+                    size: '6.5rem',
+                    priority: 5,
                 },
                 {
                     key: 'visitor_internal_or_external',
@@ -118,6 +126,7 @@ import { VisitorsStateService } from './visitors-state.service';
                     content: visitor_internal_or_external_template,
                     show: allow_visitor_internal_or_external,
                     size: '7rem',
+                    priority: 4,
                 },
                 {
                     key: 'parking_space',
@@ -125,13 +134,14 @@ import { VisitorsStateService } from './visitors-state.service';
                     content: parking_template,
                     show: !!has_parking,
                     size: '5.5rem',
+                    priority: 2,
                 },
                 {
                     key: 'status',
                     name: 'COMMON.STATE' | translate,
                     content: status_template,
                     show: !hide_field('status'),
-                    size: '9.5rem',
+                    size: '7.5rem',
                 },
                 {
                     key: 'notes',
@@ -139,83 +149,51 @@ import { VisitorsStateService } from './visitors-state.service';
                     content: notes_template,
                     show: !hide_field('notes'),
                     sortable: false,
-                    size: '4.5rem',
+                    size: '4rem',
                 },
                 {
                     key: 'actions',
                     name: ' ',
                     content: action_template,
-                    size: '3.25rem',
+                    size: '2.75rem',
                     sortable: false,
+                    sticky: 'end',
                 },
             ]"
             [filter]="search"
             [sortable]="true"
         />
         <ng-template #state_template let-row="row">
-            <div [pulseOnChange]="row?.checked_in">
-                @if (!row?.checked_in && row.checked_out_at) {
-                    <div
-                        class="bg-base-400 text-neutral-content mx-auto flex h-8 w-8 items-center justify-center rounded-sm text-2xl"
-                        [appTooltip]="
-                            'APP.CONCIERGE.VISITOR_STATUS_CHECKED_OUT'
-                                | translate
-                                    : {
-                                          time:
-                                              (row.checked_out_at * 1000
-                                              | date: time_format : tz()),
-                                      }
-                        "
-                        appTooltipPosition="right"
-                    >
-                        <icon [label]="'COMMON.CHECKED_OUT' | translate"
-                            >done</icon
-                        >
-                    </div>
-                }
-                @if (!row?.checked_in && !row.checked_out_at) {
-                    <div
-                        class="bg-warning text-warning-content mx-auto flex h-8 w-8 items-center justify-center rounded-sm text-2xl"
-                        [appTooltip]="
-                            'APP.CONCIERGE.VISITOR_STATUS_NOT_CHECKED_IN'
-                                | translate
-                        "
-                        appTooltipPosition="right"
-                    >
-                        <icon
-                            [label]="
-                                'APP.CONCIERGE.VISITOR_STATUS_NOT_CHECKED_IN'
-                                    | translate
-                            "
-                            >question_mark</icon
-                        >
-                    </div>
-                }
-                @if (row?.checked_in) {
-                    <div
-                        class="bg-success text-success-content mx-auto flex h-8 w-8 items-center justify-center rounded-sm text-2xl"
-                        [appTooltip]="
-                            'APP.CONCIERGE.VISITOR_STATUS_CHECKED_IN'
-                                | translate
-                                    : {
-                                          time:
-                                              (row.checked_in_at * 1000
-                                              | date: time_format : tz()),
-                                      }
-                        "
-                        appTooltipPosition="right"
-                    >
-                        <icon [label]="'COMMON.CHECKED_IN' | translate"
-                            >done</icon
-                        >
-                    </div>
-                }
+            @let chip = checkinChip(row);
+            <div class="px-2">
+                <span
+                    status-chip
+                    [style.--chip]="chip.color"
+                    [pulseOnChange]="row?.checked_in"
+                    [appTooltip]="
+                        chip.tooltip
+                            ? (chip.tooltip
+                              | translate
+                                  : {
+                                        time:
+                                            (chip.time
+                                            | date: time_format : tz()),
+                                    })
+                            : ''
+                    "
+                    appTooltipPosition="right"
+                >
+                    <span dot aria-hidden="true"></span>
+                    {{ chip.label | translate }}
+                </span>
             </div>
         </ng-template>
         <ng-template #person_template let-row="row">
-            <div class="px-4 py-2">
+            <!-- Name and email on one line. The email cuts off first. -->
+            <div class="flex min-w-0 items-baseline gap-2 px-3 py-1">
                 <button
-                    class="cursor-pointer border-none bg-transparent p-0 text-left underline decoration-dotted underline-offset-2"
+                    type="button"
+                    class="cursor-pointer truncate border-none bg-transparent p-0 text-left underline decoration-dotted underline-offset-2"
                     customTooltip
                     [content]="visitor_details_tooltip"
                     [xPosition]="'start'"
@@ -224,9 +202,12 @@ import { VisitorsStateService } from './visitors-state.service';
                     {{ row.asset_name || row.asset_id }}
                 </button>
                 @if (row.asset_name && row.asset_id) {
-                    <div class="text-xs opacity-70">
+                    <span
+                        class="min-w-0 flex-1 truncate text-xs opacity-60 select-all"
+                        [title]="row.asset_id"
+                    >
                         {{ row.asset_id }}
-                    </div>
+                    </span>
                 }
             </div>
             <ng-template #visitor_details_tooltip>
@@ -270,12 +251,17 @@ import { VisitorsStateService } from './visitors-state.service';
             </ng-template>
         </ng-template>
         <ng-template #host_template let-row="row">
-            <div class="px-4 py-2">
-                <div>{{ row.user_name || row.user_email }}</div>
+            <div class="flex min-w-0 items-baseline gap-2 px-3 py-1">
+                <span class="truncate select-all">
+                    {{ row.user_name || row.user_email }}
+                </span>
                 @if (row.user_name && row.user_email) {
-                    <div class="text-xs opacity-70">
+                    <span
+                        class="min-w-0 flex-1 truncate text-xs opacity-60 select-all"
+                        [title]="row.user_email"
+                    >
                         {{ row.user_email }}
-                    </div>
+                    </span>
                 }
             </div>
         </ng-template>
@@ -326,99 +312,41 @@ import { VisitorsStateService } from './visitors-state.service';
         </ng-template>
         <ng-template #parking_template let-row="row">
             @if (row.extension_data.parking_booking_id) {
-                <div
-                    class="bg-success text-success-content mx-auto flex h-8 w-8 items-center justify-center rounded-sm text-2xl"
-                >
-                    <icon [label]="'COMMON.YES' | translate">done</icon>
+                <div class="px-2">
+                    <span status-chip [style.--chip]="'var(--success)'">
+                        <icon aria-hidden="true" class="filled"
+                            >check_circle</icon
+                        >
+                        {{ 'COMMON.YES' | translate }}
+                    </span>
                 </div>
             }
         </ng-template>
         <ng-template #induction_template let-data="data">
-            <div
-                class="mx-auto flex h-8 w-8 items-center justify-center rounded-sm text-2xl"
-                [class.bg-success]="data === 'accepted'"
-                [class.text-success-content]="data === 'accepted'"
-                [class.bg-warning]="data !== 'accepted' && data !== 'declined'"
-                [class.text-warning-content]="
-                    data !== 'accepted' && data !== 'declined'
-                "
-                [class.bg-error]="data === 'declined'"
-                [class.text-error-content]="data === 'declined'"
-            >
-                <icon
-                    [label]="
-                        (data === 'accepted'
-                            ? 'COMMON.APPROVED'
-                            : data === 'declined'
-                              ? 'COMMON.DECLINED'
-                              : 'COMMON.PENDING'
-                        ) | translate
-                    "
-                >
-                    {{
-                        data === 'accepted'
-                            ? 'done'
-                            : data === 'declined'
-                              ? 'close'
-                              : 'question_mark'
-                    }}
-                </icon>
+            @let chip = inductionChip(data);
+            <div class="px-2">
+                <span status-chip [style.--chip]="chip.color">
+                    <span dot aria-hidden="true"></span>
+                    {{ chip.label | translate }}
+                </span>
             </div>
         </ng-template>
         <ng-template #status_template let-row="row">
-            <div class="px-4">
+            @let chip = statusChip(row);
+            <div class="px-2">
                 <button
-                    ripple
-                    class="h-10 w-30 rounded-3xl border-none"
+                    type="button"
+                    status-chip
+                    [style.--chip]="chip.color"
                     [pulseOnChange]="row?.status"
-                    [class.text-success-content]="row?.status === 'approved'"
-                    [class.bg-success]="row?.status === 'approved'"
-                    [class.text-error-content]="
-                        row?.status === 'declined' ||
-                        row?.status === 'cancelled'
-                    "
-                    [class.bg-error]="
-                        row?.status === 'declined' ||
-                        row?.status === 'cancelled'
-                    "
-                    [class.text-neutral-content]="row?.status === 'ended'"
-                    [class.bg-neutral]="row?.status === 'ended'"
-                    [class.text-warning-content]="
-                        row?.status !== 'ended' &&
-                        row?.status !== 'approved' &&
-                        row?.status !== 'declined' &&
-                        row?.status !== 'cancelled'
-                    "
-                    [class.bg-warning]="
-                        row?.status !== 'ended' &&
-                        row?.status !== 'approved' &&
-                        row?.status !== 'declined' &&
-                        row?.status !== 'cancelled'
-                    "
-                    [class.opacity-30]="
-                        row?.status === 'ended' || row?.status === 'cancelled'
-                    "
                     [cdkMenuTriggerFor]="menu"
-                    [disabled]="
-                        row?.status === 'ended' ||
-                        row?.status === 'cancelled' ||
-                        (row.checked_in && !row.checked_out_at)
-                    "
+                    [disabled]="!canChangeStatus(row)"
                 >
-                    <div class="flex items-center space-x-2 pr-2 pl-4">
-                        <div class="flex-1 text-left whitespace-nowrap">
-                            {{ bookingStatusLabel(row) | translate }}
-                        </div>
-                        @if (
-                            !(
-                                row?.status === 'ended' ||
-                                row?.status === 'cancelled' ||
-                                (row.checked_in && !row.checked_out_at)
-                            )
-                        ) {
-                            <icon class="text-2xl"> arrow_drop_down </icon>
-                        }
-                    </div>
+                    <span dot aria-hidden="true"></span>
+                    {{ chip.label | translate }}
+                    @if (canChangeStatus(row)) {
+                        <icon chevron aria-hidden="true">expand_more</icon>
+                    }
                 </button>
             </div>
             <ng-template #menu
@@ -450,76 +378,94 @@ import { VisitorsStateService } from './visitors-state.service';
                 </div></ng-template
             >
         </ng-template>
+        <!-- Check-in or check-out time. Empty until it happens. -->
         <ng-template #time_template let-data="data">
-            <div class="px-4">
-                {{ data * 1000 | date: time_format : tz() }}
-                @if (timezone()) {
-                    <span class="text-xs opacity-70">
-                        {{ data * 1000 | date: 'zzzz' : tz() }}
-                    </span>
-                }
-            </div>
+            @if (data) {
+                <div
+                    class="flex min-w-0 items-baseline gap-1.5 px-3 py-1 whitespace-nowrap tabular-nums"
+                >
+                    <span>{{ data * 1000 | date: time_format : tz() }}</span>
+                    @if (timezone()) {
+                        <span class="truncate text-xs opacity-60">
+                            {{ data * 1000 | date: 'zzzz' : tz() }}
+                        </span>
+                    }
+                </div>
+            } @else {
+                <span class="px-3 opacity-50">
+                    <span aria-hidden="true">&mdash;</span>
+                    <span class="sr-only">{{
+                        'COMMON.EMPTY' | translate
+                    }}</span>
+                </span>
+            }
         </ng-template>
         <ng-template #pass_template let-row="row">
-            <div class="px-4">
-                {{ row.extension_data.pass_number }}
-                @if (!row.extension_data.pass_number) {
-                    <span class="opacity-70">No Pass</span>
+            <div class="min-w-0 truncate px-3 py-1">
+                @if (row.extension_data.pass_number) {
+                    {{ row.extension_data.pass_number }}
+                } @else {
+                    <span class="opacity-60">No Pass</span>
                 }
             </div>
         </ng-template>
         <ng-template #international_template let-row="row">
-            <div class="px-4">
+            <div class="min-w-0 truncate px-3 py-1">
                 @if (row.extension_data?.international) {
                     {{ 'COMMON.YES' | translate }}
                 } @else {
-                    <span class="opacity-70">{{
+                    <span class="opacity-60">{{
                         'COMMON.NO' | translate
                     }}</span>
                 }
             </div>
         </ng-template>
         <ng-template #visitor_internal_or_external_template let-row="row">
-            <div class="px-4">
+            <div class="min-w-0 truncate px-3 py-1">
                 @if (
                     row.extension_data?.visitor_internal_or_external ===
                     'external'
                 ) {
                     {{ 'COMMON.TYPE_EXTERNAL' | translate }}
                 } @else {
-                    <span class="opacity-70">{{
+                    <span class="opacity-60">{{
                         'COMMON.TYPE_INTERNAL' | translate
                     }}</span>
                 }
             </div>
         </ng-template>
         <ng-template #date_template let-row="row">
-            <div class="px-4">
-                {{
-                    row.date
-                        | date
-                            : (filters()?.period > 1
-                                  ? 'MMM d, ' + time_format
-                                  : time_format)
-                            : tz()
-                }}
+            <div
+                class="flex min-w-0 items-baseline gap-1.5 px-3 py-1 whitespace-nowrap tabular-nums"
+            >
+                <span>
+                    {{
+                        row.date
+                            | date
+                                : (multi_day()
+                                      ? 'MMM d, ' + time_format
+                                      : time_format)
+                                : tz()
+                    }}
+                </span>
                 @if (timezone()) {
-                    <span class="text-xs opacity-70">
+                    <span class="truncate text-xs opacity-60">
                         {{ row.date | date: 'zzzz' : tz() }}
                     </span>
                 }
             </div>
         </ng-template>
         <ng-template #action_template let-row="row">
-            <div class="mx-auto flex items-center p-2">
+            <div row-actions class="flex w-full items-center justify-end pr-1">
                 <button
                     icon
                     default
                     ripple
+                    class="text-[0.8rem]"
                     [cdkMenuTriggerFor]="guest_menu"
                     [attr.aria-label]="'COMMON.MORE_OPTIONS' | translate"
                 >
-                    <icon>more_horiz</icon>
+                    <icon class="text-[1.5em]">more_horiz</icon>
                 </button>
                 <ng-template #guest_menu
                     ><div cdkMenu>
@@ -750,7 +696,8 @@ import { VisitorsStateService } from './visitors-state.service';
             </div>
         </ng-template>
         <ng-template #notes_template let-row="row">
-            <div class="relative mx-auto p-4">
+            <!-- The info badge shows when the visitor has notes -->
+            <div class="relative mx-auto">
                 <button
                     [appTooltip]="
                         'APP.CONCIERGE.VISITORS_NOTES_EDIT' | translate
@@ -759,23 +706,24 @@ import { VisitorsStateService } from './visitors-state.service';
                     icon
                     default
                     ripple
+                    class="text-[0.8rem]"
                     (click)="editVisitorNotes(row)"
                     [attr.aria-label]="
                         'APP.CONCIERGE.VISITORS_NOTES_EDIT' | translate
                     "
                 >
-                    <icon>edit_square</icon>
+                    <icon class="text-[1.5em]">edit_square</icon>
                 </button>
                 @if (row.extension_data?.notes?.length) {
                     <div
-                        class="bg-info text-info-content absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full"
+                        class="bg-info text-info-content absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full"
                         [appTooltip]="
                             'APP.CONCIERGE.VISITORS_NOTES_AVAILABLE' | translate
                         "
                     >
                         <icon
                             className="material-symbols-rounded"
-                            class="text-sm"
+                            class="text-xs"
                             [label]="
                                 'APP.CONCIERGE.VISITORS_NOTES_AVAILABLE'
                                     | translate
@@ -877,10 +825,19 @@ export class GuestListingComponent extends AsyncHandler {
         );
     }
 
-    public get extra_width() {
-        const hide = this._settings.get('app.visitors.hide_fields') || [];
-        return Math.max(0, 3 - hide.length) * 6;
-    }
+    /** Whether the listing covers more than one day, so times show a date */
+    public readonly multi_day = computed(
+        () => (this.filters()?.period ?? 1) > 1,
+    );
+    /** Width of a time cell, with room for the building time zone */
+    public readonly time_size = computed(
+        () => `${7.5 + (this.timezone() ? 4.5 : 0)}rem`,
+    );
+    /** Width of the Time column. A length, as the column is pinned. */
+    public readonly date_size = computed(
+        () =>
+            `${(this.multi_day() ? 9 : 5.5) + (this.timezone() ? 4.5 : 0)}rem`,
+    );
 
     public get allow_printing_label() {
         return (
@@ -947,6 +904,79 @@ export class GuestListingComponent extends AsyncHandler {
             default:
                 return 'APP.CONCIERGE.BOOKING_STATUS_PENDING';
         }
+    }
+
+    /** Whether the approval of a visitor can change from its status chip */
+    public canChangeStatus(booking: Booking) {
+        return !(
+            booking?.status === 'ended' ||
+            booking?.status === 'cancelled' ||
+            (booking?.checked_in && !booking.checked_out_at)
+        );
+    }
+
+    /** Label and colour of the approval status chip of a visitor */
+    public statusChip(booking: Booking): { label: string; color: string } {
+        const label = this.bookingStatusLabel(booking);
+        switch (booking?.status) {
+            case 'approved':
+                return { label, color: 'var(--success)' };
+            case 'declined':
+            case 'cancelled':
+                return { label, color: 'var(--error)' };
+            case 'ended':
+                return { label, color: 'var(--base-content)' };
+            default:
+                return { label, color: 'var(--warn)' };
+        }
+    }
+
+    /**
+     * Label, colour and tooltip of the check-in chip of a visitor. `time` is
+     * the check-in or check-out time in milliseconds, for the tooltip.
+     */
+    public checkinChip(booking: Booking): {
+        label: string;
+        color: string;
+        tooltip: string;
+        time: number | null;
+    } {
+        if (booking?.checked_in) {
+            return {
+                label: 'COMMON.CHECKED_IN',
+                color: 'var(--success)',
+                tooltip: 'APP.CONCIERGE.VISITOR_STATUS_CHECKED_IN',
+                time: booking.checked_in_at * 1000,
+            };
+        }
+        if (booking?.checked_out_at) {
+            return {
+                label: 'COMMON.CHECKED_OUT',
+                color: 'var(--base-content)',
+                tooltip: 'APP.CONCIERGE.VISITOR_STATUS_CHECKED_OUT',
+                time: booking.checked_out_at * 1000,
+            };
+        }
+        return {
+            label: 'APP.CONCIERGE.VISITOR_STATUS_NOT_CHECKED_IN',
+            color: 'var(--warn)',
+            tooltip: '',
+            time: null,
+        };
+    }
+
+    /** Label and colour of the induction chip of a visitor */
+    public inductionChip(induction: Booking['induction']): {
+        label: string;
+        color: string;
+    } {
+        if (induction === 'accepted') {
+            return { label: 'COMMON.APPROVED', color: 'var(--success)' };
+        }
+        if (induction === 'declined') {
+            return { label: 'COMMON.DECLINED', color: 'var(--error)' };
+        }
+        return { label: 'COMMON.PENDING', color: 'var(--warn)' };
     }
 
     public get has_parking() {

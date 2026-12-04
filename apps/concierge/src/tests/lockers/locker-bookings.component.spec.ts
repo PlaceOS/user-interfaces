@@ -60,6 +60,16 @@ describe('LockerBookingsComponent', () => {
         expect(name({ asset_id: 'locker-9', asset_name: '' })).toBe('locker-9');
     });
 
+    it('should colour the status chip from the booking state', () => {
+        const chip = (row: any) => spectator.component.statusChip(row);
+        expect(chip({ status: 'approved', deleted: true }).label).toBe(
+            'APP.CONCIERGE.BOOKING_STATUS_DELETED',
+        );
+        expect(chip({ status: 'approved' }).color).toBe('var(--success)');
+        expect(chip({ status: 'declined' }).color).toBe('var(--error)');
+        expect(chip({ status: 'tentative' }).color).toBe('var(--warn)');
+    });
+
     it('should request the next page when loading more', () => {
         spectator.component.loadMore();
         expect(state.nextPage).toHaveBeenCalledTimes(1);

@@ -7,7 +7,7 @@ import { RoomBookingsComponent } from './room-bookings.component';
     template: `
         <div class="flex h-px flex-1">
             <app-sidebar></app-sidebar>
-            <main class="relative flex h-full w-1/2 flex-1 flex-col">
+            <main class="relative flex h-full w-1/2 min-w-0 flex-1 flex-col">
                 <room-bookings></room-bookings>
             </main>
         </div>

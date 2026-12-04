@@ -51,6 +51,8 @@ interface ParkingBookingExtensionColumn {
     size?: string;
 }
 
+type ParkingRequestTone = ReturnType<typeof parkingRequestStatusTone>;
+
 interface ParkingSpaceRestrictionOption {
     id: string | number;
     name: string;
@@ -90,7 +92,9 @@ interface ParkingBookingColumnTemplates {
 @Component({
     selector: '[parking-bookings-list]',
     template: `
-        <div class="w-fit min-w-full px-8">
+        <!-- The week view grows to fit its days, so the page scroller scrolls it.
+             The table fits the page width, so its columns can fold. -->
+        <div class="min-w-full px-8" [class.w-fit]="period() === 'week'">
             <div
                 class="bg-base-100 border-base-300 fixed right-8 bottom-4 z-30 flex items-center justify-end gap-2 rounded-xl border px-2 py-1 shadow-lg"
             >
@@ -135,7 +139,8 @@ interface ParkingBookingColumnTemplates {
                     [row_key]="rowKey"
                     [can_select]="canSelect"
                     [(selected)]="selected"
-                    class="block min-w-372 text-sm"
+                    class="text-sm"
+                    density="comfortable"
                     [data]="filtered_events()"
                     [columns]="
                         bookingColumns({
@@ -189,18 +194,33 @@ interface ParkingBookingColumnTemplates {
                 />
                 <ng-template #payment_template let-row="row">
                     <booking-payment
-                        class="block px-4"
+                        class="block px-3"
                         [payment_id]="row.extension_data?.payment_id"
                         [reference]="{ type: 'booking', id: row.id }"
                     ></booking-payment>
                 </ng-template>
+                <!-- Dash for a cell without a value, like the table's own empty cells -->
+                <ng-template #empty>
+                    <span class="px-3 opacity-50">
+                        <span aria-hidden="true">&mdash;</span>
+                        <span class="sr-only">
+                            {{ 'COMMON.EMPTY' | translate }}
+                        </span>
+                    </span>
+                </ng-template>
                 <ng-template #date_template let-row="row">
-                    <div class="px-4 py-2" data-testid="parking-booking-time">
+                    <div
+                        class="px-3 py-1 whitespace-nowrap tabular-nums"
+                        data-testid="parking-booking-time"
+                    >
                         @if (isAllDayBooking(row)) {
                             {{ 'COMMON.ALL_DAY' | translate }}
                         } @else {
-                            {{ row.date | date: time_format : timezone }} -
-                            {{ row.date_end | date: time_format : timezone }}
+                            {{
+                                row.date | date: time_format : timezone
+                            }}&ndash;{{
+                                row.date_end | date: time_format : timezone
+                            }}
                             @if (isNextDay(row)) {
                                 <sup>+1</sup>
                             }
@@ -208,31 +228,56 @@ interface ParkingBookingColumnTemplates {
                     </div>
                 </ng-template>
                 <ng-template #person_template let-row="row">
-                    <div class="px-4 py-2">
-                        <div>{{ row.user_name || row.user_email }}</div>
-                        @if (row.user_name && row.user_email) {
-                            <div class="text-xs opacity-70">
-                                {{ row.user_email }}
-                            </div>
-                        }
-                    </div>
+                    <ng-container
+                        *ngTemplateOutlet="
+                            person;
+                            context: {
+                                name: row.user_name,
+                                email: row.user_email,
+                            }
+                        "
+                    />
                 </ng-template>
                 <ng-template #host_template let-row="row">
-                    <div class="px-4 py-2">
-                        <div>
-                            {{ row.booked_by_name || row.booked_by_email }}
-                        </div>
-                        @if (row.booked_by_name && row.booked_by_email) {
-                            <div class="text-xs opacity-70">
-                                {{ row.booked_by_email }}
-                            </div>
+                    @if (
+                        row.booked_by_email &&
+                        row.booked_by_email === row.user_email
+                    ) {
+                        <span class="px-3 opacity-60">
+                            {{ 'APP.CONCIERGE.BOOKED_BY_SELF' | translate }}
+                        </span>
+                    } @else {
+                        <ng-container
+                            *ngTemplateOutlet="
+                                person;
+                                context: {
+                                    name: row.booked_by_name,
+                                    email: row.booked_by_email,
+                                }
+                            "
+                        />
+                    }
+                </ng-template>
+                <!-- Name and email on one line. The email cuts off first. -->
+                <ng-template #person let-name="name" let-email="email">
+                    <div class="flex min-w-0 items-baseline gap-2 px-3 py-1">
+                        <span class="truncate select-all">
+                            {{ name || email }}
+                        </span>
+                        @if (name && email && name !== email) {
+                            <span
+                                class="min-w-0 flex-1 truncate text-xs opacity-60 select-all"
+                                [title]="email"
+                            >
+                                {{ email }}
+                            </span>
                         }
                     </div>
                 </ng-template>
                 <ng-template #state_template let-row="row">
                     @if (row.deleted) {
                         <div
-                            class="bg-error text-error-content mx-auto flex h-8 w-8 items-center justify-center rounded-sm text-2xl"
+                            class="bg-error text-error-content mx-auto flex size-6 items-center justify-center rounded-sm text-lg"
                             [appTooltip]="'COMMON.TYPE_CANCELLED' | translate"
                             appTooltipPosition="right"
                         >
@@ -243,7 +288,7 @@ interface ParkingBookingColumnTemplates {
                     } @else {
                         @if (!row?.checked_in && row.checked_out_at) {
                             <div
-                                class="bg-base-300 text-base-100 mx-auto flex h-8 w-8 items-center justify-center rounded-sm text-2xl"
+                                class="bg-base-300 text-base-100 mx-auto flex size-6 items-center justify-center rounded-sm text-lg"
                                 [appTooltip]="
                                     'APP.CONCIERGE.PARKING_CHECKED_OUT_AT'
                                         | translate
@@ -264,7 +309,7 @@ interface ParkingBookingColumnTemplates {
                         }
                         @if (!row?.checked_in && !row.checked_out_at) {
                             <div
-                                class="bg-warning text-warning-content mx-auto flex h-8 w-8 items-center justify-center rounded-sm text-2xl"
+                                class="bg-warning text-warning-content mx-auto flex size-6 items-center justify-center rounded-sm text-lg"
                                 [appTooltip]="
                                     'APP.CONCIERGE.PARKING_NOT_CHECKED_IN'
                                         | translate
@@ -282,7 +327,7 @@ interface ParkingBookingColumnTemplates {
                         }
                         @if (row?.checked_in) {
                             <div
-                                class="bg-success text-success-content mx-auto flex h-8 w-8 items-center justify-center rounded-sm text-2xl"
+                                class="bg-success text-success-content mx-auto flex size-6 items-center justify-center rounded-sm text-lg"
                                 [appTooltip]="
                                     'APP.CONCIERGE.PARKING_CHECKED_IN'
                                         | translate
@@ -301,49 +346,50 @@ interface ParkingBookingColumnTemplates {
                     }
                 </ng-template>
                 <ng-template #bay_template let-row="row">
-                    <div class="px-4 py-2">
-                        @let id = row.asset_id;
-                        @if (id && !isRequestId(id)) {
+                    @let id = row.asset_id;
+                    @if (id && !isRequestId(id)) {
+                        <span class="min-w-0 truncate px-3 py-1">
                             {{ (id | parkingSpace | async)?.identifier || id }}
-                        } @else {
-                            <span class="opacity-70">
-                                {{ 'COMMON.EMPTY' | translate }}
-                            </span>
-                        }
-                    </div>
+                        </span>
+                    } @else {
+                        <ng-container *ngTemplateOutlet="empty" />
+                    }
                 </ng-template>
                 <ng-template #location_template let-row="row">
                     <div
-                        class="px-4 py-2"
+                        class="flex min-w-0 items-baseline gap-2 px-3 py-1"
                         data-testid="parking-booking-location"
                     >
                         @if (row.building_name || row.level_name) {
-                            <div>{{ row.building_name }}</div>
-                            <div class="text-xs opacity-70">
+                            <span class="truncate">{{
+                                row.building_name
+                            }}</span>
+                            <span
+                                class="min-w-0 flex-1 truncate text-xs opacity-60"
+                            >
                                 {{ row.level_name }}
-                            </div>
-                        } @else {
-                            <span class="opacity-70">
-                                {{ 'COMMON.EMPTY' | translate }}
                             </span>
+                        } @else {
+                            <ng-container *ngTemplateOutlet="empty" />
                         }
                     </div>
                 </ng-template>
                 <ng-template #plate_template let-row="row">
-                    <div class="p-4 font-mono text-sm uppercase">
-                        {{ row?.extension_data?.plate_number }}
-                        @if (!row?.extension_data?.plate_number) {
-                            <span class="opacity-70">
-                                {{ 'COMMON.EMPTY' | translate }}
-                            </span>
-                        }
-                    </div>
+                    @if (row?.extension_data?.plate_number) {
+                        <span
+                            class="min-w-0 truncate px-3 py-1 font-mono uppercase"
+                        >
+                            {{ row.extension_data.plate_number }}
+                        </span>
+                    } @else {
+                        <ng-container *ngTemplateOutlet="empty" />
+                    }
                 </ng-template>
                 <ng-template #notes_template let-row="row">
-                    <div class="flex justify-center px-4 py-2">
-                        @if (row.notes) {
+                    @if (row.notes) {
+                        <div class="flex w-full justify-center px-3">
                             <span
-                                class="text-base-content/70 bg-base-200 border-base-300 flex h-8 w-8 items-center justify-center rounded-full border"
+                                class="text-base-content/70 bg-base-200 border-base-300 flex size-6 items-center justify-center rounded-full border"
                                 customTooltip
                                 tabindex="0"
                                 [content]="notes_tooltip"
@@ -358,14 +404,12 @@ interface ParkingBookingColumnTemplates {
                                     row.notes
                                 "
                             >
-                                <icon class="text-xl">sticky_note_2</icon>
+                                <icon class="text-base">sticky_note_2</icon>
                             </span>
-                        } @else {
-                            <span class="opacity-70">
-                                {{ 'COMMON.EMPTY' | translate }}
-                            </span>
-                        }
-                    </div>
+                        </div>
+                    } @else {
+                        <ng-container *ngTemplateOutlet="empty" />
+                    }
                 </ng-template>
                 <ng-template #notes_tooltip let-notes="notes">
                     <div
@@ -375,14 +419,14 @@ interface ParkingBookingColumnTemplates {
                     </div>
                 </ng-template>
                 <ng-template #type_template let-row="row">
-                    <div class="mx-auto flex justify-center px-4 py-2">
+                    <div class="flex w-full justify-center px-3">
                         <div
-                            class="bg-base-300 text-base-content inline-flex h-8 w-8 items-center justify-center rounded"
+                            class="bg-base-300 text-base-content inline-flex size-6 items-center justify-center rounded"
                             [appTooltip]="vehicleTypeLabel(row) | translate"
                             appTooltipPosition="right"
                         >
                             <icon
-                                class="text-2xl"
+                                class="text-lg"
                                 [label]="vehicleTypeLabel(row) | translate"
                                 >{{ vehicleTypeIcon(row) }}</icon
                             >
@@ -390,83 +434,27 @@ interface ParkingBookingColumnTemplates {
                     </div>
                 </ng-template>
                 <ng-template #status_template let-row="row">
-                    <div class="px-4">
+                    @let chip = statusChip(row);
+                    @let locked = isStatusActionDisabled(row);
+                    <div class="min-w-0 px-2">
                         <button
-                            ripple
-                            class="h-10 w-30 rounded-3xl border-none"
-                            [pulseOnChange]="statusLabel(row)"
-                            [class.text-success-content]="
-                                row?.status === 'approved' &&
-                                !isAssignedBooking(row) &&
-                                !isDeletedBooking(row)
-                            "
-                            [class.bg-success]="
-                                row?.status === 'approved' &&
-                                !isAssignedBooking(row) &&
-                                !isDeletedBooking(row)
-                            "
-                            [class.text-secondary-content!]="
-                                isAssignedBooking(row)
-                            "
-                            [class.bg-secondary!]="isAssignedBooking(row)"
-                            [class.text-error-content!]="
-                                isCancelledBooking(row) &&
-                                !isAssignedBooking(row)
-                            "
-                            [class.bg-error!]="
-                                isCancelledBooking(row) &&
-                                !isAssignedBooking(row)
-                            "
-                            [class.text-error-content]="
-                                row?.status === 'declined' &&
-                                !isAssignedBooking(row) &&
-                                !isCancelledBooking(row)
-                            "
-                            [class.bg-error]="
-                                row?.status === 'declined' &&
-                                !isAssignedBooking(row) &&
-                                !isCancelledBooking(row)
-                            "
-                            [class.text-neutral-content]="
-                                row?.status === 'ended' &&
-                                !isAssignedBooking(row) &&
-                                !isCancelledBooking(row)
-                            "
-                            [class.bg-neutral]="
-                                row?.status === 'ended' &&
-                                !isAssignedBooking(row) &&
-                                !isCancelledBooking(row)
-                            "
-                            [class.opacity-30]="
-                                isStatusActionDisabled(row) &&
-                                !isAssignedBooking(row) &&
-                                !isCancelledBooking(row)
-                            "
-                            [class.text-warning-content]="
-                                statusTone(row) === 'warning'
-                            "
-                            [class.bg-warning]="statusTone(row) === 'warning'"
-                            [class.text-approval-content]="
-                                statusTone(row) === 'approval'
-                            "
-                            [class.bg-approval]="statusTone(row) === 'approval'"
-                            [class.text-info-content]="
-                                statusTone(row) === 'info'
-                            "
-                            [class.bg-info]="statusTone(row) === 'info'"
+                            type="button"
+                            status-chip
+                            class="max-w-full"
+                            [style.--chip]="chip.color"
+                            [pulseOnChange]="chip.label"
                             [cdkMenuTriggerFor]="menu"
-                            [disabled]="isStatusActionDisabled(row)"
+                            [disabled]="locked"
                         >
-                            <div class="flex items-center space-x-2 pr-2 pl-4">
-                                <div class="flex-1 text-left">
-                                    {{ statusLabel(row) | translate }}
-                                </div>
-                                @if (!isStatusActionDisabled(row)) {
-                                    <icon class="text-2xl"
-                                        >arrow_drop_down</icon
-                                    >
-                                }
-                            </div>
+                            <span dot aria-hidden="true"></span>
+                            <span class="truncate">
+                                {{ chip.label | translate }}
+                            </span>
+                            @if (!locked) {
+                                <icon chevron aria-hidden="true"
+                                    >expand_more</icon
+                                >
+                            }
                         </button>
                     </div>
                     <ng-template #menu
@@ -574,35 +562,37 @@ interface ParkingBookingColumnTemplates {
                     >
                 </ng-template>
                 <ng-template #requested_at_template let-row="row">
-                    <div class="px-4 py-2">
-                        @if (row.created_at) {
+                    @if (row.created_at) {
+                        <span class="px-3 py-1 whitespace-nowrap tabular-nums">
                             {{
                                 row.created_at
                                     | date: 'MMM d, ' + time_format : timezone
                             }}
-                        } @else {
-                            <span class="opacity-70">
-                                {{ 'COMMON.EMPTY' | translate }}
-                            </span>
-                        }
-                    </div>
+                        </span>
+                    } @else {
+                        <ng-container *ngTemplateOutlet="empty" />
+                    }
                 </ng-template>
                 <ng-template #user_groups_template let-row="row">
-                    <div class="px-4 py-2">
+                    <span class="min-w-0 truncate px-3 py-1">
                         {{ row.user_groups.join(', ') }}
-                    </div>
+                    </span>
                 </ng-template>
                 <ng-template #allocation_group_template let-row="row">
-                    <div class="px-4 py-2">
+                    <span class="min-w-0 truncate px-3 py-1">
                         {{ row.parking_group }}
-                    </div>
+                    </span>
                 </ng-template>
                 <ng-template #action_template let-row="row">
-                    <div class="flex w-full items-center justify-end gap-2 p-2">
+                    <div
+                        row-actions
+                        class="flex w-full items-center justify-end pr-1"
+                    >
                         <button
                             icon
                             default
                             ripple
+                            class="text-[0.8rem]"
                             data-testid="parking-booking-history"
                             [attr.aria-label]="
                                 'APP.CONCIERGE.BOOKING_VIEW_HISTORY' | translate
@@ -612,13 +602,14 @@ interface ParkingBookingColumnTemplates {
                             "
                             (click)="viewBookingHistory(row)"
                         >
-                            <icon>history</icon>
+                            <icon class="text-[1.5em]">history</icon>
                         </button>
                         @if (isRequest(row) && !hide_assign_space) {
                             <button
                                 icon
                                 default
                                 ripple
+                                class="text-[0.8rem]"
                                 [disabled]="
                                     row.checked_in ||
                                     row.state === 'in_progress' ||
@@ -635,7 +626,7 @@ interface ParkingBookingColumnTemplates {
                                         | translate
                                 "
                             >
-                                <icon>add_location</icon>
+                                <icon class="text-[1.5em]">add_location</icon>
                             </button>
                         }
                         @if (canEdit(row)) {
@@ -643,6 +634,7 @@ interface ParkingBookingColumnTemplates {
                                 icon
                                 default
                                 ripple
+                                class="text-[0.8rem]"
                                 [disabled]="
                                     row.checked_in ||
                                     row.state === 'in_progress' ||
@@ -658,7 +650,7 @@ interface ParkingBookingColumnTemplates {
                                     'APP.CONCIERGE.PARKING_EDIT' | translate
                                 "
                             >
-                                <icon>edit</icon>
+                                <icon class="text-[1.5em]">edit</icon>
                             </button>
                         }
                         @if (can_delete()) {
@@ -667,6 +659,7 @@ interface ParkingBookingColumnTemplates {
                                 default
                                 error
                                 ripple
+                                class="text-[0.8rem]"
                                 [disabled]="
                                     row.checked_in ||
                                     row.state === 'in_progress' ||
@@ -681,7 +674,7 @@ interface ParkingBookingColumnTemplates {
                                     'BOOKINGS.ACTION_DELETE' | translate
                                 "
                             >
-                                <icon>delete</icon>
+                                <icon class="text-[1.5em]">delete</icon>
                             </button>
                         }
                     </div>
@@ -996,7 +989,7 @@ export class ParkingBookingsListComponent
     }
 
     /** Status colour tone for tentative bookings, empty for any other status */
-    public statusTone(booking: Booking): string {
+    public statusTone(booking: Booking): ParkingRequestTone | '' {
         if (
             booking?.status !== 'tentative' ||
             this.isAssignedBooking(booking) ||
@@ -1071,6 +1064,33 @@ export class ParkingBookingsListComponent
                       : parkingRequestStatusLabel(booking, this.show_waitlist);
     }
 
+    /** Label and colour of the status chip of a booking */
+    public statusChip(booking: Booking): { label: string; color: string } {
+        const label = this.statusLabel(booking);
+        if (this.isAssignedBooking(booking)) {
+            return { label, color: 'var(--secondary)' };
+        }
+        if (this.isCancelledBooking(booking)) {
+            return { label, color: 'var(--error)' };
+        }
+        if (booking?.status === 'ended') {
+            return { label, color: 'var(--base-content)' };
+        }
+        if (booking?.status === 'approved') {
+            return { label, color: 'var(--success)' };
+        }
+        if (booking?.status === 'declined') {
+            return { label, color: 'var(--error)' };
+        }
+        const tone = this.statusTone(booking);
+        const colors = {
+            approval: 'var(--approval)',
+            info: 'var(--info)',
+            warning: 'var(--warn)',
+        } satisfies Record<ParkingRequestTone, string>;
+        return { label, color: tone ? colors[tone] : 'var(--base-content)' };
+    }
+
     public bookingColumns(
         templates: ParkingBookingColumnTemplates,
     ): TableColumn[] {
@@ -1078,12 +1098,14 @@ export class ParkingBookingsListComponent
         for (const bkn of this.bookings()) {
             max_count = Math.max(max_count, this.action_count(bkn));
         }
+        // Columns with a `priority` move into the row details on a narrow
+        // table. Higher numbers move first.
         return [
             {
                 key: 'state',
                 name: templates.status_busy_label,
                 content: templates.state_template,
-                size: '4.75rem',
+                size: '4.5rem',
                 sortable: false,
             },
             {
@@ -1092,53 +1114,60 @@ export class ParkingBookingsListComponent
                 content: templates.type_template,
                 size: '5.5rem',
                 show: this.show_request_types,
+                priority: 1,
             },
             {
                 key: 'date',
                 name: templates.time_label,
                 content: templates.date_template,
+                size: '10.5rem',
+                sticky: 'start',
             },
             {
                 key: 'bay_number',
                 name: templates.bay_number_label,
                 content: templates.bay_template,
+                size: 'minmax(7rem, 0.8fr)',
                 show: !this.hide_bay_number_column(),
             },
             {
                 key: 'location',
                 name: templates.location_label,
                 content: templates.location_template,
-                size: '12rem',
+                size: 'minmax(10rem, 1.2fr)',
                 show: this.use_region(),
             },
             {
                 key: 'user_name',
                 name: templates.reserved_for_label,
                 content: templates.person_template,
+                size: 'minmax(12rem, 1.6fr)',
             },
             {
                 key: 'booked_by_name',
                 name: templates.reserved_by_label,
                 content: templates.host_template,
+                size: 'minmax(10rem, 1.2fr)',
             },
             {
                 key: 'plate_number',
                 name: templates.plate_number_label,
                 content: templates.plate_template,
-                size: '10rem',
+                size: '8rem',
             },
             {
                 key: 'notes',
                 name: templates.notes_label,
                 content: templates.notes_template,
-                size: '5rem',
+                size: '4.5rem',
                 sortable: false,
                 show: this.show_notes_column(),
+                priority: 1,
             },
             ...this.custom_extension_columns.map((column) => ({
                 key: this.customExtensionColumnKey(column.field),
                 name: column.display_name || column.name || column.field,
-                size: column.size,
+                size: column.size || 'minmax(8rem, 1fr)',
             })),
             {
                 key: 'status',
@@ -1150,27 +1179,31 @@ export class ParkingBookingsListComponent
                 key: 'created_at',
                 name: 'Requested at',
                 content: templates.requested_at_template,
-                size: '10rem',
+                size: '9.5rem',
+                priority: 3,
             },
             {
                 key: 'user_groups',
                 name: templates.user_groups_label,
                 content: templates.user_groups_template,
-                size: '12rem',
+                size: 'minmax(9rem, 1fr)',
                 sort_fn: this.sortUserGroups,
                 show: this.show_user_groups.length > 0,
+                priority: 2,
             },
             {
                 key: 'parking_group',
                 name: templates.allocation_group_label,
                 content: templates.allocation_group_template,
-                size: '12rem',
+                size: 'minmax(9rem, 1fr)',
                 show: this.show_user_groups.length > 0,
+                priority: 2,
             },
             {
                 key: 'space_restriction',
                 name: 'Space Restriction',
-                size: '12rem',
+                size: 'minmax(9rem, 1fr)',
+                priority: 3,
             },
             {
                 key: 'payment',
@@ -1179,14 +1212,17 @@ export class ParkingBookingsListComponent
                 size: '6rem',
                 sortable: false,
                 show: this.payments_enabled(),
+                priority: 2,
             },
             {
                 key: 'actions',
                 name: ' ',
                 content: templates.action_template,
-                size: 3.25 + (max_count - 1) * 2.75 + 'rem',
+                // 2rem for each icon button, and space at the edges
+                size: 0.75 + max_count * 2 + 'rem',
                 sortable: false,
                 show: this.show_action_column(),
+                sticky: 'end',
             },
         ];
     }
