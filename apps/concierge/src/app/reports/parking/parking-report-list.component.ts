@@ -141,9 +141,10 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                     "
                 ></simple-table>
             </div>
+            <!-- A report shows each value in full, so long values wrap -->
             <ng-template #bay_template let-id="data">
                 @if (id) {
-                    <span class="truncate px-3">
+                    <span class="min-w-0 px-3 py-1 wrap-break-word">
                         {{ (id | parkingSpace | async)?.identifier || id }}
                     </span>
                 } @else {
@@ -152,12 +153,12 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
             </ng-template>
             <ng-template #date_template let-row="row">
                 <span
-                    class="flex min-w-0 items-baseline gap-2 px-3 tabular-nums"
+                    class="flex min-w-0 flex-wrap items-baseline gap-x-2 px-3 py-1 tabular-nums"
                 >
-                    <span class="truncate">
+                    <span class="whitespace-nowrap">
                         {{ row.date | date: 'mediumDate' : timezone }}
                     </span>
-                    <span class="truncate text-xs opacity-60">
+                    <span class="text-xs whitespace-nowrap opacity-60">
                         {{ row.date | date: time_format : timezone }} &ndash;
                         {{ row.date_end | date: time_format : timezone }}
                     </span>
