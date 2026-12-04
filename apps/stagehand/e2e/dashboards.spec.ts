@@ -272,10 +272,11 @@ test.describe('US-SM-017: Edit Alert Condition', () => {
 
         const row_count = await getTableRowCount(page);
         if (row_count > 0) {
-            const expand_icon = page.locator(
-                'simple-table icon:has-text("keyboard_arrow_down")',
+            // The table's row expander shows the alerts of a dashboard
+            const expand_button = page.locator(
+                'simple-table [row-expander] button',
             );
-            await expect(expand_icon.first()).toBeVisible({
+            await expect(expand_button.first()).toBeVisible({
                 timeout: ACTION_TIMEOUT,
             });
         }

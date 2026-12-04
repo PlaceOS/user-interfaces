@@ -92,6 +92,25 @@ describe('DashboardListComponent', () => {
         });
     });
 
+    it('should load the alerts before the row expander opens a dashboard', async () => {
+        let finish_load: () => void = () => undefined;
+        service.loadDashboardAlerts.mockReturnValue(
+            new Promise<void>((resolve) => (finish_load = resolve)),
+        );
+        build();
+
+        spectator.component.onExpand({ 'dash-2': true });
+
+        expect(service.loadDashboardAlerts).toHaveBeenCalledWith('dash-2');
+        expect(spectator.component.show_children()).toEqual({});
+        finish_load();
+        await vi.waitFor(() =>
+            expect(spectator.component.show_children()).toEqual({
+                'dash-2': true,
+            }),
+        );
+    });
+
     it('should show the progress bar only while loading', () => {
         build();
         expect(spectator.query('app-progress-bar')?.classList).toContain(

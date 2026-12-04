@@ -443,6 +443,39 @@ describe('SimpleTableComponent', () => {
             ).toHaveAttribute('aria-expanded', 'true');
             expect('[row-details]').not.toExist();
         });
+
+        it('should give an expander only to rows the function allows', () => {
+            const host = createHost(
+                `<simple-table
+                    [columns]="columns"
+                    [data]="data"
+                    [expand_children]="hasItems"
+                    [show_children]="{ '1': true }"
+                    [child_template]="child"
+                />
+                <ng-template #child let-row="row">
+                    <p child-text>Items of {{ row.name }}</p>
+                </ng-template>`,
+                {
+                    hostProps: {
+                        columns: COLUMNS,
+                        data: DATA,
+                        hasItems: (row: { id: string }) => row.id === '2',
+                    },
+                },
+            );
+            const buttons = host.queryAll('[table-row] [row-expander] button');
+            expect(buttons).toHaveLength(1);
+            expect(
+                host.query('[data-row-index="1"] [row-expander] button'),
+            ).toExist();
+            // Row 1 is marked open but has no children, so nothing shows
+            expect('[child-text]').not.toExist();
+
+            // No row has children, so the expander column goes away
+            host.setHostInput({ hasItems: () => false });
+            expect('[row-expander]').not.toExist();
+        });
     });
 
     describe('virtual scrolling', () => {
