@@ -3,7 +3,8 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+import { IconComponent } from '@placeos/components';
+import { EnrolmentChangeRequestComponent } from './enrolment-change-request.component';
 import { EnrolmentStateService } from './enrolment-state.service';
 
 @Component({
@@ -171,25 +172,24 @@ import { EnrolmentStateService } from './enrolment-state.service';
                 }
             </div>
 
-            <div class="flex items-center justify-center space-x-4">
+            <div class="flex flex-wrap justify-center gap-2">
                 <button
                     btn
                     matRipple
-                    class="inverse w-32"
-                    (click)="updateVipDetails()"
+                    type="button"
+                    class="max-w-full px-4"
+                    (click)="confirmVip()"
                 >
-                    {{ 'COMMON.UPDATE' | translate }}
+                    Confirm appointment
                 </button>
-                <button btn matRipple class="w-32" (click)="checkin()">
-                    {{ 'COMMON.CHECK_IN' | translate }}
-                </button>
+                <enrolment-change-request />
             </div>
         </div>
     `,
     styles: [``],
     imports: [
+        EnrolmentChangeRequestComponent,
         ReactiveFormsModule,
-        TranslatePipe,
         MatFormFieldModule,
         MatInputModule,
         MatSelectModule,
@@ -200,6 +200,5 @@ export class EnrolmentVipGuestConfirmComponent {
     private _state = inject(EnrolmentStateService);
 
     public readonly vip_form = this._state.vip_form;
-    public readonly updateVipDetails = () => this._state.updateVipDetails();
-    public readonly checkin = () => this._state.checkinVip();
+    public readonly confirmVip = () => this._state.confirmVip();
 }

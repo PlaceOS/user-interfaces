@@ -1,6 +1,6 @@
 # Enrolment App Settings
 
-The Enrolment app is a self-service check-in page for visitors. Guests open a personalised link from their invitation email (containing a `uid` access token), and the app loads their event details and guest profile so they can confirm or update their details — name, email, organisation, phone, accessibility assistance, beverage preference and file attachments — accept the terms and conditions, and check in to their visit.
+The Enrolment app is a pre-arrival confirmation page for visitors. Guests open a personalised link from their invitation email (containing a `uid` access token), and the app loads their event details and guest profile so they can confirm or update their details — name, email, organisation, phone, accessibility assistance, beverage preference and file attachments — accept the terms and conditions, and confirm their appointment.
 
 Settings for the app are configured in Backoffice as Zone metadata under the `app` metadata key. Values you set there are merged over the app's build-time defaults, so you only need to define the settings you want to change. Settings can also be provided on the domain in Backoffice, under the `enrolment` key of the domain's config — these are applied as overrides when the app starts.
 
@@ -30,6 +30,31 @@ Settings for the app are configured in Backoffice as Zone metadata under the `ap
     }
 }
 ```
+
+## Appointment confirmation
+
+On the visit's **building zone**, edit the **enrolment_app** metadata. Put `confirmation` at the top level of the metadata details. The invitation identifies the building and permits the assistant to read its metadata.
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `confirmation.closes_before_minutes` | integer | 60 | Minimum preparation time before the appointment, in minutes. The exact deadline is accepted. Set to 0 to accept confirmations until the appointment starts. Invitations can be confirmed as soon as they arrive. |
+| `confirmation.closed_message` | string | Deadline and instruction to contact the host | Message displayed when the deadline has passed. You can include a contact number. |
+| `confirmation.change_request_email` | string | Appointment host's email | Recipient for the **Request a change** email, available before and after confirmation. The visitor can request another date or time, or cancellation. |
+
+Example building metadata details:
+
+```json
+{
+    "confirmation": {
+        "closes_before_minutes": 60,
+        "closed_message": "Online confirmation has closed. Please call reception on +971 XX XXX XXXX.",
+        "change_request_email": "visits@example.org"
+    }
+}
+```
+
+
+For VIP bookings, confirmation saves the form and the booking's `vip_confirmed` marker together. The VIP Visitor Automation driver handles the resulting booking change and provisions Planner. Concierge records physical arrival separately. The Staff API tenant setting `early_checkin` applies to physical booking check-in and is measured in seconds.
 
 ## Branding
 

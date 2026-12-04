@@ -11,11 +11,12 @@ import {
     AuthenticatedImageDirective,
     IconComponent,
 } from '@placeos/components';
+import { EnrolmentChangeRequestComponent } from './enrolment-change-request.component';
 import { EnrolmentErrorComponent } from './enrolment-error.component';
 import { EnrolmentEventDetailsComponent } from './enrolment-event-details.component';
 import { EnrolmentGuestConfirmComponent } from './enrolment-guest-confirm.component';
-import { EnrolmentVipGuestConfirmComponent } from './enrolment-vip-guest-confirm.component';
 import { EnrolmentStateService } from './enrolment-state.service';
+import { EnrolmentVipGuestConfirmComponent } from './enrolment-vip-guest-confirm.component';
 
 @Component({
     selector: 'app-enrolment',
@@ -52,15 +53,10 @@ import { EnrolmentStateService } from './enrolment-state.service';
                                 class="border-base-200 bg-base-100 m-4 rounded-sm border p-4 shadow-sm"
                             >
                                 <icon class="text-success text-7xl">done</icon>
-                                <p>
-                                    You are now checked in. See you
-                                    {{
-                                        event()?.date
-                                            ? 'at ' +
-                                              (event()?.date | date: 'shortTime')
-                                            : 'soon'
-                                    }}
+                                <p class="mb-4">
+                                    Your appointment is confirmed.
                                 </p>
+                                <enrolment-change-request />
                             </div>
                         }
                         @default {
@@ -80,6 +76,7 @@ import { EnrolmentStateService } from './enrolment-state.service';
     `,
     styles: [``],
     imports: [
+        EnrolmentChangeRequestComponent,
         CommonModule,
         MatProgressSpinnerModule,
         EnrolmentErrorComponent,
@@ -98,7 +95,6 @@ export class EnrolmentComponent extends AsyncHandler {
 
     public readonly loading = this._state.loading;
     public readonly view = this._state.view;
-    public readonly event = this._state.event;
 
     public readonly logo = computed(() => {
         // Recompute when the active building changes

@@ -4,11 +4,11 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { SettingsService } from '@placeos/common';
-import { TranslatePipe } from '@placeos/components';
 import {
     UploadFileFieldComponent,
     UploadListFieldComponent,
 } from '@placeos/form-fields';
+import { EnrolmentChangeRequestComponent } from './enrolment-change-request.component';
 import { EnrolmentStateService } from './enrolment-state.service';
 
 @Component({
@@ -73,32 +73,25 @@ import { EnrolmentStateService } from './enrolment-state.service';
             >
                 Accept Terms and Conditions
             </mat-checkbox>
-            <div class="flex items-center justify-center space-x-4">
+            <div class="flex flex-wrap justify-center gap-2">
                 <button
                     btn
                     matRipple
-                    class="inverse w-32"
+                    type="button"
+                    class="max-w-full px-4"
                     [disabled]="!form().valid()"
-                    (click)="updateGuest()"
+                    (click)="confirmGuest()"
                 >
-                    {{ 'COMMON.UPDATE' | translate }}
+                    Confirm appointment
                 </button>
-                <button
-                    btn
-                    matRipple
-                    class="w-32"
-                    [disabled]="!form().valid()"
-                    (click)="checkin()"
-                >
-                    {{ 'COMMON.CHECK_IN' | translate }}
-                </button>
+                <enrolment-change-request />
             </div>
         </div>
     `,
     styles: [``],
     imports: [
+        EnrolmentChangeRequestComponent,
         FormField,
-        TranslatePipe,
         MatCheckboxModule,
         UploadFileFieldComponent,
         UploadListFieldComponent,
@@ -115,6 +108,5 @@ export class EnrolmentGuestConfirmComponent {
         'guests.vaccine_check',
         false,
     );
-    public readonly updateGuest = () => this._state.updateGuest();
-    public readonly checkin = () => this._state.checkin();
+    public readonly confirmGuest = () => this._state.confirmGuest();
 }
