@@ -28,12 +28,15 @@ import {
 @Component({
     selector: 'desk-bookings',
     template: `
-        <div class="w-full px-8 pb-16">
+        <!-- The table is the scroll container for both axes, inside the page
+             margin. So the header sticks, and pinned columns stop at the
+             margin and not at the screen edge. -->
+        <div class="flex h-full min-h-0 w-full flex-col px-8">
             <simple-table
                 [error]="load_error()"
                 [loading]="state_loading()"
                 (retry)="retryLoad()"
-                class="text-sm"
+                class="block min-h-0 min-w-0 flex-1 overflow-auto pb-16 text-sm"
                 density="comfortable"
                 [data]="bookings()"
                 [filter]="filters().search"

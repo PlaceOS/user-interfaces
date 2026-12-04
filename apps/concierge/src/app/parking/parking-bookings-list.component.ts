@@ -93,8 +93,17 @@ interface ParkingBookingColumnTemplates {
     selector: '[parking-bookings-list]',
     template: `
         <!-- The week view grows to fit its days, so the page scroller scrolls it.
-             The table fits the page width, so its columns can fold. -->
-        <div class="min-w-full px-8" [class.w-fit]="period() === 'week'">
+             The table fits the page width, so its columns can fold. It is the
+             scroll container for both axes, inside the page margin. So the
+             header sticks, and pinned columns stop at the margin and not at
+             the screen edge. -->
+        <div
+            class="min-w-full px-8"
+            [class.w-fit]="period() === 'week'"
+            [class.flex]="period() !== 'week'"
+            [class.h-full]="period() !== 'week'"
+            [class.flex-col]="period() !== 'week'"
+        >
             <div
                 class="bg-base-100 border-base-300 fixed right-8 bottom-4 z-30 flex items-center justify-end gap-2 rounded-xl border px-2 py-1 shadow-lg"
             >
@@ -139,7 +148,7 @@ interface ParkingBookingColumnTemplates {
                     [row_key]="rowKey"
                     [can_select]="canSelect"
                     [(selected)]="selected"
-                    class="text-sm"
+                    class="block min-h-0 min-w-0 flex-1 overflow-auto pb-16 text-sm"
                     density="comfortable"
                     [data]="filtered_events()"
                     [columns]="
@@ -704,7 +713,14 @@ interface ParkingBookingColumnTemplates {
             (clear)="selected.set([])"
         />
     `,
-    styles: [``],
+    styles: [
+        `
+            :host {
+                display: block;
+                height: 100%;
+            }
+        `,
+    ],
     imports: [
         PulseOnChangeDirective,
         CommonModule,
