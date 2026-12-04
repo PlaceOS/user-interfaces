@@ -62,6 +62,9 @@ function searchText(value: unknown, depth = 0): string {
         .join(' ');
 }
 
+/** Key of one row's measured height in a virtual table */
+type HeightKey<T> = string | T | symbol;
+
 /**
  * Lower case text that the table filter searches for a row. Uses the values
  * of `keys`, or of all fields. Use it to match rows the same way as the table.
@@ -553,7 +556,7 @@ export class SimpleTableComponent<T extends object = any> {
         viewChild<ElementRef<HTMLElement>>('table_header');
     private readonly _scroll_top = signal(0);
     private readonly _viewport_height = signal(600);
-    private readonly _row_heights = signal(new Map<string | T, number>());
+    private readonly _row_heights = signal(new Map<HeightKey<T>, number>());
     private _viewport_width = 0;
     private _pending_scroll_top: number | null = null;
     private _scroll_anchor: { key: string | T; offset: number } | null = null;
@@ -613,14 +616,33 @@ export class SimpleTableComponent<T extends object = any> {
         return data.slice(start, end);
     });
 
+    /**
+     * Key of each row's measured height, in data view order. A row key that
+     * is used again is replaced by the row object, or by a new symbol when
+     * the object is also used, so each row has its own height. Shared heights
+     * make the rendered range change on each render.
+     */
+    private readonly _height_keys = computed(() => {
+        const used = new Set<HeightKey<T>>();
+        return this.data_view().map((row) => {
+            const key = this.rowKey(row) ?? row;
+            const height_key = !used.has(key)
+                ? key
+                : !used.has(row)
+                  ? row
+                  : Symbol();
+            used.add(height_key);
+            return height_key;
+        });
+    });
+
     /** Prefix sums are rebuilt on data or size changes, not on each scroll. */
     public readonly row_offsets = computed(() => {
         const heights = this._row_heights();
         const offsets = [0];
-        for (const row of this.data_view()) {
+        for (const key of this._height_keys()) {
             offsets.push(
-                offsets[offsets.length - 1] +
-                    (heights.get(this.rowKey(row) ?? row) ?? 64),
+                offsets[offsets.length - 1] + (heights.get(key) ?? 64),
             );
         }
         return offsets;
@@ -789,9 +811,7 @@ export class SimpleTableComponent<T extends object = any> {
 
             // Remove measurements for deleted or filtered rows.
             if (this.virtual_scroll()) {
-                const keys = new Set(
-                    data.map((row) => this.rowKey(row) ?? row),
-                );
+                const keys = new Set(this._height_keys());
                 const heights = untracked(this._row_heights);
                 if ([...heights.keys()].some((key) => !keys.has(key))) {
                     this._row_heights.set(
@@ -865,15 +885,15 @@ export class SimpleTableComponent<T extends object = any> {
         this._viewport_width = element.clientWidth;
         const previous = this._row_heights();
         const heights = resized
-            ? new Map<string | T, number>()
+            ? new Map<HeightKey<T>, number>()
             : new Map(previous);
-        const data = this.data_view();
+        const keys = this._height_keys();
         let changed = resized;
         for (const row of this._rows()) {
             const index = Number(row.nativeElement.dataset.rowIndex);
             const height = row.nativeElement.getBoundingClientRect().height;
-            if (!data[index] || !height) continue;
-            const key = this.rowKey(data[index]) ?? data[index];
+            const key = keys[index];
+            if (key === undefined || !height) continue;
             if (Math.abs((heights.get(key) ?? 64) - height) < 0.5) continue;
             heights.set(key, height);
             changed = true;

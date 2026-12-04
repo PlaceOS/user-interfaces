@@ -438,6 +438,53 @@ describe('SimpleTableComponent', () => {
             vi.unstubAllGlobals();
         });
 
+        it('should measure each row that shares a key on its own', () => {
+            let resize = () => undefined;
+            vi.stubGlobal(
+                'ResizeObserver',
+                class {
+                    constructor(callback: () => undefined) {
+                        resize = callback;
+                    }
+                    observe() {}
+                    disconnect() {}
+                },
+            );
+            Object.defineProperty(spectator.element, 'clientWidth', {
+                value: 1200,
+            });
+            // The same object twice, as a row template can use the index
+            const repeated = { id: 'same', name: 'Tall', age: 2 };
+            spectator.setInput({
+                data: [
+                    { id: 'same', name: 'Short', age: 1 },
+                    repeated,
+                    repeated,
+                    ...rows,
+                ],
+                show_header: false,
+            });
+            spectator.detectChanges();
+            [96, 160, 224].forEach((height, index) =>
+                vi
+                    .spyOn(
+                        spectator.query<HTMLElement>(
+                            `[data-row-index="${index}"]`,
+                        ),
+                        'getBoundingClientRect',
+                    )
+                    .mockReturnValue({ height } as DOMRect),
+            );
+            resize();
+            spectator.detectChanges();
+            const offsets = spectator.component.row_offsets();
+            expect(offsets.slice(1, 4)).toEqual([96, 256, 480]);
+            // A second measurement of the same rows changes nothing.
+            resize();
+            spectator.detectChanges();
+            expect(spectator.component.row_offsets()).toBe(offsets);
+        });
+
         it('should stay at the end when the last rendered rows are taller than estimated', () => {
             let resize = () => undefined;
             vi.stubGlobal(
