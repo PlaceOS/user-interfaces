@@ -64,7 +64,7 @@ import { DesksStateService } from './desks-state.service';
     template: `
         <div class="flex h-px flex-1 print:hidden">
             <app-sidebar></app-sidebar>
-            <main class="flex h-full w-1/2 flex-1 flex-col">
+            <main class="flex h-full w-1/2 min-w-0 flex-1 flex-col">
                 <div class="flex w-full items-center space-x-2 px-8 py-4">
                     <h2 class="text-2xl font-medium">
                         {{

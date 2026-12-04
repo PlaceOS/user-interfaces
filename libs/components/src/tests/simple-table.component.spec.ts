@@ -289,6 +289,102 @@ describe('SimpleTableComponent', () => {
         expect(space.defaultPrevented).toBe(true);
     });
 
+    it('should pin columns to each edge after the columns before them', () => {
+        spectator.setInput({
+            columns: [
+                { key: 'id', name: 'ID', sticky: 'start', size: '4rem' },
+                { key: 'name', name: 'Name', sticky: 'start' },
+                { key: 'age', name: 'Age', sticky: 'end', size: '5rem' },
+            ],
+            data: DATA,
+            selectable: true,
+        });
+        const cells = spectator.queryAll<HTMLElement>(
+            '[data-row-index="0"] > [role="cell"]',
+        );
+        expect(cells[0].style.left).toBe('0px');
+        expect(cells[1].style.left).toBe('2.5rem');
+        expect(cells[2].style.left).toContain('calc(');
+        expect(cells[2]).toHaveAttribute('sticky-edge', 'start');
+        expect(cells[3].style.right).toBe('0px');
+        expect(cells[3]).toHaveAttribute('sticky-edge', 'end');
+        expect('#column-name').toHaveAttribute('sticky-edge', 'start');
+    });
+
+    it('should move high priority columns into row details when narrow', () => {
+        let resize: () => void = () => undefined;
+        vi.stubGlobal(
+            'ResizeObserver',
+            class {
+                constructor(callback: () => void) {
+                    resize = callback;
+                }
+                observe() {}
+                disconnect() {}
+            },
+        );
+        let width = 1000;
+        Object.defineProperty(spectator.element, 'clientWidth', {
+            get: () => width,
+        });
+        spectator.setInput({
+            columns: [
+                { key: 'name', name: 'Name', size: '10rem' },
+                { key: 'age', name: 'Age', size: '10rem', priority: 1 },
+                { key: 'id', name: 'ID', size: '10rem', priority: 2 },
+            ],
+            data: DATA,
+        });
+        spectator.detectChanges();
+        resize();
+        spectator.detectChanges();
+        expect('#column-id').toExist();
+        expect('[row-expander]').not.toExist();
+
+        // 10rem for Name and Age, and 2rem for the details button
+        width = 22 * 16;
+        resize();
+        spectator.detectChanges();
+        expect('#column-id').not.toExist();
+        expect('#column-age').toExist();
+        expect(spectator.query('[table-header] [row-expander]')).toContainText(
+            '+1',
+        );
+
+        spectator.click('[data-row-index="1"] [row-expander] button');
+        const details = spectator.query('[data-row-index="1"] [row-details]');
+        expect(details).toContainText('ID');
+        expect(details).toContainText('2');
+        expect('[data-row-index="0"] [row-details]').not.toExist();
+        vi.unstubAllGlobals();
+    });
+
+    it('should show a header for each group of rows that are together', () => {
+        const rows = [
+            { id: '1', name: 'Alice', day: 'Mon' },
+            { id: '2', name: 'Carol', day: 'Mon' },
+            { id: '3', name: 'Bob', day: 'Tue' },
+        ];
+        spectator.setInput({
+            columns: [COLUMNS[0]],
+            data: rows,
+            sortable: true,
+            group_by: (row) => row.day,
+        });
+        const groups = spectator.queryAll('[table-group]');
+        expect(
+            groups.map((_) => _.textContent.replace(/\s+/g, ' ').trim()),
+        ).toEqual(['Mon 2', 'Tue 1']);
+        expect(groups[1]).toHaveAttribute('aria-rowindex', '5');
+        expect('[data-row-index="2"]').toHaveAttribute('aria-rowindex', '6');
+        expect('[role="table"]').toHaveAttribute('aria-rowcount', '6');
+
+        // Sorted by name, the Monday rows are no longer together
+        spectator.component.sort.set({ key: 'name', reverse: false });
+        spectator.detectChanges();
+        expect('[table-group]').not.toExist();
+    });
+
     describe('virtual scrolling', () => {
         const rows = Array.from({ length: 2000 }, (_, index) => ({
             id: `row-${index}`,
