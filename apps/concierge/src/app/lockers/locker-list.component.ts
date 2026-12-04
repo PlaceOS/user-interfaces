@@ -1,7 +1,9 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
+import { LockerBank } from '@placeos/bookings';
 import { AsyncHandler, i18n, notifySuccess } from '@placeos/common';
 import {
     IconComponent,
@@ -19,81 +21,130 @@ import { LockerStateService } from './locker-state.service';
             [class.opacity-0]="!loading().includes('lockers')"
             class="w-full"
         />
+        <!-- The page scroller scrolls the table on both axes. The row
+             expander shows the lockers of a bank. -->
         <simple-table
-            class="block min-w-208 text-sm"
+            class="text-sm"
             [data]="locker_banks()"
             [columns]="[
                 {
                     key: 'name',
                     name: 'APP.CONCIERGE.LOCKERS_BANK' | translate,
                     content: name_template,
+                    size: 'minmax(12rem, 2fr)',
+                    sticky: 'start',
                 },
                 {
                     key: 'map_id',
                     name: 'EXPLORE.MAP_ID' | translate,
                     content: id_template,
+                    size: 'minmax(8rem, 1.2fr)',
                 },
                 {
                     key: 'height',
                     name: 'COMMON.HEIGHT' | translate,
-                    size: '6rem',
+                    size: '5.5rem',
                     content: height_template,
+                    align: 'end',
                 },
-                { key: 'tags', name: 'COMMON.TAGS' | translate, size: '8rem' },
+                {
+                    key: 'tags',
+                    name: 'COMMON.TAGS' | translate,
+                    content: tag_list_template,
+                    size: 'minmax(8rem, 1fr)',
+                    priority: 1,
+                },
                 {
                     key: 'actions',
                     name: ' ',
                     content: action_template,
                     sortable: false,
-                    size: '6rem',
+                    size: '3rem',
+                    sticky: 'end',
                 },
             ]"
             [filter]="search()"
-            [show_children]="show_children()"
+            [(show_children)]="show_children"
+            [expand_children]="hasLockers"
             [child_template]="locker_list_template"
             [sortable]="true"
             [empty_message]="'APP.CONCIERGE.LOCKERS_BANK_EMPTY' | translate"
         />
         <div class="h-20 w-full"></div>
+        <!-- Dash for a cell without a value, like the table's own empty cells -->
+        <ng-template #empty>
+            <span class="px-3 opacity-50">
+                <span aria-hidden="true">&mdash;</span>
+                <span class="sr-only">
+                    {{ 'COMMON.EMPTY' | translate }}
+                </span>
+            </span>
+        </ng-template>
         <ng-template #height_template let-data="data">
-            <div class="px-4 font-mono">{{ data || 1 }}u</div>
+            <span class="px-3 font-mono">{{ data || 1 }}u</span>
         </ng-template>
-        <ng-template #id_template let-row="row" let-data="data">
-            <button
-                class="px-4 py-2 text-left font-mono leading-tight"
-                (click)="copyToClipboard(data)"
-            >
-                {{ data }}
-                @if (!data) {
-                    <span class="opacity-70">{{
-                        'EXPLORE.MAP_ID_EMPTY' | translate
-                    }}</span>
-                }
-            </button>
+        <!-- Tags on one line. The full list shows on hover. -->
+        <ng-template #tag_list_template let-data="data">
+            @if (data?.length) {
+                <div
+                    class="flex min-w-0 gap-1 overflow-hidden px-3"
+                    [title]="data.join(', ')"
+                >
+                    @for (item of data; track item) {
+                        <span status-chip [style.--chip]="'var(--info)'">
+                            {{ item }}
+                        </span>
+                    }
+                </div>
+            } @else {
+                <ng-container *ngTemplateOutlet="empty" />
+            }
         </ng-template>
+        <!-- A click copies the map ID -->
+        <ng-template #id_template let-data="data">
+            @if (data) {
+                <button
+                    type="button"
+                    class="min-w-0 truncate px-3 py-1 text-left font-mono"
+                    (click)="copyToClipboard(data)"
+                >
+                    {{ data }}
+                </button>
+            } @else {
+                <span class="min-w-0 truncate px-3 opacity-60">
+                    {{ 'EXPLORE.MAP_ID_EMPTY' | translate }}
+                </span>
+            }
+        </ng-template>
+        <!-- Name and ID on one line. A click copies the ID. -->
         <ng-template #name_template let-row="row" let-data="data">
             <button
-                class="px-4 py-2 text-left leading-tight"
+                type="button"
+                class="flex w-full min-w-0 items-baseline gap-2 px-3 py-1 text-left"
                 (click)="copyToClipboard(row.id)"
             >
-                <div class="">{{ data }}</div>
+                <span class="truncate">{{ data }}</span>
                 @if (row.id !== row.map_id) {
-                    <div class="font-mono text-[0.625rem] opacity-70">
+                    <span
+                        class="min-w-0 flex-1 truncate font-mono text-xs opacity-60"
+                        [title]="row.id"
+                    >
                         {{ row.id }}
-                    </div>
+                    </span>
                 }
             </button>
         </ng-template>
         <ng-template #action_template let-row="row" let-data="data">
-            <div class="flex w-full items-center justify-end space-x-2 px-2">
+            <div row-actions>
                 <button
                     icon
                     default
                     ripple
+                    class="text-[0.8rem]"
                     [cdkMenuTriggerFor]="menu"
                     [attr.aria-label]="'COMMON.MORE_OPTIONS' | translate"
                 >
-                    <icon>more_vert</icon>
+                    <icon class="text-[1.5em]">more_vert</icon>
                 </button>
                 <ng-template #menu
                     ><div cdkMenu>
@@ -131,183 +182,154 @@ import { LockerStateService } from './locker-state.service';
                         </button>
                     </div></ng-template
                 >
-                <button
-                    icon
-                    default
-                    ripple
-                    [disabled]="!row.lockers?.length"
-                    [attr.aria-label]="'APP.CONCIERGE.LOCKERS_SHOW' | translate"
-                    [attr.aria-expanded]="!!show_children()[row.id]"
-                    (click)="toggleChildren(row.id)"
-                >
-                    <icon class="text-2xl">
-                        {{
-                            show_children()[row.id]
-                                ? 'keyboard_arrow_down'
-                                : 'chevron_right'
-                        }}
-                    </icon>
-                </button>
             </div>
         </ng-template>
+        <!-- Lockers of a bank, under its row. The bank table frames them,
+             so this table has no border and no header. The padding lines
+             the lockers up after the row expander. -->
         <ng-template #locker_list_template let-bank="row">
-            <simple-table
-                [data]="bank.lockers"
-                [show_header]="false"
-                [columns]="[
-                    { key: 'name', name: 'Locker' },
-                    {
-                        key: 'assigned_to',
-                        name: 'Assigned',
-                        content: assigned_template,
-                    },
-                    {
-                        key: 'position',
-                        name: 'Position',
-                        content: pos_template,
-                        size: '7.5rem',
-                    },
-                    {
-                        key: 'size',
-                        name: 'Size',
-                        content: size_template,
-                        size: '7.5rem',
-                    },
-                    {
-                        key: 'accessible',
-                        name: 'Accessible',
-                        content: accessible_template,
-                        size: '4rem',
-                    },
-                    {
-                        key: 'bookable',
-                        name: 'Bookable',
-                        content: bool_template,
-                        size: '4rem',
-                    },
-                    {
-                        key: 'actions',
-                        name: ' ',
-                        content: locker_action_template,
-                        sortable: false,
-                        size: '5.9rem',
-                    },
-                ]"
-                [filter]="search()"
-                [empty_message]="'APP.CONCIERGE.LOCKERS_EMPTY' | translate"
-            />
+            <div class="overflow-x-auto pl-8">
+                <simple-table
+                    [bordered]="false"
+                    [data]="bank.lockers"
+                    [show_header]="false"
+                    [columns]="[
+                        {
+                            key: 'name',
+                            name: 'Locker',
+                            size: 'minmax(8rem, auto)',
+                        },
+                        {
+                            key: 'assigned_to',
+                            name: 'Assigned',
+                            content: assigned_template,
+                            size: 'minmax(12rem, auto)',
+                        },
+                        {
+                            key: 'position',
+                            name: 'Position',
+                            content: pos_template,
+                            size: 'minmax(9rem, auto)',
+                        },
+                        {
+                            key: 'size',
+                            name: 'Size',
+                            content: size_template,
+                            size: 'minmax(9.5rem, auto)',
+                        },
+                        {
+                            key: 'accessible',
+                            name: 'Accessible',
+                            content: accessible_template,
+                            size: '8rem',
+                        },
+                        {
+                            key: 'bookable',
+                            name: 'Bookable',
+                            content: bool_template,
+                            size: '7rem',
+                        },
+                        {
+                            key: 'actions',
+                            name: ' ',
+                            content: locker_action_template,
+                            sortable: false,
+                            size: '3rem',
+                        },
+                    ]"
+                    [filter]="search()"
+                    [empty_message]="'APP.CONCIERGE.LOCKERS_EMPTY' | translate"
+                />
+            </div>
+            <!-- Name and email on one line. A click copies the email. -->
             <ng-template #assigned_template let-row="row" let-data="data">
-                @if (!data) {
-                    <div class="p-4 opacity-70">
-                        {{ 'APP.CONCIERGE.UNASSIGNED' | translate }}
-                    </div>
-                }
                 @if (data) {
                     <button
-                        class="px-4 py-2 text-left leading-tight"
+                        type="button"
+                        class="flex w-full min-w-0 items-baseline gap-2 px-3 py-1 text-left"
                         (click)="copyToClipboard(data, 'assigned')"
                     >
-                        <div class="">{{ row.assigned_name || data }}</div>
+                        <span class="truncate">
+                            {{ row.assigned_name || data }}
+                        </span>
                         @if (row.assigned_name) {
-                            <div class="font-mono text-[0.625rem] opacity-70">
+                            <span
+                                class="min-w-0 flex-1 truncate text-xs opacity-60"
+                                [title]="data"
+                            >
                                 {{ data }}
-                            </div>
+                            </span>
                         }
                     </button>
+                } @else {
+                    <span class="min-w-0 truncate px-3 opacity-60">
+                        {{ 'APP.CONCIERGE.UNASSIGNED' | translate }}
+                    </span>
                 }
             </ng-template>
+            <!-- The table has no header, so the values carry their labels -->
             <ng-template #pos_template let-data="data">
-                <div class="flex w-full space-x-2 p-2">
-                    <div class="flex flex-col">
-                        <div class="text-xs opacity-70">
-                            {{ 'COMMON.COLUMN' | translate }}
-                        </div>
-                        <div
-                            class="bg-base-200 w-12 rounded-sm px-2 py-1 text-center"
-                        >
-                            {{ data[0] + 1 }}u
-                        </div>
-                    </div>
-                    <div class="flex flex-col">
-                        <div class="text-xs opacity-70">
-                            {{ 'COMMON.ROW' | translate }}
-                        </div>
-                        <div
-                            class="bg-base-200 w-12 rounded-sm px-2 py-1 text-center"
-                        >
-                            {{ data[1] + 1 }}u
-                        </div>
-                    </div>
-                </div>
+                <span class="px-3 whitespace-nowrap tabular-nums">
+                    <span class="text-xs opacity-60">
+                        {{ 'COMMON.COLUMN' | translate }}
+                    </span>
+                    {{ data[0] + 1 }}u
+                    <span class="ml-2 text-xs opacity-60">
+                        {{ 'COMMON.ROW' | translate }}
+                    </span>
+                    {{ data[1] + 1 }}u
+                </span>
             </ng-template>
             <ng-template #size_template let-data="data">
-                <div class="flex w-full space-x-2 p-2">
-                    <div class="flex flex-col">
-                        <div class="text-xs opacity-70">
-                            {{ 'COMMON.WIDTH' | translate }}
-                        </div>
-                        <div
-                            class="bg-base-200 w-12 rounded-sm px-2 py-1 text-center"
-                        >
-                            {{ data[0] }}u
-                        </div>
-                    </div>
-                    <div class="flex flex-col">
-                        <div class="text-xs opacity-70">
-                            {{ 'COMMON.HEIGHT' | translate }}
-                        </div>
-                        <div
-                            class="bg-base-200 w-12 rounded-sm px-2 py-1 text-center"
-                        >
-                            {{ data[1] }}u
-                        </div>
-                    </div>
-                </div>
+                <span class="px-3 whitespace-nowrap tabular-nums">
+                    <span class="text-xs opacity-60">
+                        {{ 'COMMON.WIDTH' | translate }}
+                    </span>
+                    {{ data[0] }}u
+                    <span class="ml-2 text-xs opacity-60">
+                        {{ 'COMMON.HEIGHT' | translate }}
+                    </span>
+                    {{ data[1] }}u
+                </span>
             </ng-template>
             <ng-template #accessible_template let-data="data">
-                <div class="flex w-full items-center justify-center p-2">
-                    @if (data) {
-                        <div
-                            class="bg-info text-info-content flex h-8 w-8 items-center justify-center rounded-sm"
+                @if (data) {
+                    <div class="px-2">
+                        <span
+                            status-chip
+                            [style.--chip]="'var(--info)'"
                             [appTooltip]="
                                 'APP.CONCIERGE.LOCKERS_ACCESSIBLE_INFO'
                                     | translate
                             "
                         >
-                            <icon
-                                class="text-2xl"
-                                [label]="
-                                    'APP.CONCIERGE.LOCKERS_ACCESSIBLE_INFO'
-                                        | translate
-                                "
-                                >accessible</icon
-                            >
-                        </div>
-                    }
-                </div>
+                            <icon aria-hidden="true">accessible</icon>
+                            {{ 'APP.CONCIERGE.LOCKERS_ACCESSIBLE' | translate }}
+                        </span>
+                    </div>
+                }
             </ng-template>
             <ng-template #bool_template let-data="data">
                 @if (data) {
-                    <div
-                        class="bg-success text-success-content mx-auto flex h-8 w-8 items-center justify-center rounded-sm text-2xl"
-                        [appTooltip]="'COMMON.BOOKABLE' | translate"
-                    >
-                        <icon [label]="'COMMON.YES' | translate">done</icon>
+                    <div class="px-2">
+                        <span status-chip [style.--chip]="'var(--success)'">
+                            <span dot aria-hidden="true"></span>
+                            {{ 'COMMON.BOOKABLE' | translate }}
+                        </span>
                     </div>
                 }
             </ng-template>
             <ng-template #locker_action_template let-row="row">
-                <div
-                    class="flex w-full items-center justify-end space-x-2 px-2"
-                >
+                <div row-actions>
                     <button
                         icon
                         default
                         ripple
+                        class="text-[0.8rem]"
                         [cdkMenuTriggerFor]="locker_menu"
                         [attr.aria-label]="'COMMON.MORE_OPTIONS' | translate"
                     >
-                        <icon>more_vert</icon>
+                        <icon class="text-[1.5em]">more_vert</icon>
                     </button>
                 </div>
                 <ng-template #locker_menu
@@ -370,6 +392,7 @@ import { LockerStateService } from './locker-state.service';
         `,
     ],
     imports: [
+        NgTemplateOutlet,
         CdkMenu,
         CdkMenuItem,
         CdkMenuTrigger,
@@ -384,7 +407,10 @@ export class LockerListComponent extends AsyncHandler {
     private _state = inject(LockerStateService);
     private _clipboard = inject(Clipboard);
 
+    /** Banks that show their lockers, by bank `id`. The table's row expander sets it. */
     public readonly show_children = signal<Record<string, boolean>>({});
+    /** Only banks with lockers get a row expander */
+    public readonly hasLockers = (bank: LockerBank) => !!bank.lockers?.length;
     public readonly locker_banks = this._state.filtered_banks;
     public readonly loading = this._state.loading;
     public readonly search = this._state.search;
@@ -400,13 +426,6 @@ export class LockerListComponent extends AsyncHandler {
 
     public get has_driver() {
         return this._state.has_driver;
-    }
-
-    public toggleChildren(id: string) {
-        this.show_children.update((state) => ({
-            ...state,
-            [id]: !state[id],
-        }));
     }
 
     public copyToClipboard(id: string, type?: string) {

@@ -1,5 +1,6 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { AsyncHandler, Booking, i18n, notifySuccess } from '@placeos/common';
 import {
@@ -14,145 +15,163 @@ import { ParkingStateService } from './parking-state.service';
 @Component({
     selector: 'parking-space-list',
     template: `
-        <div class="w-fit min-w-full px-8">
+        <!-- The page scroller scrolls the table on both axes -->
+        <div class="px-8">
             <app-progress-bar
                 [class.opacity-0]="!loading().includes('spaces')"
                 class="w-full transition-opacity duration-(--motion-fast)"
             />
             <simple-table
-                class="block min-w-220 text-sm"
+                class="text-sm"
                 [data]="spaces()"
                 [columns]="[
                     {
                         key: 'identifier',
                         name: 'APP.CONCIERGE.PARKING_BAY' | translate,
                         content: name_template,
+                        size: 'minmax(9rem, 1.2fr)',
+                        sticky: 'start',
                     },
                     {
                         key: 'assigned_to',
                         name: 'Assigned',
                         content: assigned_template,
+                        size: 'minmax(12rem, 1.6fr)',
                     },
                     {
                         key: 'features',
                         name: 'COMMON.FEATURES' | translate,
                         content: item_list_template,
+                        size: 'minmax(9rem, 1.4fr)',
                     },
-                    { key: 'notes', name: 'FORM.NOTES' | translate },
+                    {
+                        key: 'notes',
+                        name: 'FORM.NOTES' | translate,
+                        size: 'minmax(8rem, 1.4fr)',
+                        priority: 1,
+                    },
                     {
                         key: 'bookable',
                         name: 'COMMON.BOOKABLE' | translate,
                         content: bookable_template,
-                        size: '5.5rem',
+                        size: '7rem',
                     },
                     {
                         key: 'status',
                         name: 'COMMON.STATUS' | translate,
                         content: status_template,
                         sortable: false,
-                        size: '4.5rem',
+                        size: '7.5rem',
                     },
                     {
                         key: 'actions',
                         name: ' ',
                         content: action_template,
                         sortable: false,
-                        size: '6rem',
+                        size: '5.5rem',
+                        sticky: 'end',
                     },
                 ]"
                 [filter]="options().search"
                 [sortable]="true"
             />
+            <!-- Dash for a cell without a value, like the table's own empty cells -->
+            <ng-template #empty>
+                <span class="px-3 opacity-50">
+                    <span aria-hidden="true">&mdash;</span>
+                    <span class="sr-only">
+                        {{ 'COMMON.EMPTY' | translate }}
+                    </span>
+                </span>
+            </ng-template>
             <ng-template #status_template let-row="row">
-                <div
-                    class="mx-auto flex h-8 w-8 items-center justify-center rounded-sm"
-                    [class.bg-warning]="
-                        !space_status()[row.id]?.includes('free') &&
-                        !space_status()[row.id]?.includes('busy')
-                    "
-                    [class.text-warning-content]="
-                        !space_status()[row.id]?.includes('free') &&
-                        !space_status()[row.id]?.includes('busy')
-                    "
-                    [class.bg-success]="
-                        space_status()[row.id]?.includes('free')
-                    "
-                    [class.text-success-content]="
-                        space_status()[row.id]?.includes('free')
-                    "
-                    [class.bg-error]="space_status()[row.id]?.includes('busy')"
-                    [class.text-error-content]="
-                        space_status()[row.id]?.includes('busy')
-                    "
-                    [appTooltip]="
-                        statusTooltip(space_status()[row.id]) | translate
-                    "
-                    appTooltipPosition="left"
-                >
-                    <icon
-                        class="text-2xl"
-                        [label]="
-                            statusTooltip(space_status()[row.id]) | translate
-                        "
+                @let status = space_status()[row.id];
+                @let chip = statusChip(status);
+                <div class="px-2">
+                    <span
+                        status-chip
+                        [style.--chip]="chip.color"
+                        [appTooltip]="statusTooltip(status) | translate"
+                        appTooltipPosition="left"
                     >
-                        {{
-                            space_status()[row.id]?.includes('assigned')
-                                ? 'person'
-                                : space_status()[row.id]?.includes('reuse')
-                                  ? 'event_available'
-                                  : 'question_mark'
-                        }}
-                    </icon>
+                        @if (chip.icon) {
+                            <icon aria-hidden="true">{{ chip.icon }}</icon>
+                        } @else {
+                            <span dot aria-hidden="true"></span>
+                        }
+                        {{ chip.label | translate }}
+                        <span class="sr-only">
+                            {{ statusTooltip(status) | translate }}
+                        </span>
+                    </span>
                 </div>
             </ng-template>
+            <!-- Name and map ID on one line. A click copies the space ID. -->
             <ng-template #name_template let-row="row" let-data="data">
                 <button
-                    class="px-4 py-2 text-left leading-tight"
+                    type="button"
+                    class="flex w-full min-w-0 items-baseline gap-2 px-3 py-1 text-left"
                     (click)="copyToClipboard(row.id)"
                 >
-                    <div class="">{{ data }}</div>
-                    <div class="font-mono text-[0.625rem] opacity-70">
+                    <span class="truncate">{{ data }}</span>
+                    <span
+                        class="min-w-0 flex-1 truncate font-mono text-xs opacity-60"
+                        [title]="row.map_id || row.id"
+                    >
                         {{ row.map_id || row.id }}
-                    </div>
+                    </span>
                 </button>
             </ng-template>
+            <!-- Name and email on one line. A click copies the email. -->
             <ng-template #assigned_template let-row="row" let-data="data">
-                @if (!data) {
-                    <div class="p-4 opacity-70">
-                        {{ 'APP.CONCIERGE.UNASSIGNED' | translate }}
-                    </div>
-                }
                 @if (data) {
                     <button
-                        class="px-4 py-2 text-left leading-tight"
+                        type="button"
+                        class="flex w-full min-w-0 items-baseline gap-2 px-3 py-1 text-left"
                         (click)="copyToClipboard(data, 'assigned')"
                     >
-                        <div class="">{{ row.assigned_name || data }}</div>
+                        <span class="truncate">
+                            {{ row.assigned_name || data }}
+                        </span>
                         @if (row.assigned_name) {
-                            <div class="font-mono text-[0.625rem] opacity-70">
+                            <span
+                                class="min-w-0 flex-1 truncate text-xs opacity-60"
+                                [title]="data"
+                            >
                                 {{ data }}
-                            </div>
+                            </span>
                         }
                     </button>
+                } @else {
+                    <span class="min-w-0 truncate px-3 opacity-60">
+                        {{ 'APP.CONCIERGE.UNASSIGNED' | translate }}
+                    </span>
                 }
             </ng-template>
+            <!-- Tags on one line. The full list shows on hover. -->
             <ng-template #item_list_template let-data="data">
-                <div class="flex flex-wrap p-2">
-                    @for (item of data; track item) {
-                        <span
-                            class="bg-info text-info-content m-1 rounded-2xl px-2 py-1 font-mono text-xs"
-                        >
-                            {{ item }}
-                        </span>
-                    }
-                </div>
+                @if (data?.length) {
+                    <div
+                        class="flex min-w-0 gap-1 overflow-hidden px-3"
+                        [title]="data.join(', ')"
+                    >
+                        @for (item of data; track item) {
+                            <span status-chip [style.--chip]="'var(--info)'">
+                                {{ item }}
+                            </span>
+                        }
+                    </div>
+                } @else {
+                    <ng-container *ngTemplateOutlet="empty" />
+                }
             </ng-template>
             <ng-template #action_template let-row="row">
-                <div class="mx-auto flex items-center gap-2">
+                <div row-actions>
                     <button
                         icon
                         default
                         ripple
+                        class="text-[0.8rem]"
                         (click)="editSpace(row)"
                         [appTooltip]="
                             'APP.CONCIERGE.PARKING_SPACE_EDIT' | translate
@@ -161,13 +180,14 @@ import { ParkingStateService } from './parking-state.service';
                             'APP.CONCIERGE.PARKING_SPACE_EDIT' | translate
                         "
                     >
-                        <icon>edit</icon>
+                        <icon class="text-[1.5em]">edit</icon>
                     </button>
                     <button
                         icon
                         default
                         ripple
                         error
+                        class="text-[0.8rem]"
                         [appTooltip]="
                             'APP.CONCIERGE.PARKING_SPACE_REMOVE' | translate
                         "
@@ -176,27 +196,26 @@ import { ParkingStateService } from './parking-state.service';
                             'APP.CONCIERGE.PARKING_SPACE_REMOVE' | translate
                         "
                     >
-                        <icon>delete</icon>
+                        <icon class="text-[1.5em]">delete</icon>
                     </button>
                 </div>
             </ng-template>
             <ng-template #bookable_template let-row="row">
-                <div
-                    class="mx-auto flex h-8 w-8 items-center justify-center rounded-sm"
-                    [class.bg-success]="row.bookable"
-                    [class.text-success-content]="row.bookable"
-                    [class.bg-base-300]="!row.bookable"
-                    [class.text-base-content]="!row.bookable"
-                >
-                    <icon
-                        class="text-2xl"
-                        [label]="
-                            (row.bookable ? 'COMMON.YES' : 'COMMON.NO')
-                                | translate
+                <div class="px-2">
+                    <span
+                        status-chip
+                        [style.--chip]="
+                            row.bookable
+                                ? 'var(--success)'
+                                : 'var(--base-content)'
                         "
                     >
-                        {{ row.bookable ? 'done' : 'close' }}
-                    </icon>
+                        <span dot aria-hidden="true"></span>
+                        {{
+                            (row.bookable ? 'COMMON.YES' : 'COMMON.NO')
+                                | translate
+                        }}
+                    </span>
                 </div>
             </ng-template>
             <div class="h-20 w-full"></div>
@@ -204,6 +223,7 @@ import { ParkingStateService } from './parking-state.service';
     `,
     styles: [],
     imports: [
+        NgTemplateOutlet,
         ProgressBarComponent,
         IconComponent,
         TooltipDirective,
@@ -273,6 +293,39 @@ export class ParkingSpaceListComponent extends AsyncHandler {
                         : 'APP.CONCIERGE.PARKING_COPIED_ID',
                 ),
             );
+    }
+
+    /**
+     * Label, colour and icon of the status chip of a space. Assigned spaces
+     * show a person, and spaces used by someone other than the assigned
+     * user show a booking icon. A space without a status keeps the warning
+     * colour and a question mark.
+     */
+    public statusChip(status: string | undefined): {
+        label: string;
+        color: string;
+        icon: string;
+    } {
+        const icon = status?.includes('assigned')
+            ? 'person'
+            : status?.includes('reuse')
+              ? 'event_available'
+              : '';
+        if (status?.includes('busy')) {
+            return { label: 'COMMON.STATUS_BUSY', color: 'var(--error)', icon };
+        }
+        if (status?.includes('free')) {
+            return {
+                label: 'COMMON.STATUS_FREE',
+                color: 'var(--success)',
+                icon,
+            };
+        }
+        return {
+            label: 'COMMON.STATUS_FREE',
+            color: 'var(--warn)',
+            icon: 'question_mark',
+        };
     }
 
     public statusTooltip(status: string) {

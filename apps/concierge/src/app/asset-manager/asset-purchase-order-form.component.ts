@@ -173,27 +173,36 @@ import { AssetManagerStateService } from './asset-manager-state.service';
                     </h3>
                 }
                 @if (item()?.id) {
-                    <simple-table
-                        class="block w-full text-sm"
-                        [data]="asset_list()"
-                        [columns]="[
-                            { key: 'name', name: 'FORM.NAME' | translate },
-                            {
-                                key: 'identifier',
-                                name: 'FORM.DISPLAY_NAME' | translate,
-                            },
-                            {
-                                key: 'serial_number',
-                                name:
-                                    'APP.CONCIERGE.ASSETS_ITEM_ASSET_SERIAL'
-                                    | translate,
-                            },
-                        ]"
-                        [empty_message]="
-                            'APP.CONCIERGE.ASSETS_PURCHASE_ASSETS_EMPTY'
-                                | translate
-                        "
-                    ></simple-table>
+                    <!-- Narrow screens scroll the table, not the form -->
+                    <div class="min-w-0 overflow-x-auto">
+                        <simple-table
+                            class="text-sm"
+                            [data]="asset_list()"
+                            [columns]="[
+                                {
+                                    key: 'name',
+                                    name: 'FORM.NAME' | translate,
+                                    size: 'minmax(8rem, 1fr)',
+                                },
+                                {
+                                    key: 'identifier',
+                                    name: 'FORM.DISPLAY_NAME' | translate,
+                                    size: 'minmax(8rem, 1fr)',
+                                },
+                                {
+                                    key: 'serial_number',
+                                    name:
+                                        'APP.CONCIERGE.ASSETS_ITEM_ASSET_SERIAL'
+                                        | translate,
+                                    size: 'minmax(8rem, 1fr)',
+                                },
+                            ]"
+                            [empty_message]="
+                                'APP.CONCIERGE.ASSETS_PURCHASE_ASSETS_EMPTY'
+                                    | translate
+                            "
+                        ></simple-table>
+                    </div>
                 }
             </form>
         </fullscreen-modal-shell>

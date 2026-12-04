@@ -48,9 +48,9 @@ describe('ParkingSpaceListComponent', () => {
     });
 
     it('should show parking space features like desk features', () => {
-        const feature = spectator.query('span.bg-info');
+        const list = '[title="EV Charger, Covered"] [status-chip]';
 
-        expect(feature).toHaveText('EV Charger');
-        expect(spectator.queryAll('span.bg-info')).toHaveLength(2);
+        expect(spectator.query(list)).toHaveText('EV Charger');
+        expect(spectator.queryAll(list)).toHaveLength(2);
     });
 });

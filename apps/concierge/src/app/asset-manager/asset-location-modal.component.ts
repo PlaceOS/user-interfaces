@@ -13,7 +13,7 @@ import {
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { SpacePipe } from '@placeos/events';
 import { AssetManagerStateService } from './asset-manager-state.service';
-import { SplitJoinPipe } from './split-join.pipe';
+import { trackingChip } from './asset-request-list.component';
 
 @Component({
     selector: 'asset-location-modal',
@@ -37,25 +37,36 @@ import { SplitJoinPipe } from './split-join.pipe';
                 <input placeholder="Search..." />
             </app-form-field>
             <div class="flex w-[90vw] items-center space-x-4 text-sm">
+                <!-- The frame border holds the table, and the frame scrolls -->
                 <div
-                    class="border-base-200 bg-base-200 h-[60vh] w-1/2 flex-1 overflow-auto border"
+                    class="border-base-200 bg-base-200 h-[60vh] w-1/2 min-w-0 flex-1 overflow-auto border"
                 >
                     <simple-table
-                        class="block w-full"
+                        [bordered]="false"
                         [data]="requests()"
                         [columns]="[
                             {
                                 key: 'zone',
                                 name: 'Level',
                                 content: level_template,
+                                size: 'minmax(7rem, auto)',
                             },
-                            { key: 'description', name: 'Space' },
+                            {
+                                key: 'description',
+                                name: 'Space',
+                                size: 'minmax(8rem, auto)',
+                            },
                             {
                                 key: 'tracking',
                                 name: 'Tracking',
                                 content: tracking_template,
+                                size: 'minmax(9rem, auto)',
                             },
-                            { key: 'user_name', name: 'Requestee' },
+                            {
+                                key: 'user_name',
+                                name: 'Requestee',
+                                size: 'minmax(8rem, auto)',
+                            },
                         ]"
                         [sortable]="true"
                         empty_message="No requested assets for this product"
@@ -93,26 +104,32 @@ import { SplitJoinPipe } from './split-join.pipe';
             </div>
         </div>
         <ng-template #level_template let-data="data">
-            <div class="p-4">
-                {{ level(data)?.display_name || 'N/A' }}
-            </div>
+            @let name = level(data)?.display_name;
+            @if (name) {
+                <span class="truncate px-3">{{ name }}</span>
+            } @else {
+                <span class="px-3 opacity-50">
+                    <span aria-hidden="true">&mdash;</span>
+                    <span class="sr-only">{{
+                        'COMMON.EMPTY' | translate
+                    }}</span>
+                </span>
+            }
         </ng-template>
         <ng-template #tracking_template let-row="row">
-            <div class="px-4 py-2">
+            @let chip = trackingChip(row.extension_data?.tracking);
+            <div class="min-w-0 px-2">
                 <button
-                    ripple
-                    class="flex w-full items-center rounded-sm bg-none px-2 py-1 text-left"
+                    type="button"
+                    status-chip
+                    class="capitalize"
+                    [style.--chip]="chip.color"
                     [cdkMenuTriggerFor]="tracking_menu"
-                    (click)="$event.stopPropagation()"
                     [disabled]="loading()[row.id]"
                 >
-                    <div class="min-w-32 flex-1 capitalize">
-                        {{
-                            (row.extension_data?.tracking | splitjoin) ||
-                                'In Storage'
-                        }}
-                    </div>
-                    <icon class="text-2xl">expand_more</icon>
+                    <span dot aria-hidden="true"></span>
+                    {{ chip.label | translate }}
+                    <icon chevron aria-hidden="true">expand_more</icon>
                 </button>
             </div>
             <ng-template #tracking_menu
@@ -155,7 +172,6 @@ import { SplitJoinPipe } from './split-join.pipe';
         CdkMenuItem,
         CdkMenuTrigger,
         IconComponent,
-        SplitJoinPipe,
         InteractiveMapComponent,
         SimpleTableComponent,
         FormFieldComponent,
@@ -176,6 +192,7 @@ export class AssetLocationModalComponent {
     public readonly selected_feature = signal<any[]>([]);
 
     public readonly loading = signal<Record<string, boolean>>({});
+    public readonly trackingChip = trackingChip;
 
     public async updateFeatures() {
         const selected = this.selected();

@@ -25,37 +25,45 @@ interface QR_Codes {
 @Component({
     selector: 'poi-list',
     template: `
+        <!-- One element scrolls the table both ways, so the header and pinned columns stay in view -->
         <div class="absolute inset-0 overflow-auto px-8">
             <simple-table
-                class="block min-w-3xl text-sm"
+                class="text-sm"
                 [data]="features()"
                 empty_message="No Points of Interest found."
                 [columns]="[
-                    { key: 'name', name: 'FORM.NAME' | translate },
+                    {
+                        key: 'name',
+                        name: 'FORM.NAME' | translate,
+                        size: 'minmax(10rem, 2fr)',
+                        sticky: 'start',
+                    },
                     {
                         key: 'level_id',
                         name: 'RESOURCE.LEVEL' | translate,
                         content: level_template,
-                        size: '12rem',
+                        size: 'minmax(8rem, 1fr)',
                         sortable: false,
                     },
                     {
                         key: 'location',
                         name: 'COMMON.LOCATION' | translate,
-                        size: '10rem',
+                        size: 'minmax(8rem, 1fr)',
+                        priority: 1,
                     },
                     {
                         key: 'can_search',
                         name: 'APP.CONCIERGE.POI_SEARCHABLE' | translate,
-                        size: '7rem',
                         content: bool_template,
+                        size: '7rem',
                     },
                     {
                         key: 'actions',
                         name: ' ',
                         content: action_template,
-                        size: '9rem',
+                        size: '7.75rem',
                         sortable: false,
+                        sticky: 'end',
                     },
                 ]"
                 [sortable]="true"
@@ -63,26 +71,47 @@ interface QR_Codes {
             <div class="h-12 w-full"></div>
         </div>
         <ng-template #level_template let-row="row">
-            <div class="p-4">
-                {{ (row.level_id | level)?.display_name || 'Unknown' }}
-            </div>
-        </ng-template>
-        <ng-template #bool_template let-data="data">
-            @if (data) {
-                <div
-                    class="bg-success text-success-content mx-auto flex h-8 w-8 items-center justify-center rounded-sm text-2xl"
-                >
-                    <icon [label]="'COMMON.YES' | translate">done</icon>
-                </div>
+            @let level = row.level_id | level;
+            @if (level) {
+                <span class="min-w-0 truncate px-3">
+                    {{ level.display_name || level.name }}
+                </span>
+            } @else {
+                <span class="px-3 opacity-50">
+                    <span aria-hidden="true">&mdash;</span>
+                    <span class="sr-only">{{
+                        'COMMON.EMPTY' | translate
+                    }}</span>
+                </span>
             }
         </ng-template>
+        <ng-template #bool_template let-data="data">
+            <div class="px-2">
+                @if (data) {
+                    <span status-chip [style.--chip]="'var(--success)'">
+                        <icon aria-hidden="true" class="filled"
+                            >check_circle</icon
+                        >
+                        {{ 'COMMON.YES' | translate }}
+                    </span>
+                } @else {
+                    <span status-chip [style.--chip]="'var(--base-content)'">
+                        {{ 'COMMON.NO' | translate }}
+                    </span>
+                }
+            </div>
+        </ng-template>
         <ng-template #action_template let-row="row">
-            <div class="mx-auto flex gap-2 p-2">
-                <div [appTooltip]="'APP.CONCIERGE.POI_PRIVATE_QR' | translate">
+            <div row-actions>
+                <div
+                    class="flex"
+                    [appTooltip]="'APP.CONCIERGE.POI_PRIVATE_QR' | translate"
+                >
                     <button
                         icon
                         default
                         ripple
+                        class="text-[0.8rem]"
                         customTooltip
                         [content]="qr_menu"
                         [data]="{
@@ -94,14 +123,18 @@ interface QR_Codes {
                         "
                         (click)="loadQrCode(row)"
                     >
-                        <icon>qr_code_2</icon>
+                        <icon class="text-[1.5em]">qr_code_2</icon>
                     </button>
                 </div>
-                <div [appTooltip]="'APP.CONCIERGE.POI_PUBLIC_QR' | translate">
+                <div
+                    class="flex"
+                    [appTooltip]="'APP.CONCIERGE.POI_PUBLIC_QR' | translate"
+                >
                     <button
                         icon
                         default
                         ripple
+                        class="text-[0.8rem]"
                         customTooltip
                         [disabled]="!row.short_link_id"
                         [data]="{
@@ -114,7 +147,7 @@ interface QR_Codes {
                         "
                         (click)="loadPublicQrCode(row)"
                     >
-                        <icon>qr_code</icon>
+                        <icon class="text-[1.5em]">qr_code</icon>
                     </button>
                 </div>
                 <ng-template #qr_menu let-qr="qr" let-item="item">
@@ -154,10 +187,11 @@ interface QR_Codes {
                     icon
                     default
                     ripple
+                    class="text-[0.8rem]"
                     [cdkMenuTriggerFor]="menu"
                     [attr.aria-label]="'COMMON.MORE_OPTIONS' | translate"
                 >
-                    <icon>more_vert</icon>
+                    <icon class="text-[1.5em]">more_vert</icon>
                 </button>
                 <ng-template #menu
                     ><div cdkMenu>

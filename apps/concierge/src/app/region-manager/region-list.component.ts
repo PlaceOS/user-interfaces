@@ -15,55 +15,68 @@ import {
 @Component({
     selector: 'region-list',
     template: `
-        <div class="absolute inset-0 overflow-auto px-8">
-            <simple-table
-                class="block min-w-lg text-sm"
-                [data]="regions()"
-                [empty_message]="'APP.CONCIERGE.REGIONS_EMPTY' | translate"
-                [columns]="[
-                    {
-                        key: 'display_name',
-                        name: 'APP.CONCIERGE.REGIONS_NAME' | translate,
-                        content: name_template,
-                    },
-                    {
-                        key: 'building_count',
-                        name: 'APP.CONCIERGE.REGIONS_BUILDINGS' | translate,
-                        size: '8rem',
-                    },
-                    {
-                        key: 'actions',
-                        name: ' ',
-                        content: action_template,
-                        size: '3.5rem',
-                        sortable: false,
-                    },
-                ]"
-                [sortable]="true"
-            ></simple-table>
-            <div class="h-20 w-full"></div>
+        <!-- One element scrolls both ways, so the header and the pinned
+             actions stay in view. Padding is on the inner block, because
+             pinned columns stop at the padding edge of the scroller. -->
+        <div class="absolute inset-0 overflow-auto">
+            <div class="px-8">
+                <simple-table
+                    class="text-sm"
+                    [data]="regions()"
+                    [empty_message]="'APP.CONCIERGE.REGIONS_EMPTY' | translate"
+                    [columns]="[
+                        {
+                            key: 'display_name',
+                            name: 'APP.CONCIERGE.REGIONS_NAME' | translate,
+                            content: name_template,
+                            size: 'minmax(14rem, 1fr)',
+                        },
+                        {
+                            key: 'building_count',
+                            name: 'APP.CONCIERGE.REGIONS_BUILDINGS' | translate,
+                            size: '7rem',
+                            align: 'end',
+                        },
+                        {
+                            key: 'actions',
+                            name: ' ',
+                            content: action_template,
+                            size: '3rem',
+                            sortable: false,
+                            sticky: 'end',
+                        },
+                    ]"
+                    [sortable]="true"
+                ></simple-table>
+                <div class="h-20 w-full"></div>
+            </div>
         </div>
+        <!-- Name and ID on one line. Click to copy the ID. -->
         <ng-template #name_template let-row="row" let-data="data">
             <button
-                class="px-4 py-2 text-left leading-tight"
+                type="button"
+                class="flex min-w-0 items-baseline gap-2 px-3 text-left"
                 (click)="copyToClipboard(row.id)"
             >
-                <div class="">{{ data }}</div>
-                <div class="font-mono text-[0.625rem] opacity-70">
+                <span class="truncate">{{ data }}</span>
+                <span
+                    class="min-w-0 flex-1 truncate font-mono text-xs opacity-60"
+                >
                     {{ row.id }}
-                </div>
+                </span>
             </button>
         </ng-template>
         <ng-template #action_template let-row="row">
-            <div class="flex w-full justify-end space-x-2 p-1">
+            <div row-actions>
                 <button
                     icon
                     default
                     ripple
+                    class="text-[0.8rem]"
                     [cdkMenuTriggerFor]="menu"
                     [attr.aria-label]="'COMMON.MORE_OPTIONS' | translate"
                 >
-                    <icon>more_vert</icon>
+                    <icon class="text-[1.5em]">more_vert</icon>
                 </button>
                 <ng-template #menu
                     ><div cdkMenu>

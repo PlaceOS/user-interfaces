@@ -14,75 +14,103 @@ import {
 @Component({
     selector: 'building-list',
     template: `
-        <div class="absolute inset-0 overflow-auto px-8">
-            <simple-table
-                class="block w-full min-w-248 text-sm"
-                [data]="buildings()"
-                [empty_message]="'APP.CONCIERGE.BUILDINGS_EMPTY' | translate"
-                [columns]="[
-                    {
-                        key: 'display_name',
-                        name: 'APP.CONCIERGE.BUILDINGS_NAME' | translate,
-                        content: name_template,
-                    },
-                    {
-                        key: 'location',
-                        name: 'Location',
-                        size: '13.5rem',
-                    },
-                    {
-                        key: 'timezone',
-                        name: 'COMMON.TIMEZONE' | translate,
-                        size: '12rem',
-                        content: timezone_template,
-                    },
-                    {
-                        key: 'region',
-                        name: 'RESOURCE.REGION' | translate,
-                        size: '11rem',
-                        sortable: false,
-                    },
-                    {
-                        key: 'level_count',
-                        name: 'APP.CONCIERGE.BUILDINGS_LEVELS' | translate,
-                        size: '5.5rem',
-                    },
-                    {
-                        key: 'actions',
-                        name: ' ',
-                        content: action_template,
-                        size: '3.25rem',
-                        sortable: false,
-                    },
-                ]"
-                [sortable]="true"
-            ></simple-table>
-            <div class="h-20 w-full"></div>
+        <!-- One element scrolls both ways, so the header and the pinned
+             columns stay in view. Padding is on the inner block, because
+             pinned columns stop at the padding edge of the scroller. -->
+        <div class="absolute inset-0 overflow-auto">
+            <div class="px-8">
+                <simple-table
+                    class="text-sm"
+                    [data]="buildings()"
+                    [empty_message]="
+                        'APP.CONCIERGE.BUILDINGS_EMPTY' | translate
+                    "
+                    [columns]="[
+                        {
+                            key: 'display_name',
+                            name: 'APP.CONCIERGE.BUILDINGS_NAME' | translate,
+                            content: name_template,
+                            size: 'minmax(14rem, 1.5fr)',
+                            sticky: 'start',
+                        },
+                        {
+                            key: 'location',
+                            name: 'Location',
+                            size: 'minmax(10rem, 1fr)',
+                        },
+                        {
+                            key: 'timezone',
+                            name: 'COMMON.TIMEZONE' | translate,
+                            content: timezone_template,
+                            size: 'minmax(10rem, 1fr)',
+                            priority: 1,
+                        },
+                        {
+                            key: 'region',
+                            name: 'RESOURCE.REGION' | translate,
+                            size: 'minmax(8rem, 1fr)',
+                            sortable: false,
+                        },
+                        {
+                            key: 'level_count',
+                            name: 'APP.CONCIERGE.BUILDINGS_LEVELS' | translate,
+                            size: '6rem',
+                            align: 'end',
+                        },
+                        {
+                            key: 'actions',
+                            name: ' ',
+                            content: action_template,
+                            size: '3rem',
+                            sortable: false,
+                            sticky: 'end',
+                        },
+                    ]"
+                    [sortable]="true"
+                ></simple-table>
+                <div class="h-20 w-full"></div>
+            </div>
         </div>
+        <!-- Name and ID on one line. Click to copy the ID. -->
         <ng-template #name_template let-row="row" let-data="data">
             <button
-                class="px-4 py-2 text-left leading-tight"
+                type="button"
+                class="flex min-w-0 items-baseline gap-2 px-3 text-left"
                 (click)="copyToClipboard(row.id)"
             >
-                <div class="">{{ data }}</div>
-                <div class="font-mono text-[0.625rem] opacity-70">
+                <span class="truncate">{{ data }}</span>
+                <span
+                    class="min-w-0 flex-1 truncate font-mono text-xs opacity-60"
+                >
                     {{ row.id }}
-                </div>
+                </span>
             </button>
         </ng-template>
         <ng-template #timezone_template let-data="data">
-            <div class="p-4 font-mono text-xs">{{ data }}</div>
+            @if (data) {
+                <span class="truncate px-3 font-mono text-xs" [title]="data">
+                    {{ data }}
+                </span>
+            } @else {
+                <span class="px-3 opacity-50">
+                    <span aria-hidden="true">&mdash;</span>
+                    <span class="sr-only">{{
+                        'COMMON.EMPTY' | translate
+                    }}</span>
+                </span>
+            }
         </ng-template>
         <ng-template #action_template let-row="row">
-            <div class="mx-auto flex items-center p-2">
+            <div row-actions>
                 <button
                     icon
                     default
                     ripple
+                    class="text-[0.8rem]"
                     [cdkMenuTriggerFor]="menu"
                     [attr.aria-label]="'COMMON.MORE_OPTIONS' | translate"
                 >
-                    <icon>more_vert</icon>
+                    <icon class="text-[1.5em]">more_vert</icon>
                 </button>
                 <ng-template #menu
                     ><div cdkMenu>

@@ -1,5 +1,6 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { i18n, notifySuccess, SettingsService } from '@placeos/common';
 import {
@@ -14,12 +15,13 @@ import { RoomManagementService } from './room-management.service';
 @Component({
     selector: 'room-list',
     template: `
-        <div class="absolute inset-0 overflow-hidden px-8">
+        <div class="absolute inset-0 overflow-hidden">
+            <!-- The table is the scroll container for both axes (virtual scroll).
+                 Margin, not padding: pinned columns stop at the padding edge. -->
             <simple-table
                 [error]="load_error()"
                 (retry)="retryLoad()"
-                class="block text-sm"
-                min_width="72rem"
+                class="mx-8 block min-w-0 text-sm"
                 [data]="rooms()"
                 [virtual_scroll]="true"
                 empty_message="No rooms for selected level or building"
@@ -28,135 +30,165 @@ import { RoomManagementService } from './room-management.service';
                         key: 'display_name',
                         name: 'APP.CONCIERGE.ROOMS_NAME' | translate,
                         content: name_template,
+                        size: 'minmax(14rem, 1.6fr)',
+                        sticky: 'start',
                     },
                     {
                         key: 'zones',
                         name: 'RESOURCE.LEVEL' | translate,
-                        size: '10rem',
                         content: level_template,
+                        size: 'minmax(8rem, 1fr)',
                     },
                     {
                         key: 'capacity',
                         name: 'COMMON.CAPACITY' | translate,
-                        size: '6rem',
+                        size: '6.5rem',
+                        align: 'end',
                     },
                     {
                         key: 'type',
                         name: 'APP.CONCIERGE.ROOMS_TYPE' | translate,
-                        size: '8rem',
+                        size: 'minmax(7rem, 0.8fr)',
+                        priority: 1,
                     },
                     {
                         key: 'features',
                         name: 'COMMON.FEATURES' | translate,
                         content: feature_list_template,
-                        size: '16rem',
+                        size: 'minmax(10rem, 1.4fr)',
+                        priority: 2,
                     },
                     {
                         key: 'approval',
                         name: 'COMMON.APPROVAL' | translate,
-                        size: '5.5rem',
                         content: bool_template,
+                        size: '6.5rem',
                         sortable: false,
                     },
                     {
                         key: 'bookable',
                         name: 'COMMON.BOOKABLE' | translate,
-                        size: '5.5rem',
                         content: bool_template,
+                        size: '6.5rem',
                         sortable: false,
                     },
                     {
                         key: 'alert',
                         name: 'APP.CONCIERGE.ROOMS_ALERT' | translate,
-                        size: '5.5rem',
                         content: alert_template,
+                        size: '7.5rem',
                     },
                     {
                         key: 'actions',
                         name: ' ',
                         content: action_template,
-                        size: '3.5rem',
+                        size: '3rem',
                         sortable: false,
+                        sticky: 'end',
                     },
                 ]"
                 [sortable]="true"
             ></simple-table>
         </div>
+        <!-- Name and ID on one line. Click to copy the ID. -->
         <ng-template #name_template let-row="row" let-data="data">
             <button
-                class="px-4 py-2 text-left leading-tight"
+                type="button"
+                class="flex min-w-0 items-baseline gap-2 px-3 text-left"
                 (click)="copyToClipboard(row.id)"
             >
-                <div class="">{{ data }}</div>
-                <div class="font-mono text-[0.625rem] opacity-70">
+                <span class="truncate">{{ data }}</span>
+                <span
+                    class="min-w-0 flex-1 truncate font-mono text-xs opacity-60"
+                >
                     {{ row.id }}
-                </div>
+                </span>
             </button>
         </ng-template>
         <ng-template #level_template let-data="data">
-            <div class="p-4">
-                {{ (data | level)?.display_name || (data | level)?.name }}
-            </div>
+            @let level = data | level;
+            @if (level?.display_name || level?.name; as name) {
+                <span class="truncate px-3">{{ name }}</span>
+            } @else {
+                <ng-container *ngTemplateOutlet="empty_template" />
+            }
         </ng-template>
+        <!-- Features on one line. The full list shows on hover. -->
         <ng-template #feature_list_template let-data="data">
-            <div class="flex flex-wrap p-2">
-                @for (feature of data || []; track feature) {
-                    <span
-                        class="bg-info text-info-content m-1 rounded-2xl px-2 py-1 font-mono text-xs"
-                    >
-                        {{ feature }}
-                    </span>
-                }
-            </div>
+            @if (data?.length) {
+                <span
+                    class="flex min-w-0 gap-1 overflow-hidden px-3"
+                    [title]="data.join(', ')"
+                >
+                    @for (feature of data; track feature) {
+                        <span
+                            class="bg-info text-info-content shrink-0 rounded-full px-2 font-mono text-xs leading-5"
+                        >
+                            {{ feature }}
+                        </span>
+                    }
+                </span>
+            } @else {
+                <ng-container *ngTemplateOutlet="empty_template" />
+            }
         </ng-template>
         <ng-template #bool_template let-data="data">
             @if (data) {
-                <div
-                    [class.bg-error]="!data"
-                    [class.bg-success]="data"
-                    class="mx-auto flex h-8 w-8 items-center justify-center rounded-sm text-2xl text-white"
-                >
-                    <icon
-                        [label]="
-                            (data ? 'COMMON.YES' : 'COMMON.NO') | translate
-                        "
-                        >{{ data ? 'done' : 'close' }}</icon
-                    >
-                </div>
+                <span class="px-3">
+                    <span status-chip [style.--chip]="'var(--success)'">
+                        <span dot aria-hidden="true"></span>
+                        {{ 'COMMON.YES' | translate }}
+                    </span>
+                </span>
+            } @else {
+                <span class="px-3 opacity-50">
+                    <span aria-hidden="true">&mdash;</span>
+                    <span class="sr-only">{{ 'COMMON.NO' | translate }}</span>
+                </span>
             }
         </ng-template>
+        <!-- Alert type as a chip. The message shows on hover. -->
         <ng-template #alert_template let-data="data">
             @if (data) {
-                <div
-                    [class.bg-warning]="data.status === 'warn'"
-                    [class.bg-error]="data.status === 'closed'"
-                    [class.bg-info]="data.status === 'info'"
-                    [class.text-warning-content]="data.status === 'warn'"
-                    [class.text-error-content]="data.status === 'closed'"
-                    [class.text-info-content]="data.status === 'info'"
-                    [appTooltip]="data.message"
-                    class="mx-auto flex h-8 w-8 items-center justify-center rounded-sm text-2xl text-white"
-                >
-                    <icon [label]="data.message">{{
-                        data.status === 'warn'
-                            ? 'warning'
-                            : data.status === 'info'
-                              ? 'info'
-                              : 'close'
-                    }}</icon>
-                </div>
+                @let chip = alertChip(data.status);
+                <span class="min-w-0 px-3">
+                    <span
+                        status-chip
+                        class="max-w-full"
+                        [style.--chip]="chip.color"
+                        [appTooltip]="data.message"
+                    >
+                        <icon aria-hidden="true">{{ chip.icon }}</icon>
+                        <span class="truncate">{{
+                            chip.label | translate
+                        }}</span>
+                        @if (data.message) {
+                            <span class="sr-only">{{ data.message }}</span>
+                        }
+                    </span>
+                </span>
+            } @else {
+                <ng-container *ngTemplateOutlet="empty_template" />
             }
         </ng-template>
+        <!-- Matches the table's own empty cell -->
+        <ng-template #empty_template>
+            <span class="px-3 opacity-50">
+                <span aria-hidden="true">&mdash;</span>
+                <span class="sr-only">{{ 'COMMON.EMPTY' | translate }}</span>
+            </span>
+        </ng-template>
         <ng-template #action_template let-row="row">
-            <div class="mx-auto p-1">
+            <div row-actions>
                 <button
                     icon
                     default
                     ripple
+                    class="text-[0.8rem]"
                     [cdkMenuTriggerFor]="menu"
                     [attr.aria-label]="'COMMON.MORE_OPTIONS' | translate"
                 >
-                    <icon>more_vert</icon>
+                    <icon class="text-[1.5em]">more_vert</icon>
                 </button>
             </div>
             <ng-template #menu
@@ -219,6 +251,7 @@ import { RoomManagementService } from './room-management.service';
         TooltipDirective,
         TranslatePipe,
         LevelPipe,
+        NgTemplateOutlet,
     ],
 })
 export class RoomListComponent {
@@ -244,4 +277,32 @@ export class RoomListComponent {
         const success = this._clipboard.copy(id);
         if (success) notifySuccess(i18n('APP.CONCIERGE.ROOMS_COPIED_ID'));
     };
+
+    /** Label, icon and colour of the chip of a room alert status */
+    public alertChip(status: string): {
+        label: string;
+        icon: string;
+        color: string;
+    } {
+        switch (status) {
+            case 'warn':
+                return {
+                    label: 'APP.CONCIERGE.ROOMS_ALERT_TYPE_WARNING',
+                    icon: 'warning',
+                    color: 'var(--warn)',
+                };
+            case 'info':
+                return {
+                    label: 'APP.CONCIERGE.ROOMS_ALERT_TYPE_INFO',
+                    icon: 'info',
+                    color: 'var(--info)',
+                };
+            default:
+                return {
+                    label: 'APP.CONCIERGE.ROOMS_ALERT_TYPE_CLOSED',
+                    icon: 'close',
+                    color: 'var(--error)',
+                };
+        }
+    }
 }
