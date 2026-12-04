@@ -93,10 +93,8 @@ interface ParkingBookingColumnTemplates {
     selector: '[parking-bookings-list]',
     template: `
         <!-- The week view grows to fit its days, so the page scroller scrolls it.
-             The table fits the page width, so its columns can fold. It is the
-             scroll container for both axes, inside the page margin. So the
-             header sticks, and pinned columns stop at the margin and not at
-             the screen edge. -->
+             The table fills the page and scrolls itself. Columns fold into
+             the row details until the rest fit, so it does not scroll sideways. -->
         <div
             class="min-w-full px-8"
             [class.w-fit]="period() === 'week'"
@@ -134,6 +132,7 @@ interface ParkingBookingColumnTemplates {
             </div>
             @if (period() === 'week') {
                 <parking-bookings-week-view animate.enter="motion-fade-in" />
+                <ng-container *ngTemplateOutlet="load_more" />
             } @else {
                 <app-progress-bar
                     [class.opacity-0]="!loading().includes('[BOOKINGS]')"
@@ -148,8 +147,9 @@ interface ParkingBookingColumnTemplates {
                     [row_key]="rowKey"
                     [can_select]="canSelect"
                     [(selected)]="selected"
-                    class="block min-h-0 min-w-0 flex-1 overflow-auto pb-16 text-sm"
+                    class="min-h-0 flex-1 pb-16 text-sm"
                     density="comfortable"
+                    [fill]="true"
                     [data]="filtered_events()"
                     [columns]="
                         bookingColumns({
@@ -200,7 +200,9 @@ interface ParkingBookingColumnTemplates {
                             : 'APP.CONCIERGE.PARKING_BOOKINGS_EMPTY'
                         ) | translate
                     "
-                />
+                >
+                    <ng-container *ngTemplateOutlet="load_more" />
+                </simple-table>
                 <ng-template #payment_template let-row="row">
                     <booking-payment
                         class="block px-3"
@@ -686,25 +688,27 @@ interface ParkingBookingColumnTemplates {
                     </div>
                 </ng-template>
             }
-            <!-- Load the next page when the end of the list scrolls into view.
+            <!-- Loads the next page when the end of the list scrolls into view.
+                 The list table scrolls itself, so the sentinel goes inside it.
                  A new sentinel renders after each load, so a short list keeps
                  loading until it fills the view. -->
-            @if (loading_more()) {
-                <div class="flex w-full justify-center p-4">
-                    <app-spinner diameter="32" />
-                </div>
-            } @else if (!loading().includes('[BOOKINGS]') && has_more_pages()) {
-                <div
-                    viewport-only
-                    root_margin="400px"
-                    aria-hidden="true"
-                    class="h-px w-full"
-                    (visibleChange)="$event && loadMore()"
-                ></div>
-            }
-            @if (period() !== 'week') {
-                <div class="h-20 w-full"></div>
-            }
+            <ng-template #load_more>
+                @if (loading_more()) {
+                    <div class="flex w-full justify-center p-4">
+                        <app-spinner diameter="32" />
+                    </div>
+                } @else if (
+                    !loading().includes('[BOOKINGS]') && has_more_pages()
+                ) {
+                    <div
+                        viewport-only
+                        root_margin="400px"
+                        aria-hidden="true"
+                        class="h-px w-full"
+                        (visibleChange)="$event && loadMore()"
+                    ></div>
+                }
+            </ng-template>
         </div>
         <booking-approval-bar
             [count]="selected().length"
@@ -1112,7 +1116,8 @@ export class ParkingBookingsListComponent
             max_count = Math.max(max_count, this.action_count(bkn));
         }
         // Columns with a `priority` move into the row details on a narrow
-        // table. Higher numbers move first.
+        // table. Higher numbers move first. The time and actions columns
+        // always show.
         return [
             {
                 key: 'state',
@@ -1120,6 +1125,7 @@ export class ParkingBookingsListComponent
                 content: templates.state_template,
                 size: '4.5rem',
                 sortable: false,
+                priority: 4,
             },
             {
                 key: 'vehicle_type',
@@ -1127,7 +1133,7 @@ export class ParkingBookingsListComponent
                 content: templates.type_template,
                 size: '5.5rem',
                 show: this.show_request_types,
-                priority: 1,
+                priority: 7,
             },
             {
                 key: 'date',
@@ -1142,6 +1148,7 @@ export class ParkingBookingsListComponent
                 content: templates.bay_template,
                 size: 'minmax(7rem, 0.8fr)',
                 show: !this.hide_bay_number_column(),
+                priority: 2,
             },
             {
                 key: 'location',
@@ -1149,24 +1156,28 @@ export class ParkingBookingsListComponent
                 content: templates.location_template,
                 size: 'minmax(10rem, 1.2fr)',
                 show: this.use_region(),
+                priority: 6,
             },
             {
                 key: 'user_name',
                 name: templates.reserved_for_label,
                 content: templates.person_template,
                 size: 'minmax(12rem, 1.6fr)',
+                priority: 1,
             },
             {
                 key: 'booked_by_name',
                 name: templates.reserved_by_label,
                 content: templates.host_template,
                 size: 'minmax(10rem, 1.2fr)',
+                priority: 8,
             },
             {
                 key: 'plate_number',
                 name: templates.plate_number_label,
                 content: templates.plate_template,
-                size: '8rem',
+                size: '8.5rem',
+                priority: 5,
             },
             {
                 key: 'notes',
@@ -1175,25 +1186,27 @@ export class ParkingBookingsListComponent
                 size: '4.5rem',
                 sortable: false,
                 show: this.show_notes_column(),
-                priority: 1,
+                priority: 12,
             },
             ...this.custom_extension_columns.map((column) => ({
                 key: this.customExtensionColumnKey(column.field),
                 name: column.display_name || column.name || column.field,
                 size: column.size || 'minmax(8rem, 1fr)',
+                priority: 9,
             })),
             {
                 key: 'status',
                 name: templates.status_label,
                 content: templates.status_template,
                 size: '9.5rem',
+                priority: 3,
             },
             {
                 key: 'created_at',
                 name: 'Requested at',
                 content: templates.requested_at_template,
                 size: '9.5rem',
-                priority: 3,
+                priority: 10,
             },
             {
                 key: 'user_groups',
@@ -1202,7 +1215,7 @@ export class ParkingBookingsListComponent
                 size: 'minmax(9rem, 1fr)',
                 sort_fn: this.sortUserGroups,
                 show: this.show_user_groups.length > 0,
-                priority: 2,
+                priority: 13,
             },
             {
                 key: 'parking_group',
@@ -1210,13 +1223,13 @@ export class ParkingBookingsListComponent
                 content: templates.allocation_group_template,
                 size: 'minmax(9rem, 1fr)',
                 show: this.show_user_groups.length > 0,
-                priority: 2,
+                priority: 14,
             },
             {
                 key: 'space_restriction',
                 name: 'Space Restriction',
                 size: 'minmax(9rem, 1fr)',
-                priority: 3,
+                priority: 15,
             },
             {
                 key: 'payment',
@@ -1225,7 +1238,7 @@ export class ParkingBookingsListComponent
                 size: '6rem',
                 sortable: false,
                 show: this.payments_enabled(),
-                priority: 2,
+                priority: 11,
             },
             {
                 key: 'actions',

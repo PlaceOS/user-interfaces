@@ -24,61 +24,68 @@ import { DashboardsService } from './dashboards.service';
                 [class.opacity-0]="loading().length <= 0"
                 [attr.aria-hidden]="loading().length <= 0 ? 'true' : null"
             />
-            <!-- One scroll container for both axes, so the table header and pinned columns stick -->
-            <div class="min-h-0 flex-1 overflow-auto">
-                <simple-table
-                    class="bg-base-100 text-sm"
-                    [data]="dashboards()"
-                    [filter]="search_term()"
-                    [columns]="[
-                        {
-                            key: 'name',
-                            name: 'Name',
-                            size: 'minmax(10rem, 1fr)',
-                            sticky: 'start',
-                        },
-                        {
-                            key: 'description',
-                            name: 'COMMON.DESCRIPTION' | translate,
-                            size: 'minmax(12rem, 2fr)',
-                            show: !below_md(),
-                        },
-                        {
-                            key: 'enabled',
-                            name: 'Enabled',
-                            content: status_template,
-                            size: '6rem',
-                            show: !below_sm(),
-                        },
-                        {
-                            key: 'actions',
-                            name: ' ',
-                            content: actions_template,
-                            sortable: false,
-                            size: below_sm() ? '3rem' : '7.75rem',
-                            sticky: 'end',
-                        },
-                    ]"
-                    [show_children]="show_children()"
-                    (show_childrenChange)="onExpand($event)"
-                    [expand_children]="true"
-                    [child_template]="child_template"
-                    [sortable]="true"
-                    empty_message="No dashboards have been created"
-                />
-            </div>
+            <!-- The table fills the page and scrolls itself, so the header and
+                 pinned columns stick. Columns fold into the row details until
+                 the rest fit, so it does not scroll sideways. -->
+            <simple-table
+                class="bg-base-100 min-h-0 flex-1 text-sm"
+                [fill]="true"
+                [data]="dashboards()"
+                [filter]="search_term()"
+                [columns]="[
+                    {
+                        key: 'name',
+                        name: 'Name',
+                        size: 'minmax(10rem, 1fr)',
+                        sticky: 'start',
+                    },
+                    {
+                        key: 'description',
+                        name: 'COMMON.DESCRIPTION' | translate,
+                        size: 'minmax(12rem, 2fr)',
+                        priority: 2,
+                    },
+                    {
+                        key: 'enabled',
+                        name: 'Enabled',
+                        content: status_template,
+                        size: '6rem',
+                        priority: 1,
+                    },
+                    {
+                        key: 'actions',
+                        name: ' ',
+                        content: actions_template,
+                        sortable: false,
+                        size: below_sm() ? '3rem' : '7.75rem',
+                        sticky: 'end',
+                    },
+                ]"
+                [show_children]="show_children()"
+                (show_childrenChange)="onExpand($event)"
+                [expand_children]="true"
+                [child_template]="child_template"
+                [sortable]="true"
+                empty_message="No dashboards have been created"
+            />
             <!-- Alerts of a dashboard. The left padding skips the row expander,
-                 so the columns line up with the dashboard columns. -->
+                 so the columns line up with the dashboard columns. The alert
+                 columns fold like the dashboard columns. Then the alert rows
+                 have their own expander in place of the padding. The alert
+                 columns are not pinned, as pinned cells hide the tint. -->
             <ng-template #child_template let-dash="row">
                 <div
                     animate.enter="stagehand-fade-in"
                     class="bg-info-light absolute inset-0 z-0 opacity-30"
                 ></div>
                 <simple-table
+                    #alerts
                     animate.enter="stagehand-drop-in"
-                    class="block pl-8"
+                    class="block"
+                    [class.pl-8]="!alerts.expandable()"
                     [bordered]="false"
                     [data]="alert_map()?.[dash.id] || []"
+                    [loading]="alerts_loading().includes(dash.id)"
                     [filter]="search_term()"
                     [columns]="[
                         {
@@ -90,14 +97,14 @@ import { DashboardsService } from './dashboards.service';
                             key: 'description',
                             name: 'COMMON.DESCRIPTION' | translate,
                             size: 'minmax(12rem, 2fr)',
-                            show: !below_md(),
+                            priority: 2,
                         },
                         {
                             key: 'enabled',
                             name: 'Enabled',
                             content: status_template,
                             size: '6rem',
-                            show: !below_sm(),
+                            priority: 1,
                         },
                         {
                             key: 'actions',
@@ -332,13 +339,14 @@ import { DashboardsService } from './dashboards.service';
 export class DashboardListComponent implements OnInit {
     private _service = inject(DashboardsService);
     private _router = inject(Router);
-    /** Narrow screens hide the description and enabled columns, and phones put the actions in a menu */
+    /** Phones put the dashboard actions in a menu */
     public readonly below_sm = widthBelow('sm');
-    public readonly below_md = widthBelow('md');
     public readonly dashboards = this._service.dashboard_list;
     public readonly alert_map = this._service.dashboard_alert_map;
     public readonly search_term = signal('');
     public readonly show_children = signal<Record<string, boolean>>({});
+    /** IDs of the dashboards whose alerts are loading, once per load */
+    public readonly alerts_loading = signal<string[]>([]);
     public readonly loading = this._service.loading;
 
     public readonly remove = (d) => this._service.removeDashboard(d);
@@ -353,24 +361,34 @@ export class DashboardListComponent implements OnInit {
         this._router.navigate(route);
     }
 
-    /**
-     * Handles the table's row expander. The table opens the row at once, so
-     * put the state back and let `toggleChildren` open it after the alerts load.
-     */
+    /** Handles the table's row expander: finds the row it toggled */
     public onExpand(shown: Record<string, boolean>) {
         const open = this.show_children();
         const id = Object.keys(shown).find(
             (key) => !!shown[key] !== !!open[key],
         );
-        this.show_children.set({ ...open });
         const dashboard = this.dashboards().find((_) => _.id === id);
         if (dashboard) this.toggleChildren(dashboard);
     }
 
-    /** Shows the alerts of one dashboard, and hides the others */
+    /**
+     * Shows the alerts of one dashboard, and hides the others. The row opens
+     * at once, so its folded columns show while the alerts load.
+     */
     public async toggleChildren(dashboard: AlertDashboard) {
-        const state = this.show_children()[dashboard.id];
-        if (!state) await this._service.loadDashboardAlerts(dashboard.id);
-        this.show_children.set({ [dashboard.id]: !state });
+        const id = dashboard.id;
+        const state = this.show_children()[id];
+        this.show_children.set({ [id]: !state });
+        if (state) return;
+        this.alerts_loading.update((list) => [...list, id]);
+        try {
+            await this._service.loadDashboardAlerts(id);
+        } finally {
+            // Remove only this load, as a reopened row can load the same ID again
+            this.alerts_loading.update((list) => {
+                const index = list.indexOf(id);
+                return list.filter((_, i) => i !== index);
+            });
+        }
     }
 }

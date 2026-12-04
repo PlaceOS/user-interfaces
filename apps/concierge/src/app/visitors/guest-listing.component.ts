@@ -68,12 +68,14 @@ import { VisitorsStateService } from './visitors-state.service';
                     size: '8.5rem',
                     show: !hide_field('state'),
                     sortable: false,
+                    priority: 2,
                 },
                 {
                     key: 'asset_name',
                     name: 'RESOURCE.VISITOR' | translate,
                     content: person_template,
                     size: 'minmax(12rem, 1.6fr)',
+                    priority: 1,
                 },
                 {
                     key: 'user_name',
@@ -81,6 +83,7 @@ import { VisitorsStateService } from './visitors-state.service';
                     content: host_template,
                     show: !hide_field('user_name'),
                     size: 'minmax(11rem, 1.4fr)',
+                    priority: 3,
                 },
                 {
                     key: 'checked_in_at',
@@ -88,6 +91,7 @@ import { VisitorsStateService } from './visitors-state.service';
                     content: time_template,
                     show: !hide_field('checked_in_at'),
                     size: time_size(),
+                    priority: 4,
                 },
                 {
                     key: 'checked_out_at',
@@ -95,6 +99,7 @@ import { VisitorsStateService } from './visitors-state.service';
                     content: time_template,
                     show: !hide_field('checked_out_at'),
                     size: time_size(),
+                    priority: 5,
                 },
                 {
                     key: 'induction',
@@ -102,7 +107,7 @@ import { VisitorsStateService } from './visitors-state.service';
                     content: induction_template,
                     show: !!inductions_enabled(),
                     size: '7rem',
-                    priority: 1,
+                    priority: 7,
                 },
                 {
                     key: 'pass_number',
@@ -110,7 +115,7 @@ import { VisitorsStateService } from './visitors-state.service';
                     content: pass_template,
                     show: pass_number_enabled,
                     size: 'minmax(6.5rem, 0.8fr)',
-                    priority: 3,
+                    priority: 9,
                 },
                 {
                     key: 'international',
@@ -118,7 +123,7 @@ import { VisitorsStateService } from './visitors-state.service';
                     content: international_template,
                     show: allow_international,
                     size: '6.5rem',
-                    priority: 5,
+                    priority: 11,
                 },
                 {
                     key: 'visitor_internal_or_external',
@@ -126,7 +131,7 @@ import { VisitorsStateService } from './visitors-state.service';
                     content: visitor_internal_or_external_template,
                     show: allow_visitor_internal_or_external,
                     size: '7rem',
-                    priority: 4,
+                    priority: 10,
                 },
                 {
                     key: 'parking_space',
@@ -134,7 +139,7 @@ import { VisitorsStateService } from './visitors-state.service';
                     content: parking_template,
                     show: !!has_parking,
                     size: '5.5rem',
-                    priority: 2,
+                    priority: 8,
                 },
                 {
                     key: 'status',
@@ -142,6 +147,7 @@ import { VisitorsStateService } from './visitors-state.service';
                     content: status_template,
                     show: !hide_field('status'),
                     size: '7.5rem',
+                    priority: 6,
                 },
                 {
                     key: 'notes',
@@ -150,6 +156,7 @@ import { VisitorsStateService } from './visitors-state.service';
                     show: !hide_field('notes'),
                     sortable: false,
                     size: '4rem',
+                    priority: 12,
                 },
                 {
                     key: 'actions',

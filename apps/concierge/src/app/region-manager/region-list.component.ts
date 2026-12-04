@@ -15,41 +15,40 @@ import {
 @Component({
     selector: 'region-list',
     template: `
-        <!-- One element scrolls both ways, so the header and the pinned
-             actions stay in view. Padding is on the inner block, because
-             pinned columns stop at the padding edge of the scroller. -->
-        <div class="absolute inset-0 overflow-auto">
-            <div class="px-8">
-                <simple-table
-                    class="text-sm"
-                    [data]="regions()"
-                    [empty_message]="'APP.CONCIERGE.REGIONS_EMPTY' | translate"
-                    [columns]="[
-                        {
-                            key: 'display_name',
-                            name: 'APP.CONCIERGE.REGIONS_NAME' | translate,
-                            content: name_template,
-                            size: 'minmax(14rem, 1fr)',
-                        },
-                        {
-                            key: 'building_count',
-                            name: 'APP.CONCIERGE.REGIONS_BUILDINGS' | translate,
-                            size: '7rem',
-                            align: 'end',
-                        },
-                        {
-                            key: 'actions',
-                            name: ' ',
-                            content: action_template,
-                            size: '3rem',
-                            sortable: false,
-                            sticky: 'end',
-                        },
-                    ]"
-                    [sortable]="true"
-                ></simple-table>
-                <div class="h-20 w-full"></div>
-            </div>
+        <!-- The table fills the page and scrolls itself. Columns fold into
+             the row details until the rest fit, so it does not scroll sideways. -->
+        <div class="absolute inset-0 px-8">
+            <simple-table
+                class="pb-20 text-sm"
+                [fill]="true"
+                [data]="regions()"
+                [empty_message]="'APP.CONCIERGE.REGIONS_EMPTY' | translate"
+                [columns]="[
+                    {
+                        key: 'display_name',
+                        name: 'APP.CONCIERGE.REGIONS_NAME' | translate,
+                        content: name_template,
+                        size: 'minmax(14rem, 1fr)',
+                        sticky: 'start',
+                    },
+                    {
+                        key: 'building_count',
+                        name: 'APP.CONCIERGE.REGIONS_BUILDINGS' | translate,
+                        size: '7rem',
+                        priority: 1,
+                        align: 'end',
+                    },
+                    {
+                        key: 'actions',
+                        name: ' ',
+                        content: action_template,
+                        size: '3rem',
+                        sortable: false,
+                        sticky: 'end',
+                    },
+                ]"
+                [sortable]="true"
+            ></simple-table>
         </div>
         <!-- Name and ID on one line. Click to copy the ID. -->
         <ng-template #name_template let-row="row" let-data="data">

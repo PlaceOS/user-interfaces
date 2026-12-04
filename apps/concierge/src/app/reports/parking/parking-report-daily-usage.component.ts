@@ -84,6 +84,7 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                 <simple-table
                     class="text-sm"
                     [bordered]="false"
+                    [wrap]="true"
                     [data]="daily_stats()"
                     [columns]="[
                         {
@@ -153,7 +154,7 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                 ></simple-table>
             </div>
             <ng-template #date_template let-row="row">
-                <span class="truncate px-3 tabular-nums">
+                <span class="min-w-0 px-3 wrap-break-word tabular-nums">
                     {{ row.date | date: 'mediumDate' }}
                 </span>
             </ng-template>

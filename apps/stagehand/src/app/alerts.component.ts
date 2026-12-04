@@ -78,364 +78,419 @@ const SEVERITY_CHIP: Record<string, string> = {
                     </app-select>
                 </app-form-field>
             </div>
-            <div
-                class="grid w-full flex-1 grid-cols-1 gap-4 p-4 sm:grid-cols-2 md:grid-cols-3"
-            >
+            <!-- The table fills the height under the counts and filters.
+                 Short screens keep a smallest table height, so the page scrolls. -->
+            <div class="flex h-full flex-col">
                 <div
-                    class="border-base-300 bg-base-100 flex items-center space-x-2 rounded-lg border px-4 py-2 shadow-sm"
+                    class="grid w-full grid-cols-1 gap-4 p-4 sm:grid-cols-2 md:grid-cols-3"
                 >
-                    <icon class="text-error mb-5 text-3xl" className="outlined"
-                        >warning</icon
+                    <div
+                        class="border-base-300 bg-base-100 flex items-center space-x-2 rounded-lg border px-4 py-2 shadow-sm"
                     >
-                    <div class="flex-1">
-                        <h2 class="text-xl font-medium">Critical</h2>
-                        <div class="stagehand-muted text-sm">
-                            Attention required
+                        <icon
+                            class="text-error mb-5 text-3xl"
+                            className="outlined"
+                            >warning</icon
+                        >
+                        <div class="flex-1">
+                            <h2 class="text-xl font-medium">Critical</h2>
+                            <div class="stagehand-muted text-sm">
+                                Attention required
+                            </div>
                         </div>
-                    </div>
-                    <div class="px-2 text-4xl font-bold">
-                        <span
-                            class="inline-block"
-                            [pulseOnChange]="critical_alerts()"
-                            >{{ critical_alerts() || '0' }}</span
-                        >
-                    </div>
-                </div>
-                <div
-                    class="border-base-300 bg-base-100 flex items-center space-x-2 rounded-lg border px-4 py-2 shadow-sm"
-                >
-                    <icon
-                        class="text-warning mb-5 text-3xl"
-                        className="outlined"
-                        >error</icon
-                    >
-                    <div class="flex-1">
-                        <h2 class="text-xl font-medium">Warnings</h2>
-                        <div class="stagehand-muted text-sm">
-                            May require attention
-                        </div>
-                    </div>
-                    <div class="px-2 text-4xl font-bold">
-                        <span
-                            class="inline-block"
-                            [pulseOnChange]="warning_alerts()"
-                            >{{ warning_alerts() || '0' }}</span
-                        >
-                    </div>
-                </div>
-                <div
-                    class="border-base-300 bg-base-100 flex items-center space-x-2 rounded-lg border px-4 py-2 shadow-sm"
-                >
-                    <icon class="text-info mb-5 text-3xl" className="outlined"
-                        >schedule</icon
-                    >
-                    <div class="flex-1">
-                        <h2 class="text-xl font-medium">Open</h2>
-                        <div class="stagehand-muted text-sm">
-                            Pending resolution
-                        </div>
-                    </div>
-                    <div class="px-2 text-4xl font-bold">
-                        <span
-                            class="inline-block"
-                            [pulseOnChange]="open_alerts()"
-                            >{{ open_alerts() || '0' }}</span
-                        >
-                    </div>
-                </div>
-            </div>
-            <div
-                class="flex flex-col items-center space-y-2 px-4 lg:flex-row lg:space-y-0 lg:space-x-2"
-            >
-                <div class="w-full max-w-full flex-1 lg:max-w-1/2">
-                    <app-form-field class="no-subscript bg-base-100 w-full">
-                        <icon prefix class="relative -left-2 text-2xl"
-                            >search</icon
-                        >
-                        <input
-                            id="alerts-search"
-                            aria-label="Search alerts"
-                            [ngModel]="search()"
-                            (ngModelChange)="search.set($event)"
-                            placeholder="Search for alert or location..."
-                        />
-                    </app-form-field>
-                </div>
-                <div
-                    class="flex w-full max-w-full flex-1 flex-col gap-2 sm:flex-row sm:items-center lg:max-w-1/2"
-                >
-                    <div class="min-w-0 flex-1">
-                        <app-form-field class="no-subscript bg-base-100 w-full">
-                            <app-select
-                                id="alerts-severity"
-                                aria-label="Severity"
-                                placeholder="All Severities"
-                                [ngModel]="severity()"
-                                (ngModelChange)="severity.set($event)"
-                            >
-                                <app-option value="">All Severities</app-option>
-                                <app-option value="critical"
-                                    >Critical</app-option
-                                >
-                                <app-option value="high">Warning</app-option>
-                                <app-option value="medium">Info</app-option>
-                            </app-select>
-                        </app-form-field>
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        <app-form-field class="no-subscript bg-base-100 w-full">
-                            <app-select
-                                id="alerts-device-type"
-                                aria-label="Device type"
-                                placeholder="All Device Types"
-                                [ngModel]="device_type()"
-                                (ngModelChange)="device_type.set($event)"
-                            >
-                                <app-option value="">All Devices</app-option>
-                                <app-option value="display">Display</app-option>
-                                <app-option value="audio">Audio</app-option>
-                                <app-option value="video">Video</app-option>
-                                <app-option value="network">Network</app-option>
-                                <app-option value="control"
-                                    >Control System</app-option
-                                >
-                            </app-select>
-                        </app-form-field>
-                    </div>
-                </div>
-            </div>
-            <!-- Not a scroller: the page scrolls the table both ways, so its
-                 header and pinned columns stay in view -->
-            <div class="p-4">
-                <!-- Present before its text, so screen readers announce the change -->
-                <div role="status">
-                    @if (show_connection_warning()) {
-                        <app-inline-note
-                            class="mb-4"
-                            type="warning"
-                            icon="cloud_off"
-                        >
-                            Live alerts are not connected. Trying again…
-                        </app-inline-note>
-                    }
-                </div>
-                @if (show_alert_list_loading()) {
-                    <div class="flex h-48 w-full items-center justify-center">
-                        <app-spinner label="Loading alerts" [diameter]="36" />
-                    </div>
-                } @else {
-                    <!-- w-fit keeps the background under columns that overflow the page -->
-                    <simple-table
-                        animate.enter="stagehand-fade-in"
-                        class="bg-base-100 w-fit rounded-lg text-sm"
-                        [data]="filtered_alerts()"
-                        [filter]="search()"
-                        [columns]="[
-                            {
-                                key: 'severity',
-                                name: 'Severity',
-                                content: severity_template,
-                                size: '7rem',
-                                sticky: 'start',
-                                show: !below_sm(),
-                            },
-                            {
-                                key: 'issue',
-                                name: 'Issue',
-                                content: issue_template,
-                                size: 'minmax(14rem, 2fr)',
-                                sticky: 'start',
-                            },
-                            {
-                                key: 'type',
-                                name: 'Device',
-                                content: device_template,
-                                size: 'minmax(10rem, 1fr)',
-                                show: !below_lg(),
-                            },
-                            {
-                                key: 'location',
-                                name: 'Location',
-                                content: location_template,
-                                size: 'minmax(10rem, 1.2fr)',
-                                show: !below_sm(),
-                            },
-                            {
-                                key: 'status',
-                                name: 'Status',
-                                content: status_template,
-                                show: false,
-                                size: '7.5rem',
-                            },
-                            {
-                                key: 'actions',
-                                name: ' ',
-                                content: actions_template,
-                                sortable: false,
-                                size: '5.5rem',
-                                sticky: 'end',
-                            },
-                        ]"
-                        [sortable]="true"
-                        [empty_message]="
-                            alert_list().length
-                                ? 'No alerts match the current filters'
-                                : 'No active alerts'
-                        "
-                    ></simple-table>
-                }
-                <!-- Subject, then the muted body. Narrow screens hide the
-                     severity and location columns, so they show here. -->
-                <ng-template #issue_template let-row="row">
-                    <div class="flex min-w-0 flex-1 items-center gap-2 px-3">
-                        @if (below_sm()) {
-                            @let severity = severity_types[row.severity];
-                            <icon
-                                className="material-symbols-outlined"
-                                class="shrink-0 text-base"
-                                [class]="severity?.class"
-                                [label]="severity?.text || ''"
-                                >{{ severity?.icon }}</icon
-                            >
-                        }
-                        <span
-                            class="min-w-0 truncate font-medium"
-                            [title]="row.subject"
-                        >
-                            {{ row.subject }}
-                        </span>
-                        @if (below_sm()) {
+                        <div class="px-2 text-4xl font-bold">
                             <span
-                                class="flex min-w-0 items-center gap-0.5 text-xs opacity-60"
+                                class="inline-block"
+                                [pulseOnChange]="critical_alerts()"
+                                >{{ critical_alerts() || '0' }}</span
                             >
-                                <icon class="text-sm">location_on</icon>
-                                <span class="truncate">{{
-                                    locationName(row.location) || row.location
+                        </div>
+                    </div>
+                    <div
+                        class="border-base-300 bg-base-100 flex items-center space-x-2 rounded-lg border px-4 py-2 shadow-sm"
+                    >
+                        <icon
+                            class="text-warning mb-5 text-3xl"
+                            className="outlined"
+                            >error</icon
+                        >
+                        <div class="flex-1">
+                            <h2 class="text-xl font-medium">Warnings</h2>
+                            <div class="stagehand-muted text-sm">
+                                May require attention
+                            </div>
+                        </div>
+                        <div class="px-2 text-4xl font-bold">
+                            <span
+                                class="inline-block"
+                                [pulseOnChange]="warning_alerts()"
+                                >{{ warning_alerts() || '0' }}</span
+                            >
+                        </div>
+                    </div>
+                    <div
+                        class="border-base-300 bg-base-100 flex items-center space-x-2 rounded-lg border px-4 py-2 shadow-sm"
+                    >
+                        <icon
+                            class="text-info mb-5 text-3xl"
+                            className="outlined"
+                            >schedule</icon
+                        >
+                        <div class="flex-1">
+                            <h2 class="text-xl font-medium">Open</h2>
+                            <div class="stagehand-muted text-sm">
+                                Pending resolution
+                            </div>
+                        </div>
+                        <div class="px-2 text-4xl font-bold">
+                            <span
+                                class="inline-block"
+                                [pulseOnChange]="open_alerts()"
+                                >{{ open_alerts() || '0' }}</span
+                            >
+                        </div>
+                    </div>
+                </div>
+                <div
+                    class="flex flex-col items-center space-y-2 px-4 lg:flex-row lg:space-y-0 lg:space-x-2"
+                >
+                    <div class="w-full max-w-full flex-1 lg:max-w-1/2">
+                        <app-form-field class="no-subscript bg-base-100 w-full">
+                            <icon prefix class="relative -left-2 text-2xl"
+                                >search</icon
+                            >
+                            <input
+                                id="alerts-search"
+                                aria-label="Search alerts"
+                                [ngModel]="search()"
+                                (ngModelChange)="search.set($event)"
+                                placeholder="Search for alert or location..."
+                            />
+                        </app-form-field>
+                    </div>
+                    <div
+                        class="flex w-full max-w-full flex-1 flex-col gap-2 sm:flex-row sm:items-center lg:max-w-1/2"
+                    >
+                        <div class="min-w-0 flex-1">
+                            <app-form-field
+                                class="no-subscript bg-base-100 w-full"
+                            >
+                                <app-select
+                                    id="alerts-severity"
+                                    aria-label="Severity"
+                                    placeholder="All Severities"
+                                    [ngModel]="severity()"
+                                    (ngModelChange)="severity.set($event)"
+                                >
+                                    <app-option value=""
+                                        >All Severities</app-option
+                                    >
+                                    <app-option value="critical"
+                                        >Critical</app-option
+                                    >
+                                    <app-option value="high"
+                                        >Warning</app-option
+                                    >
+                                    <app-option value="medium">Info</app-option>
+                                </app-select>
+                            </app-form-field>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <app-form-field
+                                class="no-subscript bg-base-100 w-full"
+                            >
+                                <app-select
+                                    id="alerts-device-type"
+                                    aria-label="Device type"
+                                    placeholder="All Device Types"
+                                    [ngModel]="device_type()"
+                                    (ngModelChange)="device_type.set($event)"
+                                >
+                                    <app-option value=""
+                                        >All Devices</app-option
+                                    >
+                                    <app-option value="display"
+                                        >Display</app-option
+                                    >
+                                    <app-option value="audio">Audio</app-option>
+                                    <app-option value="video">Video</app-option>
+                                    <app-option value="network"
+                                        >Network</app-option
+                                    >
+                                    <app-option value="control"
+                                        >Control System</app-option
+                                    >
+                                </app-select>
+                            </app-form-field>
+                        </div>
+                    </div>
+                </div>
+                <!-- Not a scroller: the page margin. The table scrolls itself, so
+                 its header and pinned columns stay in view. -->
+                <div class="flex min-h-80 flex-1 flex-col p-4">
+                    <!-- Present before its text, so screen readers announce the change -->
+                    <div role="status">
+                        @if (show_connection_warning()) {
+                            <app-inline-note
+                                class="mb-4"
+                                type="warning"
+                                icon="cloud_off"
+                            >
+                                Live alerts are not connected. Trying again…
+                            </app-inline-note>
+                        }
+                    </div>
+                    @if (show_alert_list_loading()) {
+                        <div
+                            class="flex h-48 w-full items-center justify-center"
+                        >
+                            <app-spinner
+                                label="Loading alerts"
+                                [diameter]="36"
+                            />
+                        </div>
+                    } @else {
+                        <!-- Columns fold into the row details until the rest fit,
+                         so the table does not scroll sideways -->
+                        <simple-table
+                            animate.enter="stagehand-fade-in"
+                            class="bg-base-100 min-h-0 flex-1 rounded-lg text-sm"
+                            [fill]="true"
+                            [data]="filtered_alerts()"
+                            [filter]="search()"
+                            [columns]="[
+                                {
+                                    key: 'severity',
+                                    name: 'Severity',
+                                    content: severity_template,
+                                    size: '7rem',
+                                    show: !below_sm(),
+                                    priority: 1,
+                                },
+                                {
+                                    key: 'issue',
+                                    name: 'Issue',
+                                    content: issue_template,
+                                    size: 'minmax(14rem, 2fr)',
+                                    sticky: 'start',
+                                },
+                                {
+                                    key: 'type',
+                                    name: 'Device',
+                                    content: device_template,
+                                    size: 'minmax(10rem, 1fr)',
+                                    priority: 3,
+                                },
+                                {
+                                    key: 'location',
+                                    name: 'Location',
+                                    content: location_template,
+                                    size: 'minmax(10rem, 1.2fr)',
+                                    show: !below_sm(),
+                                    priority: 2,
+                                },
+                                {
+                                    key: 'status',
+                                    name: 'Status',
+                                    content: status_template,
+                                    show: false,
+                                    size: '7.5rem',
+                                    priority: 4,
+                                },
+                                {
+                                    key: 'actions',
+                                    name: ' ',
+                                    content: actions_template,
+                                    sortable: false,
+                                    size: '5.5rem',
+                                    sticky: 'end',
+                                },
+                            ]"
+                            [sortable]="true"
+                            [empty_message]="
+                                alert_list().length
+                                    ? 'No alerts match the current filters'
+                                    : 'No active alerts'
+                            "
+                        ></simple-table>
+                    }
+                    <!-- Subject, then the muted body. Narrow screens hide the
+                     severity and location columns, so they show here. -->
+                    <ng-template #issue_template let-row="row">
+                        <div
+                            class="flex min-w-0 flex-1 items-center gap-2 px-3"
+                        >
+                            @if (below_sm()) {
+                                @let severity = severity_types[row.severity];
+                                <icon
+                                    className="material-symbols-outlined"
+                                    class="shrink-0 text-base"
+                                    [class]="severity?.class"
+                                    [label]="severity?.text || ''"
+                                    >{{ severity?.icon }}</icon
+                                >
+                            }
+                            <span
+                                class="min-w-0 truncate font-medium"
+                                [title]="row.subject"
+                            >
+                                {{ row.subject }}
+                            </span>
+                            @if (below_sm()) {
+                                <span
+                                    class="flex min-w-0 items-center gap-0.5 text-xs opacity-60"
+                                >
+                                    <icon class="text-sm">location_on</icon>
+                                    <span class="truncate">{{
+                                        locationName(row.location) ||
+                                            row.location
+                                    }}</span>
+                                </span>
+                            }
+                            <span
+                                class="min-w-0 flex-1 truncate text-xs opacity-60"
+                                [title]="row.body"
+                            >
+                                {{ row.body }}
+                            </span>
+                        </div>
+                    </ng-template>
+                    <ng-template #severity_template let-data="data">
+                        <div class="px-2">
+                            <span
+                                status-chip
+                                [style.--chip]="
+                                    severity_chip[data] || 'var(--base-content)'
+                                "
+                            >
+                                <span dot aria-hidden="true"></span>
+                                {{ severity_types[data]?.text || data }}
+                            </span>
+                        </div>
+                    </ng-template>
+                    <!-- The device comes first, in its own box: the e2e hot list
+                     reads it as the first line of the cell -->
+                    <ng-template #device_template let-alert="row">
+                        <div
+                            class="flex min-w-0 flex-1 items-center gap-2 px-3"
+                        >
+                            @if (alert.device) {
+                                <span
+                                    class="min-w-0 truncate font-mono text-xs"
+                                >
+                                    {{ alert.device }}
+                                </span>
+                            } @else {
+                                <span class="opacity-50">
+                                    <span aria-hidden="true">&mdash;</span>
+                                    <span class="sr-only">
+                                        {{ 'COMMON.EMPTY' | translate }}
+                                    </span>
+                                </span>
+                            }
+                            <span
+                                class="flex shrink-0 items-center gap-1 text-xs opacity-60"
+                            >
+                                <icon
+                                    class="text-base"
+                                    className="material-symbols-outlined"
+                                    >{{ device_types[alert.type]?.icon }}</icon
+                                >
+                                <span>{{
+                                    device_types[alert.type]?.text
                                 }}</span>
                             </span>
-                        }
-                        <span
-                            class="min-w-0 flex-1 truncate text-xs opacity-60"
-                            [title]="row.body"
+                        </div>
+                    </ng-template>
+                    <!-- System name, then its muted id -->
+                    <ng-template #location_template let-data="data">
+                        @let name = locationName(data);
+                        <div
+                            class="flex min-w-0 flex-1 items-baseline gap-2 px-3"
                         >
-                            {{ row.body }}
-                        </span>
-                    </div>
-                </ng-template>
-                <ng-template #severity_template let-data="data">
-                    <div class="px-2">
-                        <span
-                            status-chip
-                            [style.--chip]="
-                                severity_chip[data] || 'var(--base-content)'
-                            "
-                        >
-                            <span dot aria-hidden="true"></span>
-                            {{ severity_types[data]?.text || data }}
-                        </span>
-                    </div>
-                </ng-template>
-                <!-- The device comes first, in its own box: the e2e hot list
-                     reads it as the first line of the cell -->
-                <ng-template #device_template let-alert="row">
-                    <div class="flex min-w-0 flex-1 items-center gap-2 px-3">
-                        @if (alert.device) {
-                            <span class="min-w-0 truncate font-mono text-xs">
-                                {{ alert.device }}
-                            </span>
-                        } @else {
-                            <span class="opacity-50">
-                                <span aria-hidden="true">&mdash;</span>
-                                <span class="sr-only">
-                                    {{ 'COMMON.EMPTY' | translate }}
+                            <span class="truncate">{{ name || data }}</span>
+                            @if (name) {
+                                <span
+                                    class="min-w-0 flex-1 truncate text-xs opacity-60 select-all"
+                                    [title]="data"
+                                >
+                                    {{ data }}
                                 </span>
-                            </span>
-                        }
-                        <span
-                            class="flex shrink-0 items-center gap-1 text-xs opacity-60"
-                        >
-                            <icon
-                                class="text-base"
-                                className="material-symbols-outlined"
-                                >{{ device_types[alert.type]?.icon }}</icon
-                            >
-                            <span>{{ device_types[alert.type]?.text }}</span>
-                        </span>
-                    </div>
-                </ng-template>
-                <!-- System name, then its muted id -->
-                <ng-template #location_template let-data="data">
-                    @let name = locationName(data);
-                    <div class="flex min-w-0 flex-1 items-baseline gap-2 px-3">
-                        <span class="truncate">{{ name || data }}</span>
-                        @if (name) {
+                            }
+                        </div>
+                    </ng-template>
+                    <ng-template #status_template let-data="data">
+                        <div class="px-2">
                             <span
-                                class="min-w-0 flex-1 truncate text-xs opacity-60 select-all"
-                                [title]="data"
+                                status-chip
+                                class="capitalize"
+                                [style.--chip]="statusChip(data)"
                             >
+                                <span dot aria-hidden="true"></span>
                                 {{ data }}
                             </span>
-                        }
-                    </div>
-                </ng-template>
-                <ng-template #status_template let-data="data">
-                    <div class="px-2">
-                        <span
-                            status-chip
-                            class="capitalize"
-                            [style.--chip]="statusChip(data)"
-                        >
-                            <span dot aria-hidden="true"></span>
-                            {{ data }}
-                        </span>
-                    </div>
-                </ng-template>
-                <ng-template #actions_template let-row="row">
-                    <div row-actions>
-                        <a
-                            icon
-                            default
-                            ripple
-                            class="text-[0.8rem]"
-                            [attr.aria-label]="'Manage room ' + row.location"
-                            [href]="links.manageUrl(alertRoom(row.location))"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            (click)="
-                                links.openLink(
-                                    $event,
-                                    links.manageUrl(alertRoom(row.location)),
-                                    'Manage ' +
-                                        (locationName(row.location) ||
-                                            row.location)
-                                )
-                            "
-                            appTooltip="Manage Room"
-                        >
-                            <icon class="text-[1.5em]">build</icon>
-                        </a>
-                        <a
-                            icon
-                            default
-                            ripple
-                            class="text-[0.8rem]"
-                            [attr.aria-label]="'Control room ' + row.location"
-                            [href]="links.controlUrl(alertRoom(row.location))"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            (click)="
-                                links.openLink(
-                                    $event,
-                                    links.controlUrl(alertRoom(row.location)),
-                                    locationName(row.location) || row.location
-                                )
-                            "
-                            appTooltip="Control Room"
-                        >
-                            <icon class="text-[1.5em]">devices</icon>
-                        </a>
-                    </div>
-                </ng-template>
+                        </div>
+                    </ng-template>
+                    <ng-template #actions_template let-row="row">
+                        <div row-actions>
+                            <a
+                                icon
+                                default
+                                ripple
+                                class="text-[0.8rem]"
+                                [attr.aria-label]="
+                                    'Manage room ' + row.location
+                                "
+                                [href]="
+                                    links.manageUrl(alertRoom(row.location))
+                                "
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                (click)="
+                                    links.openLink(
+                                        $event,
+                                        links.manageUrl(
+                                            alertRoom(row.location)
+                                        ),
+                                        'Manage ' +
+                                            (locationName(row.location) ||
+                                                row.location)
+                                    )
+                                "
+                                appTooltip="Manage Room"
+                            >
+                                <icon class="text-[1.5em]">build</icon>
+                            </a>
+                            <a
+                                icon
+                                default
+                                ripple
+                                class="text-[0.8rem]"
+                                [attr.aria-label]="
+                                    'Control room ' + row.location
+                                "
+                                [href]="
+                                    links.controlUrl(alertRoom(row.location))
+                                "
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                (click)="
+                                    links.openLink(
+                                        $event,
+                                        links.controlUrl(
+                                            alertRoom(row.location)
+                                        ),
+                                        locationName(row.location) ||
+                                            row.location
+                                    )
+                                "
+                                appTooltip="Control Room"
+                            >
+                                <icon class="text-[1.5em]">devices</icon>
+                            </a>
+                        </div>
+                    </ng-template>
+                </div>
             </div>
         </stagehand-page>
     `,
@@ -483,9 +538,11 @@ export class AlertsComponent extends AsyncHandler implements OnInit {
     });
 
     public readonly search = signal('');
-    /** Narrow screens hide the device and location columns */
+    /**
+     * Phones hide the severity and location columns, and the issue cell
+     * shows them. Other columns fold into the row details.
+     */
     public readonly below_sm = widthBelow('sm');
-    public readonly below_lg = widthBelow('lg');
     public readonly severity_types = ALERT_SEVERITY_DISPLAY;
     public readonly severity_chip = SEVERITY_CHIP;
     public readonly device_types = {

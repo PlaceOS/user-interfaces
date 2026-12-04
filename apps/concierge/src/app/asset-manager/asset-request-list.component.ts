@@ -84,84 +84,83 @@ interface RequestItem {
                     (dateChange)="setDate($event)"
                 ></date-options>
             </div>
-            <!-- One element scrolls both ways, so the header and the
-                 requester stay in view. It has a margin, not padding, so
-                 pinned columns reach its edge. -->
-            <div class="mt-2 h-1/2 min-w-0 flex-1 overflow-auto">
-                <simple-table
-                    class="text-sm"
-                    asset-requests
-                    [data]="requests()"
-                    [selectable]="bulk_actions()"
-                    [(selected)]="selected"
-                    [filter]="filters().search"
-                    [columns]="[
-                        {
-                            key: 'user_name',
-                            name:
-                                'APP.CONCIERGE.ASSETS_REQUESTS_USER'
-                                | translate,
-                            content: user_template,
-                            size: 'minmax(12rem, 1.6fr)',
-                            sticky: 'start',
-                        },
-                        {
-                            key: 'date',
-                            name:
-                                'APP.CONCIERGE.ASSETS_REQUESTS_TIME'
-                                | translate,
-                            content: date_template,
-                            size: '9rem',
-                        },
-                        {
-                            key: 'assets',
-                            name: 'RESOURCE.ASSETS' | translate,
-                            content: assets_template,
-                            size: 'minmax(9rem, 1.4fr)',
-                            sortable: false,
-                        },
-                        {
-                            key: 'level_code',
-                            name: 'RESOURCE.LEVEL' | translate,
-                            content: level_template,
-                            size: 'minmax(7rem, 0.8fr)',
-                            priority: 1,
-                        },
-                        {
-                            key: 'description',
-                            name: 'COMMON.LOCATION' | translate,
-                            size: 'minmax(9rem, 1fr)',
-                        },
-                        {
-                            key: 'status',
-                            name:
-                                'APP.CONCIERGE.ASSETS_REQUESTS_APPROVAL'
-                                | translate,
-                            content: approval_template,
-                            size: '8.5rem',
-                        },
-                        {
-                            key: 'tracking',
-                            name:
-                                'APP.CONCIERGE.ASSETS_REQUESTS_TRACKING'
-                                | translate,
-                            content: tracking_template,
-                            size: '9.5rem',
-                            sortable: false,
-                        },
-                    ]"
-                    [empty_message]="
-                        (filters().search
-                            ? 'APP.CONCIERGE.ASSETS_REQUESTS_SEARCH_EMPTY'
-                            : 'APP.CONCIERGE.ASSETS_REQUESTS_EMPTY'
-                        ) | translate
-                    "
-                    [sortable]="true"
-                    (rowClicked)="request.set($event)"
-                ></simple-table>
-                <!-- Room for the bulk approval bar -->
-                <div class="h-20 w-full"></div>
-            </div>
+            <!-- The table fills the rest of the height and scrolls itself.
+                 Columns fold into the row details until the rest fit, so it
+                 does not scroll sideways. The bottom padding gives room for
+                 the bulk approval bar. -->
+            <simple-table
+                class="mt-2 min-h-0 flex-1 pb-20 text-sm"
+                [fill]="true"
+                asset-requests
+                [data]="requests()"
+                [selectable]="bulk_actions()"
+                [(selected)]="selected"
+                [filter]="filters().search"
+                [columns]="[
+                    {
+                        key: 'user_name',
+                        name: 'APP.CONCIERGE.ASSETS_REQUESTS_USER' | translate,
+                        content: user_template,
+                        size: 'minmax(12rem, 1.6fr)',
+                        sticky: 'start',
+                    },
+                    {
+                        key: 'date',
+                        name: 'APP.CONCIERGE.ASSETS_REQUESTS_TIME' | translate,
+                        content: date_template,
+                        size: '9rem',
+                        priority: 1,
+                    },
+                    {
+                        key: 'assets',
+                        name: 'RESOURCE.ASSETS' | translate,
+                        content: assets_template,
+                        size: 'minmax(9rem, 1.4fr)',
+                        sortable: false,
+                        priority: 3,
+                    },
+                    {
+                        key: 'level_code',
+                        name: 'RESOURCE.LEVEL' | translate,
+                        content: level_template,
+                        size: 'minmax(7rem, 0.8fr)',
+                        priority: 6,
+                    },
+                    {
+                        key: 'description',
+                        name: 'COMMON.LOCATION' | translate,
+                        size: 'minmax(9rem, 1fr)',
+                        priority: 5,
+                    },
+                    {
+                        key: 'status',
+                        name:
+                            'APP.CONCIERGE.ASSETS_REQUESTS_APPROVAL'
+                            | translate,
+                        content: approval_template,
+                        size: '8.5rem',
+                        priority: 2,
+                    },
+                    {
+                        key: 'tracking',
+                        name:
+                            'APP.CONCIERGE.ASSETS_REQUESTS_TRACKING'
+                            | translate,
+                        content: tracking_template,
+                        size: '9.5rem',
+                        sortable: false,
+                        priority: 4,
+                    },
+                ]"
+                [empty_message]="
+                    (filters().search
+                        ? 'APP.CONCIERGE.ASSETS_REQUESTS_SEARCH_EMPTY'
+                        : 'APP.CONCIERGE.ASSETS_REQUESTS_EMPTY'
+                    ) | translate
+                "
+                [sortable]="true"
+                (rowClicked)="request.set($event)"
+            ></simple-table>
         </div>
         <!-- Requester name and booking period on one line. The period cuts off first. -->
         <ng-template #user_template let-row="row">

@@ -26,8 +26,11 @@ export interface PointAsset {
 @Component({
     selector: 'points-assets',
     template: `
+        <!-- The table fills the page and scrolls itself. Columns fold into
+             the row details until the rest fit, so it does not scroll sideways. -->
         <simple-table
             class="text-sm"
+            [fill]="true"
             [data]="asset_list()"
             [columns]="[
                 {
@@ -41,12 +44,14 @@ export interface PointAsset {
                     name: 'COMMON.TYPE' | translate,
                     content: type_template,
                     size: '7rem',
+                    priority: 2,
                 },
                 {
                     key: 'unit_price',
                     name: 'APP.CONCIERGE.POINTS_PRICE' | translate,
                     content: price_template,
                     size: 'minmax(7rem, 1fr)',
+                    priority: 1,
                     align: 'end',
                 },
                 {
@@ -54,12 +59,14 @@ export interface PointAsset {
                     name: 'APP.CONCIERGE.POINTS_LABEL' | translate,
                     content: bool_template,
                     size: '6rem',
+                    priority: 3,
                 },
                 {
                     key: 'discount_cap',
                     name: 'APP.CONCIERGE.POINTS_DISCOUNT' | translate,
                     content: discount_template,
                     size: '7.5rem',
+                    priority: 4,
                     align: 'end',
                 },
                 {
@@ -135,15 +142,10 @@ export interface PointAsset {
     `,
     styles: [
         `
-            /* The page scroller has side padding, which would stop pinned
-               columns short of the edge. This element scrolls the table on
-               both axes instead. Inline size containment keeps a wide table
-               from making the page wider. */
+            /* Fill the page box, so the table can fill it and scroll itself */
             :host {
                 display: block;
                 height: 100%;
-                overflow: auto;
-                contain: inline-size;
             }
         `,
     ],

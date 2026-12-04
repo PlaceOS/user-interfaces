@@ -65,6 +65,7 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                 <simple-table
                     class="text-sm"
                     [bordered]="false"
+                    [wrap]="true"
                     [data]="daily_stats()"
                     [columns]="[
                         {
@@ -72,6 +73,7 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                             name: 'FORM.DATE' | translate,
                             content: date_template,
                             size: 'minmax(6.5rem, auto)',
+                            sticky: 'start',
                         },
                         {
                             key: 'booking_count',
@@ -106,7 +108,7 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                 ></simple-table>
             </div>
             <ng-template #date_template let-row="row">
-                <span class="truncate px-3 tabular-nums">
+                <span class="min-w-0 px-3 wrap-break-word tabular-nums">
                     {{ row.date | date: 'mediumDate' }}
                 </span>
             </ng-template>

@@ -41,61 +41,64 @@ import { CateringStateService } from './catering-state.service';
                 {{ 'CATERING.MENU_STOP_ALL' | translate }}
             </button>
         </div>
-        <!-- One scroll container for both axes, so the table header and pinned columns stick -->
-        <div class="min-h-0 flex-1 overflow-auto">
-            <simple-table
-                class="text-sm"
-                [data]="menu()"
-                [columns]="[
-                    {
-                        key: 'active',
-                        name: ' ',
-                        content: active_template,
-                        size: '2.5rem',
-                        sortable: false,
-                        sticky: 'start',
-                    },
-                    {
-                        key: 'name',
-                        name: 'FORM.NAME' | translate,
-                        size: 'minmax(12rem, 2fr)',
-                        sticky: 'start',
-                    },
-                    {
-                        key: 'category',
-                        name: 'COMMON.CATEGORY' | translate,
-                        size: 'minmax(8rem, 1fr)',
-                    },
-                    {
-                        key: 'caterer',
-                        name: 'CATERING.CATERER' | translate,
-                        show: !filters()?.caterer && caterers().length > 1,
-                        size: 'minmax(8rem, 1fr)',
-                        priority: 1,
-                    },
-                    {
-                        key: 'unit_price',
-                        name: 'CATERING.ITEM_PRICE' | translate,
-                        content: price_template,
-                        size: '7rem',
-                        align: 'end',
-                    },
-                    {
-                        key: 'actions',
-                        name: ' ',
-                        content: actions_template,
-                        size: '3rem',
-                        sortable: false,
-                        sticky: 'end',
-                    },
-                ]"
-                [(show_children)]="show_children"
-                [expand_children]="hasOptions"
-                [child_template]="child_template"
-                [sortable]="true"
-                [empty_message]="'CATERING.ITEM_LIST_EMPTY' | translate"
-            />
-        </div>
+        <!-- The table fills the rest of the height and scrolls itself.
+             Columns fold into the row details until the rest fit, so it does
+             not scroll sideways. -->
+        <simple-table
+            class="min-h-0 flex-1 text-sm"
+            [fill]="true"
+            [data]="menu()"
+            [columns]="[
+                {
+                    key: 'active',
+                    name: ' ',
+                    content: active_template,
+                    size: '2.5rem',
+                    sortable: false,
+                    sticky: 'start',
+                },
+                {
+                    key: 'name',
+                    name: 'FORM.NAME' | translate,
+                    size: 'minmax(12rem, 2fr)',
+                    sticky: 'start',
+                },
+                {
+                    key: 'category',
+                    name: 'COMMON.CATEGORY' | translate,
+                    size: 'minmax(8rem, 1fr)',
+                    priority: 1,
+                },
+                {
+                    key: 'caterer',
+                    name: 'CATERING.CATERER' | translate,
+                    show: !filters()?.caterer && caterers().length > 1,
+                    size: 'minmax(8rem, 1fr)',
+                    priority: 3,
+                },
+                {
+                    key: 'unit_price',
+                    name: 'CATERING.ITEM_PRICE' | translate,
+                    content: price_template,
+                    size: '7rem',
+                    align: 'end',
+                    priority: 2,
+                },
+                {
+                    key: 'actions',
+                    name: ' ',
+                    content: actions_template,
+                    size: '3rem',
+                    sortable: false,
+                    sticky: 'end',
+                },
+            ]"
+            [(show_children)]="show_children"
+            [expand_children]="hasOptions"
+            [child_template]="child_template"
+            [sortable]="true"
+            [empty_message]="'CATERING.ITEM_LIST_EMPTY' | translate"
+        />
         <ng-template #active_template let-row="row">
             <input
                 type="checkbox"

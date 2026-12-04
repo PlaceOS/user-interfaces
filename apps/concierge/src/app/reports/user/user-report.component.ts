@@ -122,11 +122,13 @@ import { UserReportOptions, UserReportService } from './user-report.service';
                 <div
                     class="border-base-200 bg-base-100 m-4 overflow-hidden rounded-sm border"
                 >
-                    <!-- The card border frames the table. Wide tables scroll here. -->
+                    <!-- The card border frames the table. Wide tables scroll here.
+                         The Type column has a fixed width: the pinned Name column starts at its edge. -->
                     <div class="overflow-x-auto">
                         <simple-table
                             class="text-sm"
                             [bordered]="false"
+                            [wrap]="true"
                             [data]="rows()"
                             [columns]="[
                                 {
@@ -144,13 +146,13 @@ import { UserReportOptions, UserReportService } from './user-report.service';
                                 {
                                     key: 'location',
                                     name: 'COMMON.LOCATION' | translate,
-                                    size: 'minmax(7rem, auto)',
+                                    size: 'minmax(6rem, auto)',
                                 },
                                 {
                                     key: 'date',
                                     name: 'FORM.DATE' | translate,
                                     content: date_template,
-                                    size: 'minmax(8.5rem, auto)',
+                                    size: 'minmax(7rem, auto)',
                                 },
                                 {
                                     key: 'duration',
@@ -162,7 +164,7 @@ import { UserReportOptions, UserReportService } from './user-report.service';
                                 {
                                     key: 'checked_in',
                                     name: 'COMMON.CHECKED_IN' | translate,
-                                    size: 'minmax(6rem, auto)',
+                                    size: 'minmax(5rem, auto)',
                                 },
                                 {
                                     key: 'status',
@@ -178,19 +180,29 @@ import { UserReportOptions, UserReportService } from './user-report.service';
                             "
                         ></simple-table>
                     </div>
+                    <!-- Date and time go onto two lines when the column is narrow -->
                     <ng-template #date_template let-row="row">
-                        <span class="truncate px-3 tabular-nums">
-                            {{
-                                row.date
-                                    | date
-                                        : (row.all_day
-                                              ? 'mediumDate'
-                                              : 'MMM d, y, ' + time_format)
-                            }}
+                        <span
+                            class="flex min-w-0 flex-wrap items-baseline gap-x-2 px-3 tabular-nums"
+                        >
+                            <span class="whitespace-nowrap">
+                                {{
+                                    row.date
+                                        | date
+                                            : (row.all_day
+                                                  ? 'mediumDate'
+                                                  : 'MMM d, y')
+                                }}
+                            </span>
+                            @if (!row.all_day) {
+                                <span class="whitespace-nowrap">
+                                    {{ row.date | date: time_format }}
+                                </span>
+                            }
                         </span>
                     </ng-template>
                     <ng-template #duration_template let-row="row">
-                        <span class="truncate px-3">
+                        <span class="min-w-0 px-3 wrap-break-word">
                             {{
                                 row.all_day
                                     ? ('COMMON.ALL_DAY' | translate)

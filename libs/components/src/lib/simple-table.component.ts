@@ -561,6 +561,9 @@ export function rowSearchText(
                 </div>
             }
         </div>
+        <!-- Content after the rows, e.g. a load-more sentinel. It scrolls with
+             the rows when the table scrolls itself. -->
+        <ng-content />
         <!-- Content of one cell. Rows and the row details use it. -->
         <ng-template #cell_content let-column="column" let-row="row" let-i="i">
             @switch (columnType(column)) {
@@ -670,8 +673,11 @@ export function rowSearchText(
         }
     `,
     host: {
-        '[style.min-width]': 'virtual_scroll() ? null : min_width() || null',
+        '[style.min-width]':
+            'virtual_scroll() || fill() ? null : min_width() || null',
         '[class.virtual-scroll]': 'virtual_scroll()',
+        '[class.fill]': 'fill() || virtual_scroll()',
+        '[class.wrap]': 'wrap()',
         '(scroll)': 'readViewport(true)',
     },
     styles: [
@@ -834,11 +840,24 @@ export function rowSearchText(
                 }
             }
 
-            :host.virtual-scroll {
+            /* A filling table is the scroll container for both axes, so the
+               header sticks and pinned columns stop at its own edges. */
+            :host.fill {
                 display: block;
                 height: 100%;
                 min-height: 0;
+                min-width: 0;
                 overflow: auto;
+            }
+
+            @media print {
+                :host.fill {
+                    height: auto;
+                    overflow: visible;
+                }
+            }
+
+            :host.virtual-scroll {
                 overflow-anchor: none;
             }
 
@@ -903,8 +922,18 @@ export class SimpleTableComponent<T extends object = any> {
     /** Keys of the selected rows. Supports two-way binding. */
     public readonly selected = model<string[]>([]);
     public readonly page_size = input(0);
-    /** Render the visible rows and a viewport of buffer on each side. Requires a parent with a set height. */
+    /** Render the visible rows and a viewport of buffer on each side. Requires a parent with a set height. Implies `fill`. */
     public readonly virtual_scroll = input(false);
+    /**
+     * Fill the height of the parent and scroll in both directions inside the
+     * table. Use it for the main table of a page: the header sticks, and
+     * pinned columns stop at the table edges. Requires a parent with a set
+     * height. Give the table its page margin with `margin`, not the padding
+     * of a scroll container.
+     */
+    public readonly fill = input(false);
+    /** Wrap long cell text instead of cutting it off, e.g. in reports. The rule is in the global application styles. */
+    public readonly wrap = input(false);
     /**
      * Minimum width of the rows, e.g. `72rem`. Set `container-type:
      * inline-size` on the scroll wrapper so the page controls use its width
@@ -1131,9 +1160,12 @@ export class SimpleTableComponent<T extends object = any> {
             const columns = this.active_columns();
             if (!width || !columns.some((_) => _.priority != null)) return [];
             const rem = this._rem;
+            const expand = parseFloat(EXPAND_WIDTH) * rem;
+            // Child rows show the expander. Without them it shows only when a column folds.
+            const children = this.data_view().some((_) => this.hasChildren(_));
             const lead =
                 (this.selectable() ? parseFloat(SELECT_WIDTH) : 0) * rem +
-                parseFloat(EXPAND_WIDTH) * rem;
+                (children ? expand : 0);
             let required = columns.reduce(
                 (total, _) => total + columnMinWidth(_.size, rem),
                 lead,
@@ -1147,8 +1179,12 @@ export class SimpleTableComponent<T extends object = any> {
                         b.index - a.index,
                 );
             const hidden = new Set<TableColumn>();
+            // A bordered grid draws 1px on each side inside the host
+            const space = width - (this.bordered() ? 2 : 0);
+            if (required <= space) return [];
+            if (!children) required += expand;
             for (const { column } of order) {
-                if (required <= width) break;
+                if (required <= space) break;
                 hidden.add(column);
                 required -= columnMinWidth(column.size, rem);
             }

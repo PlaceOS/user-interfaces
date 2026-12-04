@@ -21,10 +21,12 @@ import { LockerStateService } from './locker-state.service';
             [class.opacity-0]="!loading().includes('lockers')"
             class="w-full"
         />
-        <!-- The page scroller scrolls the table on both axes. The row
-             expander shows the lockers of a bank. -->
+        <!-- The table fills the page and scrolls itself. Columns fold into
+             the row details until the rest fit, so it does not scroll
+             sideways. The row expander shows the lockers of a bank. -->
         <simple-table
-            class="text-sm"
+            class="min-h-0 flex-1 pb-20 text-sm"
+            [fill]="true"
             [data]="locker_banks()"
             [columns]="[
                 {
@@ -39,11 +41,13 @@ import { LockerStateService } from './locker-state.service';
                     name: 'EXPLORE.MAP_ID' | translate,
                     content: id_template,
                     size: 'minmax(8rem, 1.2fr)',
+                    priority: 1,
                 },
                 {
                     key: 'height',
                     name: 'COMMON.HEIGHT' | translate,
                     size: '5.5rem',
+                    priority: 3,
                     content: height_template,
                     align: 'end',
                 },
@@ -52,7 +56,7 @@ import { LockerStateService } from './locker-state.service';
                     name: 'COMMON.TAGS' | translate,
                     content: tag_list_template,
                     size: 'minmax(8rem, 1fr)',
-                    priority: 1,
+                    priority: 2,
                 },
                 {
                     key: 'actions',
@@ -70,7 +74,6 @@ import { LockerStateService } from './locker-state.service';
             [sortable]="true"
             [empty_message]="'APP.CONCIERGE.LOCKERS_BANK_EMPTY' | translate"
         />
-        <div class="h-20 w-full"></div>
         <!-- Dash for a cell without a value, like the table's own empty cells -->
         <ng-template #empty>
             <span class="px-3 opacity-50">
@@ -386,7 +389,9 @@ import { LockerStateService } from './locker-state.service';
     styles: [
         `
             :host {
-                display: block;
+                display: flex;
+                flex-direction: column;
+                height: 100%;
                 padding-inline: 2rem;
             }
         `,

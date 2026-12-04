@@ -24,7 +24,9 @@ import { LockerStateService } from './locker-state.service';
 @Component({
     selector: 'locker-bookings',
     template: `
-        <div class="w-full px-8 pt-4 pb-4">
+        <!-- The table fills the page and scrolls itself. Columns fold into
+             the row details until the rest fit, so it does not scroll sideways. -->
+        <div class="h-full w-full px-8 pt-4 pb-4">
             <simple-table
                 [error]="load_error()"
                 [loading]="bookings_loading()"
@@ -35,6 +37,7 @@ import { LockerStateService } from './locker-state.service';
                 [(selected)]="selected"
                 class="text-sm"
                 density="comfortable"
+                [fill]="true"
                 [data]="bookings()"
                 [columns]="[
                     {
@@ -49,39 +52,42 @@ import { LockerStateService } from './locker-state.service';
                         name: 'COMMON.PERSON' | translate,
                         content: user_template,
                         size: 'minmax(12rem, 1.6fr)',
+                        priority: 1,
                     },
                     {
                         key: 'group',
                         name: 'COMMON.GROUP' | translate,
                         size: 'minmax(7rem, 1fr)',
-                        priority: 3,
+                        priority: 4,
                     },
                     {
                         key: 'asset_name',
                         name: 'RESOURCE.LOCKER' | translate,
                         content: locker_template,
                         size: 'minmax(7rem, 1fr)',
+                        priority: 2,
                     },
                     {
                         key: 'approver_name',
                         name: 'APP.CONCIERGE.APPROVER' | translate,
                         size: 'minmax(8rem, 1fr)',
-                        priority: 1,
+                        priority: 5,
                     },
                     {
                         key: 'status',
                         name: 'COMMON.STATUS' | translate,
                         content: status_template,
                         size: '7.5rem',
+                        priority: 3,
                     },
                     {
                         key: 'payment',
                         name: 'PAYMENTS.PAYMENT' | translate,
                         content: payment_template,
                         size: '6rem',
+                        priority: 6,
                         sortable: false,
                         show: payments_enabled(),
-                        priority: 2,
                     },
                 ]"
                 [sortable]="true"
@@ -92,7 +98,25 @@ import { LockerStateService } from './locker-state.service';
                         : 'APP.CONCIERGE.LOCKERS_BOOK_EMPTY'
                     ) | translate
                 "
-            ></simple-table>
+            >
+                <!-- Load the next page when the end of the list scrolls into
+                     view. It is inside the table because the table scrolls.
+                     A new sentinel renders after each load, so a short list
+                     keeps loading until it fills the view. -->
+                @if (loading_more()) {
+                    <div class="flex w-full justify-center p-4">
+                        <app-spinner diameter="32" />
+                    </div>
+                } @else if (!bookings_loading() && has_more_pages()) {
+                    <div
+                        viewport-only
+                        root_margin="400px"
+                        aria-hidden="true"
+                        class="h-px w-full"
+                        (visibleChange)="$event && loadMore()"
+                    ></div>
+                }
+            </simple-table>
             <ng-template #payment_template let-row="row">
                 <booking-payment
                     class="block px-3"
@@ -225,22 +249,6 @@ import { LockerStateService } from './locker-state.service';
                     </div></ng-template
                 >
             </ng-template>
-            <!-- Load the next page when the end of the list scrolls into view.
-                 A new sentinel renders after each load, so a short list keeps
-                 loading until it fills the view. -->
-            @if (loading_more()) {
-                <div class="flex w-full justify-center p-4">
-                    <app-spinner diameter="32" />
-                </div>
-            } @else if (!bookings_loading() && has_more_pages()) {
-                <div
-                    viewport-only
-                    root_margin="400px"
-                    aria-hidden="true"
-                    class="h-px w-full"
-                    (visibleChange)="$event && loadMore()"
-                ></div>
-            }
         </div>
         <booking-approval-bar
             [count]="selected().length"

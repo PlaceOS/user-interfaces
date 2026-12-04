@@ -8,11 +8,12 @@ import { AssetManagerStateService } from './asset-manager-state.service';
 @Component({
     selector: 'app-asset-purchase-order-list',
     template: `
-        <!-- One element scrolls both ways, so the header and the order
-             number stay in view. -->
-        <div class="mt-4 h-[calc(100%-1rem)] min-w-0 overflow-auto pb-4">
+        <!-- The table fills the page and scrolls itself. Columns fold into
+             the row details until the rest fit, so it does not scroll sideways. -->
+        <div class="mt-4 h-[calc(100%-1rem)]">
             <simple-table
-                class="text-sm"
+                class="pb-4 text-sm"
+                [fill]="true"
                 purchase-orders
                 [data]="purchase_orders()"
                 [columns]="[
@@ -28,26 +29,28 @@ import { AssetManagerStateService } from './asset-manager-state.service';
                         name:
                             'APP.CONCIERGE.ASSETS_PURCHASE_INVOICE' | translate,
                         size: 'minmax(9rem, 1fr)',
+                        priority: 1,
                     },
                     {
                         key: 'purchase_date',
                         name: 'APP.CONCIERGE.ASSETS_PURCHASE_DATE' | translate,
                         content: date_template,
                         size: '9rem',
+                        priority: 2,
                     },
                     {
                         key: 'expected_service_start_date',
                         name: 'APP.CONCIERGE.ASSETS_PURCHASE_START' | translate,
                         content: date_template,
                         size: '9rem',
-                        priority: 2,
+                        priority: 3,
                     },
                     {
                         key: 'expected_service_end_date',
                         name: 'APP.CONCIERGE.ASSETS_PURCHASE_END' | translate,
                         content: date_template,
                         size: '9rem',
-                        priority: 1,
+                        priority: 4,
                     },
                 ]"
                 [empty_message]="

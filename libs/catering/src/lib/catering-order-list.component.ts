@@ -137,89 +137,91 @@ interface StatusFilterOption {
                     }}
                 </button>
             </div>
-            <!-- One scroll container for both axes, so the table header and pinned columns stick -->
-            <div
-                class="min-h-0 flex-1 overflow-auto"
-                [class.px-8]="edge_to_edge()"
+            <!-- The table fills the rest of the height and scrolls itself.
+                 Columns fold into the row details until the rest fit, so it
+                 does not scroll sideways. -->
+            <simple-table
+                class="min-h-0 flex-1 text-sm"
+                [class.mx-8]="edge_to_edge()"
+                [fill]="true"
+                [data]="order_list()"
+                [columns]="[
+                    {
+                        key: 'state',
+                        name: ' ',
+                        size: '2.5rem',
+                        sortable: false,
+                        content: state_template,
+                        sticky: 'start',
+                    },
+                    {
+                        key: 'deliver_at',
+                        name: 'COMMON.TIME' | translate,
+                        content: time_template,
+                        size: 'minmax(17rem, 1.3fr)',
+                        sticky: 'start',
+                    },
+                    {
+                        key: 'caterer',
+                        name: 'CATERING.CATERER' | translate,
+                        show: !filters()?.caterer && caterers().length > 1,
+                        size: 'minmax(8rem, 1fr)',
+                        priority: 4,
+                    },
+                    {
+                        key: 'event',
+                        name: 'COMMON.LOCATION' | translate,
+                        content: location_template,
+                        sortable: false,
+                        size: 'minmax(9rem, 1.4fr)',
+                        priority: 1,
+                    },
+                    {
+                        key: 'event',
+                        name: 'FORM.HOST' | translate,
+                        content: host_template,
+                        sortable: false,
+                        size: 'minmax(12rem, 1.6fr)',
+                        priority: 3,
+                    },
+                    {
+                        key: 'charge_code',
+                        name: 'CATERING.CHARGE_CODE' | translate,
+                        size: 'minmax(7rem, 1fr)',
+                        priority: 5,
+                    },
+                    {
+                        key: 'invoice_number',
+                        name: 'CATERING.INVOICE_NUMBER' | translate,
+                        empty: 'CATERING.ORDERS_INVOICE_EMPTY' | translate,
+                        size: 'minmax(7rem, 1fr)',
+                        priority: 6,
+                    },
+                    {
+                        key: 'status',
+                        name: 'COMMON.STATUS' | translate,
+                        content: status_template,
+                        size: 'minmax(10.5rem, max-content)',
+                        priority: 2,
+                    },
+                    {
+                        key: 'actions',
+                        name: ' ',
+                        size: can_print() ? '5.5rem' : '3rem',
+                        content: actions_template,
+                        sortable: false,
+                        sticky: 'end',
+                    },
+                ]"
+                [sortable]="true"
+                [selectable]="bulk_actions()"
+                [(selected)]="selected"
+                [(show_children)]="show_children"
+                [expand_children]="true"
+                [child_template]="child_template"
+                [empty_message]="'CATERING.ORDERS_EMPTY' | translate"
             >
-                <simple-table
-                    class="text-sm"
-                    [data]="order_list()"
-                    [columns]="[
-                        {
-                            key: 'state',
-                            name: ' ',
-                            size: '2.5rem',
-                            sortable: false,
-                            content: state_template,
-                            sticky: 'start',
-                        },
-                        {
-                            key: 'deliver_at',
-                            name: 'COMMON.TIME' | translate,
-                            content: time_template,
-                            size: 'minmax(17rem, 1.3fr)',
-                            sticky: 'start',
-                        },
-                        {
-                            key: 'caterer',
-                            name: 'CATERING.CATERER' | translate,
-                            show: !filters()?.caterer && caterers().length > 1,
-                            size: 'minmax(8rem, 1fr)',
-                            priority: 3,
-                        },
-                        {
-                            key: 'event',
-                            name: 'COMMON.LOCATION' | translate,
-                            content: location_template,
-                            sortable: false,
-                            size: 'minmax(9rem, 1.4fr)',
-                        },
-                        {
-                            key: 'event',
-                            name: 'FORM.HOST' | translate,
-                            content: host_template,
-                            sortable: false,
-                            size: 'minmax(12rem, 1.6fr)',
-                        },
-                        {
-                            key: 'charge_code',
-                            name: 'CATERING.CHARGE_CODE' | translate,
-                            size: 'minmax(7rem, 1fr)',
-                            priority: 1,
-                        },
-                        {
-                            key: 'invoice_number',
-                            name: 'CATERING.INVOICE_NUMBER' | translate,
-                            empty: 'CATERING.ORDERS_INVOICE_EMPTY' | translate,
-                            size: 'minmax(7rem, 1fr)',
-                            priority: 2,
-                        },
-                        {
-                            key: 'status',
-                            name: 'COMMON.STATUS' | translate,
-                            content: status_template,
-                            size: 'minmax(10.5rem, max-content)',
-                        },
-                        {
-                            key: 'actions',
-                            name: ' ',
-                            size: can_print() ? '5.5rem' : '3rem',
-                            content: actions_template,
-                            sortable: false,
-                            sticky: 'end',
-                        },
-                    ]"
-                    [sortable]="true"
-                    [selectable]="bulk_actions()"
-                    [(selected)]="selected"
-                    [(show_children)]="show_children"
-                    [expand_children]="true"
-                    [child_template]="child_template"
-                    [empty_message]="'CATERING.ORDERS_EMPTY' | translate"
-                >
-                </simple-table>
-            </div>
+            </simple-table>
             <ng-template #state_template let-row="row">
                 @let urgency = urgencyOf(row);
                 <div class="flex w-full justify-center">
@@ -533,8 +535,8 @@ export class CateringOrderListComponent extends AsyncHandler implements OnInit {
     /** Whether orders can be selected to change their status in bulk */
     public readonly bulk_actions = input(true);
     /**
-     * Whether the table scrolls to the edges of the host. The list adds the
-     * page side padding inside the scroll area, so the host must not pad it.
+     * Whether the list fills the host to its edges. The list then adds the
+     * page side margin itself, so the host must not pad it.
      */
     public readonly edge_to_edge = input(false);
 

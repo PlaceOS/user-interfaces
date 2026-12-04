@@ -25,10 +25,12 @@ interface QR_Codes {
 @Component({
     selector: 'poi-list',
     template: `
-        <!-- One element scrolls the table both ways, so the header and pinned columns stay in view -->
-        <div class="absolute inset-0 overflow-auto px-8">
+        <!-- The table fills the page and scrolls itself. Columns fold into
+             the row details until the rest fit, so it does not scroll sideways. -->
+        <div class="absolute inset-0 px-8">
             <simple-table
-                class="text-sm"
+                class="pb-12 text-sm"
+                [fill]="true"
                 [data]="features()"
                 empty_message="No Points of Interest found."
                 [columns]="[
@@ -43,19 +45,21 @@ interface QR_Codes {
                         name: 'RESOURCE.LEVEL' | translate,
                         content: level_template,
                         size: 'minmax(8rem, 1fr)',
+                        priority: 1,
                         sortable: false,
                     },
                     {
                         key: 'location',
                         name: 'COMMON.LOCATION' | translate,
                         size: 'minmax(8rem, 1fr)',
-                        priority: 1,
+                        priority: 2,
                     },
                     {
                         key: 'can_search',
                         name: 'APP.CONCIERGE.POI_SEARCHABLE' | translate,
                         content: bool_template,
                         size: '7rem',
+                        priority: 3,
                     },
                     {
                         key: 'actions',
@@ -68,7 +72,6 @@ interface QR_Codes {
                 ]"
                 [sortable]="true"
             ></simple-table>
-            <div class="h-12 w-full"></div>
         </div>
         <ng-template #level_template let-row="row">
             @let level = row.level_id | level;

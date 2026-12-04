@@ -14,62 +14,60 @@ import {
 @Component({
     selector: 'building-list',
     template: `
-        <!-- One element scrolls both ways, so the header and the pinned
-             columns stay in view. Padding is on the inner block, because
-             pinned columns stop at the padding edge of the scroller. -->
-        <div class="absolute inset-0 overflow-auto">
-            <div class="px-8">
-                <simple-table
-                    class="text-sm"
-                    [data]="buildings()"
-                    [empty_message]="
-                        'APP.CONCIERGE.BUILDINGS_EMPTY' | translate
-                    "
-                    [columns]="[
-                        {
-                            key: 'display_name',
-                            name: 'APP.CONCIERGE.BUILDINGS_NAME' | translate,
-                            content: name_template,
-                            size: 'minmax(14rem, 1.5fr)',
-                            sticky: 'start',
-                        },
-                        {
-                            key: 'location',
-                            name: 'Location',
-                            size: 'minmax(10rem, 1fr)',
-                        },
-                        {
-                            key: 'timezone',
-                            name: 'COMMON.TIMEZONE' | translate,
-                            content: timezone_template,
-                            size: 'minmax(10rem, 1fr)',
-                            priority: 1,
-                        },
-                        {
-                            key: 'region',
-                            name: 'RESOURCE.REGION' | translate,
-                            size: 'minmax(8rem, 1fr)',
-                            sortable: false,
-                        },
-                        {
-                            key: 'level_count',
-                            name: 'APP.CONCIERGE.BUILDINGS_LEVELS' | translate,
-                            size: '6rem',
-                            align: 'end',
-                        },
-                        {
-                            key: 'actions',
-                            name: ' ',
-                            content: action_template,
-                            size: '3rem',
-                            sortable: false,
-                            sticky: 'end',
-                        },
-                    ]"
-                    [sortable]="true"
-                ></simple-table>
-                <div class="h-20 w-full"></div>
-            </div>
+        <!-- The table fills the page and scrolls itself. Columns fold into
+             the row details until the rest fit, so it does not scroll sideways. -->
+        <div class="absolute inset-0 px-8">
+            <simple-table
+                class="pb-20 text-sm"
+                [fill]="true"
+                [data]="buildings()"
+                [empty_message]="'APP.CONCIERGE.BUILDINGS_EMPTY' | translate"
+                [columns]="[
+                    {
+                        key: 'display_name',
+                        name: 'APP.CONCIERGE.BUILDINGS_NAME' | translate,
+                        content: name_template,
+                        size: 'minmax(14rem, 1.5fr)',
+                        sticky: 'start',
+                    },
+                    {
+                        key: 'location',
+                        name: 'Location',
+                        size: 'minmax(10rem, 1fr)',
+                        priority: 1,
+                    },
+                    {
+                        key: 'timezone',
+                        name: 'COMMON.TIMEZONE' | translate,
+                        content: timezone_template,
+                        size: 'minmax(10rem, 1fr)',
+                        priority: 4,
+                    },
+                    {
+                        key: 'region',
+                        name: 'RESOURCE.REGION' | translate,
+                        size: 'minmax(8rem, 1fr)',
+                        priority: 2,
+                        sortable: false,
+                    },
+                    {
+                        key: 'level_count',
+                        name: 'APP.CONCIERGE.BUILDINGS_LEVELS' | translate,
+                        size: '6rem',
+                        priority: 3,
+                        align: 'end',
+                    },
+                    {
+                        key: 'actions',
+                        name: ' ',
+                        content: action_template,
+                        size: '3rem',
+                        sortable: false,
+                        sticky: 'end',
+                    },
+                ]"
+                [sortable]="true"
+            ></simple-table>
         </div>
         <!-- Name and ID on one line. Click to copy the ID. -->
         <ng-template #name_template let-row="row" let-data="data">

@@ -100,6 +100,7 @@ const USAGE_LISTS = {
                     <simple-table
                         class="text-sm"
                         [bordered]="false"
+                        [wrap]="true"
                         [data]="day_list()"
                         [columns]="[
                             {
@@ -107,6 +108,7 @@ const USAGE_LISTS = {
                                 name: 'FORM.DATE' | translate,
                                 content: date_template,
                                 size: 'minmax(6.5rem, auto)',
+                                sticky: 'start',
                             },
                             {
                                 key: 'approved',
@@ -156,7 +158,7 @@ const USAGE_LISTS = {
                     ></simple-table>
                 </div>
                 <ng-template #date_template let-data="data">
-                    <span class="truncate px-3 tabular-nums">
+                    <span class="min-w-0 px-3 wrap-break-word tabular-nums">
                         {{ data | date: 'mediumDate' }}
                     </span>
                 </ng-template>

@@ -81,6 +81,7 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                 <simple-table
                     class="text-sm"
                     [bordered]="false"
+                    [wrap]="true"
                     [data]="parking_bookings()"
                     [columns]="[
                         {
@@ -88,20 +89,20 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                             name:
                                 'APP.CONCIERGE.PARKING_BAY_NUMBER' | translate,
                             content: bay_template,
-                            size: 'minmax(6rem, auto)',
+                            size: 'minmax(4.75rem, auto)',
                             sticky: 'start',
                         },
                         {
                             key: 'date',
                             name: 'FORM.DATE' | translate,
                             content: date_template,
-                            size: 'minmax(10rem, auto)',
+                            size: 'minmax(7rem, auto)',
                         },
                         {
                             key: 'duration',
                             name: 'FORM.DURATION' | translate,
                             content: duration_template,
-                            size: 'minmax(5rem, auto)',
+                            size: 'minmax(4.75rem, auto)',
                             align: 'end',
                         },
                         {
@@ -109,29 +110,29 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                             name:
                                 'APP.CONCIERGE.PARKING_RESERVED_FOR'
                                 | translate,
-                            size: 'minmax(7rem, auto)',
+                            size: 'minmax(5.5rem, auto)',
                         },
                         {
                             key: 'plate_number',
                             name: 'BOOKINGS.PARKING_PLATE_NUMBER' | translate,
-                            size: 'minmax(6.5rem, auto)',
+                            size: 'minmax(6rem, auto)',
                         },
                         {
                             key: 'checked_in',
                             name: 'COMMON.CHECKED_IN' | translate,
-                            size: 'minmax(6rem, auto)',
+                            size: 'minmax(5.5rem, auto)',
                         },
                         {
                             key: 'checked_in_at',
                             name: 'COMMON.CHECKED_IN_AT' | translate,
                             content: checked_in_at_template,
-                            size: 'minmax(6.5rem, auto)',
+                            size: 'minmax(5.5rem, auto)',
                         },
                         {
                             key: 'status',
                             name: 'COMMON.STATUS' | translate,
                             content: status_template,
-                            size: 'minmax(6rem, auto)',
+                            size: 'minmax(6.5rem, auto)',
                         },
                     ]"
                     [sortable]="true"
@@ -166,7 +167,7 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
             </ng-template>
             <ng-template #checked_in_at_template let-row="row">
                 @if (row.checked_in_at) {
-                    <span class="truncate px-3 tabular-nums">
+                    <span class="min-w-0 px-3 wrap-break-word tabular-nums">
                         {{
                             row.checked_in_at * 1000
                                 | date: 'shortTime' : timezone
@@ -177,7 +178,7 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                 }
             </ng-template>
             <ng-template #duration_template let-row="row">
-                <span class="truncate px-3">
+                <span class="min-w-0 px-3 wrap-break-word">
                     {{ row.duration | duration: true }}
                 </span>
             </ng-template>

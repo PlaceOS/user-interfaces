@@ -49,6 +49,7 @@ import { ParkingReportService } from './parking-report.service';
                 <simple-table
                     class="text-sm"
                     [bordered]="false"
+                    [wrap]="true"
                     [data]="user_no_shows()"
                     [columns]="[
                         {
@@ -58,6 +59,7 @@ import { ParkingReportService } from './parking-report.service';
                                 | translate,
                             content: host_template,
                             size: 'minmax(8.5rem, auto)',
+                            sticky: 'start',
                         },
                         {
                             key: 'count',
@@ -78,10 +80,14 @@ import { ParkingReportService } from './parking-report.service';
                 ></simple-table>
             </div>
             <ng-template #host_template let-row="row">
-                <span class="flex min-w-0 items-baseline gap-2 px-3">
-                    <span class="truncate">{{ row.host }}</span>
+                <span
+                    class="flex min-w-0 flex-wrap items-baseline gap-x-2 px-3"
+                >
+                    <span class="min-w-0 wrap-break-word">{{ row.host }}</span>
                     @if (row.email && row.email !== row.host) {
-                        <span class="truncate text-xs opacity-60">
+                        <span
+                            class="min-w-0 text-xs wrap-break-word opacity-60"
+                        >
                             {{ row.email }}
                         </span>
                     }

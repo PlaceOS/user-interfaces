@@ -99,25 +99,26 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                 <simple-table
                     class="text-sm"
                     [bordered]="false"
+                    [wrap]="true"
                     [data]="space_list()"
                     [columns]="[
                         {
                             key: 'name',
                             name: 'FORM.NAME' | translate,
-                            size: 'minmax(8.5rem, auto)',
+                            size: 'minmax(7rem, auto)',
                             sticky: 'start',
                         },
                         {
                             key: 'capacity',
                             name: 'COMMON.CAPACITY' | translate,
                             content: capacity_template,
-                            size: 'minmax(5rem, auto)',
+                            size: 'minmax(4.5rem, auto)',
                             align: 'end',
                         },
                         {
                             key: 'booking_count',
                             name: 'RESOURCE.BOOKINGS' | translate,
-                            size: 'minmax(5rem, auto)',
+                            size: 'minmax(4.5rem, auto)',
                             align: 'end',
                         },
                         {
@@ -125,7 +126,7 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                             name:
                                 'APP.CONCIERGE.REPORTS_BOOKED_TIME_UTILISATION'
                                 | translate,
-                            size: 'minmax(5rem, auto)',
+                            size: 'minmax(4.5rem, auto)',
                             align: 'end',
                         },
                         {
@@ -133,14 +134,14 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                             name:
                                 'APP.CONCIERGE.REPORTS_AVG_BOOKING_INVITES'
                                 | translate,
-                            size: 'minmax(5rem, auto)',
+                            size: 'minmax(4.5rem, auto)',
                             align: 'end',
                         },
                         {
                             key: 'no_shows',
                             name: 'APP.CONCIERGE.REPORTS_NO_SHOWS' | translate,
                             show: has_attendance(),
-                            size: 'minmax(5rem, auto)',
+                            size: 'minmax(4.5rem, auto)',
                             align: 'end',
                         },
                         {
@@ -149,7 +150,7 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                                 'APP.CONCIERGE.REPORTS_MIN_ATTENDANCE'
                                 | translate,
                             show: has_attendance(),
-                            size: 'minmax(5rem, auto)',
+                            size: 'minmax(4.5rem, auto)',
                             align: 'end',
                         },
                         {
@@ -158,13 +159,13 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                                 'APP.CONCIERGE.REPORTS_MAX_ATTENDANCE'
                                 | translate,
                             show: has_attendance(),
-                            size: 'minmax(5rem, auto)',
+                            size: 'minmax(4.5rem, auto)',
                             align: 'end',
                         },
                         {
                             key: 'occupancy',
                             name: 'APP.CONCIERGE.REPORTS_OCCUPANCY' | translate,
-                            size: 'minmax(5rem, auto)',
+                            size: 'minmax(4.5rem, auto)',
                             align: 'end',
                         },
                     ]"
@@ -184,7 +185,7 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                         </span>
                     </span>
                 } @else if (data < 1) {
-                    <span class="truncate px-3 opacity-70">
+                    <span class="min-w-0 px-3 wrap-break-word opacity-70">
                         {{ 'COMMON.CAPACITY_EMPTY' | translate }}
                     </span>
                 } @else {

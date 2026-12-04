@@ -220,6 +220,7 @@ export type AlertType = 'threshold' | 'status' | 'custom';
                                                 | translate,
                                             content: comparison_template,
                                             size: 'minmax(16rem, auto)',
+                                            sticky: 'start',
                                         },
                                         {
                                             key: 'actions',
