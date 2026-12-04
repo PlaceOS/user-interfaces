@@ -1,0 +1,1 @@
+import{t as Um}from"./main-J33U6763.js";function n(){Um(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
