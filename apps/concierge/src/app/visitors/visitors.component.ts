@@ -25,7 +25,7 @@ import { VisitorsStateService } from './visitors-state.service';
     template: `
         <div class="flex h-px flex-1">
             <app-sidebar class="print:hidden"></app-sidebar>
-            <main class="flex h-full w-1/2 flex-1 flex-col">
+            <main class="flex h-full w-1/2 min-w-0 flex-1 flex-col">
                 <div class="flex items-center space-x-2 px-8 py-4 print:hidden">
                     <h2 class="text-2xl font-medium">
                         {{ 'RESOURCE.VISITORS' | translate }}

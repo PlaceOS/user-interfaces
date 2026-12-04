@@ -1,4 +1,8 @@
-import { Spectator, createComponentFactory } from '@ngneat/spectator/vitest';
+import {
+    Spectator,
+    createComponentFactory,
+    createHostFactory,
+} from '@ngneat/spectator/vitest';
 import { MockComponent } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
 
@@ -383,6 +387,46 @@ describe('SimpleTableComponent', () => {
         spectator.component.sort.set({ key: 'name', reverse: false });
         spectator.detectChanges();
         expect('[table-group]').not.toExist();
+    });
+
+    describe('child rows', () => {
+        const createHost = createHostFactory({
+            component: SimpleTableComponent,
+            declarations: [MockComponent(IconComponent)],
+        });
+
+        it('should use the row expander to show children when asked', () => {
+            const host = createHost(
+                `<simple-table
+                    [columns]="columns"
+                    [data]="data"
+                    [expand_children]="true"
+                    [(show_children)]="shown"
+                    [child_template]="child"
+                />
+                <ng-template #child let-row="row">
+                    <p child-text>Items of {{ row.name }}</p>
+                </ng-template>`,
+                {
+                    hostProps: {
+                        columns: COLUMNS,
+                        data: DATA,
+                        shown: {} as Record<string, boolean>,
+                    },
+                },
+            );
+            // No column folds, so the header has no count
+            expect(host.queryAll('[table-row] [row-expander]')).toHaveLength(3);
+            expect(host.query('[table-header] [row-expander]')).toHaveText('');
+
+            host.click('[data-row-index="1"] [row-expander] button');
+            expect(host.hostComponent['shown']).toEqual({ '2': true });
+            expect('[child-text]').toHaveText('Items of Bob');
+            expect(
+                host.query('[data-row-index="1"] [row-expander] button'),
+            ).toHaveAttribute('aria-expanded', 'true');
+            expect('[row-details]').not.toExist();
+        });
     });
 
     describe('virtual scrolling', () => {

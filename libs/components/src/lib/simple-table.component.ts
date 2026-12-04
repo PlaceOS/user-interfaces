@@ -155,24 +155,31 @@ export function rowSearchText(
                             [style.left]="sticky().lead?.[0]"
                             [style.gridColumn]="'1 / 2'"
                             [attr.title]="
-                                'COMMON.HIDDEN_COLUMNS'
-                                    | translate
-                                        : { count: collapsed_columns().length }
+                                collapsed_columns().length
+                                    ? ('COMMON.HIDDEN_COLUMNS'
+                                      | translate
+                                          : {
+                                                count: collapsed_columns()
+                                                    .length,
+                                            })
+                                    : null
                             "
                         >
-                            <span aria-hidden="true" class="opacity-60">
-                                +{{ collapsed_columns().length }}
-                            </span>
-                            <span class="sr-only">
-                                {{
-                                    'COMMON.HIDDEN_COLUMNS'
-                                        | translate
-                                            : {
-                                                  count: collapsed_columns()
-                                                      .length,
-                                              }
-                                }}
-                            </span>
+                            @if (collapsed_columns().length) {
+                                <span aria-hidden="true" class="opacity-60">
+                                    +{{ collapsed_columns().length }}
+                                </span>
+                                <span class="sr-only">
+                                    {{
+                                        'COMMON.HIDDEN_COLUMNS'
+                                            | translate
+                                                : {
+                                                      count: collapsed_columns()
+                                                          .length,
+                                                  }
+                                    }}
+                                </span>
+                            }
                         </div>
                     }
                     @if (selectable()) {
@@ -322,7 +329,7 @@ export function rowSearchText(
                         </div>
                     </div>
                 }
-                @let open = expandable() && expanded().has(rowKey(row) ?? row);
+                @let open = expandable() && isOpen(row);
                 <div
                     #table_row
                     table-row
@@ -357,7 +364,11 @@ export function rowSearchText(
                                 type="button"
                                 class="hover:bg-base-200 flex size-7 items-center justify-center rounded-md"
                                 [attr.aria-expanded]="open"
-                                [attr.aria-controls]="'row-details-' + index"
+                                [attr.aria-controls]="
+                                    collapsed_columns().length
+                                        ? 'row-details-' + index
+                                        : null
+                                "
                                 [attr.aria-label]="
                                     (open
                                         ? 'COMMON.HIDE_DETAILS'
@@ -433,7 +444,7 @@ export function rowSearchText(
                             ></ng-container>
                         </div>
                     }
-                    @if (open) {
+                    @if (open && collapsed_columns().length) {
                         <dl
                             row-details
                             [id]="'row-details-' + index"
@@ -866,7 +877,13 @@ export class SimpleTableComponent<T extends object = any> {
     public readonly min_width = input('');
     public readonly empty_message = input('No data to list');
     public readonly child_template = input<TemplateRef<any>>(null);
-    public readonly show_children = input<Record<string, boolean>>({});
+    /** Rows that show `child_template`, by row `id` */
+    public readonly show_children = model<Record<string, boolean>>({});
+    /**
+     * Use the row expander to also show `child_template`. The expander then
+     * shows on every row. Bind `[(show_children)]` to read or set the state.
+     */
+    public readonly expand_children = input(false);
     public readonly filter_on = input<string[]>([]);
     /** Show a load error with a retry button instead of the empty message */
     public readonly error = input(false);
@@ -1103,7 +1120,9 @@ export class SimpleTableComponent<T extends object = any> {
 
     /** Whether rows have a button that shows the collapsed columns */
     public readonly expandable = computed(
-        () => this.collapsed_columns().length > 0,
+        () =>
+            this.collapsed_columns().length > 0 ||
+            (this.expand_children() && !!this.child_template()),
     );
 
     /** Number of grid columns before the first data column */
@@ -1445,8 +1464,24 @@ export class SimpleTableComponent<T extends object = any> {
         return `${position + 1} / ${position + 2}`;
     }
 
-    /** Show or hide the collapsed columns of a row */
+    /** Whether the expander of a row is open */
+    public isOpen(row: T) {
+        if (this.expand_children()) {
+            return !!this.show_children()[(row as { id?: string }).id];
+        }
+        return this.expanded().has(this.rowKey(row) ?? row);
+    }
+
+    /** Show or hide the collapsed columns (and children, if set) of a row */
     public toggleDetails(row: T) {
+        if (this.expand_children()) {
+            const id = (row as { id?: string }).id;
+            this.show_children.update((shown) => ({
+                ...shown,
+                [id]: !shown[id],
+            }));
+            return;
+        }
         const key = this.rowKey(row) ?? row;
         const expanded = new Set(this.expanded());
         if (!expanded.delete(key)) expanded.add(key);
