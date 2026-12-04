@@ -220,7 +220,7 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                             name: ' ',
                             content: actions_template,
                             sortable: false,
-                            size: '4.5rem',
+                            size: '5.5rem',
                             sticky: 'end',
                         },
                     ]"
@@ -393,10 +393,7 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                     }
                 </ng-template>
                 <ng-template #actions_template let-row="row">
-                    <div
-                        row-actions
-                        class="flex w-full items-center justify-end pr-1"
-                    >
+                    <div row-actions>
                         <a
                             icon
                             default

@@ -84,7 +84,7 @@ import { CateringStateService } from './catering-state.service';
                         key: 'actions',
                         name: ' ',
                         content: actions_template,
-                        size: '2.75rem',
+                        size: '3rem',
                         sortable: false,
                         sticky: 'end',
                     },
@@ -113,7 +113,7 @@ import { CateringStateService } from './catering-state.service';
             </span>
         </ng-template>
         <ng-template #actions_template let-row="row">
-            <div row-actions class="flex w-full items-center justify-end pr-1">
+            <div row-actions>
                 <button
                     [attr.aria-label]="'COMMON.MORE_OPTIONS' | translate"
                     icon
@@ -191,7 +191,7 @@ import { CateringStateService } from './catering-state.service';
                         </span>
                     </div>
                     @if (can_edit()) {
-                        <div row-actions class="flex items-center">
+                        <div row-actions>
                             <button
                                 [attr.aria-label]="
                                     'CATERING.ITEM_OPTION_EDIT' | translate

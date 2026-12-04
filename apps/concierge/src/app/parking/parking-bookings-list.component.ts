@@ -584,10 +584,7 @@ interface ParkingBookingColumnTemplates {
                     </span>
                 </ng-template>
                 <ng-template #action_template let-row="row">
-                    <div
-                        row-actions
-                        class="flex w-full items-center justify-end pr-1"
-                    >
+                    <div row-actions>
                         <button
                             icon
                             default
@@ -1218,8 +1215,8 @@ export class ParkingBookingsListComponent
                 key: 'actions',
                 name: ' ',
                 content: templates.action_template,
-                // 2rem for each icon button, and space at the edges
-                size: 0.75 + max_count * 2 + 'rem',
+                // 2rem for each icon button, 0.375rem gaps and 0.5rem padding at each edge
+                size: 1 + max_count * 2 + (max_count - 1) * 0.375 + 'rem',
                 sortable: false,
                 show: this.show_action_column(),
                 sticky: 'end',

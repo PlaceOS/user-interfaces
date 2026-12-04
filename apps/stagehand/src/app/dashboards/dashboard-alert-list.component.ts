@@ -60,7 +60,7 @@ import { DashboardsService } from './dashboards.service';
                             name: ' ',
                             content: actions_template,
                             sortable: false,
-                            size: '2.75rem',
+                            size: '3rem',
                             sticky: 'end',
                         },
                     ]"
@@ -103,10 +103,7 @@ import { DashboardsService } from './dashboards.service';
                 </div>
             </ng-template>
             <ng-template #actions_template let-alert="row">
-                <div
-                    row-actions
-                    class="flex w-full items-center justify-end pr-1"
-                >
+                <div row-actions>
                     <button
                         icon
                         default

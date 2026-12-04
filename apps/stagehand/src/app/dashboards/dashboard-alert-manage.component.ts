@@ -224,7 +224,7 @@ export type AlertType = 'threshold' | 'status' | 'custom';
                                         {
                                             key: 'actions',
                                             name: ' ',
-                                            size: '4.5rem',
+                                            size: '5.5rem',
                                             sortable: false,
                                             content: actions_template,
                                             sticky: 'end',
@@ -261,10 +261,7 @@ export type AlertType = 'threshold' | 'status' | 'custom';
                                 </div>
                             </ng-template>
                             <ng-template #actions_template let-row="row">
-                                <div
-                                    row-actions
-                                    class="flex w-full items-center justify-end pr-1"
-                                >
+                                <div row-actions>
                                     <button
                                         icon
                                         default
