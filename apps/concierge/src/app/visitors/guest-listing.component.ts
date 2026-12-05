@@ -63,11 +63,11 @@ import { VisitorsStateService } from './visitors-state.service';
                 },
                 {
                     key: 'state',
-                    name: 'COMMON.STATUS' | translate,
+                    name: 'COMMON.CHECK_IN' | translate,
                     content: state_template,
+                    value: checkinOrder,
                     size: '8.5rem',
                     show: !hide_field('state'),
-                    sortable: false,
                     priority: 2,
                 },
                 {
@@ -112,7 +112,7 @@ import { VisitorsStateService } from './visitors-state.service';
                 {
                     key: 'pass_number',
                     name: 'BOOKINGS.PASS_NUMBER' | translate,
-                    content: pass_template,
+                    value: passNumber,
                     show: pass_number_enabled,
                     size: 'minmax(6.5rem, 0.8fr)',
                     priority: 9,
@@ -121,6 +121,7 @@ import { VisitorsStateService } from './visitors-state.service';
                     key: 'international',
                     name: 'International',
                     content: international_template,
+                    value: isInternational,
                     show: allow_international,
                     size: '6.5rem',
                     priority: 11,
@@ -129,6 +130,7 @@ import { VisitorsStateService } from './visitors-state.service';
                     key: 'visitor_internal_or_external',
                     name: 'BOOKINGS.VISITOR_INTERNAL_OR_EXTERNAL' | translate,
                     content: visitor_internal_or_external_template,
+                    value: visitorType,
                     show: allow_visitor_internal_or_external,
                     size: '7rem',
                     priority: 10,
@@ -137,13 +139,14 @@ import { VisitorsStateService } from './visitors-state.service';
                     key: 'parking_space',
                     name: 'RESOURCE.PARKING' | translate,
                     content: parking_template,
+                    value: parkingBooking,
                     show: !!has_parking,
                     size: '5.5rem',
                     priority: 8,
                 },
                 {
                     key: 'status',
-                    name: 'COMMON.STATE' | translate,
+                    name: 'COMMON.APPROVAL' | translate,
                     content: status_template,
                     show: !hide_field('status'),
                     size: '7.5rem',
@@ -208,7 +211,11 @@ import { VisitorsStateService } from './visitors-state.service';
                 >
                     {{ row.asset_name || row.asset_id }}
                 </button>
-                @if (row.asset_name && row.asset_id) {
+                @if (
+                    row.asset_name &&
+                    row.asset_id &&
+                    row.asset_name !== row.asset_id
+                ) {
                     <span
                         class="min-w-0 flex-1 truncate text-xs opacity-60 select-all"
                         [title]="row.asset_id"
@@ -262,7 +269,11 @@ import { VisitorsStateService } from './visitors-state.service';
                 <span class="truncate select-all">
                     {{ row.user_name || row.user_email }}
                 </span>
-                @if (row.user_name && row.user_email) {
+                @if (
+                    row.user_name &&
+                    row.user_email &&
+                    row.user_name !== row.user_email
+                ) {
                     <span
                         class="min-w-0 flex-1 truncate text-xs opacity-60 select-all"
                         [title]="row.user_email"
@@ -406,15 +417,6 @@ import { VisitorsStateService } from './visitors-state.service';
                     }}</span>
                 </span>
             }
-        </ng-template>
-        <ng-template #pass_template let-row="row">
-            <div class="min-w-0 truncate px-3 py-1">
-                @if (row.extension_data.pass_number) {
-                    {{ row.extension_data.pass_number }}
-                } @else {
-                    <span class="opacity-60">No Pass</span>
-                }
-            </div>
         </ng-template>
         <ng-template #international_template let-row="row">
             <div class="min-w-0 truncate px-3 py-1">
@@ -703,43 +705,32 @@ import { VisitorsStateService } from './visitors-state.service';
             </div>
         </ng-template>
         <ng-template #notes_template let-row="row">
-            <!-- The info badge shows when the visitor has notes -->
-            <div class="relative mx-auto">
+            <!-- A filled note shows that the visitor has notes. A click edits them. -->
+            @let has_notes = !!row.extension_data?.notes?.length;
+            <div class="flex w-full justify-center">
                 <button
+                    type="button"
+                    icon
+                    ripple
+                    class="text-[0.8rem] hover:opacity-100"
+                    [class.text-info]="has_notes"
+                    [class.opacity-50]="!has_notes"
                     [appTooltip]="
-                        'APP.CONCIERGE.VISITORS_NOTES_EDIT' | translate
+                        (has_notes
+                            ? 'APP.CONCIERGE.VISITORS_NOTES_AVAILABLE'
+                            : 'APP.CONCIERGE.VISITORS_NOTES_EDIT'
+                        ) | translate
                     "
                     appTooltipPosition="left"
-                    icon
-                    default
-                    ripple
-                    class="text-[0.8rem]"
                     (click)="editVisitorNotes(row)"
                     [attr.aria-label]="
                         'APP.CONCIERGE.VISITORS_NOTES_EDIT' | translate
                     "
                 >
-                    <icon class="text-[1.5em]">edit_square</icon>
+                    <icon class="text-[1.5em]" [class.filled]="has_notes">
+                        {{ has_notes ? 'sticky_note_2' : 'edit_note' }}
+                    </icon>
                 </button>
-                @if (row.extension_data?.notes?.length) {
-                    <div
-                        class="bg-info text-info-content absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full"
-                        [appTooltip]="
-                            'APP.CONCIERGE.VISITORS_NOTES_AVAILABLE' | translate
-                        "
-                    >
-                        <icon
-                            className="material-symbols-rounded"
-                            class="text-xs"
-                            [label]="
-                                'APP.CONCIERGE.VISITORS_NOTES_AVAILABLE'
-                                    | translate
-                            "
-                        >
-                            info_i
-                        </icon>
-                    </div>
-                }
             </div>
         </ng-template>
         @if (guests().length) {
@@ -825,6 +816,20 @@ export class GuestListingComponent extends AsyncHandler {
         const tz = this.timezone();
         return tz ? getTimezoneOffsetString(tz) : '';
     });
+
+    /** Check-in sorts in the order of a visit: due, in, then out */
+    public readonly checkinOrder = (row: Booking) =>
+        row.checked_in ? 1 : row.checked_out_at ? 2 : 0;
+    public readonly passNumber = (row: Booking): string | null =>
+        row.extension_data?.pass_number || null;
+    public readonly isInternational = (row: Booking) =>
+        !!row.extension_data?.international;
+    public readonly visitorType = (row: Booking) =>
+        row.extension_data?.visitor_internal_or_external === 'external'
+            ? 'external'
+            : 'internal';
+    public readonly parkingBooking = (row: Booking): string | null =>
+        row.extension_data?.parking_booking_id || null;
 
     public hide_field(id: string) {
         return (this._settings.get('app.visitors.hide_fields') || []).includes(
