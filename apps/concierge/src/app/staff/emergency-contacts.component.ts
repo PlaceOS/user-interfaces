@@ -137,7 +137,6 @@ export type { EmergencyContact } from './emergency-contacts.service';
                                 key: 'roles',
                                 name:
                                     'APP.CONCIERGE.CONTACTS_ROLES' | translate,
-                                content: roles_template,
                                 size: 'minmax(10rem, 1.5fr)',
                                 priority: 1,
                                 sortable: false,
@@ -176,28 +175,6 @@ export type { EmergencyContact } from './emergency-contacts.service';
                                 {{ row.email }}
                             </span>
                         </button>
-                    </ng-template>
-                    <ng-template #roles_template let-data="data">
-                        <span
-                            class="flex min-w-0 gap-1 overflow-hidden px-3"
-                            [attr.title]="data?.join(', ') || null"
-                        >
-                            @for (role of data; track role) {
-                                <span
-                                    status-chip
-                                    [style.--chip]="'var(--info)'"
-                                >
-                                    {{ role }}
-                                </span>
-                            } @empty {
-                                <span class="opacity-50">
-                                    <span aria-hidden="true">&mdash;</span>
-                                    <span class="sr-only">{{
-                                        'COMMON.EMPTY' | translate
-                                    }}</span>
-                                </span>
-                            }
-                        </span>
                     </ng-template>
                     <ng-template #zone_template let-data="data">
                         @let level = data | level;

@@ -1,7 +1,6 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 
 import { Dialog } from '@angular/cdk/dialog';
-import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import {
     AsyncHandler,
@@ -70,14 +69,12 @@ export function deskRowKey(desk: Desk): string {
                     {
                         key: 'features',
                         name: 'COMMON.FEATURES' | translate,
-                        content: item_list_template,
                         size: 'minmax(9rem, 1.4fr)',
                         priority: 4,
                     },
                     {
                         key: 'tags',
                         name: 'COMMON.TAGS' | translate,
-                        content: item_list_template,
                         size: 'minmax(8rem, 1fr)',
                         priority: 7,
                     },
@@ -117,15 +114,6 @@ export function deskRowKey(desk: Desk): string {
                     ) | translate
                 "
             ></simple-table>
-            <!-- Dash for a cell without a value, like the table's own empty cells -->
-            <ng-template #empty>
-                <span class="px-3 opacity-50">
-                    <span aria-hidden="true">&mdash;</span>
-                    <span class="sr-only">
-                        {{ 'COMMON.EMPTY' | translate }}
-                    </span>
-                </span>
-            </ng-template>
             <!-- Name and map ID on one line, like the room list. A click
                  copies the map ID. A desk without a name shows its ID. -->
             <ng-template #name_template let-row="row">
@@ -145,23 +133,6 @@ export function deskRowKey(desk: Desk): string {
                         </span>
                     }
                 </button>
-            </ng-template>
-            <!-- Tags on one line. The full list shows on hover. -->
-            <ng-template #item_list_template let-data="data">
-                @if (data?.length) {
-                    <div
-                        class="flex min-w-0 gap-1 overflow-hidden px-3"
-                        [title]="data.join(', ')"
-                    >
-                        @for (item of data; track item) {
-                            <span status-chip [style.--chip]="'var(--info)'">
-                                {{ item }}
-                            </span>
-                        }
-                    </div>
-                } @else {
-                    <ng-container *ngTemplateOutlet="empty" />
-                }
             </ng-template>
             <ng-template #bool_template let-data="data">
                 <div class="px-2">
@@ -322,7 +293,6 @@ export function deskRowKey(desk: Desk): string {
     `,
     styles: [``],
     imports: [
-        NgTemplateOutlet,
         SimpleTableComponent,
         TranslatePipe,
         SpinnerComponent,

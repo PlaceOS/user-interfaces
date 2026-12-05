@@ -11,6 +11,7 @@ import {
     SimpleTableComponent,
     splitMiddle,
 } from '../lib/simple-table.component';
+import { fitItems } from '../lib/table-list.component';
 
 describe('SimpleTableComponent', () => {
     let spectator: Spectator<SimpleTableComponent>;
@@ -359,11 +360,14 @@ describe('SimpleTableComponent', () => {
         beforeEach(() => {
             vi.stubGlobal(
                 'ResizeObserver',
+                // Only the table's own observer follows the test width
                 class {
-                    constructor(callback: () => void) {
-                        resize = callback;
+                    constructor(private callback: () => void) {}
+                    observe(element: Element) {
+                        if (element === spectator.element) {
+                            resize = this.callback;
+                        }
                     }
-                    observe() {}
                     disconnect() {}
                 },
             );
@@ -452,6 +456,21 @@ describe('SimpleTableComponent', () => {
             expect('#column-id').not.toExist();
         });
 
+        it('should show all items of a folded list in the row details', () => {
+            const columns = [
+                FOLD_COLUMNS[0],
+                { key: 'tags', name: 'Tags', size: '10rem', priority: 1 },
+            ];
+            const data = DATA.map((row) => ({ ...row, tags: ['a', 'b'] }));
+            spectator.setInput({ columns, data });
+            setWidth(14);
+            spectator.click('[data-row-index="0"] [row-expander] button');
+            const list = spectator.query('[row-details] table-list');
+            expect(list).toHaveClass('flex-wrap');
+            expect(list.querySelectorAll('[list-item]').length).toBe(2);
+            expect(list.querySelector('[list-more]')).toBeNull();
+        });
+
         it('should open the row details on a click when no parent listens to rows', () => {
             spectator.setInput({ columns: FOLD_COLUMNS, data: DATA });
             setWidth(22);
@@ -497,6 +516,42 @@ describe('SimpleTableComponent', () => {
             expect('[row-details]').not.toExist();
             vi.useRealTimers();
         });
+    });
+
+    it('should show list values as chips and sort empty lists last', () => {
+        const data = [
+            { id: '1', tags: [] },
+            { id: '2', tags: ['quiet', 'window'] },
+            { id: '3', tags: ['dock'] },
+        ];
+        spectator.setInput({
+            columns: [{ key: 'tags', name: 'Tags' }],
+            data,
+        });
+        const cells = spectator.queryAll('[role="cell"]');
+        expect(cells[0].querySelector('table-list')).toBeNull();
+        expect(cells[1].querySelectorAll('[list-item]').length).toBe(2);
+        expect(cells[1].querySelector('table-list')).toHaveAttribute(
+            'title',
+            'quiet, window',
+        );
+        spectator.component.setSort('tags');
+        expect(spectator.component.data_view().map((_) => _.id)).toEqual([
+            '3',
+            '2',
+            '1',
+        ]);
+    });
+
+    it('should fit list items in front of the "+N" count', () => {
+        // All fit: 40 + 4 + 40 + 4 + 40 = 128
+        expect(fitItems([40, 40, 40], 30, 4, 128)).toBe(3);
+        // Two items and the count: 30 + 44 + 44 = 118
+        expect(fitItems([40, 40, 40], 30, 4, 120)).toBe(2);
+        // Items that are not rendered always need the count
+        expect(fitItems([40, 40], 30, 4, 200, 5)).toBe(2);
+        // The first item always shows, cut to fit
+        expect(fitItems([300, 40], 30, 4, 100)).toBe(1);
     });
 
     it('should cut a middle-cut value before its last part', () => {

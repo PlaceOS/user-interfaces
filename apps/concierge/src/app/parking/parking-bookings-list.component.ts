@@ -70,7 +70,6 @@ interface ParkingBookingColumnTemplates {
     notes_template: TemplateRef<unknown>;
     status_template: TemplateRef<unknown>;
     requested_at_template: TemplateRef<unknown>;
-    user_groups_template: TemplateRef<unknown>;
     allocation_group_template: TemplateRef<unknown>;
     action_template: TemplateRef<unknown>;
     payment_template: TemplateRef<unknown>;
@@ -164,7 +163,6 @@ interface ParkingBookingColumnTemplates {
                             notes_template,
                             status_template,
                             requested_at_template,
-                            user_groups_template,
                             allocation_group_template,
                             action_template,
                             payment_template,
@@ -583,11 +581,6 @@ interface ParkingBookingColumnTemplates {
                     } @else {
                         <ng-container *ngTemplateOutlet="empty" />
                     }
-                </ng-template>
-                <ng-template #user_groups_template let-row="row">
-                    <span class="min-w-0 truncate px-3 py-1">
-                        {{ row.user_groups.join(', ') }}
-                    </span>
                 </ng-template>
                 <ng-template #allocation_group_template let-row="row">
                     <span class="min-w-0 truncate px-3 py-1">
@@ -1211,7 +1204,6 @@ export class ParkingBookingsListComponent
             {
                 key: 'user_groups',
                 name: templates.user_groups_label,
-                content: templates.user_groups_template,
                 size: 'minmax(9rem, 1fr)',
                 sort_fn: this.sortUserGroups,
                 show: this.show_user_groups.length > 0,
