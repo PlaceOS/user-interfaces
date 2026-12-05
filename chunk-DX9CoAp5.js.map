@@ -1,0 +1,1 @@
+{"version":3,"file":"chunk-DX9CoAp5.js","names":["mocksInit","log"],"sources":["../libs/mocks/src/empty.ts"],"sourcesContent":["import { log } from '@placeos/common';\n\nexport function mocksInit() {\n    log('MOCKS', 'No mocks available in production');\n}\n"],"mappings":"gGAEM,SAAUA,GAAS,CACrBC,GAAI,QAAS,kCAAkC,CACnD","debugId":"8e6cc347-c4df-58b2-9c97-5b6852e17eec"}
