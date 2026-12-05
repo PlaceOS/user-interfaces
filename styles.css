@@ -430,6 +430,9 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .collapse {
   visibility: collapse;
 }
+#placeos .invisible {
+  visibility: hidden;
+}
 #placeos .visible {
   visibility: visible;
 }
@@ -1580,6 +1583,9 @@ input:where([type=button], [type=reset], [type=submit]),
 }
 #placeos .min-w-7 {
   min-width: calc(var(--spacing) * 7);
+}
+#placeos .min-w-9 {
+  min-width: calc(var(--spacing) * 9);
 }
 #placeos .min-w-10 {
   min-width: calc(var(--spacing) * 10);
