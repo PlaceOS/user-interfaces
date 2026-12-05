@@ -1,0 +1,1 @@
+import{t as ep}from"./main-S7WIEYCE.js";function n(){ep(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};

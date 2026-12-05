@@ -1,1 +1,0 @@
-import{t as ep}from"./main-RHEE23ER.js";function n(){ep(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
