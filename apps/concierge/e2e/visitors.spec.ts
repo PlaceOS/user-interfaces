@@ -35,7 +35,7 @@ test.describe('Visitors Page', () => {
         await expect(
             page
                 .locator('guest-listings')
-                .getByRole('columnheader', { name: /^Status$/ }),
+                .getByRole('columnheader', { name: /^Check-in/ }),
         ).toBeVisible();
         await expect(
             page
