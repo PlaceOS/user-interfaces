@@ -48,7 +48,7 @@ describe('ParkingSpaceListComponent', () => {
     });
 
     it('should show parking space features like desk features', () => {
-        const list = '[title="EV Charger, Covered"] [list-item]';
+        const list = 'table-list [list-item]';
 
         expect(spectator.query(list)).toHaveText('EV Charger');
         expect(spectator.queryAll(list)).toHaveLength(2);
