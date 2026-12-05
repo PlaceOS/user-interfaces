@@ -54,17 +54,11 @@ export function deskRowKey(desk: Desk): string {
                 [virtual_scroll]="true"
                 [columns]="[
                     {
-                        key: 'id',
-                        name: 'APP.CONCIERGE.DESKS_ID' | translate,
-                        content: name_template,
-                        size: 'minmax(9rem, 1fr)',
-                        sticky: 'start',
-                    },
-                    {
                         key: 'name',
                         name: 'APP.CONCIERGE.DESKS_NAME' | translate,
-                        size: 'minmax(9rem, 1.4fr)',
-                        priority: 1,
+                        content: name_template,
+                        size: 'minmax(14rem, 1.6fr)',
+                        sticky: 'start',
                     },
                     {
                         key: 'assigned_to',
@@ -132,20 +126,22 @@ export function deskRowKey(desk: Desk): string {
                     </span>
                 </span>
             </ng-template>
-            <!-- ID and map ID on one line. A click copies the map ID. -->
+            <!-- Name and map ID on one line, like the room list. A click
+                 copies the map ID. A desk without a name shows its ID. -->
             <ng-template #name_template let-row="row">
+                @let id = row.map_id || row.id;
                 <button
                     type="button"
                     class="flex w-full min-w-0 items-baseline gap-2 px-3 py-1 text-left"
-                    (click)="copyToClipboard(row.map_id || row.id)"
+                    (click)="copyToClipboard(id)"
                 >
-                    <span class="truncate">{{ row.id || row.map_id }}</span>
-                    @if (row.id && row.map_id !== row.id) {
+                    <span class="truncate">{{ row.name || id }}</span>
+                    @if (row.name && row.name !== id) {
                         <span
                             class="min-w-0 flex-1 truncate font-mono text-xs opacity-60"
-                            [title]="row.map_id"
+                            [title]="id"
                         >
-                            {{ row.map_id }}
+                            {{ id }}
                         </span>
                     }
                 </button>
