@@ -117,8 +117,9 @@ export function splitMiddle(text: string): [string, string] {
     return [text.slice(0, start), text.slice(start)];
 }
 
-/** Whether a cell value shows as empty */
+/** Whether a value has no data: nothing, empty text or an empty list */
 function isEmptyValue(value: unknown) {
+    if (Array.isArray(value)) return value.length === 0;
     return value === null || value === undefined || value === '';
 }
 
