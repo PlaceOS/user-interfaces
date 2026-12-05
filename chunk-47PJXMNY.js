@@ -4,7 +4,7 @@ import {
 } from "./chunk-UQTQCARJ.js";
 import {
   AsyncHandler
-} from "./chunk-MAVBCXW4.js";
+} from "./chunk-ML2EQAMW.js";
 import {
   FocusTrapFactory
 } from "./chunk-EOUTRJNR.js";
@@ -169,6 +169,13 @@ var _CustomTooltipComponent = class _CustomTooltipComponent extends AsyncHandler
         []
       )
     );
+    this.tap = input(
+      false,
+      ...ngDevMode ? [{ debugName: "tap" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
     this.delay = input(
       0,
       ...ngDevMode ? [{ debugName: "delay" }] : (
@@ -243,10 +250,11 @@ var _CustomTooltipComponent = class _CustomTooltipComponent extends AsyncHandler
   }
   ngOnInit() {
     const open = () => !this.hover() ? this.open() : "";
+    const tap_open = () => !this.hover() || this.tap() ? this.open() : "";
     const hover_open = (event) => this._canOpenHoverTooltip(event) ? this.open() : "";
     const hover_close = (event) => this._canOpenHoverTooltip(event) ? this.close() : "";
     this._element.nativeElement.addEventListener("click", open);
-    this._element.nativeElement.addEventListener("touchend", open);
+    this._element.nativeElement.addEventListener("touchend", tap_open);
     this._element.nativeElement.addEventListener("pointerenter", hover_open);
     this._element.nativeElement.addEventListener("pointerleave", hover_close);
     const focus_open = (event) => this.hover() && event.target.matches(":focus-visible") ? this.open() : "";
@@ -258,7 +266,7 @@ var _CustomTooltipComponent = class _CustomTooltipComponent extends AsyncHandler
       this._element.nativeElement.removeEventListener("focusout", focus_close);
     });
     this.subscription("click", () => this._element.nativeElement.removeEventListener("click", open));
-    this.subscription("touchend", () => this._element.nativeElement.removeEventListener("touchend", open));
+    this.subscription("touchend", () => this._element.nativeElement.removeEventListener("touchend", tap_open));
     this.subscription("pointerenter", () => this._element.nativeElement.removeEventListener("pointerenter", hover_open));
     this.subscription("pointerleave", () => this._element.nativeElement.removeEventListener("pointerleave", hover_close));
   }
@@ -311,6 +319,10 @@ var _CustomTooltipComponent = class _CustomTooltipComponent extends AsyncHandler
         e.preventDefault();
         this.close();
       }));
+      if (hover && this.tap()) {
+        const host = this._element.nativeElement;
+        this.subscription("outside", this._overlay_ref.outsidePointerEvents().pipe(filter((e) => !host.contains(e.target))).subscribe(() => this.close()));
+      }
       if (this.backdrop()) {
         this.subscription("backdrop", this._overlay_ref.backdropClick().subscribe(() => this.close()));
       }
@@ -376,7 +388,7 @@ _CustomTooltipComponent.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent(
   if (rf & 2) {
     \u0275\u0275queryAdvance();
   }
-}, inputs: { x_pos: [1, "xPosition", "x_pos"], y_pos: [1, "yPosition", "y_pos"], content: [1, "content"], data: [1, "data"], backdrop: [1, "backdrop"], hover: [1, "hover"], delay: [1, "delay"], x_offset: [1, "xOffset", "x_offset"], y_offset: [1, "yOffset", "y_offset"] }, features: [\u0275\u0275InheritDefinitionFeature, \u0275\u0275NgOnChangesFeature], ngContentSelectors: _c1, decls: 3, vars: 0, consts: [["portal_content", ""], ["custom-tooltip", "", 1, "relative", "print:hidden"], [3, "innerHTML"], [4, "ngComponentOutlet", "ngComponentOutletInjector"], [4, "ngTemplateOutlet", "ngTemplateOutletContext"]], template: function CustomTooltipComponent_Template(rf, ctx) {
+}, inputs: { x_pos: [1, "xPosition", "x_pos"], y_pos: [1, "yPosition", "y_pos"], content: [1, "content"], data: [1, "data"], backdrop: [1, "backdrop"], hover: [1, "hover"], tap: [1, "tap"], delay: [1, "delay"], x_offset: [1, "xOffset", "x_offset"], y_offset: [1, "yOffset", "y_offset"] }, features: [\u0275\u0275InheritDefinitionFeature, \u0275\u0275NgOnChangesFeature], ngContentSelectors: _c1, decls: 3, vars: 0, consts: [["portal_content", ""], ["custom-tooltip", "", 1, "relative", "print:hidden"], [3, "innerHTML"], [4, "ngComponentOutlet", "ngComponentOutletInjector"], [4, "ngTemplateOutlet", "ngTemplateOutletContext"]], template: function CustomTooltipComponent_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275projectionDef();
     \u0275\u0275projection(0);
@@ -414,7 +426,7 @@ var CustomTooltipComponent = _CustomTooltipComponent;
             </div>
         </ng-template>
     `, imports: [CommonModule], styles: ["/* angular:styles/component:css;9f88acd9967d2b0ebf3bc5241107eaa7c3672b233611fbb42832362998689b5f;/home/runner/work/user-interfaces/user-interfaces/libs/components/src/lib/custom-tooltip.component.ts */\n:host {\n  pointer-events: auto !important;\n}\n/*# sourceMappingURL=custom-tooltip.component.css.map */\n"] }]
-  }], null, { x_pos: [{ type: Input, args: [{ isSignal: true, alias: "xPosition", required: false }] }], y_pos: [{ type: Input, args: [{ isSignal: true, alias: "yPosition", required: false }] }], content: [{ type: Input, args: [{ isSignal: true, alias: "content", required: false }] }], data: [{ type: Input, args: [{ isSignal: true, alias: "data", required: false }] }], backdrop: [{ type: Input, args: [{ isSignal: true, alias: "backdrop", required: false }] }], hover: [{ type: Input, args: [{ isSignal: true, alias: "hover", required: false }] }], delay: [{ type: Input, args: [{ isSignal: true, alias: "delay", required: false }] }], x_offset: [{ type: Input, args: [{ isSignal: true, alias: "xOffset", required: false }] }], y_offset: [{ type: Input, args: [{ isSignal: true, alias: "yOffset", required: false }] }], _portal_content: [{ type: ViewChild, args: ["portal_content", __spreadProps(__spreadValues({}, {
+  }], null, { x_pos: [{ type: Input, args: [{ isSignal: true, alias: "xPosition", required: false }] }], y_pos: [{ type: Input, args: [{ isSignal: true, alias: "yPosition", required: false }] }], content: [{ type: Input, args: [{ isSignal: true, alias: "content", required: false }] }], data: [{ type: Input, args: [{ isSignal: true, alias: "data", required: false }] }], backdrop: [{ type: Input, args: [{ isSignal: true, alias: "backdrop", required: false }] }], hover: [{ type: Input, args: [{ isSignal: true, alias: "hover", required: false }] }], tap: [{ type: Input, args: [{ isSignal: true, alias: "tap", required: false }] }], delay: [{ type: Input, args: [{ isSignal: true, alias: "delay", required: false }] }], x_offset: [{ type: Input, args: [{ isSignal: true, alias: "xOffset", required: false }] }], y_offset: [{ type: Input, args: [{ isSignal: true, alias: "yOffset", required: false }] }], _portal_content: [{ type: ViewChild, args: ["portal_content", __spreadProps(__spreadValues({}, {
     read: TemplateRef
   }), { isSignal: true })] }] });
 })();
@@ -426,5 +438,5 @@ export {
   CustomTooltipData,
   CustomTooltipComponent
 };
-//# debugId=81654c25-8304-5956-8352-bcd66fd2035d
-//# sourceMappingURL=chunk-37AKTPKJ.js.map
+//# debugId=faccfc89-c8f0-55d1-ad85-16b58b4c5f63
+//# sourceMappingURL=chunk-47PJXMNY.js.map

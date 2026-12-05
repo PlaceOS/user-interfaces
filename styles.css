@@ -1503,6 +1503,9 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .max-w-24 {
   max-width: calc(var(--spacing) * 24);
 }
+#placeos .max-w-80 {
+  max-width: calc(var(--spacing) * 80);
+}
 #placeos .max-w-156 {
   max-width: calc(var(--spacing) * 156);
 }
