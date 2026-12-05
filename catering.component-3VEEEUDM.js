@@ -8,7 +8,7 @@ import {
 } from "./chunk-NMHBRGF4.js";
 import {
   CustomTooltipComponent
-} from "./chunk-B6P2GAAU.js";
+} from "./chunk-BQ6A62SP.js";
 import {
   CdkMenu,
   CdkMenuItem,
@@ -40,7 +40,7 @@ import {
   orderLocation,
   requestSpacesForZone,
   subDays
-} from "./chunk-WY44EACF.js";
+} from "./chunk-ZPFJYBON.js";
 import {
   AnnounceDirective
 } from "./chunk-MNVMXUOX.js";
@@ -57,7 +57,7 @@ import {
   PushNotificationService,
   UploadsService,
   jsonEqual
-} from "./chunk-OHVZXULO.js";
+} from "./chunk-4EZNUVWG.js";
 import {
   AssetRequest,
   AsyncHandler,
@@ -84,7 +84,7 @@ import {
   toJsonValue,
   token,
   user_group_names
-} from "./chunk-3WT3Q4CN.js";
+} from "./chunk-JGYAEB6D.js";
 import {
   CallFailed,
   addDays,
@@ -9703,9 +9703,9 @@ var AutocompleteTriggerDirective = class _AutocompleteTriggerDirective {
 // libs/components/src/lib/table-list.component.ts
 function TableListComponent_For_1_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275domElementStart(0, "span", 2)(1, "span", 3);
+    \u0275\u0275elementStart(0, "span", 3)(1, "span", 4);
     \u0275\u0275text(2);
-    \u0275\u0275domElementEnd()();
+    \u0275\u0275elementEnd()();
   }
   if (rf & 2) {
     const item_r1 = ctx.$implicit;
@@ -9715,27 +9715,55 @@ function TableListComponent_For_1_Template(rf, ctx) {
     const shown_r5 = ctx_r3.wrap() || $index_r2 < ctx_r3.visible();
     \u0275\u0275styleProp("--%NS%chip", "var(--info)");
     \u0275\u0275classProp("shrink-0", !(\u0275$index_1_r3 === 0 && ctx_r3.visible() === 1))("invisible", !shown_r5)("absolute", !shown_r5);
+    \u0275\u0275attribute("title", \u0275$index_1_r3 === 0 && ctx_r3.visible() === 1 ? item_r1 : null);
     \u0275\u0275advance(2);
     \u0275\u0275textInterpolate(item_r1);
   }
 }
 function TableListComponent_Conditional_2_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275domElementStart(0, "span", 4)(1, "span", 5);
+    \u0275\u0275elementStart(0, "button", 5)(1, "span", 6);
     \u0275\u0275text(2);
-    \u0275\u0275domElementEnd();
-    \u0275\u0275domElementStart(3, "span", 6);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(3, "span", 7);
     \u0275\u0275text(4);
-    \u0275\u0275domElementEnd()();
+    \u0275\u0275elementEnd()();
   }
   if (rf & 2) {
     const ctx_r3 = \u0275\u0275nextContext();
+    const hidden_list_r6 = \u0275\u0275reference(4);
     \u0275\u0275styleProp("--%NS%chip", "var(--base-content)");
     \u0275\u0275classProp("invisible", !ctx_r3.hidden_count())("absolute", !ctx_r3.hidden_count());
+    \u0275\u0275property("hover", true)("tap", true)("content", hidden_list_r6);
     \u0275\u0275advance(2);
     \u0275\u0275textInterpolate1("+", ctx_r3.hidden_count());
     \u0275\u0275advance(2);
     \u0275\u0275textInterpolate(ctx_r3.hidden_text());
+  }
+}
+function TableListComponent_ng_template_3_For_2_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "li", 10)(1, "span", 4);
+    \u0275\u0275text(2);
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    const item_r7 = ctx.$implicit;
+    \u0275\u0275styleProp("--%NS%chip", "var(--info)");
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(item_r7);
+  }
+}
+function TableListComponent_ng_template_3_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "ul", 8);
+    \u0275\u0275repeaterCreate(1, TableListComponent_ng_template_3_For_2_Template, 3, 3, "li", 9, \u0275\u0275repeaterTrackByIndex);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r3 = \u0275\u0275nextContext();
+    \u0275\u0275advance();
+    \u0275\u0275repeater(ctx_r3.hidden_items());
   }
 }
 var MAX_ITEMS = 50;
@@ -9798,11 +9826,19 @@ var TableListComponent = class _TableListComponent {
         []
       )
     );
-    this.hidden_text = computed(
+    this.hidden_items = computed(
       () => {
         const items = this.items();
-        return items.slice(items.length - this.hidden_count()).join(", ");
+        const start = items.length - this.hidden_count();
+        return items.slice(start, start + MAX_ITEMS);
       },
+      ...ngDevMode ? [{ debugName: "hidden_items" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.hidden_text = computed(
+      () => this.hidden_items().join(", "),
       ...ngDevMode ? [{ debugName: "hidden_text" }] : (
         /* istanbul ignore next */
         []
@@ -9843,22 +9879,22 @@ var TableListComponent = class _TableListComponent {
     };
   }
   static {
-    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _TableListComponent, selectors: [["table-list"]], hostAttrs: [1, "relative", "flex", "min-w-0", "flex-1", "gap-1", "px-3"], hostVars: 7, hostBindings: function TableListComponent_HostBindings(rf, ctx) {
+    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _TableListComponent, selectors: [["table-list"]], hostAttrs: [1, "relative", "flex", "min-w-0", "flex-1", "gap-1", "px-3"], hostVars: 6, hostBindings: function TableListComponent_HostBindings(rf, ctx) {
       if (rf & 2) {
-        \u0275\u0275attribute("title", ctx.wrap() ? null : ctx.items().join(", "));
         \u0275\u0275classProp("flex-wrap", ctx.wrap())("py-1", ctx.wrap())("overflow-hidden", !ctx.wrap());
       }
-    }, inputs: { items: [1, "items"], wrap: [1, "wrap"] }, decls: 3, vars: 1, consts: [["list-item", "", "status-chip", "", 1, "min-w-0", "px-2", 3, "shrink-0", "invisible", "absolute", "--%NS%chip"], ["list-more", "", "status-chip", "", 1, "min-w-9", "shrink-0", "justify-center", "px-2", 3, "invisible", "absolute", "--%NS%chip"], ["list-item", "", "status-chip", "", 1, "min-w-0", "px-2"], [1, "truncate"], ["list-more", "", "status-chip", "", 1, "min-w-9", "shrink-0", "justify-center", "px-2"], ["aria-hidden", "true"], [1, "sr-only"]], template: function TableListComponent_Template(rf, ctx) {
+    }, inputs: { items: [1, "items"], wrap: [1, "wrap"] }, decls: 5, vars: 1, consts: [["hidden_list", ""], ["list-item", "", "status-chip", "", 1, "min-w-0", "px-2", 3, "shrink-0", "invisible", "absolute", "--%NS%chip"], ["list-more", "", "status-chip", "", "type", "button", "customTooltip", "", "xPosition", "start", "yPosition", "top", 1, "min-w-9", "shrink-0", "justify-center", "px-2", 3, "hover", "tap", "content", "invisible", "absolute", "--%NS%chip"], ["list-item", "", "status-chip", "", 1, "min-w-0", "px-2"], [1, "truncate"], ["list-more", "", "status-chip", "", "type", "button", "customTooltip", "", "xPosition", "start", "yPosition", "top", 1, "min-w-9", "shrink-0", "justify-center", "px-2", 3, "hover", "tap", "content"], ["aria-hidden", "true"], [1, "sr-only"], ["hidden-items", "", 1, "bg-base-100", "border-base-300", "m-0", "mt-1", "flex", "max-w-80", "list-none", "flex-wrap", "gap-1", "rounded-lg", "border", "p-2", "shadow-lg"], ["status-chip", "", 1, "min-w-0", "px-2", 3, "--%NS%chip"], ["status-chip", "", 1, "min-w-0", "px-2"]], template: function TableListComponent_Template(rf, ctx) {
       if (rf & 1) {
-        \u0275\u0275repeaterCreate(0, TableListComponent_For_1_Template, 3, 9, "span", 0, \u0275\u0275repeaterTrackByIndex);
-        \u0275\u0275conditionalCreate(2, TableListComponent_Conditional_2_Template, 5, 8, "span", 1);
+        \u0275\u0275repeaterCreate(0, TableListComponent_For_1_Template, 3, 10, "span", 1, \u0275\u0275repeaterTrackByIndex);
+        \u0275\u0275conditionalCreate(2, TableListComponent_Conditional_2_Template, 5, 11, "button", 2);
+        \u0275\u0275template(3, TableListComponent_ng_template_3_Template, 3, 0, "ng-template", null, 0, \u0275\u0275templateRefExtractor);
       }
       if (rf & 2) {
         \u0275\u0275repeater(ctx.rendered());
         \u0275\u0275advance(2);
         \u0275\u0275conditional(!ctx.wrap() ? 2 : -1);
       }
-    }, encapsulation: 2 });
+    }, dependencies: [CustomTooltipComponent], encapsulation: 2 });
   }
 };
 (() => {
@@ -9876,15 +9912,23 @@ var TableListComponent = class _TableListComponent {
                 [class.shrink-0]="!($first && visible() === 1)"
                 [class.invisible]="!shown"
                 [class.absolute]="!shown"
+                [attr.title]="$first && visible() === 1 ? item : null"
                 [style.--chip]="'var(--info)'"
             >
                 <span class="truncate">{{ item }}</span>
             </span>
         }
         @if (!wrap()) {
-            <span
+            <button
                 list-more
                 status-chip
+                type="button"
+                customTooltip
+                xPosition="start"
+                yPosition="top"
+                [hover]="true"
+                [tap]="true"
+                [content]="hidden_list"
                 class="min-w-9 shrink-0 justify-center px-2"
                 [class.invisible]="!hidden_count()"
                 [class.absolute]="!hidden_count()"
@@ -9892,21 +9936,37 @@ var TableListComponent = class _TableListComponent {
             >
                 <span aria-hidden="true">+{{ hidden_count() }}</span>
                 <span class="sr-only">{{ hidden_text() }}</span>
-            </span>
+            </button>
         }
+        <ng-template #hidden_list>
+            <ul
+                hidden-items
+                class="bg-base-100 border-base-300 m-0 mt-1 flex max-w-80 list-none flex-wrap gap-1 rounded-lg border p-2 shadow-lg"
+            >
+                @for (item of hidden_items(); track $index) {
+                    <li
+                        status-chip
+                        class="min-w-0 px-2"
+                        [style.--chip]="'var(--info)'"
+                    >
+                        <span class="truncate">{{ item }}</span>
+                    </li>
+                }
+            </ul>
+        </ng-template>
     `,
+      imports: [CustomTooltipComponent],
       host: {
         class: "relative flex min-w-0 flex-1 gap-1 px-3",
         "[class.flex-wrap]": "wrap()",
         "[class.py-1]": "wrap()",
-        "[class.overflow-hidden]": "!wrap()",
-        "[attr.title]": 'wrap() ? null : items().join(", ")'
+        "[class.overflow-hidden]": "!wrap()"
       }
     }]
   }], () => [], { items: [{ type: Input, args: [{ isSignal: true, alias: "items", required: false }] }], wrap: [{ type: Input, args: [{ isSignal: true, alias: "wrap", required: false }] }] });
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(TableListComponent, { className: "TableListComponent", filePath: "libs/components/src/lib/table-list.component.ts", lineNumber: 88 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(TableListComponent, { className: "TableListComponent", filePath: "libs/components/src/lib/table-list.component.ts", lineNumber: 114 });
 })();
 
 // libs/components/src/lib/simple-table.component.ts
@@ -19815,5 +19875,5 @@ var CateringComponent = class _CateringComponent {
 export {
   CateringComponent
 };
-//# debugId=88f0b394-83da-5aa1-b9a0-df87cc3b8458
-//# sourceMappingURL=catering.component-WMPVSH7V.js.map
+//# debugId=45a1b766-f922-57ef-b7d6-217fbd7be4ad
+//# sourceMappingURL=catering.component-3VEEEUDM.js.map

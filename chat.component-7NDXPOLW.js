@@ -4,7 +4,7 @@ import {
 import {
   OrganisationService,
   getModule
-} from "./chunk-OHVZXULO.js";
+} from "./chunk-4EZNUVWG.js";
 import {
   AsyncHandler,
   SettingsService,
@@ -14,7 +14,7 @@ import {
   current_user,
   settingSignal,
   token
-} from "./chunk-3WT3Q4CN.js";
+} from "./chunk-JGYAEB6D.js";
 import {
   differenceInMinutes,
   format,
@@ -3239,4 +3239,4 @@ export {
   ChatComponent
 };
 //# debugId=90d9487c-dc9c-57d6-b728-e714b9a49595
-//# sourceMappingURL=chat.component-EUS4TQ5U.js.map
+//# sourceMappingURL=chat.component-7NDXPOLW.js.map
