@@ -8,7 +8,7 @@ import {
 } from "./chunk-NMHBRGF4.js";
 import {
   CustomTooltipComponent
-} from "./chunk-HBUHQEFR.js";
+} from "./chunk-7XM3ISAL.js";
 import {
   CdkMenu,
   CdkMenuItem,
@@ -40,7 +40,7 @@ import {
   orderLocation,
   requestSpacesForZone,
   subDays
-} from "./chunk-PXFO2JVT.js";
+} from "./chunk-CA5PWXMI.js";
 import {
   AnnounceDirective
 } from "./chunk-MNVMXUOX.js";
@@ -57,7 +57,7 @@ import {
   PushNotificationService,
   UploadsService,
   jsonEqual
-} from "./chunk-BC4PWJTZ.js";
+} from "./chunk-IH2POOSO.js";
 import {
   AssetRequest,
   AsyncHandler,
@@ -84,7 +84,7 @@ import {
   toJsonValue,
   token,
   user_group_names
-} from "./chunk-IZ4Z6NSG.js";
+} from "./chunk-5KLJFK5K.js";
 import {
   CallFailed,
   addDays,
@@ -9713,50 +9713,47 @@ function _forTrack02($index, $item) {
   return this.rowKey($item) || $item;
 }
 var _forTrack12 = ($index, $item) => $item.key + $index;
-function SimpleTableComponent_Conditional_1_Conditional_2_Conditional_2_Template(rf, ctx) {
+function SimpleTableComponent_Conditional_1_Conditional_2_Conditional_1_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "span", 15);
-    \u0275\u0275text(1);
-    \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(2, "span", 16);
+    \u0275\u0275elementStart(0, "div", 16)(1, "button", 17);
+    \u0275\u0275pipe(2, "translate");
     \u0275\u0275text(3);
-    \u0275\u0275pipe(4, "translate");
-    \u0275\u0275elementEnd();
+    \u0275\u0275elementEnd()();
   }
   if (rf & 2) {
     const ctx_r0 = \u0275\u0275nextContext(3);
+    const hidden_columns_popup_r2 = \u0275\u0275reference(12);
+    \u0275\u0275property("content", hidden_columns_popup_r2);
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate1(" +", ctx_r0.collapsed_columns().length, " ");
+    \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind2(2, 3, "COMMON.HIDDEN_COLUMNS", \u0275\u0275pureFunction1(6, _c3, ctx_r0.collapsed_columns().length)));
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind2(4, 2, "COMMON.HIDDEN_COLUMNS", \u0275\u0275pureFunction1(5, _c3, ctx_r0.collapsed_columns().length)), " ");
+    \u0275\u0275textInterpolate1(" +", ctx_r0.collapsed_columns().length, " ");
   }
 }
 function SimpleTableComponent_Conditional_1_Conditional_2_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 14);
-    \u0275\u0275pipe(1, "translate");
-    \u0275\u0275conditionalCreate(2, SimpleTableComponent_Conditional_1_Conditional_2_Conditional_2_Template, 5, 7);
+    \u0275\u0275elementStart(0, "div", 15);
+    \u0275\u0275conditionalCreate(1, SimpleTableComponent_Conditional_1_Conditional_2_Conditional_1_Template, 4, 8, "div", 16);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
     const ctx_r0 = \u0275\u0275nextContext(2);
     \u0275\u0275styleProp("left", ctx_r0.sticky().lead?.[0])("grid-column", "1 / 2");
     \u0275\u0275classProp("sticky-start", ctx_r0.sticky().lead);
-    \u0275\u0275attribute("title", ctx_r0.collapsed_columns().length ? \u0275\u0275pipeBind2(1, 8, "COMMON.HIDDEN_COLUMNS", \u0275\u0275pureFunction1(11, _c3, ctx_r0.collapsed_columns().length)) : null);
-    \u0275\u0275advance(2);
-    \u0275\u0275conditional(ctx_r0.collapsed_columns().length ? 2 : -1);
+    \u0275\u0275advance();
+    \u0275\u0275conditional(ctx_r0.collapsed_columns().length ? 1 : -1);
   }
 }
 function SimpleTableComponent_Conditional_1_Conditional_3_Template(rf, ctx) {
   if (rf & 1) {
-    const _r2 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 17)(1, "input", 18, 2);
+    const _r3 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 18)(1, "input", 19, 3);
     \u0275\u0275pipe(3, "translate");
     \u0275\u0275listener("change", function SimpleTableComponent_Conditional_1_Conditional_3_Template_input_change_1_listener() {
-      \u0275\u0275restoreView(_r2);
-      const select_all_r3 = \u0275\u0275reference(2);
+      \u0275\u0275restoreView(_r3);
+      const select_all_r4 = \u0275\u0275reference(2);
       const ctx_r0 = \u0275\u0275nextContext(2);
-      return \u0275\u0275resetView(ctx_r0.selectAll(select_all_r3.checked));
+      return \u0275\u0275resetView(ctx_r0.selectAll(select_all_r4.checked));
     });
     \u0275\u0275elementEnd()();
   }
@@ -9771,42 +9768,42 @@ function SimpleTableComponent_Conditional_1_Conditional_3_Template(rf, ctx) {
 }
 function SimpleTableComponent_Conditional_1_For_5_Conditional_1_Template(rf, ctx) {
   if (rf & 1) {
-    const _r4 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "button", 22);
+    const _r5 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "button", 23);
     \u0275\u0275listener("click", function SimpleTableComponent_Conditional_1_For_5_Conditional_1_Template_button_click_0_listener() {
-      \u0275\u0275restoreView(_r4);
-      const column_r5 = \u0275\u0275nextContext().$implicit;
+      \u0275\u0275restoreView(_r5);
+      const column_r6 = \u0275\u0275nextContext().$implicit;
       const ctx_r0 = \u0275\u0275nextContext(2);
-      return \u0275\u0275resetView(ctx_r0.setSort(column_r5.key));
+      return \u0275\u0275resetView(ctx_r0.setSort(column_r6.key));
     });
-    \u0275\u0275elementStart(1, "span", 23);
+    \u0275\u0275elementStart(1, "span", 24);
     \u0275\u0275listener("mouseenter", function SimpleTableComponent_Conditional_1_For_5_Conditional_1_Template_span_mouseenter_1_listener($event) {
-      \u0275\u0275restoreView(_r4);
+      \u0275\u0275restoreView(_r5);
       const ctx_r0 = \u0275\u0275nextContext(3);
       return \u0275\u0275resetView(ctx_r0.titleIfTruncated($event));
     });
     \u0275\u0275text(2);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "icon", 24);
+    \u0275\u0275elementStart(3, "icon", 25);
     \u0275\u0275text(4);
     \u0275\u0275elementEnd()();
   }
   if (rf & 2) {
-    const column_r5 = \u0275\u0275nextContext().$implicit;
+    const column_r6 = \u0275\u0275nextContext().$implicit;
     const ctx_r0 = \u0275\u0275nextContext(2);
-    \u0275\u0275classProp("flex-row-reverse", column_r5.align === "end");
+    \u0275\u0275classProp("flex-row-reverse", column_r6.align === "end");
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate1(" ", column_r5.name || column_r5.key, " ");
+    \u0275\u0275textInterpolate1(" ", column_r6.name || column_r6.key, " ");
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate1(" ", ctx_r0.sort()?.key === column_r5.key && ctx_r0.sort()?.reverse ? "arrow_downward" : "arrow_upward", " ");
+    \u0275\u0275textInterpolate1(" ", ctx_r0.sort()?.key === column_r6.key && ctx_r0.sort()?.reverse ? "arrow_downward" : "arrow_upward", " ");
   }
 }
 function SimpleTableComponent_Conditional_1_For_5_Conditional_2_Template(rf, ctx) {
   if (rf & 1) {
-    const _r6 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 25)(1, "span", 23);
+    const _r7 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 26)(1, "span", 24);
     \u0275\u0275listener("mouseenter", function SimpleTableComponent_Conditional_1_For_5_Conditional_2_Template_span_mouseenter_1_listener($event) {
-      \u0275\u0275restoreView(_r6);
+      \u0275\u0275restoreView(_r7);
       const ctx_r0 = \u0275\u0275nextContext(3);
       return \u0275\u0275resetView(ctx_r0.titleIfTruncated($event));
     });
@@ -9814,37 +9811,37 @@ function SimpleTableComponent_Conditional_1_For_5_Conditional_2_Template(rf, ctx
     \u0275\u0275elementEnd()();
   }
   if (rf & 2) {
-    const column_r5 = \u0275\u0275nextContext().$implicit;
-    \u0275\u0275classProp("justify-end", column_r5.align === "end");
+    const column_r6 = \u0275\u0275nextContext().$implicit;
+    \u0275\u0275classProp("justify-end", column_r6.align === "end");
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate1(" ", column_r5.name || column_r5.key, " ");
+    \u0275\u0275textInterpolate1(" ", column_r6.name || column_r6.key, " ");
   }
 }
 function SimpleTableComponent_Conditional_1_For_5_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 19);
-    \u0275\u0275conditionalCreate(1, SimpleTableComponent_Conditional_1_For_5_Conditional_1_Template, 5, 4, "button", 20)(2, SimpleTableComponent_Conditional_1_For_5_Conditional_2_Template, 3, 3, "div", 21);
+    \u0275\u0275elementStart(0, "div", 20);
+    \u0275\u0275conditionalCreate(1, SimpleTableComponent_Conditional_1_For_5_Conditional_1_Template, 5, 4, "button", 21)(2, SimpleTableComponent_Conditional_1_For_5_Conditional_2_Template, 3, 3, "div", 22);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const column_r5 = ctx.$implicit;
-    const \u0275$index_24_r7 = ctx.$index;
+    const column_r6 = ctx.$implicit;
+    const \u0275$index_22_r8 = ctx.$index;
     const ctx_r0 = \u0275\u0275nextContext(2);
-    const pin_r8 = ctx_r0.sticky().columns[\u0275$index_24_r7];
-    \u0275\u0275styleProp("grid-column", ctx_r0.gridColumn(ctx_r0.lead_count() + \u0275$index_24_r7))("left", pin_r8.side === "start" ? pin_r8.offset : null)("right", pin_r8.side === "end" ? pin_r8.offset : null);
-    \u0275\u0275classProp("sticky-start", pin_r8.side === "start")("sticky-end", pin_r8.side === "end")("active", ctx_r0.sort()?.key === column_r5.key);
-    \u0275\u0275property("id", "column-" + column_r5.key);
-    \u0275\u0275attribute("data-align", column_r5.align || null)("sticky-edge", pin_r8.edge ? pin_r8.side : null)("aria-sort", !ctx_r0.sortable() || column_r5.sortable === false ? null : ctx_r0.sort()?.key !== column_r5.key ? "none" : ctx_r0.sort()?.reverse ? "descending" : "ascending");
+    const pin_r9 = ctx_r0.sticky().columns[\u0275$index_22_r8];
+    \u0275\u0275styleProp("grid-column", ctx_r0.gridColumn(ctx_r0.lead_count() + \u0275$index_22_r8))("left", pin_r9.side === "start" ? pin_r9.offset : null)("right", pin_r9.side === "end" ? pin_r9.offset : null);
+    \u0275\u0275classProp("sticky-start", pin_r9.side === "start")("sticky-end", pin_r9.side === "end")("active", ctx_r0.sort()?.key === column_r6.key);
+    \u0275\u0275property("id", "column-" + column_r6.key);
+    \u0275\u0275attribute("data-align", column_r6.align || null)("sticky-edge", pin_r9.edge ? pin_r9.side : null)("aria-sort", !ctx_r0.sortable() || column_r6.sortable === false ? null : ctx_r0.sort()?.key !== column_r6.key ? "none" : ctx_r0.sort()?.reverse ? "descending" : "ascending");
     \u0275\u0275advance();
-    \u0275\u0275conditional(ctx_r0.sortable() && column_r5.sortable !== false ? 1 : 2);
+    \u0275\u0275conditional(ctx_r0.sortable() && column_r6.sortable !== false ? 1 : 2);
   }
 }
 function SimpleTableComponent_Conditional_1_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 6, 1);
-    \u0275\u0275conditionalCreate(2, SimpleTableComponent_Conditional_1_Conditional_2_Template, 3, 13, "div", 11);
-    \u0275\u0275conditionalCreate(3, SimpleTableComponent_Conditional_1_Conditional_3_Template, 4, 12, "div", 12);
-    \u0275\u0275repeaterCreate(4, SimpleTableComponent_Conditional_1_For_5_Template, 3, 17, "div", 13, _forTrack12);
+    \u0275\u0275elementStart(0, "div", 7, 2);
+    \u0275\u0275conditionalCreate(2, SimpleTableComponent_Conditional_1_Conditional_2_Template, 2, 7, "div", 12);
+    \u0275\u0275conditionalCreate(3, SimpleTableComponent_Conditional_1_Conditional_3_Template, 4, 12, "div", 13);
+    \u0275\u0275repeaterCreate(4, SimpleTableComponent_Conditional_1_For_5_Template, 3, 17, "div", 14, _forTrack12);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
@@ -9859,7 +9856,7 @@ function SimpleTableComponent_Conditional_1_Template(rf, ctx) {
 }
 function SimpleTableComponent_Conditional_2_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275element(0, "div", 26);
+    \u0275\u0275element(0, "div", 27);
   }
   if (rf & 2) {
     const ctx_r0 = \u0275\u0275nextContext();
@@ -9873,45 +9870,45 @@ function SimpleTableComponent_For_4_Conditional_3_Conditional_2_ng_container_0_T
 }
 function SimpleTableComponent_For_4_Conditional_3_Conditional_2_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275template(0, SimpleTableComponent_For_4_Conditional_3_Conditional_2_ng_container_0_Template, 1, 0, "ng-container", 36);
+    \u0275\u0275template(0, SimpleTableComponent_For_4_Conditional_3_Conditional_2_ng_container_0_Template, 1, 0, "ng-container", 37);
   }
   if (rf & 2) {
     \u0275\u0275nextContext(2);
-    const group_r10 = \u0275\u0275readContextLet(2);
+    const group_r11 = \u0275\u0275readContextLet(2);
     const ctx_r0 = \u0275\u0275nextContext();
-    \u0275\u0275property("ngTemplateOutlet", ctx_r0.group_template())("ngTemplateOutletContext", \u0275\u0275pureFunction3(2, _c4, group_r10.key, group_r10.key, group_r10.rows));
+    \u0275\u0275property("ngTemplateOutlet", ctx_r0.group_template())("ngTemplateOutletContext", \u0275\u0275pureFunction3(2, _c4, group_r11.key, group_r11.key, group_r11.rows));
   }
 }
 function SimpleTableComponent_For_4_Conditional_3_Conditional_3_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "span", 37);
+    \u0275\u0275elementStart(0, "span", 38);
     \u0275\u0275text(1);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(2, "span", 38);
+    \u0275\u0275elementStart(2, "span", 39);
     \u0275\u0275text(3);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
     \u0275\u0275nextContext(2);
-    const group_r10 = \u0275\u0275readContextLet(2);
+    const group_r11 = \u0275\u0275readContextLet(2);
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate(group_r10.key);
+    \u0275\u0275textInterpolate(group_r11.key);
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate1(" ", group_r10.rows.length, " ");
+    \u0275\u0275textInterpolate1(" ", group_r11.rows.length, " ");
   }
 }
 function SimpleTableComponent_For_4_Conditional_3_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 34)(1, "div", 35);
+    \u0275\u0275elementStart(0, "div", 35)(1, "div", 36);
     \u0275\u0275conditionalCreate(2, SimpleTableComponent_For_4_Conditional_3_Conditional_2_Template, 1, 6, "ng-container")(3, SimpleTableComponent_For_4_Conditional_3_Conditional_3_Template, 4, 2);
     \u0275\u0275elementEnd()();
   }
   if (rf & 2) {
     \u0275\u0275nextContext();
-    const index_r11 = \u0275\u0275readContextLet(0);
+    const index_r12 = \u0275\u0275readContextLet(0);
     const ctx_r0 = \u0275\u0275nextContext();
     \u0275\u0275styleProp("top", ctx_r0.show_header() ? "2rem" : "0");
-    \u0275\u0275attribute("aria-rowindex", index_r11 + (ctx_r0.show_header() ? 1 : 0) + ctx_r0.groups().before[index_r11]);
+    \u0275\u0275attribute("aria-rowindex", index_r12 + (ctx_r0.show_header() ? 1 : 0) + ctx_r0.groups().before[index_r12]);
     \u0275\u0275advance();
     \u0275\u0275attribute("aria-colspan", ctx_r0.column_count());
     \u0275\u0275advance();
@@ -9920,78 +9917,78 @@ function SimpleTableComponent_For_4_Conditional_3_Template(rf, ctx) {
 }
 function SimpleTableComponent_For_4_Conditional_7_Conditional_1_Template(rf, ctx) {
   if (rf & 1) {
-    const _r13 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "button", 41);
+    const _r14 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "button", 42);
     \u0275\u0275pipe(1, "translate");
     \u0275\u0275listener("click", function SimpleTableComponent_For_4_Conditional_7_Conditional_1_Template_button_click_0_listener() {
-      \u0275\u0275restoreView(_r13);
-      const row_r12 = \u0275\u0275nextContext(2).$implicit;
+      \u0275\u0275restoreView(_r14);
+      const row_r13 = \u0275\u0275nextContext(2).$implicit;
       const ctx_r0 = \u0275\u0275nextContext();
-      return \u0275\u0275resetView(ctx_r0.toggleDetails(row_r12));
+      return \u0275\u0275resetView(ctx_r0.toggleDetails(row_r13));
     });
-    \u0275\u0275elementStart(2, "icon", 42);
+    \u0275\u0275elementStart(2, "icon", 43);
     \u0275\u0275text(3, " chevron_right ");
     \u0275\u0275elementEnd()();
   }
   if (rf & 2) {
     \u0275\u0275nextContext(2);
-    const index_r11 = \u0275\u0275readContextLet(0);
-    const open_r14 = \u0275\u0275readContextLet(4);
+    const index_r12 = \u0275\u0275readContextLet(0);
+    const open_r15 = \u0275\u0275readContextLet(4);
     const ctx_r0 = \u0275\u0275nextContext();
-    \u0275\u0275attribute("aria-expanded", open_r14)("aria-controls", ctx_r0.collapsed_columns().length ? "row-details-" + index_r11 : null)("aria-label", \u0275\u0275pipeBind1(1, 5, open_r14 ? "COMMON.HIDE_DETAILS" : "COMMON.SHOW_DETAILS"));
+    \u0275\u0275attribute("aria-expanded", open_r15)("aria-controls", ctx_r0.collapsed_columns().length ? "row-details-" + index_r12 : null)("aria-label", \u0275\u0275pipeBind1(1, 5, open_r15 ? "COMMON.HIDE_DETAILS" : "COMMON.SHOW_DETAILS"));
     \u0275\u0275advance(2);
-    \u0275\u0275classProp("rotate-90", open_r14);
+    \u0275\u0275classProp("rotate-90", open_r15);
   }
 }
 function SimpleTableComponent_For_4_Conditional_7_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 39);
-    \u0275\u0275conditionalCreate(1, SimpleTableComponent_For_4_Conditional_7_Conditional_1_Template, 4, 7, "button", 40);
+    \u0275\u0275elementStart(0, "div", 40);
+    \u0275\u0275conditionalCreate(1, SimpleTableComponent_For_4_Conditional_7_Conditional_1_Template, 4, 7, "button", 41);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const row_r12 = \u0275\u0275nextContext().$implicit;
-    const last_r15 = \u0275\u0275readContextLet(1);
-    const open_r14 = \u0275\u0275readContextLet(4);
+    const row_r13 = \u0275\u0275nextContext().$implicit;
+    const last_r16 = \u0275\u0275readContextLet(1);
+    const open_r15 = \u0275\u0275readContextLet(4);
     const ctx_r0 = \u0275\u0275nextContext();
     \u0275\u0275styleProp("left", ctx_r0.sticky().lead?.[0])("grid-column", "1 / 2");
-    \u0275\u0275classProp("border-b", !last_r15 || open_r14)("sticky-start", ctx_r0.sticky().lead);
+    \u0275\u0275classProp("border-b", open_r15 ? !ctx_r0.collapsed_columns().length : !last_r16)("sticky-start", ctx_r0.sticky().lead);
     \u0275\u0275advance();
-    \u0275\u0275conditional(ctx_r0.collapsed_columns().length || ctx_r0.hasChildren(row_r12) ? 1 : -1);
+    \u0275\u0275conditional(ctx_r0.collapsed_columns().length || ctx_r0.hasChildren(row_r13) ? 1 : -1);
   }
 }
 function SimpleTableComponent_For_4_Conditional_8_Template(rf, ctx) {
   if (rf & 1) {
-    const _r16 = \u0275\u0275getCurrentView();
+    const _r17 = \u0275\u0275getCurrentView();
     \u0275\u0275declareLet(0);
-    \u0275\u0275elementStart(1, "div", 43);
+    \u0275\u0275elementStart(1, "div", 44);
     \u0275\u0275listener("click", function SimpleTableComponent_For_4_Conditional_8_Template_div_click_1_listener($event) {
       return $event.stopPropagation();
     });
-    \u0275\u0275elementStart(2, "input", 44, 4);
+    \u0275\u0275elementStart(2, "input", 45, 5);
     \u0275\u0275pipe(4, "translate");
     \u0275\u0275listener("change", function SimpleTableComponent_For_4_Conditional_8_Template_input_change_2_listener() {
-      \u0275\u0275restoreView(_r16);
-      const select_row_r17 = \u0275\u0275reference(3);
-      const key_r18 = \u0275\u0275readContextLet(0);
+      \u0275\u0275restoreView(_r17);
+      const select_row_r18 = \u0275\u0275reference(3);
+      const key_r19 = \u0275\u0275readContextLet(0);
       const ctx_r0 = \u0275\u0275nextContext(2);
-      return \u0275\u0275resetView(ctx_r0.select(key_r18, select_row_r17.checked));
+      return \u0275\u0275resetView(ctx_r0.select(key_r19, select_row_r18.checked));
     });
     \u0275\u0275elementEnd()();
   }
   if (rf & 2) {
-    const row_r12 = \u0275\u0275nextContext().$implicit;
-    const index_r11 = \u0275\u0275readContextLet(0);
-    const last_r15 = \u0275\u0275readContextLet(1);
-    const open_r14 = \u0275\u0275readContextLet(4);
+    const row_r13 = \u0275\u0275nextContext().$implicit;
+    const index_r12 = \u0275\u0275readContextLet(0);
+    const last_r16 = \u0275\u0275readContextLet(1);
+    const open_r15 = \u0275\u0275readContextLet(4);
     const ctx_r0 = \u0275\u0275nextContext();
-    const key_r19 = \u0275\u0275storeLet(ctx_r0.rowKey(row_r12));
+    const key_r20 = \u0275\u0275storeLet(ctx_r0.rowKey(row_r13));
     \u0275\u0275advance();
     \u0275\u0275styleProp("left", ctx_r0.sticky().lead?.[ctx_r0.expandable() ? 1 : 0])("grid-column", ctx_r0.gridColumn(ctx_r0.expandable() ? 1 : 0));
-    \u0275\u0275classProp("border-b", !last_r15 || open_r14)("sticky-start", ctx_r0.sticky().lead);
+    \u0275\u0275classProp("border-b", open_r15 ? !ctx_r0.collapsed_columns().length : !last_r16)("sticky-start", ctx_r0.sticky().lead);
     \u0275\u0275advance();
-    \u0275\u0275property("checked", ctx_r0.selected_keys().has(key_r19))("disabled", !ctx_r0.can_select()(row_r12));
-    \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(4, 12, "COMMON.SELECT_ROW") + " " + ctx_r0.rowLabel(row_r12, index_r11));
+    \u0275\u0275property("checked", ctx_r0.selected_keys().has(key_r20))("disabled", !ctx_r0.can_select()(row_r13));
+    \u0275\u0275attribute("aria-label", \u0275\u0275pipeBind1(4, 12, "COMMON.SELECT_ROW") + " " + ctx_r0.rowLabel(row_r13, index_r12));
   }
 }
 function SimpleTableComponent_For_4_For_10_ng_container_1_Template(rf, ctx) {
@@ -10001,26 +9998,26 @@ function SimpleTableComponent_For_4_For_10_ng_container_1_Template(rf, ctx) {
 }
 function SimpleTableComponent_For_4_For_10_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 45);
-    \u0275\u0275template(1, SimpleTableComponent_For_4_For_10_ng_container_1_Template, 1, 0, "ng-container", 36);
+    \u0275\u0275elementStart(0, "div", 46);
+    \u0275\u0275template(1, SimpleTableComponent_For_4_For_10_ng_container_1_Template, 1, 0, "ng-container", 37);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const column_r20 = ctx.$implicit;
-    const \u0275$index_87_r21 = ctx.$index;
-    const ctx_r21 = \u0275\u0275nextContext();
-    const row_r12 = ctx_r21.$implicit;
-    const \u0275$index_46_r23 = ctx_r21.$index;
-    const last_r15 = \u0275\u0275readContextLet(1);
-    const open_r14 = \u0275\u0275readContextLet(4);
+    const column_r21 = ctx.$implicit;
+    const \u0275$index_85_r22 = ctx.$index;
+    const ctx_r22 = \u0275\u0275nextContext();
+    const row_r13 = ctx_r22.$implicit;
+    const \u0275$index_44_r24 = ctx_r22.$index;
+    const last_r16 = \u0275\u0275readContextLet(1);
+    const open_r15 = \u0275\u0275readContextLet(4);
     const ctx_r0 = \u0275\u0275nextContext();
-    const cell_content_r24 = \u0275\u0275reference(10);
-    const pin_r25 = ctx_r0.sticky().columns[\u0275$index_87_r21];
-    \u0275\u0275styleProp("grid-column", ctx_r0.gridColumn(ctx_r0.lead_count() + \u0275$index_87_r21))("left", pin_r25.side === "start" ? pin_r25.offset : null)("right", pin_r25.side === "end" ? pin_r25.offset : null);
-    \u0275\u0275classProp("justify-between", column_r20.align !== "end")("justify-end", column_r20.align === "end")("tabular-nums", column_r20.align === "end")("border-b", !last_r15 || open_r14)("sticky-start", pin_r25.side === "start")("sticky-end", pin_r25.side === "end");
-    \u0275\u0275attribute("sticky-edge", pin_r25.edge ? pin_r25.side : null);
+    const cell_content_r25 = \u0275\u0275reference(10);
+    const pin_r26 = ctx_r0.sticky().columns[\u0275$index_85_r22];
+    \u0275\u0275styleProp("grid-column", ctx_r0.gridColumn(ctx_r0.lead_count() + \u0275$index_85_r22))("left", pin_r26.side === "start" ? pin_r26.offset : null)("right", pin_r26.side === "end" ? pin_r26.offset : null);
+    \u0275\u0275classProp("justify-between", column_r21.align !== "end")("justify-end", column_r21.align === "end")("tabular-nums", column_r21.align === "end")("border-b", open_r15 ? !ctx_r0.collapsed_columns().length : !last_r16)("sticky-start", pin_r26.side === "start")("sticky-end", pin_r26.side === "end");
+    \u0275\u0275attribute("sticky-edge", pin_r26.edge ? pin_r26.side : null);
     \u0275\u0275advance();
-    \u0275\u0275property("ngTemplateOutlet", cell_content_r24)("ngTemplateOutletContext", \u0275\u0275pureFunction3(21, _c5, column_r20, row_r12, \u0275$index_46_r23));
+    \u0275\u0275property("ngTemplateOutlet", cell_content_r25)("ngTemplateOutletContext", \u0275\u0275pureFunction3(21, _c5, column_r21, row_r13, \u0275$index_44_r24));
   }
 }
 function SimpleTableComponent_For_4_Conditional_11_For_2_ng_container_4_Template(rf, ctx) {
@@ -10030,39 +10027,39 @@ function SimpleTableComponent_For_4_Conditional_11_For_2_ng_container_4_Template
 }
 function SimpleTableComponent_For_4_Conditional_11_For_2_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 47)(1, "dt", 48);
+    \u0275\u0275elementStart(0, "div", 48)(1, "dt", 49);
     \u0275\u0275text(2);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "dd", 49);
-    \u0275\u0275template(4, SimpleTableComponent_For_4_Conditional_11_For_2_ng_container_4_Template, 1, 0, "ng-container", 36);
+    \u0275\u0275elementStart(3, "dd", 50);
+    \u0275\u0275template(4, SimpleTableComponent_For_4_Conditional_11_For_2_ng_container_4_Template, 1, 0, "ng-container", 37);
     \u0275\u0275elementEnd()();
   }
   if (rf & 2) {
-    const column_r26 = ctx.$implicit;
-    const ctx_r21 = \u0275\u0275nextContext(2);
-    const row_r12 = ctx_r21.$implicit;
-    const \u0275$index_46_r23 = ctx_r21.$index;
+    const column_r27 = ctx.$implicit;
+    const ctx_r22 = \u0275\u0275nextContext(2);
+    const row_r13 = ctx_r22.$implicit;
+    const \u0275$index_44_r24 = ctx_r22.$index;
     \u0275\u0275nextContext();
-    const cell_content_r24 = \u0275\u0275reference(10);
+    const cell_content_r25 = \u0275\u0275reference(10);
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate1(" ", column_r26.name || column_r26.key, " ");
+    \u0275\u0275textInterpolate1(" ", column_r27.name || column_r27.key, " ");
     \u0275\u0275advance(2);
-    \u0275\u0275property("ngTemplateOutlet", cell_content_r24)("ngTemplateOutletContext", \u0275\u0275pureFunction3(3, _c5, column_r26, row_r12, \u0275$index_46_r23));
+    \u0275\u0275property("ngTemplateOutlet", cell_content_r25)("ngTemplateOutletContext", \u0275\u0275pureFunction3(3, _c5, column_r27, row_r13, \u0275$index_44_r24));
   }
 }
 function SimpleTableComponent_For_4_Conditional_11_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "dl", 46);
-    \u0275\u0275repeaterCreate(1, SimpleTableComponent_For_4_Conditional_11_For_2_Template, 5, 7, "div", 47, \u0275\u0275repeaterTrackByIndex);
+    \u0275\u0275elementStart(0, "dl", 47);
+    \u0275\u0275repeaterCreate(1, SimpleTableComponent_For_4_Conditional_11_For_2_Template, 5, 7, "div", 48, \u0275\u0275repeaterTrackByIndex);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
     \u0275\u0275nextContext();
-    const index_r11 = \u0275\u0275readContextLet(0);
-    const last_r15 = \u0275\u0275readContextLet(1);
+    const index_r12 = \u0275\u0275readContextLet(0);
+    const last_r16 = \u0275\u0275readContextLet(1);
     const ctx_r0 = \u0275\u0275nextContext();
-    \u0275\u0275classProp("border-b", !last_r15);
-    \u0275\u0275property("id", "row-details-" + index_r11);
+    \u0275\u0275classProp("border-b", !last_r16);
+    \u0275\u0275property("id", "row-details-" + index_r12);
     \u0275\u0275advance();
     \u0275\u0275repeater(ctx_r0.collapsed_columns());
   }
@@ -10074,68 +10071,69 @@ function SimpleTableComponent_For_4_Conditional_12_ng_container_1_Template(rf, c
 }
 function SimpleTableComponent_For_4_Conditional_12_Template(rf, ctx) {
   if (rf & 1) {
-    const _r27 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 50);
+    const _r28 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 51);
     \u0275\u0275animateEnter(function SimpleTableComponent_For_4_Conditional_12_Template_animateenter_cb() {
-      \u0275\u0275restoreView(_r27);
+      \u0275\u0275restoreView(_r28);
       const ctx_r0 = \u0275\u0275nextContext(2);
       return \u0275\u0275resetView(ctx_r0.virtual_scroll() ? "" : "motion-drop-in");
     });
-    \u0275\u0275template(1, SimpleTableComponent_For_4_Conditional_12_ng_container_1_Template, 1, 0, "ng-container", 36);
+    \u0275\u0275template(1, SimpleTableComponent_For_4_Conditional_12_ng_container_1_Template, 1, 0, "ng-container", 37);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const ctx_r21 = \u0275\u0275nextContext();
-    const row_r12 = ctx_r21.$implicit;
-    const \u0275$index_46_r23 = ctx_r21.$index;
+    const ctx_r22 = \u0275\u0275nextContext();
+    const row_r13 = ctx_r22.$implicit;
+    const \u0275$index_44_r24 = ctx_r22.$index;
     const ctx_r0 = \u0275\u0275nextContext();
     \u0275\u0275styleProp("grid-column", "span " + ctx_r0.column_count());
     \u0275\u0275advance();
-    \u0275\u0275property("ngTemplateOutlet", ctx_r0.child_template())("ngTemplateOutletContext", \u0275\u0275pureFunction4(4, _c6, \u0275$index_46_r23 === 0 && (!ctx_r0.virtual_scroll() || ctx_r0.row_offset() === 0), \u0275$index_46_r23 === ctx_r0.rendered_data().length - 1 && (!ctx_r0.virtual_scroll() || \u0275$index_46_r23 + ctx_r0.row_offset() === ctx_r0.data_view().length - 1), \u0275$index_46_r23 + ctx_r0.row_offset(), row_r12));
+    \u0275\u0275property("ngTemplateOutlet", ctx_r0.child_template())("ngTemplateOutletContext", \u0275\u0275pureFunction4(4, _c6, \u0275$index_44_r24 === 0 && (!ctx_r0.virtual_scroll() || ctx_r0.row_offset() === 0), \u0275$index_44_r24 === ctx_r0.rendered_data().length - 1 && (!ctx_r0.virtual_scroll() || \u0275$index_44_r24 + ctx_r0.row_offset() === ctx_r0.data_view().length - 1), \u0275$index_44_r24 + ctx_r0.row_offset(), row_r13));
   }
 }
 function SimpleTableComponent_For_4_Template(rf, ctx) {
   if (rf & 1) {
-    const _r9 = \u0275\u0275getCurrentView();
+    const _r10 = \u0275\u0275getCurrentView();
     \u0275\u0275declareLet(0)(1)(2);
-    \u0275\u0275conditionalCreate(3, SimpleTableComponent_For_4_Conditional_3_Template, 4, 5, "div", 27);
+    \u0275\u0275conditionalCreate(3, SimpleTableComponent_For_4_Conditional_3_Template, 4, 5, "div", 28);
     \u0275\u0275declareLet(4);
-    \u0275\u0275elementStart(5, "div", 28, 3);
+    \u0275\u0275elementStart(5, "div", 29, 4);
     \u0275\u0275listener("click", function SimpleTableComponent_For_4_Template_div_click_5_listener($event) {
-      const row_r12 = \u0275\u0275restoreView(_r9).$implicit;
+      const row_r13 = \u0275\u0275restoreView(_r10).$implicit;
       const ctx_r0 = \u0275\u0275nextContext();
-      return \u0275\u0275resetView(ctx_r0.activateRow($event, row_r12));
+      return \u0275\u0275resetView(ctx_r0.activateRow($event, row_r13));
     })("keydown.enter", function SimpleTableComponent_For_4_Template_div_keydown_enter_5_listener($event) {
-      const row_r12 = \u0275\u0275restoreView(_r9).$implicit;
+      const row_r13 = \u0275\u0275restoreView(_r10).$implicit;
       const ctx_r0 = \u0275\u0275nextContext();
-      return \u0275\u0275resetView(ctx_r0.activateRow($event, row_r12));
+      return \u0275\u0275resetView(ctx_r0.activateRow($event, row_r13));
     })("keydown.space", function SimpleTableComponent_For_4_Template_div_keydown_space_5_listener($event) {
-      const row_r12 = \u0275\u0275restoreView(_r9).$implicit;
+      const row_r13 = \u0275\u0275restoreView(_r10).$implicit;
       const ctx_r0 = \u0275\u0275nextContext();
-      return \u0275\u0275resetView(ctx_r0.activateRow($event, row_r12));
+      return \u0275\u0275resetView(ctx_r0.activateRow($event, row_r13));
     });
-    \u0275\u0275conditionalCreate(7, SimpleTableComponent_For_4_Conditional_7_Template, 2, 9, "div", 29);
-    \u0275\u0275conditionalCreate(8, SimpleTableComponent_For_4_Conditional_8_Template, 5, 14, "div", 30);
-    \u0275\u0275repeaterCreate(9, SimpleTableComponent_For_4_For_10_Template, 2, 25, "div", 31, _forTrack12);
-    \u0275\u0275conditionalCreate(11, SimpleTableComponent_For_4_Conditional_11_Template, 3, 3, "dl", 32);
-    \u0275\u0275conditionalCreate(12, SimpleTableComponent_For_4_Conditional_12_Template, 2, 9, "div", 33);
+    \u0275\u0275conditionalCreate(7, SimpleTableComponent_For_4_Conditional_7_Template, 2, 9, "div", 30);
+    \u0275\u0275conditionalCreate(8, SimpleTableComponent_For_4_Conditional_8_Template, 5, 14, "div", 31);
+    \u0275\u0275repeaterCreate(9, SimpleTableComponent_For_4_For_10_Template, 2, 25, "div", 32, _forTrack12);
+    \u0275\u0275conditionalCreate(11, SimpleTableComponent_For_4_Conditional_11_Template, 3, 3, "dl", 33);
+    \u0275\u0275conditionalCreate(12, SimpleTableComponent_For_4_Conditional_12_Template, 2, 9, "div", 34);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const row_r12 = ctx.$implicit;
-    const \u0275$index_46_r23 = ctx.$index;
+    const row_r13 = ctx.$implicit;
+    const \u0275$index_44_r24 = ctx.$index;
     const ctx_r0 = \u0275\u0275nextContext();
-    const index_r28 = \u0275\u0275storeLet(ctx_r0.row_offset() + \u0275$index_46_r23);
+    const index_r29 = \u0275\u0275storeLet(ctx_r0.row_offset() + \u0275$index_44_r24);
     \u0275\u0275advance();
-    \u0275\u0275storeLet(ctx_r0.virtual_scroll() ? index_r28 === ctx_r0.data_view().length - 1 : \u0275$index_46_r23 === ctx_r0.rendered_data().length - 1);
+    \u0275\u0275storeLet(ctx_r0.virtual_scroll() ? index_r29 === ctx_r0.data_view().length - 1 : \u0275$index_44_r24 === ctx_r0.rendered_data().length - 1);
     \u0275\u0275advance();
-    const group_r29 = \u0275\u0275storeLet(ctx_r0.groups().starts.get(index_r28));
+    const group_r30 = \u0275\u0275storeLet(ctx_r0.groups().starts.get(index_r29));
     \u0275\u0275advance();
-    \u0275\u0275conditional(group_r29 ? 3 : -1);
+    \u0275\u0275conditional(group_r30 ? 3 : -1);
     \u0275\u0275advance();
-    const open_r30 = \u0275\u0275storeLet(ctx_r0.expandable() && ctx_r0.isOpen(row_r12));
+    const open_r31 = \u0275\u0275storeLet(ctx_r0.expandable() && ctx_r0.isOpen(row_r13));
     \u0275\u0275advance();
-    \u0275\u0275attribute("data-row-index", index_r28)("data-selected", ctx_r0.selectable() && ctx_r0.selected_keys().has(ctx_r0.rowKey(row_r12)) ? "" : null)("aria-rowindex", index_r28 + (ctx_r0.show_header() ? 2 : 1) + (ctx_r0.groups().before[index_r28] || 0))("tabindex", ctx_r0.clickable_rows ? 0 : null);
+    \u0275\u0275classProp("cursor-pointer", ctx_r0.clickable_rows || ctx_r0.canExpand(row_r13));
+    \u0275\u0275attribute("data-row-index", index_r29)("data-open", open_r31 ? "" : null)("data-selected", ctx_r0.selectable() && ctx_r0.selected_keys().has(ctx_r0.rowKey(row_r13)) ? "" : null)("aria-rowindex", index_r29 + (ctx_r0.show_header() ? 2 : 1) + (ctx_r0.groups().before[index_r29] || 0))("tabindex", ctx_r0.clickable_rows ? 0 : null);
     \u0275\u0275advance(2);
     \u0275\u0275conditional(ctx_r0.expandable() ? 7 : -1);
     \u0275\u0275advance();
@@ -10143,14 +10141,14 @@ function SimpleTableComponent_For_4_Template(rf, ctx) {
     \u0275\u0275advance();
     \u0275\u0275repeater(ctx_r0.visible_columns());
     \u0275\u0275advance(2);
-    \u0275\u0275conditional(open_r30 && ctx_r0.collapsed_columns().length ? 11 : -1);
+    \u0275\u0275conditional(open_r31 && ctx_r0.collapsed_columns().length ? 11 : -1);
     \u0275\u0275advance();
-    \u0275\u0275conditional(ctx_r0.show_children()[row_r12["id"]] && ctx_r0.child_template() && (!ctx_r0.expand_children() || ctx_r0.hasChildren(row_r12)) ? 12 : -1);
+    \u0275\u0275conditional(ctx_r0.show_children()[row_r13["id"]] && ctx_r0.child_template() && (!ctx_r0.expand_children() || ctx_r0.hasChildren(row_r13)) ? 12 : -1);
   }
 }
 function SimpleTableComponent_Conditional_5_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275element(0, "div", 26);
+    \u0275\u0275element(0, "div", 27);
   }
   if (rf & 2) {
     const ctx_r0 = \u0275\u0275nextContext();
@@ -10159,10 +10157,10 @@ function SimpleTableComponent_Conditional_5_Template(rf, ctx) {
 }
 function SimpleTableComponent_Conditional_6_Template(rf, ctx) {
   if (rf & 1) {
-    const _r31 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "load-error", 51);
+    const _r32 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "load-error", 52);
     \u0275\u0275listener("retry", function SimpleTableComponent_Conditional_6_Template_load_error_retry_0_listener() {
-      \u0275\u0275restoreView(_r31);
+      \u0275\u0275restoreView(_r32);
       const ctx_r0 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r0.retry.emit());
     });
@@ -10175,7 +10173,7 @@ function SimpleTableComponent_Conditional_6_Template(rf, ctx) {
 }
 function SimpleTableComponent_Conditional_7_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 52);
+    \u0275\u0275elementStart(0, "div", 53);
     \u0275\u0275animateEnter("motion-fade-in");
     \u0275\u0275text(1);
     \u0275\u0275pipe(2, "translate");
@@ -10194,16 +10192,16 @@ function SimpleTableComponent_ng_template_9_Case_0_Conditional_1_Conditional_1_T
     \u0275\u0275text(0);
   }
   if (rf & 2) {
-    const column_r32 = \u0275\u0275nextContext(3).column;
-    \u0275\u0275textInterpolate1(" ", column_r32.empty, " ");
+    const column_r33 = \u0275\u0275nextContext(3).column;
+    \u0275\u0275textInterpolate1(" ", column_r33.empty, " ");
   }
 }
 function SimpleTableComponent_ng_template_9_Case_0_Conditional_1_Conditional_2_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "span", 55);
+    \u0275\u0275elementStart(0, "span", 57);
     \u0275\u0275text(1, "\u2014");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(2, "span", 16);
+    \u0275\u0275elementStart(2, "span", 58);
     \u0275\u0275text(3);
     \u0275\u0275pipe(4, "translate");
     \u0275\u0275elementEnd();
@@ -10215,22 +10213,48 @@ function SimpleTableComponent_ng_template_9_Case_0_Conditional_1_Conditional_2_T
 }
 function SimpleTableComponent_ng_template_9_Case_0_Conditional_1_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "span", 53);
+    \u0275\u0275elementStart(0, "span", 54);
     \u0275\u0275conditionalCreate(1, SimpleTableComponent_ng_template_9_Case_0_Conditional_1_Conditional_1_Template, 1, 1)(2, SimpleTableComponent_ng_template_9_Case_0_Conditional_1_Conditional_2_Template, 5, 3);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const column_r32 = \u0275\u0275nextContext(2).column;
+    const column_r33 = \u0275\u0275nextContext(2).column;
     \u0275\u0275advance();
-    \u0275\u0275conditional(column_r32.empty ? 1 : 2);
+    \u0275\u0275conditional(column_r33.empty ? 1 : 2);
   }
 }
 function SimpleTableComponent_ng_template_9_Case_0_Conditional_2_Template(rf, ctx) {
   if (rf & 1) {
-    const _r33 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "span", 56);
+    const _r34 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "span", 59);
     \u0275\u0275listener("mouseenter", function SimpleTableComponent_ng_template_9_Case_0_Conditional_2_Template_span_mouseenter_0_listener($event) {
-      \u0275\u0275restoreView(_r33);
+      \u0275\u0275restoreView(_r34);
+      const ctx_r0 = \u0275\u0275nextContext(3);
+      return \u0275\u0275resetView(ctx_r0.titleIfTruncated($event));
+    });
+    \u0275\u0275elementStart(1, "span", 60);
+    \u0275\u0275text(2);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(3, "span", 61);
+    \u0275\u0275text(4);
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    \u0275\u0275nextContext();
+    const value_r35 = \u0275\u0275readContextLet(0);
+    const parts_r36 = \u0275\u0275nextContext(2).splitMiddle(value_r35 + "");
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(parts_r36[0]);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(parts_r36[1]);
+  }
+}
+function SimpleTableComponent_ng_template_9_Case_0_Conditional_3_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r37 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "span", 62);
+    \u0275\u0275listener("mouseenter", function SimpleTableComponent_ng_template_9_Case_0_Conditional_3_Template_span_mouseenter_0_listener($event) {
+      \u0275\u0275restoreView(_r37);
       const ctx_r0 = \u0275\u0275nextContext(3);
       return \u0275\u0275resetView(ctx_r0.titleIfTruncated($event));
     });
@@ -10239,24 +10263,24 @@ function SimpleTableComponent_ng_template_9_Case_0_Conditional_2_Template(rf, ct
   }
   if (rf & 2) {
     \u0275\u0275nextContext();
-    const value_r34 = \u0275\u0275readContextLet(0);
+    const value_r35 = \u0275\u0275readContextLet(0);
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate1(" ", value_r34, " ");
+    \u0275\u0275textInterpolate1(" ", value_r35, " ");
   }
 }
 function SimpleTableComponent_ng_template_9_Case_0_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275declareLet(0);
-    \u0275\u0275conditionalCreate(1, SimpleTableComponent_ng_template_9_Case_0_Conditional_1_Template, 3, 1, "span", 53)(2, SimpleTableComponent_ng_template_9_Case_0_Conditional_2_Template, 2, 1, "span", 54);
+    \u0275\u0275conditionalCreate(1, SimpleTableComponent_ng_template_9_Case_0_Conditional_1_Template, 3, 1, "span", 54)(2, SimpleTableComponent_ng_template_9_Case_0_Conditional_2_Template, 5, 2, "span", 55)(3, SimpleTableComponent_ng_template_9_Case_0_Conditional_3_Template, 2, 1, "span", 56);
   }
   if (rf & 2) {
-    const ctx_r34 = \u0275\u0275nextContext();
-    const column_r32 = ctx_r34.column;
-    const row_r36 = ctx_r34.row;
-    const i_r37 = ctx_r34.i;
-    const value_r38 = \u0275\u0275storeLet(column_r32.key === "_index" ? row_r36[column_r32.key] ?? i_r37 + 1 + \u0275\u0275nextContext().row_offset() : row_r36[column_r32.key]);
+    const ctx_r37 = \u0275\u0275nextContext();
+    const column_r33 = ctx_r37.column;
+    const row_r39 = ctx_r37.row;
+    const i_r40 = ctx_r37.i;
+    const value_r41 = \u0275\u0275storeLet(column_r33.key === "_index" ? row_r39[column_r33.key] ?? i_r40 + 1 + \u0275\u0275nextContext().row_offset() : row_r39[column_r33.key]);
     \u0275\u0275advance();
-    \u0275\u0275conditional(value_r38 === null || value_r38 === void 0 || value_r38 === "" ? 1 : 2);
+    \u0275\u0275conditional(value_r41 === null || value_r41 === void 0 || value_r41 === "" ? 1 : column_r33.truncate === "middle" ? 2 : 3);
   }
 }
 function SimpleTableComponent_ng_template_9_Case_1_ng_container_0_Template(rf, ctx) {
@@ -10266,68 +10290,121 @@ function SimpleTableComponent_ng_template_9_Case_1_ng_container_0_Template(rf, c
 }
 function SimpleTableComponent_ng_template_9_Case_1_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275template(0, SimpleTableComponent_ng_template_9_Case_1_ng_container_0_Template, 1, 0, "ng-container", 36);
+    \u0275\u0275template(0, SimpleTableComponent_ng_template_9_Case_1_ng_container_0_Template, 1, 0, "ng-container", 37);
   }
   if (rf & 2) {
-    const ctx_r34 = \u0275\u0275nextContext();
-    const column_r32 = ctx_r34.column;
-    const row_r36 = ctx_r34.row;
-    const i_r37 = ctx_r34.i;
+    const ctx_r37 = \u0275\u0275nextContext();
+    const column_r33 = ctx_r37.column;
+    const row_r39 = ctx_r37.row;
+    const i_r40 = ctx_r37.i;
     const ctx_r0 = \u0275\u0275nextContext();
-    \u0275\u0275property("ngTemplateOutlet", ctx_r0.template(column_r32))("ngTemplateOutletContext", \u0275\u0275pureFunction7(2, _c7, i_r37 === 0 && (!ctx_r0.virtual_scroll() || ctx_r0.row_offset() === 0), i_r37 === ctx_r0.rendered_data().length - 1 && (!ctx_r0.virtual_scroll() || i_r37 + ctx_r0.row_offset() === ctx_r0.data_view().length - 1), i_r37 + ctx_r0.row_offset(), row_r36[column_r32.key], row_r36, column_r32.key, column_r32.name || column_r32.key));
+    \u0275\u0275property("ngTemplateOutlet", ctx_r0.template(column_r33))("ngTemplateOutletContext", \u0275\u0275pureFunction7(2, _c7, i_r40 === 0 && (!ctx_r0.virtual_scroll() || ctx_r0.row_offset() === 0), i_r40 === ctx_r0.rendered_data().length - 1 && (!ctx_r0.virtual_scroll() || i_r40 + ctx_r0.row_offset() === ctx_r0.data_view().length - 1), i_r40 + ctx_r0.row_offset(), row_r39[column_r33.key], row_r39, column_r33.key, column_r33.name || column_r33.key));
   }
 }
 function SimpleTableComponent_ng_template_9_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275conditionalCreate(0, SimpleTableComponent_ng_template_9_Case_0_Template, 3, 2)(1, SimpleTableComponent_ng_template_9_Case_1_Template, 1, 10, "ng-container");
+    \u0275\u0275conditionalCreate(0, SimpleTableComponent_ng_template_9_Case_0_Template, 4, 2)(1, SimpleTableComponent_ng_template_9_Case_1_Template, 1, 10, "ng-container");
   }
   if (rf & 2) {
-    let tmp_5_0;
-    const column_r32 = ctx.column;
+    let tmp_6_0;
+    const column_r33 = ctx.column;
     const ctx_r0 = \u0275\u0275nextContext();
-    \u0275\u0275conditional((tmp_5_0 = ctx_r0.columnType(column_r32)) === "template" ? 1 : 0);
+    \u0275\u0275conditional((tmp_6_0 = ctx_r0.columnType(column_r33)) === "template" ? 1 : 0);
   }
 }
-function SimpleTableComponent_Conditional_11_Template(rf, ctx) {
+function SimpleTableComponent_ng_template_11_For_6_Template(rf, ctx) {
   if (rf & 1) {
-    const _r39 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 57)(1, "div", 58);
+    \u0275\u0275elementStart(0, "li", 60);
+    \u0275\u0275text(1);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const column_r42 = ctx.$implicit;
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" ", column_r42.name || column_r42.key, " ");
+  }
+}
+function SimpleTableComponent_ng_template_11_Conditional_7_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r43 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "button", 67);
+    \u0275\u0275listener("click", function SimpleTableComponent_ng_template_11_Conditional_7_Template_button_click_0_listener() {
+      \u0275\u0275restoreView(_r43);
+      const ctx_r0 = \u0275\u0275nextContext(2);
+      return \u0275\u0275resetView(ctx_r0.toggleAllDetails());
+    });
+    \u0275\u0275text(1);
+    \u0275\u0275pipe(2, "translate");
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r0 = \u0275\u0275nextContext(2);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(2, 1, ctx_r0.all_open() ? "COMMON.HIDE_ALL_DETAILS" : "COMMON.SHOW_ALL_DETAILS"), " ");
+  }
+}
+function SimpleTableComponent_ng_template_11_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 63)(1, "p", 64);
+    \u0275\u0275text(2);
+    \u0275\u0275pipe(3, "translate");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(4, "ul", 65);
+    \u0275\u0275repeaterCreate(5, SimpleTableComponent_ng_template_11_For_6_Template, 2, 1, "li", 60, \u0275\u0275repeaterTrackByIndex);
+    \u0275\u0275elementEnd();
+    \u0275\u0275conditionalCreate(7, SimpleTableComponent_ng_template_11_Conditional_7_Template, 3, 3, "button", 66);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r0 = \u0275\u0275nextContext();
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(3, 2, "COMMON.HIDDEN_COLUMNS_INFO"), " ");
+    \u0275\u0275advance(3);
+    \u0275\u0275repeater(ctx_r0.collapsed_columns());
+    \u0275\u0275advance(2);
+    \u0275\u0275conditional(!ctx_r0.expand_children() ? 7 : -1);
+  }
+}
+function SimpleTableComponent_Conditional_13_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r44 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 68)(1, "div", 69);
     \u0275\u0275text(2);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "button", 59);
+    \u0275\u0275elementStart(3, "button", 70);
     \u0275\u0275pipe(4, "translate");
-    \u0275\u0275listener("click", function SimpleTableComponent_Conditional_11_Template_button_click_3_listener() {
-      \u0275\u0275restoreView(_r39);
+    \u0275\u0275listener("click", function SimpleTableComponent_Conditional_13_Template_button_click_3_listener() {
+      \u0275\u0275restoreView(_r44);
       const ctx_r0 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r0.setPage(0));
     });
     \u0275\u0275elementStart(5, "icon");
     \u0275\u0275text(6, "first_page");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(7, "button", 59);
+    \u0275\u0275elementStart(7, "button", 70);
     \u0275\u0275pipe(8, "translate");
-    \u0275\u0275listener("click", function SimpleTableComponent_Conditional_11_Template_button_click_7_listener() {
-      \u0275\u0275restoreView(_r39);
+    \u0275\u0275listener("click", function SimpleTableComponent_Conditional_13_Template_button_click_7_listener() {
+      \u0275\u0275restoreView(_r44);
       const ctx_r0 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r0.setPage(ctx_r0.page() - 1));
     });
     \u0275\u0275elementStart(9, "icon");
     \u0275\u0275text(10, "chevron_left");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(11, "button", 59);
+    \u0275\u0275elementStart(11, "button", 70);
     \u0275\u0275pipe(12, "translate");
-    \u0275\u0275listener("click", function SimpleTableComponent_Conditional_11_Template_button_click_11_listener() {
-      \u0275\u0275restoreView(_r39);
+    \u0275\u0275listener("click", function SimpleTableComponent_Conditional_13_Template_button_click_11_listener() {
+      \u0275\u0275restoreView(_r44);
       const ctx_r0 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r0.setPage(ctx_r0.page() + 1));
     });
     \u0275\u0275elementStart(13, "icon");
     \u0275\u0275text(14, "chevron_right");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(15, "button", 59);
+    \u0275\u0275elementStart(15, "button", 70);
     \u0275\u0275pipe(16, "translate");
-    \u0275\u0275listener("click", function SimpleTableComponent_Conditional_11_Template_button_click_15_listener() {
-      \u0275\u0275restoreView(_r39);
+    \u0275\u0275listener("click", function SimpleTableComponent_Conditional_13_Template_button_click_15_listener() {
+      \u0275\u0275restoreView(_r44);
       const ctx_r0 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r0.setPage(ctx_r0.total_pages() - 1));
     });
@@ -10370,6 +10447,19 @@ function sumLengths(lengths) {
     return "0px";
   return lengths.length === 1 ? lengths[0] : `calc(${lengths.join(" + ")})`;
 }
+var MIDDLE_TAIL_MAX = 12;
+var MIDDLE_TAIL = 6;
+function splitMiddle(text) {
+  const separator = Math.max(...["-", "_", ".", "/", ":", " "].map((_) => text.lastIndexOf(_)));
+  const start = separator > 0 && text.length - separator <= MIDDLE_TAIL_MAX ? separator : text.length - MIDDLE_TAIL;
+  if (start <= 0)
+    return [text, ""];
+  return [text.slice(0, start), text.slice(start)];
+}
+function isEmptyValue(value) {
+  return value === null || value === void 0 || value === "";
+}
+var ROW_EXTRAS = "[row-details], [child-node]";
 var CELL_CONTROLS = 'a, button, input, select, textarea, label, [contenteditable], [role="button"], [tabindex]';
 function compareValues(a, b) {
   if (a == null || b == null)
@@ -10820,22 +10910,36 @@ var SimpleTableComponent = class _SimpleTableComponent {
       if (!width || !columns.some((_) => _.priority != null))
         return [];
       const rem = this._rem;
+      const data = this.data_view();
       const expand = parseFloat(EXPAND_WIDTH) * rem;
-      const children = this.data_view().some((_) => this.hasChildren(_));
+      const children = data.some((_) => this.hasChildren(_));
       const lead = (this.selectable() ? parseFloat(SELECT_WIDTH) : 0) * rem + (children ? expand : 0);
       let required2 = columns.reduce((total, _) => total + columnMinWidth(_.size, rem), lead);
-      const order = columns.map((column, index) => ({ column, index })).filter((_) => _.column.priority != null).sort((a, b) => b.column.priority - a.column.priority || b.index - a.index);
-      const hidden = /* @__PURE__ */ new Set();
       const space = width - (this.bordered() ? 2 : 0);
       if (required2 <= space)
         return [];
       if (!children)
         required2 += expand;
+      const empty = (column) => data.some((row) => row != null && column.key in row) && data.every((row) => isEmptyValue(row?.[column.key]));
+      const order = columns.map((column, index) => ({
+        column,
+        index,
+        empty: column.priority != null && empty(column)
+      })).filter((_) => _.column.priority != null).sort((a, b) => +b.empty - +a.empty || b.column.priority - a.column.priority || b.index - a.index);
+      const hidden = /* @__PURE__ */ new Set();
       for (const { column } of order) {
         if (required2 <= space)
           break;
         hidden.add(column);
         required2 -= columnMinWidth(column.size, rem);
+      }
+      for (let i = order.length - 1; i >= 0; i--) {
+        const { column } = order[i];
+        const size = columnMinWidth(column.size, rem);
+        if (!hidden.has(column) || required2 + size > space)
+          continue;
+        hidden.delete(column);
+        required2 += size;
       }
       return columns.filter((_) => hidden.has(_));
     }, __spreadProps(__spreadValues({}, ngDevMode ? { debugName: "collapsed_columns" } : (
@@ -10963,6 +11067,18 @@ var SimpleTableComponent = class _SimpleTableComponent {
     this.column_count = computed(
       () => this.visible_columns().length + this.lead_count(),
       ...ngDevMode ? [{ debugName: "column_count" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.splitMiddle = splitMiddle;
+    this.all_open = computed(
+      () => {
+        const expanded = this.expanded();
+        const data = this.data_view();
+        return data.length > 0 && data.every((row) => expanded.has(this.rowKey(row) ?? row));
+      },
+      ...ngDevMode ? [{ debugName: "all_open" }] : (
         /* istanbul ignore next */
         []
       )
@@ -11175,10 +11291,25 @@ var SimpleTableComponent = class _SimpleTableComponent {
       expanded.add(key);
     this.expanded.set(expanded);
   }
-  /** Show the full text of a cut-off cell as a native tooltip */
+  /** Whether the row has an expander */
+  canExpand(row) {
+    return this.collapsed_columns().length > 0 || this.hasChildren(row);
+  }
+  /** Show or hide the folded columns of every row in view */
+  toggleAllDetails() {
+    this.expanded.set(this.all_open() ? /* @__PURE__ */ new Set() : new Set(this.data_view().map((row) => this.rowKey(row) ?? row)));
+  }
+  /**
+   * Show the full text of a cut-off cell as a native tooltip. The cut can
+   * be on the element or on a `.truncate` part of it, e.g. a middle cut.
+   */
   titleIfTruncated(event) {
     const element = event.currentTarget;
-    const cut = element.scrollWidth > element.clientWidth;
+    const parts = [
+      element,
+      ...Array.from(element.querySelectorAll(".truncate"))
+    ];
+    const cut = parts.some((_) => _.scrollWidth > _.clientWidth);
     element.title = cut ? element.textContent.trim() : "";
   }
   rowKey(row) {
@@ -11190,13 +11321,28 @@ var SimpleTableComponent = class _SimpleTableComponent {
   }
   /**
    * Emit `rowClicked` for a click, Enter or Space on a row. Events from
-   * controls in a cell, such as buttons, do not activate the row.
+   * controls in a cell, such as buttons, and from the row details or child
+   * rows do not activate the row. When no parent listens to `rowClicked`,
+   * a click on a row with an expander opens or closes it. Keys use the
+   * expander button.
    */
   activateRow(event, row) {
     const row_el = event.currentTarget;
-    const control = event.target.closest(CELL_CONTROLS);
+    const target = event.target;
+    const control = target.closest(CELL_CONTROLS);
     if (control && control !== row_el && row_el.contains(control))
       return;
+    const extra = target.closest(ROW_EXTRAS);
+    if (extra && row_el.contains(extra))
+      return;
+    if (!this.clickable_rows) {
+      const selecting = !!window.getSelection()?.toString();
+      if (event instanceof KeyboardEvent || selecting)
+        return;
+      if (this.canExpand(row))
+        this.toggleDetails(row);
+      return;
+    }
     if (event instanceof KeyboardEvent)
       event.preventDefault();
     this._row_clicked.next(row);
@@ -11262,19 +11408,19 @@ var SimpleTableComponent = class _SimpleTableComponent {
         \u0275\u0275styleProp("min-width", ctx.virtual_scroll() || ctx.fill() ? null : ctx.min_width() || null);
         \u0275\u0275classProp("virtual-scroll", ctx.virtual_scroll())("fill", ctx.fill() || ctx.virtual_scroll())("wrap", ctx.wrap());
       }
-    }, inputs: { data: [1, "data"], columns: [1, "columns"], selectable: [1, "selectable"], row_key: [1, "row_key"], can_select: [1, "can_select"], filter: [1, "filter"], sortable: [1, "sortable"], show_header: [1, "show_header"], selected: [1, "selected"], page_size: [1, "page_size"], virtual_scroll: [1, "virtual_scroll"], fill: [1, "fill"], wrap: [1, "wrap"], min_width: [1, "min_width"], empty_message: [1, "empty_message"], child_template: [1, "child_template"], show_children: [1, "show_children"], expand_children: [1, "expand_children"], filter_on: [1, "filter_on"], error: [1, "error"], loading: [1, "loading"], density: [1, "density"], bordered: [1, "bordered"], group_by: [1, "group_by"], group_template: [1, "group_template"] }, outputs: { selected: "selectedChange", show_children: "show_childrenChange", rowClicked: "rowClicked", retry: "retry" }, ngContentSelectors: _c22, decls: 12, vars: 16, consts: [["cell_content", ""], ["table_header", ""], ["select_all", ""], ["table_row", ""], ["select_row", ""], ["role", "table", 1, "grid", "min-w-min", "border-(--table-border)"], ["table-header", "", "role", "row"], ["aria-hidden", "true", 1, "col-span-full", 3, "height"], [3, "gridColumnStart"], [1, "flex", "items-center", "justify-center", "p-8", "opacity-70", 3, "gridColumnStart"], [1, "bg-base-100", "sticky", "bottom-0", "left-0", "z-30", "flex", "w-full", "max-w-full", "items-center", "justify-end", "gap-1", "px-2", "py-1", "text-sm", 3, "width"], ["row-expander", "", "role", "columnheader", 1, "border-base-300", "flex", "h-8", "items-center", "justify-center", "border-b", "text-xs", 3, "sticky-start", "left", "gridColumn"], ["row-selector", "", "role", "columnheader", 1, "border-base-300", "flex", "h-8", "items-center", "justify-center", "border-b", 3, "sticky-start", "left", "gridColumn"], ["header", "", "role", "columnheader", 1, "border-base-300", "flex", "h-8", "min-w-0", "border-b", "text-xs", "font-medium", 3, "id", "gridColumn", "sticky-start", "sticky-end", "left", "right", "active"], ["row-expander", "", "role", "columnheader", 1, "border-base-300", "flex", "h-8", "items-center", "justify-center", "border-b", "text-xs"], ["aria-hidden", "true", 1, "opacity-60"], [1, "sr-only"], ["row-selector", "", "role", "columnheader", 1, "border-base-300", "flex", "h-8", "items-center", "justify-center", "border-b"], ["type", "checkbox", 3, "change", "checked", "indeterminate", "disabled"], ["header", "", "role", "columnheader", 1, "border-base-300", "flex", "h-8", "min-w-0", "border-b", "text-xs", "font-medium", 3, "id"], ["type", "button", 1, "flex", "min-w-0", "flex-1", "items-center", "gap-1", "px-3", "text-left", 3, "flex-row-reverse"], [1, "flex", "min-w-0", "flex-1", "items-center", "px-3", 3, "justify-end"], ["type", "button", 1, "flex", "min-w-0", "flex-1", "items-center", "gap-1", "px-3", "text-left", 3, "click"], [1, "truncate", 3, "mouseenter"], ["aria-hidden", "true", 1, "text-[1.25em]"], [1, "flex", "min-w-0", "flex-1", "items-center", "px-3"], ["aria-hidden", "true", 1, "col-span-full"], ["table-group", "", "role", "row", 1, "border-base-300", "col-span-full", "border-b", "text-xs", 3, "top"], ["table-row", "", "role", "row", 3, "click", "keydown.enter", "keydown.space"], ["row-expander", "", "role", "cell", 1, "flex", "min-h-(--table-row-height)", "items-center", "justify-center", "border-(--table-border)", 3, "border-b", "sticky-start", "left", "gridColumn"], ["row-selector", "", "role", "cell", 1, "flex", "min-h-(--table-row-height)", "items-center", "justify-center", "border-(--table-border)", 3, "border-b", "sticky-start", "left", "gridColumn"], ["role", "cell", 1, "flex", "min-h-(--table-row-height)", "items-center", "border-(--table-border)", 3, "justify-between", "justify-end", "tabular-nums", "gridColumn", "border-b", "sticky-start", "sticky-end", "left", "right"], ["row-details", "", 1, "col-span-full", "m-0", "grid", "grid-cols-[repeat(auto-fill,minmax(12rem,1fr))]", "gap-x-6", "gap-y-1", "border-(--table-border)", "py-2", "pr-3", "pl-8", 3, "id", "border-b"], ["child-node", "", 1, "relative", "border-b", "border-(--table-border)", "last:border-t", "last:border-b-0", 3, "gridColumn"], ["table-group", "", "role", "row", 1, "border-base-300", "col-span-full", "border-b", "text-xs"], ["role", "rowheader", 1, "sticky", "left-0", "flex", "min-h-8", "w-fit", "items-center", "gap-2", "px-3"], [4, "ngTemplateOutlet", "ngTemplateOutletContext"], [1, "font-medium"], [1, "opacity-60"], ["row-expander", "", "role", "cell", 1, "flex", "min-h-(--table-row-height)", "items-center", "justify-center", "border-(--table-border)"], ["type", "button", 1, "hover:bg-base-200", "flex", "size-7", "items-center", "justify-center", "rounded-md"], ["type", "button", 1, "hover:bg-base-200", "flex", "size-7", "items-center", "justify-center", "rounded-md", 3, "click"], ["aria-hidden", "true", 1, "text-xl", "transition-transform", "duration-(--motion-fast)"], ["row-selector", "", "role", "cell", 1, "flex", "min-h-(--table-row-height)", "items-center", "justify-center", "border-(--table-border)", 3, "click"], ["type", "checkbox", 3, "change", "checked", "disabled"], ["role", "cell", 1, "flex", "min-h-(--table-row-height)", "items-center", "border-(--table-border)"], ["row-details", "", 1, "col-span-full", "m-0", "grid", "grid-cols-[repeat(auto-fill,minmax(12rem,1fr))]", "gap-x-6", "gap-y-1", "border-(--table-border)", "py-2", "pr-3", "pl-8", 3, "id"], [1, "min-w-0"], [1, "px-3", "text-xs", "opacity-60"], [1, "m-0", "flex", "min-h-8", "items-center"], ["child-node", "", 1, "relative", "border-b", "border-(--table-border)", "last:border-t", "last:border-b-0"], [3, "retry"], [1, "flex", "items-center", "justify-center", "p-8", "opacity-70"], [1, "px-3", "opacity-50"], [1, "min-w-0", "truncate", "px-3", "py-1"], ["aria-hidden", "true"], [1, "min-w-0", "truncate", "px-3", "py-1", 3, "mouseenter"], [1, "bg-base-100", "sticky", "bottom-0", "left-0", "z-30", "flex", "w-full", "max-w-full", "items-center", "justify-end", "gap-1", "px-2", "py-1", "text-sm"], [1, "px-3", "tabular-nums", "opacity-70"], ["icon", "", "ripple", "", 3, "click", "disabled"]], template: function SimpleTableComponent_Template(rf, ctx) {
+    }, inputs: { data: [1, "data"], columns: [1, "columns"], selectable: [1, "selectable"], row_key: [1, "row_key"], can_select: [1, "can_select"], filter: [1, "filter"], sortable: [1, "sortable"], show_header: [1, "show_header"], selected: [1, "selected"], page_size: [1, "page_size"], virtual_scroll: [1, "virtual_scroll"], fill: [1, "fill"], wrap: [1, "wrap"], min_width: [1, "min_width"], empty_message: [1, "empty_message"], child_template: [1, "child_template"], show_children: [1, "show_children"], expand_children: [1, "expand_children"], filter_on: [1, "filter_on"], error: [1, "error"], loading: [1, "loading"], density: [1, "density"], bordered: [1, "bordered"], group_by: [1, "group_by"], group_template: [1, "group_template"] }, outputs: { selected: "selectedChange", show_children: "show_childrenChange", rowClicked: "rowClicked", retry: "retry" }, ngContentSelectors: _c22, decls: 14, vars: 16, consts: [["cell_content", ""], ["hidden_columns_popup", ""], ["table_header", ""], ["select_all", ""], ["table_row", ""], ["select_row", ""], ["role", "table", 1, "grid", "min-w-min", "border-(--table-border)"], ["table-header", "", "role", "row"], ["aria-hidden", "true", 1, "col-span-full", 3, "height"], [3, "gridColumnStart"], [1, "flex", "items-center", "justify-center", "p-8", "opacity-70", 3, "gridColumnStart"], [1, "bg-base-100", "sticky", "bottom-0", "left-0", "z-30", "flex", "w-full", "max-w-full", "items-center", "justify-end", "gap-1", "px-2", "py-1", "text-sm", 3, "width"], ["row-expander", "", "role", "columnheader", 1, "border-base-300", "flex", "h-8", "items-center", "justify-center", "border-b", "text-xs", 3, "sticky-start", "left", "gridColumn"], ["row-selector", "", "role", "columnheader", 1, "border-base-300", "flex", "h-8", "items-center", "justify-center", "border-b", 3, "sticky-start", "left", "gridColumn"], ["header", "", "role", "columnheader", 1, "border-base-300", "flex", "h-8", "min-w-0", "border-b", "text-xs", "font-medium", 3, "id", "gridColumn", "sticky-start", "sticky-end", "left", "right", "active"], ["row-expander", "", "role", "columnheader", 1, "border-base-300", "flex", "h-8", "items-center", "justify-center", "border-b", "text-xs"], ["customTooltip", "", "xPosition", "start", "yPosition", "top", 3, "content"], ["hidden-columns", "", "type", "button", 1, "flex", "h-6", "min-w-7", "items-center", "justify-center", "rounded-md", "px-1", "text-xs", "font-medium", "tabular-nums"], ["row-selector", "", "role", "columnheader", 1, "border-base-300", "flex", "h-8", "items-center", "justify-center", "border-b"], ["type", "checkbox", 3, "change", "checked", "indeterminate", "disabled"], ["header", "", "role", "columnheader", 1, "border-base-300", "flex", "h-8", "min-w-0", "border-b", "text-xs", "font-medium", 3, "id"], ["type", "button", 1, "flex", "min-w-0", "flex-1", "items-center", "gap-1", "px-3", "text-left", 3, "flex-row-reverse"], [1, "flex", "min-w-0", "flex-1", "items-center", "px-3", 3, "justify-end"], ["type", "button", 1, "flex", "min-w-0", "flex-1", "items-center", "gap-1", "px-3", "text-left", 3, "click"], [1, "truncate", 3, "mouseenter"], ["aria-hidden", "true", 1, "text-[1.25em]"], [1, "flex", "min-w-0", "flex-1", "items-center", "px-3"], ["aria-hidden", "true", 1, "col-span-full"], ["table-group", "", "role", "row", 1, "border-base-300", "col-span-full", "border-b", "text-xs", 3, "top"], ["table-row", "", "role", "row", 3, "click", "keydown.enter", "keydown.space"], ["row-expander", "", "role", "cell", 1, "flex", "min-h-(--table-row-height)", "items-center", "justify-center", "border-(--table-border)", 3, "border-b", "sticky-start", "left", "gridColumn"], ["row-selector", "", "role", "cell", 1, "flex", "min-h-(--table-row-height)", "items-center", "justify-center", "border-(--table-border)", 3, "border-b", "sticky-start", "left", "gridColumn"], ["role", "cell", 1, "flex", "min-h-(--table-row-height)", "items-center", "border-(--table-border)", 3, "justify-between", "justify-end", "tabular-nums", "gridColumn", "border-b", "sticky-start", "sticky-end", "left", "right"], ["row-details", "", 1, "col-span-full", "m-0", "grid", "grid-cols-[repeat(auto-fill,minmax(12rem,1fr))]", "gap-x-6", "gap-y-1", "border-(--table-border)", "py-2", "pr-3", "pl-8", 3, "id", "border-b"], ["child-node", "", 1, "relative", "border-b", "border-(--table-border)", "last:border-t", "last:border-b-0", 3, "gridColumn"], ["table-group", "", "role", "row", 1, "border-base-300", "col-span-full", "border-b", "text-xs"], ["role", "rowheader", 1, "sticky", "left-0", "flex", "min-h-8", "w-fit", "items-center", "gap-2", "px-3"], [4, "ngTemplateOutlet", "ngTemplateOutletContext"], [1, "font-medium"], [1, "opacity-60"], ["row-expander", "", "role", "cell", 1, "flex", "min-h-(--table-row-height)", "items-center", "justify-center", "border-(--table-border)"], ["type", "button", 1, "hover:bg-base-200", "flex", "size-7", "items-center", "justify-center", "rounded-md"], ["type", "button", 1, "hover:bg-base-200", "flex", "size-7", "items-center", "justify-center", "rounded-md", 3, "click"], ["aria-hidden", "true", 1, "text-xl", "transition-transform", "duration-(--motion-fast)"], ["row-selector", "", "role", "cell", 1, "flex", "min-h-(--table-row-height)", "items-center", "justify-center", "border-(--table-border)", 3, "click"], ["type", "checkbox", 3, "change", "checked", "disabled"], ["role", "cell", 1, "flex", "min-h-(--table-row-height)", "items-center", "border-(--table-border)"], ["row-details", "", 1, "col-span-full", "m-0", "grid", "grid-cols-[repeat(auto-fill,minmax(12rem,1fr))]", "gap-x-6", "gap-y-1", "border-(--table-border)", "py-2", "pr-3", "pl-8", 3, "id"], [1, "min-w-0"], [1, "px-3", "text-xs", "opacity-60"], [1, "m-0", "flex", "min-h-8", "items-center"], ["child-node", "", 1, "relative", "border-b", "border-(--table-border)", "last:border-t", "last:border-b-0"], [3, "retry"], [1, "flex", "items-center", "justify-center", "p-8", "opacity-70"], [1, "px-3", "opacity-50"], [1, "flex", "min-w-0", "px-3", "py-1", "whitespace-nowrap"], [1, "min-w-0", "truncate", "px-3", "py-1"], ["aria-hidden", "true"], [1, "sr-only"], [1, "flex", "min-w-0", "px-3", "py-1", "whitespace-nowrap", 3, "mouseenter"], [1, "truncate"], [1, "shrink-0"], [1, "min-w-0", "truncate", "px-3", "py-1", 3, "mouseenter"], [1, "bg-base-100", "border-base-300", "mt-1", "flex", "w-64", "flex-col", "gap-2", "rounded-lg", "border", "p-3", "text-sm", "shadow-lg"], [1, "m-0", "text-xs", "opacity-70"], [1, "m-0", "flex", "list-none", "flex-col", "gap-1", "p-0"], ["btn", "", "type", "button", 1, "inverse", "min-h-9", "text-sm"], ["btn", "", "type", "button", 1, "inverse", "min-h-9", "text-sm", 3, "click"], [1, "bg-base-100", "sticky", "bottom-0", "left-0", "z-30", "flex", "w-full", "max-w-full", "items-center", "justify-end", "gap-1", "px-2", "py-1", "text-sm"], [1, "px-3", "tabular-nums", "opacity-70"], ["icon", "", "ripple", "", 3, "click", "disabled"]], template: function SimpleTableComponent_Template(rf, ctx) {
       if (rf & 1) {
         \u0275\u0275projectionDef();
-        \u0275\u0275elementStart(0, "div", 5);
-        \u0275\u0275conditionalCreate(1, SimpleTableComponent_Conditional_1_Template, 6, 2, "div", 6);
-        \u0275\u0275conditionalCreate(2, SimpleTableComponent_Conditional_2_Template, 1, 2, "div", 7);
-        \u0275\u0275repeaterCreate(3, SimpleTableComponent_For_4_Template, 13, 13, null, null, _forTrack02, true);
-        \u0275\u0275conditionalCreate(5, SimpleTableComponent_Conditional_5_Template, 1, 2, "div", 7);
-        \u0275\u0275conditionalCreate(6, SimpleTableComponent_Conditional_6_Template, 1, 2, "load-error", 8)(7, SimpleTableComponent_Conditional_7_Template, 3, 6, "div", 9);
+        \u0275\u0275elementStart(0, "div", 6);
+        \u0275\u0275conditionalCreate(1, SimpleTableComponent_Conditional_1_Template, 6, 2, "div", 7);
+        \u0275\u0275conditionalCreate(2, SimpleTableComponent_Conditional_2_Template, 1, 2, "div", 8);
+        \u0275\u0275repeaterCreate(3, SimpleTableComponent_For_4_Template, 13, 16, null, null, _forTrack02, true);
+        \u0275\u0275conditionalCreate(5, SimpleTableComponent_Conditional_5_Template, 1, 2, "div", 8);
+        \u0275\u0275conditionalCreate(6, SimpleTableComponent_Conditional_6_Template, 1, 2, "load-error", 9)(7, SimpleTableComponent_Conditional_7_Template, 3, 6, "div", 10);
         \u0275\u0275elementEnd();
         \u0275\u0275projection(8);
-        \u0275\u0275template(9, SimpleTableComponent_ng_template_9_Template, 2, 1, "ng-template", null, 0, \u0275\u0275templateRefExtractor);
-        \u0275\u0275conditionalCreate(11, SimpleTableComponent_Conditional_11_Template, 19, 21, "div", 10);
+        \u0275\u0275template(9, SimpleTableComponent_ng_template_9_Template, 2, 1, "ng-template", null, 0, \u0275\u0275templateRefExtractor)(11, SimpleTableComponent_ng_template_11_Template, 8, 4, "ng-template", null, 1, \u0275\u0275templateRefExtractor);
+        \u0275\u0275conditionalCreate(13, SimpleTableComponent_Conditional_13_Template, 19, 21, "div", 11);
       }
       if (rf & 2) {
         \u0275\u0275styleProp("grid-template-columns", ctx.column_template())("min-width", ctx.min_width() || null);
@@ -11290,10 +11436,17 @@ var SimpleTableComponent = class _SimpleTableComponent {
         \u0275\u0275conditional(ctx.virtual_scroll() ? 5 : -1);
         \u0275\u0275advance();
         \u0275\u0275conditional(ctx.error() ? 6 : !ctx.data_view().length ? 7 : -1);
-        \u0275\u0275advance(5);
-        \u0275\u0275conditional(ctx.page_size() && !ctx.virtual_scroll() ? 11 : -1);
+        \u0275\u0275advance(7);
+        \u0275\u0275conditional(ctx.page_size() && !ctx.virtual_scroll() ? 13 : -1);
       }
-    }, dependencies: [CommonModule, NgTemplateOutlet, IconComponent, LoadErrorComponent, TranslatePipe], styles: ["\n[_nghost-%COMP%] {\n  display: block;\n  --%NS%table-background: var(--%NS%base-100);\n  --%NS%table-tint: color-mix( in srgb, var(--%NS%base-content) 4%, transparent );\n  --%NS%table-header: color-mix( in srgb, var(--%NS%base-content) 4%, var(--%NS%table-background) );\n  --%NS%table-border: color-mix( in srgb, var(--%NS%base-content) 14%, var(--%NS%table-background) );\n}\n[_nghost-%COMP%], \n[_nghost-%COMP%]    > button[_ngcontent-%COMP%] {\n  min-width: 100%;\n}\n[role=table][_ngcontent-%COMP%] {\n  --%NS%table-row-height: 2.5rem;\n}\n[role=table][data-density=comfortable][_ngcontent-%COMP%] {\n  --%NS%table-row-height: 3rem;\n}\n[table-header][_ngcontent-%COMP%], \n[table-row][_ngcontent-%COMP%] {\n  display: contents;\n}\n[role=columnheader][_ngcontent-%COMP%] {\n  position: sticky;\n  top: 0;\n  z-index: 20;\n  background-color: var(--%NS%table-header);\n  color: color-mix(in srgb, var(--%NS%base-content) 70%, transparent);\n}\n[data-bordered][_ngcontent-%COMP%]    > [table-header][_ngcontent-%COMP%]    > [_ngcontent-%COMP%]:first-child {\n  border-top-left-radius: 0.5rem;\n}\n[data-bordered][_ngcontent-%COMP%]    > [table-header][_ngcontent-%COMP%]    > [_ngcontent-%COMP%]:last-child {\n  border-top-right-radius: 0.5rem;\n}\n[role=columnheader].active[_ngcontent-%COMP%] {\n  color: var(--%NS%base-content);\n}\n[table-row][_ngcontent-%COMP%] {\n  --%NS%row-tint: transparent;\n}\n[table-row][_ngcontent-%COMP%]:hover {\n  --%NS%row-tint: var(--%NS%table-tint);\n}\n[table-row][data-selected][_ngcontent-%COMP%] {\n  --%NS%row-tint: color-mix(in srgb, var(--%NS%primary) 9%, transparent);\n}\n[table-row][_ngcontent-%COMP%]    > [role=cell][_ngcontent-%COMP%] {\n  z-index: 10;\n  background-image: linear-gradient(var(--%NS%row-tint), var(--%NS%row-tint));\n}\n[table-group][_ngcontent-%COMP%] {\n  position: sticky;\n  z-index: 15;\n  background-color: color-mix(in srgb, var(--%NS%base-content) 7%, var(--%NS%table-background));\n}\n.sticky-start[_ngcontent-%COMP%], \n.sticky-end[_ngcontent-%COMP%] {\n  position: sticky;\n}\n[table-row][_ngcontent-%COMP%]    > .sticky-start[_ngcontent-%COMP%], \n[table-row][_ngcontent-%COMP%]    > .sticky-end[_ngcontent-%COMP%] {\n  z-index: 12;\n  background-color: var(--%NS%table-background);\n}\n[role=columnheader].sticky-start[_ngcontent-%COMP%], \n[role=columnheader].sticky-end[_ngcontent-%COMP%] {\n  z-index: 30;\n}\n@supports not (animation-timeline: scroll()) {\n  [sticky-edge=start][_ngcontent-%COMP%] {\n    border-right: 1px solid var(--%NS%table-border);\n  }\n  [sticky-edge=end][_ngcontent-%COMP%] {\n    border-left: 1px solid var(--%NS%table-border);\n  }\n}\n@supports (animation-timeline: scroll()) {\n  [sticky-edge=start][_ngcontent-%COMP%] {\n    animation: _ngcontent-%COMP%_table-edge-start linear both;\n    animation-timeline: scroll(nearest inline);\n  }\n  [sticky-edge=end][_ngcontent-%COMP%] {\n    animation: _ngcontent-%COMP%_table-edge-end linear both;\n    animation-timeline: scroll(nearest inline);\n  }\n}\n@keyframes _ngcontent-%COMP%_table-edge-start {\n  from {\n    box-shadow: none;\n  }\n  1%, to {\n    box-shadow: 6px 0 8px -6px color-mix(in srgb, black 30%, transparent);\n  }\n}\n@keyframes _ngcontent-%COMP%_table-edge-end {\n  from, 99% {\n    box-shadow: -6px 0 8px -6px color-mix(in srgb, black 30%, transparent);\n  }\n  to {\n    box-shadow: none;\n  }\n}\n.fill[_nghost-%COMP%] {\n  display: block;\n  height: 100%;\n  min-height: 0;\n  min-width: 0;\n  overflow: auto;\n}\n@media print {\n  .fill[_nghost-%COMP%] {\n    height: auto;\n    overflow: visible;\n  }\n}\n.virtual-scroll[_nghost-%COMP%] {\n  overflow-anchor: none;\n}\n.virtual-scroll[_nghost-%COMP%]   [table-header][_ngcontent-%COMP%], \n.virtual-scroll[_nghost-%COMP%]   [table-row][_ngcontent-%COMP%] {\n  display: grid;\n  grid-column: 1 / -1;\n  grid-template-columns: subgrid;\n}\n.virtual-scroll[_nghost-%COMP%]   [table-header][_ngcontent-%COMP%] {\n  position: sticky;\n  top: 0;\n  z-index: 20;\n}\n.virtual-scroll[_nghost-%COMP%]   [role=cell][_ngcontent-%COMP%] {\n  min-width: 0;\n  overflow-wrap: anywhere;\n}\n.virtual-scroll[_nghost-%COMP%]   [role=cell][_ngcontent-%COMP%]    > *[_ngcontent-%COMP%] {\n  min-width: 0;\n  max-width: 100%;\n}\n[table-row][tabindex][_ngcontent-%COMP%] {\n  display: grid;\n  grid-column: 1 / -1;\n  grid-template-columns: subgrid;\n  outline-offset: -2px;\n}\n[header][_ngcontent-%COMP%]   icon[_ngcontent-%COMP%] {\n  opacity: 0;\n}\n[header][_ngcontent-%COMP%]:hover   icon[_ngcontent-%COMP%] {\n  opacity: 0.4;\n}\n[header].active[_ngcontent-%COMP%]   icon[_ngcontent-%COMP%] {\n  opacity: 1;\n}\n/*# sourceMappingURL=simple-table.component.css.map */"] });
+    }, dependencies: [
+      CommonModule,
+      NgTemplateOutlet,
+      CustomTooltipComponent,
+      IconComponent,
+      LoadErrorComponent,
+      TranslatePipe
+    ], styles: ["\n[_nghost-%COMP%] {\n  display: block;\n  --%NS%table-background: var(--%NS%base-100);\n  --%NS%table-tint: color-mix( in srgb, var(--%NS%base-content) 4%, transparent );\n  --%NS%table-header: color-mix( in srgb, var(--%NS%base-content) 4%, var(--%NS%table-background) );\n  --%NS%table-border: color-mix( in srgb, var(--%NS%base-content) 14%, var(--%NS%table-background) );\n}\n[_nghost-%COMP%], \n[_nghost-%COMP%]    > button[_ngcontent-%COMP%] {\n  min-width: 100%;\n}\n[role=table][_ngcontent-%COMP%] {\n  --%NS%table-row-height: 2.5rem;\n}\n[role=table][data-density=comfortable][_ngcontent-%COMP%] {\n  --%NS%table-row-height: 3rem;\n}\n[table-header][_ngcontent-%COMP%], \n[table-row][_ngcontent-%COMP%] {\n  display: contents;\n}\n[role=columnheader][_ngcontent-%COMP%] {\n  position: sticky;\n  top: 0;\n  z-index: 20;\n  background-color: var(--%NS%table-header);\n  color: color-mix(in srgb, var(--%NS%base-content) 70%, transparent);\n}\n[data-bordered][_ngcontent-%COMP%]    > [table-header][_ngcontent-%COMP%]    > [_ngcontent-%COMP%]:first-child {\n  border-top-left-radius: 0.5rem;\n}\n[data-bordered][_ngcontent-%COMP%]    > [table-header][_ngcontent-%COMP%]    > [_ngcontent-%COMP%]:last-child {\n  border-top-right-radius: 0.5rem;\n}\n[role=columnheader].active[_ngcontent-%COMP%] {\n  color: var(--%NS%base-content);\n}\n[table-row][_ngcontent-%COMP%] {\n  --%NS%row-tint: transparent;\n}\n[table-row][_ngcontent-%COMP%]:hover {\n  --%NS%row-tint: var(--%NS%table-tint);\n}\n[table-row][data-open][_ngcontent-%COMP%] {\n  --%NS%row-tint: var(--%NS%table-tint);\n}\n[row-details][_ngcontent-%COMP%] {\n  background-image: linear-gradient(var(--%NS%row-tint), var(--%NS%row-tint));\n}\n[row-details][_ngcontent-%COMP%], \n[child-node][_ngcontent-%COMP%] {\n  cursor: auto;\n}\n[table-row][data-selected][_ngcontent-%COMP%] {\n  --%NS%row-tint: color-mix(in srgb, var(--%NS%primary) 9%, transparent);\n}\n[table-row][_ngcontent-%COMP%]    > [role=cell][_ngcontent-%COMP%] {\n  z-index: 10;\n  background-image: linear-gradient(var(--%NS%row-tint), var(--%NS%row-tint));\n}\n[table-group][_ngcontent-%COMP%] {\n  position: sticky;\n  z-index: 15;\n  background-color: color-mix(in srgb, var(--%NS%base-content) 7%, var(--%NS%table-background));\n}\n.sticky-start[_ngcontent-%COMP%], \n.sticky-end[_ngcontent-%COMP%] {\n  position: sticky;\n}\n[table-row][_ngcontent-%COMP%]    > .sticky-start[_ngcontent-%COMP%], \n[table-row][_ngcontent-%COMP%]    > .sticky-end[_ngcontent-%COMP%] {\n  z-index: 12;\n  background-color: var(--%NS%table-background);\n}\n[role=columnheader].sticky-start[_ngcontent-%COMP%], \n[role=columnheader].sticky-end[_ngcontent-%COMP%] {\n  z-index: 30;\n}\n@supports not (animation-timeline: scroll()) {\n  [sticky-edge=start][_ngcontent-%COMP%] {\n    border-right: 1px solid var(--%NS%table-border);\n  }\n  [sticky-edge=end][_ngcontent-%COMP%] {\n    border-left: 1px solid var(--%NS%table-border);\n  }\n}\n@supports (animation-timeline: scroll()) {\n  [sticky-edge=start][_ngcontent-%COMP%] {\n    animation: _ngcontent-%COMP%_table-edge-start linear both;\n    animation-timeline: scroll(nearest inline);\n  }\n  [sticky-edge=end][_ngcontent-%COMP%] {\n    animation: _ngcontent-%COMP%_table-edge-end linear both;\n    animation-timeline: scroll(nearest inline);\n  }\n}\n@keyframes _ngcontent-%COMP%_table-edge-start {\n  from {\n    box-shadow: none;\n  }\n  1%, to {\n    box-shadow: 6px 0 8px -6px color-mix(in srgb, black 30%, transparent);\n  }\n}\n@keyframes _ngcontent-%COMP%_table-edge-end {\n  from, 99% {\n    box-shadow: -6px 0 8px -6px color-mix(in srgb, black 30%, transparent);\n  }\n  to {\n    box-shadow: none;\n  }\n}\n.fill[_nghost-%COMP%] {\n  display: block;\n  height: 100%;\n  min-height: 0;\n  min-width: 0;\n  overflow: auto;\n}\n@media print {\n  .fill[_nghost-%COMP%] {\n    height: auto;\n    overflow: visible;\n  }\n}\n.virtual-scroll[_nghost-%COMP%] {\n  overflow-anchor: none;\n}\n.virtual-scroll[_nghost-%COMP%]   [table-header][_ngcontent-%COMP%], \n.virtual-scroll[_nghost-%COMP%]   [table-row][_ngcontent-%COMP%] {\n  display: grid;\n  grid-column: 1 / -1;\n  grid-template-columns: subgrid;\n}\n.virtual-scroll[_nghost-%COMP%]   [table-header][_ngcontent-%COMP%] {\n  position: sticky;\n  top: 0;\n  z-index: 20;\n}\n.virtual-scroll[_nghost-%COMP%]   [role=cell][_ngcontent-%COMP%] {\n  min-width: 0;\n  overflow-wrap: anywhere;\n}\n.virtual-scroll[_nghost-%COMP%]   [role=cell][_ngcontent-%COMP%]    > *[_ngcontent-%COMP%] {\n  min-width: 0;\n  max-width: 100%;\n}\n[table-row][tabindex][_ngcontent-%COMP%] {\n  display: grid;\n  grid-column: 1 / -1;\n  grid-template-columns: subgrid;\n  outline-offset: -2px;\n}\n[hidden-columns][_ngcontent-%COMP%] {\n  color: var(--%NS%base-content);\n  background-color: color-mix(in srgb, var(--%NS%base-content) 8%, transparent);\n}\n[hidden-columns][_ngcontent-%COMP%]:hover {\n  background-color: color-mix(in srgb, var(--%NS%base-content) 15%, transparent);\n}\n[header][_ngcontent-%COMP%]   icon[_ngcontent-%COMP%] {\n  opacity: 0;\n}\n[header][_ngcontent-%COMP%]:hover   icon[_ngcontent-%COMP%] {\n  opacity: 0.4;\n}\n[header].active[_ngcontent-%COMP%]   icon[_ngcontent-%COMP%] {\n  opacity: 1;\n}\n/*# sourceMappingURL=simple-table.component.css.map */"] });
   }
 };
 (() => {
@@ -11323,31 +11476,31 @@ var SimpleTableComponent = class _SimpleTableComponent {
                             [class.sticky-start]="sticky().lead"
                             [style.left]="sticky().lead?.[0]"
                             [style.gridColumn]="'1 / 2'"
-                            [attr.title]="
-                                collapsed_columns().length
-                                    ? ('COMMON.HIDDEN_COLUMNS'
-                                      | translate
-                                          : {
-                                                count: collapsed_columns()
-                                                    .length,
-                                            })
-                                    : null
-                            "
                         >
                             @if (collapsed_columns().length) {
-                                <span aria-hidden="true" class="opacity-60">
-                                    +{{ collapsed_columns().length }}
-                                </span>
-                                <span class="sr-only">
-                                    {{
-                                        'COMMON.HIDDEN_COLUMNS'
-                                            | translate
-                                                : {
-                                                      count: collapsed_columns()
-                                                          .length,
-                                                  }
-                                    }}
-                                </span>
+                                <!-- Shows which columns folded, and opens them in every row -->
+                                <div
+                                    customTooltip
+                                    xPosition="start"
+                                    yPosition="top"
+                                    [content]="hidden_columns_popup"
+                                >
+                                    <button
+                                        hidden-columns
+                                        type="button"
+                                        class="flex h-6 min-w-7 items-center justify-center rounded-md px-1 text-xs font-medium tabular-nums"
+                                        [attr.aria-label]="
+                                            'COMMON.HIDDEN_COLUMNS'
+                                                | translate
+                                                    : {
+                                                          count: collapsed_columns()
+                                                              .length,
+                                                      }
+                                        "
+                                    >
+                                        +{{ collapsed_columns().length }}
+                                    </button>
+                                </div>
                             }
                         </div>
                     }
@@ -11515,6 +11668,7 @@ var SimpleTableComponent = class _SimpleTableComponent {
                     table-row
                     role="row"
                     [attr.data-row-index]="index"
+                    [attr.data-open]="open ? '' : null"
                     [attr.data-selected]="
                         selectable() && selected_keys().has(rowKey(row))
                             ? ''
@@ -11526,6 +11680,7 @@ var SimpleTableComponent = class _SimpleTableComponent {
                         (groups().before[index] || 0)
                     "
                     [attr.tabindex]="clickable_rows ? 0 : null"
+                    [class.cursor-pointer]="clickable_rows || canExpand(row)"
                     (click)="activateRow($event, row)"
                     (keydown.enter)="activateRow($event, row)"
                     (keydown.space)="activateRow($event, row)"
@@ -11535,7 +11690,9 @@ var SimpleTableComponent = class _SimpleTableComponent {
                             row-expander
                             role="cell"
                             class="flex min-h-(--table-row-height) items-center justify-center border-(--table-border)"
-                            [class.border-b]="!last || open"
+                            [class.border-b]="
+                                open ? !collapsed_columns().length : !last
+                            "
                             [class.sticky-start]="sticky().lead"
                             [style.left]="sticky().lead?.[0]"
                             [style.gridColumn]="'1 / 2'"
@@ -11577,7 +11734,9 @@ var SimpleTableComponent = class _SimpleTableComponent {
                             row-selector
                             role="cell"
                             class="flex min-h-(--table-row-height) items-center justify-center border-(--table-border)"
-                            [class.border-b]="!last || open"
+                            [class.border-b]="
+                                open ? !collapsed_columns().length : !last
+                            "
                             [class.sticky-start]="sticky().lead"
                             [style.left]="sticky().lead?.[expandable() ? 1 : 0]"
                             [style.gridColumn]="
@@ -11612,7 +11771,9 @@ var SimpleTableComponent = class _SimpleTableComponent {
                             [class.justify-end]="column.align === 'end'"
                             [class.tabular-nums]="column.align === 'end'"
                             [style.gridColumn]="gridColumn(lead_count() + j)"
-                            [class.border-b]="!last || open"
+                            [class.border-b]="
+                                open ? !collapsed_columns().length : !last
+                            "
                             [class.sticky-start]="pin.side === 'start'"
                             [class.sticky-end]="pin.side === 'end'"
                             [style.left]="
@@ -11749,6 +11910,15 @@ var SimpleTableComponent = class _SimpleTableComponent {
                                 </span>
                             }
                         </span>
+                    } @else if (column.truncate === 'middle') {
+                        @let parts = splitMiddle(value + '');
+                        <span
+                            class="flex min-w-0 px-3 py-1 whitespace-nowrap"
+                            (mouseenter)="titleIfTruncated($event)"
+                        >
+                            <span class="truncate">{{ parts[0] }}</span>
+                            <span class="shrink-0">{{ parts[1] }}</span>
+                        </span>
                     } @else {
                         <span
                             class="min-w-0 truncate px-3 py-1"
@@ -11781,6 +11951,38 @@ var SimpleTableComponent = class _SimpleTableComponent {
                     ></ng-container>
                 }
             }
+        </ng-template>
+        <!-- Popup of the header "+N" button: the folded columns -->
+        <ng-template #hidden_columns_popup>
+            <div
+                class="bg-base-100 border-base-300 mt-1 flex w-64 flex-col gap-2 rounded-lg border p-3 text-sm shadow-lg"
+            >
+                <p class="m-0 text-xs opacity-70">
+                    {{ 'COMMON.HIDDEN_COLUMNS_INFO' | translate }}
+                </p>
+                <ul class="m-0 flex list-none flex-col gap-1 p-0">
+                    @for (column of collapsed_columns(); track $index) {
+                        <li class="truncate">
+                            {{ column.name || column.key }}
+                        </li>
+                    }
+                </ul>
+                @if (!expand_children()) {
+                    <button
+                        btn
+                        type="button"
+                        class="inverse min-h-9 text-sm"
+                        (click)="toggleAllDetails()"
+                    >
+                        {{
+                            (all_open()
+                                ? 'COMMON.HIDE_ALL_DETAILS'
+                                : 'COMMON.SHOW_ALL_DETAILS'
+                            ) | translate
+                        }}
+                    </button>
+                }
+            </div>
         </ng-template>
         @if (page_size() && !virtual_scroll()) {
             <div
@@ -11841,11 +12043,17 @@ var SimpleTableComponent = class _SimpleTableComponent {
       "[class.fill]": "fill() || virtual_scroll()",
       "[class.wrap]": "wrap()",
       "(scroll)": "readViewport(true)"
-    }, imports: [CommonModule, TranslatePipe, IconComponent, LoadErrorComponent], styles: ["/* angular:styles/component:css;cd48b4f6aad79f71456ed6946aa75491d1bbbd96d34e1b104eaf6530abd846fc;/home/runner/work/user-interfaces/user-interfaces/libs/components/src/lib/simple-table.component.ts */\n:host {\n  display: block;\n  --table-background: var(--base-100);\n  --table-tint: color-mix( in srgb, var(--base-content) 4%, transparent );\n  --table-header: color-mix( in srgb, var(--base-content) 4%, var(--table-background) );\n  --table-border: color-mix( in srgb, var(--base-content) 14%, var(--table-background) );\n}\n:host,\n:host > button {\n  min-width: 100%;\n}\n[role=table] {\n  --table-row-height: 2.5rem;\n}\n[role=table][data-density=comfortable] {\n  --table-row-height: 3rem;\n}\n[table-header],\n[table-row] {\n  display: contents;\n}\n[role=columnheader] {\n  position: sticky;\n  top: 0;\n  z-index: 20;\n  background-color: var(--table-header);\n  color: color-mix(in srgb, var(--base-content) 70%, transparent);\n}\n[data-bordered] > [table-header] > :first-child {\n  border-top-left-radius: 0.5rem;\n}\n[data-bordered] > [table-header] > :last-child {\n  border-top-right-radius: 0.5rem;\n}\n[role=columnheader].active {\n  color: var(--base-content);\n}\n[table-row] {\n  --row-tint: transparent;\n}\n[table-row]:hover {\n  --row-tint: var(--table-tint);\n}\n[table-row][data-selected] {\n  --row-tint: color-mix(in srgb, var(--primary) 9%, transparent);\n}\n[table-row] > [role=cell] {\n  z-index: 10;\n  background-image: linear-gradient(var(--row-tint), var(--row-tint));\n}\n[table-group] {\n  position: sticky;\n  z-index: 15;\n  background-color: color-mix(in srgb, var(--base-content) 7%, var(--table-background));\n}\n.sticky-start,\n.sticky-end {\n  position: sticky;\n}\n[table-row] > .sticky-start,\n[table-row] > .sticky-end {\n  z-index: 12;\n  background-color: var(--table-background);\n}\n[role=columnheader].sticky-start,\n[role=columnheader].sticky-end {\n  z-index: 30;\n}\n@supports not (animation-timeline: scroll()) {\n  [sticky-edge=start] {\n    border-right: 1px solid var(--table-border);\n  }\n  [sticky-edge=end] {\n    border-left: 1px solid var(--table-border);\n  }\n}\n@supports (animation-timeline: scroll()) {\n  [sticky-edge=start] {\n    animation: table-edge-start linear both;\n    animation-timeline: scroll(nearest inline);\n  }\n  [sticky-edge=end] {\n    animation: table-edge-end linear both;\n    animation-timeline: scroll(nearest inline);\n  }\n}\n@keyframes table-edge-start {\n  from {\n    box-shadow: none;\n  }\n  1%, to {\n    box-shadow: 6px 0 8px -6px color-mix(in srgb, black 30%, transparent);\n  }\n}\n@keyframes table-edge-end {\n  from, 99% {\n    box-shadow: -6px 0 8px -6px color-mix(in srgb, black 30%, transparent);\n  }\n  to {\n    box-shadow: none;\n  }\n}\n:host.fill {\n  display: block;\n  height: 100%;\n  min-height: 0;\n  min-width: 0;\n  overflow: auto;\n}\n@media print {\n  :host.fill {\n    height: auto;\n    overflow: visible;\n  }\n}\n:host.virtual-scroll {\n  overflow-anchor: none;\n}\n:host.virtual-scroll [table-header],\n:host.virtual-scroll [table-row] {\n  display: grid;\n  grid-column: 1 / -1;\n  grid-template-columns: subgrid;\n}\n:host.virtual-scroll [table-header] {\n  position: sticky;\n  top: 0;\n  z-index: 20;\n}\n:host.virtual-scroll [role=cell] {\n  min-width: 0;\n  overflow-wrap: anywhere;\n}\n:host.virtual-scroll [role=cell] > * {\n  min-width: 0;\n  max-width: 100%;\n}\n[table-row][tabindex] {\n  display: grid;\n  grid-column: 1 / -1;\n  grid-template-columns: subgrid;\n  outline-offset: -2px;\n}\n[header] icon {\n  opacity: 0;\n}\n[header]:hover icon {\n  opacity: 0.4;\n}\n[header].active icon {\n  opacity: 1;\n}\n/*# sourceMappingURL=simple-table.component.css.map */\n"] }]
+    }, imports: [
+      CommonModule,
+      CustomTooltipComponent,
+      TranslatePipe,
+      IconComponent,
+      LoadErrorComponent
+    ], styles: ["/* angular:styles/component:css;78351987e23423237203df371cece12a605965a23e0bd7b813f5b0acbba85f81;/home/runner/work/user-interfaces/user-interfaces/libs/components/src/lib/simple-table.component.ts */\n:host {\n  display: block;\n  --table-background: var(--base-100);\n  --table-tint: color-mix( in srgb, var(--base-content) 4%, transparent );\n  --table-header: color-mix( in srgb, var(--base-content) 4%, var(--table-background) );\n  --table-border: color-mix( in srgb, var(--base-content) 14%, var(--table-background) );\n}\n:host,\n:host > button {\n  min-width: 100%;\n}\n[role=table] {\n  --table-row-height: 2.5rem;\n}\n[role=table][data-density=comfortable] {\n  --table-row-height: 3rem;\n}\n[table-header],\n[table-row] {\n  display: contents;\n}\n[role=columnheader] {\n  position: sticky;\n  top: 0;\n  z-index: 20;\n  background-color: var(--table-header);\n  color: color-mix(in srgb, var(--base-content) 70%, transparent);\n}\n[data-bordered] > [table-header] > :first-child {\n  border-top-left-radius: 0.5rem;\n}\n[data-bordered] > [table-header] > :last-child {\n  border-top-right-radius: 0.5rem;\n}\n[role=columnheader].active {\n  color: var(--base-content);\n}\n[table-row] {\n  --row-tint: transparent;\n}\n[table-row]:hover {\n  --row-tint: var(--table-tint);\n}\n[table-row][data-open] {\n  --row-tint: var(--table-tint);\n}\n[row-details] {\n  background-image: linear-gradient(var(--row-tint), var(--row-tint));\n}\n[row-details],\n[child-node] {\n  cursor: auto;\n}\n[table-row][data-selected] {\n  --row-tint: color-mix(in srgb, var(--primary) 9%, transparent);\n}\n[table-row] > [role=cell] {\n  z-index: 10;\n  background-image: linear-gradient(var(--row-tint), var(--row-tint));\n}\n[table-group] {\n  position: sticky;\n  z-index: 15;\n  background-color: color-mix(in srgb, var(--base-content) 7%, var(--table-background));\n}\n.sticky-start,\n.sticky-end {\n  position: sticky;\n}\n[table-row] > .sticky-start,\n[table-row] > .sticky-end {\n  z-index: 12;\n  background-color: var(--table-background);\n}\n[role=columnheader].sticky-start,\n[role=columnheader].sticky-end {\n  z-index: 30;\n}\n@supports not (animation-timeline: scroll()) {\n  [sticky-edge=start] {\n    border-right: 1px solid var(--table-border);\n  }\n  [sticky-edge=end] {\n    border-left: 1px solid var(--table-border);\n  }\n}\n@supports (animation-timeline: scroll()) {\n  [sticky-edge=start] {\n    animation: table-edge-start linear both;\n    animation-timeline: scroll(nearest inline);\n  }\n  [sticky-edge=end] {\n    animation: table-edge-end linear both;\n    animation-timeline: scroll(nearest inline);\n  }\n}\n@keyframes table-edge-start {\n  from {\n    box-shadow: none;\n  }\n  1%, to {\n    box-shadow: 6px 0 8px -6px color-mix(in srgb, black 30%, transparent);\n  }\n}\n@keyframes table-edge-end {\n  from, 99% {\n    box-shadow: -6px 0 8px -6px color-mix(in srgb, black 30%, transparent);\n  }\n  to {\n    box-shadow: none;\n  }\n}\n:host.fill {\n  display: block;\n  height: 100%;\n  min-height: 0;\n  min-width: 0;\n  overflow: auto;\n}\n@media print {\n  :host.fill {\n    height: auto;\n    overflow: visible;\n  }\n}\n:host.virtual-scroll {\n  overflow-anchor: none;\n}\n:host.virtual-scroll [table-header],\n:host.virtual-scroll [table-row] {\n  display: grid;\n  grid-column: 1 / -1;\n  grid-template-columns: subgrid;\n}\n:host.virtual-scroll [table-header] {\n  position: sticky;\n  top: 0;\n  z-index: 20;\n}\n:host.virtual-scroll [role=cell] {\n  min-width: 0;\n  overflow-wrap: anywhere;\n}\n:host.virtual-scroll [role=cell] > * {\n  min-width: 0;\n  max-width: 100%;\n}\n[table-row][tabindex] {\n  display: grid;\n  grid-column: 1 / -1;\n  grid-template-columns: subgrid;\n  outline-offset: -2px;\n}\n[hidden-columns] {\n  color: var(--base-content);\n  background-color: color-mix(in srgb, var(--base-content) 8%, transparent);\n}\n[hidden-columns]:hover {\n  background-color: color-mix(in srgb, var(--base-content) 15%, transparent);\n}\n[header] icon {\n  opacity: 0;\n}\n[header]:hover icon {\n  opacity: 0.4;\n}\n[header].active icon {\n  opacity: 1;\n}\n/*# sourceMappingURL=simple-table.component.css.map */\n"] }]
   }], () => [], { data: [{ type: Input, args: [{ isSignal: true, alias: "data", required: false }] }], columns: [{ type: Input, args: [{ isSignal: true, alias: "columns", required: false }] }], selectable: [{ type: Input, args: [{ isSignal: true, alias: "selectable", required: false }] }], row_key: [{ type: Input, args: [{ isSignal: true, alias: "row_key", required: false }] }], can_select: [{ type: Input, args: [{ isSignal: true, alias: "can_select", required: false }] }], filter: [{ type: Input, args: [{ isSignal: true, alias: "filter", required: false }] }], sortable: [{ type: Input, args: [{ isSignal: true, alias: "sortable", required: false }] }], show_header: [{ type: Input, args: [{ isSignal: true, alias: "show_header", required: false }] }], selected: [{ type: Input, args: [{ isSignal: true, alias: "selected", required: false }] }, { type: Output, args: ["selectedChange"] }], page_size: [{ type: Input, args: [{ isSignal: true, alias: "page_size", required: false }] }], virtual_scroll: [{ type: Input, args: [{ isSignal: true, alias: "virtual_scroll", required: false }] }], fill: [{ type: Input, args: [{ isSignal: true, alias: "fill", required: false }] }], wrap: [{ type: Input, args: [{ isSignal: true, alias: "wrap", required: false }] }], min_width: [{ type: Input, args: [{ isSignal: true, alias: "min_width", required: false }] }], empty_message: [{ type: Input, args: [{ isSignal: true, alias: "empty_message", required: false }] }], child_template: [{ type: Input, args: [{ isSignal: true, alias: "child_template", required: false }] }], show_children: [{ type: Input, args: [{ isSignal: true, alias: "show_children", required: false }] }, { type: Output, args: ["show_childrenChange"] }], expand_children: [{ type: Input, args: [{ isSignal: true, alias: "expand_children", required: false }] }], filter_on: [{ type: Input, args: [{ isSignal: true, alias: "filter_on", required: false }] }], error: [{ type: Input, args: [{ isSignal: true, alias: "error", required: false }] }], loading: [{ type: Input, args: [{ isSignal: true, alias: "loading", required: false }] }], density: [{ type: Input, args: [{ isSignal: true, alias: "density", required: false }] }], bordered: [{ type: Input, args: [{ isSignal: true, alias: "bordered", required: false }] }], group_by: [{ type: Input, args: [{ isSignal: true, alias: "group_by", required: false }] }], group_template: [{ type: Input, args: [{ isSignal: true, alias: "group_template", required: false }] }], rowClicked: [{ type: Output, args: ["rowClicked"] }], retry: [{ type: Output, args: ["retry"] }], _rows: [{ type: ViewChildren, args: ["table_row", { isSignal: true }] }], _header: [{ type: ViewChild, args: ["table_header", { isSignal: true }] }] });
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(SimpleTableComponent, { className: "SimpleTableComponent", filePath: "libs/components/src/lib/simple-table.component.ts", lineNumber: 908 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(SimpleTableComponent, { className: "SimpleTableComponent", filePath: "libs/components/src/lib/simple-table.component.ts", lineNumber: 1035 });
 })();
 
 // libs/components/src/lib/controls/chip-list.component.ts
@@ -19365,5 +19573,5 @@ var CateringComponent = class _CateringComponent {
 export {
   CateringComponent
 };
-//# debugId=c6170837-c24b-50f5-9862-165bb448e2cb
-//# sourceMappingURL=catering.component-MYDJLGQ3.js.map
+//# debugId=9d0dabe5-6f1b-5ced-9f7e-1c09391bfbc7
+//# sourceMappingURL=catering.component-VYAP44ZA.js.map
