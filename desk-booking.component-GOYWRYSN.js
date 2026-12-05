@@ -1,7 +1,7 @@
 import {
   AsyncHandler,
   SettingsService
-} from "./chunk-XKE3IGNA.js";
+} from "./chunk-XLU6PATK.js";
 import {
   IconComponent
 } from "./chunk-EFAMNMJZ.js";
@@ -158,4 +158,4 @@ export {
   DeskBookingComponent
 };
 //# debugId=721edcc0-e711-510c-8681-c800281820be
-//# sourceMappingURL=desk-booking.component-JIKJP67H.js.map
+//# sourceMappingURL=desk-booking.component-GOYWRYSN.js.map
