@@ -1079,9 +1079,6 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .h-3 {
   height: calc(var(--spacing) * 3);
 }
-#placeos .h-3\.5 {
-  height: calc(var(--spacing) * 3.5);
-}
 #placeos .h-3\/4 {
   height: calc(3 / 4 * 100%);
 }
@@ -1465,9 +1462,6 @@ input:where([type=button], [type=reset], [type=submit]),
 }
 #placeos .w-3 {
   width: calc(var(--spacing) * 3);
-}
-#placeos .w-3\.5 {
-  width: calc(var(--spacing) * 3.5);
 }
 #placeos .w-3\/4 {
   width: calc(3 / 4 * 100%);
