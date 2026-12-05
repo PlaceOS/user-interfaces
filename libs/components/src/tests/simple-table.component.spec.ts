@@ -531,16 +531,31 @@ describe('SimpleTableComponent', () => {
         const cells = spectator.queryAll('[role="cell"]');
         expect(cells[0].querySelector('table-list')).toBeNull();
         expect(cells[1].querySelectorAll('[list-item]').length).toBe(2);
-        expect(cells[1].querySelector('table-list')).toHaveAttribute(
-            'title',
-            'quiet, window',
-        );
         spectator.component.setSort('tags');
         expect(spectator.component.data_view().map((_) => _.id)).toEqual([
             '3',
             '2',
             '1',
         ]);
+    });
+
+    it('should list the hidden items when the pointer is on the "+N" count', async () => {
+        vi.useFakeTimers();
+        // A cell renders 50 items, so 52 items always hide 2
+        const tags = Array.from({ length: 52 }, (_, i) => `tag-${i + 1}`);
+        spectator.setInput({
+            columns: [{ key: 'tags', name: 'Tags' }],
+            data: [{ id: '1', tags }],
+        });
+        const more = spectator.query('[list-more]');
+        expect(more).toHaveText('+2');
+        more.dispatchEvent(new Event('pointerenter'));
+        await vi.advanceTimersByTimeAsync(100);
+        const popup = document.querySelector('[hidden-items]');
+        expect(popup.querySelectorAll('li')).toHaveLength(2);
+        expect(popup).toContainText('tag-51');
+        expect(popup).toContainText('tag-52');
+        vi.useRealTimers();
     });
 
     it('should fit list items in front of the "+N" count', () => {
