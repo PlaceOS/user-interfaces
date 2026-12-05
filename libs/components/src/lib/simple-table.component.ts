@@ -20,6 +20,7 @@ import { Observable, Subject, Subscription } from 'rxjs';
 import { CustomTooltipComponent } from './custom-tooltip.component';
 import { IconComponent } from './icon.component';
 import { LoadErrorComponent } from './load-error.component';
+import { TableListComponent } from './table-list.component';
 import { TranslatePipe } from './translate.pipe';
 
 export interface TableColumn {
@@ -123,6 +124,11 @@ function isEmptyValue(value: unknown) {
     return value === null || value === undefined || value === '';
 }
 
+/** Whether a value sorts last: nothing or an empty list */
+function isBlank(value: unknown) {
+    return value == null || (Array.isArray(value) && !value.length);
+}
+
 /** Parts of a table row that are not the row's own cells */
 const ROW_EXTRAS = '[row-details], [child-node]';
 
@@ -132,13 +138,19 @@ const CELL_CONTROLS =
 
 /**
  * Default column sort. Numbers sort by value and other values by text.
- * Empty values sort last.
+ * Lists sort by their items. Empty values and empty lists sort last.
  */
 function compareValues(a: unknown, b: unknown): number {
-    if (a == null || b == null) return a == null ? (b == null ? 0 : 1) : -1;
+    if (isBlank(a) || isBlank(b)) {
+        return isBlank(a) ? (isBlank(b) ? 0 : 1) : -1;
+    }
     if (typeof a === 'number' && typeof b === 'number') return a - b;
     const text = (v: unknown) =>
-        typeof v === 'string' ? v : JSON.stringify(v);
+        typeof v === 'string'
+            ? v
+            : Array.isArray(v)
+              ? v.join(', ')
+              : JSON.stringify(v);
     return collator.compare(text(a), text(b));
 }
 
@@ -532,6 +544,7 @@ export function rowSearchText(
                                                     column: column,
                                                     row: row,
                                                     i: i,
+                                                    details: true,
                                                 }
                                             "
                                         ></ng-container>
@@ -610,16 +623,20 @@ export function rowSearchText(
              the rows when the table scrolls itself. -->
         <ng-content />
         <!-- Content of one cell. Rows and the row details use it. -->
-        <ng-template #cell_content let-column="column" let-row="row" let-i="i">
+        <ng-template
+            #cell_content
+            let-column="column"
+            let-row="row"
+            let-i="i"
+            let-details="details"
+        >
             @switch (columnType(column)) {
                 @default {
                     @let value =
                         column.key === '_index'
                             ? (row[column.key] ?? i + 1 + row_offset())
                             : row[column.key];
-                    @if (
-                        value === null || value === undefined || value === ''
-                    ) {
+                    @if (isEmptyValue(value)) {
                         <span class="px-3 opacity-50">
                             @if (column.empty) {
                                 {{ column.empty }}
@@ -630,6 +647,8 @@ export function rowSearchText(
                                 </span>
                             }
                         </span>
+                    } @else if (isList(value)) {
+                        <table-list [items]="value" [wrap]="!!details" />
                     } @else if (column.truncate === 'middle') {
                         @let parts = splitMiddle(value + '');
                         <span
@@ -1031,6 +1050,7 @@ export function rowSearchText(
         TranslatePipe,
         IconComponent,
         LoadErrorComponent,
+        TableListComponent,
     ],
 })
 export class SimpleTableComponent<T extends object = any> {
@@ -1179,7 +1199,7 @@ export class SimpleTableComponent<T extends object = any> {
             data = data.sort((a, b) => {
                 const [a_value, b_value] = [a[key], b[key]];
                 // Empty values stay last in both directions
-                if (!sort_fn && (a_value == null || b_value == null)) {
+                if (!sort_fn && (isBlank(a_value) || isBlank(b_value))) {
                     return compareValues(a_value, b_value);
                 }
                 const result = (sort_fn || compareValues)(a_value, b_value);
@@ -1672,6 +1692,11 @@ export class SimpleTableComponent<T extends object = any> {
 
     /** Parts of a value with a middle cut, for the template */
     public readonly splitMiddle = splitMiddle;
+    public readonly isEmptyValue = isEmptyValue;
+    /** Values that show as a list of chips */
+    public isList(value: unknown): value is readonly unknown[] {
+        return Array.isArray(value);
+    }
 
     public template(column: TableColumn) {
         return column.content as TemplateRef<any>;

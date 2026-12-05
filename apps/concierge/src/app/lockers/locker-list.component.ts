@@ -1,7 +1,6 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
-import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { LockerBank } from '@placeos/bookings';
 import { AsyncHandler, i18n, notifySuccess } from '@placeos/common';
@@ -54,7 +53,6 @@ import { LockerStateService } from './locker-state.service';
                 {
                     key: 'tags',
                     name: 'COMMON.TAGS' | translate,
-                    content: tag_list_template,
                     size: 'minmax(8rem, 1fr)',
                     priority: 2,
                 },
@@ -74,34 +72,8 @@ import { LockerStateService } from './locker-state.service';
             [sortable]="true"
             [empty_message]="'APP.CONCIERGE.LOCKERS_BANK_EMPTY' | translate"
         />
-        <!-- Dash for a cell without a value, like the table's own empty cells -->
-        <ng-template #empty>
-            <span class="px-3 opacity-50">
-                <span aria-hidden="true">&mdash;</span>
-                <span class="sr-only">
-                    {{ 'COMMON.EMPTY' | translate }}
-                </span>
-            </span>
-        </ng-template>
         <ng-template #height_template let-data="data">
             <span class="px-3 font-mono">{{ data || 1 }}u</span>
-        </ng-template>
-        <!-- Tags on one line. The full list shows on hover. -->
-        <ng-template #tag_list_template let-data="data">
-            @if (data?.length) {
-                <div
-                    class="flex min-w-0 gap-1 overflow-hidden px-3"
-                    [title]="data.join(', ')"
-                >
-                    @for (item of data; track item) {
-                        <span status-chip [style.--chip]="'var(--info)'">
-                            {{ item }}
-                        </span>
-                    }
-                </div>
-            } @else {
-                <ng-container *ngTemplateOutlet="empty" />
-            }
         </ng-template>
         <!-- A click copies the map ID -->
         <ng-template #id_template let-data="data">
@@ -397,7 +369,6 @@ import { LockerStateService } from './locker-state.service';
         `,
     ],
     imports: [
-        NgTemplateOutlet,
         CdkMenu,
         CdkMenuItem,
         CdkMenuTrigger,

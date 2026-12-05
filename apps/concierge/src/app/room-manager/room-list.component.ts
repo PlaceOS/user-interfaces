@@ -56,7 +56,6 @@ import { RoomManagementService } from './room-management.service';
                     {
                         key: 'features',
                         name: 'COMMON.FEATURES' | translate,
-                        content: feature_list_template,
                         size: 'minmax(10rem, 1.4fr)',
                         priority: 6,
                     },
@@ -114,25 +113,6 @@ import { RoomManagementService } from './room-management.service';
             @let level = data | level;
             @if (level?.display_name || level?.name; as name) {
                 <span class="truncate px-3">{{ name }}</span>
-            } @else {
-                <ng-container *ngTemplateOutlet="empty_template" />
-            }
-        </ng-template>
-        <!-- Features on one line. The full list shows on hover. -->
-        <ng-template #feature_list_template let-data="data">
-            @if (data?.length) {
-                <span
-                    class="flex min-w-0 gap-1 overflow-hidden px-3"
-                    [title]="data.join(', ')"
-                >
-                    @for (feature of data; track feature) {
-                        <span
-                            class="bg-info text-info-content shrink-0 rounded-full px-2 font-mono text-xs leading-5"
-                        >
-                            {{ feature }}
-                        </span>
-                    }
-                </span>
             } @else {
                 <ng-container *ngTemplateOutlet="empty_template" />
             }

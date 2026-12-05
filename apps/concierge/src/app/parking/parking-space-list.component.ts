@@ -1,6 +1,5 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 
-import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { AsyncHandler, Booking, i18n, notifySuccess } from '@placeos/common';
 import {
@@ -44,7 +43,6 @@ import { ParkingStateService } from './parking-state.service';
                     {
                         key: 'features',
                         name: 'COMMON.FEATURES' | translate,
-                        content: item_list_template,
                         size: 'minmax(9rem, 1.4fr)',
                         priority: 4,
                     },
@@ -81,15 +79,6 @@ import { ParkingStateService } from './parking-state.service';
                 [filter]="options().search"
                 [sortable]="true"
             />
-            <!-- Dash for a cell without a value, like the table's own empty cells -->
-            <ng-template #empty>
-                <span class="px-3 opacity-50">
-                    <span aria-hidden="true">&mdash;</span>
-                    <span class="sr-only">
-                        {{ 'COMMON.EMPTY' | translate }}
-                    </span>
-                </span>
-            </ng-template>
             <ng-template #status_template let-row="row">
                 @let status = space_status()[row.id];
                 @let chip = statusChip(status);
@@ -152,23 +141,6 @@ import { ParkingStateService } from './parking-state.service';
                     <span class="min-w-0 truncate px-3 opacity-60">
                         {{ 'APP.CONCIERGE.UNASSIGNED' | translate }}
                     </span>
-                }
-            </ng-template>
-            <!-- Tags on one line. The full list shows on hover. -->
-            <ng-template #item_list_template let-data="data">
-                @if (data?.length) {
-                    <div
-                        class="flex min-w-0 gap-1 overflow-hidden px-3"
-                        [title]="data.join(', ')"
-                    >
-                        @for (item of data; track item) {
-                            <span status-chip [style.--chip]="'var(--info)'">
-                                {{ item }}
-                            </span>
-                        }
-                    </div>
-                } @else {
-                    <ng-container *ngTemplateOutlet="empty" />
                 }
             </ng-template>
             <ng-template #action_template let-row="row">
@@ -235,7 +207,6 @@ import { ParkingStateService } from './parking-state.service';
         `,
     ],
     imports: [
-        NgTemplateOutlet,
         ProgressBarComponent,
         IconComponent,
         TooltipDirective,
