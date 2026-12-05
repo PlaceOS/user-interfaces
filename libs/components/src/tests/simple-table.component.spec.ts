@@ -436,7 +436,10 @@ describe('SimpleTableComponent', () => {
                 ...FOLD_COLUMNS,
                 { key: 'note', name: 'Note', size: '10rem', priority: 1 },
             ];
-            const data = DATA.map((row) => ({ ...row, note: null }));
+            const data = DATA.map((row, i) => ({
+                ...row,
+                note: i ? null : [],
+            }));
             spectator.setInput({ columns, data });
             setWidth(32);
             expect('#column-note').not.toExist();
