@@ -1808,6 +1808,9 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .min-w-5 {
   min-width: calc(var(--spacing) * 5);
 }
+#placeos .min-w-7 {
+  min-width: calc(var(--spacing) * 7);
+}
 #placeos .min-w-8 {
   min-width: calc(var(--spacing) * 8);
 }
