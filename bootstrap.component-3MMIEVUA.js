@@ -26,19 +26,19 @@ import {
 } from "./chunk-OQDJRCPY.js";
 import {
   RemoteSetupService
-} from "./chunk-RRLIGBG2.js";
+} from "./chunk-EGOWZM42.js";
 import {
   TranslatePipe
 } from "./chunk-VYU5E2CD.js";
 import "./chunk-3EONKEEQ.js";
 import {
   OrganisationService
-} from "./chunk-PALJUYBX.js";
+} from "./chunk-SKKAKBBY.js";
 import {
   AsyncHandler,
   SettingsService,
   VERSION
-} from "./chunk-NGZLXA5B.js";
+} from "./chunk-BOYMDZBI.js";
 import {
   i18n,
   log,
@@ -2863,4 +2863,4 @@ export {
   BootstrapComponent
 };
 //# debugId=5e37b600-eecb-5dcf-90ba-c2383d8142f4
-//# sourceMappingURL=bootstrap.component-FLD4CK7T.js.map
+//# sourceMappingURL=bootstrap.component-3MMIEVUA.js.map
