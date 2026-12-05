@@ -1,7 +1,7 @@
 import {
   CustomTooltipComponent,
   CustomTooltipData
-} from "./chunk-SCFSNFIS.js";
+} from "./chunk-7STSNNHA.js";
 import "./chunk-MPB3DU7P.js";
 import {
   CdkFixedSizeVirtualScroll,
@@ -11,7 +11,7 @@ import {
 } from "./chunk-4B72ZO6I.js";
 import {
   TranslatePipe
-} from "./chunk-OBDMNTWX.js";
+} from "./chunk-4BEDL2RM.js";
 import {
   DefaultValueAccessor,
   FormsModule,
@@ -23,7 +23,7 @@ import {
   ConsoleHistoryService,
   HotkeysService,
   SettingsService
-} from "./chunk-72UBNK4Z.js";
+} from "./chunk-N3W7YHW4.js";
 import {
   IconComponent
 } from "./chunk-HJ5H3TNN.js";
@@ -668,4 +668,4 @@ export {
   DebugConsoleComponent
 };
 //# debugId=016f2c30-4ee8-57e3-aebc-c531b8a7b7f5
-//# sourceMappingURL=debug-console.component-5CBQXTZF.js.map
+//# sourceMappingURL=debug-console.component-EQ6Y7HON.js.map

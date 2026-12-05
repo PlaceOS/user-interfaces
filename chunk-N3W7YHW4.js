@@ -11449,15 +11449,15 @@ var GoogleAnalyticsService = class _GoogleAnalyticsService {
 // libs/common/src/lib/version.ts
 var VERSION = {
   "dirty": false,
-  "raw": "0fa31c5",
-  "hash": "0fa31c5",
+  "raw": "aa3038b",
+  "hash": "aa3038b",
   "distance": null,
   "tag": null,
   "semver": null,
-  "suffix": "0fa31c5",
+  "suffix": "aa3038b",
   "semverString": null,
   "version": "1.12.0",
-  "time": 1796439512795
+  "time": 1796446919494
 };
 
 // libs/common/src/lib/settings.service.ts
@@ -17122,5 +17122,5 @@ export {
   Calendar,
   Desk
 };
-//# debugId=c98ac62d-ee61-5716-b147-f3006aff87e3
-//# sourceMappingURL=chunk-72UBNK4Z.js.map
+//# debugId=37eab97c-28a8-5b39-b588-990dfc07dadc
+//# sourceMappingURL=chunk-N3W7YHW4.js.map
