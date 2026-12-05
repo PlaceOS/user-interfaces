@@ -228,6 +228,7 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                                                 | translate,
                                             size: 'minmax(10rem, 1.2fr)',
                                             sticky: 'start',
+                                            truncate: 'middle',
                                         },
                                         {
                                             key: 'identifier',

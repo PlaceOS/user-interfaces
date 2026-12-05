@@ -7,7 +7,10 @@ import { MockComponent } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
 
 import { IconComponent } from '../lib/icon.component';
-import { SimpleTableComponent } from '../lib/simple-table.component';
+import {
+    SimpleTableComponent,
+    splitMiddle,
+} from '../lib/simple-table.component';
 
 describe('SimpleTableComponent', () => {
     let spectator: Spectator<SimpleTableComponent>;
@@ -342,70 +345,170 @@ describe('SimpleTableComponent', () => {
         expect('#column-name').toHaveAttribute('sticky-edge', 'start');
     });
 
-    it('should move high priority columns into row details when narrow', () => {
+    describe('folded columns', () => {
         let resize: () => void = () => undefined;
-        vi.stubGlobal(
-            'ResizeObserver',
-            class {
-                constructor(callback: () => void) {
-                    resize = callback;
-                }
-                observe() {}
-                disconnect() {}
-            },
-        );
         let width = 1000;
-        Object.defineProperty(spectator.element, 'clientWidth', {
-            get: () => width,
+
+        /** Give the table a width in rem, plus 2px for the grid border */
+        function setWidth(rem: number, border = 2) {
+            width = rem * 16 + border;
+            resize();
+            spectator.detectChanges();
+        }
+
+        beforeEach(() => {
+            vi.stubGlobal(
+                'ResizeObserver',
+                class {
+                    constructor(callback: () => void) {
+                        resize = callback;
+                    }
+                    observe() {}
+                    disconnect() {}
+                },
+            );
+            width = 1000;
+            Object.defineProperty(spectator.element, 'clientWidth', {
+                get: () => width,
+            });
         });
+
+        afterEach(() => vi.unstubAllGlobals());
+
+        const FOLD_COLUMNS = [
+            { key: 'name', name: 'Name', size: '10rem' },
+            { key: 'age', name: 'Age', size: '10rem', priority: 1 },
+            { key: 'id', name: 'ID', size: '10rem', priority: 2 },
+        ];
+
+        it('should move high priority columns into row details when narrow', () => {
+            spectator.setInput({ columns: FOLD_COLUMNS, data: DATA });
+            spectator.detectChanges();
+            resize();
+            spectator.detectChanges();
+            expect('#column-id').toExist();
+            expect('[row-expander]').not.toExist();
+
+            // All three fit with the border, so no room is kept for the expander
+            setWidth(30);
+            expect('#column-id').toExist();
+            expect('[row-expander]').not.toExist();
+
+            // 10rem for Name and Age, 2rem for the details button and 2px
+            // for the grid border
+            setWidth(22);
+            expect('#column-id').not.toExist();
+            expect('#column-age').toExist();
+
+            // Without room for the border, Age folds too
+            setWidth(22, 0);
+            expect('#column-age').not.toExist();
+
+            setWidth(22);
+            expect('[hidden-columns]').toContainText('+1');
+
+            spectator.click('[data-row-index="1"] [row-expander] button');
+            const details = spectator.query(
+                '[data-row-index="1"] [row-details]',
+            );
+            expect(details).toContainText('ID');
+            expect(details).toContainText('2');
+            expect('[data-row-index="0"] [row-details]').not.toExist();
+        });
+
+        it('should show a narrow folded column again in the room a wide fold leaves', () => {
+            spectator.setInput({
+                columns: [
+                    { key: 'name', name: 'Name', size: '10rem' },
+                    { key: 'id', name: 'ID', size: '12rem', priority: 1 },
+                    { key: 'age', name: 'Age', size: '4rem', priority: 2 },
+                ],
+                data: DATA,
+            });
+            // Age folds first, then ID. Age then fits in the 6rem left.
+            setWidth(18);
+            expect('#column-id').not.toExist();
+            expect('#column-age').toExist();
+        });
+
+        it('should fold a column that is empty in every row first', () => {
+            const columns = [
+                ...FOLD_COLUMNS,
+                { key: 'note', name: 'Note', size: '10rem', priority: 1 },
+            ];
+            const data = DATA.map((row) => ({ ...row, note: null }));
+            spectator.setInput({ columns, data });
+            setWidth(32);
+            expect('#column-note').not.toExist();
+            expect('#column-id').toExist();
+
+            // A key that no row has is not empty data, e.g. a template column
+            spectator.setInput({ data: DATA });
+            setWidth(32);
+            expect('#column-note').toExist();
+            expect('#column-id').not.toExist();
+        });
+
+        it('should open the row details on a click when no parent listens to rows', () => {
+            spectator.setInput({ columns: FOLD_COLUMNS, data: DATA });
+            setWidth(22);
+            spectator.click(
+                '[data-row-index="1"] > [role="cell"]:not([row-expander])',
+            );
+            const details = '[data-row-index="1"] [row-details]';
+            expect(details).toExist();
+            expect('[data-row-index="1"]').toHaveAttribute('data-open');
+            // A click in the details does not close them
+            spectator.click(`${details} dd`);
+            expect(details).toExist();
+            spectator.click(
+                '[data-row-index="1"] > [role="cell"]:not([row-expander])',
+            );
+            expect(details).not.toExist();
+
+            // A parent that listens gets the click instead
+            const clicked = vi.fn();
+            spectator.component.rowClicked.subscribe(clicked);
+            spectator.click(
+                '[data-row-index="1"] > [role="cell"]:not([row-expander])',
+            );
+            expect(clicked).toHaveBeenCalledWith(DATA[1]);
+            expect(details).not.toExist();
+        });
+
+        it('should list the folded columns and open them in every row', async () => {
+            vi.useFakeTimers();
+            spectator.setInput({ columns: FOLD_COLUMNS, data: DATA });
+            setWidth(22);
+            spectator.click('[hidden-columns]');
+            await vi.advanceTimersByTimeAsync(100);
+            spectator.detectChanges();
+            const popup = document.querySelector('.cdk-overlay-pane');
+            expect(popup).toContainText('ID');
+            const button = popup.querySelector('button');
+            button.click();
+            spectator.detectChanges();
+            expect(spectator.queryAll('[row-details]')).toHaveLength(3);
+            button.click();
+            spectator.detectChanges();
+            expect('[row-details]').not.toExist();
+            vi.useRealTimers();
+        });
+    });
+
+    it('should cut a middle-cut value before its last part', () => {
+        expect(splitMiddle('desk-bld-01-045')).toEqual(['desk-bld-01', '-045']);
+        expect(splitMiddle('abcdefghijklmnop')).toEqual([
+            'abcdefghij',
+            'klmnop',
+        ]);
+        expect(splitMiddle('short')).toEqual(['short', '']);
         spectator.setInput({
-            columns: [
-                { key: 'name', name: 'Name', size: '10rem' },
-                { key: 'age', name: 'Age', size: '10rem', priority: 1 },
-                { key: 'id', name: 'ID', size: '10rem', priority: 2 },
-            ],
-            data: DATA,
+            columns: [{ key: 'name', name: 'Name', truncate: 'middle' }],
+            data: [{ id: '1', name: 'desk-bld-01-045' }],
         });
-        spectator.detectChanges();
-        resize();
-        spectator.detectChanges();
-        expect('#column-id').toExist();
-        expect('[row-expander]').not.toExist();
-
-        // All three fit with the border, so no room is kept for the expander
-        width = 30 * 16 + 2;
-        resize();
-        spectator.detectChanges();
-        expect('#column-id').toExist();
-        expect('[row-expander]').not.toExist();
-
-        // 10rem for Name and Age, 2rem for the details button and 2px for
-        // the grid border
-        width = 22 * 16 + 2;
-        resize();
-        spectator.detectChanges();
-        expect('#column-id').not.toExist();
-        expect('#column-age').toExist();
-
-        // Without room for the border, Age folds too
-        width = 22 * 16;
-        resize();
-        spectator.detectChanges();
-        expect('#column-age').not.toExist();
-
-        width = 22 * 16 + 2;
-        resize();
-        spectator.detectChanges();
-        expect(spectator.query('[table-header] [row-expander]')).toContainText(
-            '+1',
-        );
-
-        spectator.click('[data-row-index="1"] [row-expander] button');
-        const details = spectator.query('[data-row-index="1"] [row-details]');
-        expect(details).toContainText('ID');
-        expect(details).toContainText('2');
-        expect('[data-row-index="0"] [row-details]').not.toExist();
-        vi.unstubAllGlobals();
+        const parts = spectator.queryAll('[role="cell"] .truncate + span');
+        expect(parts[0]).toHaveText('-045');
     });
 
     it('should show a header for each group of rows that are together', () => {

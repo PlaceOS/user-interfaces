@@ -54,6 +54,7 @@ import {
                         name: 'RESOURCE.DESK' | translate,
                         size: 'minmax(7rem, 1fr)',
                         priority: 2,
+                        truncate: 'middle',
                     },
                     {
                         key: 'user_email',
