@@ -1021,6 +1021,9 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .inline-flex {
   display: inline-flex;
 }
+#placeos .list-item {
+  display: list-item;
+}
 #placeos .table {
   display: table;
 }
@@ -1813,6 +1816,9 @@ input:where([type=button], [type=reset], [type=submit]),
 }
 #placeos .min-w-8 {
   min-width: calc(var(--spacing) * 8);
+}
+#placeos .min-w-9 {
+  min-width: calc(var(--spacing) * 9);
 }
 #placeos .min-w-10 {
   min-width: calc(var(--spacing) * 10);
@@ -3150,10 +3156,6 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .leading-4 {
   --tw-leading: calc(var(--spacing) * 4);
   line-height: calc(var(--spacing) * 4);
-}
-#placeos .leading-5 {
-  --tw-leading: calc(var(--spacing) * 5);
-  line-height: calc(var(--spacing) * 5);
 }
 #placeos .leading-6 {
   --tw-leading: calc(var(--spacing) * 6);
