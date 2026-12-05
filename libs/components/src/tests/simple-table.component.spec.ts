@@ -449,8 +449,18 @@ describe('SimpleTableComponent', () => {
             expect('#column-note').not.toExist();
             expect('#column-id').toExist();
 
+            // A table without rows has no empty columns
+            spectator.setInput({
+                columns: columns.map((_) =>
+                    _.key === 'note' ? { ..._, value: () => null } : _,
+                ),
+                data: [],
+            });
+            setWidth(32);
+            expect('#column-note').toExist();
+
             // A key that no row has is not empty data, e.g. a template column
-            spectator.setInput({ data: DATA });
+            spectator.setInput({ columns, data: DATA });
             setWidth(32);
             expect('#column-note').toExist();
             expect('#column-id').not.toExist();
@@ -516,6 +526,32 @@ describe('SimpleTableComponent', () => {
             expect('[row-details]').not.toExist();
             vi.useRealTimers();
         });
+    });
+
+    it('should show and sort a column by its value function', () => {
+        const data = [
+            { id: '1', extension_data: { pass: 'B2' } },
+            { id: '2', extension_data: {} },
+            { id: '3', extension_data: { pass: 'A1' } },
+        ];
+        spectator.setInput({
+            columns: [
+                {
+                    key: 'pass',
+                    name: 'Pass',
+                    value: (row: (typeof data)[number]) =>
+                        row.extension_data.pass,
+                },
+            ],
+            data,
+        });
+        expect(spectator.queryAll('[role="cell"]')[0]).toHaveText('B2');
+        spectator.component.setSort('pass');
+        expect(spectator.component.data_view().map((_) => _.id)).toEqual([
+            '3',
+            '1',
+            '2',
+        ]);
     });
 
     it('should show list values as chips and sort empty lists last', () => {
