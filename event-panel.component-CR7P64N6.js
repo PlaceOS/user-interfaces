@@ -5,7 +5,7 @@ import {
   AuthenticatedImageDirective,
   PanelStateService,
   dayTimeFormat
-} from "./chunk-U5FTMQVF.js";
+} from "./chunk-MFUGFXMR.js";
 import "./chunk-H2VI2D5P.js";
 import "./chunk-I3SVEGZR.js";
 import "./chunk-CG7F5FZX.js";
@@ -16,7 +16,7 @@ import "./chunk-VJBAUJWT.js";
 import "./chunk-CUDZO5VQ.js";
 import "./chunk-APJTNHSU.js";
 import "./chunk-DKTOYEGV.js";
-import "./chunk-BLNHM5OO.js";
+import "./chunk-MZAMLDN2.js";
 import "./chunk-4YJW66YM.js";
 import "./chunk-5XIQKYAB.js";
 import "./chunk-3LSGXTOR.js";
@@ -25,12 +25,12 @@ import {
 } from "./chunk-X2YI6BPE.js";
 import {
   OrganisationService
-} from "./chunk-A2FTR5I2.js";
+} from "./chunk-M76SYJJU.js";
 import {
   AsyncHandler,
   SettingsService,
   themedLogo
-} from "./chunk-BCWNCSXN.js";
+} from "./chunk-HOXKLRHO.js";
 import {
   startOfMinute
 } from "./chunk-WKFMMZPF.js";
@@ -545,4 +545,4 @@ export {
   EventPanelComponent
 };
 //# debugId=77767324-480e-53ef-beff-d58b443be56e
-//# sourceMappingURL=event-panel.component-X7WYI4CZ.js.map
+//# sourceMappingURL=event-panel.component-CR7P64N6.js.map
