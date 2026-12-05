@@ -54,6 +54,12 @@ export interface TableColumn {
      * e.g. the number at the end of an ID. Only for columns without `content`.
      */
     truncate?: 'end' | 'middle';
+    /**
+     * Value of the column for a row, when it is not the row field `key`,
+     * e.g. a nested field. The table sorts, shows and finds empty columns
+     * with it. A `content` template gets it as `data`.
+     */
+    value?(row: object): unknown;
 }
 
 /** Rows that share a `group_by` key and are next to each other */
@@ -122,6 +128,12 @@ export function splitMiddle(text: string): [string, string] {
 function isEmptyValue(value: unknown) {
     if (Array.isArray(value)) return value.length === 0;
     return value === null || value === undefined || value === '';
+}
+
+/** Value of a column in a row, from its `value` function or its `key` */
+export function cellValue(column: TableColumn, row: object): unknown {
+    if (column.value) return column.value(row);
+    return (row as Record<string, unknown> | null)?.[column.key];
 }
 
 /** Whether a value sorts last: nothing or an empty list */
@@ -635,7 +647,7 @@ export function rowSearchText(
                     @let value =
                         column.key === '_index'
                             ? (row[column.key] ?? i + 1 + row_offset())
-                            : row[column.key];
+                            : cellValue(column, row);
                     @if (isEmptyValue(value)) {
                         <span class="px-3 opacity-50">
                             @if (column.empty) {
@@ -681,7 +693,7 @@ export function rowSearchText(
                                         i + row_offset() ===
                                             data_view().length - 1),
                                 index: i + row_offset(),
-                                data: row[column.key],
+                                data: cellValue(column, row),
                                 row: row,
                                 key: column.key,
                                 name: column.name || column.key,
@@ -1195,9 +1207,12 @@ export class SimpleTableComponent<T extends object = any> {
         // Apply sort
         if (current_sort && data.length) {
             const { key, reverse } = current_sort;
-            const sort_fn = this.column(key)?.sort_fn;
+            const column = this.column(key);
+            const sort_fn = column?.sort_fn;
+            const value = (row: T) =>
+                column ? cellValue(column, row) : row[key];
             data = data.sort((a, b) => {
-                const [a_value, b_value] = [a[key], b[key]];
+                const [a_value, b_value] = [value(a), value(b)];
                 // Empty values stay last in both directions
                 if (!sort_fn && (isBlank(a_value) || isBlank(b_value))) {
                     return compareValues(a_value, b_value);
@@ -1324,10 +1339,13 @@ export class SimpleTableComponent<T extends object = any> {
             const space = width - (this.bordered() ? 2 : 0);
             if (required <= space) return [];
             if (!children) required += expand;
-            // A key that no row has is not data, e.g. of a template column
+            // A key that no row has is not data, e.g. of a template column.
+            // A table without rows has no empty columns.
             const empty = (column: TableColumn) =>
-                data.some((row) => row != null && column.key in row) &&
-                data.every((row) => isEmptyValue(row?.[column.key]));
+                data.some(
+                    (row) =>
+                        row != null && (!!column.value || column.key in row),
+                ) && data.every((row) => isEmptyValue(cellValue(column, row)));
             const order = columns
                 .map((column, index) => ({
                     column,
@@ -1693,6 +1711,7 @@ export class SimpleTableComponent<T extends object = any> {
     /** Parts of a value with a middle cut, for the template */
     public readonly splitMiddle = splitMiddle;
     public readonly isEmptyValue = isEmptyValue;
+    public readonly cellValue = cellValue;
     /** Values that show as a list of chips */
     public isList(value: unknown): value is readonly unknown[] {
         return Array.isArray(value);
