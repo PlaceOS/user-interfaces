@@ -1,6 +1,6 @@
 import {
   TranslatePipe
-} from "./chunk-EU5BTQNJ.js";
+} from "./chunk-YKGX4RER.js";
 import {
   DefaultValueAccessor,
   FormsModule,
@@ -23,7 +23,7 @@ import {
   randomString,
   settingSignal,
   token
-} from "./chunk-4C72ADPF.js";
+} from "./chunk-ISFU2FVL.js";
 import {
   IconComponent,
   notifyError
@@ -3232,4 +3232,4 @@ export {
   ChatComponent
 };
 //# debugId=fd53a347-d2ca-558f-80bd-23361c1e8555
-//# sourceMappingURL=chat.component-5VLG6YPM.js.map
+//# sourceMappingURL=chat.component-4MKYFW35.js.map
