@@ -472,7 +472,7 @@ import { VisitorsStateService } from './visitors-state.service';
                     [cdkMenuTriggerFor]="guest_menu"
                     [attr.aria-label]="'COMMON.MORE_OPTIONS' | translate"
                 >
-                    <icon class="text-[1.5em]">more_horiz</icon>
+                    <icon class="text-[1.5em]">more_vert</icon>
                 </button>
                 <ng-template #guest_menu
                     ><div cdkMenu>

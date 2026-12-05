@@ -17,6 +17,7 @@ import {
 } from '@angular/core';
 import { outputFromObservable } from '@angular/core/rxjs-interop';
 import { Observable, Subject, Subscription } from 'rxjs';
+import { CustomTooltipComponent } from './custom-tooltip.component';
 import { IconComponent } from './icon.component';
 import { LoadErrorComponent } from './load-error.component';
 import { TranslatePipe } from './translate.pipe';
@@ -39,13 +40,19 @@ export interface TableColumn {
     sticky?: 'start' | 'end';
     /**
      * Let the column move into the row details when the table is too narrow.
-     * Higher numbers move first. Columns without a priority always show.
+     * Higher numbers move first, but a column that is empty in every row
+     * moves before all others. Columns without a priority always show.
      * The table counts the first length in `size` as the column's smallest
      * width, or 8rem when `size` has no length.
      */
     priority?: number;
     /** Put the header and value at the end of the cell, e.g. for numbers */
     align?: 'start' | 'end';
+    /**
+     * Where a long value is cut. `middle` keeps the last part of the value,
+     * e.g. the number at the end of an ID. Only for columns without `content`.
+     */
+    truncate?: 'end' | 'middle';
 }
 
 /** Rows that share a `group_by` key and are next to each other */
@@ -88,6 +95,35 @@ function sumLengths(lengths: readonly string[]): string {
     if (!lengths.length) return '0px';
     return lengths.length === 1 ? lengths[0] : `calc(${lengths.join(' + ')})`;
 }
+
+/** Longest end part that a middle cut keeps after a separator */
+const MIDDLE_TAIL_MAX = 12;
+/** End part that a middle cut keeps when the text has no near separator */
+const MIDDLE_TAIL = 6;
+
+/**
+ * Split text for a middle cut. The end part starts at the last separator,
+ * e.g. `-045` of `desk-bld-01-045`, or is the last 6 characters.
+ */
+export function splitMiddle(text: string): [string, string] {
+    const separator = Math.max(
+        ...['-', '_', '.', '/', ':', ' '].map((_) => text.lastIndexOf(_)),
+    );
+    const start =
+        separator > 0 && text.length - separator <= MIDDLE_TAIL_MAX
+            ? separator
+            : text.length - MIDDLE_TAIL;
+    if (start <= 0) return [text, ''];
+    return [text.slice(0, start), text.slice(start)];
+}
+
+/** Whether a cell value shows as empty */
+function isEmptyValue(value: unknown) {
+    return value === null || value === undefined || value === '';
+}
+
+/** Parts of a table row that are not the row's own cells */
+const ROW_EXTRAS = '[row-details], [child-node]';
 
 /** Controls in a cell that handle their own clicks and keys */
 const CELL_CONTROLS =
@@ -159,31 +195,31 @@ export function rowSearchText(
                             [class.sticky-start]="sticky().lead"
                             [style.left]="sticky().lead?.[0]"
                             [style.gridColumn]="'1 / 2'"
-                            [attr.title]="
-                                collapsed_columns().length
-                                    ? ('COMMON.HIDDEN_COLUMNS'
-                                      | translate
-                                          : {
-                                                count: collapsed_columns()
-                                                    .length,
-                                            })
-                                    : null
-                            "
                         >
                             @if (collapsed_columns().length) {
-                                <span aria-hidden="true" class="opacity-60">
-                                    +{{ collapsed_columns().length }}
-                                </span>
-                                <span class="sr-only">
-                                    {{
-                                        'COMMON.HIDDEN_COLUMNS'
-                                            | translate
-                                                : {
-                                                      count: collapsed_columns()
-                                                          .length,
-                                                  }
-                                    }}
-                                </span>
+                                <!-- Shows which columns folded, and opens them in every row -->
+                                <div
+                                    customTooltip
+                                    xPosition="start"
+                                    yPosition="top"
+                                    [content]="hidden_columns_popup"
+                                >
+                                    <button
+                                        hidden-columns
+                                        type="button"
+                                        class="flex h-6 min-w-7 items-center justify-center rounded-md px-1 text-xs font-medium tabular-nums"
+                                        [attr.aria-label]="
+                                            'COMMON.HIDDEN_COLUMNS'
+                                                | translate
+                                                    : {
+                                                          count: collapsed_columns()
+                                                              .length,
+                                                      }
+                                        "
+                                    >
+                                        +{{ collapsed_columns().length }}
+                                    </button>
+                                </div>
                             }
                         </div>
                     }
@@ -351,6 +387,7 @@ export function rowSearchText(
                     table-row
                     role="row"
                     [attr.data-row-index]="index"
+                    [attr.data-open]="open ? '' : null"
                     [attr.data-selected]="
                         selectable() && selected_keys().has(rowKey(row))
                             ? ''
@@ -362,6 +399,7 @@ export function rowSearchText(
                         (groups().before[index] || 0)
                     "
                     [attr.tabindex]="clickable_rows ? 0 : null"
+                    [class.cursor-pointer]="clickable_rows || canExpand(row)"
                     (click)="activateRow($event, row)"
                     (keydown.enter)="activateRow($event, row)"
                     (keydown.space)="activateRow($event, row)"
@@ -371,7 +409,9 @@ export function rowSearchText(
                             row-expander
                             role="cell"
                             class="flex min-h-(--table-row-height) items-center justify-center border-(--table-border)"
-                            [class.border-b]="!last || open"
+                            [class.border-b]="
+                                open ? !collapsed_columns().length : !last
+                            "
                             [class.sticky-start]="sticky().lead"
                             [style.left]="sticky().lead?.[0]"
                             [style.gridColumn]="'1 / 2'"
@@ -413,7 +453,9 @@ export function rowSearchText(
                             row-selector
                             role="cell"
                             class="flex min-h-(--table-row-height) items-center justify-center border-(--table-border)"
-                            [class.border-b]="!last || open"
+                            [class.border-b]="
+                                open ? !collapsed_columns().length : !last
+                            "
                             [class.sticky-start]="sticky().lead"
                             [style.left]="sticky().lead?.[expandable() ? 1 : 0]"
                             [style.gridColumn]="
@@ -448,7 +490,9 @@ export function rowSearchText(
                             [class.justify-end]="column.align === 'end'"
                             [class.tabular-nums]="column.align === 'end'"
                             [style.gridColumn]="gridColumn(lead_count() + j)"
-                            [class.border-b]="!last || open"
+                            [class.border-b]="
+                                open ? !collapsed_columns().length : !last
+                            "
                             [class.sticky-start]="pin.side === 'start'"
                             [class.sticky-end]="pin.side === 'end'"
                             [style.left]="
@@ -585,6 +629,15 @@ export function rowSearchText(
                                 </span>
                             }
                         </span>
+                    } @else if (column.truncate === 'middle') {
+                        @let parts = splitMiddle(value + '');
+                        <span
+                            class="flex min-w-0 px-3 py-1 whitespace-nowrap"
+                            (mouseenter)="titleIfTruncated($event)"
+                        >
+                            <span class="truncate">{{ parts[0] }}</span>
+                            <span class="shrink-0">{{ parts[1] }}</span>
+                        </span>
                     } @else {
                         <span
                             class="min-w-0 truncate px-3 py-1"
@@ -617,6 +670,38 @@ export function rowSearchText(
                     ></ng-container>
                 }
             }
+        </ng-template>
+        <!-- Popup of the header "+N" button: the folded columns -->
+        <ng-template #hidden_columns_popup>
+            <div
+                class="bg-base-100 border-base-300 mt-1 flex w-64 flex-col gap-2 rounded-lg border p-3 text-sm shadow-lg"
+            >
+                <p class="m-0 text-xs opacity-70">
+                    {{ 'COMMON.HIDDEN_COLUMNS_INFO' | translate }}
+                </p>
+                <ul class="m-0 flex list-none flex-col gap-1 p-0">
+                    @for (column of collapsed_columns(); track $index) {
+                        <li class="truncate">
+                            {{ column.name || column.key }}
+                        </li>
+                    }
+                </ul>
+                @if (!expand_children()) {
+                    <button
+                        btn
+                        type="button"
+                        class="inverse min-h-9 text-sm"
+                        (click)="toggleAllDetails()"
+                    >
+                        {{
+                            (all_open()
+                                ? 'COMMON.HIDE_ALL_DETAILS'
+                                : 'COMMON.SHOW_ALL_DETAILS'
+                            ) | translate
+                        }}
+                    </button>
+                }
+            </div>
         </ng-template>
         @if (page_size() && !virtual_scroll()) {
             <div
@@ -750,6 +835,24 @@ export function rowSearchText(
 
             [table-row]:hover {
                 --row-tint: var(--table-tint);
+            }
+
+            /* An open row and its details share one tint */
+            [table-row][data-open] {
+                --row-tint: var(--table-tint);
+            }
+
+            [row-details] {
+                background-image: linear-gradient(
+                    var(--row-tint),
+                    var(--row-tint)
+                );
+            }
+
+            /* A click in the details or child rows does not toggle the row */
+            [row-details],
+            [child-node] {
+                cursor: auto;
             }
 
             [table-row][data-selected] {
@@ -892,6 +995,24 @@ export function rowSearchText(
                 outline-offset: -2px;
             }
 
+            /* The "+N" button that lists the folded columns */
+            [hidden-columns] {
+                color: var(--base-content);
+                background-color: color-mix(
+                    in srgb,
+                    var(--base-content) 8%,
+                    transparent
+                );
+            }
+
+            [hidden-columns]:hover {
+                background-color: color-mix(
+                    in srgb,
+                    var(--base-content) 15%,
+                    transparent
+                );
+            }
+
             [header] icon {
                 opacity: 0;
             }
@@ -903,7 +1024,13 @@ export function rowSearchText(
             }
         `,
     ],
-    imports: [CommonModule, TranslatePipe, IconComponent, LoadErrorComponent],
+    imports: [
+        CommonModule,
+        CustomTooltipComponent,
+        TranslatePipe,
+        IconComponent,
+        LoadErrorComponent,
+    ],
 })
 export class SimpleTableComponent<T extends object = any> {
     // Inputs
@@ -1152,7 +1279,8 @@ export class SimpleTableComponent<T extends object = any> {
 
     /**
      * Columns that move into the row details so that the rest fit the width
-     * of the table. Highest priority first, then the last column first.
+     * of the table. Empty columns first, then the highest priority, then the
+     * last column. Folded columns that fit in the space left show again.
      */
     public readonly collapsed_columns = computed(
         () => {
@@ -1160,9 +1288,10 @@ export class SimpleTableComponent<T extends object = any> {
             const columns = this.active_columns();
             if (!width || !columns.some((_) => _.priority != null)) return [];
             const rem = this._rem;
+            const data = this.data_view();
             const expand = parseFloat(EXPAND_WIDTH) * rem;
             // Child rows show the expander. Without them it shows only when a column folds.
-            const children = this.data_view().some((_) => this.hasChildren(_));
+            const children = data.some((_) => this.hasChildren(_));
             const lead =
                 (this.selectable() ? parseFloat(SELECT_WIDTH) : 0) * rem +
                 (children ? expand : 0);
@@ -1170,23 +1299,40 @@ export class SimpleTableComponent<T extends object = any> {
                 (total, _) => total + columnMinWidth(_.size, rem),
                 lead,
             );
-            const order = columns
-                .map((column, index) => ({ column, index }))
-                .filter((_) => _.column.priority != null)
-                .sort(
-                    (a, b) =>
-                        b.column.priority - a.column.priority ||
-                        b.index - a.index,
-                );
-            const hidden = new Set<TableColumn>();
             // A bordered grid draws 1px on each side inside the host
             const space = width - (this.bordered() ? 2 : 0);
             if (required <= space) return [];
             if (!children) required += expand;
+            // A key that no row has is not data, e.g. of a template column
+            const empty = (column: TableColumn) =>
+                data.some((row) => row != null && column.key in row) &&
+                data.every((row) => isEmptyValue(row?.[column.key]));
+            const order = columns
+                .map((column, index) => ({
+                    column,
+                    index,
+                    empty: column.priority != null && empty(column),
+                }))
+                .filter((_) => _.column.priority != null)
+                .sort(
+                    (a, b) =>
+                        +b.empty - +a.empty ||
+                        b.column.priority - a.column.priority ||
+                        b.index - a.index,
+                );
+            const hidden = new Set<TableColumn>();
             for (const { column } of order) {
                 if (required <= space) break;
                 hidden.add(column);
                 required -= columnMinWidth(column.size, rem);
+            }
+            // A wide column can free more space than the table needs
+            for (let i = order.length - 1; i >= 0; i--) {
+                const { column } = order[i];
+                const size = columnMinWidth(column.size, rem);
+                if (!hidden.has(column) || required + size > space) continue;
+                hidden.delete(column);
+                required += size;
             }
             return columns.filter((_) => hidden.has(_));
         },
@@ -1523,6 +1669,9 @@ export class SimpleTableComponent<T extends object = any> {
         this.readViewport();
     }
 
+    /** Parts of a value with a middle cut, for the template */
+    public readonly splitMiddle = splitMiddle;
+
     public template(column: TableColumn) {
         return column.content as TemplateRef<any>;
     }
@@ -1579,10 +1728,43 @@ export class SimpleTableComponent<T extends object = any> {
         this.expanded.set(expanded);
     }
 
-    /** Show the full text of a cut-off cell as a native tooltip */
+    /** Whether the row has an expander */
+    public canExpand(row: T) {
+        return this.collapsed_columns().length > 0 || this.hasChildren(row);
+    }
+
+    /** Whether every row in view shows its folded columns */
+    public readonly all_open = computed(() => {
+        const expanded = this.expanded();
+        const data = this.data_view();
+        return (
+            data.length > 0 &&
+            data.every((row) => expanded.has(this.rowKey(row) ?? row))
+        );
+    });
+
+    /** Show or hide the folded columns of every row in view */
+    public toggleAllDetails() {
+        this.expanded.set(
+            this.all_open()
+                ? new Set()
+                : new Set(
+                      this.data_view().map((row) => this.rowKey(row) ?? row),
+                  ),
+        );
+    }
+
+    /**
+     * Show the full text of a cut-off cell as a native tooltip. The cut can
+     * be on the element or on a `.truncate` part of it, e.g. a middle cut.
+     */
     public titleIfTruncated(event: MouseEvent) {
         const element = event.currentTarget as HTMLElement;
-        const cut = element.scrollWidth > element.clientWidth;
+        const parts = [
+            element,
+            ...Array.from(element.querySelectorAll<HTMLElement>('.truncate')),
+        ];
+        const cut = parts.some((_) => _.scrollWidth > _.clientWidth);
         element.title = cut ? element.textContent.trim() : '';
     }
 
@@ -1597,12 +1779,25 @@ export class SimpleTableComponent<T extends object = any> {
 
     /**
      * Emit `rowClicked` for a click, Enter or Space on a row. Events from
-     * controls in a cell, such as buttons, do not activate the row.
+     * controls in a cell, such as buttons, and from the row details or child
+     * rows do not activate the row. When no parent listens to `rowClicked`,
+     * a click on a row with an expander opens or closes it. Keys use the
+     * expander button.
      */
     public activateRow(event: Event, row: T) {
         const row_el = event.currentTarget as Element;
-        const control = (event.target as Element).closest(CELL_CONTROLS);
+        const target = event.target as Element;
+        const control = target.closest(CELL_CONTROLS);
         if (control && control !== row_el && row_el.contains(control)) return;
+        const extra = target.closest(ROW_EXTRAS);
+        if (extra && row_el.contains(extra)) return;
+        if (!this.clickable_rows) {
+            // A drag to select text is not a click on the row
+            const selecting = !!window.getSelection()?.toString();
+            if (event instanceof KeyboardEvent || selecting) return;
+            if (this.canExpand(row)) this.toggleDetails(row);
+            return;
+        }
         // Stop Space from scrolling the page
         if (event instanceof KeyboardEvent) event.preventDefault();
         this._row_clicked.next(row);
