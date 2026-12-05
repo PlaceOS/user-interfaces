@@ -1,0 +1,1 @@
+import{t as ep}from"./main-3MNONX7Z.js";function n(){ep(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
