@@ -1,12 +1,12 @@
 import {
   minuteClock
-} from "./chunk-5Q2TNCOP.js";
+} from "./chunk-XVRFPE47.js";
 import {
   PageHeadingDirective
 } from "./chunk-D4FDISGJ.js";
 import {
   AuthenticatedImageDirective
-} from "./chunk-ZEAZYKFX.js";
+} from "./chunk-S2KRV4DP.js";
 import {
   TooltipDirective
 } from "./chunk-DEZ4IJWI.js";
@@ -18,19 +18,19 @@ import {
 import "./chunk-GTFL6VP5.js";
 import {
   VirtualKeyboardComponent
-} from "./chunk-5YNUBZ3T.js";
+} from "./chunk-NCNYSBHY.js";
 import "./chunk-CGDSUKLZ.js";
 import "./chunk-IYUSIY4L.js";
 import {
   TranslatePipe
-} from "./chunk-T2WICRBN.js";
+} from "./chunk-IKN5372L.js";
 import {
   AsyncHandler,
   LocaleService,
   SettingsService,
   isPublicMode,
   settingSignal
-} from "./chunk-L3G7TE6H.js";
+} from "./chunk-RURIYUY3.js";
 import {
   IconComponent
 } from "./chunk-KFWZOUDG.js";
@@ -608,4 +608,4 @@ export {
   WelcomeComponent
 };
 //# debugId=de6d3eba-156a-5a48-8d34-62bff9f13d4e
-//# sourceMappingURL=welcome.component-SHVYY6DF.js.map
+//# sourceMappingURL=welcome.component-5EDC5UG7.js.map

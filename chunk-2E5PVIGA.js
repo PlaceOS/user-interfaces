@@ -3,7 +3,7 @@ import {
 } from "./chunk-CGDSUKLZ.js";
 import {
   LocaleService
-} from "./chunk-L3G7TE6H.js";
+} from "./chunk-RURIYUY3.js";
 import {
   DestroyRef,
   Directive,
@@ -65,4 +65,4 @@ export {
   AnnounceDirective
 };
 //# debugId=c6683c90-3e1a-5191-800a-04b0e4ddccf1
-//# sourceMappingURL=chunk-MHQPQQEO.js.map
+//# sourceMappingURL=chunk-2E5PVIGA.js.map
