@@ -3,11 +3,11 @@ import {
 } from "./chunk-UHO5YO7Z.js";
 import {
   OrganisationService
-} from "./chunk-IH2POOSO.js";
+} from "./chunk-VANK4GLD.js";
 import {
   SettingsService,
   Space
-} from "./chunk-5KLJFK5K.js";
+} from "./chunk-HANVT4GH.js";
 import {
   addDays,
   i18n,
@@ -562,4 +562,4 @@ export {
   CateringOrderDocketsComponent
 };
 //# debugId=29efb6ac-e8c5-5f6d-bbc1-754ed0efd3a7
-//# sourceMappingURL=chunk-CA5PWXMI.js.map
+//# sourceMappingURL=chunk-6JK455PM.js.map
