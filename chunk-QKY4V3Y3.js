@@ -1564,15 +1564,15 @@ var GoogleAnalyticsService = class _GoogleAnalyticsService {
 // libs/common/src/lib/version.ts
 var VERSION = {
   "dirty": false,
-  "raw": "cb89c50",
-  "hash": "cb89c50",
+  "raw": "37ca616",
+  "hash": "37ca616",
   "distance": null,
   "tag": null,
   "semver": null,
-  "suffix": "cb89c50",
+  "suffix": "37ca616",
   "semverString": null,
   "version": "1.12.0",
-  "time": 1796461997512
+  "time": 1796467512195
 };
 
 // libs/common/src/lib/settings.service.ts
@@ -2080,5 +2080,5 @@ export {
   settingSignal,
   SettingsService
 };
-//# debugId=d9abcfac-e3cb-5d42-b1f4-042a73fe2f86
-//# sourceMappingURL=chunk-AYQA3IIS.js.map
+//# debugId=756f904d-53da-5ad4-aa27-345bd8dc3c2a
+//# sourceMappingURL=chunk-QKY4V3Y3.js.map
