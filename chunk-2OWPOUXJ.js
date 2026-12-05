@@ -1,6 +1,6 @@
 import {
   startOfMinute
-} from "./chunk-TB4IXCSC.js";
+} from "./chunk-YUWE7Y5Y.js";
 import {
   DestroyRef,
   inject,
@@ -33,4 +33,4 @@ export {
   minuteClock
 };
 //# debugId=c766a6c6-83a9-5c36-9695-9de4dcbd63e1
-//# sourceMappingURL=chunk-YAUO4IJ5.js.map
+//# sourceMappingURL=chunk-2OWPOUXJ.js.map
