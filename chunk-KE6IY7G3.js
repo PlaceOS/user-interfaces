@@ -363,15 +363,15 @@ var HotkeysService = class _HotkeysService {
 // libs/common/src/lib/version.ts
 var VERSION = {
   "dirty": false,
-  "raw": "7a89ddf",
-  "hash": "7a89ddf",
+  "raw": "0fa31c5",
+  "hash": "0fa31c5",
   "distance": null,
   "tag": null,
   "semver": null,
-  "suffix": "7a89ddf",
+  "suffix": "0fa31c5",
   "semverString": null,
   "version": "1.12.0",
-  "time": 1796397911448
+  "time": 1796439520445
 };
 
 // libs/common/src/lib/settings.ts
@@ -1947,5 +1947,5 @@ export {
   settingSignal,
   SettingsService
 };
-//# debugId=a65c539e-b32d-5517-9e49-220e9d700a35
-//# sourceMappingURL=chunk-AJYCPP73.js.map
+//# debugId=6f2f09cd-6423-5dc4-ab25-979d62d0ba88
+//# sourceMappingURL=chunk-KE6IY7G3.js.map
