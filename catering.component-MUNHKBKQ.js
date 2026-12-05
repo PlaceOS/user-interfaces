@@ -8,7 +8,7 @@ import {
 } from "./chunk-NMHBRGF4.js";
 import {
   CustomTooltipComponent
-} from "./chunk-BQ6A62SP.js";
+} from "./chunk-SHPQBX4S.js";
 import {
   CdkMenu,
   CdkMenuItem,
@@ -40,7 +40,7 @@ import {
   orderLocation,
   requestSpacesForZone,
   subDays
-} from "./chunk-ZPFJYBON.js";
+} from "./chunk-QCYS2P3Z.js";
 import {
   AnnounceDirective
 } from "./chunk-MNVMXUOX.js";
@@ -57,7 +57,7 @@ import {
   PushNotificationService,
   UploadsService,
   jsonEqual
-} from "./chunk-4EZNUVWG.js";
+} from "./chunk-PAEMCNJZ.js";
 import {
   AssetRequest,
   AsyncHandler,
@@ -84,7 +84,7 @@ import {
   toJsonValue,
   token,
   user_group_names
-} from "./chunk-JGYAEB6D.js";
+} from "./chunk-YKQMSLOD.js";
 import {
   CallFailed,
   addDays,
@@ -10560,7 +10560,7 @@ function SimpleTableComponent_ng_template_9_Case_0_Template(rf, ctx) {
     const row_r40 = ctx_r38.row;
     const i_r41 = ctx_r38.i;
     const ctx_r0 = \u0275\u0275nextContext();
-    const value_r42 = \u0275\u0275storeLet(column_r33.key === "_index" ? row_r40[column_r33.key] ?? i_r41 + 1 + ctx_r0.row_offset() : row_r40[column_r33.key]);
+    const value_r42 = \u0275\u0275storeLet(column_r33.key === "_index" ? row_r40[column_r33.key] ?? i_r41 + 1 + ctx_r0.row_offset() : ctx_r0.cellValue(column_r33, row_r40));
     \u0275\u0275advance();
     \u0275\u0275conditional(ctx_r0.isEmptyValue(value_r42) ? 1 : ctx_r0.isList(value_r42) ? 2 : column_r33.truncate === "middle" ? 3 : 4);
   }
@@ -10580,7 +10580,7 @@ function SimpleTableComponent_ng_template_9_Case_1_Template(rf, ctx) {
     const row_r40 = ctx_r38.row;
     const i_r41 = ctx_r38.i;
     const ctx_r0 = \u0275\u0275nextContext();
-    \u0275\u0275property("ngTemplateOutlet", ctx_r0.template(column_r33))("ngTemplateOutletContext", \u0275\u0275pureFunction7(2, _c8, i_r41 === 0 && (!ctx_r0.virtual_scroll() || ctx_r0.row_offset() === 0), i_r41 === ctx_r0.rendered_data().length - 1 && (!ctx_r0.virtual_scroll() || i_r41 + ctx_r0.row_offset() === ctx_r0.data_view().length - 1), i_r41 + ctx_r0.row_offset(), row_r40[column_r33.key], row_r40, column_r33.key, column_r33.name || column_r33.key));
+    \u0275\u0275property("ngTemplateOutlet", ctx_r0.template(column_r33))("ngTemplateOutletContext", \u0275\u0275pureFunction7(2, _c8, i_r41 === 0 && (!ctx_r0.virtual_scroll() || ctx_r0.row_offset() === 0), i_r41 === ctx_r0.rendered_data().length - 1 && (!ctx_r0.virtual_scroll() || i_r41 + ctx_r0.row_offset() === ctx_r0.data_view().length - 1), i_r41 + ctx_r0.row_offset(), ctx_r0.cellValue(column_r33, row_r40), row_r40, column_r33.key, column_r33.name || column_r33.key));
   }
 }
 function SimpleTableComponent_ng_template_9_Template(rf, ctx) {
@@ -10742,6 +10742,11 @@ function isEmptyValue(value) {
   if (Array.isArray(value))
     return value.length === 0;
   return value === null || value === void 0 || value === "";
+}
+function cellValue(column, row) {
+  if (column.value)
+    return column.value(row);
+  return row?.[column.key];
 }
 function isBlank(value) {
   return value == null || Array.isArray(value) && !value.length;
@@ -11074,9 +11079,11 @@ var SimpleTableComponent = class _SimpleTableComponent {
         }
         if (current_sort && data.length) {
           const { key, reverse } = current_sort;
-          const sort_fn = this.column(key)?.sort_fn;
+          const column = this.column(key);
+          const sort_fn = column?.sort_fn;
+          const value = (row) => column ? cellValue(column, row) : row[key];
           data = data.sort((a, b) => {
-            const [a_value, b_value] = [a[key], b[key]];
+            const [a_value, b_value] = [value(a), value(b)];
             if (!sort_fn && (isBlank(a_value) || isBlank(b_value))) {
               return compareValues(a_value, b_value);
             }
@@ -11208,7 +11215,7 @@ var SimpleTableComponent = class _SimpleTableComponent {
         return [];
       if (!children)
         required2 += expand;
-      const empty = (column) => data.some((row) => row != null && column.key in row) && data.every((row) => isEmptyValue(row?.[column.key]));
+      const empty = (column) => data.some((row) => row != null && (!!column.value || column.key in row)) && data.every((row) => isEmptyValue(cellValue(column, row)));
       const order = columns.map((column, index) => ({
         column,
         index,
@@ -11361,6 +11368,7 @@ var SimpleTableComponent = class _SimpleTableComponent {
     );
     this.splitMiddle = splitMiddle;
     this.isEmptyValue = isEmptyValue;
+    this.cellValue = cellValue;
     this.all_open = computed(
       () => {
         const expanded = this.expanded();
@@ -12197,7 +12205,7 @@ var SimpleTableComponent = class _SimpleTableComponent {
                     @let value =
                         column.key === '_index'
                             ? (row[column.key] ?? i + 1 + row_offset())
-                            : row[column.key];
+                            : cellValue(column, row);
                     @if (isEmptyValue(value)) {
                         <span class="px-3 opacity-50">
                             @if (column.empty) {
@@ -12243,7 +12251,7 @@ var SimpleTableComponent = class _SimpleTableComponent {
                                         i + row_offset() ===
                                             data_view().length - 1),
                                 index: i + row_offset(),
-                                data: row[column.key],
+                                data: cellValue(column, row),
                                 row: row,
                                 key: column.key,
                                 name: column.name || column.key,
@@ -12355,7 +12363,7 @@ var SimpleTableComponent = class _SimpleTableComponent {
   }], () => [], { data: [{ type: Input, args: [{ isSignal: true, alias: "data", required: false }] }], columns: [{ type: Input, args: [{ isSignal: true, alias: "columns", required: false }] }], selectable: [{ type: Input, args: [{ isSignal: true, alias: "selectable", required: false }] }], row_key: [{ type: Input, args: [{ isSignal: true, alias: "row_key", required: false }] }], can_select: [{ type: Input, args: [{ isSignal: true, alias: "can_select", required: false }] }], filter: [{ type: Input, args: [{ isSignal: true, alias: "filter", required: false }] }], sortable: [{ type: Input, args: [{ isSignal: true, alias: "sortable", required: false }] }], show_header: [{ type: Input, args: [{ isSignal: true, alias: "show_header", required: false }] }], selected: [{ type: Input, args: [{ isSignal: true, alias: "selected", required: false }] }, { type: Output, args: ["selectedChange"] }], page_size: [{ type: Input, args: [{ isSignal: true, alias: "page_size", required: false }] }], virtual_scroll: [{ type: Input, args: [{ isSignal: true, alias: "virtual_scroll", required: false }] }], fill: [{ type: Input, args: [{ isSignal: true, alias: "fill", required: false }] }], wrap: [{ type: Input, args: [{ isSignal: true, alias: "wrap", required: false }] }], min_width: [{ type: Input, args: [{ isSignal: true, alias: "min_width", required: false }] }], empty_message: [{ type: Input, args: [{ isSignal: true, alias: "empty_message", required: false }] }], child_template: [{ type: Input, args: [{ isSignal: true, alias: "child_template", required: false }] }], show_children: [{ type: Input, args: [{ isSignal: true, alias: "show_children", required: false }] }, { type: Output, args: ["show_childrenChange"] }], expand_children: [{ type: Input, args: [{ isSignal: true, alias: "expand_children", required: false }] }], filter_on: [{ type: Input, args: [{ isSignal: true, alias: "filter_on", required: false }] }], error: [{ type: Input, args: [{ isSignal: true, alias: "error", required: false }] }], loading: [{ type: Input, args: [{ isSignal: true, alias: "loading", required: false }] }], density: [{ type: Input, args: [{ isSignal: true, alias: "density", required: false }] }], bordered: [{ type: Input, args: [{ isSignal: true, alias: "bordered", required: false }] }], group_by: [{ type: Input, args: [{ isSignal: true, alias: "group_by", required: false }] }], group_template: [{ type: Input, args: [{ isSignal: true, alias: "group_template", required: false }] }], rowClicked: [{ type: Output, args: ["rowClicked"] }], retry: [{ type: Output, args: ["retry"] }], _rows: [{ type: ViewChildren, args: ["table_row", { isSignal: true }] }], _header: [{ type: ViewChild, args: ["table_header", { isSignal: true }] }] });
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(SimpleTableComponent, { className: "SimpleTableComponent", filePath: "libs/components/src/lib/simple-table.component.ts", lineNumber: 1056 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(SimpleTableComponent, { className: "SimpleTableComponent", filePath: "libs/components/src/lib/simple-table.component.ts", lineNumber: 1068 });
 })();
 
 // libs/components/src/lib/controls/chip-list.component.ts
@@ -19875,5 +19883,5 @@ var CateringComponent = class _CateringComponent {
 export {
   CateringComponent
 };
-//# debugId=45a1b766-f922-57ef-b7d6-217fbd7be4ad
-//# sourceMappingURL=catering.component-3VEEEUDM.js.map
+//# debugId=153700cf-f903-539c-82f1-326aada804a8
+//# sourceMappingURL=catering.component-MUNHKBKQ.js.map
