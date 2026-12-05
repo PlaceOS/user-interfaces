@@ -1,7 +1,7 @@
 {
   "version": 3,
   "sources": ["explore-route-features.ts"],
-  "sourcesContent": ["\n            :host {\n                position: relative;\n                display: block;\n                width: 1.5rem;\n                height: 1.5rem;\n                pointer-events: none;\n            }\n        "],
-  "mappings": ";AACY;AACI,YAAA;AACA,WAAA;AACA,SAAA;AACA,UAAA;AACA,kBAAA;AACJ;",
+  "sourcesContent": ["\n            :host {\n                display: block;\n                width: 1.25rem;\n                height: 1.25rem;\n                pointer-events: none;\n            }\n            svg {\n                display: block;\n                width: 100%;\n                height: 100%;\n                overflow: visible;\n            }\n            circle {\n                fill: var(--secondary, #2563eb);\n                stroke: var(--base-100, #fff);\n                stroke-width: 1.5;\n            }\n            :host(.evacuation) circle {\n                fill: var(--error, #dc2626);\n            }\n            path {\n                fill: var(--base-100, #fff);\n                stroke: var(--base-100, #fff);\n                stroke-width: 0.5;\n                stroke-linejoin: round;\n            }\n        "],
+  "mappings": ";AACY;AACI,WAAA;AACA,SAAA;AACA,UAAA;AACA,kBAAA;AACJ;AACA;AACI,WAAA;AACA,SAAA;AACA,UAAA;AACA,YAAA;AACJ;AACA;AACI,QAAA,IAAA,WAAA,EAAA;AACA,UAAA,IAAA,UAAA,EAAA;AACA,gBAAA;AACJ;AACA,MAAA,CAAA,YAAA;AACI,QAAA,IAAA,OAAA,EAAA;AACJ;AACA;AACI,QAAA,IAAA,UAAA,EAAA;AACA,UAAA,IAAA,UAAA,EAAA;AACA,gBAAA;AACA,mBAAA;AACJ;",
   "names": []
 }

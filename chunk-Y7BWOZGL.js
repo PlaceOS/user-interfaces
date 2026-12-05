@@ -1,6 +1,6 @@
 import {
   LocaleService
-} from "./chunk-CGQ4DGKO.js";
+} from "./chunk-YGM22ILK.js";
 import {
   Pipe,
   inject,
@@ -39,4 +39,4 @@ export {
   TranslatePipe
 };
 //# debugId=e40f8122-b041-5a0d-9274-6184c0e6c469
-//# sourceMappingURL=chunk-GIE2BED4.js.map
+//# sourceMappingURL=chunk-Y7BWOZGL.js.map
