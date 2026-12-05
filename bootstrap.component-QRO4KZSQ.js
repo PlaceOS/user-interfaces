@@ -14,7 +14,7 @@ import {
 } from "./chunk-Q6VC7P5O.js";
 import {
   RemoteSetupService
-} from "./chunk-IQOXS4OC.js";
+} from "./chunk-6NG7DKMG.js";
 import {
   AnnounceDirective
 } from "./chunk-F6LUCGIY.js";
@@ -27,11 +27,11 @@ import {
 } from "./chunk-UZW5PKLA.js";
 import {
   OrganisationService
-} from "./chunk-ZGGBFIWD.js";
+} from "./chunk-YDOMYMVL.js";
 import {
   Space,
   VERSION
-} from "./chunk-67DCF4N3.js";
+} from "./chunk-LUEF7SOF.js";
 import {
   orThrowPage,
   systems_exports
@@ -2323,4 +2323,4 @@ export {
   BootstrapComponent
 };
 //# debugId=ad9fcd36-4884-53b7-9bb8-93c70997d498
-//# sourceMappingURL=bootstrap.component-DB3CQPEN.js.map
+//# sourceMappingURL=bootstrap.component-QRO4KZSQ.js.map
