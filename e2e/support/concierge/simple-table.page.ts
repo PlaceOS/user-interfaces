@@ -18,12 +18,14 @@
  * Since 9c4a026cb7 (2026-10) each row is wrapped in a `[role=row]` element
  * (`[table-header]` for the header, `[table-row]` per data row) with its cells
  * as `[role=cell]`. `readTable` reads that layout, and still reads the flat one.
- * The bulk selection checkbox cell is marked `[row-selector]` and is skipped,
- * because the header cells read here do not include it.
+ * The bulk selection checkbox cell is marked `[row-selector]` and the row
+ * details button cell is marked `[row-expander]`. Both are skipped, because
+ * the header cells read here do not include them. Columns that collapse into
+ * the row details on a narrow table are not cells, so they are not read.
  *
- * One quirk the ids do not fix: two different columns share `id="column-date"`
- * (Date and Period). `columnIndex` returns the FIRST match, which is Date;
- * anything needing Period should ask by index.
+ * One quirk the ids do not fix: a listing can have two columns with the same
+ * key, so two headers share an id such as `id="column-date"`. `columnIndex`
+ * returns the FIRST match; anything needing the second should ask by index.
  *
  * ## Why rows are read in one page evaluation
  *
@@ -94,7 +96,7 @@ export async function readTable(
                     (
                         Array.from(
                             row.querySelectorAll(
-                                ':scope > [role=cell]:not([row-selector])',
+                                ':scope > [role=cell]:not([row-selector]):not([row-expander])',
                             ),
                         ) as HTMLElement[]
                     ).map(text),
@@ -315,7 +317,9 @@ export async function rowCell(
         return table
             .locator(':scope > [table-row]')
             .nth(row)
-            .locator(':scope > [role=cell]:not([row-selector])')
+            .locator(
+                ':scope > [role=cell]:not([row-selector]):not([row-expander])',
+            )
             .nth(column);
     }
     return table.locator(':scope > *:not([header])').nth(row * width + column);

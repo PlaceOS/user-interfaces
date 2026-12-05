@@ -95,62 +95,84 @@ const USAGE_LISTS = {
                         [inline]="true"
                     />
                 </div>
-                <simple-table
-                    class="block w-full text-sm"
-                    [data]="day_list()"
-                    [columns]="[
-                        {
-                            key: 'date',
-                            name: 'FORM.DATE' | translate,
-                            content: date_template,
-                        },
-                        {
-                            key: 'approved',
-                            name: 'APP.CONCIERGE.REPORTS_APPROVED' | translate,
-                        },
-                        {
-                            key: 'count',
-                            name:
-                                'APP.CONCIERGE.REPORTS_TOTAL_REQUESTS'
-                                | translate,
-                        },
-                        {
-                            key: 'cancelled',
-                            name: 'Rejected',
-                            content: booking_percent_template,
-                        },
-                        {
-                            key: 'deleted',
-                            name: 'Cancelled',
-                            content: booking_percent_template,
-                        },
-                        {
-                            key: 'utilisation',
-                            name:
-                                'APP.CONCIERGE.REPORTS_UTILISATION' | translate,
-                            content: percent_template,
-                        },
-                    ]"
-                    [sortable]="true"
-                    [page_size]="print() ? 0 : 10"
-                    [empty_message]="
-                        'APP.CONCIERGE.REPORTS_DAILY_EMPTY' | translate
-                    "
-                ></simple-table>
+                <!-- The card border frames the table. Wide tables scroll here. -->
+                <div class="overflow-x-auto">
+                    <simple-table
+                        class="text-sm"
+                        [bordered]="false"
+                        [wrap]="true"
+                        [data]="day_list()"
+                        [columns]="[
+                            {
+                                key: 'date',
+                                name: 'FORM.DATE' | translate,
+                                content: date_template,
+                                size: 'minmax(6.5rem, auto)',
+                                sticky: 'start',
+                            },
+                            {
+                                key: 'approved',
+                                name:
+                                    'APP.CONCIERGE.REPORTS_APPROVED'
+                                    | translate,
+                                size: 'minmax(5rem, auto)',
+                                align: 'end',
+                            },
+                            {
+                                key: 'count',
+                                name:
+                                    'APP.CONCIERGE.REPORTS_TOTAL_REQUESTS'
+                                    | translate,
+                                size: 'minmax(5rem, auto)',
+                                align: 'end',
+                            },
+                            {
+                                key: 'cancelled',
+                                name: 'Rejected',
+                                content: booking_percent_template,
+                                size: 'minmax(5rem, auto)',
+                                align: 'end',
+                            },
+                            {
+                                key: 'deleted',
+                                name: 'Cancelled',
+                                content: booking_percent_template,
+                                size: 'minmax(5rem, auto)',
+                                align: 'end',
+                            },
+                            {
+                                key: 'utilisation',
+                                name:
+                                    'APP.CONCIERGE.REPORTS_UTILISATION'
+                                    | translate,
+                                content: percent_template,
+                                size: 'minmax(5rem, auto)',
+                                align: 'end',
+                            },
+                        ]"
+                        [sortable]="true"
+                        [page_size]="print() ? 0 : 10"
+                        [empty_message]="
+                            'APP.CONCIERGE.REPORTS_DAILY_EMPTY' | translate
+                        "
+                    ></simple-table>
+                </div>
                 <ng-template #date_template let-data="data">
-                    <div class="p-4">{{ data | date: 'mediumDate' }}</div>
+                    <span class="min-w-0 px-3 wrap-break-word tabular-nums">
+                        {{ data | date: 'mediumDate' }}
+                    </span>
                 </ng-template>
                 <ng-template #percent_template let-data="data">
-                    <div class="p-4">{{ data || '0' }}%</div>
+                    <span class="px-3">{{ data || '0' }}%</span>
                 </ng-template>
                 <ng-template
                     #booking_percent_template
                     let-data="data"
                     let-row="row"
                 >
-                    <div class="p-4">
+                    <span class="px-3">
                         {{ formatPercent(data, row.count) }}
-                    </div>
+                    </span>
                 </ng-template>
             </div>
         </div>

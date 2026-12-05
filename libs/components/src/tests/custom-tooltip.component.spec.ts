@@ -279,6 +279,26 @@ describe('CustomTooltipComponent', () => {
         expect(spectator.directive.open).not.toHaveBeenCalled();
     });
 
+    it('should open a hover tooltip on a tap when tap is set', async () => {
+        spectator = createDirective(
+            '<button customTooltip [content]="content" [hover]="true" [tap]="true"></button>',
+            { hostProps: { content: 'Test HTML' } },
+        );
+        overlay_container = spectator.inject(OverlayContainer);
+        spectator
+            .query('button')
+            .dispatchEvent(new Event('touchend', { bubbles: true }));
+        await settle();
+        const element = overlay_container.getContainerElement();
+        expect(element).toContainText('Test HTML');
+
+        // A click on the host keeps it open, a click outside closes it
+        spectator.click('button');
+        expect(element).toContainText('Test HTML');
+        document.body.click();
+        expect(element).not.toContainText('Test HTML');
+    });
+
     it('should inject data into components', () => {
         spectator = createDirective(
             `<div customTooltip [content]="content" [data]="data"></div>`,

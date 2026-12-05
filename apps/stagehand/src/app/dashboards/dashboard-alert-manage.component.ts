@@ -202,60 +202,73 @@ export type AlertType = 'threshold' | 'status' | 'custom';
                             </button>
                         </div>
                         <section aria-labelledby="alert-conditions-label">
-                            <simple-table
-                                class="mb-4 block w-full text-sm sm:min-w-lg"
-                                [data]="model().conditions?.comparisons || []"
-                                [columns]="[
-                                    {
-                                        key: 'operator',
-                                        name:
-                                            'TRIGGERS.FIELD_VAR_COMPARE'
-                                            | translate,
-                                        content: comparison_template,
-                                    },
-                                    {
-                                        key: 'actions',
-                                        name: ' ',
-                                        size: '6rem',
-                                        sortable: false,
-                                        content: actions_template,
-                                    },
-                                ]"
-                                [sortable]="true"
-                                [empty_message]="
-                                    'TRIGGERS.CONDITION_COMPARE_EMPTY'
-                                        | translate
-                                "
-                            ></simple-table>
+                            <!-- The frame holds the table, and wide conditions scroll here -->
+                            <div
+                                class="border-base-200 mb-4 overflow-x-auto rounded-lg border"
+                            >
+                                <simple-table
+                                    class="text-sm"
+                                    [bordered]="false"
+                                    [data]="
+                                        model().conditions?.comparisons || []
+                                    "
+                                    [columns]="[
+                                        {
+                                            key: 'operator',
+                                            name:
+                                                'TRIGGERS.FIELD_VAR_COMPARE'
+                                                | translate,
+                                            content: comparison_template,
+                                            size: 'minmax(16rem, auto)',
+                                            sticky: 'start',
+                                        },
+                                        {
+                                            key: 'actions',
+                                            name: ' ',
+                                            size: '5.5rem',
+                                            sortable: false,
+                                            content: actions_template,
+                                            sticky: 'end',
+                                        },
+                                    ]"
+                                    [sortable]="true"
+                                    [empty_message]="
+                                        'TRIGGERS.CONDITION_COMPARE_EMPTY'
+                                            | translate
+                                    "
+                                ></simple-table>
+                            </div>
+                            <!-- Left value, operator and right value on one line. The full text shows on hover. -->
                             <ng-template #comparison_template let-row="row">
+                                @let left = row.left | json;
+                                @let right = row.right | json;
                                 <div
-                                    class="mono flex items-center space-x-4 p-4 text-xs"
+                                    class="mono flex min-w-0 items-center gap-2 px-3 text-xs"
+                                    [title]="
+                                        left + ' ' + row.operator + ' ' + right
+                                    "
                                 >
-                                    <!-- Wraps so long values fit narrow screens -->
-                                    <pre
-                                        class="min-w-0 break-all whitespace-pre-wrap"
-                                        >{{ row.left | json }}</pre
-                                    >
+                                    <span class="min-w-0 truncate">{{
+                                        left
+                                    }}</span>
                                     <code
-                                        class="bg-success text-success-content"
+                                        class="bg-success text-success-content shrink-0"
                                     >
                                         {{ row.operator }}
                                     </code>
-                                    <pre
-                                        class="min-w-0 break-all whitespace-pre-wrap"
-                                        >{{ row.right | json }}</pre
-                                    >
+                                    <span class="min-w-0 truncate">{{
+                                        right
+                                    }}</span>
                                 </div>
                             </ng-template>
                             <ng-template #actions_template let-row="row">
-                                <div
-                                    class="mx-auto flex items-center space-x-2 p-2"
-                                >
+                                <div row-actions>
                                     <button
                                         icon
                                         default
                                         type="button"
                                         ripple
+                                        class="text-[0.8rem]"
                                         [disabled]="!template_system()"
                                         [attr.aria-label]="
                                             'Edit condition ' + row.operator
@@ -263,7 +276,7 @@ export type AlertType = 'threshold' | 'status' | 'custom';
                                         appTooltip="Edit Condition"
                                         (click)="editCondition(row)"
                                     >
-                                        <icon>edit</icon>
+                                        <icon class="text-[1.5em]">edit</icon>
                                     </button>
                                     <button
                                         icon
@@ -271,13 +284,14 @@ export type AlertType = 'threshold' | 'status' | 'custom';
                                         error
                                         type="button"
                                         ripple
+                                        class="text-[0.8rem]"
                                         [attr.aria-label]="
                                             'Remove condition ' + row.operator
                                         "
                                         appTooltip="Remove Condition"
                                         (click)="removeCondition(row)"
                                     >
-                                        <icon>delete</icon>
+                                        <icon class="text-[1.5em]">delete</icon>
                                     </button>
                                 </div>
                             </ng-template>

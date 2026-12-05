@@ -16,7 +16,7 @@ import { DashboardsService } from './dashboards.service';
 @Component({
     selector: `stagehand-dashboard-list`,
     template: `
-        <div class="p-4">
+        <div class="flex h-full min-w-0 flex-col p-4">
             <!-- Hidden bar keeps its space, so hide it from assistive technology too -->
             <app-progress-bar
                 class="w-full"
@@ -24,77 +24,94 @@ import { DashboardsService } from './dashboards.service';
                 [class.opacity-0]="loading().length <= 0"
                 [attr.aria-hidden]="loading().length <= 0 ? 'true' : null"
             />
+            <!-- The table fills the page and scrolls itself, so the header and
+                 pinned columns stick. Columns fold into the row details until
+                 the rest fit, so it does not scroll sideways. -->
             <simple-table
-                class="bg-base-100 block lg:min-w-3xl"
+                class="bg-base-100 min-h-0 flex-1 text-sm"
+                [fill]="true"
                 [data]="dashboards()"
                 [filter]="search_term()"
                 [columns]="[
                     {
                         key: 'name',
                         name: 'Name',
-                        size: below_md() ? undefined : '12rem',
+                        size: 'minmax(10rem, 1fr)',
+                        sticky: 'start',
                     },
                     {
                         key: 'description',
                         name: 'COMMON.DESCRIPTION' | translate,
-                        content: description_template,
-                        show: !below_md(),
+                        size: 'minmax(12rem, 2fr)',
+                        priority: 2,
                     },
                     {
                         key: 'enabled',
                         name: 'Enabled',
                         content: status_template,
                         size: '6rem',
-                        show: !below_sm(),
+                        priority: 1,
                     },
                     {
                         key: 'actions',
                         name: ' ',
                         content: actions_template,
                         sortable: false,
-                        size: below_sm() ? '6.5rem' : '12.5rem',
+                        size: below_sm() ? '3rem' : '7.75rem',
+                        sticky: 'end',
                     },
                 ]"
-                [child_template]="child_template"
                 [show_children]="show_children()"
+                (show_childrenChange)="onExpand($event)"
+                [expand_children]="true"
+                [child_template]="child_template"
                 [sortable]="true"
                 empty_message="No dashboards have been created"
             />
+            <!-- Alerts of a dashboard. The left padding skips the row expander,
+                 so the columns line up with the dashboard columns. The alert
+                 columns fold like the dashboard columns. Then the alert rows
+                 have their own expander in place of the padding. The alert
+                 columns are not pinned, as pinned cells hide the tint. -->
             <ng-template #child_template let-dash="row">
                 <div
                     animate.enter="stagehand-fade-in"
                     class="bg-info-light absolute inset-0 z-0 opacity-30"
                 ></div>
                 <simple-table
+                    #alerts
                     animate.enter="stagehand-drop-in"
-                    class="block lg:min-w-3xl"
+                    class="block"
+                    [class.pl-8]="!alerts.expandable()"
+                    [bordered]="false"
                     [data]="alert_map()?.[dash.id] || []"
+                    [loading]="alerts_loading().includes(dash.id)"
                     [filter]="search_term()"
                     [columns]="[
                         {
                             key: 'name',
                             name: 'Name',
-                            size: below_md() ? undefined : '12rem',
+                            size: 'minmax(10rem, 1fr)',
                         },
                         {
                             key: 'description',
                             name: 'COMMON.DESCRIPTION' | translate,
-                            content: description_template,
-                            show: !below_md(),
+                            size: 'minmax(12rem, 2fr)',
+                            priority: 2,
                         },
                         {
                             key: 'enabled',
                             name: 'Enabled',
                             content: status_template,
                             size: '6rem',
-                            show: !below_sm(),
+                            priority: 1,
                         },
                         {
                             key: 'actions',
                             name: ' ',
                             content: alert_actions_template,
                             sortable: false,
-                            size: below_sm() ? '6.5rem' : '11.625rem',
+                            size: below_sm() ? '5.5rem' : '7.75rem',
                         },
                     ]"
                     [show_header]="false"
@@ -102,11 +119,12 @@ import { DashboardsService } from './dashboards.service';
                     empty_message="No alerts have been created"
                 />
                 <ng-template #alert_actions_template let-alert="row">
-                    <div class="flex justify-end space-x-2 p-2">
+                    <div row-actions>
                         <a
                             icon
                             default
                             ripple
+                            class="text-[0.8rem]"
                             [routerLink]="[
                                 '/dashboards',
                                 dash.id,
@@ -120,7 +138,7 @@ import { DashboardsService } from './dashboards.service';
                                     | translate
                             "
                         >
-                            <icon>edit</icon>
+                            <icon class="text-[1.5em]">edit</icon>
                         </a>
                         <button
                             icon
@@ -128,6 +146,7 @@ import { DashboardsService } from './dashboards.service';
                             error
                             type="button"
                             ripple
+                            class="text-[0.8rem]"
                             (click)="removeAlert(alert)"
                             [attr.aria-label]="'Remove alert ' + alert.name"
                             [appTooltip]="
@@ -135,25 +154,26 @@ import { DashboardsService } from './dashboards.service';
                                     | translate
                             "
                         >
-                            <icon>delete</icon>
+                            <icon class="text-[1.5em]">delete</icon>
                         </button>
                     </div>
                 </ng-template>
             </ng-template>
             <ng-template #status_template let-enabled="data">
-                @if (enabled) {
-                    <div
-                        class="bg-success text-success-content mx-auto flex h-8 w-8 items-center justify-center rounded-sm text-2xl"
+                <span class="min-w-0 px-3">
+                    <span
+                        status-chip
+                        [style.--chip]="
+                            enabled ? 'var(--success)' : 'var(--base-content)'
+                        "
                     >
-                        <icon [label]="'COMMON.YES' | translate">done</icon>
-                    </div>
-                }
-            </ng-template>
-            <ng-template #description_template let-desc="data">
-                <div class="px-4 py-2 text-xs">{{ desc }}</div>
+                        <span dot aria-hidden="true"></span>
+                        {{ (enabled ? 'COMMON.YES' : 'COMMON.NO') | translate }}
+                    </span>
+                </span>
             </ng-template>
             <ng-template #actions_template let-dashboard="row">
-                <div class="flex justify-end space-x-2 p-2">
+                <div row-actions>
                     <!-- Phones keep room for the name: the actions go in a menu -->
                     @if (below_sm()) {
                         <button
@@ -161,12 +181,13 @@ import { DashboardsService } from './dashboards.service';
                             default
                             type="button"
                             ripple
+                            class="text-[0.8rem]"
                             [attr.aria-label]="
                                 'Open actions for dashboard ' + dashboard.name
                             "
                             [cdkMenuTriggerFor]="dashboard_menu"
                         >
-                            <icon>more_vert</icon>
+                            <icon class="text-[1.5em]">more_vert</icon>
                         </button>
                         <ng-template #dashboard_menu
                             ><div cdkMenu>
@@ -238,6 +259,7 @@ import { DashboardsService } from './dashboards.service';
                             icon
                             default
                             ripple
+                            class="text-[0.8rem]"
                             [routerLink]="[
                                 '/dashboards',
                                 dashboard.id,
@@ -251,12 +273,13 @@ import { DashboardsService } from './dashboards.service';
                                 'APP.STAGEHAND.DASHBOARD_ALERTS_ADD' | translate
                             "
                         >
-                            <icon>add_alert</icon>
+                            <icon class="text-[1.5em]">add_alert</icon>
                         </a>
                         <a
                             icon
                             default
                             ripple
+                            class="text-[0.8rem]"
                             [routerLink]="[
                                 '/dashboards',
                                 'manage',
@@ -269,7 +292,7 @@ import { DashboardsService } from './dashboards.service';
                                 'APP.STAGEHAND.DASHBOARD_EDIT' | translate
                             "
                         >
-                            <icon>edit</icon>
+                            <icon class="text-[1.5em]">edit</icon>
                         </a>
                         <button
                             icon
@@ -277,6 +300,7 @@ import { DashboardsService } from './dashboards.service';
                             error
                             type="button"
                             ripple
+                            class="text-[0.8rem]"
                             (click)="remove(dashboard)"
                             [attr.aria-label]="
                                 'Remove dashboard ' + dashboard.name
@@ -285,41 +309,21 @@ import { DashboardsService } from './dashboards.service';
                                 'APP.STAGEHAND.DASHBOARD_REMOVE' | translate
                             "
                         >
-                            <icon>delete</icon>
+                            <icon class="text-[1.5em]">delete</icon>
                         </button>
                     }
-                    <button
-                        icon
-                        default
-                        type="button"
-                        ripple
-                        (click)="toggleChildren(dashboard)"
-                        [attr.aria-expanded]="!!show_children()?.[dashboard.id]"
-                        [attr.aria-label]="
-                            (show_children()?.[dashboard.id]
-                                ? 'Hide'
-                                : 'Show') +
-                            ' alerts for dashboard ' +
-                            dashboard.name
-                        "
-                        [appTooltip]="
-                            (show_children()?.[dashboard.id]
-                                ? 'APP.STAGEHAND.DASHBOARD_ALERTS_CLOSE'
-                                : 'APP.STAGEHAND.DASHBOARD_ALERTS_OPEN'
-                            ) | translate
-                        "
-                    >
-                        <icon>{{
-                            show_children()?.[dashboard.id]
-                                ? 'keyboard_arrow_up'
-                                : 'keyboard_arrow_down'
-                        }}</icon>
-                    </button>
                 </div>
             </ng-template>
         </div>
     `,
-    styles: [],
+    styles: [
+        `
+            :host {
+                display: block;
+                height: 100%;
+            }
+        `,
+    ],
     imports: [
         SimpleTableComponent,
         TranslatePipe,
@@ -335,13 +339,14 @@ import { DashboardsService } from './dashboards.service';
 export class DashboardListComponent implements OnInit {
     private _service = inject(DashboardsService);
     private _router = inject(Router);
-    /** Narrow screens hide the description and enabled columns, and phones put the actions in a menu */
+    /** Phones put the dashboard actions in a menu */
     public readonly below_sm = widthBelow('sm');
-    public readonly below_md = widthBelow('md');
     public readonly dashboards = this._service.dashboard_list;
     public readonly alert_map = this._service.dashboard_alert_map;
     public readonly search_term = signal('');
     public readonly show_children = signal<Record<string, boolean>>({});
+    /** IDs of the dashboards whose alerts are loading, once per load */
+    public readonly alerts_loading = signal<string[]>([]);
     public readonly loading = this._service.loading;
 
     public readonly remove = (d) => this._service.removeDashboard(d);
@@ -356,9 +361,34 @@ export class DashboardListComponent implements OnInit {
         this._router.navigate(route);
     }
 
+    /** Handles the table's row expander: finds the row it toggled */
+    public onExpand(shown: Record<string, boolean>) {
+        const open = this.show_children();
+        const id = Object.keys(shown).find(
+            (key) => !!shown[key] !== !!open[key],
+        );
+        const dashboard = this.dashboards().find((_) => _.id === id);
+        if (dashboard) this.toggleChildren(dashboard);
+    }
+
+    /**
+     * Shows the alerts of one dashboard, and hides the others. The row opens
+     * at once, so its folded columns show while the alerts load.
+     */
     public async toggleChildren(dashboard: AlertDashboard) {
-        const state = this.show_children()[dashboard.id];
-        if (!state) await this._service.loadDashboardAlerts(dashboard.id);
-        this.show_children.set({ [dashboard.id]: !state });
+        const id = dashboard.id;
+        const state = this.show_children()[id];
+        this.show_children.set({ [id]: !state });
+        if (state) return;
+        this.alerts_loading.update((list) => [...list, id]);
+        try {
+            await this._service.loadDashboardAlerts(id);
+        } finally {
+            // Remove only this load, as a reopened row can load the same ID again
+            this.alerts_loading.update((list) => {
+                const index = list.indexOf(id);
+                return list.filter((_, i) => i !== index);
+            });
+        }
     }
 }

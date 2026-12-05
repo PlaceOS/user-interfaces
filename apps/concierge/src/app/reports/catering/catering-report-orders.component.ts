@@ -66,42 +66,60 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                     [inline]="true"
                 />
             </div>
-            <simple-table
-                class="block w-full text-sm"
-                [data]="orders()"
-                [columns]="[
-                    {
-                        key: 'deliver_at',
-                        name: 'APP.CONCIERGE.ASSETS_REQUESTS_TIME' | translate,
-                        content: date_template,
-                    },
-                    {
-                        key: 'item_count',
-                        name:
-                            'APP.CONCIERGE.REPORTS_CATERING_ITEMS' | translate,
-                    },
-                    {
-                        key: 'total_cost',
-                        name: 'CATERING.TOTAL_COST' | translate,
-                        content: cost_template,
-                    },
-                ]"
-                [sortable]="true"
-                [page_size]="print() ? 0 : 10"
-                [empty_message]="
-                    'APP.CONCIERGE.REPORTS_CATERING_ORDERS_EMPTY' | translate
-                "
-            ></simple-table>
-
+            <!-- The card border frames the table. Wide tables scroll here. -->
+            <div class="overflow-x-auto">
+                <simple-table
+                    class="text-sm"
+                    [bordered]="false"
+                    [wrap]="true"
+                    [data]="orders()"
+                    [columns]="[
+                        {
+                            key: 'deliver_at',
+                            name:
+                                'APP.CONCIERGE.ASSETS_REQUESTS_TIME'
+                                | translate,
+                            content: date_template,
+                            size: 'minmax(9rem, auto)',
+                            sticky: 'start',
+                        },
+                        {
+                            key: 'item_count',
+                            name:
+                                'APP.CONCIERGE.REPORTS_CATERING_ITEMS'
+                                | translate,
+                            size: 'minmax(5rem, auto)',
+                            align: 'end',
+                        },
+                        {
+                            key: 'total_cost',
+                            name: 'CATERING.TOTAL_COST' | translate,
+                            content: cost_template,
+                            size: 'minmax(5rem, auto)',
+                            align: 'end',
+                        },
+                    ]"
+                    [sortable]="true"
+                    [page_size]="print() ? 0 : 10"
+                    [empty_message]="
+                        'APP.CONCIERGE.REPORTS_CATERING_ORDERS_EMPTY'
+                            | translate
+                    "
+                ></simple-table>
+            </div>
+            <!-- Date and time go onto two lines when the column is narrow -->
             <ng-template #date_template let-data="data">
-                <div class="p-4">
-                    {{ data | date }} at {{ data | date: time_format }}
-                </div>
+                <span
+                    class="flex min-w-0 flex-wrap items-baseline gap-x-2 px-3 tabular-nums"
+                >
+                    <span class="whitespace-nowrap">{{ data | date }}</span>
+                    <span class="whitespace-nowrap">
+                        at {{ data | date: time_format }}
+                    </span>
+                </span>
             </ng-template>
             <ng-template #cost_template let-data="data">
-                <div class="p-4">
-                    {{ data / 100 | currency: code }}
-                </div>
+                <span class="px-3">{{ data / 100 | currency: code }}</span>
             </ng-template>
         </div>
     `,

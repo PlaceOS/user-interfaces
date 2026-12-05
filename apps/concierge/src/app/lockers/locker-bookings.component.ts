@@ -24,56 +24,68 @@ import { LockerStateService } from './locker-state.service';
 @Component({
     selector: 'locker-bookings',
     template: `
-        <div class="w-fit min-w-full px-8 pt-4 pb-4">
+        <!-- The table fills the page and scrolls itself. Columns fold into
+             the row details until the rest fit, so it does not scroll sideways. -->
+        <div class="h-full w-full px-8 pt-4 pb-4">
             <simple-table
                 [error]="load_error()"
                 [loading]="bookings_loading()"
                 (retry)="retryLoad()"
                 [selectable]="bulk_actions()"
                 [row_key]="rowKey"
-                [can_select]="canSelect"
+                [can_select]="canChangeBooking"
                 [(selected)]="selected"
-                class="block min-w-6xl text-sm"
+                class="text-sm"
+                density="comfortable"
+                [fill]="true"
                 [data]="bookings()"
                 [columns]="[
                     {
                         key: 'date',
-                        name: 'FORM.DATE' | translate,
-                        content: date_template,
-                        size: '4rem',
-                    },
-                    {
-                        key: 'date',
-                        name: 'FORM.PERIOD' | translate,
+                        name: 'COMMON.TIME' | translate,
                         content: period_template,
-                        size: '9rem',
+                        size: '9.5rem',
+                        sticky: 'start',
                     },
                     {
                         key: 'user_name',
                         name: 'COMMON.PERSON' | translate,
                         content: user_template,
+                        size: 'minmax(12rem, 1.6fr)',
+                        priority: 1,
                     },
-                    { key: 'group', name: 'COMMON.GROUP' | translate },
+                    {
+                        key: 'group',
+                        name: 'COMMON.GROUP' | translate,
+                        size: 'minmax(7rem, 1fr)',
+                        priority: 4,
+                    },
                     {
                         key: 'asset_name',
                         name: 'RESOURCE.LOCKER' | translate,
                         content: locker_template,
+                        size: 'minmax(7rem, 1fr)',
+                        priority: 2,
                     },
                     {
                         key: 'approver_name',
                         name: 'APP.CONCIERGE.APPROVER' | translate,
+                        size: 'minmax(8rem, 1fr)',
+                        priority: 5,
                     },
                     {
                         key: 'status',
                         name: 'COMMON.STATUS' | translate,
                         content: status_template,
-                        size: '11rem',
+                        size: '7.5rem',
+                        priority: 3,
                     },
                     {
                         key: 'payment',
                         name: 'PAYMENTS.PAYMENT' | translate,
                         content: payment_template,
                         size: '6rem',
+                        priority: 6,
                         sortable: false,
                         show: payments_enabled(),
                     },
@@ -86,126 +98,83 @@ import { LockerStateService } from './locker-state.service';
                         : 'APP.CONCIERGE.LOCKERS_BOOK_EMPTY'
                     ) | translate
                 "
-            ></simple-table>
+            >
+                <!-- Load the next page when the end of the list scrolls into
+                     view. It is inside the table because the table scrolls.
+                     A new sentinel renders after each load, so a short list
+                     keeps loading until it fills the view. -->
+                @if (loading_more()) {
+                    <div class="flex w-full justify-center p-4">
+                        <app-spinner diameter="32" />
+                    </div>
+                } @else if (!bookings_loading() && has_more_pages()) {
+                    <div
+                        viewport-only
+                        root_margin="400px"
+                        aria-hidden="true"
+                        class="h-px w-full"
+                        (visibleChange)="$event && loadMore()"
+                    ></div>
+                }
+            </simple-table>
             <ng-template #payment_template let-row="row">
                 <booking-payment
-                    class="block px-4"
+                    class="block px-3"
                     [payment_id]="row.extension_data?.payment_id"
                     [reference]="{ type: 'booking', id: row.id }"
                 ></booking-payment>
             </ng-template>
-            <ng-template #date_template let-date="data">
-                <div
-                    class="flex w-full flex-col items-center justify-center py-2"
-                >
-                    <div class="opacity-70">{{ date | date: 'MMM' }}</div>
-                    <div class="text-xl">{{ date | date: 'dd' }}</div>
-                </div>
-            </ng-template>
             <ng-template #period_template let-row="row">
-                <div class="p-2">
-                    @if (
-                        row.status !== 'declined' &&
-                        !row.deleted &&
-                        row.status !== 'ended'
-                    ) {
-                        <div class="p-2">
-                            @if (!(row.all_day || row.duration > 12 * 60)) {
-                                {{ row.date | date: time_format }} &ndash;
-                                {{ row.date_end | date: time_format }}
-                            }
-                            @if (row.all_day || row.duration > 12 * 60) {
-                                {{ 'COMMON.ALL_DAY' | translate }}
-                            }
-                        </div>
-                    }
-                    @if (
-                        row.status === 'declined' ||
-                        row.deleted ||
-                        row.status === 'ended'
-                    ) {
-                        <div
-                            class="bg-error rounded-3xl px-4 py-2 text-xs text-white"
-                        >
-                            {{
-                                (row.deleted
-                                    ? 'APP.CONCIERGE.BOOKING_DELETED'
-                                    : row.status === 'ended'
-                                      ? 'APP.CONCIERGE.BOOKING_ENDED'
-                                      : 'APP.CONCIERGE.BOOKING_EXPIRED'
-                                ) | translate
-                            }}
-                        </div>
+                <div class="px-3 py-1 whitespace-nowrap tabular-nums">
+                    @if (!row.all_day && row.duration <= 12 * 60) {
+                        {{ row.date | date: time_format }}&ndash;{{
+                            row.date_end | date: time_format
+                        }}
+                    } @else {
+                        {{ 'COMMON.ALL_DAY' | translate }}
                     }
                 </div>
             </ng-template>
             <ng-template #locker_template let-row="row">
-                <div class="p-4">
-                    {{ lockerName(row) }}
-                </div>
+                <div class="truncate px-3 py-1">{{ lockerName(row) }}</div>
             </ng-template>
+            <!-- Name and email on one line. The email cuts off first. -->
             <ng-template #user_template let-row="row">
-                <div class="flex flex-col justify-center px-4 py-2">
-                    <div class="select-all">
+                <div class="flex min-w-0 items-baseline gap-2 px-3 py-1">
+                    <span class="truncate select-all">
                         {{
                             row.user_name ||
                                 row.user_email ||
                                 row.booked_by_name ||
                                 row.booked_by_email
                         }}
-                    </div>
+                    </span>
                     @if (row.user_name) {
-                        <div class="text-xs opacity-70 select-all">
+                        <span
+                            class="min-w-0 flex-1 truncate text-xs opacity-60 select-all"
+                            [title]="row.user_email"
+                        >
                             {{ row.user_email }}
-                        </div>
+                        </span>
                     }
                 </div>
             </ng-template>
             <ng-template #status_template let-row="row">
+                @let chip = statusChip(row);
                 <div class="px-2">
                     <button
-                        ripple
-                        class="bg-warning text-warning-content h-10 w-30 rounded-3xl border-none"
+                        type="button"
+                        status-chip
+                        [style.--chip]="chip.color"
                         [pulseOnChange]="row?.status"
-                        [class.text-success-content!]="
-                            row?.status === 'approved' && !row.deleted
-                        "
-                        [class.bg-success!]="
-                            row?.status === 'approved' && !row.deleted
-                        "
-                        [class.text-neutral-content!]="row.deleted"
-                        [class.bg-neutral!]="row.deleted"
-                        [class.text-error-content!]="
-                            row?.status === 'declined' && !row.deleted
-                        "
-                        [class.bg-error!]="
-                            row?.status === 'declined' && !row.deleted
-                        "
-                        [class.text-neutral-content!]="row?.status === 'ended'"
-                        [class.bg-neutral!]="row?.status === 'ended'"
-                        [class.opacity-30]="row?.status === 'ended'"
                         [cdkMenuTriggerFor]="menu"
-                        [disabled]="row?.status === 'ended' || row.deleted"
+                        [disabled]="!canChangeBooking(row)"
                     >
-                        <div class="flex items-center space-x-2 pr-2 pl-4">
-                            <div class="flex-1 text-left">
-                                {{
-                                    (row.deleted
-                                        ? 'APP.CONCIERGE.BOOKING_STATUS_DELETED'
-                                        : row?.status === 'ended'
-                                          ? 'APP.CONCIERGE.BOOKING_STATUS_ENDED'
-                                          : row?.status === 'approved'
-                                            ? 'APP.CONCIERGE.BOOKING_STATUS_APPROVED'
-                                            : row?.status === 'declined'
-                                              ? 'APP.CONCIERGE.BOOKING_STATUS_DECLINED'
-                                              : 'APP.CONCIERGE.BOOKING_STATUS_PENDING'
-                                    ) | translate
-                                }}
-                            </div>
-                            @if (!(row?.status === 'ended' || row.deleted)) {
-                                <icon class="text-2xl"> arrow_drop_down </icon>
-                            }
-                        </div>
+                        <span dot aria-hidden="true"></span>
+                        {{ chip.label | translate }}
+                        @if (canChangeBooking(row)) {
+                            <icon chevron aria-hidden="true">expand_more</icon>
+                        }
                     </button>
                 </div>
                 <ng-template #menu
@@ -238,15 +207,13 @@ import { LockerStateService } from './locker-state.service';
             <ng-template #option_template let-data="data" let-row="row">
                 <div class="px-2">
                     <button
-                        ripple
-                        class="bg-warning text-warning-content h-10 w-24 rounded-3xl border-none"
+                        type="button"
+                        status-chip
+                        [style.--chip]="
+                            data ? 'var(--success)' : 'var(--base-content)'
+                        "
                         [pulseOnChange]="data"
                         [cdkMenuTriggerFor]="checkinMenu"
-                        [class.bg-neutral!]="!data"
-                        [class.text-neutral-content!]="!data"
-                        [class.bg-success!]="data"
-                        [class.text-success-content!]="data"
-                        [class.opacity-30]="row.status === 'ended'"
                         [disabled]="row.status === 'ended'"
                         [appTooltip]="
                             row.status === 'ended'
@@ -254,15 +221,15 @@ import { LockerStateService } from './locker-state.service';
                                 : 'Check-in or check-out locker'
                         "
                     >
-                        <div class="flex items-center space-x-2 pr-2 pl-4">
-                            <div class="flex-1 text-left">
-                                {{
-                                    (data ? 'COMMON.YES' : 'COMMON.NO')
-                                        | translate
-                                }}
-                            </div>
-                            <icon class="text-2xl"> arrow_drop_down </icon>
-                        </div>
+                        @if (data) {
+                            <icon aria-hidden="true" class="filled"
+                                >check_circle</icon
+                            >
+                        }
+                        {{ (data ? 'COMMON.YES' : 'COMMON.NO') | translate }}
+                        @if (row.status !== 'ended') {
+                            <icon chevron aria-hidden="true">expand_more</icon>
+                        }
                     </button>
                 </div>
                 <ng-template #checkinMenu
@@ -282,22 +249,6 @@ import { LockerStateService } from './locker-state.service';
                     </div></ng-template
                 >
             </ng-template>
-            <!-- Load the next page when the end of the list scrolls into view.
-                 A new sentinel renders after each load, so a short list keeps
-                 loading until it fills the view. -->
-            @if (loading_more()) {
-                <div class="flex w-full justify-center p-4">
-                    <app-spinner diameter="32" />
-                </div>
-            } @else if (!bookings_loading() && has_more_pages()) {
-                <div
-                    viewport-only
-                    root_margin="400px"
-                    aria-hidden="true"
-                    class="h-px w-full"
-                    (visibleChange)="$event && loadMore()"
-                ></div>
-            }
         </div>
         <booking-approval-bar
             [count]="selected().length"
@@ -356,9 +307,45 @@ export class LockerBookingsComponent {
         );
     }
     public readonly rowKey = bookingRowKey;
-    public readonly canSelect = (
+    /** Whether a booking can still be approved, declined or selected */
+    public readonly canChangeBooking = (
         row: BookingRowKeyFields & Pick<Booking, 'status' | 'deleted'>,
     ) => row.status !== 'ended' && !row.deleted;
+
+    /** Label and colour of the status chip of a booking */
+    public statusChip(booking: Pick<Booking, 'status' | 'deleted'>): {
+        label: string;
+        color: string;
+    } {
+        if (booking.deleted) {
+            return {
+                label: 'APP.CONCIERGE.BOOKING_STATUS_DELETED',
+                color: 'var(--base-content)',
+            };
+        }
+        if (booking.status === 'ended') {
+            return {
+                label: 'APP.CONCIERGE.BOOKING_STATUS_ENDED',
+                color: 'var(--base-content)',
+            };
+        }
+        if (booking.status === 'approved') {
+            return {
+                label: 'APP.CONCIERGE.BOOKING_STATUS_APPROVED',
+                color: 'var(--success)',
+            };
+        }
+        if (booking.status === 'declined') {
+            return {
+                label: 'APP.CONCIERGE.BOOKING_STATUS_DECLINED',
+                color: 'var(--error)',
+            };
+        }
+        return {
+            label: 'APP.CONCIERGE.BOOKING_STATUS_PENDING',
+            color: 'var(--warn)',
+        };
+    }
     /** Whether rows can be selected for bulk approval */
     public readonly bulk_actions = settingSignal('bulk_actions', false);
     /** Row keys of the selected bookings */

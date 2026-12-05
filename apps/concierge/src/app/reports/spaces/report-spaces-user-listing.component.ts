@@ -68,36 +68,71 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                     [inline]="true"
                 />
             </div>
-            <simple-table
-                class="block w-full text-sm"
-                [data]="user_list()"
-                [columns]="[
-                    { key: 'name', name: 'FORM.NAME' | translate },
-                    {
-                        key: 'booking_count',
-                        name: 'RESOURCE.BOOKINGS' | translate,
-                    },
-                    {
-                        key: 'avg_attendees',
-                        name:
-                            'APP.CONCIERGE.REPORTS_AVG_BOOKING_INVITES'
-                            | translate,
-                    },
-                    {
-                        key: 'total_time',
-                        name: 'APP.CONCIERGE.REPORTS_TOTAL_TIME' | translate,
-                    },
-                    {
-                        key: 'no_shows',
-                        name: 'APP.CONCIERGE.REPORTS_NO_SHOWS' | translate,
-                    },
-                ]"
-                [sortable]="true"
-                [page_size]="print() ? 0 : 10"
-                [empty_message]="
-                    'APP.CONCIERGE.REPORTS_DAILY_EMPTY' | translate
-                "
-            ></simple-table>
+            <!-- The card border frames the table. Wide tables scroll here. -->
+            <div class="overflow-x-auto">
+                <simple-table
+                    class="text-sm"
+                    [bordered]="false"
+                    [wrap]="true"
+                    [data]="user_list()"
+                    [columns]="[
+                        {
+                            key: 'name',
+                            name: 'FORM.NAME' | translate,
+                            content: person_template,
+                            size: 'minmax(10rem, auto)',
+                            sticky: 'start',
+                        },
+                        {
+                            key: 'booking_count',
+                            name: 'RESOURCE.BOOKINGS' | translate,
+                            size: 'minmax(5rem, auto)',
+                            align: 'end',
+                        },
+                        {
+                            key: 'avg_attendees',
+                            name:
+                                'APP.CONCIERGE.REPORTS_AVG_BOOKING_INVITES'
+                                | translate,
+                            size: 'minmax(5rem, auto)',
+                            align: 'end',
+                        },
+                        {
+                            key: 'total_time',
+                            name:
+                                'APP.CONCIERGE.REPORTS_TOTAL_TIME' | translate,
+                            size: 'minmax(5rem, auto)',
+                            align: 'end',
+                        },
+                        {
+                            key: 'no_shows',
+                            name: 'APP.CONCIERGE.REPORTS_NO_SHOWS' | translate,
+                            size: 'minmax(5rem, auto)',
+                            align: 'end',
+                        },
+                    ]"
+                    [sortable]="true"
+                    [page_size]="print() ? 0 : 10"
+                    [empty_message]="
+                        'APP.CONCIERGE.REPORTS_DAILY_EMPTY' | translate
+                    "
+                ></simple-table>
+            </div>
+            <!-- Host name, then email. The email goes onto a second line when the column is narrow. The ID is the host email. -->
+            <ng-template #person_template let-row="row">
+                <div class="flex min-w-0 flex-wrap items-baseline gap-x-2 px-3">
+                    <span class="min-w-0 wrap-break-word">{{
+                        row.name || row.id
+                    }}</span>
+                    @if (row.name) {
+                        <span
+                            class="min-w-0 text-xs wrap-break-word opacity-60"
+                        >
+                            {{ row.id }}
+                        </span>
+                    }
+                </div>
+            </ng-template>
         </div>
     `,
     styles: [``],

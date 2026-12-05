@@ -173,20 +173,31 @@ import { AssetManagerStateService } from './asset-manager-state.service';
                     </h3>
                 }
                 @if (item()?.id) {
+                    <!-- Narrow screens fold columns into the row details, so the
+                         table fits the form -->
                     <simple-table
-                        class="block w-full text-sm"
+                        class="text-sm"
                         [data]="asset_list()"
                         [columns]="[
-                            { key: 'name', name: 'FORM.NAME' | translate },
+                            {
+                                key: 'name',
+                                name: 'FORM.NAME' | translate,
+                                size: 'minmax(8rem, 1fr)',
+                                sticky: 'start',
+                            },
                             {
                                 key: 'identifier',
                                 name: 'FORM.DISPLAY_NAME' | translate,
+                                size: 'minmax(8rem, 1fr)',
+                                priority: 1,
                             },
                             {
                                 key: 'serial_number',
                                 name:
                                     'APP.CONCIERGE.ASSETS_ITEM_ASSET_SERIAL'
                                     | translate,
+                                size: 'minmax(8rem, 1fr)',
+                                priority: 2,
                             },
                         ]"
                         [empty_message]="

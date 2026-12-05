@@ -13,7 +13,7 @@ import {
     ReportMetricGuideComponent,
     ReportMetricGuideItem,
 } from '../report-metric-guide.component';
-import { reportBookingStatus } from '../reports.utilities';
+import { reportBookingStatus, reportStatusColor } from '../reports.utilities';
 import { LockersReportService } from './lockers-report.service';
 
 const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
@@ -81,60 +81,87 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                     [inline]="true"
                 />
             </div>
-            <simple-table
-                class="block w-full text-sm"
-                [data]="lockers_bookings()"
-                [columns]="[
-                    {
-                        key: 'lockers_name',
-                        name: 'RESOURCE.LOCKER' | translate,
-                    },
-                    {
-                        key: 'date',
-                        name: 'FORM.DATE' | translate,
-                        content: date_template,
-                    },
-                    {
-                        key: 'duration',
-                        name: 'FORM.DURATION' | translate,
-                        content: duration_template,
-                    },
-                    {
-                        key: 'type',
-                        name: 'COMMON.TYPE' | translate,
-                    },
-                    {
-                        key: 'host',
-                        name: 'BOOKINGS.BOOKED_FOR_LABEL' | translate,
-                    },
-                    {
-                        key: 'checked_in',
-                        name: 'COMMON.CHECKED_IN' | translate,
-                    },
-                    {
-                        key: 'status',
-                        name: 'COMMON.STATUS' | translate,
-                    },
-                ]"
-                [sortable]="true"
-                [page_size]="print() ? 0 : 10"
-                [empty_message]="
-                    'APP.CONCIERGE.REPORTS_DAILY_EMPTY' | translate
-                "
-            ></simple-table>
+            <!-- The card border frames the table. Wide tables scroll here. -->
+            <div class="overflow-x-auto">
+                <simple-table
+                    class="text-sm"
+                    [bordered]="false"
+                    [wrap]="true"
+                    [data]="lockers_bookings()"
+                    [columns]="[
+                        {
+                            key: 'lockers_name',
+                            name: 'RESOURCE.LOCKER' | translate,
+                            size: 'minmax(7rem, auto)',
+                            sticky: 'start',
+                        },
+                        {
+                            key: 'date',
+                            name: 'FORM.DATE' | translate,
+                            content: date_template,
+                            size: 'minmax(6.5rem, auto)',
+                        },
+                        {
+                            key: 'duration',
+                            name: 'FORM.DURATION' | translate,
+                            content: duration_template,
+                            size: 'minmax(5rem, auto)',
+                            align: 'end',
+                        },
+                        {
+                            key: 'type',
+                            name: 'COMMON.TYPE' | translate,
+                            size: 'minmax(6rem, auto)',
+                        },
+                        {
+                            key: 'host',
+                            name: 'BOOKINGS.BOOKED_FOR_LABEL' | translate,
+                            size: 'minmax(7rem, auto)',
+                        },
+                        {
+                            key: 'checked_in',
+                            name: 'COMMON.CHECKED_IN' | translate,
+                            size: 'minmax(6rem, auto)',
+                        },
+                        {
+                            key: 'status',
+                            name: 'COMMON.STATUS' | translate,
+                            content: status_template,
+                            size: 'minmax(6rem, auto)',
+                        },
+                    ]"
+                    [sortable]="true"
+                    [page_size]="print() ? 0 : 10"
+                    [empty_message]="
+                        'APP.CONCIERGE.REPORTS_DAILY_EMPTY' | translate
+                    "
+                ></simple-table>
+            </div>
             <ng-template #date_template let-row="row">
-                <div class="p-4">
+                <span class="min-w-0 px-3 wrap-break-word tabular-nums">
                     {{ row.date | date: 'mediumDate' }}
-                </div>
+                </span>
             </ng-template>
             <ng-template #duration_template let-row="row">
-                <div class="p-4">
+                <span class="min-w-0 px-3 wrap-break-word">
                     {{
                         row.duration > 12 * 60 || row.all_day
                             ? ('COMMON.ALL_DAY' | translate)
                             : (row.duration | duration: true)
                     }}
-                </div>
+                </span>
+            </ng-template>
+            <ng-template #status_template let-status="data">
+                <span class="min-w-0 px-3">
+                    <span
+                        status-chip
+                        class="capitalize"
+                        [style.--chip]="statusColor(status)"
+                    >
+                        <span dot aria-hidden="true"></span>
+                        {{ status }}
+                    </span>
+                </span>
             </ng-template>
         </div>
     `,
@@ -155,6 +182,7 @@ export class LockersReportListComponent {
 
     public readonly print = input(false);
     public readonly table_metric_guide = TABLE_METRIC_GUIDE;
+    public readonly statusColor = reportStatusColor;
 
     public readonly lockers_bookings = computed(() => {
         const list = [];

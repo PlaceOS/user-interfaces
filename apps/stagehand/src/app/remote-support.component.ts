@@ -28,6 +28,7 @@ import {
     SelectComponent,
     SimpleTableComponent,
     TooltipDirective,
+    TranslatePipe,
     ViewportVisibilityComponent,
 } from '@placeos/components';
 import { firstValueFrom } from 'rxjs';
@@ -51,363 +52,419 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
     selector: 'stagehand-remote-support',
     template: `
         <stagehand-page heading="AV Systems Remote Support">
-            <div
-                class="grid w-full flex-1 grid-cols-1 gap-4 p-4 sm:grid-cols-2"
-            >
-                <div
-                    class="border-base-300 bg-base-100 flex items-center space-x-2 rounded-lg border px-4 py-2 shadow-sm"
-                >
-                    <icon class="text-info mb-5 text-3xl">sensors</icon>
-                    <div class="flex-1">
-                        <h2 class="text-xl font-medium">Total Rooms</h2>
-                        <div class="stagehand-muted text-sm">
-                            Total room count with devices
+            <!-- The table fills the height under the counts and filters.
+                 Short screens keep a smallest table height, so the page scrolls. -->
+            <div class="flex h-full flex-col">
+                <div class="grid w-full grid-cols-1 gap-4 p-4 sm:grid-cols-2">
+                    <div
+                        class="border-base-300 bg-base-100 flex items-center space-x-2 rounded-lg border px-4 py-2 shadow-sm"
+                    >
+                        <icon class="text-info mb-5 text-3xl">sensors</icon>
+                        <div class="flex-1">
+                            <h2 class="text-xl font-medium">Total Rooms</h2>
+                            <div class="stagehand-muted text-sm">
+                                Total room count with devices
+                            </div>
+                        </div>
+                        <div class="px-2 text-4xl font-bold">
+                            <span
+                                class="inline-block"
+                                [pulseOnChange]="zone_rooms()?.length"
+                                >{{ zone_rooms()?.length || '0' }}</span
+                            >
                         </div>
                     </div>
-                    <div class="px-2 text-4xl font-bold">
-                        <span
-                            class="inline-block"
-                            [pulseOnChange]="zone_rooms()?.length"
-                            >{{ zone_rooms()?.length || '0' }}</span
-                        >
+                    <div
+                        class="border-base-300 bg-base-100 flex items-center space-x-2 rounded-lg border p-4 shadow-sm"
+                    >
+                        <icon class="text-error text-3xl">warning</icon>
+                        <div class="flex-1">
+                            <h2 class="text-xl font-medium">Active Alerts</h2>
+                        </div>
+                        <div class="px-2 text-4xl font-bold">
+                            <span
+                                class="inline-block"
+                                [pulseOnChange]="room_alerts().length"
+                                >{{ room_alerts().length }}</span
+                            >
+                        </div>
                     </div>
                 </div>
                 <div
-                    class="border-base-300 bg-base-100 flex items-center space-x-2 rounded-lg border p-4 shadow-sm"
+                    class="flex flex-col gap-2 px-4 sm:flex-row sm:items-start sm:gap-4"
                 >
-                    <icon class="text-error text-3xl">warning</icon>
-                    <div class="flex-1">
-                        <h2 class="text-xl font-medium">Active Alerts</h2>
+                    <div class="flex min-w-0 flex-1 items-center gap-2">
+                        <app-form-field
+                            class="no-subscript bg-base-100 min-w-0 flex-1"
+                        >
+                            <icon prefix class="relative -left-2 text-2xl"
+                                >search</icon
+                            >
+                            <input
+                                id="remote-support-search"
+                                aria-label="Search rooms"
+                                [(ngModel)]="search_term"
+                                placeholder="Search rooms..."
+                            />
+                        </app-form-field>
+                        <button
+                            icon
+                            default
+                            ripple
+                            class="h-12 w-12 shrink-0"
+                            aria-label="Scan room code"
+                            appTooltip="Scan Room Code"
+                            (click)="scanRoomCode()"
+                        >
+                            <icon class="text-2xl">qr_code_scanner</icon>
+                        </button>
                     </div>
-                    <div class="px-2 text-4xl font-bold">
-                        <span
-                            class="inline-block"
-                            [pulseOnChange]="room_alerts().length"
-                            >{{ room_alerts().length }}</span
-                        >
+                    <div>
+                        <app-form-field class="no-subscript bg-base-100 w-full">
+                            <app-select
+                                id="remote-support-state"
+                                aria-label="Room state"
+                                placeholder="All Rooms"
+                                [(ngModel)]="state"
+                            >
+                                <app-option>All Rooms</app-option>
+                                <app-option value="in_use">In Use</app-option>
+                                <app-option value="available"
+                                    >Available</app-option
+                                >
+                                <app-option value="issues"
+                                    >Has Issues</app-option
+                                >
+                            </app-select>
+                        </app-form-field>
                     </div>
                 </div>
-            </div>
-            <div
-                class="flex flex-col gap-2 px-4 sm:flex-row sm:items-start sm:gap-4"
-            >
-                <div class="flex min-w-0 flex-1 items-center gap-2">
-                    <app-form-field
-                        class="no-subscript bg-base-100 min-w-0 flex-1"
-                    >
-                        <icon prefix class="relative -left-2 text-2xl"
-                            >search</icon
+                <!-- Not a scroller: the page margin. The table scrolls itself, so
+                 its header and pinned columns stay in view. -->
+                <div class="flex min-h-80 flex-1 flex-col p-4">
+                    @for (space of room_list(); track space.id) {
+                        <i
+                            binding
+                            class="hidden"
+                            (modelChange)="setStatus(space, $event)"
+                            [sys]="space.id"
+                            mod="Bookings"
+                            bind="status"
+                        ></i>
+                        <!-- Here, not in the schedule cell, as narrow screens hide that column -->
+                        <i
+                            binding
+                            class="hidden"
+                            (modelChange)="setCurrentBooking(space, $event)"
+                            [sys]="space.id"
+                            mod="Bookings"
+                            bind="current_booking"
+                        ></i>
+                        <i
+                            binding
+                            class="hidden"
+                            (modelChange)="setNextBooking(space, $event)"
+                            [sys]="space.id"
+                            mod="Bookings"
+                            bind="next_booking"
+                        ></i>
+                    }
+                    <!-- Adding the class plays the fade, so the rows fade in when they load.
+                     Columns fold into the row details until the rest fit, so the
+                     table does not scroll sideways. -->
+                    <simple-table
+                        class="bg-base-100 min-h-0 flex-1 rounded-lg text-sm"
+                        [fill]="true"
+                        [class.stagehand-fade-in]="!loading()"
+                        [data]="filtered_rooms()"
+                        [columns]="[
+                            {
+                                key: 'display_name',
+                                name: 'Room',
+                                content: room_template,
+                                size: 'minmax(9rem, 1fr)',
+                                sticky: 'start',
+                            },
+                            {
+                                key: 'available',
+                                name: 'Schedule',
+                                content: status_template,
+                                size: '7.5rem',
+                                show: !below_sm(),
+                                priority: 1,
+                            },
+                            {
+                                key: 'current_event',
+                                name: is_eduction()
+                                    ? 'Current Class'
+                                    : 'Current Event',
+                                content: event_template,
+                                size: 'minmax(11rem, 1.5fr)',
+                                priority: 3,
+                            },
+                            {
+                                key: 'next_event',
+                                name: is_eduction()
+                                    ? 'Next Class'
+                                    : 'Next Event',
+                                content: event_template,
+                                size: 'minmax(11rem, 1.5fr)',
+                                priority: 5,
+                            },
+                            {
+                                key: 'camera',
+                                name: 'Feed',
+                                content: feed_template,
+                                size: '5rem',
+                                show: !below_sm(),
+                                priority: 4,
+                            },
+                            {
+                                key: 'issues',
+                                name: 'Alerts',
+                                sort_fn: alert_sort,
+                                content: issue_template,
+                                size: 'minmax(10rem, 1fr)',
+                                priority: 2,
+                            },
+                            {
+                                key: 'actions',
+                                name: ' ',
+                                content: actions_template,
+                                sortable: false,
+                                size: '5.5rem',
+                                sticky: 'end',
+                            },
+                        ]"
+                        [sortable]="true"
+                        [empty_message]="
+                            loading()
+                                ? 'Loading rooms...'
+                                : room_list().length
+                                  ? 'No rooms match the current filters'
+                                  : 'No rooms able to be remotely supported'
+                        "
+                    ></simple-table>
+                    <ng-template #room_template let-space="row">
+                        <div
+                            class="flex min-w-0 flex-1 items-center gap-2 px-3"
                         >
-                        <input
-                            id="remote-support-search"
-                            aria-label="Search rooms"
-                            [(ngModel)]="search_term"
-                            placeholder="Search rooms..."
-                        />
-                    </app-form-field>
-                    <button
-                        icon
-                        default
-                        ripple
-                        class="h-12 w-12 shrink-0"
-                        aria-label="Scan room code"
-                        appTooltip="Scan Room Code"
-                        (click)="scanRoomCode()"
-                    >
-                        <icon class="text-2xl">qr_code_scanner</icon>
-                    </button>
-                </div>
-                <div>
-                    <app-form-field class="no-subscript bg-base-100 w-full">
-                        <app-select
-                            id="remote-support-state"
-                            aria-label="Room state"
-                            placeholder="All Rooms"
-                            [(ngModel)]="state"
-                        >
-                            <app-option>All Rooms</app-option>
-                            <app-option value="in_use">In Use</app-option>
-                            <app-option value="available">Available</app-option>
-                            <app-option value="issues">Has Issues</app-option>
-                        </app-select>
-                    </app-form-field>
-                </div>
-            </div>
-            <div class="overflow-auto p-4">
-                @for (space of room_list(); track space.id) {
-                    <i
-                        binding
-                        class="hidden"
-                        (modelChange)="setStatus(space, $event)"
-                        [sys]="space.id"
-                        mod="Bookings"
-                        bind="status"
-                    ></i>
-                    <!-- Here, not in the schedule cell, as narrow screens hide that column -->
-                    <i
-                        binding
-                        class="hidden"
-                        (modelChange)="setCurrentBooking(space, $event)"
-                        [sys]="space.id"
-                        mod="Bookings"
-                        bind="current_booking"
-                    ></i>
-                    <i
-                        binding
-                        class="hidden"
-                        (modelChange)="setNextBooking(space, $event)"
-                        [sys]="space.id"
-                        mod="Bookings"
-                        bind="next_booking"
-                    ></i>
-                }
-                <!-- Adding the class plays the fade, so the rows fade in when they load -->
-                <simple-table
-                    class="bg-base-100 block w-full overflow-hidden text-sm lg:min-w-5xl"
-                    [class.stagehand-fade-in]="!loading()"
-                    [data]="filtered_rooms()"
-                    [columns]="[
-                        {
-                            key: 'actions',
-                            name: ' ',
-                            content: actions_template,
-                            sortable: false,
-                            size: '6rem',
-                        },
-                        {
-                            key: 'display_name',
-                            name: 'Room',
-                            content: room_template,
-                        },
-                        {
-                            key: 'available',
-                            name: 'Schedule',
-                            content: status_template,
-                            size: '8rem',
-                            show: !below_sm(),
-                        },
-                        {
-                            key: 'current_event',
-                            name: is_eduction()
-                                ? 'Current Class'
-                                : 'Current Event',
-                            content: event_template,
-                            show: !below_md(),
-                        },
-                        {
-                            key: 'next_event',
-                            name: is_eduction() ? 'Next Class' : 'Next Event',
-                            content: event_template,
-                            show: !below_lg(),
-                        },
-                        {
-                            key: 'camera',
-                            name: 'Feed',
-                            content: feed_template,
-                            size: '5rem',
-                            show: !below_sm(),
-                        },
-                        {
-                            key: 'issues',
-                            name: 'Alerts',
-                            sort_fn: alert_sort,
-                            content: issue_template,
-                        },
-                    ]"
-                    [sortable]="true"
-                    [empty_message]="
-                        loading()
-                            ? 'Loading rooms...'
-                            : room_list().length
-                              ? 'No rooms match the current filters'
-                              : 'No rooms able to be remotely supported'
-                    "
-                ></simple-table>
-                <ng-template #room_template let-space="row">
-                    <div class="flex items-center gap-2 p-4">
-                        <!-- Narrow screens hide the schedule column, so show its status here -->
-                        @if (below_sm()) {
+                            <!-- Narrow screens hide the schedule column, so show its status here -->
+                            @if (below_sm()) {
+                                <div
+                                    role="img"
+                                    class="size-2 shrink-0 rounded-full"
+                                    [style.background-color]="
+                                        statusChip(space.id)
+                                    "
+                                    [attr.aria-label]="statusText(space.id)"
+                                ></div>
+                            }
+                            <span class="min-w-0 flex-1 truncate">
+                                {{ space.display_name }}
+                            </span>
+                            <!-- Narrow screens hide the feed column, so open the feed from here -->
+                            @if (below_sm() && cameraSnapshotFeed(space)) {
+                                <button
+                                    icon
+                                    default
+                                    ripple
+                                    class="shrink-0 text-[0.8rem]"
+                                    [attr.aria-label]="
+                                        'View camera feed for ' +
+                                        (space.display_name || space.name)
+                                    "
+                                    (click)="openCameraSnapshot(space)"
+                                >
+                                    <icon class="text-[1.5em]">videocam</icon>
+                                </button>
+                            }
+                        </div>
+                    </ng-template>
+                    <ng-template #status_template let-space="row">
+                        <div class="px-2">
+                            <span
+                                status-chip
+                                [style.--chip]="statusChip(space.id)"
+                            >
+                                <span dot aria-hidden="true"></span>
+                                {{ statusText(space.id) }}
+                            </span>
+                        </div>
+                    </ng-template>
+                    <!-- Event title, then its muted times -->
+                    <ng-template #event_template let-key="key" let-space="row">
+                        @let events =
+                            key === 'current_event' ? current() : next();
+                        @let event = events[space.id];
+                        @if (event) {
                             <div
-                                role="img"
-                                class="h-3 w-3 shrink-0 rounded-full"
-                                [class]="statusColour(space.id)"
-                                [attr.aria-label]="statusText(space.id)"
-                            ></div>
+                                class="flex min-w-0 flex-1 items-baseline gap-2 px-3"
+                            >
+                                <span
+                                    class="min-w-0 truncate"
+                                    [title]="event.title"
+                                >
+                                    {{ event.title }}
+                                </span>
+                                <span
+                                    class="shrink-0 text-xs whitespace-nowrap tabular-nums opacity-60"
+                                >
+                                    {{
+                                        event.event_start * 1000
+                                            | date: 'shortTime'
+                                    }}&ndash;{{
+                                        event.event_end * 1000
+                                            | date: 'shortTime'
+                                    }}
+                                </span>
+                            </div>
+                        } @else {
+                            <span class="px-3 opacity-50">
+                                <span aria-hidden="true">&mdash;</span>
+                                <span class="sr-only">
+                                    {{ 'COMMON.EMPTY' | translate }}
+                                </span>
+                            </span>
                         }
-                        <div class="min-w-0 flex-1">
-                            {{ space.display_name }}
-                        </div>
-                        <!-- Narrow screens hide the feed column, so open the feed from here -->
-                        @if (below_sm() && cameraSnapshotFeed(space)) {
+                    </ng-template>
+                    <!-- A small snapshot that fits a compact row. It opens the full feed. -->
+                    <ng-template #feed_template let-space="row">
+                        @let feed_url = cameraSnapshotFeed(space);
+                        @if (feed_url) {
                             <button
-                                icon
-                                default
+                                snap
+                                type="button"
                                 ripple
-                                class="-my-2 shrink-0"
+                                class="border-base-300 bg-base-300 hover:border-info relative mx-3 my-0.5 flex h-7 w-12 items-center justify-center overflow-hidden rounded-sm border"
+                                (click)="openCameraSnapshot(space)"
+                                (mouseenter)="setHovering(true)"
+                                (mouseleave)="setHovering(false)"
+                                (focus)="setHovering(true)"
+                                (blur)="setHovering(false)"
                                 [attr.aria-label]="
                                     'View camera feed for ' +
                                     (space.display_name || space.name)
                                 "
-                                (click)="openCameraSnapshot(space)"
+                                appTooltip="View Camera Feed"
                             >
-                                <icon>videocam</icon>
+                                <div viewport-only class="h-full w-full">
+                                    <camera-image
+                                        class="h-full w-full"
+                                        fit="cover"
+                                        icon_class="text-lg"
+                                        [spinner_diameter]="14"
+                                        [base_url]="feed_url"
+                                        [timestamp]="snapshot_timestamp()"
+                                        [alt]="
+                                            'Camera feed for ' +
+                                            (space.display_name || space.name)
+                                        "
+                                    />
+                                </div>
+                                <div class="absolute top-0 right-0">
+                                    <icon class="text-base text-white"
+                                        >expand_content</icon
+                                    >
+                                </div>
                             </button>
-                        }
-                    </div>
-                </ng-template>
-                <ng-template #status_template let-space="row">
-                    <div class="flex items-center space-x-2 p-4">
-                        <div
-                            class="h-3 w-3 rounded-full"
-                            aria-hidden="true"
-                            [class]="statusColour(space.id)"
-                        ></div>
-                        <div>{{ statusText(space.id) }}</div>
-                    </div>
-                </ng-template>
-                <ng-template #event_template let-key="key" let-space="row">
-                    @let events = key === 'current_event' ? current() : next();
-                    <div class="p-4">
-                        @if (events[space.id]) {
-                            <div>{{ events[space.id].title }}</div>
-                            <div class="stagehand-subtle text-xs">
-                                {{
-                                    events[space.id].event_start * 1000
-                                        | date: 'shortTime'
-                                }}
-                                &ndash;
-                                {{
-                                    events[space.id].event_end * 1000
-                                        | date: 'shortTime'
-                                }}
-                            </div>
                         } @else {
-                            <span class="stagehand-subtle">None</span>
-                        }
-                    </div>
-                </ng-template>
-                <ng-template #feed_template let-space="row">
-                    @let feed_url = cameraSnapshotFeed(space);
-                    @if (feed_url) {
-                        <button
-                            snap
-                            type="button"
-                            ripple
-                            class="border-base-300 bg-base-300 hover:border-info relative m-2 flex h-16 w-16 items-center justify-center overflow-hidden rounded-sm border hover:border-2"
-                            (click)="openCameraSnapshot(space)"
-                            (mouseenter)="setHovering(true)"
-                            (mouseleave)="setHovering(false)"
-                            (focus)="setHovering(true)"
-                            (blur)="setHovering(false)"
-                            [attr.aria-label]="
-                                'View camera feed for ' +
-                                (space.display_name || space.name)
-                            "
-                            appTooltip="View Camera Feed"
-                        >
-                            <div viewport-only class="h-full w-full">
-                                <camera-image
-                                    class="h-full w-full"
-                                    fit="cover"
-                                    icon_class="text-3xl"
-                                    [spinner_diameter]="20"
-                                    [base_url]="feed_url"
-                                    [timestamp]="snapshot_timestamp()"
-                                    [alt]="
-                                        'Camera feed for ' +
-                                        (space.display_name || space.name)
-                                    "
-                                />
-                            </div>
-                            <div class="absolute top-0 right-0">
-                                <icon class="text-2xl text-white"
-                                    >expand_content</icon
+                            <div
+                                class="border-base-300 bg-base-300 mx-3 my-0.5 flex h-7 w-12 items-center justify-center overflow-hidden rounded-sm border"
+                            >
+                                <icon
+                                    class="text-lg opacity-30"
+                                    label="No camera feed"
+                                    >hide_image</icon
                                 >
                             </div>
-                        </button>
-                    } @else {
-                        <div
-                            class="border-base-300 bg-base-300 m-2 flex h-16 w-16 items-center justify-center overflow-hidden rounded-sm border"
-                        >
-                            <icon
-                                class="text-3xl opacity-30"
-                                label="No camera feed"
-                                >hide_image</icon
+                        }
+                    </ng-template>
+                    <!-- The most severe issue, then a muted count of the others -->
+                    <ng-template #issue_template let-data="data">
+                        @if (data?.length) {
+                            @let issue = data[0];
+                            @let severity = severity_types[issue.severity];
+                            <div
+                                class="flex min-w-0 flex-1 items-center gap-2 px-3"
                             >
-                        </div>
-                    }
-                </ng-template>
-                <ng-template #issue_template let-data="data">
-                    @if (data?.length) {
-                        @let issue = data[0];
-                        @let severity = severity_types[issue.severity];
-                        <div class="flex items-center space-x-2 p-4">
-                            <icon
-                                className="material-symbols-outlined"
-                                class="text-2xl"
-                                [class]="severity?.class"
-                                [label]="severity?.text"
-                                >{{ severity?.icon }}</icon
-                            >
-                            <div class="flex flex-col">
-                                <div>{{ issue.subject }}</div>
+                                <icon
+                                    className="material-symbols-outlined"
+                                    class="shrink-0 text-lg"
+                                    [class]="severity?.class"
+                                    [label]="severity?.text"
+                                    >{{ severity?.icon }}</icon
+                                >
+                                <span
+                                    class="min-w-0 truncate"
+                                    [title]="issue.subject"
+                                >
+                                    {{ issue.subject }}
+                                </span>
                                 @if (data.length > 1) {
-                                    <div class="stagehand-subtle text-xs">
+                                    <span
+                                        class="shrink-0 text-xs whitespace-nowrap opacity-60"
+                                    >
                                         +{{ data.length - 1 }} more issues
-                                    </div>
+                                    </span>
                                 }
                             </div>
+                        } @else {
+                            <span class="px-3 opacity-60">No issues</span>
+                        }
+                    </ng-template>
+                    <ng-template #actions_template let-row="row">
+                        <div row-actions>
+                            <a
+                                icon
+                                default
+                                ripple
+                                class="text-[0.8rem]"
+                                [attr.aria-label]="
+                                    'Manage room ' +
+                                    (row.display_name || row.name)
+                                "
+                                [href]="links.manageUrl(row)"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                (click)="
+                                    links.openLink(
+                                        $event,
+                                        links.manageUrl(row),
+                                        'Manage ' +
+                                            (row.display_name || row.name)
+                                    )
+                                "
+                                appTooltip="Manage Room"
+                            >
+                                <icon class="text-[1.5em]">build</icon>
+                            </a>
+                            <a
+                                icon
+                                default
+                                ripple
+                                class="text-[0.8rem]"
+                                [attr.aria-label]="
+                                    'Control room ' +
+                                    (row.display_name || row.name)
+                                "
+                                [href]="links.controlUrl(row)"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                (click)="
+                                    links.openLink(
+                                        $event,
+                                        links.controlUrl(row),
+                                        row.display_name || row.name
+                                    )
+                                "
+                                appTooltip="Control Room"
+                            >
+                                <icon class="text-[1.5em]">devices</icon>
+                            </a>
                         </div>
-                    } @else {
-                        <div class="stagehand-subtle p-4">No issues</div>
-                    }
-                </ng-template>
-                <ng-template #actions_template let-row="row">
-                    <div class="flex space-x-2 p-2">
-                        <a
-                            icon
-                            default
-                            ripple
-                            [attr.aria-label]="
-                                'Manage room ' + (row.display_name || row.name)
-                            "
-                            [href]="links.manageUrl(row)"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            (click)="
-                                links.openLink(
-                                    $event,
-                                    links.manageUrl(row),
-                                    'Manage ' + (row.display_name || row.name)
-                                )
-                            "
-                            appTooltip="Manage Room"
-                        >
-                            <icon>build</icon>
-                        </a>
-                        <a
-                            icon
-                            default
-                            ripple
-                            [attr.aria-label]="
-                                'Control room ' + (row.display_name || row.name)
-                            "
-                            [href]="links.controlUrl(row)"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            (click)="
-                                links.openLink(
-                                    $event,
-                                    links.controlUrl(row),
-                                    row.display_name || row.name
-                                )
-                            "
-                            appTooltip="Control Room"
-                        >
-                            <icon>devices</icon>
-                        </a>
-                    </div>
-                </ng-template>
+                    </ng-template>
+                </div>
             </div>
         </stagehand-page>
     `,
@@ -440,6 +497,7 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
         TooltipDirective,
         ViewportVisibilityComponent,
         CameraImageComponent,
+        TranslatePipe,
     ],
 })
 export class RemoteSupportComponent extends AsyncHandler implements OnInit {
@@ -449,10 +507,11 @@ export class RemoteSupportComponent extends AsyncHandler implements OnInit {
     private readonly _route = inject(ActivatedRoute);
     private readonly _destroy_ref = inject(DestroyRef);
     private readonly _dialog = inject(Dialog);
-    /** Narrow screens hide the schedule, event and camera feed columns */
+    /**
+     * Phones hide the schedule and camera feed columns, and the room cell
+     * shows them. Other columns fold into the row details.
+     */
     public readonly below_sm = widthBelow('sm');
-    public readonly below_md = widthBelow('md');
-    public readonly below_lg = widthBelow('lg');
     private _initialized = signal(false);
 
     public readonly is_eduction = settingSignal('educational_environment');
@@ -682,12 +741,13 @@ export class RemoteSupportComponent extends AsyncHandler implements OnInit {
         return 'No status';
     }
 
-    /** Colour class of the booking status dot of a room */
-    public statusColour(space_id: string) {
+    /** Status chip and dot colour of the booking status of a room */
+    public statusChip(space_id: string) {
         const status = this.status()[space_id];
-        if (status === 'free') return 'bg-success';
-        if (status === 'busy') return 'bg-error';
-        return 'bg-warning';
+        if (status === 'free') return 'var(--success)';
+        if (status === 'busy') return 'var(--error)';
+        if (status === 'pending') return 'var(--warn)';
+        return 'var(--base-content)';
     }
 
     public setStatus(space: Space, status: string) {

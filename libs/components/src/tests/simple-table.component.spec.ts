@@ -1,9 +1,17 @@
-import { Spectator, createComponentFactory } from '@ngneat/spectator/vitest';
+import {
+    Spectator,
+    createComponentFactory,
+    createHostFactory,
+} from '@ngneat/spectator/vitest';
 import { MockComponent } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
 
 import { IconComponent } from '../lib/icon.component';
-import { SimpleTableComponent } from '../lib/simple-table.component';
+import {
+    SimpleTableComponent,
+    splitMiddle,
+} from '../lib/simple-table.component';
+import { fitItems } from '../lib/table-list.component';
 
 describe('SimpleTableComponent', () => {
     let spectator: Spectator<SimpleTableComponent>;
@@ -42,6 +50,33 @@ describe('SimpleTableComponent', () => {
         expect('#column-name').toExist();
         expect('#column-age').not.toExist();
         expect(spectator.query('[role="table"]')).not.toContainText('30');
+    });
+
+    it('should align end columns and drop the border when asked', () => {
+        spectator.setInput({
+            columns: [COLUMNS[0], { ...COLUMNS[1], align: 'end' }],
+            data: DATA,
+        });
+        expect('[role="table"]').toHaveClass('border');
+        expect('#column-age').toHaveAttribute('data-align', 'end');
+        const cells = spectator.queryAll('[data-row-index="0"] [role="cell"]');
+        expect(cells[1]).toHaveClass(['justify-end', 'tabular-nums']);
+        expect(cells[0]).not.toHaveClass('justify-end');
+
+        spectator.setInput({ bordered: false });
+        expect('[role="table"]').not.toHaveClass('border');
+        expect('[role="table"]').not.toHaveAttribute('data-bordered');
+    });
+
+    it('should fill and wrap only when asked', () => {
+        spectator.setInput({ columns: COLUMNS, data: DATA });
+        expect(spectator.element).not.toHaveClass(['fill', 'wrap']);
+
+        spectator.setInput({ fill: true, wrap: true });
+        expect(spectator.element).toHaveClass(['fill', 'wrap']);
+
+        spectator.setInput({ fill: false, virtual_scroll: true });
+        expect(spectator.element).toHaveClass('fill');
     });
 
     it('should show the empty message when there is no data', () => {
@@ -287,6 +322,401 @@ describe('SimpleTableComponent', () => {
         row.dispatchEvent(space);
         expect(clicked).toHaveBeenCalledWith(DATA[2]);
         expect(space.defaultPrevented).toBe(true);
+    });
+
+    it('should pin columns to each edge after the columns before them', () => {
+        spectator.setInput({
+            columns: [
+                { key: 'id', name: 'ID', sticky: 'start', size: '4rem' },
+                { key: 'name', name: 'Name', sticky: 'start' },
+                { key: 'age', name: 'Age', sticky: 'end', size: '5rem' },
+            ],
+            data: DATA,
+            selectable: true,
+        });
+        const cells = spectator.queryAll<HTMLElement>(
+            '[data-row-index="0"] > [role="cell"]',
+        );
+        expect(cells[0].style.left).toBe('0px');
+        expect(cells[1].style.left).toBe('2.5rem');
+        expect(cells[2].style.left).toContain('calc(');
+        expect(cells[2]).toHaveAttribute('sticky-edge', 'start');
+        expect(cells[3].style.right).toBe('0px');
+        expect(cells[3]).toHaveAttribute('sticky-edge', 'end');
+        expect('#column-name').toHaveAttribute('sticky-edge', 'start');
+    });
+
+    describe('folded columns', () => {
+        let resize: () => void = () => undefined;
+        let width = 1000;
+
+        /** Give the table a width in rem, plus 2px for the grid border */
+        function setWidth(rem: number, border = 2) {
+            width = rem * 16 + border;
+            resize();
+            spectator.detectChanges();
+        }
+
+        beforeEach(() => {
+            vi.stubGlobal(
+                'ResizeObserver',
+                // Only the table's own observer follows the test width
+                class {
+                    constructor(private callback: () => void) {}
+                    observe(element: Element) {
+                        if (element === spectator.element) {
+                            resize = this.callback;
+                        }
+                    }
+                    disconnect() {}
+                },
+            );
+            width = 1000;
+            Object.defineProperty(spectator.element, 'clientWidth', {
+                get: () => width,
+            });
+        });
+
+        afterEach(() => vi.unstubAllGlobals());
+
+        const FOLD_COLUMNS = [
+            { key: 'name', name: 'Name', size: '10rem' },
+            { key: 'age', name: 'Age', size: '10rem', priority: 1 },
+            { key: 'id', name: 'ID', size: '10rem', priority: 2 },
+        ];
+
+        it('should move high priority columns into row details when narrow', () => {
+            spectator.setInput({ columns: FOLD_COLUMNS, data: DATA });
+            spectator.detectChanges();
+            resize();
+            spectator.detectChanges();
+            expect('#column-id').toExist();
+            expect('[row-expander]').not.toExist();
+
+            // All three fit with the border, so no room is kept for the expander
+            setWidth(30);
+            expect('#column-id').toExist();
+            expect('[row-expander]').not.toExist();
+
+            // 10rem for Name and Age, 2rem for the details button and 2px
+            // for the grid border
+            setWidth(22);
+            expect('#column-id').not.toExist();
+            expect('#column-age').toExist();
+
+            // Without room for the border, Age folds too
+            setWidth(22, 0);
+            expect('#column-age').not.toExist();
+
+            setWidth(22);
+            expect('[hidden-columns]').toContainText('+1');
+
+            spectator.click('[data-row-index="1"] [row-expander] button');
+            const details = spectator.query(
+                '[data-row-index="1"] [row-details]',
+            );
+            expect(details).toContainText('ID');
+            expect(details).toContainText('2');
+            expect('[data-row-index="0"] [row-details]').not.toExist();
+        });
+
+        it('should show a narrow folded column again in the room a wide fold leaves', () => {
+            spectator.setInput({
+                columns: [
+                    { key: 'name', name: 'Name', size: '10rem' },
+                    { key: 'id', name: 'ID', size: '12rem', priority: 1 },
+                    { key: 'age', name: 'Age', size: '4rem', priority: 2 },
+                ],
+                data: DATA,
+            });
+            // Age folds first, then ID. Age then fits in the 6rem left.
+            setWidth(18);
+            expect('#column-id').not.toExist();
+            expect('#column-age').toExist();
+        });
+
+        it('should fold a column that is empty in every row first', () => {
+            const columns = [
+                ...FOLD_COLUMNS,
+                { key: 'note', name: 'Note', size: '10rem', priority: 1 },
+            ];
+            const data = DATA.map((row, i) => ({
+                ...row,
+                note: i ? null : [],
+            }));
+            spectator.setInput({ columns, data });
+            setWidth(32);
+            expect('#column-note').not.toExist();
+            expect('#column-id').toExist();
+
+            // A table without rows has no empty columns
+            spectator.setInput({
+                columns: columns.map((_) =>
+                    _.key === 'note' ? { ..._, value: () => null } : _,
+                ),
+                data: [],
+            });
+            setWidth(32);
+            expect('#column-note').toExist();
+
+            // A key that no row has is not empty data, e.g. a template column
+            spectator.setInput({ columns, data: DATA });
+            setWidth(32);
+            expect('#column-note').toExist();
+            expect('#column-id').not.toExist();
+        });
+
+        it('should show all items of a folded list in the row details', () => {
+            const columns = [
+                FOLD_COLUMNS[0],
+                { key: 'tags', name: 'Tags', size: '10rem', priority: 1 },
+            ];
+            const data = DATA.map((row) => ({ ...row, tags: ['a', 'b'] }));
+            spectator.setInput({ columns, data });
+            setWidth(14);
+            spectator.click('[data-row-index="0"] [row-expander] button');
+            const list = spectator.query('[row-details] table-list');
+            expect(list).toHaveClass('flex-wrap');
+            expect(list.querySelectorAll('[list-item]').length).toBe(2);
+            expect(list.querySelector('[list-more]')).toBeNull();
+        });
+
+        it('should open the row details on a click when no parent listens to rows', () => {
+            spectator.setInput({ columns: FOLD_COLUMNS, data: DATA });
+            setWidth(22);
+            spectator.click(
+                '[data-row-index="1"] > [role="cell"]:not([row-expander])',
+            );
+            const details = '[data-row-index="1"] [row-details]';
+            expect(details).toExist();
+            expect('[data-row-index="1"]').toHaveAttribute('data-open');
+            // A click in the details does not close them
+            spectator.click(`${details} dd`);
+            expect(details).toExist();
+            spectator.click(
+                '[data-row-index="1"] > [role="cell"]:not([row-expander])',
+            );
+            expect(details).not.toExist();
+
+            // A parent that listens gets the click instead
+            const clicked = vi.fn();
+            spectator.component.rowClicked.subscribe(clicked);
+            spectator.click(
+                '[data-row-index="1"] > [role="cell"]:not([row-expander])',
+            );
+            expect(clicked).toHaveBeenCalledWith(DATA[1]);
+            expect(details).not.toExist();
+        });
+
+        it('should list the folded columns and open them in every row', async () => {
+            vi.useFakeTimers();
+            spectator.setInput({ columns: FOLD_COLUMNS, data: DATA });
+            setWidth(22);
+            spectator.click('[hidden-columns]');
+            await vi.advanceTimersByTimeAsync(100);
+            spectator.detectChanges();
+            const popup = document.querySelector('.cdk-overlay-pane');
+            expect(popup).toContainText('ID');
+            const button = popup.querySelector('button');
+            button.click();
+            spectator.detectChanges();
+            expect(spectator.queryAll('[row-details]')).toHaveLength(3);
+            button.click();
+            spectator.detectChanges();
+            expect('[row-details]').not.toExist();
+            vi.useRealTimers();
+        });
+    });
+
+    it('should show and sort a column by its value function', () => {
+        const data = [
+            { id: '1', extension_data: { pass: 'B2' } },
+            { id: '2', extension_data: {} },
+            { id: '3', extension_data: { pass: 'A1' } },
+        ];
+        spectator.setInput({
+            columns: [
+                {
+                    key: 'pass',
+                    name: 'Pass',
+                    value: (row: (typeof data)[number]) =>
+                        row.extension_data.pass,
+                },
+            ],
+            data,
+        });
+        expect(spectator.queryAll('[role="cell"]')[0]).toHaveText('B2');
+        spectator.component.setSort('pass');
+        expect(spectator.component.data_view().map((_) => _.id)).toEqual([
+            '3',
+            '1',
+            '2',
+        ]);
+    });
+
+    it('should show list values as chips and sort empty lists last', () => {
+        const data = [
+            { id: '1', tags: [] },
+            { id: '2', tags: ['quiet', 'window'] },
+            { id: '3', tags: ['dock'] },
+        ];
+        spectator.setInput({
+            columns: [{ key: 'tags', name: 'Tags' }],
+            data,
+        });
+        const cells = spectator.queryAll('[role="cell"]');
+        expect(cells[0].querySelector('table-list')).toBeNull();
+        expect(cells[1].querySelectorAll('[list-item]').length).toBe(2);
+        spectator.component.setSort('tags');
+        expect(spectator.component.data_view().map((_) => _.id)).toEqual([
+            '3',
+            '2',
+            '1',
+        ]);
+    });
+
+    it('should list the hidden items when the pointer is on the "+N" count', async () => {
+        vi.useFakeTimers();
+        // A cell renders 50 items, so 52 items always hide 2
+        const tags = Array.from({ length: 52 }, (_, i) => `tag-${i + 1}`);
+        spectator.setInput({
+            columns: [{ key: 'tags', name: 'Tags' }],
+            data: [{ id: '1', tags }],
+        });
+        const more = spectator.query('[list-more]');
+        expect(more).toHaveText('+2');
+        more.dispatchEvent(new Event('pointerenter'));
+        await vi.advanceTimersByTimeAsync(100);
+        const popup = document.querySelector('[hidden-items]');
+        expect(popup.querySelectorAll('li')).toHaveLength(2);
+        expect(popup).toContainText('tag-51');
+        expect(popup).toContainText('tag-52');
+        vi.useRealTimers();
+    });
+
+    it('should fit list items in front of the "+N" count', () => {
+        // All fit: 40 + 4 + 40 + 4 + 40 = 128
+        expect(fitItems([40, 40, 40], 30, 4, 128)).toBe(3);
+        // Two items and the count: 30 + 44 + 44 = 118
+        expect(fitItems([40, 40, 40], 30, 4, 120)).toBe(2);
+        // Items that are not rendered always need the count
+        expect(fitItems([40, 40], 30, 4, 200, 5)).toBe(2);
+        // The first item always shows, cut to fit
+        expect(fitItems([300, 40], 30, 4, 100)).toBe(1);
+    });
+
+    it('should cut a middle-cut value before its last part', () => {
+        expect(splitMiddle('desk-bld-01-045')).toEqual(['desk-bld-01', '-045']);
+        expect(splitMiddle('abcdefghijklmnop')).toEqual([
+            'abcdefghij',
+            'klmnop',
+        ]);
+        expect(splitMiddle('short')).toEqual(['short', '']);
+        spectator.setInput({
+            columns: [{ key: 'name', name: 'Name', truncate: 'middle' }],
+            data: [{ id: '1', name: 'desk-bld-01-045' }],
+        });
+        const parts = spectator.queryAll('[role="cell"] .truncate + span');
+        expect(parts[0]).toHaveText('-045');
+    });
+
+    it('should show a header for each group of rows that are together', () => {
+        const rows = [
+            { id: '1', name: 'Alice', day: 'Mon' },
+            { id: '2', name: 'Carol', day: 'Mon' },
+            { id: '3', name: 'Bob', day: 'Tue' },
+        ];
+        spectator.setInput({
+            columns: [COLUMNS[0]],
+            data: rows,
+            sortable: true,
+            group_by: (row) => row.day,
+        });
+        const groups = spectator.queryAll('[table-group]');
+        expect(
+            groups.map((_) => _.textContent.replace(/\s+/g, ' ').trim()),
+        ).toEqual(['Mon 2', 'Tue 1']);
+        expect(groups[1]).toHaveAttribute('aria-rowindex', '5');
+        expect('[data-row-index="2"]').toHaveAttribute('aria-rowindex', '6');
+        expect('[role="table"]').toHaveAttribute('aria-rowcount', '6');
+
+        // Sorted by name, the Monday rows are no longer together
+        spectator.component.sort.set({ key: 'name', reverse: false });
+        spectator.detectChanges();
+        expect('[table-group]').not.toExist();
+    });
+
+    describe('child rows', () => {
+        const createHost = createHostFactory({
+            component: SimpleTableComponent,
+            declarations: [MockComponent(IconComponent)],
+        });
+
+        it('should use the row expander to show children when asked', () => {
+            const host = createHost(
+                `<simple-table
+                    [columns]="columns"
+                    [data]="data"
+                    [expand_children]="true"
+                    [(show_children)]="shown"
+                    [child_template]="child"
+                />
+                <ng-template #child let-row="row">
+                    <p child-text>Items of {{ row.name }}</p>
+                </ng-template>`,
+                {
+                    hostProps: {
+                        columns: COLUMNS,
+                        data: DATA,
+                        shown: {} as Record<string, boolean>,
+                    },
+                },
+            );
+            // No column folds, so the header has no count
+            expect(host.queryAll('[table-row] [row-expander]')).toHaveLength(3);
+            expect(host.query('[table-header] [row-expander]')).toHaveText('');
+
+            host.click('[data-row-index="1"] [row-expander] button');
+            expect(host.hostComponent['shown']).toEqual({ '2': true });
+            expect('[child-text]').toHaveText('Items of Bob');
+            expect(
+                host.query('[data-row-index="1"] [row-expander] button'),
+            ).toHaveAttribute('aria-expanded', 'true');
+            expect('[row-details]').not.toExist();
+        });
+
+        it('should give an expander only to rows the function allows', () => {
+            const host = createHost(
+                `<simple-table
+                    [columns]="columns"
+                    [data]="data"
+                    [expand_children]="hasItems"
+                    [show_children]="{ '1': true }"
+                    [child_template]="child"
+                />
+                <ng-template #child let-row="row">
+                    <p child-text>Items of {{ row.name }}</p>
+                </ng-template>`,
+                {
+                    hostProps: {
+                        columns: COLUMNS,
+                        data: DATA,
+                        hasItems: (row: { id: string }) => row.id === '2',
+                    },
+                },
+            );
+            const buttons = host.queryAll('[table-row] [row-expander] button');
+            expect(buttons).toHaveLength(1);
+            expect(
+                host.query('[data-row-index="1"] [row-expander] button'),
+            ).toExist();
+            // Row 1 is marked open but has no children, so nothing shows
+            expect('[child-text]').not.toExist();
+
+            // No row has children, so the expander column goes away
+            host.setHostInput({ hasItems: () => false });
+            expect('[row-expander]').not.toExist();
+        });
     });
 
     describe('virtual scrolling', () => {

@@ -15,7 +15,7 @@ import { CateringTopbarComponent } from './catering-topbar.component';
     template: `
         <div class="flex h-px flex-1">
             <app-sidebar></app-sidebar>
-            <main class="flex h-full w-1/2 flex-1 flex-col">
+            <main class="flex h-full w-1/2 min-w-0 flex-1 flex-col">
                 <catering-topbar class="relative z-10"></catering-topbar>
                 <div class="flex h-1/2 flex-1 flex-col">
                     @if (page() === 'menu') {

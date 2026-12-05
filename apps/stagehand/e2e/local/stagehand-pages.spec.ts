@@ -116,9 +116,9 @@ test('US-SM-001: the alerts table lists a dashboard alert, with its severity and
         await expectHotList(page, system.id, ['Projector_1']);
         const [row] = await hotListRows(page, system.id);
         expect(row.cells.join(' ')).toContain('Disconnected Device');
-        // the first column is the row's actions, with no heading
+        // the last column is the row's actions, with no heading
         const { headers } = await readTable(page);
-        expect(headers.slice(1)).toEqual([
+        expect(headers.slice(0, -1)).toEqual([
             'Severity',
             'Issue',
             'Device',
@@ -169,9 +169,9 @@ test('US-SM-019: remote support lists the room, with its columns and its alert',
         )
         .toContain('Disconnected Device');
 
-    // the first column is the row's actions, with no heading
+    // the last column is the row's actions, with no heading
     const { headers } = await readTable(page);
-    expect(headers.slice(1)).toEqual([
+    expect(headers.slice(0, -1)).toEqual([
         'Room',
         'Schedule',
         'Current Event',

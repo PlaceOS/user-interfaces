@@ -211,7 +211,7 @@ describe('ParkingBookingsListComponent', () => {
         spectator = createComponent();
 
         const time = spectator.query('[data-testid="parking-booking-time"]');
-        expect(time).toHaveText('8:00 AM - 5:00 PM');
+        expect(time).toHaveText('8:00 AM–5:00 PM');
         expect(time).not.toHaveText('All Day');
     });
 
@@ -666,13 +666,7 @@ describe('ParkingBookingsListComponent', () => {
         settingSignal('parking.allow_deleting', false).set(true);
         spectator = createComponent();
 
-        const status_button = spectator
-            .queryAll('button')
-            .find(
-                (button) =>
-                    button.classList.contains('w-30') &&
-                    button.classList.contains('rounded-3xl'),
-            );
+        const status_button = spectator.query('button[status-chip]');
         const action_button = (icon_name: string) =>
             spectator
                 .queryAll('icon')
@@ -683,8 +677,9 @@ describe('ParkingBookingsListComponent', () => {
             'COMMON.TYPE_CANCELLED',
         );
         expect(status_button).toBeDisabled();
-        expect(status_button).toHaveClass('bg-error!');
-        expect(status_button).toHaveClass('text-error-content!');
+        expect(spectator.component.statusChip(bookings[0]).color).toBe(
+            'var(--error)',
+        );
         expect(action_button('add_location')).toBeDisabled();
         expect(action_button('edit')).toBeDisabled();
         expect(action_button('delete')).toBeDisabled();
@@ -791,16 +786,12 @@ describe('ParkingBookingsListComponent', () => {
         ];
         spectator = createComponent();
 
-        const status_button = spectator
-            .queryAll('button')
-            .find(
-                (button) =>
-                    button.classList.contains('w-30') &&
-                    button.classList.contains('rounded-3xl'),
-            );
+        const status_button = spectator.query('button[status-chip]');
 
         expect(status_button).toBeDisabled();
-        expect(status_button).toHaveClass('opacity-30');
+        expect(spectator.component.statusChip(bookings[0]).color).toBe(
+            'var(--success)',
+        );
     });
 
     it('should show assigned bookings as assigned and disable status actions', () => {
@@ -822,28 +813,20 @@ describe('ParkingBookingsListComponent', () => {
             status: 'tentative',
             extension_data: { is_assigned: true },
         } as unknown as Booking;
-        const status_button = spectator
-            .queryAll('button')
-            .find(
-                (button) =>
-                    button.classList.contains('w-30') &&
-                    button.classList.contains('rounded-3xl'),
-            );
+        const status_button = spectator.query('button[status-chip]');
 
         expect(spectator.component.statusLabel(booking)).toBe(
             'APP.CONCIERGE.BOOKING_STATUS_ASSIGNED',
         );
         expect(spectator.component.isStatusActionDisabled(booking)).toBe(true);
         expect(status_button).toBeDisabled();
-        expect(status_button).toHaveClass('bg-secondary!');
-        expect(status_button).toHaveClass('text-secondary-content!');
-        expect(status_button).not.toHaveClass('bg-success');
-        expect(status_button).not.toHaveClass('bg-warning');
-        expect(status_button).not.toHaveClass('opacity-30');
+        expect(spectator.component.statusChip(booking).color).toBe(
+            'var(--secondary)',
+        );
         expect(
             spectator
                 .queryAll('icon')
-                .some((icon) => icon.textContent?.includes('arrow_drop_down')),
+                .some((icon) => icon.textContent?.includes('expand_more')),
         ).toBe(false);
     });
 
@@ -868,27 +851,20 @@ describe('ParkingBookingsListComponent', () => {
             deleted: true,
             extension_data: {},
         } as unknown as Booking;
-        const status_button = spectator
-            .queryAll('button')
-            .find(
-                (button) =>
-                    button.classList.contains('w-30') &&
-                    button.classList.contains('rounded-3xl'),
-            );
+        const status_button = spectator.query('button[status-chip]');
 
         expect(spectator.component.statusLabel(booking)).toBe(
             'APP.CONCIERGE.BOOKING_STATUS_DELETED',
         );
         expect(spectator.component.isStatusActionDisabled(booking)).toBe(true);
         expect(status_button).toBeDisabled();
-        expect(status_button).toHaveClass('bg-error!');
-        expect(status_button).toHaveClass('text-error-content!');
-        expect(status_button).not.toHaveClass('bg-success');
-        expect(status_button).not.toHaveClass('opacity-30');
+        expect(spectator.component.statusChip(booking).color).toBe(
+            'var(--error)',
+        );
         expect(
             spectator
                 .queryAll('icon')
-                .some((icon) => icon.textContent?.includes('arrow_drop_down')),
+                .some((icon) => icon.textContent?.includes('expand_more')),
         ).toBe(false);
     });
 });

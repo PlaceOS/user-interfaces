@@ -62,30 +62,50 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                     [inline]="true"
                 />
             </div>
-            <simple-table
-                class="block w-full text-sm"
-                [data]="users()"
-                [columns]="[
-                    { key: 'name', name: 'FORM.NAME' | translate },
-                    {
-                        key: 'booking_count',
-                        name: 'RESOURCE.BOOKINGS' | translate,
-                    },
-                    {
-                        key: 'asset_count',
-                        name: 'APP.CONCIERGE.REPORTS_ASSETS_BOOKED' | translate,
-                    },
-                    {
-                        key: 'asset_types',
-                        name: 'APP.CONCIERGE.REPORTS_ASSETS_TYPES' | translate,
-                    },
-                ]"
-                [sortable]="true"
-                [page_size]="print() ? 0 : 10"
-                [empty_message]="
-                    'APP.CONCIERGE.REPORTS_DAILY_EMPTY' | translate
-                "
-            ></simple-table>
+            <!-- The card border frames the table. Wide tables scroll here. -->
+            <div class="overflow-x-auto">
+                <simple-table
+                    class="text-sm"
+                    [bordered]="false"
+                    [wrap]="true"
+                    [data]="users()"
+                    [columns]="[
+                        {
+                            key: 'name',
+                            name: 'FORM.NAME' | translate,
+                            size: 'minmax(8.5rem, auto)',
+                            sticky: 'start',
+                        },
+                        {
+                            key: 'booking_count',
+                            name: 'RESOURCE.BOOKINGS' | translate,
+                            size: 'minmax(5rem, auto)',
+                            align: 'end',
+                        },
+                        {
+                            key: 'asset_count',
+                            name:
+                                'APP.CONCIERGE.REPORTS_ASSETS_BOOKED'
+                                | translate,
+                            size: 'minmax(5rem, auto)',
+                            align: 'end',
+                        },
+                        {
+                            key: 'asset_types',
+                            name:
+                                'APP.CONCIERGE.REPORTS_ASSETS_TYPES'
+                                | translate,
+                            size: 'minmax(5rem, auto)',
+                            align: 'end',
+                        },
+                    ]"
+                    [sortable]="true"
+                    [page_size]="print() ? 0 : 10"
+                    [empty_message]="
+                        'APP.CONCIERGE.REPORTS_DAILY_EMPTY' | translate
+                    "
+                ></simple-table>
+            </div>
         </div>
     `,
     styles: [``],

@@ -99,8 +99,13 @@ export class CustomTooltipComponent<T = any>
     public readonly data = input<T>(undefined);
     /** Whether tooltip has a backdrop */
     public readonly backdrop = input(true);
-    /** Whether tooltip has a backdrop */
+    /** Whether the tooltip opens on hover and keyboard focus, not on a click */
     public readonly hover = input(false);
+    /**
+     * Let a tap also open a hover tooltip, for touch screens. A tap or a
+     * click outside the host closes it.
+     */
+    public readonly tap = input(false);
     /** Time in milliseconds after a hover tooltip opens that it closes */
     public readonly delay = input(0);
     /** Horizontal offset of the rendered overlay */
@@ -150,12 +155,14 @@ export class CustomTooltipComponent<T = any>
 
     public ngOnInit(): void {
         const open = () => (!this.hover() ? this.open() : '');
+        const tap_open = () =>
+            !this.hover() || this.tap() ? this.open() : '';
         const hover_open = (event: MouseEvent | PointerEvent) =>
             this._canOpenHoverTooltip(event) ? this.open() : '';
         const hover_close = (event: MouseEvent | PointerEvent) =>
             this._canOpenHoverTooltip(event) ? this.close() : '';
         this._element.nativeElement.addEventListener('click', open);
-        this._element.nativeElement.addEventListener('touchend', open);
+        this._element.nativeElement.addEventListener('touchend', tap_open);
         this._element.nativeElement.addEventListener(
             'pointerenter',
             hover_open,
@@ -187,7 +194,10 @@ export class CustomTooltipComponent<T = any>
             this._element.nativeElement.removeEventListener('click', open),
         );
         this.subscription('touchend', () =>
-            this._element.nativeElement.removeEventListener('touchend', open),
+            this._element.nativeElement.removeEventListener(
+                'touchend',
+                tap_open,
+            ),
         );
         this.subscription('pointerenter', () =>
             this._element.nativeElement.removeEventListener(
@@ -280,6 +290,20 @@ export class CustomTooltipComponent<T = any>
                             this.close();
                         }),
                 );
+                if (hover && this.tap()) {
+                    const host = this._element.nativeElement;
+                    this.subscription(
+                        'outside',
+                        this._overlay_ref
+                            .outsidePointerEvents()
+                            .pipe(
+                                filter(
+                                    (e) => !host.contains(e.target as Node),
+                                ),
+                            )
+                            .subscribe(() => this.close()),
+                    );
+                }
                 if (this.backdrop()) {
                     this.subscription(
                         'backdrop',

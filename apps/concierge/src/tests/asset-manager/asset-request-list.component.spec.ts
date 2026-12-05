@@ -8,7 +8,10 @@ import { MockComponent, MockProvider } from 'ng-mocks';
 import { DateOptionsComponent } from '@placeos/form-fields';
 import { AssetManagerStateService } from '../../app/asset-manager/asset-manager-state.service';
 import { AssetRequestDetailsComponent } from '../../app/asset-manager/asset-request-details.component';
-import { AssetRequestListComponent } from '../../app/asset-manager/asset-request-list.component';
+import {
+    AssetRequestListComponent,
+    trackingChip,
+} from '../../app/asset-manager/asset-request-list.component';
 
 const filtered_requests = signal<unknown[]>([]);
 const options_signal = signal<any>({ view: 'grid', search: '', date: 0 });
@@ -103,5 +106,41 @@ describe('AssetRequestListComponent', () => {
         expect(
             spectator.inject(AssetManagerStateService).setOptions,
         ).toHaveBeenCalledWith({ date: 12345 });
+    });
+
+    it('should list the requested items on one line', () => {
+        expect(
+            spectator.component.itemsLabel([
+                { name: 'Chair', quantity: 2 },
+                { name: 'Desk' },
+            ]),
+        ).toBe('2× Chair, 1× Desk');
+    });
+
+    it('should colour approval chips by status', () => {
+        expect(spectator.component.statusColor('approved')).toBe(
+            'var(--success)',
+        );
+        expect(spectator.component.statusColor('declined')).toBe(
+            'var(--error)',
+        );
+        expect(spectator.component.statusColor('cancelled')).toBe(
+            'var(--base-content)',
+        );
+    });
+});
+
+describe('trackingChip', () => {
+    it('should show in storage when the request has no tracking state', () => {
+        expect(trackingChip(undefined).label).toBe(
+            'APP.CONCIERGE.ASSETS_REQUESTS_TRACKING_STORAGE',
+        );
+    });
+
+    it('should show the words of an unknown tracking state', () => {
+        expect(trackingChip('on_hold')).toEqual({
+            label: 'on hold',
+            color: 'var(--base-content)',
+        });
     });
 });
