@@ -81,8 +81,9 @@ type TemplateStatus = 'awaiting_approval' | 'awaiting_review' | null;
                                         'SIGNAGE_MANAGER.TEMPLATE_LAYOUT_COUNT'
                                             | translate
                                                 : {
-                                                      count: template.layouts
-                                                          .length,
+                                                      count:
+                                                          template.layouts
+                                                              ?.length ?? 0,
                                                   }
                                     }}
                                 </span>
@@ -103,7 +104,7 @@ type TemplateStatus = 'awaiting_approval' | 'awaiting_review' | null;
                                     {{ template.description }}
                                 </div>
                             }
-                            @if (template.shared_with.length) {
+                            @if (template.shared_with?.length) {
                                 <div
                                     class="mt-0.5 flex min-w-0 items-center gap-1 text-xs"
                                     [class.opacity-70]="

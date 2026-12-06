@@ -573,7 +573,7 @@ import {
                                             | translate
                                     }}
                                 </h5>
-                                @if (template.shared_with.length) {
+                                @if (template.shared_with?.length) {
                                     <ul
                                         class="border-base-300 divide-base-300 list-none divide-y rounded-lg border p-0"
                                     >
