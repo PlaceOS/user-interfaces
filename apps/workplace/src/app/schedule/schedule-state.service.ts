@@ -13,6 +13,7 @@ import {
 import { Router } from '@angular/router';
 import {
     BookingFormService,
+    isParkingBlockout,
     loadLockerResources,
     ParkingService,
     queryAllBookings,
@@ -1152,7 +1153,10 @@ export class ScheduleStateService extends AsyncHandler {
                               booking.status !== 'cancelled' ||
                               !booking.extension_data?.removed_from_group,
                       )
-                    : list,
+                    : type === 'parking'
+                      ? // Staff make bay blockouts in their own name. They are not parking.
+                        list.filter((booking) => !isParkingBlockout(booking))
+                      : list,
             )
             .catch((): Booking[] => []);
     }
@@ -1194,7 +1198,8 @@ export class ScheduleStateService extends AsyncHandler {
                 if (
                     this._ignore_cancel.includes(booking.id) ||
                     booking.checked_in ||
-                    booking.rejected
+                    booking.rejected ||
+                    isParkingBlockout(booking)
                 ) {
                     continue;
                 }

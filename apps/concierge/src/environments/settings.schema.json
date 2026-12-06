@@ -503,6 +503,14 @@
                     "type": "boolean",
                     "description": "Whether parking bookings can be deleted from parking lists. Defaults to `false`"
                 },
+                "blockout_range_max_days": {
+                    "type": "number",
+                    "description": "Number of days from today that a bay blockout can end on. `0` or unset has no limit"
+                },
+                "approval_system_id": {
+                    "type": "string",
+                    "description": "ID of the system with the `ParkingApproval` module. A bay blockout calls `move_to_waitlist` on it for each booking that clashes"
+                },
                 "allow_all_day": {
                     "type": "boolean",
                     "description": "Whether all day parking bookings are allowed in the parking booking form. Defaults to `false`. The parking space select modal shows the all day option when this key or `bookings.allow_all_day` is `true`."
