@@ -45,6 +45,13 @@ interface SpeechRecognitionInstance {
     abort(): void;
 }
 
+/** Features the panel can find missing. Each one shows a notice. */
+type PanelError =
+    | 'speech_recognition'
+    | 'speech_synthesis'
+    | 'camera'
+    | 'microphone';
+
 type SpeechRecognitionConstructor = new () => SpeechRecognitionInstance;
 type AssistantWindow = Window & {
     SpeechRecognition?: SpeechRecognitionConstructor;
@@ -73,7 +80,12 @@ type AssistantWindow = Window & {
                     </div>
                 </div>
 
-                @if (error().speech_recognition || error().speech_synthesis) {
+                @if (
+                    error().speech_recognition ||
+                    error().speech_synthesis ||
+                    error().camera ||
+                    error().microphone
+                ) {
                     <div
                         class="bg-error text-error-content absolute top-2 left-1/2 -translate-x-1/2 rounded-3xl px-4 py-2 text-center text-xs"
                     >
@@ -89,6 +101,20 @@ type AssistantWindow = Window & {
                                 class="flex h-full w-full items-center justify-center"
                             >
                                 Speech Synthesis is not supported
+                            </div>
+                        }
+                        @if (error().microphone) {
+                            <div
+                                class="flex h-full w-full items-center justify-center"
+                            >
+                                Voice input is not available
+                            </div>
+                        }
+                        @if (error().camera) {
+                            <div
+                                class="flex h-full w-full items-center justify-center"
+                            >
+                                Camera is not available
                             </div>
                         }
                     </div>
@@ -276,7 +302,7 @@ export class PanelViewComponent
     public readonly person_in_view = signal(false);
     public readonly debug = signal(true);
     public readonly setup = signal(false);
-    public readonly error = signal<Record<string, boolean>>({});
+    public readonly error = signal<Partial<Record<PanelError, boolean>>>({});
     public readonly show_time = signal<Record<string, boolean>>({});
     public readonly show_info = signal(false);
     private _last_message = '';
@@ -517,20 +543,35 @@ export class PanelViewComponent
         return false;
     }
 
-    private async _setupWebcam() {
-        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-            const stream = await navigator.mediaDevices.getUserMedia({
-                video: true,
-            });
-            if (this._destroyed) {
-                stream.getTracks().forEach((track) => track.stop());
-                return;
+    /**
+     * Open a camera or microphone stream. When the device is missing,
+     * blocked or not supported, this flags `device` and returns null.
+     */
+    private async _openStream(
+        constraints: MediaStreamConstraints,
+        device: 'camera' | 'microphone',
+    ) {
+        try {
+            if (!navigator.mediaDevices?.getUserMedia) {
+                throw new Error('getUserMedia is not supported');
             }
-            this._webcam_stream = stream;
-            this._video_el().nativeElement.srcObject = stream;
-        } else {
-            console.error('getUserMedia is not supported');
+            return await navigator.mediaDevices.getUserMedia(constraints);
+        } catch (error) {
+            console.warn(`Unable to open the ${device}:`, error);
+            this.error.update((state) => ({ ...state, [device]: true }));
+            return null;
         }
+    }
+
+    private async _setupWebcam() {
+        const stream = await this._openStream({ video: true }, 'camera');
+        if (!stream) return;
+        if (this._destroyed) {
+            stream.getTracks().forEach((track) => track.stop());
+            return;
+        }
+        this._webcam_stream = stream;
+        this._video_el().nativeElement.srcObject = stream;
     }
 
     private async _setupVoiceRecognition() {
@@ -673,11 +714,8 @@ export class PanelViewComponent
     private _frame_id: number;
 
     private async _listen() {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
-            return;
-        const stream = await navigator.mediaDevices.getUserMedia({
-            audio: true,
-        });
+        const stream = await this._openStream({ audio: true }, 'microphone');
+        if (!stream) return;
         if (this._destroyed) {
             stream.getTracks().forEach((track) => track.stop());
             return;
