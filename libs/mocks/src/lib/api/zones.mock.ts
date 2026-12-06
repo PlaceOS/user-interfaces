@@ -101,9 +101,13 @@ export function registerMockZones() {
                     tag_list.some((tag) => zone.tags.includes(tag)),
                 );
             }
-            if (request.query_params?.parent_id) {
-                zones = zones.filter(
-                    (zone) => zone.parent_id === request.query_params.parent_id,
+            // A comma separated list of parent IDs, as the API accepts
+            const parent_ids = `${request.query_params?.parent_id || ''}`
+                .split(',')
+                .filter(Boolean);
+            if (parent_ids.length) {
+                zones = zones.filter((zone) =>
+                    parent_ids.includes(zone.parent_id),
                 );
             }
             return zones;

@@ -272,9 +272,8 @@ describe('OrganisationService', () => {
                 tags: ['building'],
             }),
         );
-        vi.spyOn(spectator.service, 'loadBuildings').mockImplementation(
-            async (parent_id?: string) =>
-                parent_id === region_2.id ? [building_2] : [building_1],
+        vi.mocked(ts_client.zones.query).mockResolvedValue(
+            mockPage({ data: [building_1, building_2] } as any),
         );
 
         const buildings = await spectator.service.loadBuildingsForZones([
@@ -671,11 +670,8 @@ describe('OrganisationService', () => {
         );
         (spectator.service as any)._region_list.set([region_1, region_2]);
         (spectator.service as any)._building_list.set([first_building]);
-        vi.spyOn(spectator.service, 'loadBuildings').mockImplementation(
-            async (parent_id?: string) =>
-                parent_id === region_2.id
-                    ? [default_building]
-                    : [first_building],
+        vi.mocked(ts_client.zones.query).mockResolvedValue(
+            mockPage({ data: [first_building, default_building] } as any),
         );
         vi.spyOn(spectator.service, 'loadRegionData').mockResolvedValue(
             undefined,
@@ -685,6 +681,17 @@ describe('OrganisationService', () => {
 
         expect(spectator.service.region.id).toBe(region_2.id);
         expect(spectator.service.building.id).toBe(default_building.id);
+        expect(spectator.service.buildings.map((bld) => bld.id)).toEqual([
+            first_building.id,
+            default_building.id,
+        ]);
+        // One query for every region's buildings, not one per region
+        expect(ts_client.zones.query).toHaveBeenCalledTimes(1);
+        expect(ts_client.zones.query).toHaveBeenCalledWith({
+            tags: ['building'],
+            parent_id: [region_1.id, region_2.id],
+            limit: 2500,
+        });
     });
 
     it('should fall back to the first building when no stored or timezone building matches', async () => {

@@ -51,6 +51,11 @@ const GEOLOCATION_TIMEOUT = 10 * 1000;
 const METADATA_CACHE_PREFIX = `${ORG_CACHE_PREFIX}.metadata`;
 /** Cached data older than this is discarded instead of being displayed */
 const MAX_CACHE_AGE = 7 * 24 * 60 * 60 * 1000;
+/**
+ * Most buildings one query for every region's buildings returns. Same as the
+ * level limit, and each building has at least one level
+ */
+const ALL_BUILDINGS_LIMIT = 2500;
 interface CachedAuthority {
     id: string;
     metadata_cache_id: string;
@@ -1018,13 +1023,23 @@ export class OrganisationService implements OnDestroy {
         return this.buildings.find((bld) => bld.id === id) || null;
     }
 
-    /** Load the buildings for every region into the building list */
+    /**
+     * Load the buildings for every region into the building list. One zone
+     * query gets the buildings of all regions, so the request count does not
+     * grow with the number of regions.
+     */
     private async _loadAllBuildings(): Promise<void> {
-        const lists = await Promise.all(
-            this.regions.map((region) => this.loadBuildings(region.id)),
-        );
+        const region_ids = this.regions.map((region) => region.id);
+        if (!region_ids.length) return;
+        const buildings = (
+            await this._queryZones({
+                tags: ['building'],
+                parent_id: region_ids,
+                limit: ALL_BUILDINGS_LIMIT,
+            })
+        ).map((zone) => new Building(zone));
         this._building_list.set(
-            unique([...this._building_list(), ...lists.flat()], 'id'),
+            unique([...this._building_list(), ...buildings], 'id'),
         );
     }
 
