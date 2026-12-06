@@ -103,12 +103,20 @@ export function rangeOfBlockout(booking: Booking): BlockoutRange {
     return { start, end };
 }
 
-/** Text of a blockout period in the timezone of the booking, such as `03/12 - 24/12` */
+/**
+ * Text of a blockout period in the timezone of the booking, such as
+ * `Dec 03 - 24`, `Dec 28 - Jan 04` when the month changes, or `Dec 03`
+ * for one day
+ */
 export function blockoutRangeLabel(booking: Booking) {
     const { start, end } = rangeOfBlockout(booking);
-    const format = (time: number) =>
-        formatInTimeZone(time * 1000, booking.timezone, 'dd/MM');
-    return `${format(start)} - ${format(end)}`;
+    const format = (time: number, pattern: string) =>
+        formatInTimeZone(time * 1000, booking.timezone, pattern);
+    if (format(start, 'yyyy-MM-dd') === format(end, 'yyyy-MM-dd')) {
+        return format(start, 'MMM dd');
+    }
+    const same_month = format(start, 'yyyy-MM') === format(end, 'yyyy-MM');
+    return `${format(start, 'MMM dd')} - ${format(end, same_month ? 'dd' : 'MMM dd')}`;
 }
 
 /** Whether two periods share a second */

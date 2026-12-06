@@ -162,9 +162,21 @@ describe('blockoutChanges', () => {
 });
 
 describe('blockoutRangeLabel', () => {
-    it('shows the first and last day of the series', () => {
+    it('shows the month once when the series stays in one month', () => {
         expect(
             blockoutRangeLabel(blockout('old', '2030-12-08', '2030-12-20')),
-        ).toBe('08/12 - 20/12');
+        ).toBe('Dec 08 - 20');
+    });
+
+    it('shows both months when the series crosses a month', () => {
+        expect(
+            blockoutRangeLabel(blockout('old', '2030-12-28', '2031-01-04')),
+        ).toBe('Dec 28 - Jan 04');
+    });
+
+    it('shows one date for a single day', () => {
+        expect(
+            blockoutRangeLabel(blockout('old', '2030-12-08', '2030-12-08')),
+        ).toBe('Dec 08');
     });
 });
