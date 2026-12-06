@@ -29,6 +29,11 @@
                         "input": "node_modules/@placeos/ts-client/",
                         "output": "/"
                     },
+                    {
+                        "input": "node_modules/ts-md5/dist/",
+                        "output": "/assets",
+                        "glob": "*worker.js"
+                    },
                     "apps/enrolment/src/manifest.webmanifest"
                 ],
                 "styles": [
