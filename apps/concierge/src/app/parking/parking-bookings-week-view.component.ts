@@ -1,6 +1,7 @@
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { CommonModule, DatePipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
+import { isParkingBlockout } from '@placeos/bookings';
 import {
     AsyncHandler,
     Booking,
@@ -513,6 +514,7 @@ export class ParkingBookingsWeekViewComponent extends AsyncHandler {
     public readonly canApproveBooking = (e: Booking) =>
         this._state.canApproveBooking(e);
     public readonly isStatusActionDisabled = (e: Booking) =>
+        isParkingBlockout(e) ||
         e?.status === 'ended' ||
         this.isAssignedBooking(e) ||
         this.isCancelledBooking(e) ||

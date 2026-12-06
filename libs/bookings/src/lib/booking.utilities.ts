@@ -56,6 +56,22 @@ function parseNumberPair(
         : fallback;
 }
 
+/**
+ * Value of `extension_data.request_type` on a parking booking that blocks out
+ * a bay. Concierge staff make these bookings directly on the parking space.
+ */
+export const PARKING_BLOCKOUT_TYPE = 'blockout';
+
+/**
+ * Whether the booking blocks out a parking bay. Schedules, reports and
+ * clash counts must not treat these bookings as real parking.
+ */
+export function isParkingBlockout(
+    booking?: Pick<Booking, 'extension_data'> | null,
+): boolean {
+    return booking?.extension_data?.request_type === PARKING_BLOCKOUT_TYPE;
+}
+
 export type ParkingRequestStatus = 'pending' | 'approval_required' | 'waitlist';
 
 /**

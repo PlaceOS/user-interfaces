@@ -28,6 +28,7 @@ import {
     approveBooking,
     approveBookingInstance,
     bookedResourceList,
+    isParkingBlockout,
     parkingRequestStatus,
     queryPagedBookings,
     rejectBooking,
@@ -70,12 +71,17 @@ import {
     startOfDay,
     startOfWeek,
 } from 'date-fns';
+import { lastValueFrom } from 'rxjs';
 import { clearAssignedBooking } from '../ui/assigned-booking';
 import { BookingHistoryModalComponent } from '../ui/booking-history-modal.component';
 import { buildingDayEnd, buildingDayStart } from '../ui/building-time';
 import { bulkRejectOptions } from '../ui/bulk-booking-actions';
 import { confirmAction, errorText, saveFromModal } from '../ui/modal-actions';
 import { ParkingAssignSpaceModalComponent } from './parking-assign-space-modal.component';
+import {
+    ParkingBlockoutModalComponent,
+    ParkingBlockoutModalData,
+} from './parking-blockout-modal.component';
 import { ParkingBookingModalComponent } from './parking-booking-modal.component';
 import { ParkingFleetModalComponent } from './parking-fleet-modal.component';
 import { ParkingRequestModalComponent } from './parking-request-modal.component';
@@ -1165,6 +1171,10 @@ export class ParkingStateService extends AsyncHandler {
             external_user?: boolean;
         } = {},
     ) {
+        if (isParkingBlockout(reservation)) {
+            const saved = await this.blockBay(reservation);
+            return saved ? reservation.id : '';
+        }
         if (reservation?.asset_id?.startsWith('unallocated')) {
             return new Promise<string>((resolve) => {
                 const ref = this._dialog.open<string>(
@@ -1207,6 +1217,21 @@ export class ParkingStateService extends AsyncHandler {
                 this.refresh();
             });
         });
+    }
+
+    /**
+     * Open the modal that blocks out a bay. Give a blockout booking to edit
+     * it. Resolves `true` after a save.
+     */
+    public async blockBay(blockout?: Booking) {
+        const ref = this._dialog.open<
+            boolean,
+            ParkingBlockoutModalData,
+            ParkingBlockoutModalComponent
+        >(ParkingBlockoutModalComponent, { data: { booking: blockout } });
+        const saved = !!(await lastValueFrom(ref.closed));
+        if (saved) this.refresh();
+        return saved;
     }
 
     public viewBookingHistory(booking: Booking) {
@@ -1398,9 +1423,11 @@ export class ParkingStateService extends AsyncHandler {
         );
         if (details?.reason !== 'done') return;
         details.loading(i18n('BOOKINGS.REMOVE_LOADING'));
-        const query = booking.instance
-            ? { instance: true, start_time: booking.instance }
-            : {};
+        // A blockout is one period, so removing a day removes all of it
+        const query =
+            booking.instance && !isParkingBlockout(booking)
+                ? { instance: true, start_time: booking.instance }
+                : {};
         await removeBookingApi(booking.id, query).catch((e) => {
             notifyError(
                 i18n('BOOKINGS.REMOVE_ERROR', {

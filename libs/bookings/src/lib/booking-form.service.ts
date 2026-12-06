@@ -97,7 +97,7 @@ import {
     reserveResource,
     resourceReserved,
 } from './booking-resource.utilities';
-import { loadLockerResources } from './booking.utilities';
+import { isParkingBlockout, loadLockerResources } from './booking.utilities';
 import {
     bookedResourceList,
     findBookingClashes,
@@ -2607,12 +2607,15 @@ export class BookingFormService extends AsyncHandler {
             allowed_bookings > 0 &&
             active_bookings.filter(
                 (_) =>
+                    // Staff make bay blockouts in their own name. They are not use.
+                    !isParkingBlockout(_) &&
                     _.user_email.toLowerCase() ===
                         (
                             user_email ||
                             currentUser()?.email ||
                             ''
-                        ).toLowerCase() && _.id !== id,
+                        ).toLowerCase() &&
+                    _.id !== id,
             ).length >= allowed_bookings
         ) {
             const current = user_email === currentUser()?.email;

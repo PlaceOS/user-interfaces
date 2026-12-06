@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, resource, signal } from '@angular/core';
-import { queryAllBookings } from '@placeos/bookings';
+import { isParkingBlockout, queryAllBookings } from '@placeos/bookings';
 import {
     Booking,
     CalendarEvent,
@@ -141,7 +141,11 @@ export class UserReportService {
             ]);
             const host = email.toLowerCase();
             return [
-                ...booking_lists.flat().map((_) => this._bookingRow(_)),
+                // Staff make bay blockouts in their own name. They are not use.
+                ...booking_lists
+                    .flat()
+                    .filter((_) => !isParkingBlockout(_))
+                    .map((_) => this._bookingRow(_)),
                 ...events
                     .filter((event) =>
                         [event.extension_data?.host_override, event.host].some(
