@@ -1,4 +1,0 @@
-import{hi as ye,m as D}from"./chunk-CQcj3Bj3.js";import{t as Le}from"./chunk-CHFTfsdm.js";import{H as Wt}from"./chunk-Bt8M5x6m.js";var c=`select, app-select, [role="combobox"], [role="listbox"], [role="option"], [role="menu"], [role="menuitem"]`;function a(i,n){let s=D(Le),l=D(Wt).listen([`KeyS`],()=>{s.openDialogs.at(-1)===i&&(document.activeElement?.closest(c)||n())});D(ye).onDestroy(()=>l?.unsubscribe())}export{a as t};
-;!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="8777239d-8985-5ff4-8bc2-be42686554bc")}catch(e){}}();
-//# debugId=8777239d-8985-5ff4-8bc2-be42686554bc
-//# sourceMappingURL=chunk-31Cr7K5v.js.map
