@@ -19,7 +19,7 @@ import {
   BOOKING_STORE_KEY,
   EVENT_KEY,
   RemoteSetupService
-} from "./chunk-MYPLDJP7.js";
+} from "./chunk-LMAMPFFA.js";
 import {
   AnnounceDirective
 } from "./chunk-4YJW66YM.js";
@@ -30,11 +30,11 @@ import {
 } from "./chunk-X2YI6BPE.js";
 import {
   OrganisationService
-} from "./chunk-YSPBMRMB.js";
+} from "./chunk-SJVQ4LFH.js";
 import {
   Space,
   VERSION
-} from "./chunk-2SPFLVDL.js";
+} from "./chunk-EWQTUS7I.js";
 import {
   orThrowPage,
   systems_exports
@@ -870,4 +870,4 @@ export {
   BootstrapComponent
 };
 //# debugId=774dc106-bec3-5e70-98d9-c9528f119cf8
-//# sourceMappingURL=bootstrap.component-KEVEVTFG.js.map
+//# sourceMappingURL=bootstrap.component-Z2T7G3OF.js.map
