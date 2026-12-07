@@ -3,7 +3,7 @@ import {
   ProgressBarComponent,
   generateMockSpace,
   subDays
-} from "./chunk-XZTQQXDV.js";
+} from "./chunk-4YQTKSWM.js";
 import {
   AnnounceDirective
 } from "./chunk-3Z5SG6ZP.js";
@@ -37,7 +37,7 @@ import {
   serviceWorkerUpdate,
   setMocks,
   toQueryString
-} from "./chunk-JDZ2IKBA.js";
+} from "./chunk-E5CGG34B.js";
 import {
   AsyncHandler,
   GroupPermission,
@@ -56,7 +56,7 @@ import {
   user_groups_failed,
   user_groups_loaded,
   waitForOnline
-} from "./chunk-R665UIYG.js";
+} from "./chunk-LLAOD67N.js";
 import {
   addDays,
   addMinutes,
@@ -9671,8 +9671,12 @@ var createLockerLocationsModule = (details, overrides = {}) => new LockerLocatio
 
 // libs/mocks/src/lib/realtime/parking-approval.ts
 var ParkingApprovalModule = class {
-  /** Take the bay from the booking and put it on the wait list */
-  $move_to_waitlist(id) {
+  /**
+   * Take the bay from the booking and put it on the wait list. The real
+   * driver moves only `instance` of a series. The mock has no instance
+   * overrides, so it moves the whole booking.
+   */
+  $move_to_waitlist(id, _instance) {
     const booking = findBooking(id);
     booking.asset_id = `unallocated-${booking.id}`;
     booking.asset_ids = [booking.asset_id];
@@ -10779,8 +10783,9 @@ function registerMockZones() {
       if (tag_list.length) {
         zones = zones.filter((zone) => tag_list.some((tag) => zone.tags.includes(tag)));
       }
-      if (request.query_params?.parent_id) {
-        zones = zones.filter((zone) => zone.parent_id === request.query_params.parent_id);
+      const parent_ids = `${request.query_params?.parent_id || ""}`.split(",").filter(Boolean);
+      if (parent_ids.length) {
+        zones = zones.filter((zone) => parent_ids.includes(zone.parent_id));
       }
       return zones;
     }
@@ -11107,11 +11112,11 @@ function mocksInit() {
 // apps/caterer-ui/src/app/app.component.ts
 var AppComponent_Defer_6_DepsFn = () => [
   /* @ts-ignore */
-  import("./chat.component-QGLYJT42.js").then((m) => m.ChatComponent)
+  import("./chat.component-G2Q2Y4XD.js").then((m) => m.ChatComponent)
 ];
 var AppComponent_Defer_11_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-FYMSX22A.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-KPGCB6IO.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
 function AppComponent_Defer_4_Template(rf, ctx) {
   if (rf & 1) {
@@ -11176,9 +11181,9 @@ var AppComponent = class _AppComponent {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./chat.component-QGLYJT42.js").then((m) => m.ChatComponent),
+    import("./chat.component-G2Q2Y4XD.js").then((m) => m.ChatComponent),
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-FYMSX22A.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-KPGCB6IO.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (ChatComponent, SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -11226,7 +11231,7 @@ var environment = {
 };
 
 // apps/caterer-ui/src/app/app.routes.ts
-var loadCatering = () => import("./catering.component-CHWNDCTL.js").then((m) => m.CateringComponent);
+var loadCatering = () => import("./catering.component-5FJY5Z2M.js").then((m) => m.CateringComponent);
 var routes = [
   {
     path: "unauthorised",
@@ -11266,5 +11271,5 @@ if (environment.production) {
   enableProdMode();
 }
 bootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err));
-//# debugId=386ba119-7a7f-547b-b2f7-0ad2729c8a5e
+//# debugId=f381e553-c9eb-5e8c-b82c-a61b280ba20d
 //# sourceMappingURL=main.js.map
