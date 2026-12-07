@@ -1,0 +1,1 @@
+import{t as ep}from"./main-J2XXDGI5.js";function n(){ep(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
