@@ -307,6 +307,7 @@
         "HIDE_DETAILS": "Masquer les détails",
         "HIDDEN_COLUMNS": "{{ count }} colonnes de plus dans les détails de la ligne",
         "HIDDEN_COLUMNS_INFO": "Pour tenir dans la largeur, ces colonnes sont dans les détails de la ligne :",
+        "HIDDEN_ITEMS": "{{ count }} de plus",
         "SHOW_ALL_DETAILS": "Afficher les détails de chaque ligne",
         "HIDE_ALL_DETAILS": "Masquer les détails de chaque ligne",
         "CLEAR_SELECTION": "Effacer la sélection",
