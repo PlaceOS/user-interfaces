@@ -7,7 +7,7 @@ import {
 } from "./chunk-X2TXSSK6.js";
 import {
   i18n
-} from "./chunk-KZVZCNV6.js";
+} from "./chunk-54HPRZ2M.js";
 import {
   Component,
   Directive,
@@ -295,4 +295,4 @@ export {
   openPaymentWindow
 };
 //# debugId=e33d9c5f-7616-5f67-a350-6a7051e17e62
-//# sourceMappingURL=chunk-G5YUDYHQ.js.map
+//# sourceMappingURL=chunk-UKUTJBII.js.map
