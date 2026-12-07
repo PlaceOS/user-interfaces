@@ -2856,7 +2856,7 @@
             "PARKING_BLOCKOUT_BOOKING_COUNT": "{{ count }} bookings",
             "PARKING_BLOCKOUT_CLASH_WARNING_1": "This blockout will move the booking below to the wait list. The system will send an email to the user.",
             "PARKING_BLOCKOUT_CLASH_WARNING": "This blockout will move the {{ count }} bookings below to the wait list. The system will send an email to each user.",
-            "PARKING_BLOCKOUT_NO_SYSTEM": "Cannot move bookings to the wait list. Set parking.approval_system_id in the app settings.",
+            "PARKING_BLOCKOUT_NO_SYSTEM": "Cannot move bookings to the wait list. Add the parking_approval binding to the building or organisation zone.",
             "PARKING_BLOCKOUT_SAVED": "Saved the bay blockout.",
             "PARKING_BLOCKOUT_ERROR": "Could not save the bay blockout. {{ error }}",
             "PARKING_BLOCKOUT_STATUS": "Blocked {{ range }}",
