@@ -67695,7 +67695,7 @@ var CalendarEvent = class _CalendarEvent {
     this.event_end = data.event_end || getUnixTime(data.date_end || 0) || getUnixTime(addMinutes(this.event_start * 1e3, data.duration || 30));
     this.calendar = data.calendar || "";
     this.creator = (data.creator || _default_user.email)?.toLowerCase() || "";
-    this.host = (data.host || this.creator || data.host_email || _default_user.email || "").toLowerCase();
+    this.host = (data.host || data.host_email || this.creator || _default_user.email || "").toLowerCase();
     const attendees = data.attendees || [];
     const system_email = (data.system?.email || "").toLowerCase();
     const is_system_resource = (user) => !!user.resource || !!system_email && user.email?.toLowerCase() === system_email;
@@ -68022,11 +68022,8 @@ async function loadUserGroups() {
   }
 }
 function initialiseUser() {
-  try {
-    if (jest)
-      return;
-  } catch {
-  }
+  if ("vi" in globalThis)
+    return;
   _current_user.subscribe((u4) => user_signal.set(u4));
   const is_public_mode = isPublicMode();
   const user_request = combineLatest([Na("current"), _change]).pipe(map(([i]) => new StaffUser(i)));
@@ -68115,15 +68112,15 @@ setTimeout(() => initialiseUser(), 50);
 // libs/common/src/lib/version.ts
 var VERSION4 = {
   "dirty": false,
-  "raw": "0923ab7",
-  "hash": "0923ab7",
+  "raw": "290bd20",
+  "hash": "290bd20",
   "distance": null,
   "tag": null,
   "semver": null,
-  "suffix": "0923ab7",
+  "suffix": "290bd20",
   "semverString": null,
   "version": "1.12.0",
-  "time": 1786509845309
+  "time": 1796626153343
 };
 
 // libs/common/src/lib/settings.service.ts
@@ -69594,6 +69591,7 @@ async function setupPlace(settings) {
   const mock = settings.mock || location.href.includes("mock=true") || localStorage.getItem("mock") === "true";
   const config2 = {
     auth_type: "auth_code",
+    ignore_api_key: settings.ignore_api_key,
     scope: "public",
     host: host_with_port,
     secure: native || protocol === "https:",
@@ -104740,6 +104738,7 @@ var RichTextInputComponent = class _RichTextInputComponent extends AsyncHandler 
         []
       )
     );
+    this._html = "";
     this._onChange = () => void 0;
     this._onTouch = () => void 0;
     this.toolbar_state = signal(
@@ -104784,9 +104783,8 @@ var RichTextInputComponent = class _RichTextInputComponent extends AsyncHandler 
     };
   }
   ngOnChanges(changes) {
-    if (changes.placeholder) {
-      this.timeout("init", () => this._initialiseEditor());
-    }
+    if (changes.placeholder)
+      this._setPlaceholder();
     if (changes.readonly && this._editor) {
       this._setReadonlyState();
     }
@@ -104799,6 +104797,7 @@ var RichTextInputComponent = class _RichTextInputComponent extends AsyncHandler 
    * @param new_value New value to set on the form field
    */
   setValue(new_value) {
+    this._html = new_value;
     this._onChange(new_value);
   }
   /**
@@ -104806,13 +104805,13 @@ var RichTextInputComponent = class _RichTextInputComponent extends AsyncHandler 
    * @param value The new value for the component
    */
   writeValue(value) {
-    this.timeout("write", () => {
-      if (this._editor) {
-        this._editor.setHTML(value || "");
-        this._setPlaceholder();
-      } else
-        this.timeout("write", () => this.writeValue(value));
-    });
+    const html = value || "";
+    if (html === this._html)
+      return;
+    this._html = html;
+    if (!this._editor)
+      return;
+    this._editor.setHTML(html);
   }
   toggleBold() {
     this._toggleFormat("B", () => this._editor.removeBold(), () => this._editor.bold());
@@ -104875,9 +104874,8 @@ var RichTextInputComponent = class _RichTextInputComponent extends AsyncHandler 
       return this.timeout("init", () => this._initialiseEditor());
     }
     const { default: Squire } = await import("./squire-VCCEXQGR.js");
-    if (this._editor) {
-      this._editor.destroy();
-    }
+    if (this._editor)
+      return;
     _editor_el.innerHTML = "";
     this._editor = new Squire(_editor_el, {
       blockTag: "div",
@@ -104888,6 +104886,7 @@ var RichTextInputComponent = class _RichTextInputComponent extends AsyncHandler 
         return template.content.cloneNode(true);
       }
     });
+    this._editor.setHTML(this._html);
     this._editor.addEventListener("input", this._syncValue);
     this._editor.addEventListener("blur", this._handleTouched);
     this._editor.addEventListener("cursor", this._refreshToolbarState);
@@ -104922,16 +104921,20 @@ var RichTextInputComponent = class _RichTextInputComponent extends AsyncHandler 
     };
   }
   _setReadonlyState() {
-    const _editor_el = this._editor_el()?.nativeElement;
-    if (!_editor_el)
-      return;
-    _editor_el.setAttribute("contenteditable", `${!this.readonly()}`);
+    this._setRootAttribute("contenteditable", `${!this.readonly()}`);
   }
   _setPlaceholder() {
-    const _editor_el = this._editor_el()?.nativeElement;
-    if (!_editor_el)
+    this._setRootAttribute("data-placeholder", this.placeholder() || "");
+  }
+  _setRootAttribute(name, value) {
+    const element = this._editor_el()?.nativeElement;
+    if (!element)
       return;
-    _editor_el.setAttribute("data-placeholder", this.placeholder() || "");
+    const update = () => element.setAttribute(name, value);
+    if (this._editor)
+      this._editor.modifyDocument(update);
+    else
+      update();
   }
   _toggleFormat(format3, disable_action, enable_action) {
     if (!this._editor)
