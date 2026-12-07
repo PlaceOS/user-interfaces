@@ -5,7 +5,7 @@ import {
   SettingsToggleComponent,
   VirtualKeyboardComponent,
   toSignal
-} from "./chunk-6RUOPYDD.js";
+} from "./chunk-PLCPNQ3E.js";
 import "./chunk-34RS2GRR.js";
 import "./chunk-GTFL6VP5.js";
 import "./chunk-YE5RUMBX.js";
@@ -17,7 +17,7 @@ import "./chunk-M2MZMHSU.js";
 import "./chunk-W57NKKHB.js";
 import {
   TranslatePipe
-} from "./chunk-TN52S2EN.js";
+} from "./chunk-5FADODND.js";
 import "./chunk-YY2UTXNC.js";
 import {
   FormsModule,
@@ -28,7 +28,7 @@ import {
   AsyncHandler,
   OrganisationService,
   VERSION
-} from "./chunk-TFT2NLFW.js";
+} from "./chunk-2JTCSN65.js";
 import "./chunk-EFAMNMJZ.js";
 import "./chunk-YRZDBVH7.js";
 import {
@@ -1020,4 +1020,4 @@ export {
   BootstrapComponent
 };
 //# debugId=f572f0f7-d076-5fba-acf8-80448e707df2
-//# sourceMappingURL=bootstrap.component-HQ7POMYH.js.map
+//# sourceMappingURL=bootstrap.component-FFE4WYCP.js.map
