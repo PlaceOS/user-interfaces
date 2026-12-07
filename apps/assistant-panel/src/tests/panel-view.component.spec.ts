@@ -391,7 +391,7 @@ describe('PanelViewComponent', () => {
             recognition.onerror?.({ error: 'no-speech' });
             expect(spectator.component.current_text()).toBe('');
             expect(spectator.component.listening()).toBe(false);
-            expect(spectator.component.error()).toEqual({});
+            expect(spectator.component.error().speech_recognition).toBeFalsy();
 
             recognition.onerror?.({ error: 'not-allowed' });
             expect(spectator.component.error().speech_recognition).toBe(true);
@@ -790,6 +790,45 @@ describe('PanelViewComponent', () => {
         expect(analyser.getByteTimeDomainData).toHaveBeenCalledTimes(3);
         expect(stroke).toHaveBeenCalledTimes(1);
     });
+
+    it.each([
+        [
+            'rejects',
+            {
+                getUserMedia: vi.fn(async () => {
+                    throw new DOMException(
+                        'Requested device not found',
+                        'NotFoundError',
+                    );
+                }),
+            },
+        ],
+        ['is not supported', undefined],
+    ])(
+        'should show a notice without a rejection when getUserMedia %s',
+        async (_, media_devices) => {
+            Object.defineProperty(navigator, 'mediaDevices', {
+                value: media_devices,
+                configurable: true,
+            });
+
+            spectator.detectChanges();
+            await vi.waitFor(() =>
+                expect(spectator.component.error()).toEqual({
+                    camera: true,
+                    microphone: true,
+                }),
+            );
+            spectator.detectChanges();
+
+            expect(spectator.element.textContent).toContain(
+                'Voice input is not available',
+            );
+            expect(spectator.element.textContent).toContain(
+                'Camera is not available',
+            );
+        },
+    );
 
     it('should release camera and microphone streams on destroy, even late ones', async () => {
         const track = () => ({ stop: vi.fn() });
