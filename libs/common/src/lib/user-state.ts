@@ -125,11 +125,8 @@ async function loadUserGroups() {
 }
 
 function initialiseUser() {
-    try {
-        if (jest) return;
-    } catch {
-        // `jest` is only defined during tests.
-    }
+    // Unit tests do not load the user. Vitest defines `vi` on globalThis.
+    if ('vi' in globalThis) return;
     _current_user.subscribe((u) => user_signal.set(u));
     const is_public_mode = isPublicMode();
     const user_request = combineLatest([showUser('current'), _change]).pipe(

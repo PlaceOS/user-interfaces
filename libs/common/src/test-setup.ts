@@ -10,4 +10,6 @@ installTestStorage();
 
 setNotifyOutlet(null, true);
 
-defineGlobalsInjections({});
+// Spectator turns off TestBed teardown by default. Without it, component
+// timers keep running after the test file ends and fail on a missing DOM.
+defineGlobalsInjections({ teardown: { destroyAfterEach: true } });

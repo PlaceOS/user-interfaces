@@ -37,6 +37,9 @@ _dom_spectator_proto.detectChanges = function () {
 
 setNotifyOutlet(null, true);
 
+// Spectator turns off TestBed teardown by default. Without it, component
+// timers keep running after the test file ends and fail on a missing DOM.
 defineGlobalsInjections({
     declarations: [MockPipe(TranslatePipe)],
+    teardown: { destroyAfterEach: true },
 });

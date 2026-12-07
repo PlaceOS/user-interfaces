@@ -3,6 +3,7 @@ import {
     Component,
     computed,
     inject,
+    OnDestroy,
     OnInit,
     signal,
 } from '@angular/core';
@@ -277,12 +278,14 @@ interface GroupBookingListItem {
         UserAvatarComponent,
     ],
 })
-export class NewDeskFlowSuccessComponent implements OnInit {
+export class NewDeskFlowSuccessComponent implements OnInit, OnDestroy {
     private _org = inject(OrganisationService);
     private _state = inject(BookingFormService);
     private _settings = inject(SettingsService);
     private _level_pipe = inject(LevelPipe);
     private _building_pipe = inject(BuildingPipe);
+    /** Delayed group booking load. Cleared on destroy. */
+    private _group_timer?: ReturnType<typeof setTimeout>;
 
     public readonly level = signal(new BuildingLevel());
     public readonly building = signal(new Building());
@@ -384,9 +387,13 @@ export class NewDeskFlowSuccessComponent implements OnInit {
         this.building.set(this._building_pipe.transform(event.zones));
 
         // Load group bookings if this is a group booking
-        setTimeout(async () => {
+        this._group_timer = setTimeout(async () => {
             if (this.is_group()) await this._loadGroupBookings();
         }, 100);
+    }
+
+    public ngOnDestroy() {
+        clearTimeout(this._group_timer);
     }
 
     private async _loadGroupBookings() {

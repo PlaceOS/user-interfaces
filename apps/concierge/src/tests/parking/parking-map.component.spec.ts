@@ -121,7 +121,7 @@ describe('ParkingMapComponent', () => {
 
     it('should select a one-hour parking availability window', () => {
         const state = spectator.inject(ParkingStateService);
-        const date = new Date('2026-07-13T09:30:00+10:00').valueOf();
+        const date = new Date(2026, 6, 13, 9, 30).valueOf();
         Object.defineProperty(spectator.component, 'options', {
             value: () => ({ date, all_day: true, zones: [] }),
             configurable: true,
@@ -130,7 +130,7 @@ describe('ParkingMapComponent', () => {
         spectator.component.setAvailabilityHour(14);
 
         expect(state.setOptions).toHaveBeenCalledWith({
-            date: new Date('2026-07-13T14:00:00+10:00').valueOf(),
+            date: new Date(2026, 6, 13, 14).valueOf(),
             all_day: false,
             duration: 60,
         });

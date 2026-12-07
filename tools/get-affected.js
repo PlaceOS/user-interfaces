@@ -17,30 +17,25 @@ try {
 function getFolders(root) {
     return fs
         .readdirSync(root, { withFileTypes: true })
-        .filter(
-            (dirent) => dirent.isDirectory() && !dirent.name.includes('-e2e'),
-        )
+        .filter((dirent) => dirent.isDirectory())
         .map((dirent) => dirent.name);
 }
 
+// Release refs run every project with the target. Other refs run only the
+// projects affected since `ref`.
 function commands(target) {
     const release = ref.includes('release') || ref.includes('-prod');
-    const apps = getFolders('apps');
     const libs = getFolders('libs');
-    if (release) {
-        const array = target === 'build' ? [apps] : [apps, libs];
-        return array.flat();
-    }
+    const scope = release ? [] : ['--affected', `--base=${baseSha}~1`];
     const raw_result = execFileSync(
         'bunx',
         [
             'nx',
             'show',
             'projects',
-            '--affected',
+            ...scope,
             `--withTarget=${target}`,
             '--json',
-            `--base=${baseSha}~1`,
         ],
         { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] },
     );
