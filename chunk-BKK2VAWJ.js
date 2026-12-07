@@ -54640,11 +54640,8 @@ async function loadUserGroups() {
   }
 }
 function initialiseUser() {
-  try {
-    if (jest)
-      return;
-  } catch {
-  }
+  if ("vi" in globalThis)
+    return;
   _current_user.subscribe((u4) => user_signal.set(u4));
   const is_public_mode = isPublicMode();
   const user_request = combineLatest([Na("current"), _change]).pipe(map(([i]) => new StaffUser(i)));
@@ -54711,15 +54708,15 @@ setTimeout(() => initialiseUser(), 50);
 // libs/common/src/lib/version.ts
 var VERSION3 = {
   "dirty": false,
-  "raw": "0923ab7",
-  "hash": "0923ab7",
+  "raw": "290bd20",
+  "hash": "290bd20",
   "distance": null,
   "tag": null,
   "semver": null,
-  "suffix": "0923ab7",
+  "suffix": "290bd20",
   "semverString": null,
   "version": "1.12.0",
-  "time": 1786509845505
+  "time": 1796626157324
 };
 
 // libs/common/src/lib/settings.service.ts
@@ -59253,6 +59250,7 @@ async function setupPlace(settings) {
   const mock = settings.mock || location.href.includes("mock=true") || localStorage.getItem("mock") === "true";
   const config2 = {
     auth_type: "auth_code",
+    ignore_api_key: settings.ignore_api_key,
     scope: "public",
     host: host_with_port,
     secure: native || protocol === "https:",
@@ -111273,4 +111271,4 @@ export {
   dialogClosed,
   SignageService
 };
-//# sourceMappingURL=chunk-CHK46FXB.js.map
+//# sourceMappingURL=chunk-BKK2VAWJ.js.map

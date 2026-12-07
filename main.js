@@ -159,7 +159,7 @@ import {
   ɵɵtwoWayBindingSet,
   ɵɵtwoWayListener,
   ɵɵtwoWayProperty
-} from "./chunk-CHK46FXB.js";
+} from "./chunk-BKK2VAWJ.js";
 import {
   __export,
   __spreadProps,
@@ -10615,39 +10615,39 @@ var APP_ROUTES = [
     children: [
       {
         path: "media",
-        loadComponent: () => import("./media.component-D2JYRKJA.js").then((m) => m.MediaSectionComponent)
+        loadComponent: () => import("./media.component-TDR2NKB6.js").then((m) => m.MediaSectionComponent)
       },
       {
         path: "playlists/:id",
-        loadComponent: () => import("./playlists.component-G2UEM4HJ.js").then((m) => m.PlaylistsSectionComponent)
+        loadComponent: () => import("./playlists.component-Q4VE2MUC.js").then((m) => m.PlaylistsSectionComponent)
       },
       {
         path: "playlists",
-        loadComponent: () => import("./playlists.component-G2UEM4HJ.js").then((m) => m.PlaylistsSectionComponent)
+        loadComponent: () => import("./playlists.component-Q4VE2MUC.js").then((m) => m.PlaylistsSectionComponent)
       },
       {
         path: "schedules",
-        loadComponent: () => import("./schedules.component-IRBOL2WY.js").then((m) => m.SchedulesSectionComponent)
+        loadComponent: () => import("./schedules.component-K7XPDBUF.js").then((m) => m.SchedulesSectionComponent)
       },
       {
         path: "displays/:id",
-        loadComponent: () => import("./displays.component-7MZFOKCG.js").then((m) => m.DisplaysSectionComponent)
+        loadComponent: () => import("./displays.component-Z7K2X2CM.js").then((m) => m.DisplaysSectionComponent)
       },
       {
         path: "displays",
-        loadComponent: () => import("./displays.component-7MZFOKCG.js").then((m) => m.DisplaysSectionComponent)
+        loadComponent: () => import("./displays.component-Z7K2X2CM.js").then((m) => m.DisplaysSectionComponent)
       },
       {
         path: "groups",
-        loadComponent: () => import("./groups.component-E4VNYMUH.js").then((m) => m.GroupsSectionComponent)
+        loadComponent: () => import("./groups.component-FP6A3IKJ.js").then((m) => m.GroupsSectionComponent)
       },
       {
         path: "zones/:id",
-        loadComponent: () => import("./zones.component-DF73KNSQ.js").then((m) => m.ZonesSectionComponent)
+        loadComponent: () => import("./zones.component-O5VRHJXX.js").then((m) => m.ZonesSectionComponent)
       },
       {
         path: "zones",
-        loadComponent: () => import("./zones.component-DF73KNSQ.js").then((m) => m.ZonesSectionComponent)
+        loadComponent: () => import("./zones.component-O5VRHJXX.js").then((m) => m.ZonesSectionComponent)
       },
       { path: "**", redirectTo: "media" }
     ]
