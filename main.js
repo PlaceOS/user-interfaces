@@ -55529,7 +55529,7 @@ var CalendarEvent = class _CalendarEvent {
     this.event_end = data.event_end || getUnixTime(data.date_end || 0) || getUnixTime(addMinutes(this.event_start * 1e3, data.duration || 30));
     this.calendar = data.calendar || "";
     this.creator = ((_b4 = data.creator || _default_user.email) == null ? void 0 : _b4.toLowerCase()) || "";
-    this.host = (data.host || this.creator || data.host_email || _default_user.email || "").toLowerCase();
+    this.host = (data.host || data.host_email || this.creator || _default_user.email || "").toLowerCase();
     const attendees = data.attendees || [];
     const system_email = (((_c9 = data.system) == null ? void 0 : _c9.email) || "").toLowerCase();
     const is_system_resource = (user) => {
@@ -55863,11 +55863,8 @@ async function loadUserGroups() {
   }
 }
 function initialiseUser() {
-  try {
-    if (jest)
-      return;
-  } catch {
-  }
+  if ("vi" in globalThis)
+    return;
   _current_user.subscribe((u3) => user_signal.set(u3));
   const is_public_mode = isPublicMode();
   const user_request = combineLatest([Na("current"), _change]).pipe(map(([i]) => new StaffUser(i)));
@@ -55955,15 +55952,15 @@ setTimeout(() => initialiseUser(), 50);
 // libs/common/src/lib/version.ts
 var VERSION3 = {
   "dirty": false,
-  "raw": "0923ab7",
-  "hash": "0923ab7",
+  "raw": "290bd20",
+  "hash": "290bd20",
   "distance": null,
   "tag": null,
   "semver": null,
-  "suffix": "0923ab7",
+  "suffix": "290bd20",
   "semverString": null,
   "version": "1.12.0",
-  "time": 1786509841155
+  "time": 1796626155307
 };
 
 // libs/common/src/lib/settings.service.ts
@@ -57408,6 +57405,7 @@ async function setupPlace(settings) {
   const mock = settings.mock || location.href.includes("mock=true") || localStorage.getItem("mock") === "true";
   const config2 = {
     auth_type: "auth_code",
+    ignore_api_key: settings.ignore_api_key,
     scope: "public",
     host: host_with_port,
     secure: native || protocol === "https:",
