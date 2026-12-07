@@ -7,29 +7,29 @@ import {
   FooterMenuComponent,
   TopbarComponent,
   parse2 as parse
-} from "./chunk-ML7YZ6OA.js";
+} from "./chunk-NPGWB73C.js";
 import {
   subMinutes
 } from "./chunk-5KN75HHU.js";
-import "./chunk-BWNHVPCP.js";
-import "./chunk-EUPCHD2C.js";
-import "./chunk-WUKP7WUK.js";
-import "./chunk-DC3LZX7W.js";
-import "./chunk-MUM2DTN3.js";
+import "./chunk-RJ2S2E7H.js";
+import "./chunk-HOAS3CRI.js";
+import "./chunk-WVTAILF4.js";
+import "./chunk-C2VBTXFZ.js";
+import "./chunk-7KFEGPDH.js";
 import {
   generateMockSpace,
   setMinutes
-} from "./chunk-KE5VB5B2.js";
-import "./chunk-5BPRKEHF.js";
-import "./chunk-A74TDPTR.js";
-import "./chunk-HBLEGPFJ.js";
-import "./chunk-J4ZQSERR.js";
+} from "./chunk-BC7ZKYCF.js";
+import "./chunk-DG2D7TOJ.js";
+import "./chunk-MSMWVIXP.js";
+import "./chunk-LBEEV7IR.js";
+import "./chunk-3HQAPPSP.js";
 import {
   CustomTooltipComponent,
   MatTooltip,
   MatTooltipModule
-} from "./chunk-E7JYOC76.js";
-import "./chunk-MBH44LZE.js";
+} from "./chunk-7JTPZOWI.js";
+import "./chunk-UPTD2BSO.js";
 import {
   AUTO_STYLE,
   AnimationGroupPlayer,
@@ -86,7 +86,7 @@ import {
   style,
   user_groups_loaded,
   ɵPRE_STYLE
-} from "./chunk-E3FW3FKD.js";
+} from "./chunk-BPJVQSWK.js";
 import {
   $r,
   ANIMATION_MODULE_TYPE,
@@ -16523,62 +16523,62 @@ var routes = [
     title: "Book",
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard],
-    loadChildren: () => import("./book.routes-IKWM2NSI.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./book.routes-42R4UBMG.js").then((m) => m.ROUTES)
   },
   {
     path: "explore",
     title: "Explore",
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard],
-    loadChildren: () => import("./explore.routes-5WOVKXLI.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./explore.routes-QACXLEPR.js").then((m) => m.ROUTES)
   },
   {
     path: "control",
     title: "Control",
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard],
-    loadChildren: () => import("./control.routes-CMESCK7Z.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./control.routes-PPKXLKEC.js").then((m) => m.ROUTES)
   },
   {
     path: "directory",
     title: "Directory",
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard],
-    loadChildren: () => import("./directory.routes-N2M4NTIQ.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./directory.routes-5T7TNRF7.js").then((m) => m.ROUTES)
   },
   {
     path: "your-bookings",
     title: "Your Bookings",
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard],
-    loadChildren: () => import("./schedule.routes-QYEKYGWQ.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./schedule.routes-OXKYN5YT.js").then((m) => m.ROUTES)
   },
   {
     path: "group-events",
     title: "Group Events",
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard],
-    loadChildren: () => import("./group-events.routes-WHXZ2NOO.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./group-events.routes-JTWKYU2B.js").then((m) => m.ROUTES)
   },
   {
     path: "deals-n-offers",
     title: "Deals & Offers",
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard],
-    loadChildren: () => import("./deals.routes-H7K6F6WX.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./deals.routes-VB66CO4Z.js").then((m) => m.ROUTES)
   },
   {
     path: "landing",
     title: "Home",
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard],
-    loadComponent: () => import("./landing-new.component-NYLMR4S4.js").then((m) => m.LandingNewComponent)
+    loadComponent: () => import("./landing-new.component-MMDA3LJS.js").then((m) => m.LandingNewComponent)
   },
   {
     path: "team-schedule",
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard],
-    loadComponent: () => import("./team-schedule.component-ZHHGYRVU.js").then((m) => m.TeamScheduleComponent)
+    loadComponent: () => import("./team-schedule.component-527SJXR5.js").then((m) => m.TeamScheduleComponent)
   },
   {
     path: "embedded/:id",
