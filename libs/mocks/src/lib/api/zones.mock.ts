@@ -233,6 +233,7 @@ export function registerMockZones() {
                         location_services: system_id,
                         contact_tracing: system_id,
                         lockers: system_id,
+                        parking_approval: system_id,
                         remote_debug: REMOTE_DEBUG_MOCK_SYSTEM,
                         // Opt in, so that mock booking flows do not ask for payment
                         ...(mockPaymentsEnabled()

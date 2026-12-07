@@ -22,7 +22,6 @@ import {
     AsyncHandler,
     Booking,
     currentUser,
-    getModule,
     i18n,
     LOCAL_TIMEZONE,
     notifyError,
@@ -556,16 +555,18 @@ export class ParkingBlockoutModalComponent extends AsyncHandler {
         const timezone = this._timezoneFor(space);
         const range = this._rangeFor(space);
         const clashes = this._clashes();
-        const system_id: string =
-            this._settings.get('app.parking.approval_system_id') || '';
-        if (clashes.length && !system_id) {
+        // From the `parking_approval` binding of the building, else the org
+        const approvals = this._org.module(
+            'parking_approval',
+            'ParkingApproval',
+        );
+        if (clashes.length && !approvals) {
             notifyError(i18n('APP.CONCIERGE.PARKING_BLOCKOUT_NO_SYSTEM'));
             return;
         }
         this.saving.set(true);
         this._dialog_ref.disableClose = true;
         try {
-            const approvals = getModule(system_id, 'ParkingApproval');
             await saveBlockout(
                 {
                     clashes,
@@ -584,8 +585,9 @@ export class ParkingBlockoutModalComponent extends AsyncHandler {
                         this._blockout(space, period, timezone, reason),
                 },
                 {
-                    moveToWaitlist: (args) =>
-                        approvals.execute('move_to_waitlist', args),
+                    // Only called with clashes, which need `approvals`
+                    moveToWaitlist: async (args) =>
+                        approvals?.execute('move_to_waitlist', args),
                     create: saveBooking,
                     update: updateBooking,
                     approve: approveBooking,
