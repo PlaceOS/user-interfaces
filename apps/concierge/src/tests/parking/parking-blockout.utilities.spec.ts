@@ -8,7 +8,11 @@ import {
     blockoutTimeFields,
     existingBlockouts,
     matchesWordStart,
+    saveBlockout,
     sortBaysByClashes,
+    type BlockoutPlan,
+    type BlockoutRange,
+    type BlockoutWrites,
 } from '../../app/parking/parking-blockout.utilities';
 
 const TZ = 'Australia/Perth';
@@ -178,5 +182,116 @@ describe('blockoutRangeLabel', () => {
         expect(
             blockoutRangeLabel(blockout('old', '2030-12-08', '2030-12-08')),
         ).toBe('Dec 08');
+    });
+});
+
+describe('saveBlockout', () => {
+    const range = {
+        start: perth('2030-12-03T00:00:00'),
+        end: perth('2030-12-05T23:59:59'),
+    };
+    /** Order of the API calls */
+    let calls: string[];
+    let writes: BlockoutWrites;
+    let created: Booking[];
+
+    const plan = (data: Partial<BlockoutPlan>): BlockoutPlan => ({
+        clashes: [],
+        changes: [],
+        range,
+        timezone: TZ,
+        blockout: (period: BlockoutRange) =>
+            booking({ asset_id: 'bay-1', ...blockoutTimeFields(period, TZ) }),
+        ...data,
+    });
+    /** Changes for an old blockout of bay-1 from 1 to 10 Dec */
+    const splitOld = () =>
+        blockoutChanges(
+            existingBlockouts(
+                [blockout('old', '2030-12-01', '2030-12-10')],
+                'bay-1',
+            ),
+            range,
+        );
+
+    beforeEach(() => {
+        calls = [];
+        created = [];
+        writes = {
+            moveToWaitlist: vi.fn(async (args) =>
+                calls.push(`waitlist:${args.join(',')}`),
+            ),
+            create: vi.fn(async (data: Booking) => {
+                created.push(data);
+                calls.push(`create:new-${created.length}`);
+                return booking({
+                    id: `new-${created.length}`,
+                    status: 'tentative',
+                    approved: false,
+                });
+            }),
+            update: vi.fn(async (id: string) => {
+                calls.push(`update:${id}`);
+                return booking({ id, status: 'tentative', approved: false });
+            }),
+            approve: vi.fn(async (id: string) => calls.push(`approve:${id}`)),
+            remove: vi.fn(async (id: string) => calls.push(`remove:${id}`)),
+        };
+    });
+
+    it('moves each clash to the wait list before it creates the blockout', async () => {
+        const clashes = [
+            booking({ id: 'single' }),
+            booking({ id: 'series', instance: 3 }),
+        ];
+
+        await saveBlockout(plan({ clashes }), writes);
+
+        expect(calls).toEqual([
+            'waitlist:single',
+            'waitlist:series,3',
+            'create:new-1',
+            'approve:new-1',
+        ]);
+    });
+
+    it('splits an old blockout around the new period', async () => {
+        await saveBlockout(plan({ changes: splitOld() }), writes);
+
+        expect(calls).toEqual([
+            'update:old',
+            'create:new-1',
+            'approve:new-1',
+            'create:new-2',
+            'approve:new-2',
+        ]);
+        // The old blockout keeps 1 to 2 Dec. The new part has 6 to 10 Dec.
+        expect(vi.mocked(writes.update).mock.calls[0][1]).toMatchObject({
+            recurrence_end: perth('2030-12-02T23:59:59'),
+        });
+        expect(created[0]).toMatchObject({
+            booking_start: perth('2030-12-06T00:00:00'),
+            recurrence_end: perth('2030-12-10T23:59:59'),
+        });
+    });
+
+    it('gives the old blockout back its days when the second part fails', async () => {
+        vi.mocked(writes.create).mockRejectedValueOnce(new Error('Failed'));
+
+        await expect(
+            saveBlockout(plan({ changes: splitOld() }), writes),
+        ).rejects.toThrow('Failed');
+
+        expect(calls).toEqual(['update:old', 'update:old']);
+        expect(vi.mocked(writes.update).mock.calls[1][1]).toMatchObject({
+            booking_start: perth('2030-12-01T00:00:00'),
+            recurrence_end: perth('2030-12-10T23:59:59'),
+        });
+    });
+
+    it('updates the blockout that the user edits', async () => {
+        await saveBlockout(plan({ editing_id: 'edited' }), writes);
+
+        expect(calls).toEqual(['update:edited', 'approve:edited']);
     });
 });
