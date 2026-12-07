@@ -1,6 +1,6 @@
 import {
   i18n
-} from "./chunk-IBTRYW7P.js";
+} from "./chunk-QABNMKGU.js";
 import {
   Component,
   Input,
@@ -127,4 +127,4 @@ export {
   SpinnerComponent
 };
 //# debugId=6c324197-2eda-5239-b510-87db140c90ea
-//# sourceMappingURL=chunk-2ZHEZXL6.js.map
+//# sourceMappingURL=chunk-AEJNK7PX.js.map

@@ -12,12 +12,12 @@ import {
 } from "./chunk-SI5CUHE5.js";
 import {
   VirtualKeyboardComponent
-} from "./chunk-4ZAP5567.js";
+} from "./chunk-DHNZTJVQ.js";
 import "./chunk-CGDSUKLZ.js";
 import "./chunk-IYUSIY4L.js";
 import {
   TranslatePipe
-} from "./chunk-GR3JXGWC.js";
+} from "./chunk-LNCO3ANX.js";
 import "./chunk-FUNK6F7N.js";
 import {
   FormsModule,
@@ -30,7 +30,7 @@ import {
   SettingsService,
   VERSION,
   isPublicMode
-} from "./chunk-IBTRYW7P.js";
+} from "./chunk-QABNMKGU.js";
 import "./chunk-BYBBW3EA.js";
 import "./chunk-YRZDBVH7.js";
 import {
@@ -1037,4 +1037,4 @@ export {
   BootstrapComponent
 };
 //# debugId=2b5fe6c2-e579-59a4-b152-3aa1ca3216f6
-//# sourceMappingURL=bootstrap.component-UONQVW4Z.js.map
+//# sourceMappingURL=bootstrap.component-NXJX55VN.js.map
