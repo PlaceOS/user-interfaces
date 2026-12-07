@@ -146,7 +146,7 @@ describe('ExploreParkingService', () => {
     });
 
     it('should clamp all-day parking queries to bookable hours', async () => {
-        const date = new Date('2026-07-09T13:45:00+10:00').valueOf();
+        const date = new Date(2026, 6, 9, 13, 45).valueOf();
         const settings = spectator.inject(SettingsService);
         vi.mocked(settings.get).mockImplementation((key) =>
             key === 'app.parking.bookable_hours'
@@ -167,10 +167,10 @@ describe('ExploreParkingService', () => {
             );
         const params = (call[0] as any).query_params;
         expect(params.period_start).toBe(
-            getUnixTime(new Date('2026-07-09T08:00:00+10:00')),
+            getUnixTime(new Date(2026, 6, 9, 8)),
         );
         expect(params.period_end).toBe(
-            getUnixTime(new Date('2026-07-09T18:00:00+10:00')),
+            getUnixTime(new Date(2026, 6, 9, 18)),
         );
     });
 

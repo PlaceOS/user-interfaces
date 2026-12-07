@@ -78,8 +78,8 @@ describe('CateringOrder', () => {
         expect(order.total_cost).toBe(200);
     });
 
-    it('should default status to accepted', () => {
-        expect(new CateringOrder().status).toBe('accepted');
+    it('should default status to pending', () => {
+        expect(new CateringOrder().status).toBe('pending');
     });
 
     it('should deliver at the event time by default', () => {
