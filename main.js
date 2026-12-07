@@ -3,7 +3,7 @@ import {
   ProgressBarComponent,
   generateMockSpace,
   subDays
-} from "./chunk-4YQTKSWM.js";
+} from "./chunk-K6JBBYYT.js";
 import {
   AnnounceDirective
 } from "./chunk-3Z5SG6ZP.js";
@@ -37,7 +37,7 @@ import {
   serviceWorkerUpdate,
   setMocks,
   toQueryString
-} from "./chunk-E5CGG34B.js";
+} from "./chunk-DJ5WV3GW.js";
 import {
   AsyncHandler,
   GroupPermission,
@@ -56,7 +56,7 @@ import {
   user_groups_failed,
   user_groups_loaded,
   waitForOnline
-} from "./chunk-LLAOD67N.js";
+} from "./chunk-GCC5RM6W.js";
 import {
   addDays,
   addMinutes,
@@ -10880,6 +10880,7 @@ function registerMockZones() {
             location_services: system_id,
             contact_tracing: system_id,
             lockers: system_id,
+            parking_approval: system_id,
             remote_debug: REMOTE_DEBUG_MOCK_SYSTEM
           }, mockPaymentsEnabled() ? { payments: system_id } : {})
         }
@@ -11112,11 +11113,11 @@ function mocksInit() {
 // apps/caterer-ui/src/app/app.component.ts
 var AppComponent_Defer_6_DepsFn = () => [
   /* @ts-ignore */
-  import("./chat.component-G2Q2Y4XD.js").then((m) => m.ChatComponent)
+  import("./chat.component-3WN7YPRN.js").then((m) => m.ChatComponent)
 ];
 var AppComponent_Defer_11_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-KPGCB6IO.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-2UOWE7LC.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
 function AppComponent_Defer_4_Template(rf, ctx) {
   if (rf & 1) {
@@ -11181,9 +11182,9 @@ var AppComponent = class _AppComponent {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./chat.component-G2Q2Y4XD.js").then((m) => m.ChatComponent),
+    import("./chat.component-3WN7YPRN.js").then((m) => m.ChatComponent),
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-KPGCB6IO.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-2UOWE7LC.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (ChatComponent, SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -11231,7 +11232,7 @@ var environment = {
 };
 
 // apps/caterer-ui/src/app/app.routes.ts
-var loadCatering = () => import("./catering.component-5FJY5Z2M.js").then((m) => m.CateringComponent);
+var loadCatering = () => import("./catering.component-QP4ZBQED.js").then((m) => m.CateringComponent);
 var routes = [
   {
     path: "unauthorised",
@@ -11271,5 +11272,5 @@ if (environment.production) {
   enableProdMode();
 }
 bootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err));
-//# debugId=f381e553-c9eb-5e8c-b82c-a61b280ba20d
+//# debugId=cc081d2b-30ed-5aec-9dd3-bab64736234b
 //# sourceMappingURL=main.js.map
