@@ -3,8 +3,8 @@ import {
   REMOTE_SETUP_MODULE,
   RemoteSetupService,
   remoteSetupCommandBinding
-} from "./chunk-A73BGB44.js";
-import "./chunk-S2EQDHDJ.js";
+} from "./chunk-6UFP47UK.js";
+import "./chunk-NLYLIAYB.js";
 import {
   CONTROL_STORE_KEY
 } from "./chunk-VGS37IMQ.js";
@@ -31,7 +31,7 @@ import {
   serviceWorkerUpdate,
   setMocks,
   toQueryString
-} from "./chunk-6O4TYRPH.js";
+} from "./chunk-3KE3O6K2.js";
 import {
   AsyncHandler,
   GroupPermission,
@@ -48,7 +48,7 @@ import {
   user_groups_failed,
   user_groups_loaded,
   waitForOnline
-} from "./chunk-ING3HVSK.js";
+} from "./chunk-ZLFFTE4J.js";
 import {
   AnnounceDirective
 } from "./chunk-IY6SCZBC.js";
@@ -10781,6 +10781,7 @@ function registerMockZones() {
             location_services: system_id,
             contact_tracing: system_id,
             lockers: system_id,
+            parking_approval: system_id,
             remote_debug: REMOTE_DEBUG_MOCK_SYSTEM
           }, mockPaymentsEnabled() ? { payments: system_id } : {})
         }
@@ -11026,7 +11027,7 @@ function controlRemoteSetup(router) {
 // apps/control/src/app/app.component.ts
 var AppComponent_Defer_2_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-ZMSRNB63.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-HBK6Y7WX.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
 function AppComponent_Defer_0_Template(rf, ctx) {
   if (rf & 1) {
@@ -11070,7 +11071,7 @@ var AppComponent = _AppComponent;
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-ZMSRNB63.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-HBK6Y7WX.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -11143,22 +11144,22 @@ var routes = [
   { path: "unauthorised", component: UnauthorisedComponent },
   {
     path: "bootstrap",
-    loadComponent: () => import("./bootstrap.component-KFVMYJUT.js").then((m) => m.BootstrapComponent),
+    loadComponent: () => import("./bootstrap.component-ZZUSFE5L.js").then((m) => m.BootstrapComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "panel/:system",
-    loadComponent: () => import("./main-view.component-KBMVCZRS.js").then((m) => m.ControlMainViewComponent),
+    loadComponent: () => import("./main-view.component-PI32EERT.js").then((m) => m.ControlMainViewComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     matcher: tabbedRouteMatcher,
-    loadComponent: () => import("./tabbed-view.component-SXMDTR2C.js").then((m) => m.ControlTabbedViewComponent),
+    loadComponent: () => import("./tabbed-view.component-44MIL6SC.js").then((m) => m.ControlTabbedViewComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "panel/:system/call",
-    loadComponent: () => import("./video-call-view.component-Y5UPM5YR.js").then((m) => m.ControlVideoCallViewComponent),
+    loadComponent: () => import("./video-call-view.component-RWWFI2OY.js").then((m) => m.ControlVideoCallViewComponent),
     canActivate: [AuthorisedUserGuard]
   },
   { path: "**", redirectTo: "bootstrap" }
@@ -11187,5 +11188,5 @@ bootstrapApplication(AppComponent, {
     }
   ]
 }).catch((err) => console.error(err));
-//# debugId=860b5e90-13fa-5940-8bf3-bd8bb03bbe7a
+//# debugId=4ea144e6-a302-510b-8d4b-c0bac88820a1
 //# sourceMappingURL=main.js.map
