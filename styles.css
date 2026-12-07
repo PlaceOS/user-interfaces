@@ -3827,6 +3827,16 @@ input:where([type=button], [type=reset], [type=submit]),
   }
 }
 @media print {
+  #placeos .print\:visible {
+    visibility: visible;
+  }
+}
+@media print {
+  #placeos .print\:static {
+    position: static;
+  }
+}
+@media print {
   #placeos .print\:block {
     display: block;
   }
@@ -3834,6 +3844,11 @@ input:where([type=button], [type=reset], [type=submit]),
 @media print {
   #placeos .print\:hidden {
     display: none;
+  }
+}
+@media print {
+  #placeos .print\:inline {
+    display: inline;
   }
 }
 @media print {
@@ -3847,6 +3862,11 @@ input:where([type=button], [type=reset], [type=submit]),
   }
 }
 @media print {
+  #placeos .print\:flex-wrap {
+    flex-wrap: wrap;
+  }
+}
+@media print {
   #placeos .print\:overflow-visible {
     overflow: visible;
   }
@@ -3855,6 +3875,11 @@ input:where([type=button], [type=reset], [type=submit]),
   #placeos .print\:border-none {
     --tw-border-style: none;
     border-style: none;
+  }
+}
+@media print {
+  #placeos .print\:py-1 {
+    padding-block: calc(var(--spacing) * 1);
   }
 }
 #placeos .\[\&_ul\]\:my-2 ul {
