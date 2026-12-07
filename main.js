@@ -4,7 +4,7 @@ import {
   RemoteSetupService,
   bookingRemoteSetup,
   remoteSetupCommandBinding
-} from "./chunk-U3UKAT7U.js";
+} from "./chunk-MYPLDJP7.js";
 import {
   subMinutes
 } from "./chunk-UJC2243M.js";
@@ -12,7 +12,7 @@ import {
   generateMockSpace,
   setHours,
   subDays
-} from "./chunk-RFRIXLGN.js";
+} from "./chunk-CH7EZ5XG.js";
 import {
   AnnounceDirective
 } from "./chunk-4YJW66YM.js";
@@ -44,7 +44,7 @@ import {
   serviceWorkerUpdate,
   setMocks,
   toQueryString
-} from "./chunk-IEH7GBZY.js";
+} from "./chunk-YSPBMRMB.js";
 import {
   AsyncHandler,
   GroupPermission,
@@ -61,7 +61,7 @@ import {
   user_groups_failed,
   user_groups_loaded,
   waitForOnline
-} from "./chunk-O56U5ECP.js";
+} from "./chunk-2SPFLVDL.js";
 import {
   LocaleService,
   addDays,
@@ -9531,8 +9531,12 @@ var createLockerLocationsModule = (details, overrides = {}) => new LockerLocatio
 
 // libs/mocks/src/lib/realtime/parking-approval.ts
 var ParkingApprovalModule = class {
-  /** Take the bay from the booking and put it on the wait list */
-  $move_to_waitlist(id) {
+  /**
+   * Take the bay from the booking and put it on the wait list. The real
+   * driver moves only `instance` of a series. The mock has no instance
+   * overrides, so it moves the whole booking.
+   */
+  $move_to_waitlist(id, _instance) {
     const booking = findBooking(id);
     booking.asset_id = `unallocated-${booking.id}`;
     booking.asset_ids = [booking.asset_id];
@@ -10653,8 +10657,9 @@ function registerMockZones() {
       if (tag_list.length) {
         zones = zones.filter((zone) => tag_list.some((tag) => zone.tags.includes(tag)));
       }
-      if ((_b = request.query_params) == null ? void 0 : _b.parent_id) {
-        zones = zones.filter((zone) => zone.parent_id === request.query_params.parent_id);
+      const parent_ids = `${((_b = request.query_params) == null ? void 0 : _b.parent_id) || ""}`.split(",").filter(Boolean);
+      if (parent_ids.length) {
+        zones = zones.filter((zone) => parent_ids.includes(zone.parent_id));
       }
       return zones;
     }
@@ -10983,11 +10988,11 @@ function mocksInit() {
 // apps/booking-panel/src/app/app.component.ts
 var AppComponent_Defer_5_DepsFn = () => [
   /* @ts-ignore */
-  import("./chat.component-DOKA72EQ.js").then((m) => m.ChatComponent)
+  import("./chat.component-AZO4TJXG.js").then((m) => m.ChatComponent)
 ];
 var AppComponent_Defer_10_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-SXMGFJLV.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-43C224IU.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
 function AppComponent_Defer_3_Template(rf, ctx) {
   if (rf & 1) {
@@ -11052,9 +11057,9 @@ var AppComponent = _AppComponent;
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./chat.component-DOKA72EQ.js").then((m) => m.ChatComponent),
+    import("./chat.component-AZO4TJXG.js").then((m) => m.ChatComponent),
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-SXMGFJLV.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-43C224IU.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (ChatComponent, SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -11105,22 +11110,22 @@ var routes = [
   { path: "unauthorised", component: UnauthorisedComponent },
   {
     path: "bootstrap",
-    loadComponent: () => import("./bootstrap.component-TB3WKE6J.js").then((m) => m.BootstrapComponent),
+    loadComponent: () => import("./bootstrap.component-KEVEVTFG.js").then((m) => m.BootstrapComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "panel/:system_id",
-    loadComponent: () => import("./panel-view.component-WUZBUAKC.js").then((m) => m.PanelViewComponent),
+    loadComponent: () => import("./panel-view.component-AAFOVYX7.js").then((m) => m.PanelViewComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "checkin/:system_id",
-    loadComponent: () => import("./checkin-view.component-6W4IOKN4.js").then((m) => m.CheckinViewComponent),
+    loadComponent: () => import("./checkin-view.component-OFJDN42E.js").then((m) => m.CheckinViewComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "events/:system_id",
-    loadComponent: () => import("./event-panel.component-CIQTLTQF.js").then((m) => m.EventPanelComponent),
+    loadComponent: () => import("./event-panel.component-PYVKEDD3.js").then((m) => m.EventPanelComponent),
     canActivate: [AuthorisedUserGuard]
   },
   { path: "**", redirectTo: "bootstrap" }
@@ -11153,5 +11158,5 @@ if (environment.production) {
   enableProdMode();
 }
 bootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err));
-//# debugId=9684f581-c140-580e-b98e-53f218b1c770
+//# debugId=a84b2218-5931-5a52-8084-33292390d5da
 //# sourceMappingURL=main.js.map
