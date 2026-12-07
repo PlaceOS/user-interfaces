@@ -1,20 +1,20 @@
 import {
   ChatService,
   DateFromPipe
-} from "./chunk-YOCZHRF6.js";
+} from "./chunk-KKS5MYGB.js";
 import {
   TranslatePipe
 } from "./chunk-UZW5PKLA.js";
 import {
   OrganisationService
-} from "./chunk-2TJVIMCP.js";
+} from "./chunk-VLKA5ZJL.js";
 import {
   AsyncHandler,
   apiKey,
   authority,
   currentUser,
   token
-} from "./chunk-ZHNZMHBM.js";
+} from "./chunk-DQONUIOY.js";
 import "./chunk-Q7KVNSVN.js";
 import "./chunk-GZGP5CLI.js";
 import "./chunk-YRZDBVH7.js";
@@ -2990,4 +2990,4 @@ export {
   PanelViewComponent
 };
 //# debugId=5b85b236-b998-5bd0-9eba-fe80d3e0dd8e
-//# sourceMappingURL=panel-view.component-3DQF3CUO.js.map
+//# sourceMappingURL=panel-view.component-AJM7YOJ2.js.map
