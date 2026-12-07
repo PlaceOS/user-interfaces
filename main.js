@@ -1,27 +1,27 @@
 import {
   subMonths
-} from "./chunk-4UXZYWYR.js";
+} from "./chunk-MTFFGDFP.js";
 import {
   subMinutes
-} from "./chunk-QJPP2I7N.js";
+} from "./chunk-EJPONNUQ.js";
 import {
   setMinutes
-} from "./chunk-KWZVURTA.js";
+} from "./chunk-M4GHAMUL.js";
 import {
   subDays
-} from "./chunk-DSCJX5DR.js";
+} from "./chunk-QMUBK6EA.js";
 import {
   setHours
-} from "./chunk-ZWIPBBLQ.js";
+} from "./chunk-PC5XYLUN.js";
 import {
   MatProgressBar,
   MatProgressBarModule
-} from "./chunk-JTH2T2NX.js";
+} from "./chunk-UBWXKW5E.js";
 import {
   generateMockSpace
-} from "./chunk-5OC3FDNX.js";
-import "./chunk-CH3T3O7D.js";
-import "./chunk-3SNUHIP7.js";
+} from "./chunk-XSZYWX4J.js";
+import "./chunk-7OVLZC57.js";
+import "./chunk-S4K7EPN6.js";
 import {
   $r,
   ANIMATION_MODULE_TYPE,
@@ -212,7 +212,7 @@ import {
   ɵɵtwoWayListener,
   ɵɵtwoWayProperty,
   ɵɵviewQuerySignal
-} from "./chunk-B35Z2P4B.js";
+} from "./chunk-HFTFGKI3.js";
 import {
   __export,
   __objRest,
@@ -1027,7 +1027,7 @@ var ChatComponent = class _ChatComponent extends AsyncHandler {
       IconComponent,
       DateFromPipe,
       SanitizePipe
-    ], styles: ["/* angular:styles/component:css;8d7ebb4af65d658f572d4c64ececfd821bd4e611d847fcf4fb27590ce7974604;/home/g_g_g/PlaceOS/aecb-catering-host-backport/libs/components/src/lib/chat/chat.component.ts */\n.anim-delay-1 {\n  animation-delay: 0.25s;\n}\n.anim-delay-2 {\n  animation-delay: 0.5s;\n}\n.waiting-margin:last-child {\n  padding-bottom: 2rem;\n}\n/*# sourceMappingURL=chat.component.css.map */\n"] }]
+    ], styles: ["/* angular:styles/component:css;8d7ebb4af65d658f572d4c64ececfd821bd4e611d847fcf4fb27590ce7974604;/home/runner/work/user-interfaces/user-interfaces/libs/components/src/lib/chat/chat.component.ts */\n.anim-delay-1 {\n  animation-delay: 0.25s;\n}\n.anim-delay-2 {\n  animation-delay: 0.5s;\n}\n.waiting-margin:last-child {\n  padding-bottom: 2rem;\n}\n/*# sourceMappingURL=chat.component.css.map */\n"] }]
   }], () => [], { _input_el: [{ type: ViewChild, args: ["input", { isSignal: true }] }], _container_el: [{ type: ViewChild, args: ["container", { isSignal: true }] }] });
 })();
 (() => {
@@ -1174,7 +1174,7 @@ var GlobalBannerComponent = class _GlobalBannerComponent {
                 </button>
             </div>
         }
-    `, imports: [IconComponent], styles: ["/* angular:styles/component:css;48adc7ab23f963363b839300791bbdc46c1dcce0d1cc0ea0f3bb781a20fc7fbc;/home/g_g_g/PlaceOS/aecb-catering-host-backport/libs/components/src/lib/global-banner.component.ts */\n:host {\n  display: block;\n  width: 100%;\n}\n.environment-bar {\n  height: 0.5rem;\n  left: 0;\n  pointer-events: none;\n  position: fixed;\n  width: 100%;\n  z-index: 10000;\n}\n/*# sourceMappingURL=global-banner.component.css.map */\n"] }]
+    `, imports: [IconComponent], styles: ["/* angular:styles/component:css;48adc7ab23f963363b839300791bbdc46c1dcce0d1cc0ea0f3bb781a20fc7fbc;/home/runner/work/user-interfaces/user-interfaces/libs/components/src/lib/global-banner.component.ts */\n:host {\n  display: block;\n  width: 100%;\n}\n.environment-bar {\n  height: 0.5rem;\n  left: 0;\n  pointer-events: none;\n  position: fixed;\n  width: 100%;\n  z-index: 10000;\n}\n/*# sourceMappingURL=global-banner.component.css.map */\n"] }]
   }], null, null);
 })();
 (() => {
@@ -1939,7 +1939,7 @@ var GlobalLoadingComponent = class _GlobalLoadingComponent extends AsyncHandler 
       NativeDomainOverlayComponent,
       ServiceWorkerUpdateCardComponent,
       TranslatePipe
-    ], styles: ["/* angular:styles/component:css;f96722131b020a13ff012b787cd51bd578e7478e8507e3110ee0014c8bb70e6e;/home/g_g_g/PlaceOS/aecb-catering-host-backport/libs/components/src/lib/global-loading.component.ts */\n:host {\n  pointer-events: none;\n}\n[loader] {\n  background-image:\n    linear-gradient(\n      to right,\n      #f9a825 0%,\n      #fdd835 100%);\n}\n/*# sourceMappingURL=global-loading.component.css.map */\n"] }]
+    ], styles: ["/* angular:styles/component:css;f96722131b020a13ff012b787cd51bd578e7478e8507e3110ee0014c8bb70e6e;/home/runner/work/user-interfaces/user-interfaces/libs/components/src/lib/global-loading.component.ts */\n:host {\n  pointer-events: none;\n}\n[loader] {\n  background-image:\n    linear-gradient(\n      to right,\n      #f9a825 0%,\n      #fdd835 100%);\n}\n/*# sourceMappingURL=global-loading.component.css.map */\n"] }]
   }], null, null);
 })();
 (() => {
@@ -3018,7 +3018,7 @@ var UnauthorisedComponent = class _UnauthorisedComponent {
                 <a btn [routerLink]="['/']">Try Again</a>
             </div>
         </div>
-    `, imports: [TranslatePipe, RouterLink], styles: ["/* angular:styles/component:css;9e56e45d1ecd17d612bec636f553ceddd9b98cd2552edbd57d59534065beeefe;/home/g_g_g/PlaceOS/aecb-catering-host-backport/libs/components/src/lib/unauthorised.component.ts */\n:host {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}\n[unauthorised] {\n  background-image:\n    linear-gradient(\n      to right,\n      #c62828 0%,\n      #ef5350 100%);\n}\n/*# sourceMappingURL=unauthorised.component.css.map */\n"] }]
+    `, imports: [TranslatePipe, RouterLink], styles: ["/* angular:styles/component:css;9e56e45d1ecd17d612bec636f553ceddd9b98cd2552edbd57d59534065beeefe;/home/runner/work/user-interfaces/user-interfaces/libs/components/src/lib/unauthorised.component.ts */\n:host {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}\n[unauthorised] {\n  background-image:\n    linear-gradient(\n      to right,\n      #c62828 0%,\n      #ef5350 100%);\n}\n/*# sourceMappingURL=unauthorised.component.css.map */\n"] }]
   }], null, null);
 })();
 (() => {
@@ -11677,7 +11677,7 @@ var AppComponent = class _AppComponent {
         }
         <global-loading />
         <settings-debug-panel [schema]="settings_schema" />
-    `, styles: ["/* angular:styles/component:css;2c590c9e56511a088a1469fe4b227d8190323c208f95620a03712f1a8f5bae8d;/home/g_g_g/PlaceOS/aecb-catering-host-backport/apps/concierge/src/app/app.component.ts */\n:host {\n  display: flex;\n  flex-direction: column;\n  height: 100%;\n  width: 100%;\n}\n/*# sourceMappingURL=app.component.css.map */\n"] }]
+    `, styles: ["/* angular:styles/component:css;2c590c9e56511a088a1469fe4b227d8190323c208f95620a03712f1a8f5bae8d;/home/runner/work/user-interfaces/user-interfaces/apps/concierge/src/app/app.component.ts */\n:host {\n  display: flex;\n  flex-direction: column;\n  height: 100%;\n  width: 100%;\n}\n/*# sourceMappingURL=app.component.css.map */\n"] }]
   }], null, null);
 })();
 (() => {
@@ -15814,111 +15814,111 @@ var routes = [
   {
     path: "book/rooms",
     title: "Room Bookings",
-    loadChildren: () => import("./day-view.routes-4RWNBKHK.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./day-view.routes-QP5T65SO.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "facilities",
     title: "Facilities",
-    loadChildren: () => import("./facilities.routes-HLNWDDWP.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./facilities.routes-Z42EAV2X.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "book/visitors",
     title: "Visitors",
-    loadChildren: () => import("./visitors.routes-SY74ZBRH.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./visitors.routes-XQYXMDD7.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "book/vip-visitors",
-    loadChildren: () => import("./vip-visitors.module-3O2RH55D.js").then((m) => m.VipVisitorsModule),
+    loadChildren: () => import("./vip-visitors.module-CGMATM7S.js").then((m) => m.VipVisitorsModule),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "book/assets",
     title: "Assets",
-    loadChildren: () => import("./asset-manager.routes-PZPV2WRF.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./asset-manager.routes-N3VWYSM2.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "book/desks",
     title: "Desk Bookings",
-    loadChildren: () => import("./desks.routes-45Y2IJYC.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./desks.routes-XITSBLUP.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "book/lockers",
     title: "Locker Bookings",
-    loadChildren: () => import("./lockers.routes-WWKVDMSC.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./lockers.routes-H545RQ7V.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "reports",
     title: "Reports",
-    loadChildren: () => import("./reports.routes-WSTRMISZ.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./reports.routes-XLW3CHQA.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "entertainment/events",
     title: "Events",
-    loadChildren: () => import("./events.routes-7EWBFSAI.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./events.routes-COIG63RS.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "users/staff",
     title: "Staff",
-    loadChildren: () => import("./staff.routes-IP5C7O4Y.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./staff.routes-LVJRTZID.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "book/catering",
     title: "Catering",
-    loadChildren: () => import("./catering.routes-BPAAKCCU.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./catering.routes-LF37LD7Z.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "points-management",
     title: "Points Management",
-    loadChildren: () => import("./points.routes-BWAQDLGK.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./points.routes-MW3LA5UJ.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "book/parking",
     title: "Parking Bookings",
-    loadChildren: () => import("./parking.routes-3FXDM5A6.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./parking.routes-3NJ6MEOO.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "surveys",
     title: "Surveys",
-    loadChildren: () => import("./surveys.routes-GT6NTQU3.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./surveys.routes-HSIYMIAL.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "room-management",
     title: "Room Management",
-    loadChildren: () => import("./room-manager.routes-TFWJDTPW.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./room-manager.routes-4V54NP3L.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "zone-management",
     title: "Zone Management",
-    loadChildren: () => import("./zone-manager.routes-KKV33V3K.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./zone-manager.routes-PQ6Y4B5W.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
@@ -15937,31 +15937,31 @@ var routes = [
   {
     path: "email-templates",
     title: "Email Templates",
-    loadChildren: () => import("./email-templates.routes-BGQFXU2A.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./email-templates.routes-OQB5JONC.js").then((m) => m.ROUTES)
   },
   {
     path: "deals-n-offers",
     title: "Deals & Offers",
-    loadChildren: () => import("./deals.routes-N26HLFKS.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./deals.routes-SPJQMPAH.js").then((m) => m.ROUTES)
   },
   {
     path: "points-of-interest",
     title: "Points of Interest",
-    loadChildren: () => import("./poi-manager.routes-VKA5QNRY.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./poi-manager.routes-WSY4365H.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "url-management",
     title: "URL Management",
-    loadChildren: () => import("./url-manager.routes-4FKNDJFI.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./url-manager.routes-HXKKFBGQ.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
   {
     path: "signage",
     title: "Signage",
-    loadChildren: () => import("./signage.routes-4I43QMNU.js").then((m) => m.ROUTES),
+    loadChildren: () => import("./signage.routes-YUAFO5FN.js").then((m) => m.ROUTES),
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard]
   },
