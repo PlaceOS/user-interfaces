@@ -57,6 +57,28 @@ describe('TemplateListComponent', () => {
         expect(template_stub.reloadTemplates).toHaveBeenCalledOnce();
     });
 
+    it('lists a template with null layouts and shared groups', async () => {
+        template_stub.templates.set([
+            {
+                ...signageTemplate({ id: 'template-1', name: 'Lobby' }),
+                layouts: null,
+                shared_with: null,
+            },
+        ]);
+        await TestBed.configureTestingModule({
+            imports: [TemplateListComponent],
+            providers: [
+                provideRouter([]),
+                { provide: SignageTemplateService, useValue: template_stub },
+            ],
+        }).compileComponents();
+        const fixture = TestBed.createComponent(TemplateListComponent);
+        fixture.detectChanges();
+        const element: HTMLElement = fixture.nativeElement;
+
+        expect(element.querySelector('a')?.textContent).toContain('Lobby');
+    });
+
     it('marks an unrequested draft as awaiting approval', async () => {
         const component = await make();
 
