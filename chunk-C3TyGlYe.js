@@ -1,0 +1,1 @@
+import{t as Lm}from"./main-CAW635FY.js";function n(){Lm(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
