@@ -1,0 +1,1 @@
+import{t as Lm}from"./main-QLBY3SRY.js";function n(){Lm(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
