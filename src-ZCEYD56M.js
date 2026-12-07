@@ -4,7 +4,7 @@ import {
   REMOTE_SETUP_MOCK_SYSTEM,
   REMOTE_SETUP_MODULE,
   remoteSetupCommandBinding
-} from "./chunk-YYDOE2KE.js";
+} from "./chunk-2MNDJD5J.js";
 import {
   MAX_REMOTE_DEBUG_COMMANDS,
   REMOTE_DEBUG_MODULE,
@@ -14,12 +14,12 @@ import {
   remoteDebugLogsBinding,
   remoteDebugResultsBinding,
   toQueryString
-} from "./chunk-EFVBPPUN.js";
+} from "./chunk-3U6WBU3H.js";
 import {
   addMonths,
   getUnixTime,
   isBefore
-} from "./chunk-MIQRGI5K.js";
+} from "./chunk-SUZPFI73.js";
 import {
   addDays,
   addMinutes,
@@ -9506,6 +9506,7 @@ function registerMockZones() {
             location_services: system_id,
             contact_tracing: system_id,
             lockers: system_id,
+            parking_approval: system_id,
             remote_debug: REMOTE_DEBUG_MOCK_SYSTEM
           }, mockPaymentsEnabled() ? { payments: system_id } : {})
         }
@@ -9737,5 +9738,5 @@ function mocksInit() {
 export {
   mocksInit
 };
-//# debugId=c0dcadd8-d6d1-5136-9d7b-fd5518ea9152
-//# sourceMappingURL=src-DHNAC7F4.js.map
+//# debugId=a4245864-f734-57d1-99fc-072a7002295b
+//# sourceMappingURL=src-ZCEYD56M.js.map
