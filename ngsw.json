@@ -1,6 +1,6 @@
 {
   "configVersion": 1,
-  "timestamp": 1786509873962,
+  "timestamp": 1796626175382,
   "index": "./index.html",
   "assetGroups": [
     {
@@ -20,7 +20,7 @@
         "./chunk-Y4R37YMA.js",
         "./favicon.ico",
         "./index.html",
-        "./main-H5LNO7GZ.js",
+        "./main-FJUM5FK5.js",
         "./manifest.webmanifest",
         "./styles-4PUVGVA7.css"
       ],
@@ -216,8 +216,8 @@
     "./chunk-JAODHKFU.js": "343d60170d3300e18a18901ad9438872649d8a26",
     "./chunk-Y4R37YMA.js": "e9e66716ac39c24be247b6e391868c43816126e9",
     "./favicon.ico": "dfc345494b2f49ee24e0f3d28fdc108fe205c7c3",
-    "./index.html": "17a249aa213a532a5cb25b4ff22014c8637c98b4",
-    "./main-H5LNO7GZ.js": "fc100caee66aaf732d6bc3a833bd7cdf1ff7c8d9",
+    "./index.html": "e15879d828ac517c213f797e194a0781db22d486",
+    "./main-FJUM5FK5.js": "82044f1bee428f9e1775a900a71fa7e1c376f6ac",
     "./manifest.webmanifest": "4dc45db7bd3228ce62839eb66a94fd6986b18a1d",
     "./styles-4PUVGVA7.css": "3f083acb29f4c2f33f2058768cf61cc27567cf18"
   },
