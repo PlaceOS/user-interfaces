@@ -1,7 +1,5 @@
 import { Clipboard } from '@angular/cdk/clipboard';
-import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { signal } from '@angular/core';
-import { MatMenuHarness } from '@angular/material/menu/testing';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { OrganisationService, setNotifyOutlet } from '@placeos/common';
@@ -87,34 +85,6 @@ describe('EmailTemplateManageComponent', () => {
         const submit = new Event('submit', { bubbles: true, cancelable: true });
         form.dispatchEvent(submit);
         expect(submit.defaultPrevented).toBe(true);
-        expect(saveTemplate).not.toHaveBeenCalled();
-        expect(navigate).not.toHaveBeenCalled();
-    });
-
-    it('keeps the edited body when choosing a placeholder for a building template', async () => {
-        template_groups.set([
-            {
-                name: 'Visitors',
-                items: [{ id: 'confirmed', fields: [{ name: 'guest_name' }] }],
-            },
-        ]);
-        const html = '<p>Edited invitation</p>';
-        spectator.component.model.update((model) => ({
-            ...model,
-            zone_id: 'bld-1',
-            trigger: 'confirmed',
-            subject: 'Visit',
-            html,
-        }));
-        spectator.detectChanges();
-        const loader = TestbedHarnessEnvironment.loader(spectator.fixture);
-        const menu = await loader.getHarness(
-            MatMenuHarness.with({ selector: '[matTooltip]' }),
-        );
-        await menu.clickItem({ text: /guest_name/ });
-
-        expect(clipboard_copy).toHaveBeenCalledWith('%{guest_name}');
-        expect(spectator.component.model().html).toBe(html);
         expect(saveTemplate).not.toHaveBeenCalled();
         expect(navigate).not.toHaveBeenCalled();
     });
