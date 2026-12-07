@@ -3,10 +3,10 @@ import {
   setHours,
   setInternalUserDomain,
   subDays
-} from "./chunk-TSGPH5ZS.js";
+} from "./chunk-55RWAU2P.js";
 import {
   TranslatePipe
-} from "./chunk-AWP7OKXO.js";
+} from "./chunk-LEP3QO5K.js";
 import "./chunk-M7IDS266.js";
 import "./chunk-T3X7XBJX.js";
 import {
@@ -82,7 +82,7 @@ import {
   waitForCurrentUser,
   waitForOnline,
   withTimeout
-} from "./chunk-GYRTUNNR.js";
+} from "./chunk-5D6BOYLL.js";
 import {
   IconComponent,
   toasts
@@ -347,7 +347,7 @@ var ServiceWorkerUpdateCardComponent = class _ServiceWorkerUpdateCardComponent {
 // libs/components/src/lib/global-loading.component.ts
 var NativeDomainOverlayLoaderComponent_Conditional_0_Defer_1_DepsFn = () => [
   /* @ts-ignore */
-  import("./native-domain-overlay.component-TCPZO2WG.js").then((m) => m.NativeDomainOverlayComponent)
+  import("./native-domain-overlay.component-VWHWCXQN.js").then((m) => m.NativeDomainOverlayComponent)
 ];
 function NativeDomainOverlayLoaderComponent_Conditional_0_Defer_0_Template(rf, ctx) {
   if (rf & 1) {
@@ -475,7 +475,7 @@ var NativeDomainOverlayLoaderComponent = class _NativeDomainOverlayLoaderCompone
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(NativeDomainOverlayLoaderComponent, () => [
     /* @ts-ignore */
-    import("./native-domain-overlay.component-TCPZO2WG.js").then((m) => m.NativeDomainOverlayComponent)
+    import("./native-domain-overlay.component-VWHWCXQN.js").then((m) => m.NativeDomainOverlayComponent)
   ], (NativeDomainOverlayComponent) => {
     setClassMetadata(NativeDomainOverlayLoaderComponent, [{
       type: Component,
@@ -9169,8 +9169,12 @@ var createLockerLocationsModule = (details, overrides = {}) => new LockerLocatio
 
 // libs/mocks/src/lib/realtime/parking-approval.ts
 var ParkingApprovalModule = class {
-  /** Take the bay from the booking and put it on the wait list */
-  $move_to_waitlist(id) {
+  /**
+   * Take the bay from the booking and put it on the wait list. The real
+   * driver moves only `instance` of a series. The mock has no instance
+   * overrides, so it moves the whole booking.
+   */
+  $move_to_waitlist(id, _instance) {
     const booking = findBooking(id);
     booking.asset_id = `unallocated-${booking.id}`;
     booking.asset_ids = [booking.asset_id];
@@ -10277,8 +10281,9 @@ function registerMockZones() {
       if (tag_list.length) {
         zones = zones.filter((zone) => tag_list.some((tag) => zone.tags.includes(tag)));
       }
-      if (request.query_params?.parent_id) {
-        zones = zones.filter((zone) => zone.parent_id === request.query_params.parent_id);
+      const parent_ids = `${request.query_params?.parent_id || ""}`.split(",").filter(Boolean);
+      if (parent_ids.length) {
+        zones = zones.filter((zone) => parent_ids.includes(zone.parent_id));
       }
       return zones;
     }
@@ -10644,7 +10649,7 @@ async function authority2() {
 // apps/outlook-addin/src/app/app.component.ts
 var AppComponent_Defer_2_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-FOXAJ67V.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-HZJPXHUN.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
 function AppComponent_Defer_0_Template(rf, ctx) {
   if (rf & 1) {
@@ -10863,7 +10868,7 @@ var AppComponent = class _AppComponent extends AsyncHandler {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-FOXAJ67V.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-HZJPXHUN.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -10905,7 +10910,7 @@ var routes = [
     children: [
       {
         path: "calendar",
-        loadComponent: () => import("./calendar-pane.component-XYLC637E.js").then((m) => m.CalendarPaneComponent)
+        loadComponent: () => import("./calendar-pane.component-2XF62JGU.js").then((m) => m.CalendarPaneComponent)
       },
       { path: "**", redirectTo: "calendar" }
     ]
@@ -10931,5 +10936,5 @@ if (environment.production) {
   enableProdMode();
 }
 bootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err));
-//# debugId=cfc92690-c649-5660-a78f-8f5fd9a853d9
+//# debugId=bff1e247-ca4f-5e75-8d63-62da2e75ad22
 //# sourceMappingURL=main.js.map

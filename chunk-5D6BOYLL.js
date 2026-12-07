@@ -11449,15 +11449,15 @@ var GoogleAnalyticsService = class _GoogleAnalyticsService {
 // libs/common/src/lib/version.ts
 var VERSION = {
   "dirty": false,
-  "raw": "f9ebb97",
-  "hash": "f9ebb97",
+  "raw": "0af2c14",
+  "hash": "0af2c14",
   "distance": null,
   "tag": null,
   "semver": null,
-  "suffix": "f9ebb97",
+  "suffix": "0af2c14",
   "semverString": null,
   "version": "1.12.0",
-  "time": 1796548872483
+  "time": 1796626633986
 };
 
 // libs/common/src/lib/settings.service.ts
@@ -14764,6 +14764,7 @@ var ZONE_LOAD_TIMEOUT = 30 * 1e3;
 var GEOLOCATION_TIMEOUT = 10 * 1e3;
 var METADATA_CACHE_PREFIX = `${ORG_CACHE_PREFIX}.metadata`;
 var MAX_CACHE_AGE2 = 7 * 24 * 60 * 60 * 1e3;
+var ALL_BUILDINGS_LIMIT = 2500;
 function cachedAuthority() {
   const auth = authority();
   if (auth?.id) {
@@ -15553,10 +15554,21 @@ var OrganisationService = class _OrganisationService {
     await this._loadAllBuildings();
     return this.buildings.find((bld) => bld.id === id) || null;
   }
-  /** Load the buildings for every region into the building list */
+  /**
+   * Load the buildings for every region into the building list. One zone
+   * query gets the buildings of all regions, so the request count does not
+   * grow with the number of regions.
+   */
   async _loadAllBuildings() {
-    const lists = await Promise.all(this.regions.map((region) => this.loadBuildings(region.id)));
-    this._building_list.set(unique([...this._building_list(), ...lists.flat()], "id"));
+    const region_ids = this.regions.map((region) => region.id);
+    if (!region_ids.length)
+      return;
+    const buildings = (await this._queryZones({
+      tags: ["building"],
+      parent_id: region_ids,
+      limit: ALL_BUILDINGS_LIMIT
+    })).map((zone) => new Building(zone));
+    this._building_list.set(unique([...this._building_list(), ...buildings], "id"));
   }
   async _setDefaultBuilding() {
     log4("No building set yet, applying defaults...");
@@ -17122,5 +17134,5 @@ export {
   Calendar,
   Desk
 };
-//# debugId=f3746985-12ec-5e10-a9b6-04a1c6454676
-//# sourceMappingURL=chunk-GYRTUNNR.js.map
+//# debugId=2edc3a58-a9f9-572d-bf92-93da84d7af75
+//# sourceMappingURL=chunk-5D6BOYLL.js.map
