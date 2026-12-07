@@ -307,6 +307,7 @@
         "HIDE_DETAILS": "إخفاء التفاصيل",
         "HIDDEN_COLUMNS": "{{ count }} أعمدة إضافية في تفاصيل الصف",
         "HIDDEN_COLUMNS_INFO": "لتناسب العرض، هذه الأعمدة في تفاصيل الصف:",
+        "HIDDEN_ITEMS": "{{ count }} أخرى",
         "SHOW_ALL_DETAILS": "إظهار التفاصيل في كل صف",
         "HIDE_ALL_DETAILS": "إخفاء التفاصيل في كل صف",
         "CLEAR_SELECTION": "مسح التحديد",

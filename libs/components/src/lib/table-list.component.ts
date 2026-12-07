@@ -9,9 +9,18 @@ import {
     signal,
 } from '@angular/core';
 import { CustomTooltipComponent } from './custom-tooltip.component';
+import { TranslatePipe } from './translate.pipe';
 
-/** Most items that a list cell renders. The "+N" count includes the rest. */
+/**
+ * Most items that a list cell renders, and most items in its tooltip. The
+ * "+N" count includes the rest.
+ */
 const MAX_ITEMS = 50;
+
+/** Whether two lists have the same items in the same order */
+function sameItems(a: readonly unknown[], b: readonly unknown[]) {
+    return a === b || (a.length === b.length && a.every((_, i) => _ === b[i]));
+}
 
 /**
  * Number of items that fit on one line in front of a "+N" count. The
@@ -43,7 +52,8 @@ export function fitItems(
  * Chips for a list value in a table cell. On one line, the cell shows the
  * items that fit and a "+N" count for the others. A hover on, a tap on or
  * keyboard focus on the count shows the hidden items in a tooltip. With
- * `wrap`, all items show on more lines, e.g. in row details.
+ * `wrap` and in print, all rendered items show on more lines, e.g. in row
+ * details. The "+N" count then shows only the items after `MAX_ITEMS`.
  *
  * Hidden chips stay in the page, out of the layout and invisible, so that
  * the cell can measure their widths again.
@@ -56,7 +66,7 @@ export function fitItems(
             <span
                 list-item
                 status-chip
-                class="min-w-0 px-2"
+                class="min-w-0 px-2 print:visible print:static"
                 [class.shrink-0]="!($first && visible() === 1)"
                 [class.invisible]="!shown"
                 [class.absolute]="!shown"
@@ -66,26 +76,36 @@ export function fitItems(
                 <span class="truncate">{{ item }}</span>
             </span>
         }
-        @if (!wrap()) {
-            <button
-                list-more
-                status-chip
-                type="button"
-                customTooltip
-                xPosition="start"
-                yPosition="top"
-                [hover]="true"
-                [tap]="true"
-                [content]="hidden_list"
-                class="min-w-9 shrink-0 justify-center px-2"
-                [class.invisible]="!hidden_count()"
-                [class.absolute]="!hidden_count()"
-                [style.--chip]="'var(--base-content)'"
-            >
-                <span aria-hidden="true">+{{ hidden_count() }}</span>
-                <span class="sr-only">{{ hidden_text() }}</span>
-            </button>
-        }
+        <button
+            list-more
+            status-chip
+            type="button"
+            customTooltip
+            xPosition="start"
+            yPosition="top"
+            [hover]="true"
+            [tap]="true"
+            [content]="hidden_list"
+            class="min-w-9 shrink-0 justify-center px-2"
+            [class.invisible]="!hidden_count()"
+            [class.absolute]="!hidden_count()"
+            [class.print:hidden]="!rest()"
+            [style.--chip]="'var(--base-content)'"
+        >
+            <span aria-hidden="true" class="print:hidden">
+                +{{ hidden_count() }}
+            </span>
+            <span aria-hidden="true" class="hidden print:inline">
+                +{{ rest() }}
+            </span>
+            <span class="sr-only">
+                {{
+                    'COMMON.HIDDEN_ITEMS'
+                        | translate: { count: hidden_count() }
+                }}:
+                {{ hidden_text() }}
+            </span>
+        </button>
         <ng-template #hidden_list>
             <ul
                 hidden-items
@@ -100,12 +120,20 @@ export function fitItems(
                         <span class="truncate">{{ item }}</span>
                     </li>
                 }
+                @if (tooltip_rest()) {
+                    <li hidden-rest class="px-1 text-xs opacity-60">
+                        {{
+                            'COMMON.HIDDEN_ITEMS'
+                                | translate: { count: tooltip_rest() }
+                        }}
+                    </li>
+                }
             </ul>
         </ng-template>
     `,
-    imports: [CustomTooltipComponent],
+    imports: [CustomTooltipComponent, TranslatePipe],
     host: {
-        class: 'relative flex min-w-0 flex-1 gap-1 px-3',
+        class: 'relative flex min-w-0 flex-1 gap-1 px-3 print:flex-wrap print:overflow-visible print:py-1',
         '[class.flex-wrap]': 'wrap()',
         '[class.py-1]': 'wrap()',
         '[class.overflow-hidden]': '!wrap()',
@@ -124,29 +152,45 @@ export class TableListComponent {
     private _widths: number[] = [];
     private _measured: readonly unknown[] | null = null;
 
-    public readonly rendered = computed(() =>
-        this.items().slice(0, MAX_ITEMS),
-    );
+    /**
+     * Items, with a new reference only when an item changes. A `value`
+     * function that makes a new array for each render does not reset the
+     * cell.
+     */
+    private readonly _list = computed(() => this.items(), {
+        equal: sameItems,
+    });
+    public readonly rendered = computed(() => this._list().slice(0, MAX_ITEMS));
     /**
      * Number of items on the line. It is reset when the items change, so
      * that the next measure sees all items at their full width.
      */
     public readonly visible = linkedSignal({
-        source: this.items,
+        source: this._list,
         computation: () => MAX_ITEMS,
     });
-    public readonly hidden_count = computed(() =>
-        this.wrap()
-            ? 0
-            : this.items().length -
-              Math.min(this.visible(), this.rendered().length),
+    /** Number of items that show as chips */
+    private readonly _shown = computed(() =>
+        Math.min(
+            this.wrap() ? MAX_ITEMS : this.visible(),
+            this.rendered().length,
+        ),
+    );
+    public readonly hidden_count = computed(
+        () => this._list().length - this._shown(),
+    );
+    /** Number of items that are not rendered. Print shows this count. */
+    public readonly rest = computed(
+        () => this._list().length - this.rendered().length,
     );
     /** Items behind the "+N" count, at most `MAX_ITEMS` */
-    public readonly hidden_items = computed(() => {
-        const items = this.items();
-        const start = items.length - this.hidden_count();
-        return items.slice(start, start + MAX_ITEMS);
-    });
+    public readonly hidden_items = computed(() =>
+        this._list().slice(this._shown(), this._shown() + MAX_ITEMS),
+    );
+    /** Number of hidden items that the tooltip does not list */
+    public readonly tooltip_rest = computed(
+        () => this.hidden_count() - this.hidden_items().length,
+    );
     /** Hidden items for screen readers */
     public readonly hidden_text = computed(() =>
         this.hidden_items().join(', '),
@@ -164,7 +208,7 @@ export class TableListComponent {
 
         afterRenderEffect({
             earlyRead: () => {
-                const items = this.items();
+                const items = this._list();
                 const space = this._space();
                 if (this.wrap() || !space) return null;
                 const host = this._element.nativeElement;

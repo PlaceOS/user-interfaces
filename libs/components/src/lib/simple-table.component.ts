@@ -23,11 +23,16 @@ import { LoadErrorComponent } from './load-error.component';
 import { TableListComponent } from './table-list.component';
 import { TranslatePipe } from './translate.pipe';
 
-export interface TableColumn {
+/**
+ * Column of a `simple-table`. `T` is the type of a row. A table checks the
+ * `value` function of its columns against the type of its rows.
+ */
+export interface TableColumn<T extends object = any> {
     key: string;
     name: string;
     sortable?: boolean;
-    sort_fn?: (a, b) => number;
+    /** Compare two column values for the sort */
+    sort_fn?: (a: unknown, b: unknown) => number;
     filterable?: boolean;
     content?: string | TemplateRef<any> | Component;
     size?: string;
@@ -57,9 +62,11 @@ export interface TableColumn {
     /**
      * Value of the column for a row, when it is not the row field `key`,
      * e.g. a nested field. The table sorts, shows and finds empty columns
-     * with it. A `content` template gets it as `data`.
+     * with it. A `content` template gets it as `data`. A list cell compares
+     * a new list with the old one by its items, so a new array with the same
+     * items does not measure the cell again.
      */
-    value?(row: object): unknown;
+    value?: (row: T) => unknown;
 }
 
 /** Rows that share a `group_by` key and are next to each other */
@@ -131,7 +138,10 @@ function isEmptyValue(value: unknown) {
 }
 
 /** Value of a column in a row, from its `value` function or its `key` */
-export function cellValue(column: TableColumn, row: object): unknown {
+export function cellValue<T extends object>(
+    column: TableColumn<T>,
+    row: T,
+): unknown {
     if (column.value) return column.value(row);
     return (row as Record<string, unknown> | null)?.[column.key];
 }
@@ -660,7 +670,10 @@ export function rowSearchText(
                             }
                         </span>
                     } @else if (isList(value)) {
-                        <table-list [items]="value" [wrap]="!!details" />
+                        <table-list
+                            [items]="value"
+                            [wrap]="!!details || wrap()"
+                        />
                     } @else if (column.truncate === 'middle') {
                         @let parts = splitMiddle(value + '');
                         <span
@@ -1070,7 +1083,7 @@ export class SimpleTableComponent<T extends object = any> {
     public readonly data = input<readonly T[] | Observable<readonly T[]>>(
         undefined,
     );
-    public readonly columns = input<TableColumn[]>([]);
+    public readonly columns = input<TableColumn<T>[]>([]);
     public readonly selectable = input(false);
     /** Unique key for a row. Selection and row tracking use it. */
     public readonly row_key = input<(row: T) => string>((row) => row?.['id']);

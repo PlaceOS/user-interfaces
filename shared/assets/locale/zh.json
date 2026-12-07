@@ -307,6 +307,7 @@
         "HIDE_DETAILS": "隐藏详情",
         "HIDDEN_COLUMNS": "行详情中还有 {{ count }} 列",
         "HIDDEN_COLUMNS_INFO": "为适应宽度，以下列显示在行详情中：",
+        "HIDDEN_ITEMS": "还有 {{ count }} 项",
         "SHOW_ALL_DETAILS": "显示所有行的详情",
         "HIDE_ALL_DETAILS": "隐藏所有行的详情",
         "CLEAR_SELECTION": "清除选择",

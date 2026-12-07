@@ -478,7 +478,7 @@ describe('SimpleTableComponent', () => {
             const list = spectator.query('[row-details] table-list');
             expect(list).toHaveClass('flex-wrap');
             expect(list.querySelectorAll('[list-item]').length).toBe(2);
-            expect(list.querySelector('[list-more]')).toBeNull();
+            expect(list.querySelector('[list-more]')).toHaveClass('invisible');
         });
 
         it('should open the row details on a click when no parent listens to rows', () => {
@@ -592,6 +592,41 @@ describe('SimpleTableComponent', () => {
         expect(popup).toContainText('tag-51');
         expect(popup).toContainText('tag-52');
         vi.useRealTimers();
+    });
+
+    it('should count the items that a long list does not show', async () => {
+        vi.useFakeTimers();
+        const tags = Array.from({ length: 120 }, (_, i) => `tag-${i + 1}`);
+        spectator.setInput({
+            columns: [{ key: 'tags', name: 'Tags' }],
+            data: [{ id: '1', tags }],
+        });
+        const more = spectator.query('[list-more]');
+        expect(more.querySelector('[aria-hidden]')).toHaveText('+70');
+        expect(more.querySelector('.sr-only')).toContainText('tag-51');
+        more.dispatchEvent(new Event('pointerenter'));
+        await vi.advanceTimersByTimeAsync(100);
+        const popup = document.querySelector('[hidden-items]');
+        expect(popup.querySelectorAll('[status-chip]')).toHaveLength(50);
+        expect(popup.querySelector('[hidden-rest]')).not.toBeNull();
+        vi.useRealTimers();
+    });
+
+    it('should wrap lists in a wrap table and count the items it does not render', () => {
+        const tags = Array.from({ length: 60 }, (_, i) => `tag-${i + 1}`);
+        spectator.setInput({
+            columns: [{ key: 'tags', name: 'Tags' }],
+            data: [{ id: '1', tags }],
+            wrap: true,
+        });
+        const list = spectator.query('table-list');
+        expect(list).toHaveClass('flex-wrap');
+        expect(
+            list.querySelectorAll('[list-item]:not(.invisible)'),
+        ).toHaveLength(50);
+        const more = list.querySelector('[list-more]');
+        expect(more).not.toHaveClass('invisible');
+        expect(more.querySelector('[aria-hidden]')).toHaveText('+10');
     });
 
     it('should fit list items in front of the "+N" count', () => {

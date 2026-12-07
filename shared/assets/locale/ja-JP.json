@@ -307,6 +307,7 @@
         "HIDE_DETAILS": "詳細を非表示",
         "HIDDEN_COLUMNS": "行の詳細にあと {{ count }} 列",
         "HIDDEN_COLUMNS_INFO": "幅に収めるため、次の列は行の詳細にあります:",
+        "HIDDEN_ITEMS": "あと {{ count }} 件",
         "SHOW_ALL_DETAILS": "すべての行の詳細を表示",
         "HIDE_ALL_DETAILS": "すべての行の詳細を非表示",
         "CLEAR_SELECTION": "選択を解除",
