@@ -1,4 +1,0 @@
-import{n as m,t as l$1}from"./chunk-DzscigDP.js";import{Zi as qr,w as Ir,yi as cn}from"./main.js";async function l(r,t,c={}){let e=(await cn.show({id:r,name:t},{signal:c.signal}).then(qr))[t];return m(l$1({name:t,description:``,parent_id:r,schema_id:null,editors:[],modified_by_id:null,updated_at:0,created_at:0},e),{details:d(e?.details)})}function d(r){if(typeof r!=`string`)return r??{};try{return JSON.parse(r)??{}}catch{return r||{}}}function _(r){return Ir(r)?l$1({},r):{}}export{l as n,_ as t};
-;!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="880539be-7ee1-54cc-921f-8a84fcb02068")}catch(e){}}();
-//# debugId=880539be-7ee1-54cc-921f-8a84fcb02068
-//# sourceMappingURL=chunk-BS134hRl.js.map
