@@ -52,6 +52,7 @@ import {
     invalidateToken,
     isFixedDevice,
     isMock,
+    placeSession,
     setApiKey,
     setToken,
     stopPlaceClient,
@@ -515,8 +516,7 @@ export class PlaceOS_Service extends AsyncHandler {
                 'Current user loading timed out.',
             );
         } catch (error) {
-            this._error_handler.handleError(error);
-            this.onInitError();
+            this.onInitError(error);
             return;
         }
         clearNativePkceVerifier();
@@ -548,7 +548,17 @@ export class PlaceOS_Service extends AsyncHandler {
         markInitialisationComplete();
     }
 
-    private onInitError() {
+    /** Report that the current user did not load, then restart startup */
+    private onInitError(error: unknown) {
+        // Without a token, the session goes to the login page. Requests fail
+        // until the browser leaves the page, and a slow login page can take
+        // longer than the wait. A reload would cancel that navigation, and
+        // the login would start again.
+        if (placeSession()?.status().kind === 'redirecting') {
+            log('APP', 'User wait ended while the login page loads.');
+            return;
+        }
+        this._error_handler.handleError(error);
         if (isMock() || currentUser()?.is_logged_in) return;
         // An API key that can't load the current user is likely invalid —
         // without this the key keeps token() truthy and the reload below
