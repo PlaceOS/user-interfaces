@@ -307,6 +307,7 @@
         "HIDE_DETAILS": "Ocultar detalles",
         "HIDDEN_COLUMNS": "{{ count }} columnas más en los detalles de la fila",
         "HIDDEN_COLUMNS_INFO": "Para ajustarse al ancho, estas columnas están en los detalles de la fila:",
+        "HIDDEN_ITEMS": "{{ count }} más",
         "SHOW_ALL_DETAILS": "Mostrar detalles en todas las filas",
         "HIDE_ALL_DETAILS": "Ocultar detalles en todas las filas",
         "CLEAR_SELECTION": "Borrar selección",
