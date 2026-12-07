@@ -1,6 +1,6 @@
 import {
   listenToConsole
-} from "./chunk-HP5ZXPQZ.js";
+} from "./chunk-MIQRGI5K.js";
 import {
   randomInt
 } from "./chunk-37IRTNPZ.js";
@@ -65,4 +65,4 @@ export {
   ConsoleHistoryService
 };
 //# debugId=d2b7093a-6498-5388-a516-5789475f723d
-//# sourceMappingURL=chunk-NEVGRBES.js.map
+//# sourceMappingURL=chunk-B37NQM3K.js.map

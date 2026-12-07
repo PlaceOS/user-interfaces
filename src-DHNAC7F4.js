@@ -4,7 +4,7 @@ import {
   REMOTE_SETUP_MOCK_SYSTEM,
   REMOTE_SETUP_MODULE,
   remoteSetupCommandBinding
-} from "./chunk-3Y55HWWK.js";
+} from "./chunk-YYDOE2KE.js";
 import {
   MAX_REMOTE_DEBUG_COMMANDS,
   REMOTE_DEBUG_MODULE,
@@ -14,12 +14,12 @@ import {
   remoteDebugLogsBinding,
   remoteDebugResultsBinding,
   toQueryString
-} from "./chunk-2SCUQZPA.js";
+} from "./chunk-EFVBPPUN.js";
 import {
   addMonths,
   getUnixTime,
   isBefore
-} from "./chunk-HP5ZXPQZ.js";
+} from "./chunk-MIQRGI5K.js";
 import {
   addDays,
   addMinutes,
@@ -8297,8 +8297,12 @@ var createLockerLocationsModule = (details, overrides = {}) => new LockerLocatio
 
 // libs/mocks/src/lib/realtime/parking-approval.ts
 var ParkingApprovalModule = class {
-  /** Take the bay from the booking and put it on the wait list */
-  $move_to_waitlist(id) {
+  /**
+   * Take the bay from the booking and put it on the wait list. The real
+   * driver moves only `instance` of a series. The mock has no instance
+   * overrides, so it moves the whole booking.
+   */
+  $move_to_waitlist(id, _instance) {
     const booking = findBooking(id);
     booking.asset_id = `unallocated-${booking.id}`;
     booking.asset_ids = [booking.asset_id];
@@ -9405,8 +9409,9 @@ function registerMockZones() {
       if (tag_list.length) {
         zones = zones.filter((zone) => tag_list.some((tag) => zone.tags.includes(tag)));
       }
-      if (request.query_params?.parent_id) {
-        zones = zones.filter((zone) => zone.parent_id === request.query_params.parent_id);
+      const parent_ids = `${request.query_params?.parent_id || ""}`.split(",").filter(Boolean);
+      if (parent_ids.length) {
+        zones = zones.filter((zone) => parent_ids.includes(zone.parent_id));
       }
       return zones;
     }
@@ -9732,5 +9737,5 @@ function mocksInit() {
 export {
   mocksInit
 };
-//# debugId=ac29cbb0-ba49-5847-9d2d-1771baac0b5a
-//# sourceMappingURL=src-4VT7BMON.js.map
+//# debugId=c0dcadd8-d6d1-5136-9d7b-fd5518ea9152
+//# sourceMappingURL=src-DHNAC7F4.js.map
