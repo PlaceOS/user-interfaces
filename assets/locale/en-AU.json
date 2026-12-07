@@ -1256,6 +1256,7 @@
         "HIDE_DETAILS": "Hide details",
         "HIDDEN_COLUMNS": "{{ count }} more columns in the row details",
         "HIDDEN_COLUMNS_INFO": "To fit the width, these columns are in the row details:",
+        "HIDDEN_ITEMS": "{{ count }} more",
         "SHOW_ALL_DETAILS": "Show details in every row",
         "HIDE_ALL_DETAILS": "Hide details in every row",
         "CLEAR_SELECTION": "Clear selection",
