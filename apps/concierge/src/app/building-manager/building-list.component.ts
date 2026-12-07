@@ -159,6 +159,17 @@ import {
                                 </div>
                             </div>
                         </button>
+                        <button cdkMenuItem (click)="editBindings(row)">
+                            <div class="flex items-center space-x-2">
+                                <icon class="text-xl">hub</icon>
+                                <div>
+                                    {{
+                                        'APP.CONCIERGE.BINDINGS_HEADER'
+                                            | translate
+                                    }}
+                                </div>
+                            </div>
+                        </button>
                         <button cdkMenuItem (click)="removeBuilding(row)">
                             <div
                                 class="flex items-center space-x-2 text-red-500"
@@ -208,6 +219,9 @@ export class BuildingListComponent {
 
     public readonly setSupportIssueTypes = (building) =>
         this._manager.setSupportIssueTypes(building);
+
+    public readonly editBindings = (building) =>
+        this._manager.editBindings(building);
 
     public readonly copyToClipboard = (id: string) => {
         const success = this._clipboard.copy(id);

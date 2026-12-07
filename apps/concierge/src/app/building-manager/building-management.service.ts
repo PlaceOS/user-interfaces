@@ -16,6 +16,7 @@ export interface BuildingListOptions {
 }
 
 import { Dialog } from '@angular/cdk/dialog';
+import { type AppSettingsZone } from '../ui/app-settings/app-settings.utilities';
 import { confirmAction, errorText } from '../ui/modal-actions';
 @Injectable({
     providedIn: 'root',
@@ -86,6 +87,14 @@ export class BuildingManagementService {
         this._dialog.open(InductionSettingsModalComponent, {
             data: building.id,
         });
+    }
+
+    /** Edit the system bindings of a building or the organisation zone */
+    public async editBindings(zone: AppSettingsZone) {
+        if (!zone?.id) return;
+        const { SystemBindingsModalComponent } =
+            await import('../zone-manager/system-bindings-modal.component');
+        this._dialog.open(SystemBindingsModalComponent, { data: zone });
     }
 
     public setSupportIssueTypes(building: Zone) {

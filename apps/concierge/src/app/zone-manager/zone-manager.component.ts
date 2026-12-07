@@ -42,6 +42,20 @@ import { queryParamsWriter } from '../ui/page-transitions';
                             >
                                 <icon>rule_settings</icon>
                             </button>
+                            <button
+                                icon
+                                default
+                                ripple
+                                (click)="editOrganisationBindings()"
+                                [appTooltip]="
+                                    'APP.CONCIERGE.BINDINGS_ORG' | translate
+                                "
+                                [attr.aria-label]="
+                                    'APP.CONCIERGE.BINDINGS_ORG' | translate
+                                "
+                            >
+                                <icon>hub</icon>
+                            </button>
                         }
                         <button
                             icon
@@ -147,6 +161,10 @@ export class ZoneManagerComponent extends AsyncHandler implements OnInit {
         else if (tab_index === 1) this._building_service.editBuilding();
         else this._level_service.editLevel();
     };
+
+    public editOrganisationBindings() {
+        return this._building_service.editBindings(this.organisation);
+    }
 
     public onTabChange(index: number) {
         this.selected_tab.set(index);
