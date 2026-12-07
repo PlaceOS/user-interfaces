@@ -1,0 +1,1 @@
+import{t as ep}from"./main-GLIUKR7S.js";function n(){ep(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};

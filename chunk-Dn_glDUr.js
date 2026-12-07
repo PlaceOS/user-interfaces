@@ -1,1 +1,0 @@
-import{t as ep}from"./main-BWUGU6GZ.js";function n(){ep(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
