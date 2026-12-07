@@ -15,6 +15,7 @@ import {
     TranslatePipe,
 } from '@placeos/components';
 import { addDays, isSameDay, startOfWeek } from 'date-fns';
+import { blockoutRangeLabel } from './parking-blockout.utilities';
 import { ParkingStateService } from './parking-state.service';
 import {
     isParkingAllDayBooking,
@@ -84,7 +85,16 @@ import {
                                 [class.opacity-50]="booking.status === 'ended'"
                             >
                                 <div class="flex items-center gap-1">
-                                    @if (booking.checked_in) {
+                                    @if (isBlockout(booking)) {
+                                        <icon
+                                            class="text-base"
+                                            [label]="
+                                                'APP.CONCIERGE.PARKING_BLOCKOUT'
+                                                    | translate
+                                            "
+                                            >do_not_disturb_on</icon
+                                        >
+                                    } @else if (booking.checked_in) {
                                         <div
                                             class="bg-success text-success-content flex h-5 w-5 items-center justify-center rounded-full"
                                         >
@@ -117,8 +127,11 @@ import {
                                     }
                                     <span class="flex-1 truncate font-medium">
                                         {{
-                                            booking.user_name ||
-                                                booking.user_email
+                                            isBlockout(booking)
+                                                ? ('APP.CONCIERGE.PARKING_BLOCKOUT'
+                                                  | translate)
+                                                : booking.user_name ||
+                                                  booking.user_email
                                         }}
                                     </span>
                                 </div>
@@ -186,98 +199,123 @@ import {
                                         {{ group }}
                                     </div>
                                 }
-                                <button
-                                    ripple
-                                    class="my-1 min-h-6 w-full flex-1 rounded-full border-none text-left text-xs"
-                                    [class.text-success-content]="
-                                        booking.status === 'approved' &&
-                                        !isAssignedBooking(booking) &&
-                                        !isCancelledBooking(booking)
-                                    "
-                                    [class.bg-success]="
-                                        booking.status === 'approved' &&
-                                        !isAssignedBooking(booking) &&
-                                        !isCancelledBooking(booking)
-                                    "
-                                    [class.text-secondary-content!]="
-                                        isAssignedBooking(booking)
-                                    "
-                                    [class.bg-secondary!]="
-                                        isAssignedBooking(booking)
-                                    "
-                                    [class.text-error-content!]="
-                                        isCancelledBooking(booking) &&
-                                        !isAssignedBooking(booking)
-                                    "
-                                    [class.bg-error!]="
-                                        isCancelledBooking(booking) &&
-                                        !isAssignedBooking(booking)
-                                    "
-                                    [class.text-error-content]="
-                                        booking.status === 'declined' &&
-                                        !isAssignedBooking(booking) &&
-                                        !isCancelledBooking(booking)
-                                    "
-                                    [class.bg-error]="
-                                        booking.status === 'declined' &&
-                                        !isAssignedBooking(booking) &&
-                                        !isCancelledBooking(booking)
-                                    "
-                                    [class.text-warning-content]="
-                                        statusTone(booking) === 'warning'
-                                    "
-                                    [class.bg-warning]="
-                                        statusTone(booking) === 'warning'
-                                    "
-                                    [class.text-approval-content]="
-                                        statusTone(booking) === 'approval'
-                                    "
-                                    [class.bg-approval]="
-                                        statusTone(booking) === 'approval'
-                                    "
-                                    [class.text-info-content]="
-                                        statusTone(booking) === 'info'
-                                    "
-                                    [class.bg-info]="
-                                        statusTone(booking) === 'info'
-                                    "
-                                    [class.text-neutral-content]="
-                                        booking.status === 'ended' &&
-                                        !isAssignedBooking(booking) &&
-                                        !isCancelledBooking(booking)
-                                    "
-                                    [class.bg-neutral]="
-                                        booking.status === 'ended' &&
-                                        !isAssignedBooking(booking) &&
-                                        !isCancelledBooking(booking)
-                                    "
-                                    [class.opacity-30]="
-                                        isStatusActionDisabled(booking) &&
-                                        !isAssignedBooking(booking) &&
-                                        !isCancelledBooking(booking)
-                                    "
-                                    [cdkMenuTriggerFor]="menu"
-                                    [disabled]="isStatusActionDisabled(booking)"
-                                >
+                                @if (isBlockout(booking)) {
                                     <div
-                                        class="flex items-center"
-                                        [class.justify-center]="
+                                        class="bg-neutral text-neutral-content my-1 flex min-h-6 items-center justify-center rounded-full px-4 text-xs"
+                                        data-testid="parking-blockout-status"
+                                        [appTooltip]="
+                                            booking.extension_data?.reason || ''
+                                        "
+                                    >
+                                        {{
+                                            'APP.CONCIERGE.PARKING_BLOCKOUT_STATUS'
+                                                | translate
+                                                    : {
+                                                          range: blockoutRange(
+                                                              booking
+                                                          ),
+                                                      }
+                                        }}
+                                    </div>
+                                } @else {
+                                    <button
+                                        ripple
+                                        class="my-1 min-h-6 w-full flex-1 rounded-full border-none text-left text-xs"
+                                        [class.text-success-content]="
+                                            booking.status === 'approved' &&
+                                            !isAssignedBooking(booking) &&
+                                            !isCancelledBooking(booking)
+                                        "
+                                        [class.bg-success]="
+                                            booking.status === 'approved' &&
+                                            !isAssignedBooking(booking) &&
+                                            !isCancelledBooking(booking)
+                                        "
+                                        [class.text-secondary-content!]="
+                                            isAssignedBooking(booking)
+                                        "
+                                        [class.bg-secondary!]="
+                                            isAssignedBooking(booking)
+                                        "
+                                        [class.text-error-content!]="
+                                            isCancelledBooking(booking) &&
+                                            !isAssignedBooking(booking)
+                                        "
+                                        [class.bg-error!]="
+                                            isCancelledBooking(booking) &&
+                                            !isAssignedBooking(booking)
+                                        "
+                                        [class.text-error-content]="
+                                            booking.status === 'declined' &&
+                                            !isAssignedBooking(booking) &&
+                                            !isCancelledBooking(booking)
+                                        "
+                                        [class.bg-error]="
+                                            booking.status === 'declined' &&
+                                            !isAssignedBooking(booking) &&
+                                            !isCancelledBooking(booking)
+                                        "
+                                        [class.text-warning-content]="
+                                            statusTone(booking) === 'warning'
+                                        "
+                                        [class.bg-warning]="
+                                            statusTone(booking) === 'warning'
+                                        "
+                                        [class.text-approval-content]="
+                                            statusTone(booking) === 'approval'
+                                        "
+                                        [class.bg-approval]="
+                                            statusTone(booking) === 'approval'
+                                        "
+                                        [class.text-info-content]="
+                                            statusTone(booking) === 'info'
+                                        "
+                                        [class.bg-info]="
+                                            statusTone(booking) === 'info'
+                                        "
+                                        [class.text-neutral-content]="
+                                            booking.status === 'ended' &&
+                                            !isAssignedBooking(booking) &&
+                                            !isCancelledBooking(booking)
+                                        "
+                                        [class.bg-neutral]="
+                                            booking.status === 'ended' &&
+                                            !isAssignedBooking(booking) &&
+                                            !isCancelledBooking(booking)
+                                        "
+                                        [class.opacity-30]="
+                                            isStatusActionDisabled(booking) &&
+                                            !isAssignedBooking(booking) &&
+                                            !isCancelledBooking(booking)
+                                        "
+                                        [cdkMenuTriggerFor]="menu"
+                                        [disabled]="
                                             isStatusActionDisabled(booking)
                                         "
                                     >
-                                        <div class="px-4">
-                                            {{
-                                                statusLabel(booking) | translate
-                                            }}
+                                        <div
+                                            class="flex items-center"
+                                            [class.justify-center]="
+                                                isStatusActionDisabled(booking)
+                                            "
+                                        >
+                                            <div class="px-4">
+                                                {{
+                                                    statusLabel(booking)
+                                                        | translate
+                                                }}
+                                            </div>
+                                            @if (
+                                                !isStatusActionDisabled(booking)
+                                            ) {
+                                                <div class="flex-1"></div>
+                                                <icon class="mx-1 text-xl"
+                                                    >arrow_drop_down</icon
+                                                >
+                                            }
                                         </div>
-                                        @if (!isStatusActionDisabled(booking)) {
-                                            <div class="flex-1"></div>
-                                            <icon class="mx-1 text-xl"
-                                                >arrow_drop_down</icon
-                                            >
-                                        }
-                                    </div>
-                                </button>
+                                    </button>
+                                }
                                 <div class="mt-1 flex items-center gap-1">
                                     <ng-template #menu
                                         ><div cdkMenu>
@@ -513,6 +551,10 @@ export class ParkingBookingsWeekViewComponent extends AsyncHandler {
     public readonly bayNumber = (e: Booking) => this._state.bayNumber(e);
     public readonly canApproveBooking = (e: Booking) =>
         this._state.canApproveBooking(e);
+    /** Blockouts show a fixed status. Cancelled ones show as cancelled. */
+    public readonly isBlockout = (e: Booking) =>
+        isParkingBlockout(e) && !this.isCancelledBooking(e);
+    public readonly blockoutRange = blockoutRangeLabel;
     public readonly isStatusActionDisabled = (e: Booking) =>
         isParkingBlockout(e) ||
         e?.status === 'ended' ||

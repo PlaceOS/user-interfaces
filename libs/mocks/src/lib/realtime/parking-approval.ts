@@ -5,8 +5,12 @@ import { findBooking } from '../api/bookings.mock';
  * concierge bay blockout calls.
  */
 class ParkingApprovalModule {
-    /** Take the bay from the booking and put it on the wait list */
-    $move_to_waitlist(id: string | number) {
+    /**
+     * Take the bay from the booking and put it on the wait list. The real
+     * driver moves only `instance` of a series. The mock has no instance
+     * overrides, so it moves the whole booking.
+     */
+    $move_to_waitlist(id: string | number, _instance?: number) {
         const booking = findBooking(id);
         booking.asset_id = `unallocated-${booking.id}`;
         booking.asset_ids = [booking.asset_id];

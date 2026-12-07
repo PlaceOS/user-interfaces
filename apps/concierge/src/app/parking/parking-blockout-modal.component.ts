@@ -65,6 +65,7 @@ import {
     isBlockoutClash,
     matchesWordStart,
     rangeOfBlockout,
+    saveBlockout,
     sortBaysByClashes,
 } from './parking-blockout.utilities';
 
@@ -546,10 +547,7 @@ export class ParkingBlockoutModalComponent extends AsyncHandler {
         this.save();
     }
 
-    /**
-     * Move the clashing bookings to the wait list, change the blockouts that
-     * share days with the new period, then save the blockout.
-     */
+    /** Save the blockout. See `saveBlockout` for the order of the writes. */
     public async save() {
         const space = this.selected_space();
         if (!space || !this.valid() || this.loading() || this.load_failed()) {
@@ -557,10 +555,10 @@ export class ParkingBlockoutModalComponent extends AsyncHandler {
         }
         const timezone = this._timezoneFor(space);
         const range = this._rangeFor(space);
-        const clash_ids = unique(this._clashes().map((b) => b.id));
+        const clashes = this._clashes();
         const system_id: string =
             this._settings.get('app.parking.approval_system_id') || '';
-        if (clash_ids.length && !system_id) {
+        if (clashes.length && !system_id) {
             notifyError(i18n('APP.CONCIERGE.PARKING_BLOCKOUT_NO_SYSTEM'));
             return;
         }
@@ -568,23 +566,31 @@ export class ParkingBlockoutModalComponent extends AsyncHandler {
         this._dialog_ref.disableClose = true;
         try {
             const approvals = getModule(system_id, 'ParkingApproval');
-            for (const id of clash_ids) {
-                await approvals.execute('move_to_waitlist', [id]);
-            }
-            const changes = blockoutChanges(
-                existingBlockouts(
-                    this._booking_list(),
-                    space.id,
-                    this._editing?.id,
-                ),
-                range,
-            );
-            for (const { booking, keep } of changes) {
-                await this._keepParts(booking, keep, space, timezone);
-            }
-            await this._save(
-                this._blockout(space, range, timezone),
-                this._editing?.id,
+            await saveBlockout(
+                {
+                    clashes,
+                    changes: blockoutChanges(
+                        existingBlockouts(
+                            this._booking_list(),
+                            space.id,
+                            this._editing?.id,
+                        ),
+                        range,
+                    ),
+                    range,
+                    timezone,
+                    editing_id: this._editing?.id,
+                    blockout: (period, reason) =>
+                        this._blockout(space, period, timezone, reason),
+                },
+                {
+                    moveToWaitlist: (args) =>
+                        approvals.execute('move_to_waitlist', args),
+                    create: saveBooking,
+                    update: updateBooking,
+                    approve: approveBooking,
+                    remove: removeBooking,
+                },
             );
             notifySuccess(i18n('APP.CONCIERGE.PARKING_BLOCKOUT_SAVED'));
             this._dialog_ref.close(true);
@@ -598,67 +604,6 @@ export class ParkingBlockoutModalComponent extends AsyncHandler {
             this._dialog_ref.disableClose = false;
             // Some writes can be done. A retry must start from the new state.
             this._bookings.reload();
-        }
-    }
-
-    /**
-     * Shrink an old blockout to the parts that stay. Removes it when no part
-     * stays. The second part of a split becomes a new blockout.
-     */
-    private async _keepParts(
-        booking: Booking,
-        keep: BlockoutRange[],
-        space: Asset,
-        timezone: string,
-    ) {
-        const [first, second] = keep;
-        if (!first) {
-            await removeBooking(booking.id);
-            return;
-        }
-        const setRange = (range: BlockoutRange) => {
-            const time = blockoutTimeFields(range, timezone);
-            return updateBooking(booking.id, {
-                ...time,
-                extension_data: {
-                    ...booking.extension_data,
-                    ...time.extension_data,
-                },
-            });
-        };
-        await setRange(first);
-        if (!second) return;
-        const part = this._blockout(
-            space,
-            second,
-            timezone,
-            booking.extension_data?.reason || '',
-        );
-        // The old blockout must shrink first, as the bay cannot have two
-        // bookings at one time. If the second part fails, give back its days.
-        const saved = await saveBooking(part).catch(async (e) => {
-            await setRange(rangeOfBlockout(booking));
-            throw e;
-        });
-        // A part that is not approved still holds the bay. Edit approves it.
-        await this._approve(saved);
-    }
-
-    /**
-     * Create a blockout, or update the blockout with `id`, then approve it,
-     * so that the bay shows as taken
-     */
-    private async _save(blockout: Booking, id?: string) {
-        const saved = id
-            ? await updateBooking(id, blockout)
-            : await saveBooking(blockout);
-        await this._approve(saved);
-    }
-
-    /** Approve a saved blockout, so that the bay shows as taken */
-    private async _approve(saved: Booking) {
-        if (saved?.id && saved.status !== 'approved') {
-            await approveBooking(saved.id);
         }
     }
 

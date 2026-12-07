@@ -341,4 +341,31 @@ describe('ParkingBookingsWeekViewComponent', () => {
         expect(approve_booking).toHaveBeenCalledWith(booking);
         expect(reject_booking).toHaveBeenCalledWith(booking);
     });
+
+    it('should show bay blockouts as blocked, without the booker or status menu', () => {
+        const now = Math.floor(Date.now() / 1000);
+        bookings = [
+            new Booking({
+                id: 'blockout-1',
+                asset_id: 'bay-1',
+                user_name: 'Lexie Morris',
+                booking_start: now,
+                booking_end: now + 3600,
+                approved: true,
+                timezone: 'Australia/Perth',
+                extension_data: { request_type: 'blockout' },
+            }),
+        ];
+        spectator = createComponent();
+
+        expect(
+            spectator.query('[data-testid="parking-blockout-status"]'),
+        ).toBeTruthy();
+        expect(spectator.element.textContent).not.toContain('Lexie Morris');
+        const icons = spectator
+            .queryAll('icon')
+            .map((icon) => icon.textContent?.trim());
+        expect(icons).toContain('do_not_disturb_on');
+        expect(icons).not.toContain('arrow_drop_down');
+    });
 });

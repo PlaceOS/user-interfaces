@@ -254,3 +254,91 @@ export function blockoutChanges(
     }
     return changes;
 }
+
+/** What a blockout save writes, from `save()` of the blockout modal */
+export interface BlockoutPlan {
+    /** Bookings to move to the wait list, from `blockoutClashes` */
+    clashes: Booking[];
+    /** Old blockouts to shrink or split, from `blockoutChanges` */
+    changes: BlockoutChange[];
+    range: BlockoutRange;
+    timezone: string;
+    /** ID of the blockout that the user edits, if any */
+    editing_id?: string;
+    /** Blockout booking for a period. No reason uses the reason of the form. */
+    blockout(range: BlockoutRange, reason?: string): Booking;
+}
+
+/** API calls of a blockout save. Tests give fakes. */
+export interface BlockoutWrites {
+    /** `ParkingApproval.move_to_waitlist` with these arguments */
+    moveToWaitlist(args: (string | number)[]): Promise<unknown>;
+    create(booking: Booking): Promise<Booking>;
+    update(id: string, data: Partial<Booking>): Promise<Booking>;
+    approve(id: string): Promise<unknown>;
+    remove(id: string): Promise<unknown>;
+}
+
+/**
+ * Save a blockout. The writes go in this order, because the bay cannot have
+ * two bookings at one time:
+ * 1. Move each clash to the wait list. An instance of a series moves alone.
+ * 2. Shrink, split or remove the old blockouts that share days.
+ * 3. Create the blockout, or update the blockout that the user edits.
+ * Each saved blockout is then approved, so that the bay shows as taken.
+ */
+export async function saveBlockout(plan: BlockoutPlan, writes: BlockoutWrites) {
+    for (const { id, instance } of plan.clashes) {
+        await writes.moveToWaitlist(instance ? [id, instance] : [id]);
+    }
+    for (const change of plan.changes) {
+        await keepParts(change, plan, writes);
+    }
+    const blockout = plan.blockout(plan.range);
+    const saved = plan.editing_id
+        ? await writes.update(plan.editing_id, blockout)
+        : await writes.create(blockout);
+    await approveSaved(saved, writes);
+}
+
+/**
+ * Shrink an old blockout to the parts that stay. Removes it when no part
+ * stays. The second part of a split becomes a new blockout. If that fails,
+ * the old blockout gets back its full period.
+ */
+async function keepParts(
+    { booking, keep }: BlockoutChange,
+    plan: BlockoutPlan,
+    writes: BlockoutWrites,
+) {
+    const [first, second] = keep;
+    if (!first) {
+        await writes.remove(booking.id);
+        return;
+    }
+    const setRange = (range: BlockoutRange) => {
+        const time = blockoutTimeFields(range, plan.timezone);
+        return writes.update(booking.id, {
+            ...time,
+            extension_data: {
+                ...booking.extension_data,
+                ...time.extension_data,
+            },
+        });
+    };
+    await setRange(first);
+    if (!second) return;
+    const part = plan.blockout(second, booking.extension_data?.reason || '');
+    const saved = await writes.create(part).catch(async (e) => {
+        await setRange(rangeOfBlockout(booking));
+        throw e;
+    });
+    // A part that is not approved still holds the bay. Edit approves it.
+    await approveSaved(saved, writes);
+}
+
+async function approveSaved(saved: Booking, writes: BlockoutWrites) {
+    if (saved?.id && saved.status !== 'approved') {
+        await writes.approve(saved.id);
+    }
+}
