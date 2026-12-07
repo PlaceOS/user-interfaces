@@ -1,20 +1,20 @@
 import {
   ChatService,
   DateFromPipe
-} from "./chunk-TX326PIL.js";
+} from "./chunk-YOCZHRF6.js";
 import {
   TranslatePipe
 } from "./chunk-UZW5PKLA.js";
 import {
   OrganisationService
-} from "./chunk-CMQN6QLD.js";
+} from "./chunk-2TJVIMCP.js";
 import {
   AsyncHandler,
   apiKey,
   authority,
   currentUser,
   token
-} from "./chunk-7TTMDKZZ.js";
+} from "./chunk-ZHNZMHBM.js";
 import "./chunk-Q7KVNSVN.js";
 import "./chunk-GZGP5CLI.js";
 import "./chunk-YRZDBVH7.js";
@@ -2060,11 +2060,27 @@ function PanelViewComponent_Conditional_7_Conditional_2_Template(rf, ctx) {
     \u0275\u0275elementEnd();
   }
 }
+function PanelViewComponent_Conditional_7_Conditional_3_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 4);
+    \u0275\u0275text(1, " Voice input is not available ");
+    \u0275\u0275elementEnd();
+  }
+}
+function PanelViewComponent_Conditional_7_Conditional_4_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 4);
+    \u0275\u0275text(1, " Camera is not available ");
+    \u0275\u0275elementEnd();
+  }
+}
 function PanelViewComponent_Conditional_7_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "div", 9);
     \u0275\u0275conditionalCreate(1, PanelViewComponent_Conditional_7_Conditional_1_Template, 2, 0, "div", 4);
     \u0275\u0275conditionalCreate(2, PanelViewComponent_Conditional_7_Conditional_2_Template, 2, 0, "div", 4);
+    \u0275\u0275conditionalCreate(3, PanelViewComponent_Conditional_7_Conditional_3_Template, 2, 0, "div", 4);
+    \u0275\u0275conditionalCreate(4, PanelViewComponent_Conditional_7_Conditional_4_Template, 2, 0, "div", 4);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
@@ -2073,6 +2089,10 @@ function PanelViewComponent_Conditional_7_Template(rf, ctx) {
     \u0275\u0275conditional(ctx_r0.error().speech_recognition ? 1 : -1);
     \u0275\u0275advance();
     \u0275\u0275conditional(ctx_r0.error().speech_synthesis ? 2 : -1);
+    \u0275\u0275advance();
+    \u0275\u0275conditional(ctx_r0.error().microphone ? 3 : -1);
+    \u0275\u0275advance();
+    \u0275\u0275conditional(ctx_r0.error().camera ? 4 : -1);
   }
 }
 function PanelViewComponent_Conditional_10_Template(rf, ctx) {
@@ -2500,20 +2520,32 @@ var PanelViewComponent = class _PanelViewComponent extends AsyncHandler {
     }
     return false;
   }
-  async _setupWebcam() {
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: true
-      });
-      if (this._destroyed) {
-        stream.getTracks().forEach((track) => track.stop());
-        return;
+  /**
+   * Open a camera or microphone stream. When the device is missing,
+   * blocked or not supported, this flags `device` and returns null.
+   */
+  async _openStream(constraints, device) {
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        throw new Error("getUserMedia is not supported");
       }
-      this._webcam_stream = stream;
-      this._video_el().nativeElement.srcObject = stream;
-    } else {
-      console.error("getUserMedia is not supported");
+      return await navigator.mediaDevices.getUserMedia(constraints);
+    } catch (error) {
+      console.warn(`Unable to open the ${device}:`, error);
+      this.error.update((state) => __spreadProps(__spreadValues({}, state), { [device]: true }));
+      return null;
     }
+  }
+  async _setupWebcam() {
+    const stream = await this._openStream({ video: true }, "camera");
+    if (!stream)
+      return;
+    if (this._destroyed) {
+      stream.getTracks().forEach((track) => track.stop());
+      return;
+    }
+    this._webcam_stream = stream;
+    this._video_el().nativeElement.srcObject = stream;
   }
   async _setupVoiceRecognition() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -2615,11 +2647,9 @@ var PanelViewComponent = class _PanelViewComponent extends AsyncHandler {
     }, 50);
   }
   async _listen() {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
+    const stream = await this._openStream({ audio: true }, "microphone");
+    if (!stream)
       return;
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: true
-    });
     if (this._destroyed) {
       stream.getTracks().forEach((track) => track.stop());
       return;
@@ -2690,7 +2720,7 @@ var PanelViewComponent = class _PanelViewComponent extends AsyncHandler {
         \u0275\u0275elementStart(4, "div", 7)(5, "div", 8);
         \u0275\u0275text(6);
         \u0275\u0275elementEnd()();
-        \u0275\u0275conditionalCreate(7, PanelViewComponent_Conditional_7_Template, 3, 2, "div", 9);
+        \u0275\u0275conditionalCreate(7, PanelViewComponent_Conditional_7_Template, 5, 4, "div", 9);
         \u0275\u0275element(8, "video", 10, 1);
         \u0275\u0275conditionalCreate(10, PanelViewComponent_Conditional_10_Template, 3, 0, "div", 11);
         \u0275\u0275element(11, "canvas", 12, 2);
@@ -2710,7 +2740,7 @@ var PanelViewComponent = class _PanelViewComponent extends AsyncHandler {
         \u0275\u0275advance(6);
         \u0275\u0275textInterpolate1(" ", ctx.current_text() || ctx.last_text(), " ");
         \u0275\u0275advance();
-        \u0275\u0275conditional(ctx.error().speech_recognition || ctx.error().speech_synthesis ? 7 : -1);
+        \u0275\u0275conditional(ctx.error().speech_recognition || ctx.error().speech_synthesis || ctx.error().camera || ctx.error().microphone ? 7 : -1);
         \u0275\u0275advance();
         \u0275\u0275classProp("opacity-0", !ctx.debug())("border-success", ctx.person_in_view())("border-base-200", !ctx.person_in_view());
         \u0275\u0275advance(2);
@@ -2753,7 +2783,12 @@ var PanelViewComponent = class _PanelViewComponent extends AsyncHandler {
                     </div>
                 </div>
 
-                @if (error().speech_recognition || error().speech_synthesis) {
+                @if (
+                    error().speech_recognition ||
+                    error().speech_synthesis ||
+                    error().camera ||
+                    error().microphone
+                ) {
                     <div
                         class="bg-error text-error-content absolute top-2 left-1/2 -translate-x-1/2 rounded-3xl px-4 py-2 text-center text-xs"
                     >
@@ -2769,6 +2804,20 @@ var PanelViewComponent = class _PanelViewComponent extends AsyncHandler {
                                 class="flex h-full w-full items-center justify-center"
                             >
                                 Speech Synthesis is not supported
+                            </div>
+                        }
+                        @if (error().microphone) {
+                            <div
+                                class="flex h-full w-full items-center justify-center"
+                            >
+                                Voice input is not available
+                            </div>
+                        }
+                        @if (error().camera) {
+                            <div
+                                class="flex h-full w-full items-center justify-center"
+                            >
+                                Camera is not available
                             </div>
                         }
                     </div>
@@ -2935,10 +2984,10 @@ var PanelViewComponent = class _PanelViewComponent extends AsyncHandler {
   }], () => [], { _video_el: [{ type: ViewChild, args: ["video", { isSignal: true }] }], _canvas_el: [{ type: ViewChild, args: ["canvas", { isSignal: true }] }], _message_el: [{ type: ViewChild, args: ["message_element", { isSignal: true }] }], _waveform_canvas_el: [{ type: ViewChild, args: ["waveform_canvas", { isSignal: true }] }] });
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(PanelViewComponent, { className: "PanelViewComponent", filePath: "apps/assistant-panel/src/app/panel-view.component.ts", lineNumber: 265 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(PanelViewComponent, { className: "PanelViewComponent", filePath: "apps/assistant-panel/src/app/panel-view.component.ts", lineNumber: 291 });
 })();
 export {
   PanelViewComponent
 };
-//# debugId=1e2e898b-cfe4-514b-b041-7f1b0f6d71d1
-//# sourceMappingURL=panel-view.component-MNBMOFFZ.js.map
+//# debugId=5b85b236-b998-5bd0-9eba-fe80d3e0dd8e
+//# sourceMappingURL=panel-view.component-3DQF3CUO.js.map

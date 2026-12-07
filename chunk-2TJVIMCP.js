@@ -35,7 +35,7 @@ import {
   token,
   waitForCurrentUser,
   waitForOnline
-} from "./chunk-7TTMDKZZ.js";
+} from "./chunk-ZHNZMHBM.js";
 import {
   CallFailed,
   LocaleService,
@@ -3179,6 +3179,7 @@ var ZONE_LOAD_TIMEOUT = 30 * 1e3;
 var GEOLOCATION_TIMEOUT = 10 * 1e3;
 var METADATA_CACHE_PREFIX = `${ORG_CACHE_PREFIX}.metadata`;
 var MAX_CACHE_AGE = 7 * 24 * 60 * 60 * 1e3;
+var ALL_BUILDINGS_LIMIT = 2500;
 function cachedAuthority() {
   const auth = authority();
   if (auth?.id) {
@@ -3968,10 +3969,21 @@ var OrganisationService = class _OrganisationService {
     await this._loadAllBuildings();
     return this.buildings.find((bld) => bld.id === id) || null;
   }
-  /** Load the buildings for every region into the building list */
+  /**
+   * Load the buildings for every region into the building list. One zone
+   * query gets the buildings of all regions, so the request count does not
+   * grow with the number of regions.
+   */
   async _loadAllBuildings() {
-    const lists = await Promise.all(this.regions.map((region) => this.loadBuildings(region.id)));
-    this._building_list.set(unique([...this._building_list(), ...lists.flat()], "id"));
+    const region_ids = this.regions.map((region) => region.id);
+    if (!region_ids.length)
+      return;
+    const buildings = (await this._queryZones({
+      tags: ["building"],
+      parent_id: region_ids,
+      limit: ALL_BUILDINGS_LIMIT
+    })).map((zone) => new Building(zone));
+    this._building_list.set(unique([...this._building_list(), ...buildings], "id"));
   }
   async _setDefaultBuilding() {
     log3("No building set yet, applying defaults...");
@@ -4256,5 +4268,5 @@ export {
   OrganisationService,
   toQueryString
 };
-//# debugId=61ed8508-b102-599a-b574-e63ca526dda6
-//# sourceMappingURL=chunk-CMQN6QLD.js.map
+//# debugId=34df7b85-9e5f-5b14-9216-0e8a01f1f7f3
+//# sourceMappingURL=chunk-2TJVIMCP.js.map
