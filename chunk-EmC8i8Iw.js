@@ -1,1 +1,0 @@
-import{t as Lm}from"./main-5QZ5YYKX.js";function n(){Lm(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
