@@ -12,11 +12,11 @@ import {
   generateMockSpace,
   setHours,
   setMinutes
-} from "./chunk-GETZ3FQE.js";
+} from "./chunk-S7UTKBFV.js";
 import {
   CheckinStateService,
   parseTokenFromUrl
-} from "./chunk-Y42EYIUP.js";
+} from "./chunk-WPLA4ZJ6.js";
 import {
   $r,
   ANIMATION_MODULE_TYPE,
@@ -231,7 +231,7 @@ import {
   ɵɵtwoWayListener,
   ɵɵtwoWayProperty,
   ɵɵviewQuerySignal
-} from "./chunk-BKVWCK5U.js";
+} from "./chunk-5TCFN2XR.js";
 import {
   __export,
   __objRest,
@@ -20120,12 +20120,12 @@ var routes = [
   {
     path: "explore",
     canActivate: [AuthorisedUserGuard],
-    loadChildren: () => import("./explore.routes-FCV4A4BL.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./explore.routes-EKMB3QOU.js").then((m) => m.ROUTES)
   },
   {
     path: "checkin",
     canActivate: [AuthorisedUserGuard],
-    loadChildren: () => import("./checkin.routes-64J5CWJJ.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./checkin.routes-GEF46HUG.js").then((m) => m.ROUTES)
   },
   { path: "**", redirectTo: "bootstrap" }
 ];
