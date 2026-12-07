@@ -3781,6 +3781,11 @@ input:where([type=button], [type=reset], [type=submit]),
   }
 }
 @media print {
+  #placeos .print\:visible {
+    visibility: visible;
+  }
+}
+@media print {
   #placeos .print\:static {
     position: static;
   }
@@ -3796,6 +3801,11 @@ input:where([type=button], [type=reset], [type=submit]),
   }
 }
 @media print {
+  #placeos .print\:inline {
+    display: inline;
+  }
+}
+@media print {
   #placeos .print\:min-h-screen {
     min-height: 100vh;
   }
@@ -3803,6 +3813,11 @@ input:where([type=button], [type=reset], [type=submit]),
 @media print {
   #placeos .print\:w-screen {
     width: 100vw;
+  }
+}
+@media print {
+  #placeos .print\:flex-wrap {
+    flex-wrap: wrap;
   }
 }
 @media print {
@@ -3819,6 +3834,11 @@ input:where([type=button], [type=reset], [type=submit]),
 @media print {
   #placeos .print\:p-0 {
     padding: calc(var(--spacing) * 0);
+  }
+}
+@media print {
+  #placeos .print\:py-1 {
+    padding-block: calc(var(--spacing) * 1);
   }
 }
 #placeos .\[\&_ul\]\:my-2 ul {

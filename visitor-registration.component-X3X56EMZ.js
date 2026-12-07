@@ -2,45 +2,45 @@ import {
   BookingFormService,
   DurationFieldComponent,
   UserSearchFieldComponent
-} from "./chunk-XNQEVV6K.js";
-import "./chunk-H6Z35ZUS.js";
-import "./chunk-UFPLSR2D.js";
+} from "./chunk-QW7AJLFQ.js";
+import "./chunk-JUDOESKS.js";
+import "./chunk-NOTSTTKE.js";
 import "./chunk-DT6PQTD5.js";
 import {
   minuteClock
-} from "./chunk-2OWPOUXJ.js";
+} from "./chunk-EFOO7QNV.js";
 import {
   PageHeadingDirective
 } from "./chunk-D4FDISGJ.js";
 import {
   SpinnerComponent
-} from "./chunk-5WMZ6AZS.js";
+} from "./chunk-SFMNZR47.js";
 import {
   AuthenticatedImageDirective
-} from "./chunk-FGJPUON7.js";
+} from "./chunk-ZLT75KBL.js";
 import "./chunk-DEZ4IJWI.js";
 import "./chunk-VJE52FY3.js";
 import "./chunk-GTFL6VP5.js";
 import {
   FormFieldComponent
 } from "./chunk-SI5CUHE5.js";
-import "./chunk-E2VUZJCJ.js";
+import "./chunk-UCZBNXCY.js";
 import {
   CheckinStateService
-} from "./chunk-32M3AHTR.js";
-import "./chunk-Q25HHKMM.js";
+} from "./chunk-3KF7GCDV.js";
+import "./chunk-7QTCOWVZ.js";
 import {
   AnnounceDirective
-} from "./chunk-IUEF3XXS.js";
+} from "./chunk-VS2Z223D.js";
 import {
   VirtualKeyboardComponent
-} from "./chunk-E5WHNNR6.js";
+} from "./chunk-EYWIFGAJ.js";
 import "./chunk-KXSNXR6S.js";
 import "./chunk-CGDSUKLZ.js";
 import "./chunk-IYUSIY4L.js";
 import {
   TranslatePipe
-} from "./chunk-XUFXKP5D.js";
+} from "./chunk-ZPPATFMG.js";
 import {
   FormField
 } from "./chunk-FUNK6F7N.js";
@@ -59,7 +59,7 @@ import {
   isEmptyUser,
   settingSignal,
   unique
-} from "./chunk-YUWE7Y5Y.js";
+} from "./chunk-N4UFOSQ2.js";
 import {
   IconComponent
 } from "./chunk-KFWZOUDG.js";
@@ -749,4 +749,4 @@ export {
   VisitorRegistrationComponent
 };
 //# debugId=6a801173-ba8c-58e4-9d3b-ba928bf23780
-//# sourceMappingURL=visitor-registration.component-VHOOGDYT.js.map
+//# sourceMappingURL=visitor-registration.component-X3X56EMZ.js.map

@@ -4,7 +4,7 @@ import {
 import {
   UserAvatarComponent,
   ensureHiddenCategory
-} from "./chunk-UFPLSR2D.js";
+} from "./chunk-NOTSTTKE.js";
 import {
   OptionComponent,
   SelectComponent
@@ -13,18 +13,18 @@ import {
   CheckinComponent,
   CheckinErrorComponent,
   CheckinQRScanComponent
-} from "./chunk-22BE6Y65.js";
-import "./chunk-2OWPOUXJ.js";
+} from "./chunk-4KRBYVUQ.js";
+import "./chunk-EFOO7QNV.js";
 import {
   PageHeadingDirective
 } from "./chunk-D4FDISGJ.js";
 import "./chunk-S2ESFDHZ.js";
 import {
   SpinnerComponent
-} from "./chunk-5WMZ6AZS.js";
+} from "./chunk-SFMNZR47.js";
 import {
   AuthenticatedImageDirective
-} from "./chunk-FGJPUON7.js";
+} from "./chunk-ZLT75KBL.js";
 import "./chunk-GTFL6VP5.js";
 import {
   FormFieldComponent
@@ -34,22 +34,22 @@ import {
 } from "./chunk-FZ3XJSQC.js";
 import {
   CheckinStateService
-} from "./chunk-32M3AHTR.js";
+} from "./chunk-3KF7GCDV.js";
 import {
   getGuestCateringItem,
   setGuestCateringItem
-} from "./chunk-Q25HHKMM.js";
+} from "./chunk-7QTCOWVZ.js";
 import {
   AnnounceDirective
-} from "./chunk-IUEF3XXS.js";
+} from "./chunk-VS2Z223D.js";
 import {
   VirtualKeyboardComponent
-} from "./chunk-E5WHNNR6.js";
+} from "./chunk-EYWIFGAJ.js";
 import "./chunk-CGDSUKLZ.js";
 import "./chunk-IYUSIY4L.js";
 import {
   TranslatePipe
-} from "./chunk-XUFXKP5D.js";
+} from "./chunk-ZPPATFMG.js";
 import {
   FormField,
   email,
@@ -82,7 +82,7 @@ import {
   startOfMinute,
   themedLogo,
   withTimeout
-} from "./chunk-YUWE7Y5Y.js";
+} from "./chunk-N4UFOSQ2.js";
 import {
   IconComponent
 } from "./chunk-KFWZOUDG.js";
@@ -2825,4 +2825,4 @@ export {
   ROUTES
 };
 //# debugId=e5ef0af7-1033-5e99-88ac-66a7f80c1fa6
-//# sourceMappingURL=checkin.routes-CV6IRE3Q.js.map
+//# sourceMappingURL=checkin.routes-4PTLFGTC.js.map

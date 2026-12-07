@@ -9850,15 +9850,15 @@ async function lookupNativeDomainByEmail(email) {
 // libs/common/src/lib/version.ts
 var VERSION = {
   "dirty": false,
-  "raw": "37ca616",
-  "hash": "37ca616",
+  "raw": "937155c",
+  "hash": "937155c",
   "distance": null,
   "tag": null,
   "semver": null,
-  "suffix": "37ca616",
+  "suffix": "937155c",
   "semverString": null,
   "version": "1.12.0",
-  "time": 1796467515408
+  "time": 1796626328319
 };
 
 // libs/common/src/lib/settings.ts
@@ -17392,5 +17392,5 @@ export {
   Calendar,
   Desk
 };
-//# debugId=710db3da-f90f-5f82-9547-2e21f099220b
-//# sourceMappingURL=chunk-YUWE7Y5Y.js.map
+//# debugId=2b885ca5-c7ef-5fe3-9b69-75aa653e819a
+//# sourceMappingURL=chunk-N4UFOSQ2.js.map
