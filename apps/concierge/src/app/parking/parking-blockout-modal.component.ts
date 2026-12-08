@@ -11,7 +11,6 @@ import {
 import { FormsModule } from '@angular/forms';
 import { queryParkingSpacesForZones } from '@placeos/assets';
 import {
-    approveBooking,
     PARKING_BLOCKOUT_TYPE,
     queryAllBookingsOrThrow,
     removeBooking,
@@ -555,10 +554,16 @@ export class ParkingBlockoutModalComponent extends AsyncHandler {
         const timezone = this._timezoneFor(space);
         const range = this._rangeFor(space);
         const clashes = this._clashes();
-        // From the `parking_approval` binding of the building, else the org
+        // From the `parking_approval` binding of the bay's building, else the org
+        const building = this._buildingFor(space);
+        // In region mode, the bindings of the bay's building can be unloaded
+        if (clashes.length && building) {
+            await this._org.loadBuildingData(building);
+        }
         const approvals = this._org.module(
             'parking_approval',
             'ParkingApproval',
+            building,
         );
         if (clashes.length && !approvals) {
             notifyError(i18n('APP.CONCIERGE.PARKING_BLOCKOUT_NO_SYSTEM'));
@@ -590,7 +595,6 @@ export class ParkingBlockoutModalComponent extends AsyncHandler {
                         approvals?.execute('move_to_waitlist', args),
                     create: saveBooking,
                     update: updateBooking,
-                    approve: approveBooking,
                     remove: removeBooking,
                 },
             );
@@ -660,13 +664,15 @@ export class ParkingBlockoutModalComponent extends AsyncHandler {
         );
     }
 
+    /** Building of the bay. Not always the active building in region mode. */
+    private _buildingFor(space?: Asset) {
+        const level = space ? this._org.levelWithID([space.zone_id]) : null;
+        return this._org.buildings.find((bld) => bld.id === level?.parent_id);
+    }
+
     /** Timezone of the building of the bay */
     private _timezoneFor(space?: Asset) {
-        const level = space ? this._org.levelWithID([space.zone_id]) : null;
-        const building = this._org.buildings.find(
-            (bld) => bld.id === level?.parent_id,
-        );
-        return building?.timezone || LOCAL_TIMEZONE;
+        return this._buildingFor(space)?.timezone || LOCAL_TIMEZONE;
     }
 
     /** First or last day of the blockout that the user edits, else the default day */

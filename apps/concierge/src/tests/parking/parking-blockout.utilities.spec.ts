@@ -224,17 +224,12 @@ describe('saveBlockout', () => {
             create: vi.fn(async (data: Booking) => {
                 created.push(data);
                 calls.push(`create:new-${created.length}`);
-                return booking({
-                    id: `new-${created.length}`,
-                    status: 'tentative',
-                    approved: false,
-                });
+                return booking({ id: `new-${created.length}` });
             }),
             update: vi.fn(async (id: string) => {
                 calls.push(`update:${id}`);
-                return booking({ id, status: 'tentative', approved: false });
+                return booking({ id });
             }),
-            approve: vi.fn(async (id: string) => calls.push(`approve:${id}`)),
             remove: vi.fn(async (id: string) => calls.push(`remove:${id}`)),
         };
     });
@@ -251,20 +246,13 @@ describe('saveBlockout', () => {
             'waitlist:single',
             'waitlist:series,3',
             'create:new-1',
-            'approve:new-1',
         ]);
     });
 
     it('splits an old blockout around the new period', async () => {
         await saveBlockout(plan({ changes: splitOld() }), writes);
 
-        expect(calls).toEqual([
-            'update:old',
-            'create:new-1',
-            'approve:new-1',
-            'create:new-2',
-            'approve:new-2',
-        ]);
+        expect(calls).toEqual(['update:old', 'create:new-1', 'create:new-2']);
         // The old blockout keeps 1 to 2 Dec. The new part has 6 to 10 Dec.
         expect(vi.mocked(writes.update).mock.calls[0][1]).toMatchObject({
             recurrence_end: perth('2030-12-02T23:59:59'),
@@ -292,6 +280,6 @@ describe('saveBlockout', () => {
     it('updates the blockout that the user edits', async () => {
         await saveBlockout(plan({ editing_id: 'edited' }), writes);
 
-        expect(calls).toEqual(['update:edited', 'approve:edited']);
+        expect(calls).toEqual(['update:edited']);
     });
 });
