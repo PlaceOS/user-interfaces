@@ -11,7 +11,7 @@ import {
 import {
   LocaleService,
   i18n
-} from "./chunk-VACRARXB.js";
+} from "./chunk-C4S4KQ5M.js";
 import {
   Component,
   DestroyRef,
@@ -349,4 +349,4 @@ export {
   openPaymentWindow
 };
 //# debugId=b2a53e46-e59e-5e84-b5e4-5ecaf79325ba
-//# sourceMappingURL=chunk-QZHY5IPY.js.map
+//# sourceMappingURL=chunk-OBMYEHWV.js.map

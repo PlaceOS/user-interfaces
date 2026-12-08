@@ -3,7 +3,7 @@ import {
 } from "./chunk-QYIPSPG3.js";
 import {
   CustomTooltipComponent
-} from "./chunk-NPDA7ZAW.js";
+} from "./chunk-6FHVH7UQ.js";
 import {
   CdkMenu,
   CdkMenuItem,
@@ -24,7 +24,7 @@ import {
   PaymentWindowClosedError,
   SpinnerComponent,
   openPaymentWindow
-} from "./chunk-QZHY5IPY.js";
+} from "./chunk-OBMYEHWV.js";
 import {
   DIALOG_DATA,
   Dialog,
@@ -47,10 +47,10 @@ import {
   SpacePipe,
   requestSpacesForZone,
   setHours
-} from "./chunk-TJO3A436.js";
+} from "./chunk-PSGILIVC.js";
 import {
   TranslatePipe
-} from "./chunk-T6R7Z6UT.js";
+} from "./chunk-DO66UEM5.js";
 import {
   FormField,
   disabled,
@@ -191,7 +191,7 @@ import {
   userSignal,
   user_group_names,
   users_exports
-} from "./chunk-VACRARXB.js";
+} from "./chunk-C4S4KQ5M.js";
 import {
   IconComponent,
   SafePipe,
@@ -3775,7 +3775,7 @@ var MapViewer = class {
     this._action_last_triggered = /* @__PURE__ */ new Map();
     this.container = el;
     this.id = `m_view-${randomString(8, "0123456789ABCDEF")}`;
-    this.container.innerHTML = "";
+    this.container.replaceChildren();
     this.container.style.overflow = "hidden";
     this.container.style.touchAction = "none";
     this.canvas = document.createElement("canvas");
@@ -4060,7 +4060,7 @@ var MapViewer = class {
     this._overlay_instances = [];
     this.map_image = null;
     this._prepared_svg = null;
-    this.container.innerHTML = "";
+    this.container.replaceChildren();
   }
   /**
    * Pixels per normalised map unit on each axis at the given zoom level.
@@ -5564,7 +5564,7 @@ var DynamicMapComponent = class _DynamicMapComponent {
         []
       )
     );
-    this._load3DViewer = () => import("./viewer-DMCWFVQ3.js").then((m) => m.Map3DViewer);
+    this._load3DViewer = () => import("./viewer-ZEQ2OJKS.js").then((m) => m.Map3DViewer);
     effect(() => {
       this._viewer_version();
       const src = this.src();
@@ -11332,7 +11332,7 @@ function fit(node, value, depth) {
 function fitEntries(keys, value, nodeFor, depth) {
   const output2 = {};
   for (const key of keys) {
-    if (!Object.hasOwn(value, key))
+    if (!Object.prototype.hasOwnProperty.call(value, key))
       continue;
     const item = fit(nodeFor(key), value[key], depth + 1);
     if (item !== SKIP)
@@ -14410,7 +14410,7 @@ var PaymentsService = class _PaymentsService {
       resume: (id, options) => this._resume(id, options),
       cancel: (id) => this.call("cancel_payment", id)
     };
-    const { PaymentCheckoutModalComponent } = await import("./payment-checkout-modal.component-UVHJOEIA.js");
+    const { PaymentCheckoutModalComponent } = await import("./payment-checkout-modal.component-JYFOXTXZ.js");
     const ref = this._dialog.open(PaymentCheckoutModalComponent, { data, disableClose: true });
     const payment = await new Promise((resolve) => ref.closed.subscribe((result) => resolve(result)));
     return payment ? { status: "paid", payment } : { status: "cancelled" };
@@ -25963,5 +25963,5 @@ var CalendarPaneComponent = class _CalendarPaneComponent {
 export {
   CalendarPaneComponent
 };
-//# debugId=0bcd3afb-2d0a-50b5-9bdc-81fa0c9fac2c
-//# sourceMappingURL=calendar-pane.component-RJDOWHKC.js.map
+//# debugId=8b7ca90f-8701-515b-9f7c-664bd304ca10
+//# sourceMappingURL=calendar-pane.component-KNRKIV2G.js.map
