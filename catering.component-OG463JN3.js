@@ -8,7 +8,7 @@ import {
 } from "./chunk-NMHBRGF4.js";
 import {
   CustomTooltipComponent
-} from "./chunk-4L2FWD24.js";
+} from "./chunk-LN534UOG.js";
 import {
   CdkMenu,
   CdkMenuItem,
@@ -40,7 +40,7 @@ import {
   orderLocation,
   requestSpacesForZone,
   subDays
-} from "./chunk-HPMEYNKY.js";
+} from "./chunk-AKLM6KF6.js";
 import {
   AnnounceDirective
 } from "./chunk-MNVMXUOX.js";
@@ -57,7 +57,7 @@ import {
   PushNotificationService,
   UploadsService,
   jsonEqual
-} from "./chunk-5KZT3UGA.js";
+} from "./chunk-FVKGUYKF.js";
 import {
   AssetRequest,
   AsyncHandler,
@@ -84,7 +84,7 @@ import {
   toJsonValue,
   token,
   user_group_names
-} from "./chunk-V34W7Y7P.js";
+} from "./chunk-BJY2H547.js";
 import {
   CallFailed,
   addDays,
@@ -19943,5 +19943,5 @@ var CateringComponent = class _CateringComponent {
 export {
   CateringComponent
 };
-//# debugId=c3bfee50-7770-5aac-aa98-2d42668408f1
-//# sourceMappingURL=catering.component-ECW4MB5W.js.map
+//# debugId=5504712d-db7d-57dd-a546-9cf67b9414db
+//# sourceMappingURL=catering.component-OG463JN3.js.map
