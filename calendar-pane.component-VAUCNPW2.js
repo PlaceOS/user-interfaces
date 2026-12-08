@@ -3,7 +3,7 @@ import {
 } from "./chunk-QYIPSPG3.js";
 import {
   CustomTooltipComponent
-} from "./chunk-D2UZT52D.js";
+} from "./chunk-RU3MJZ5I.js";
 import {
   CdkMenu,
   CdkMenuItem,
@@ -24,7 +24,7 @@ import {
   PaymentWindowClosedError,
   SpinnerComponent,
   openPaymentWindow
-} from "./chunk-YUKPRAJH.js";
+} from "./chunk-LRR33SGY.js";
 import {
   DIALOG_DATA,
   Dialog,
@@ -47,10 +47,10 @@ import {
   SpacePipe,
   requestSpacesForZone,
   setHours
-} from "./chunk-UYXXSJXR.js";
+} from "./chunk-SRLC6GU6.js";
 import {
   TranslatePipe
-} from "./chunk-F6CMVPNG.js";
+} from "./chunk-OPEAOOXX.js";
 import {
   FormField,
   disabled,
@@ -191,7 +191,7 @@ import {
   userSignal,
   user_group_names,
   users_exports
-} from "./chunk-VKQD5VIV.js";
+} from "./chunk-YD5R4UXS.js";
 import {
   IconComponent,
   SafePipe,
@@ -14406,7 +14406,7 @@ var PaymentsService = class _PaymentsService {
       resume: (id, options) => this._resume(id, options),
       cancel: (id) => this.call("cancel_payment", id)
     };
-    const { PaymentCheckoutModalComponent } = await import("./payment-checkout-modal.component-ZTVG5DBH.js");
+    const { PaymentCheckoutModalComponent } = await import("./payment-checkout-modal.component-RQP7TBVK.js");
     const ref = this._dialog.open(PaymentCheckoutModalComponent, { data, disableClose: true });
     const payment = await new Promise((resolve) => ref.closed.subscribe((result) => resolve(result)));
     return payment ? { status: "paid", payment } : { status: "cancelled" };
@@ -25957,4 +25957,4 @@ export {
   CalendarPaneComponent
 };
 //# debugId=88badb92-9301-5778-b7de-03ef196f1295
-//# sourceMappingURL=calendar-pane.component-UJNH72GU.js.map
+//# sourceMappingURL=calendar-pane.component-VAUCNPW2.js.map
