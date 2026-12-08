@@ -9841,15 +9841,15 @@ async function lookupNativeDomainByEmail(email) {
 // libs/common/src/lib/version.ts
 var VERSION = {
   "dirty": false,
-  "raw": "8463992",
-  "hash": "8463992",
+  "raw": "02ecb5a",
+  "hash": "02ecb5a",
   "distance": null,
   "tag": null,
   "semver": null,
-  "suffix": "8463992",
+  "suffix": "02ecb5a",
   "semverString": null,
   "version": "1.12.0",
-  "time": 1796627026051
+  "time": 1796708522067
 };
 
 // libs/common/src/lib/settings.ts
@@ -14785,8 +14785,7 @@ var PlaceOS_Service = class _PlaceOS_Service extends AsyncHandler {
     try {
       await withTimeout(waitForCurrentUser(), 3e4, "Current user loading timed out.");
     } catch (error) {
-      this._error_handler.handleError(error);
-      this.onInitError();
+      this.onInitError(error);
       return;
     }
     clearNativePkceVerifier();
@@ -14807,7 +14806,13 @@ var PlaceOS_Service = class _PlaceOS_Service extends AsyncHandler {
     }
     markInitialisationComplete();
   }
-  onInitError() {
+  /** Report that the current user did not load, then restart startup */
+  onInitError(error) {
+    if (placeSession()?.status().kind === "redirecting") {
+      log2("APP", "User wait ended while the login page loads.");
+      return;
+    }
+    this._error_handler.handleError(error);
     if (isMock() || currentUser()?.is_logged_in)
       return;
     if (isNativeApp() && getNativeApiKey()) {
@@ -15055,12 +15060,13 @@ var OrganisationService = class _OrganisationService {
   get currency_code() {
     return this._service.get("app.currency") || this.building?.currency || "USD";
   }
-  /** Get binding value from the building/organisation */
-  binding(name) {
-    return this.building?.bindings[name] || this._organisation?.bindings[name];
+  /** Get binding value from the building (default: active), else the organisation */
+  binding(name, building = this.building) {
+    return building?.bindings[name] || this._organisation?.bindings[name];
   }
-  module(name, default_mod_id = "System") {
-    const binding = this.binding(name);
+  /** Module of a binding from the building (default: active), else the organisation */
+  module(name, default_mod_id = "System", building = this.building) {
+    const binding = this.binding(name, building);
     const system_id = binding instanceof Object ? binding.id || binding.system_id : binding;
     const mod_id = (binding instanceof Object ? binding.mod || binding.module : "") || default_mod_id;
     return !system_id || !mod_id ? null : getModule(system_id, mod_id);
@@ -17320,5 +17326,5 @@ export {
   Calendar,
   Desk
 };
-//# debugId=cae1c824-b6b0-5063-9c56-37301a52a963
-//# sourceMappingURL=chunk-AIRFBK64.js.map
+//# debugId=7a359bb1-9145-582f-8f57-6055efb0904e
+//# sourceMappingURL=chunk-JAMINWIU.js.map

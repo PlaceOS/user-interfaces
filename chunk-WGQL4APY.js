@@ -7,7 +7,7 @@ import {
   PaymentWindowClosedError,
   SpinnerComponent,
   openPaymentWindow
-} from "./chunk-6AEA3SCO.js";
+} from "./chunk-DMGE6OGS.js";
 import {
   OPTION_HOST,
   OptionComponent,
@@ -15,13 +15,13 @@ import {
   SettingsToggleComponent,
   VirtualKeyboardComponent,
   provideValueAccessor
-} from "./chunk-GY523N2K.js";
+} from "./chunk-O6FKOE6A.js";
 import {
   TooltipDirective
 } from "./chunk-34RS2GRR.js";
 import {
   CustomTooltipComponent
-} from "./chunk-7A5Y4VBA.js";
+} from "./chunk-EUB4WUZE.js";
 import {
   CdkMenu,
   CdkMenuItem,
@@ -50,16 +50,16 @@ import {
   SpacePipe,
   requestSpacesForZone,
   setHours
-} from "./chunk-V6ZV7NKM.js";
+} from "./chunk-666WTNQH.js";
 import {
   AnnounceDirective
-} from "./chunk-7W2YOJGQ.js";
+} from "./chunk-3CLJ73XN.js";
 import {
   ActiveDescendantKeyManager
 } from "./chunk-M2MZMHSU.js";
 import {
   TranslatePipe
-} from "./chunk-2IROVGGY.js";
+} from "./chunk-FB5NYR3Q.js";
 import {
   FormField,
   disabled,
@@ -199,7 +199,7 @@ import {
   userSignal,
   user_group_names,
   users_exports
-} from "./chunk-AIRFBK64.js";
+} from "./chunk-JAMINWIU.js";
 import {
   IconComponent,
   SafePipe,
@@ -2327,7 +2327,7 @@ var MapViewer = class {
     this._action_last_triggered = /* @__PURE__ */ new Map();
     this.container = el;
     this.id = `m_view-${randomString(8, "0123456789ABCDEF")}`;
-    this.container.innerHTML = "";
+    this.container.replaceChildren();
     this.container.style.overflow = "hidden";
     this.container.style.touchAction = "none";
     this.canvas = document.createElement("canvas");
@@ -2612,7 +2612,7 @@ var MapViewer = class {
     this._overlay_instances = [];
     this.map_image = null;
     this._prepared_svg = null;
-    this.container.innerHTML = "";
+    this.container.replaceChildren();
   }
   /**
    * Pixels per normalised map unit on each axis at the given zoom level.
@@ -4116,7 +4116,7 @@ var DynamicMapComponent = class _DynamicMapComponent {
         []
       )
     );
-    this._load3DViewer = () => import("./viewer-DMCWFVQ3.js").then((m) => m.Map3DViewer);
+    this._load3DViewer = () => import("./viewer-ZEQ2OJKS.js").then((m) => m.Map3DViewer);
     effect(() => {
       this._viewer_version();
       const src = this.src();
@@ -8826,7 +8826,7 @@ function fit(node, value, depth) {
 function fitEntries(keys, value, nodeFor, depth) {
   const output2 = {};
   for (const key of keys) {
-    if (!Object.hasOwn(value, key))
+    if (!Object.prototype.hasOwnProperty.call(value, key))
       continue;
     const item = fit(nodeFor(key), value[key], depth + 1);
     if (item !== SKIP)
@@ -12304,7 +12304,7 @@ var PaymentsService = class _PaymentsService {
       resume: (id, options) => this._resume(id, options),
       cancel: (id) => this.call("cancel_payment", id)
     };
-    const { PaymentCheckoutModalComponent } = await import("./payment-checkout-modal.component-WDOM4PWL.js");
+    const { PaymentCheckoutModalComponent } = await import("./payment-checkout-modal.component-OXIPIYEB.js");
     const ref = this._dialog.open(PaymentCheckoutModalComponent, { data, disableClose: true });
     const payment = await new Promise((resolve) => ref.closed.subscribe((result) => resolve(result)));
     return payment ? { status: "paid", payment } : { status: "cancelled" };
@@ -20438,5 +20438,5 @@ export {
   BookingFormService,
   ExploreParkingService
 };
-//# debugId=e8e41fbc-b973-5e53-8703-6bb81ade0f58
-//# sourceMappingURL=chunk-XNQJ3BTR.js.map
+//# debugId=2dd80c7f-a43b-5f7c-8a24-7dbcf8ade286
+//# sourceMappingURL=chunk-WGQL4APY.js.map
