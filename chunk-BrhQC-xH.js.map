@@ -1,1 +1,0 @@
-{"version":3,"file":"chunk-BrhQC-xH.js","names":["mocksInit","log"],"sources":["../libs/mocks/src/empty.ts"],"sourcesContent":["import { log } from '@placeos/common';\n\nexport function mocksInit() {\n    log('MOCKS', 'No mocks available in production');\n}\n"],"mappings":"gGAEM,SAAUA,GAAS,CACrBC,GAAI,QAAS,kCAAkC,CACnD","debugId":"ce9d422c-8f69-51bf-857c-37c593e111bc"}

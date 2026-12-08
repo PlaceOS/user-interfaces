@@ -1,0 +1,1 @@
+{"version":3,"file":"chunk-DAK8_Yix.js","names":["mocksInit","log"],"sources":["../libs/mocks/src/empty.ts"],"sourcesContent":["import { log } from '@placeos/common';\n\nexport function mocksInit() {\n    log('MOCKS', 'No mocks available in production');\n}\n"],"mappings":"gGAEM,SAAUA,GAAS,CACrBC,GAAI,QAAS,kCAAkC,CACnD","debugId":"884500d3-0641-5adb-afc8-c81b9e03994c"}
