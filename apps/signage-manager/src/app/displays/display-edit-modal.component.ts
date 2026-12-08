@@ -1,9 +1,11 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
+    afterNextRender,
     Component,
     computed,
     effect,
     inject,
+    Injector,
     linkedSignal,
     signal,
 } from '@angular/core';
@@ -20,6 +22,7 @@ import {
     FormFieldComponent,
     FullscreenModalShellComponent,
     IconComponent,
+    LoadErrorComponent,
     OptionComponent,
     SelectComponent,
     SelectTriggerDirective,
@@ -167,15 +170,17 @@ interface DisplayEditFormModel {
                     </p>
                     <app-form-field class="w-full">
                         <app-select
+                            #wall_select
                             [formField]="form.sign_sync_zone_id"
                             [aria-label]="
                                 'SIGNAGE_MANAGER.VIDEO_WALL' | translate
                             "
                             (openedChange)="
                                 wall_list.search.set('');
-                                $event && wall_filter.focus()
+                                $event &&
+                                    focusWallSearch(wall_select, wall_filter)
                             "
-                            (selectionChange)="setWallIndex(0)"
+                            (selectionChange)="selectWall()"
                         >
                             <app-select-trigger>
                                 <span class="flex items-center gap-2">
@@ -197,9 +202,17 @@ interface DisplayEditFormModel {
                                 </span>
                             </app-select-trigger>
                             <div select-search>
+                                <!-- Focus stays here, so it names the active option -->
                                 <input
                                     #wall_filter
                                     class="w-full px-2 py-1"
+                                    role="combobox"
+                                    aria-expanded="true"
+                                    aria-autocomplete="list"
+                                    [attr.aria-controls]="wall_select.panel_id"
+                                    [attr.aria-activedescendant]="
+                                        activeWallOption(wall_select)
+                                    "
                                     [placeholder]="'COMMON.SEARCH' | translate"
                                     [attr.aria-label]="
                                         'SIGNAGE_MANAGER.SEARCH_VIDEO_WALLS'
@@ -210,7 +223,14 @@ interface DisplayEditFormModel {
                                         wall_list.search.set($event)
                                     "
                                     [ngModelOptions]="{ standalone: true }"
+                                    (keydown)="onWallSearchKeydown($event)"
                                 />
+                                <!-- Arrow keys skip the disabled error option -->
+                                <span class="sr-only" role="status">{{
+                                    wall_list.error() && wall_list.term()
+                                        ? ('COMMON.LOAD_ERROR' | translate)
+                                        : ''
+                                }}</span>
                             </div>
                             <app-option value="">{{
                                 'SIGNAGE_MANAGER.VIDEO_WALL_NONE' | translate
@@ -241,6 +261,10 @@ interface DisplayEditFormModel {
                                 <app-option disabled>{{
                                     'COMMON.LOADING' | translate
                                 }}</app-option>
+                            } @else if (wall_list.error()) {
+                                <app-option disabled>{{
+                                    'COMMON.LOAD_ERROR' | translate
+                                }}</app-option>
                             } @else if (!wall_list.items().length) {
                                 <app-option disabled>{{
                                     'SIGNAGE_MANAGER.VIDEO_WALL_EMPTY'
@@ -249,6 +273,11 @@ interface DisplayEditFormModel {
                             }
                         </app-select>
                     </app-form-field>
+                    <!-- The closed select shows the walls without a search term.
+                         A failed search shows its error in the open select. -->
+                    @if (wall_list.error() && !wall_list.term()) {
+                        <load-error (retry)="wall_list.retry()" />
+                    }
                     @if (selected_wall(); as wall) {
                         <div class="mt-2 flex flex-col items-center gap-2">
                             <span class="self-start text-sm">
@@ -363,6 +392,7 @@ interface DisplayEditFormModel {
         OptionComponent,
         FullscreenModalShellComponent,
         IconComponent,
+        LoadErrorComponent,
         TranslatePipe,
         ZoneSelectTreeComponent,
     ],
@@ -372,6 +402,7 @@ export class DisplayEditModalComponent {
     private readonly _dialog_ref = inject(
         DialogRef<unknown, DisplayEditModalComponent>,
     );
+    private readonly _injector = inject(Injector);
     // Zones picked or loaded in the modal, which the zone lists can lack
     private readonly _selected_zone_items = signal<Zone[]>([]);
     // Zone ids requested once, so a zone that fails to load shows its id
@@ -408,15 +439,17 @@ export class DisplayEditModalComponent {
         byDisplayName,
         200,
     );
-    // The saved wall of the display, which the search can leave out
-    private readonly _loaded_wall = signal<Zone | null>(null);
+    // The saved or picked wall. A new search can leave it out of the list.
+    private readonly _wall = signal<Zone | null>(null);
+    // Id of the saved or picked wall, to see when the pick changes the wall
+    private _wall_id = this.display.sign_sync_zone_id || '';
     /** The wall that the display synchronises with, once it is known */
     public readonly selected_wall = computed(() => {
         const zone_id = this.model().sign_sync_zone_id;
         if (!zone_id) return null;
         return (
             this.wall_list.items().find(({ id }) => id === zone_id) ||
-            (this._loaded_wall()?.id === zone_id ? this._loaded_wall() : null)
+            (this._wall()?.id === zone_id ? this._wall() : null)
         );
     });
     /** Walls of the select, with the selected wall when the search lacks it */
@@ -458,7 +491,8 @@ export class DisplayEditModalComponent {
         const wall_id = this.display.sign_sync_zone_id;
         if (wall_id) {
             this._data.load_zone(wall_id).then((zone) => {
-                if (zone) this._loaded_wall.set(zone);
+                // Keep a wall that the user picked while this loaded
+                if (zone && !this._wall()) this._wall.set(zone);
             });
         }
         // `zones` holds only the first page of the group, and not the
@@ -504,6 +538,55 @@ export class DisplayEditModalComponent {
 
     public displayCount(zone: Zone) {
         return videoWallDisplayCount(zone.sign_layout);
+    }
+
+    /** Keep the wall picked in the select. Another wall starts at position 1. */
+    public selectWall() {
+        const zone_id = this.model().sign_sync_zone_id;
+        const wall = this.wall_list.items().find(({ id }) => id === zone_id);
+        if (wall) this._wall.set(wall);
+        if (zone_id === this._wall_id) return;
+        this._wall_id = zone_id;
+        this.setWallIndex(0);
+    }
+
+    /** Id of the active option, or null when a new search removed it */
+    public activeWallOption(select: SelectComponent) {
+        const id = select.active_id();
+        return id && select.options().some((option) => option.id === id)
+            ? id
+            : null;
+    }
+
+    /** Focus the wall search once the select panel renders */
+    public focusWallSearch(select: SelectComponent, input: HTMLInputElement) {
+        afterNextRender(
+            () => {
+                if (select.opened()) input.focus({ preventScroll: true });
+            },
+            { injector: this._injector },
+        );
+    }
+
+    /**
+     * Keep typed keys in the wall search. The keys that move through the
+     * options go on to the select panel.
+     */
+    public onWallSearchKeydown(event: KeyboardEvent) {
+        const navigation_keys = [
+            'Escape',
+            'Tab',
+            'ArrowUp',
+            'ArrowDown',
+            'Enter',
+        ];
+        if (
+            !navigation_keys.includes(event.key) ||
+            event.ctrlKey ||
+            event.metaKey
+        ) {
+            event.stopPropagation();
+        }
     }
 
     public setWallIndex(index: number) {

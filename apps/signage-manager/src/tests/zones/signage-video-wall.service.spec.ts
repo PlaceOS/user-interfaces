@@ -52,7 +52,7 @@ describe('SignageVideoWallService', () => {
         });
     });
 
-    it('loads each wall once, by its id', async () => {
+    it('loads each wall once, by its id, and retries a failed load', async () => {
         vi.mocked(zones.show).mockImplementation(async ({ id }) =>
             id === 'wall'
                 ? mockReply(wall)
@@ -64,11 +64,14 @@ describe('SignageVideoWallService', () => {
         service.load(['wall']);
 
         await vi.waitFor(() => expect(service.wall('wall')?.id).toBe('wall'));
-        await vi.waitFor(() =>
-            expect(service.walls()).toHaveProperty('missing', null),
-        );
         expect(zones.show).toHaveBeenCalledTimes(2);
         expect(service.wall('wall')?.display_name).toBe('Foyer & lobby');
+        // Once the failed load settles, the next load asks again
+        await vi.waitFor(() => {
+            service.load(['wall', 'missing']);
+            expect(zones.show).toHaveBeenCalledTimes(3);
+        });
+        expect(zones.show).toHaveBeenLastCalledWith({ id: 'missing' });
         expect(service.wall('missing')).toBeUndefined();
         expect(service.wall(null)).toBeUndefined();
     });

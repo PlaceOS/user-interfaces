@@ -1,7 +1,8 @@
 /**
  * Video wall layouts of zones. A `sign_layout` has rows of `0`s (empty
  * space) and `1`s (displays), one row per line. A display of the wall has a
- * `sign_sync_index`: the index of its `1`, left to right, top to bottom. A
+ * `sign_sync_index`: the index of its `1`, left to right, top to bottom,
+ * from 0 and skipping empty space. The UI shows index 0 as position 1. A
  * zone without a layout is a single display.
  */
 

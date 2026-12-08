@@ -289,6 +289,55 @@ describe('DisplayEditModalComponent', () => {
             expect(component.index_invalid()).toBe(false);
         });
 
+        it('keeps a wall picked from a search, and its position when picked again', async () => {
+            const far = signageZone({
+                id: 'far',
+                display_name: 'Far wall',
+                sign_layout: '11',
+            });
+            query_video_walls.mockImplementation((search: string) => {
+                const walls = search ? [far] : [wall];
+                return Promise.resolve({
+                    data: walls,
+                    total: walls.length,
+                    next_offset: null,
+                    next: null,
+                });
+            });
+            const component = await make(
+                signageSystem({
+                    id: 'display-1',
+                    sign_sync_zone_id: 'wall',
+                    sign_sync_index: 2,
+                }),
+            );
+            component.wall_list.search.set('far');
+            await vi.waitFor(() =>
+                expect(component.wall_options().map(({ id }) => id)).toEqual([
+                    'far',
+                ]),
+            );
+            component.model.update((model) => ({
+                ...model,
+                sign_sync_zone_id: 'far',
+            }));
+            component.selectWall();
+            // Another wall starts at its first position
+            expect(component.model().sign_sync_index).toBe(0);
+            component.setWallIndex(1);
+
+            // Closing the select clears its search
+            component.wall_list.search.set('');
+            await vi.waitFor(() =>
+                expect(component.wall_list.items().map(({ id }) => id)).toEqual(
+                    ['wall'],
+                ),
+            );
+            expect(component.selected_wall()?.id).toBe('far');
+            component.selectWall();
+            expect(component.model().sign_sync_index).toBe(1);
+        });
+
         it('clears the position when the display leaves its wall', async () => {
             const component = await make(
                 signageSystem({

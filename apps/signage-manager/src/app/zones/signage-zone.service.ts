@@ -23,7 +23,7 @@ import {
     type ZoneInput,
     zones as zones_v7,
 } from '@placeos/ts-client';
-import { orThrow, orThrowPage } from '@placeos/ts-client/compat';
+import { CallFailed, orThrow, orThrowPage } from '@placeos/ts-client/compat';
 import { displayZoneIds, type ZoneNode } from '../displays/display-zones.util';
 import { SignagePlaylistService } from '../playlists/signage-playlist.service';
 import { confirmThenRun } from '../shared/confirm-then-run';
@@ -36,6 +36,36 @@ import { signageZone } from '../signage-models';
 import { dialogClosed, mergeItems } from '../signage-service.util';
 import { SignageVideoWallService } from './signage-video-wall.service';
 import type { ZoneEditFormModel } from './zone-edit-modal.component';
+
+/**
+ * Whether the server rejected the `sign_layout` of a zone save. The client
+ * checks the layout itself, so the server rejects it only when displays of
+ * the wall have positions outside the new layout.
+ */
+function layoutRejected(error: unknown) {
+    if (
+        !(error instanceof CallFailed) ||
+        error.error.kind !== 'http' ||
+        error.status !== 422
+    ) {
+        return false;
+    }
+    const body = error.error.body;
+    const failures =
+        body && typeof body === 'object' && 'failures' in body
+            ? body.failures
+            : null;
+    return (
+        Array.isArray(failures) &&
+        failures.some(
+            (failure) =>
+                !!failure &&
+                typeof failure === 'object' &&
+                'field' in failure &&
+                failure.field === 'sign_layout',
+        )
+    );
+}
 
 /** One load of a zone list, with the number of zones the server has */
 interface ZoneList {
@@ -478,36 +508,34 @@ export class SignageZoneService {
             notifyError(i18n('SIGNAGE_MANAGER.SVC_ZONE_PARENT_LOOP'));
             return null;
         }
+        const sign_layout = normaliseVideoWallLayout(data.sign_layout);
         const form_data: ZoneInput = {
             name: data.name,
             display_name: data.display_name,
             description: data.description,
             parent_id: data.parent_id,
             tags: [...new Set([...(zone.tags || []), 'signage'])],
-            // Blank clears the layout, as the server reads it
-            sign_layout: normaliseVideoWallLayout(data.sign_layout),
+            // Send the layout only when it changes, so that a save of other
+            // fields keeps a layout that another user changed. Blank clears it.
+            ...(sign_layout !== normaliseVideoWallLayout(zone.sign_layout)
+                ? { sign_layout }
+                : {}),
         };
-        let failed_status: number | null = null;
+        let layout_rejected = false;
         const result = await (
             zone.id
                 ? zones_v7
                       .update({ id: zone.id, body: form_data })
                       .then(orThrow)
                 : zones_v7.create({ body: form_data }).then(orThrow)
-        ).catch((error: { status?: number | null }) => {
-            failed_status = error?.status ?? null;
+        ).catch((error: unknown) => {
+            layout_rejected = layoutRejected(error);
             return null;
         });
         if (!result) {
-            // The server keeps the positions of the displays of a wall in
-            // its layout
-            const layout_changed =
-                !!zone.id &&
-                normaliseVideoWallLayout(zone.sign_layout) !==
-                    normaliseVideoWallLayout(data.sign_layout);
             notifyError(
                 i18n(
-                    layout_changed && failed_status === 422
+                    layout_rejected
                         ? 'SIGNAGE_MANAGER.SVC_VIDEO_WALL_LAYOUT_ERROR'
                         : 'SIGNAGE_MANAGER.SVC_SIGNAGE_ZONE_SAVE_ERROR',
                 ),

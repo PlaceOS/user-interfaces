@@ -1,14 +1,16 @@
 import { Component, computed, input, model } from '@angular/core';
 import { TranslatePipe } from '@placeos/components';
 import {
-    resizeVideoWallCells,
     type VideoWallCell,
+    videoWallCells,
     videoWallGrid,
     videoWallLayout,
 } from './video-wall.util';
 
 /** Width over height of one display of a wall */
 const DISPLAY_ASPECT = 16 / 9;
+/** Least height of a cell button, as a pointer target */
+const MIN_TARGET_PX = 24;
 
 /**
  * A video wall layout: a grid of displays and empty space.
@@ -19,12 +21,15 @@ const DISPLAY_ASPECT = 16 / 9;
  *   position of a display in the wall.
  * - `edit` makes each cell a button that switches between a display and empty
  *   space, and updates `layout`.
+ *
+ * The buttons of `select` and `edit` keep a usable size, so a large layout
+ * can be bigger than `size` and scrolls.
  */
 @Component({
     selector: 'video-wall-layout',
     template: `
         <div
-            class="grid"
+            class="m-auto grid shrink-0"
             [style.width.px]="width()"
             [style.height.px]="height()"
             [style.gap.px]="gap()"
@@ -100,13 +105,15 @@ const DISPLAY_ASPECT = 16 / 9;
         `
             :host {
                 display: inline-flex;
-                align-items: center;
-                justify-content: center;
+                max-width: 100%;
+                overflow: auto;
                 flex-shrink: 0;
             }
         `,
     ],
     imports: [TranslatePipe],
+    // Room for the 3px focus outline at a 2px offset, as the host can scroll
+    host: { '[style.padding.px]': "mode() === 'view' ? null : 5" },
 })
 export class VideoWallLayoutComponent {
     /** The `sign_layout` of the zone. Blank is a single display */
@@ -132,8 +139,10 @@ export class VideoWallLayoutComponent {
         const { rows, columns } = this.grid();
         const size = this.size();
         const gap = this.gap();
+        const min_width =
+            this.mode() === 'view' ? 1 : MIN_TARGET_PX * DISPLAY_ASPECT;
         return Math.max(
-            1,
+            min_width,
             Math.min(
                 (size - gap * (columns - 1)) / columns,
                 ((size - gap * (rows - 1)) / rows) * DISPLAY_ASPECT,
@@ -159,7 +168,7 @@ export class VideoWallLayoutComponent {
         if (this.mode() === 'edit') {
             return cell.display
                 ? 'bg-secondary text-secondary-content border-secondary'
-                : 'border-base-300 border-dashed bg-transparent';
+                : 'border-base-content/50 border-dashed bg-transparent';
         }
         if (this.isHighlighted(cell)) {
             return this.mode() === 'select'
@@ -174,18 +183,10 @@ export class VideoWallLayoutComponent {
 
     /** Switch a cell between a display and empty space */
     public toggle(cell: VideoWallCell) {
-        const { rows, columns, cells, displays } = this.grid();
         // A wall keeps at least one display
-        if (cell.display && displays <= 1) return;
-        const grid = resizeVideoWallCells([], rows, columns).map((row, r) =>
-            row.map((_, c) => {
-                const current = cells[r * columns + c];
-                return current.row === cell.row &&
-                    current.column === cell.column
-                    ? !current.display
-                    : current.display;
-            }),
-        );
+        if (cell.display && this.grid().displays <= 1) return;
+        const grid = videoWallCells(this.layout());
+        grid[cell.row][cell.column] = !cell.display;
         this.layout.set(videoWallLayout(grid));
     }
 }

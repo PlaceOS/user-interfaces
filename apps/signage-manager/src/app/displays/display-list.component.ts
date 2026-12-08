@@ -70,7 +70,13 @@ const DISPLAY_REFRESH_MS = 2 * 60 * 1000;
                         [attr.aria-current]="
                             selected()?.id === display.id ? 'page' : null
                         "
-                        [attr.aria-describedby]="'display-status-' + display.id"
+                        [attr.aria-describedby]="
+                            'display-status-' +
+                            display.id +
+                            (display.sign_sync_zone_id
+                                ? ' display-wall-' + display.id
+                                : '')
+                        "
                         [attr.aria-label]="
                             'SIGNAGE_MANAGER.OPEN_DISPLAY'
                                 | translate
@@ -113,6 +119,7 @@ const DISPLAY_REFRESH_MS = 2 * 60 * 1000;
                                 @if (display.sign_sync_zone_id) {
                                     <video-wall-layout
                                         class="ml-auto"
+                                        [id]="'display-wall-' + display.id"
                                         [layout]="
                                             wallLayout(
                                                 display.sign_sync_zone_id

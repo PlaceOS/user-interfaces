@@ -16,21 +16,21 @@ import { SignageContextService } from '../signage-context.service';
 })
 export class SignageVideoWallService {
     private readonly _context = inject(SignageContextService);
-    private readonly _walls = signal<Record<string, Zone | null>>({});
+    // Loaded walls by zone id
+    private readonly _walls = signal<Record<string, Zone>>({});
+    // Ids of the walls that are loaded or loading
     private readonly _requested = new Set<string>();
 
-    /**
-     * Loaded walls by zone id. A wall that could not be read is null, and a
-     * wall that is loading is missing.
-     */
-    public readonly walls = this._walls.asReadonly();
-
     /** The wall of a zone id, undefined while it loads or when unknown */
-    public wall(zone_id: string | null | undefined) {
-        return zone_id ? this._walls()[zone_id] || undefined : undefined;
+    public wall(zone_id: string | null | undefined): Zone | undefined {
+        return zone_id ? this._walls()[zone_id] : undefined;
     }
 
-    /** Load the walls of zone ids that are not loaded or loading */
+    /**
+     * Load the walls of zone ids that are not loaded or loading. A wall that
+     * failed to load loads again on the next call, as when the display list
+     * refreshes.
+     */
     public load(zone_ids: readonly (string | null | undefined)[]) {
         for (const zone_id of new Set(zone_ids)) {
             if (!zone_id || this._requested.has(zone_id)) continue;
@@ -39,8 +39,15 @@ export class SignageVideoWallService {
                 .show({ id: zone_id })
                 .then(orThrow)
                 .then(decodeEntityNames)
-                .catch(() => null)
-                .then((zone) => this._set(zone_id, zone));
+                .then(
+                    (zone) => this._set(zone_id, zone),
+                    () => {
+                        // A save or search can keep the wall meanwhile
+                        if (!this._walls()[zone_id]) {
+                            this._requested.delete(zone_id);
+                        }
+                    },
+                );
         }
     }
 
@@ -79,7 +86,7 @@ export class SignageVideoWallService {
             });
     }
 
-    private _set(zone_id: string, zone: Zone | null) {
+    private _set(zone_id: string, zone: Zone) {
         this._walls.update((walls) => ({ ...walls, [zone_id]: zone }));
     }
 }
