@@ -1,10 +1,10 @@
 import {
   ICON_MAP,
   NextMeetingComponent
-} from "./chunk-5M3K7MQN.js";
+} from "./chunk-TGFJOHBA.js";
 import {
   VideoCallPageComponent
-} from "./chunk-7XWMNBZ5.js";
+} from "./chunk-IB3FC64S.js";
 import {
   AuthenticatedImageDirective,
   BindingDirective,
@@ -29,13 +29,13 @@ import {
   moveCamera,
   selectCamera,
   zoomCamera
-} from "./chunk-S6NGHY4U.js";
+} from "./chunk-EGKPIYMG.js";
 import {
   OptionComponent,
   toSignal
 } from "./chunk-TUWAMY3B.js";
 import "./chunk-7QVJJOHY.js";
-import "./chunk-I5GMXOVZ.js";
+import "./chunk-5UXORZ26.js";
 import "./chunk-BOQMGWDO.js";
 import "./chunk-U5NH3S5F.js";
 import "./chunk-VV6VKB57.js";
@@ -48,12 +48,12 @@ import "./chunk-UQTQCARJ.js";
 import {
   FormFieldComponent
 } from "./chunk-RQNCGXIK.js";
-import "./chunk-EVJGKNRL.js";
+import "./chunk-3EIXJA5P.js";
 import "./chunk-VGS37IMQ.js";
 import {
   OrganisationService,
   getModule
-} from "./chunk-VOYLTSD4.js";
+} from "./chunk-VMFMEZ3P.js";
 import {
   AsyncHandler,
   SettingsService,
@@ -61,7 +61,7 @@ import {
   currentUser,
   themedLogo,
   token
-} from "./chunk-IXIK2VCO.js";
+} from "./chunk-AP7Q6VG5.js";
 import "./chunk-IY6SCZBC.js";
 import {
   TranslatePipe
@@ -4217,4 +4217,4 @@ export {
   ControlTabbedViewComponent
 };
 //# debugId=2019c73e-b21a-595e-a04f-4f47c0f5c5b6
-//# sourceMappingURL=tabbed-view.component-DR3EA3QF.js.map
+//# sourceMappingURL=tabbed-view.component-3QR4B4PU.js.map
