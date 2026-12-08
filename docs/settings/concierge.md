@@ -290,7 +290,7 @@ Each custom action requires an `id` (passed to the action handler when selected)
 
 Each custom column requires a `field` (the booking extension data field to display). `name` or `display_name` sets the column header, and `size` sets the CSS width of the column.
 
-The **Block a Bay** modal moves the bookings that clash with a blockout to the wait list. It finds the `ParkingApproval` driver through the `parking_approval` binding of the active building zone, or of the organisation zone. The binding is a system ID, or an object with `id` and an optional `mod` (the default module is `ParkingApproval`). The modal calls `move_to_waitlist(id)` for each clashing booking, or `move_to_waitlist(id, instance)` for an instance of a series. Without the binding, a blockout with clashes cannot save.
+The **Block a Bay** modal moves the bookings that clash with a blockout to the wait list. It finds the `ParkingApproval` driver through the `parking_approval` binding of the building zone of the bay, or of the organisation zone. The binding is a system ID, or an object with `id` and an optional `mod` (the default module is `ParkingApproval`). The modal calls `move_to_waitlist(id)` for each clashing booking, or `move_to_waitlist(id, instance)` for an instance of a series. Without the binding, a blockout with clashes cannot save. Blockouts have no approval step.
 
 ## Lockers
 

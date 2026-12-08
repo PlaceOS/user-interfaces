@@ -242,6 +242,21 @@ describe('OrganisationService', () => {
         });
     });
 
+    it('should read a binding of a given building, else of the organisation', () => {
+        const service = spectator.service as any;
+        service._organisation = { bindings: { approvals: 'sys-org' } };
+        const other = new Building({
+            id: 'bld-2',
+            bindings: { approvals: 'sys-bld-2' },
+        } as any);
+
+        expect(spectator.service.binding('approvals', other)).toBe('sys-bld-2');
+        expect(spectator.service.binding('approvals')).toBe('sys-org');
+        expect(
+            spectator.service.binding('approvals', new Building({ id: 'b3' })),
+        ).toBe('sys-org');
+    });
+
     it('should load remote buildings represented by selected zones', async () => {
         const region_1 = new Region({ id: 'region-1' });
         const region_2 = new Region({ id: 'region-2' });

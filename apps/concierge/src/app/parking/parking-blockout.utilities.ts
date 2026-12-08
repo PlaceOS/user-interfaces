@@ -275,7 +275,6 @@ export interface BlockoutWrites {
     moveToWaitlist(args: (string | number)[]): Promise<unknown>;
     create(booking: Booking): Promise<Booking>;
     update(id: string, data: Partial<Booking>): Promise<Booking>;
-    approve(id: string): Promise<unknown>;
     remove(id: string): Promise<unknown>;
 }
 
@@ -285,7 +284,7 @@ export interface BlockoutWrites {
  * 1. Move each clash to the wait list. An instance of a series moves alone.
  * 2. Shrink, split or remove the old blockouts that share days.
  * 3. Create the blockout, or update the blockout that the user edits.
- * Each saved blockout is then approved, so that the bay shows as taken.
+ * Blockouts have no approval step. A tentative blockout holds the bay.
  */
 export async function saveBlockout(plan: BlockoutPlan, writes: BlockoutWrites) {
     for (const { id, instance } of plan.clashes) {
@@ -295,10 +294,8 @@ export async function saveBlockout(plan: BlockoutPlan, writes: BlockoutWrites) {
         await keepParts(change, plan, writes);
     }
     const blockout = plan.blockout(plan.range);
-    const saved = plan.editing_id
-        ? await writes.update(plan.editing_id, blockout)
-        : await writes.create(blockout);
-    await approveSaved(saved, writes);
+    if (plan.editing_id) await writes.update(plan.editing_id, blockout);
+    else await writes.create(blockout);
 }
 
 /**
@@ -329,16 +326,8 @@ async function keepParts(
     await setRange(first);
     if (!second) return;
     const part = plan.blockout(second, booking.extension_data?.reason || '');
-    const saved = await writes.create(part).catch(async (e) => {
+    await writes.create(part).catch(async (e) => {
         await setRange(rangeOfBlockout(booking));
         throw e;
     });
-    // A part that is not approved still holds the bay. Edit approves it.
-    await approveSaved(saved, writes);
-}
-
-async function approveSaved(saved: Booking, writes: BlockoutWrites) {
-    if (saved?.id && saved.status !== 'approved') {
-        await writes.approve(saved.id);
-    }
 }
