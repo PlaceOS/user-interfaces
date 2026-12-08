@@ -1,0 +1,1 @@
+import{t as Lm}from"./main-E6TUOPRT.js";function n(){Lm(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
