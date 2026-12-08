@@ -39,6 +39,12 @@ const VIDEO_SETTLED_THRESHOLD = 0.008;
 const VIDEO_MAX_NUDGE = 0.1;
 /** Seconds a seek lands ahead of time, as seeking takes a moment to finish */
 const VIDEO_SEEK_LEAD = 0.08;
+/**
+ * How long before its start the next webpage or plugin is loaded, hidden, so
+ * it does not run for a whole slot before it is shown. Images and videos load
+ * as soon as the fade into the current item is done.
+ */
+const INTERACTIVE_PRELOAD_LEAD_TIME = 10 * 1000;
 /** How long a webpage or plugin may take to load before it is shown anyway */
 const INTERACTIVE_REVEAL_TIMEOUT = 5 * 1000;
 /**
@@ -97,13 +103,18 @@ function targetKey(item: MediaPlayerItem, started_at: number) {
     return `${item.id}@${started_at}`;
 }
 
+function isInteractive(item: MediaPlayerItem) {
+    return item.type === 'webpage' || item.type === 'plugin';
+}
+
 /**
  * Plays a video wall display in step with the rest of its wall.
  *
- * Nothing here is driven by timers or media events: on every frame the item
- * on screen, its fade and its video position are all worked out from the
- * shared server clock. So every display of the wall shows the same moment,
- * and a display that starts late, reloads or stalls simply lands in place.
+ * On every frame the item on screen, its fade and its video position are
+ * worked out from the shared server clock, not from media events. So every
+ * display of the wall shows the same moment, and a display that starts late,
+ * reloads or stalls lands in place. Media events only tell when an item can
+ * be shown.
  *
  * The content is laid out over the whole wall and offset to this display's
  * cell, so each display shows its own part of it.
@@ -122,13 +133,13 @@ function targetKey(item: MediaPlayerItem, started_at: number) {
             <div
                 #layer_0
                 data-testid="layer-0"
-                class="pointer-events-none absolute inset-0"
+                class="pointer-events-none absolute inset-0 bg-black"
                 style="opacity: 0"
             >
                 <img
                     #img_0
                     class="absolute inset-0 hidden h-full w-full object-contain object-center"
-                    (load)="onLoaded(0)"
+                    (load)="onLoaded(0, 'image')"
                     (error)="onLoadError(0)"
                 />
                 <video
@@ -136,14 +147,14 @@ function targetKey(item: MediaPlayerItem, started_at: number) {
                     class="absolute inset-0 hidden h-full w-full object-contain object-center"
                     playsinline
                     preload="auto"
-                    (loadeddata)="onLoaded(0)"
+                    (loadeddata)="onLoaded(0, 'video')"
                     (error)="onLoadError(0)"
                 ></video>
                 <iframe
                     #web_0
                     sandbox="allow-scripts allow-same-origin allow-forms"
                     class="absolute inset-0 hidden h-full w-full border-0"
-                    (load)="onLoaded(0)"
+                    (load)="onLoaded(0, 'webpage')"
                 ></iframe>
                 @if (plugins()[0]) {
                     <plugin-embed
@@ -151,20 +162,20 @@ function targetKey(item: MediaPlayerItem, started_at: number) {
                         [plugin]="plugins()[0]"
                         [config]="plugin_configs()[0]"
                         [play]="plugin_plays()[0]"
-                        (loaded)="onLoaded(0)"
+                        (loaded)="onLoaded(0, 'plugin')"
                     />
                 }
             </div>
             <div
                 #layer_1
                 data-testid="layer-1"
-                class="pointer-events-none absolute inset-0"
+                class="pointer-events-none absolute inset-0 bg-black"
                 style="opacity: 0"
             >
                 <img
                     #img_1
                     class="absolute inset-0 hidden h-full w-full object-contain object-center"
-                    (load)="onLoaded(1)"
+                    (load)="onLoaded(1, 'image')"
                     (error)="onLoadError(1)"
                 />
                 <video
@@ -172,14 +183,14 @@ function targetKey(item: MediaPlayerItem, started_at: number) {
                     class="absolute inset-0 hidden h-full w-full object-contain object-center"
                     playsinline
                     preload="auto"
-                    (loadeddata)="onLoaded(1)"
+                    (loadeddata)="onLoaded(1, 'video')"
                     (error)="onLoadError(1)"
                 ></video>
                 <iframe
                     #web_1
                     sandbox="allow-scripts allow-same-origin allow-forms"
                     class="absolute inset-0 hidden h-full w-full border-0"
-                    (load)="onLoaded(1)"
+                    (load)="onLoaded(1, 'webpage')"
                 ></iframe>
                 @if (plugins()[1]) {
                     <plugin-embed
@@ -187,7 +198,7 @@ function targetKey(item: MediaPlayerItem, started_at: number) {
                         [plugin]="plugins()[1]"
                         [config]="plugin_configs()[1]"
                         [play]="plugin_plays()[1]"
-                        (loaded)="onLoaded(1)"
+                        (loaded)="onLoaded(1, 'plugin')"
                     />
                 }
             </div>
@@ -282,9 +293,14 @@ export class SyncedPlayerComponent implements OnInit, OnDestroy {
         for (const index of [0, 1] as const) this._clearLayer(index);
     }
 
-    public onLoaded(index: 0 | 1) {
+    /**
+     * An element of a layer finished loading. `type` names the element, as a
+     * cleared element can still report loading (an iframe loads a blank page
+     * when its source is removed) after the layer moved to another item.
+     */
+    public onLoaded(index: 0 | 1, type: MediaPlayerItem['type']) {
         const layer = this._layers[index];
-        if (!layer.item) return;
+        if (!layer.item || layer.item.type !== type) return;
         if (layer.item.type === 'video') {
             const video = this._videoElement(index);
             // A video waiting for its turn holds its first frame
@@ -300,7 +316,7 @@ export class SyncedPlayerComponent implements OnInit, OnDestroy {
     public onLoadError(index: 0 | 1) {
         const layer = this._layers[index];
         if (!layer.item) return;
-        // The slot stays on schedule, showing nothing, so the wall carries on
+        // The slot stays on schedule, showing black, so the wall carries on
         // in step; the item loads afresh when it next comes round
         log(
             'SyncedPlayer',
@@ -331,26 +347,41 @@ export class SyncedPlayerComponent implements OnInit, OnDestroy {
         const front = this._layers[this._front];
         const back_index: 0 | 1 = this._front === 0 ? 1 : 0;
         const back = this._layers[back_index];
-        const fade = Math.max(0, this.animation_time() ?? 1000);
+        const fade =
+            target.animation === MediaAnimation.Cut
+                ? 0
+                : Math.max(0, this.animation_time() ?? 1000);
+        // Always false for a static fallback, which starts at -Infinity
+        const fading = now - front.started_at < fade;
         const ready = this._isReady(front, now);
         const opacity = !ready
             ? 0
-            : target.animation === MediaAnimation.Cut || !fade
+            : !fading
               ? 1
-              : Math.min(1, Math.max(0, (now - front.started_at) / fade));
+              : Math.max(0, (now - front.started_at) / fade);
         this._setOpacity(this._front, opacity, 2);
-        if (opacity >= 1) {
-            // The fade is done: the back layer prepares what plays next
+        if (fading) {
+            // The outgoing item stays underneath while the new one fades in,
+            // or until the fade would be done if the new one is late. A clock
+            // correction can move back into a fade after the next item was
+            // prepared on that layer, which must stay hidden until its slot
+            const outgoing = !!back.item && back.started_at <= now;
+            this._setOpacity(back_index, outgoing ? 1 : 0, 1);
+        } else {
+            // The rest of the wall no longer shows the outgoing item, so the
+            // back layer prepares what plays next, even if the current item
+            // has not loaded. Until the current item loads, the screen is black
             const next = target.next;
-            if (next && back.key !== targetKey(next.item, next.started_at)) {
+            const preload =
+                next &&
+                (!isInteractive(next.item) ||
+                    next.started_at - now <= INTERACTIVE_PRELOAD_LEAD_TIME);
+            if (preload && back.key !== targetKey(next.item, next.started_at)) {
                 this._loadLayer(back_index, next.item, next.started_at);
-            } else if (!next && back.item) {
+            } else if (!preload && back.item) {
                 this._clearLayer(back_index);
             }
             this._setOpacity(back_index, 0, 1);
-        } else {
-            // The outgoing item stays underneath while the new one fades in
-            this._setOpacity(back_index, back.item ? 1 : 0, 1);
         }
         if (front.item?.type === 'plugin' && !front.played) {
             if (now >= front.started_at) this._playPlugin(this._front);
@@ -458,7 +489,7 @@ export class SyncedPlayerComponent implements OnInit, OnDestroy {
         }
     }
 
-    /** Count an item that has been shown for at least half its slot */
+    /** Count an item when at least half its slot has passed */
     private _creditItem(layer: Layer, now: number) {
         const item = layer.item;
         if (!item || !Number.isFinite(layer.started_at)) return;
@@ -484,10 +515,8 @@ export class SyncedPlayerComponent implements OnInit, OnDestroy {
         if (layer.ready) return true;
         // An interactive item that never reports loading is shown anyway,
         // rather than leave its slot blank
-        const interactive =
-            layer.item.type === 'webpage' || layer.item.type === 'plugin';
         return (
-            interactive &&
+            isInteractive(layer.item) &&
             Number.isFinite(layer.started_at) &&
             now - layer.started_at > INTERACTIVE_REVEAL_TIMEOUT
         );
@@ -499,6 +528,14 @@ export class SyncedPlayerComponent implements OnInit, OnDestroy {
         item: MediaPlayerItem,
         started_at: number,
     ) {
+        // A plugin at the address of the loaded embed of the layer keeps that
+        // embed, which does not report loading again
+        const previous = this._layers[index];
+        const reused =
+            item.type === 'plugin' &&
+            !!item.plugin?.uri &&
+            previous.ready &&
+            this.plugins()[index]?.uri === item.plugin.uri;
         this._clearLayer(index);
         const key = Number.isFinite(started_at)
             ? targetKey(item, started_at)
@@ -512,6 +549,7 @@ export class SyncedPlayerComponent implements OnInit, OnDestroy {
         this._layers[index] = layer;
         if (item.type === 'plugin') {
             this._setPlugin(index, item.plugin || null);
+            if (reused) this.onLoaded(index, 'plugin');
             return;
         }
         Promise.resolve()
@@ -640,13 +678,26 @@ export class SyncedPlayerComponent implements OnInit, OnDestroy {
             this._holdVideo(index);
             return;
         }
-        // Past its end the video holds its last frame until its slot ends
+        const tick = performance.now();
+        // Past its end the video holds its last frame until its slot ends. A
+        // display that joins then seeks there, as the rest of the wall shows it
         if (Number.isFinite(video.duration) && expected >= video.duration) {
             if (!video.paused) video.pause();
+            if (
+                video.duration - video.currentTime > VIDEO_NUDGE_THRESHOLD &&
+                tick - layer.last_seek >= VIDEO_SEEK_COOLDOWN
+            ) {
+                layer.last_seek = tick;
+                video.currentTime = video.duration;
+            }
+            return;
+        }
+        // A clip that ended a little ahead of the wall holds its last frame:
+        // play() would restart it from the beginning
+        if (video.ended && video.duration - expected <= VIDEO_SEEK_THRESHOLD) {
             return;
         }
         const error = video.currentTime - expected;
-        const tick = performance.now();
         if (Math.abs(error) > VIDEO_SEEK_THRESHOLD) {
             if (tick - layer.last_seek >= VIDEO_SEEK_COOLDOWN) {
                 layer.last_seek = tick;

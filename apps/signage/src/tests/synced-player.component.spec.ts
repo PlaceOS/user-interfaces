@@ -2,6 +2,7 @@ import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MediaAnimation } from '@placeos/ts-client/compat';
 import { MockProvider } from 'ng-mocks';
 
+import { PluginEmbedComponent } from '@placeos/components';
 import { SignageService } from '../app/signage.service';
 import { SyncInfo } from '../app/sync-timeline';
 import { SyncedPlayerComponent } from '../app/synced-player.component';
@@ -167,6 +168,8 @@ describe('SyncedPlayerComponent', () => {
         await render_at(EFFECTIVE_AT + 5_000);
         const first = front();
         expect(layer(first).style.opacity).toBe('1');
+        // The preloaded b finishes loading
+        await render_at(EFFECTIVE_AT + 6_000);
 
         // Half way through the fade into b, both layers are on screen
         await render_at(EFFECTIVE_AT + 10_500);
@@ -220,16 +223,166 @@ describe('SyncedPlayerComponent', () => {
         );
     });
 
-    it('prepares the next item once the current one is fully shown', async () => {
-        build({ playlist: [create_item('a'), create_item('b')] });
+    it('prepares the next webpage shortly before it starts', async () => {
+        build({
+            playlist: [
+                create_item('a', { duration: 60_000 }),
+                create_item('b', { type: 'webpage' }),
+            ],
+        });
+        const page = (index: 0 | 1) => layer(index).querySelector('iframe');
 
         await render_at(EFFECTIVE_AT + 2_000);
+        await flush();
+        const back = front() === 0 ? 1 : 0;
+        expect(page(back).getAttribute('src')).toBeNull();
+
+        await render_at(EFFECTIVE_AT + 52_000);
         // Preloading resolves the URL in the background
+        await flush();
+        expect(page(back).getAttribute('src')).toBe('https://example.com/b');
+        expect(layer(back).style.opacity).toBe('0');
+    });
+
+    it('prepares the next image as soon as the fade is done', async () => {
+        build({
+            playlist: [
+                create_item('a', { duration: 60_000 }),
+                create_item('b'),
+            ],
+        });
+
+        await render_at(EFFECTIVE_AT + 2_000);
         await flush();
 
         const back = front() === 0 ? 1 : 0;
         expect(image(back).getAttribute('src')).toBe('https://example.com/b');
-        expect(layer(back).style.opacity).toBe('0');
+    });
+
+    it('prepares the next item while the current one fails to load', async () => {
+        build({ playlist: [create_item('a'), create_item('b')] });
+
+        await render_at(EFFECTIVE_AT + 2_000, false);
+        await flush();
+
+        expect(layer(front()).style.opacity).toBe('0');
+        const back = front() === 0 ? 1 : 0;
+        expect(image(back).getAttribute('src')).toBe('https://example.com/b');
+    });
+
+    it('keeps a late item hidden by a cross fade over the outgoing one', async () => {
+        build({
+            playlist: [create_item('a'), create_item('b'), create_item('c')],
+        });
+        await render_at(EFFECTIVE_AT + 5_000);
+        const outgoing = front();
+
+        // b has not loaded: a shows until the fade would be done, then black
+        await render_at(EFFECTIVE_AT + 10_500, false);
+        expect(front()).not.toBe(outgoing);
+        expect(layer(outgoing).style.opacity).toBe('1');
+        await render_at(EFFECTIVE_AT + 11_000, false);
+        await flush();
+        expect(layer(outgoing).style.opacity).toBe('0');
+        // The layer of a now prepares c
+        expect(image(outgoing).getAttribute('src')).toBe(
+            'https://example.com/c',
+        );
+    });
+
+    it('ignores a load reported by an element the layer no longer uses', async () => {
+        build({
+            playlist: [
+                create_item('page', { type: 'webpage' }),
+                create_item('a'),
+                create_item('b'),
+            ],
+        });
+        await render_at(EFFECTIVE_AT + 6_000);
+        const page_layer = front();
+        // b loads into the layer that showed the page
+        await render_at(EFFECTIVE_AT + 12_000, false);
+        await flush();
+        expect(image(page_layer).getAttribute('src')).toBe(
+            'https://example.com/b',
+        );
+        // The cleared iframe reports loading a blank page
+        layer(page_layer)
+            .querySelector('iframe')
+            .dispatchEvent(new Event('load'));
+
+        await render_at(EFFECTIVE_AT + 20_500, false);
+        expect(front()).toBe(page_layer);
+        expect(layer(page_layer).style.opacity).toBe('0');
+    });
+
+    it('tells a plugin to play when its slot starts, not while it preloads', async () => {
+        build({
+            playlist: [
+                create_item('a'),
+                create_item('plugin', {
+                    type: 'plugin',
+                    plugin: { id: 'p', uri: 'https://example.com/p' } as any,
+                }),
+            ],
+        });
+
+        /** The `play` input the plugin embed receives */
+        const play = () => {
+            spectator.detectChanges();
+            return spectator.query(PluginEmbedComponent).play();
+        };
+
+        await render_at(EFFECTIVE_AT + 5_000);
+        expect(play()).toBe(0);
+
+        await render_at(EFFECTIVE_AT + 10_000);
+        const played = play();
+        expect(played).toBeGreaterThan(0);
+        await render_at(EFFECTIVE_AT + 11_000);
+        expect(play()).toBe(played);
+    });
+
+    it('shows a plugin that comes round again in its loaded embed', async () => {
+        const plugin = { id: 'p', uri: 'https://example.com/p' } as any;
+        build({
+            playlist: [
+                create_item('first', { type: 'plugin', plugin }),
+                create_item('second', { type: 'plugin', plugin }),
+            ],
+        });
+        const back = () => (front() === 0 ? 1 : 0);
+
+        await render_at(EFFECTIVE_AT);
+        spectator.component.onLoaded(front(), 'plugin');
+        await render_at(EFFECTIVE_AT + 5_000);
+        spectator.component.onLoaded(back(), 'plugin');
+        await render_at(EFFECTIVE_AT + 15_000);
+        // The first comes round in the embed it used before, which does not
+        // report loading again
+        await render_at(EFFECTIVE_AT + 20_500);
+        expect(layer(front()).style.opacity).toBe('0.5');
+    });
+
+    it('shows black while the fallback image loads, not the outgoing item', async () => {
+        build({
+            playlist: [
+                create_item('first'),
+                create_item('video', { type: 'video' }),
+            ],
+        });
+        await render_at(EFFECTIVE_AT + 12_000);
+        expect(video(front()).getAttribute('src')).toBe(
+            'https://example.com/video',
+        );
+
+        ready = false;
+        await render_at(EFFECTIVE_AT + 13_000, false);
+
+        for (const index of [0, 1] as const) {
+            expect(layer(index).style.opacity).toBe('0');
+            expect(video(index).getAttribute('src')).toBeNull();
+        }
     });
 
     it('skips play-through plugins, whose end cannot be known in advance', async () => {
@@ -420,6 +573,60 @@ describe('SyncedPlayerComponent', () => {
             const element = await start(4.1);
 
             expect(element.playbackRate).toBeCloseTo(0.95, 5);
+        });
+
+        it('joins a clip that has ended on its last frame', async () => {
+            const element = await start(4);
+            // A 20 second clip in a 30 second slot
+            Object.defineProperty(element, 'duration', {
+                configurable: true,
+                value: 20,
+            });
+            now = EFFECTIVE_AT + 25_000;
+            spectator.component.renderFrame();
+            expect(element.currentTime).toBe(20);
+        });
+
+        it('holds the last frame of a clip that ended a little ahead of the wall', async () => {
+            const element = await start(4);
+            for (const [key, value] of [
+                ['paused', true],
+                ['ended', true],
+            ] as const) {
+                Object.defineProperty(element, key, {
+                    configurable: true,
+                    value,
+                });
+            }
+            element.currentTime = 30;
+            const play = vi.spyOn(element, 'play');
+            // Calls made while the clip loaded do not count
+            play.mockClear();
+            // Long after the last play request, so a retry is not held back
+            const tick = vi
+                .spyOn(performance, 'now')
+                .mockReturnValue(performance.now() + 10_000);
+            now = EFFECTIVE_AT + 29_980;
+            try {
+                spectator.component.renderFrame();
+            } finally {
+                tick.mockRestore();
+            }
+
+            expect(play).not.toHaveBeenCalled();
+            expect(element.currentTime).toBe(30);
+        });
+
+        it('moves a clip that stopped short of its end to its last frame', async () => {
+            const element = await start(19.75, 19_750);
+            Object.defineProperty(element, 'duration', {
+                configurable: true,
+                value: 20,
+            });
+            now = EFFECTIVE_AT + 25_000;
+            spectator.component.renderFrame();
+
+            expect(element.currentTime).toBe(20);
         });
 
         it('plays at normal speed once in step', async () => {

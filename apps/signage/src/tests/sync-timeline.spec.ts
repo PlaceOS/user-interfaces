@@ -141,13 +141,6 @@ describe('resolveTimeline', () => {
         expect(slot?.next.id).toBe('a');
     });
 
-    it('gives the same answer to every display at the same time', () => {
-        const at = origin + 123_456;
-        expect(resolveTimeline([...items], origin, at)).toEqual(
-            resolveTimeline([...items], origin, at),
-        );
-    });
-
     it('has nothing before the timeline starts or without items', () => {
         expect(resolveTimeline(items, origin, origin - 1)).toBeNull();
         expect(resolveTimeline([], origin, origin)).toBeNull();

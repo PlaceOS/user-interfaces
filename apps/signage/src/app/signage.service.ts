@@ -40,7 +40,12 @@ import {
     validateMedia,
 } from './media-helpers';
 import { type DisplayMedia, displayMedia, displayPlugin } from './signage-data';
-import { localNow, parseServerTiming, sync_clock } from './sync-clock';
+import {
+    localNow,
+    parseServerTiming,
+    sync_clock,
+    SYNC_MAX_SAMPLE_AGE,
+} from './sync-clock';
 import { parseSync, seededOrder } from './sync-timeline';
 import { MediaPlayerItem } from './types';
 import { recordHeartbeat, watchdogState } from './watchdog';
@@ -59,13 +64,7 @@ const DISPLAY_KEY = 'PlaceOS.SIGNAGE.display_details';
  */
 const SYNC_SCHEDULE_GRID_MS = SCHEDULE_TICK_MS;
 /** How long after a grid instant a synchronised display re-evaluates */
-const SYNC_TICK_LEAD_MS = 20;
-/**
- * How long a synchronised display keeps playing in step after it last reached
- * the backend. Its clock drifts without new samples, so after this it falls
- * back to a static item rather than drift out of step with the wall.
- */
-export const SYNC_OFFLINE_LIMIT_MS = 20 * MINUTES;
+const SYNC_TICK_DELAY_MS = 20;
 /** Spacing of the extra polls that sync the clock when a wall display starts */
 const SYNC_BURST_INTERVAL_MS = 2 * SECONDS;
 /** Most extra polls taken to sync the clock in a row */
@@ -772,8 +771,8 @@ export class SignageService extends AsyncHandler {
      * Hold a new payload for a video wall until its timeline starts. The
      * displays of a wall poll at different times, so applying it on arrival
      * would change their content at different times. Returns whether it was
-     * held. Only a display already playing a wall timeline holds one: with
-     * nothing on screen there is nothing to keep in step.
+     * held. Only a display that already has a wall configuration for the same
+     * display ID, and at least three clock samples, holds one.
      */
     private _deferSyncedDisplay(display: any) {
         const next = parseSync(display.sync);
@@ -783,9 +782,15 @@ export class SignageService extends AsyncHandler {
         if (wait <= 0) return false;
         log.debug(`Holding the new wall timeline for ${Math.round(wait)}ms.`);
         this._pending_display = display;
+        // The clock estimate can move while the timer waits, so the start is
+        // checked again when it fires
         this.timeout(
             'sync-pending',
-            () => this._applyDisplay(display),
+            () => {
+                if (!this._deferSyncedDisplay(display)) {
+                    this._applyDisplay(display);
+                }
+            },
             Math.min(wait, MAX_TIMEOUT_MS),
         );
         return true;
@@ -797,17 +802,12 @@ export class SignageService extends AsyncHandler {
     }
 
     /**
-     * Whether a video wall display can play in step with the rest of the
-     * wall: its clock is synced and it reached the backend recently. A wall
-     * display that started without the backend, or lost it for longer than
-     * `SYNC_OFFLINE_LIMIT_MS`, shows a static item instead.
+     * Whether the clock of a video wall display can be trusted: it has at
+     * least three samples less than `SYNC_MAX_SAMPLE_AGE` old. When it
+     * cannot, the display shows a static item instead.
      */
-    public syncReady(now = Date.now()) {
-        return (
-            sync_clock.isSynced() &&
-            this._last_poll_success > 0 &&
-            now - this._last_poll_success < SYNC_OFFLINE_LIMIT_MS
-        );
+    public syncReady() {
+        return sync_clock.isSynced();
     }
 
     /** Server time now, as every display of a wall sees it */
@@ -943,7 +943,12 @@ export class SignageService extends AsyncHandler {
      * trigger would turn true again and replay its playlist.
      */
     private _bindTriggers(display: any) {
-        const names = Object.keys(display.playlist_mappings || {})
+        // A trigger fires on one display, at no time the rest of its wall
+        // could know in advance, so wall displays do not listen for them
+        const mappings = parseSync(display.sync)
+            ? {}
+            : display.playlist_mappings;
+        const names = Object.keys(mappings || {})
             .filter((_) => _.startsWith('trig-'))
             .map((id) => ({ id, name: `trigger_listen-${display.id}-${id}` }));
         const wanted = new Set(names.map((_) => _.name));
@@ -1033,7 +1038,7 @@ export class SignageService extends AsyncHandler {
         return (
             SYNC_SCHEDULE_GRID_MS -
             (now % SYNC_SCHEDULE_GRID_MS) +
-            SYNC_TICK_LEAD_MS
+            SYNC_TICK_DELAY_MS
         );
     }
 
@@ -1100,7 +1105,7 @@ export class SignageService extends AsyncHandler {
             server_now: asTime(sync_clock.now()),
             clock: sync_clock.state(),
             pending_effective_at: pending ? asTime(pending.effective_at) : null,
-            offline_limit_ms: SYNC_OFFLINE_LIMIT_MS,
+            offline_limit_ms: SYNC_MAX_SAMPLE_AGE,
         };
     }
 
@@ -1946,12 +1951,6 @@ export class SignageService extends AsyncHandler {
     private async _handleTrigger(id: string) {
         const display = this._display_data();
         if (!display?.playlist_mappings) return;
-        // A trigger fires on one display, at no time the rest of its wall
-        // could know in advance, so it would put the wall out of step
-        if (parseSync(display.sync)) {
-            log.debug(`Ignored trigger ${id} on a video wall display.`);
-            return;
-        }
         if (this.override_playlist().playlist?.length > 0) return;
         const playlists = [...display.playlist_mappings[id]];
         const media = this._getPlaylistMedia(

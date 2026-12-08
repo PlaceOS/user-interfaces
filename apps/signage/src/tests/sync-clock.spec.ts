@@ -1,5 +1,6 @@
 import {
     parseServerTiming,
+    SYNC_MAX_SAMPLE_AGE,
     SYNC_MIN_SAMPLES,
     SyncClock,
 } from '../app/sync-clock';
@@ -82,5 +83,42 @@ describe('SyncClock', () => {
         clock.reset();
         expect(clock.isSynced()).toBe(false);
         expect(clock.offset).toBe(0);
+    });
+
+    it('uses only samples taken in the last 20 minutes', () => {
+        const clock = new SyncClock();
+        for (let i = 0; i < SYNC_MIN_SAMPLES; i++) {
+            clock.addSample(i * 1000, i * 1000 + 10, {
+                proc: 0,
+                clock: i * 1000 + 5,
+            });
+        }
+        // The first sample, taken at 10, expires while the others are fresh
+        local = SYNC_MAX_SAMPLE_AGE + 9;
+        expect(clock.isSynced()).toBe(true);
+        local = SYNC_MAX_SAMPLE_AGE + 10;
+        expect(clock.isSynced()).toBe(false);
+        local = SYNC_MAX_SAMPLE_AGE + 3_000;
+
+        // After the outage the server reads 250ms ahead
+        clock.addSample(local - 10, local, { proc: 0, clock: local + 245 });
+        expect(clock.sample_count).toBe(1);
+        expect(clock.offset).toBe(250);
+        expect(clock.isSynced()).toBe(false);
+    });
+
+    it('takes the offset from a recent sample when the one in use expires', () => {
+        const clock = new SyncClock();
+        // A sample with no round trip, then three slower ones 250ms ahead
+        clock.addSample(0, 0, { proc: 0, clock: 0 });
+        for (const at of [1000, 2000, 3000]) {
+            clock.addSample(at - 10, at, { proc: 0, clock: at + 245 });
+        }
+        expect(clock.offset).toBe(0);
+
+        local = SYNC_MAX_SAMPLE_AGE + 500;
+        expect(clock.isSynced()).toBe(true);
+        expect(clock.now()).toBe(local + 250);
+        expect(clock.offset).toBe(250);
     });
 });

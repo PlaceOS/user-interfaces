@@ -40,6 +40,12 @@ const MAX_SAMPLES = 10;
 const AGE_PENALTY = 1e-4;
 /** Samples needed before the estimate is trusted */
 export const SYNC_MIN_SAMPLES = 3;
+/**
+ * Age, in milliseconds, after which a sample is no longer used. The device
+ * clock drifts without new samples, so a display that has none this recent
+ * is no longer in step with its wall.
+ */
+export const SYNC_MAX_SAMPLE_AGE = 20 * 60 * 1000;
 
 /** Local time in unix milliseconds, from the monotonic clock */
 export function localNow() {
@@ -69,6 +75,8 @@ export function parseServerTiming(header: string | null): ServerTiming | null {
 export class SyncClock {
     private _samples: ClockSample[] = [];
     private _offset = 0;
+    /** The sample the offset comes from */
+    private _selected: ClockSample | null = null;
 
     /** Number of samples currently held */
     public get sample_count() {
@@ -77,17 +85,20 @@ export class SyncClock {
 
     /** Current estimate of server minus local time, in milliseconds */
     public get offset() {
+        this._refresh(localNow());
         return this._offset;
     }
 
-    /** Whether there are enough samples to trust the estimate */
+    /** Whether there are enough recent samples to trust the estimate */
     public isSynced() {
-        return this._samples.length >= SYNC_MIN_SAMPLES;
+        return this._recent(localNow()).length >= SYNC_MIN_SAMPLES;
     }
 
     /** Server time now, in unix milliseconds */
     public now() {
-        return localNow() + this._offset;
+        const now = localNow();
+        this._refresh(now);
+        return now + this._offset;
     }
 
     /**
@@ -101,9 +112,11 @@ export class SyncClock {
         if (!Number.isFinite(delay) || delay < 0) return false;
         const server_received = timing.clock - timing.proc;
         const offset = (server_received - sent + (timing.clock - received)) / 2;
+        // After a long outage, only samples taken since then are used
+        this._samples = this._recent(received);
         this._samples.push({ offset, delay, at: received });
         if (this._samples.length > MAX_SAMPLES) this._samples.shift();
-        this._offset = this._best(received).offset;
+        this._select(received);
         return true;
     }
 
@@ -111,28 +124,51 @@ export class SyncClock {
     public reset() {
         this._samples = [];
         this._offset = 0;
+        this._selected = null;
+    }
+
+    private _recent(now: number) {
+        return this._samples.filter(
+            (sample) => now - sample.at < SYNC_MAX_SAMPLE_AGE,
+        );
     }
 
     /** Diagnostics snapshot */
     public state() {
-        const best = this._samples.length ? this._best(localNow()) : null;
+        const offset = this.offset;
+        const best = this._selected;
         return {
             synced: this.isSynced(),
-            offset_ms: Math.round(this._offset * 1000) / 1000,
+            offset_ms: Math.round(offset * 1000) / 1000,
             best_delay_ms: best ? Math.round(best.delay * 1000) / 1000 : null,
             samples: this._samples.length,
         };
     }
 
     /**
-     * The sample least likely to be wrong. Half the round trip bounds the
-     * error of a sample, so the one with the shortest round trip wins, with
-     * older samples penalised for the drift since they were taken.
+     * Take the offset from the recent sample least likely to be wrong. Half
+     * the round trip bounds the error of a sample, so the one with the
+     * shortest round trip wins, with older samples penalised for the drift
+     * since they were taken. With no recent sample the offset is kept, but
+     * the clock is not trusted.
      */
-    private _best(now: number) {
-        return this._samples.reduce((best, sample) =>
-            this._score(sample, now) < this._score(best, now) ? sample : best,
-        );
+    private _select(now: number) {
+        const recent = this._recent(now);
+        this._selected = recent.length
+            ? recent.reduce((best, sample) =>
+                  this._score(sample, now) < this._score(best, now)
+                      ? sample
+                      : best,
+              )
+            : null;
+        if (this._selected) this._offset = this._selected.offset;
+    }
+
+    /** The sample in use can expire between polls: choose again when it does */
+    private _refresh(now: number) {
+        if (this._selected && now - this._selected.at >= SYNC_MAX_SAMPLE_AGE) {
+            this._select(now);
+        }
     }
 
     private _score(sample: ClockSample, now: number) {

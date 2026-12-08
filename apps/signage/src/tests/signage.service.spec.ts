@@ -21,8 +21,8 @@ import {
     setTimeSource,
     time,
 } from '../app/media-helpers';
-import { SignageService, SYNC_OFFLINE_LIMIT_MS } from '../app/signage.service';
-import { localNow, sync_clock } from '../app/sync-clock';
+import { SignageService } from '../app/signage.service';
+import { localNow, sync_clock, SYNC_MAX_SAMPLE_AGE } from '../app/sync-clock';
 import { seededOrder } from '../app/sync-timeline';
 
 /**
@@ -3389,11 +3389,17 @@ describe('SignageService', () => {
         });
 
         it('reads the server clock from every display response', async () => {
+            // A server one minute ahead of this device
+            response_headers.mockImplementation(() => ({
+                'server-timing': `proc;dur=0, clock;desc="${localNow() + 60_000}"`,
+            }));
             spectator.service.setDisplay('display-1');
             await flush();
 
             expect(sync_clock.sample_count).toBe(1);
-            expect(Math.abs(sync_clock.offset)).toBeLessThan(50);
+            expect(
+                Math.abs(spectator.service.syncNow() - localNow() - 60_000),
+            ).toBeLessThan(50);
         });
 
         it('syncs the clock with a burst of polls when it joins a wall', async () => {
@@ -3431,11 +3437,15 @@ describe('SignageService', () => {
             expect(spectator.service.syncReady()).toBe(false);
         });
 
-        it('stops being ready once the backend has been gone too long', async () => {
+        it('stops being ready 20 minutes after its last clock sample', async () => {
             await start_synced();
-            show_display.mockRejectedValue(new Error('offline'));
+            // The backend still answers, but without its clock
+            response_headers.mockReturnValue({});
+            // A device clock step does not age the samples
+            vi.setSystemTime(Date.now() + 60 * 60_000);
+            expect(spectator.service.syncReady()).toBe(true);
 
-            await vi.advanceTimersByTimeAsync(SYNC_OFFLINE_LIMIT_MS - 60_000);
+            await vi.advanceTimersByTimeAsync(SYNC_MAX_SAMPLE_AGE - 60_000);
             expect(spectator.service.syncReady()).toBe(true);
             await vi.advanceTimersByTimeAsync(60_000);
             expect(spectator.service.syncReady()).toBe(false);
@@ -3474,6 +3484,34 @@ describe('SignageService', () => {
             expect(spectator.service.sync()?.effective_at).toBe(effective_at);
         });
 
+        it('checks the start again when the clock estimate moved while held', async () => {
+            await start_synced();
+            const effective_at = sync_clock.now() + 30_000;
+            show_display.mockResolvedValue(
+                wall_display({
+                    playlist_mappings: { 'display-1': ['base-playlist'] },
+                    sync: { ...wall_display().sync, effective_at },
+                }),
+            );
+            await (spectator.service as any)._poll();
+            await flush();
+
+            // A newer sample shows the server five seconds behind
+            await vi.advanceTimersByTimeAsync(1_000);
+            response_headers.mockImplementation(() => ({
+                'server-timing': `proc;dur=0, clock;desc="${localNow() - 5_000}"`,
+            }));
+            await (spectator.service as any)._poll();
+            await flush();
+
+            await vi.advanceTimersByTimeAsync(30_000);
+            expect(spectator.service.playlist()).toHaveLength(2);
+            await vi.advanceTimersByTimeAsync(5_000);
+            expect(spectator.service.playlist().map(({ id }) => id)).toEqual([
+                'media-1',
+            ]);
+        });
+
         it('applies a change straight away when its timeline already started', async () => {
             await start_synced();
             show_display.mockResolvedValue(
@@ -3505,6 +3543,30 @@ describe('SignageService', () => {
             expect(spectator.service.playlist().map(({ id }) => id)).toEqual([
                 'media-1',
             ]);
+        });
+
+        it('starts a takeover just after the grid instant it is due at', async () => {
+            await start_synced();
+            let grid_at =
+                sync_clock.now() + 15_000 - (sync_clock.now() % 15_000);
+            // Leave time to check before the grid instant
+            if (grid_at - sync_clock.now() < 1_000) grid_at += 15_000;
+            const display = wall_display();
+            display.playlist_config[
+                'scheduled-playlist'
+            ][0].schedules[0].play_at = grid_at / 1000;
+            show_display.mockResolvedValue(display);
+            await (spectator.service as any)._poll();
+            await flush();
+            const override_ids = () =>
+                spectator.service
+                    .override_playlist()
+                    .playlist.map(({ id }) => id);
+
+            await vi.advanceTimersByTimeAsync(grid_at - sync_clock.now() - 100);
+            expect(override_ids()).toEqual([]);
+            await vi.advanceTimersByTimeAsync(150);
+            expect(override_ids()).toEqual(['media-3']);
         });
 
         it('evaluates schedules on the shared grid of server time', async () => {
@@ -3555,14 +3617,22 @@ describe('SignageService', () => {
         });
 
         it('ignores triggers, which would put the wall out of step', async () => {
-            await start_synced();
-            await (spectator.service as any)._handleTrigger('trig-fire');
+            registerSystem('display-1', {
+                _TRIGGER_: [{ 'trig-fire': false }],
+            });
+            await start_synced(
+                wall_display({
+                    playlist_mappings: {
+                        'display-1': ['base-playlist'],
+                        'trig-fire': ['trigger-playlist'],
+                    },
+                }),
+            );
+            mockSystem('display-1')['_TRIGGER_'][0]['trig-fire'] = true;
+            await vi.advanceTimersByTimeAsync(1);
+            await flush();
 
-            expect(
-                spectator.service
-                    .override_playlist()
-                    .playlist.map(({ id }) => id),
-            ).not.toContain('media-4');
+            expect(spectator.service.override_playlist().playlist).toEqual([]);
         });
 
         it('records when a takeover started, to play it in step', async () => {
