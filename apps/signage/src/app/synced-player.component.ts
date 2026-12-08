@@ -20,6 +20,7 @@ import {
 } from './signage.service';
 import {
     fallbackItem,
+    isImageItem,
     playableItems,
     resolveTimeline,
     syncAnimation,
@@ -300,7 +301,9 @@ export class SyncedPlayerComponent implements OnInit, OnDestroy {
      */
     public onLoaded(index: 0 | 1, type: MediaPlayerItem['type']) {
         const layer = this._layers[index];
-        if (!layer.item || layer.item.type !== type) return;
+        if (!layer.item) return;
+        const element = isImageItem(layer.item) ? 'image' : layer.item.type;
+        if (element !== type) return;
         if (layer.item.type === 'video') {
             const video = this._videoElement(index);
             // A video waiting for its turn holds its first frame

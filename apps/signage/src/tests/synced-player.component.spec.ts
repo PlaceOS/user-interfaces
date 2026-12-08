@@ -210,6 +210,22 @@ describe('SyncedPlayerComponent', () => {
         expect(layer(front()).style.transform).toBe('');
     });
 
+    it('shows an external image once it loads', async () => {
+        build({
+            playlist: [
+                create_item('a'),
+                create_item('b', { type: 'external_image' }),
+            ],
+        });
+
+        await render_at(EFFECTIVE_AT + 15_000);
+
+        expect(image(front()).getAttribute('src')).toBe(
+            'https://example.com/b',
+        );
+        expect(layer(front()).style.opacity).toBe('1');
+    });
+
     it('keeps an item that has not loaded hidden, and its slot on time', async () => {
         build({ playlist: [create_item('a'), create_item('b')] });
 

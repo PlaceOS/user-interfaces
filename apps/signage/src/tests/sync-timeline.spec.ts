@@ -60,6 +60,9 @@ describe('parseSync', () => {
 describe('isSyncPlayable', () => {
     it('allows items whose length is known in advance', () => {
         expect(isSyncPlayable(item('image'))).toBe(true);
+        expect(
+            isSyncPlayable(item('external', { type: 'external_image' })),
+        ).toBe(true);
         expect(isSyncPlayable(item('video', { type: 'video' }))).toBe(true);
         expect(isSyncPlayable(item('web', { type: 'webpage' }))).toBe(true);
         for (const playback_type of ['static', 'interactive'] as const) {
@@ -174,6 +177,14 @@ describe('fallbackItem', () => {
             item('second'),
         ];
         expect(fallbackItem(list, now)?.id).toBe('first');
+    });
+
+    it('counts an external image as an image', () => {
+        const list = [
+            item('video', { type: 'video' }),
+            item('external', { type: 'external_image' }),
+        ];
+        expect(fallbackItem(list, now)?.id).toBe('external');
     });
 
     it('is nothing when the playlist has no image', () => {

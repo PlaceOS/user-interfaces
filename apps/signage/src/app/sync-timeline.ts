@@ -72,6 +72,11 @@ export function parseSync(value: unknown): SyncInfo | null {
     };
 }
 
+/** Whether the player shows `item` in an image element */
+export function isImageItem(item: MediaPlayerItem) {
+    return item.type === 'image' || item.type === 'external_image';
+}
+
 /**
  * Whether an item can be part of a synchronised timeline: its length must be
  * known ahead of time. Play-through plugins end when they report it, so every
@@ -81,6 +86,7 @@ export function isSyncPlayable(item: MediaPlayerItem) {
     if (!item?.id || !(item.duration > 0)) return false;
     switch (item.type) {
         case 'image':
+        case 'external_image':
         case 'video':
         case 'webpage':
             return true;
@@ -155,7 +161,7 @@ export function timelineLength(items: MediaPlayerItem[]) {
  */
 export function fallbackItem(playlist: MediaPlayerItem[], now: number) {
     const images = (playlist || []).filter(
-        (item) => item?.id && item.type === 'image',
+        (item) => item?.id && isImageItem(item),
     );
     return images.find((item) => isMediaValid(item, now)) || null;
 }
