@@ -1,0 +1,1 @@
+import{t as ep}from"./main-U46LXLQA.js";function n(){ep(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
