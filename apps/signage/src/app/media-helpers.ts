@@ -3,6 +3,18 @@ import { MediaPlayerItem } from './types';
 let _time_override = 0;
 let _time_anchor: number | null = null;
 let _time_speed = 0;
+/** Clock read by `time()` instead of the device clock; see `setTimeSource` */
+let _time_source: (() => number) | null = null;
+
+/**
+ * Read `time()` from `source` rather than the device clock, or go back to the
+ * device clock with null. Synchronised displays use this so every display in
+ * a wall evaluates schedules against the same (server) time. Debug time still
+ * takes precedence.
+ */
+export function setTimeSource(source: (() => number) | null): void {
+    _time_source = source;
+}
 
 export function setMockTime(date: number, speed: boolean | number = 0): void {
     _time_override = date;
@@ -14,7 +26,10 @@ export function setMockTime(date: number, speed: boolean | number = 0): void {
 export function time() {
     const offset =
         _time_anchor !== null ? (Date.now() - _time_anchor) * _time_speed : 0;
-    return (_time_override || Date.now()) + offset;
+    return (
+        (_time_override || (_time_source ? _time_source() : Date.now())) +
+        offset
+    );
 }
 
 export function mockTimeState() {

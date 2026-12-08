@@ -15,8 +15,15 @@ import {
 import { MockProvider } from 'ng-mocks';
 
 import { MediaCacheService } from '../app/media-cache.service';
-import { isMediaValid, setMockTime } from '../app/media-helpers';
-import { SignageService } from '../app/signage.service';
+import {
+    isMediaValid,
+    setMockTime,
+    setTimeSource,
+    time,
+} from '../app/media-helpers';
+import { SignageService, SYNC_OFFLINE_LIMIT_MS } from '../app/signage.service';
+import { localNow, sync_clock } from '../app/sync-clock';
+import { seededOrder } from '../app/sync-timeline';
 
 /**
  * Flush the microtask queue so the async display load (and its downstream
@@ -3337,5 +3344,240 @@ describe('SignageService', () => {
         await flush();
 
         expect(media_cache.invalidateFile).not.toHaveBeenCalled();
+    });
+
+    describe('video walls', () => {
+        /** The `Server-Timing` of a server whose clock matches this device */
+        const server_timing = () => ({
+            'server-timing': `proc;dur=0, clock;desc="${localNow()}"`,
+        });
+
+        const wall_display = (overrides: Record<string, any> = {}): any =>
+            create_display({
+                sync: {
+                    zone_id: 'zone-wall',
+                    layout: ['11'],
+                    index: 1,
+                    column: 1,
+                    row: 0,
+                    columns: 2,
+                    rows: 1,
+                    effective_at: 1_000,
+                },
+                ...overrides,
+            });
+
+        /** Start the display and take enough polls to sync the clock */
+        const start_synced = async (display = wall_display()) => {
+            show_display.mockResolvedValue(display);
+            spectator.service.setDisplay('display-1');
+            await flush();
+            for (let i = 0; i < 4 && !spectator.service.syncReady(); i++) {
+                await vi.advanceTimersByTimeAsync(2_000);
+                await flush();
+            }
+        };
+
+        beforeEach(() => {
+            sync_clock.reset();
+            response_headers.mockImplementation(server_timing);
+        });
+
+        afterEach(() => {
+            sync_clock.reset();
+            setTimeSource(null);
+        });
+
+        it('reads the server clock from every display response', async () => {
+            spectator.service.setDisplay('display-1');
+            await flush();
+
+            expect(sync_clock.sample_count).toBe(1);
+            expect(Math.abs(sync_clock.offset)).toBeLessThan(50);
+        });
+
+        it('syncs the clock with a burst of polls when it joins a wall', async () => {
+            await start_synced();
+
+            expect(spectator.service.sync()?.zone_id).toBe('zone-wall');
+            expect(sync_clock.isSynced()).toBe(true);
+            expect(spectator.service.syncReady()).toBe(true);
+            const polls = show_display.mock.calls.length;
+            // No more extra polls once the clock is synced
+            await vi.advanceTimersByTimeAsync(10_000);
+            expect(show_display.mock.calls.length).toBe(polls);
+        });
+
+        it('takes no extra polls for a display that is not in a wall', async () => {
+            spectator.service.setDisplay('display-1');
+            await flush();
+            await vi.advanceTimersByTimeAsync(10_000);
+
+            expect(show_display).toHaveBeenCalledTimes(1);
+            expect(spectator.service.sync()).toBeNull();
+        });
+
+        it('is not ready when it started without the backend', async () => {
+            localStorage.setItem(
+                'PlaceOS.SIGNAGE.display_details.display-1',
+                JSON.stringify(wall_display()),
+            );
+            show_display.mockRejectedValue(new Error('offline'));
+            spectator.service.setDisplay('display-1');
+            await flush();
+
+            // Plays the saved wall, but can't be in step with it
+            expect(spectator.service.sync()?.zone_id).toBe('zone-wall');
+            expect(spectator.service.syncReady()).toBe(false);
+        });
+
+        it('stops being ready once the backend has been gone too long', async () => {
+            await start_synced();
+            show_display.mockRejectedValue(new Error('offline'));
+
+            await vi.advanceTimersByTimeAsync(SYNC_OFFLINE_LIMIT_MS - 60_000);
+            expect(spectator.service.syncReady()).toBe(true);
+            await vi.advanceTimersByTimeAsync(60_000);
+            expect(spectator.service.syncReady()).toBe(false);
+        });
+
+        it('holds a new wall timeline until it starts', async () => {
+            await start_synced();
+            expect(spectator.service.playlist().map(({ id }) => id)).toEqual([
+                'media-1',
+                'media-2',
+            ]);
+
+            const effective_at = sync_clock.now() + 30_000;
+            show_display.mockResolvedValue(
+                wall_display({
+                    playlist_mappings: { 'display-1': ['base-playlist'] },
+                    sync: { ...wall_display().sync, effective_at },
+                }),
+            );
+            await (spectator.service as any)._poll();
+            await flush();
+
+            // The other displays of the wall may not have it yet
+            expect(spectator.service.playlist().map(({ id }) => id)).toEqual([
+                'media-1',
+                'media-2',
+            ]);
+            expect(
+                spectator.service.diagnostics().sync.pending_effective_at,
+            ).not.toBeNull();
+
+            await vi.advanceTimersByTimeAsync(30_000);
+            expect(spectator.service.playlist().map(({ id }) => id)).toEqual([
+                'media-1',
+            ]);
+            expect(spectator.service.sync()?.effective_at).toBe(effective_at);
+        });
+
+        it('applies a change straight away when its timeline already started', async () => {
+            await start_synced();
+            show_display.mockResolvedValue(
+                wall_display({
+                    playlist_mappings: { 'display-1': ['base-playlist'] },
+                    sync: { ...wall_display().sync, column: 0, index: 0 },
+                }),
+            );
+            await (spectator.service as any)._poll();
+            await flush();
+
+            expect(spectator.service.sync()?.column).toBe(0);
+            expect(spectator.service.playlist().map(({ id }) => id)).toEqual([
+                'media-1',
+            ]);
+        });
+
+        it('applies a regular display change on arrival', async () => {
+            spectator.service.setDisplay('display-1');
+            await flush();
+            show_display.mockResolvedValue(
+                create_display({
+                    playlist_mappings: { 'display-1': ['base-playlist'] },
+                }),
+            );
+            await (spectator.service as any)._poll();
+            await flush();
+
+            expect(spectator.service.playlist().map(({ id }) => id)).toEqual([
+                'media-1',
+            ]);
+        });
+
+        it('evaluates schedules on the shared grid of server time', async () => {
+            await start_synced();
+
+            expect(time() % 15_000).toBe(0);
+            expect(Math.abs(time() - sync_clock.now())).toBeLessThan(15_000);
+
+            show_display.mockResolvedValue(create_display());
+            await (spectator.service as any)._poll();
+            await flush();
+            // Back on the device clock once it leaves the wall
+            expect(Math.abs(time() - Date.now())).toBeLessThan(1_000);
+        });
+
+        it('shuffles random playlists the same way on every display', async () => {
+            const ids = Array.from({ length: 12 }, (_, i) => `random-${i}`);
+            const display = wall_display({
+                playlist_mappings: { 'display-1': ['random-playlist'] },
+                playlist_config: {
+                    'random-playlist': [
+                        {
+                            id: 'random-playlist',
+                            name: 'Random Playlist',
+                            enabled: true,
+                            random: true,
+                            default_duration: 5000,
+                        },
+                        ids,
+                    ],
+                },
+                playlist_media: ids.map((id) => ({
+                    id,
+                    name: id,
+                    media_type: 'image',
+                    media_uri: `/${id}.jpg`,
+                })),
+            });
+            await start_synced(display);
+
+            const order = seededOrder(
+                ids.length,
+                `random-playlist:1000:${ids.join('|')}`,
+            );
+            expect(spectator.service.playlist().map(({ id }) => id)).toEqual(
+                order.map((index) => ids[index]),
+            );
+        });
+
+        it('ignores triggers, which would put the wall out of step', async () => {
+            await start_synced();
+            await (spectator.service as any)._handleTrigger('trig-fire');
+
+            expect(
+                spectator.service
+                    .override_playlist()
+                    .playlist.map(({ id }) => id),
+            ).not.toContain('media-4');
+        });
+
+        it('records when a takeover started, to play it in step', async () => {
+            // On a grid instant already passed: wall displays evaluate
+            // schedules at the last one
+            const play_at = Math.floor((Date.now() - 15_000) / 15_000) * 15;
+            const display = wall_display();
+            display.playlist_config[
+                'scheduled-playlist'
+            ][0].schedules[0].play_at = play_at;
+            await start_synced(display);
+
+            const override = spectator.service.override_playlist();
+            expect(override.playlist.map(({ id }) => id)).toEqual(['media-3']);
+            expect(override.starts_at).toBe(play_at * 1000);
+        });
     });
 });

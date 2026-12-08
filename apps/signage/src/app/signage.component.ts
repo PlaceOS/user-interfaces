@@ -28,6 +28,7 @@ import { registerSignageDiagnostics } from './diagnostics';
 import { isMediaValid, time } from './media-helpers';
 import { MediaPlayerComponent } from './media-player.component';
 import { MediaEvent, SignageService } from './signage.service';
+import { SyncedPlayerComponent } from './synced-player.component';
 import { recordHeartbeat } from './watchdog';
 
 /** PostMessage types accepted from a parent frame (e.g. wayfinder shell) */
@@ -48,39 +49,53 @@ function isCoveredByLoadingOverlay() {
 @Component({
     selector: 'signage-panel',
     template: `
-        <media-player
-            [playlist]="playlist()"
-            [controls]="debug()"
-            [layout_editing]="debug_layout_editing()"
-            [layout_reset_count]="debug_layout_reset_count()"
-            [muted]="muted()"
-            [transparent]="transparent()"
-            [override]="override_playlist().playlist.length > 0"
-            [animation_time]="animation_time"
-            (playing_id)="playing_id.set($event)"
-            (event)="handlePlayerEvent($event)"
-            (mutedChange)="setMuted($event)"
-            [class.z-0]="!debug_layout_editing()"
-            [class.z-auto]="debug_layout_editing()"
-        />
-        @if (override_playlist().playlist.length > 0) {
+        @if (sync(); as sync) {
+            <!-- A video wall display plays in step with the rest of its wall -->
+            <synced-player
+                [sync]="sync"
+                [playlist]="playlist()"
+                [override]="override_playlist()"
+                [animation_time]="animation_time"
+                [muted]="muted()"
+                (playing_id)="playing_id.set($event)"
+                (event)="handlePlayerEvent($event)"
+                (override_done)="clearOverridePlaylist()"
+            />
+        } @else {
             <media-player
-                [playlist]="override_playlist().playlist"
+                [playlist]="playlist()"
                 [controls]="debug()"
                 [layout_editing]="debug_layout_editing()"
                 [layout_reset_count]="debug_layout_reset_count()"
-                [can_close]="true"
                 [muted]="muted()"
                 [transparent]="transparent()"
+                [override]="override_playlist().playlist.length > 0"
                 [animation_time]="animation_time"
                 (playing_id)="playing_id.set($event)"
-                (event)="handlePlayerEvent($event, true)"
+                (event)="handlePlayerEvent($event)"
                 (mutedChange)="setMuted($event)"
-                (closed)="clearOverridePlaylist()"
-                class="absolute inset-0"
-                [class.z-10]="!debug_layout_editing()"
+                [class.z-0]="!debug_layout_editing()"
                 [class.z-auto]="debug_layout_editing()"
             />
+            @if (override_playlist().playlist.length > 0) {
+                <media-player
+                    [playlist]="override_playlist().playlist"
+                    [controls]="debug()"
+                    [layout_editing]="debug_layout_editing()"
+                    [layout_reset_count]="debug_layout_reset_count()"
+                    [can_close]="true"
+                    [muted]="muted()"
+                    [transparent]="transparent()"
+                    [animation_time]="animation_time"
+                    (playing_id)="playing_id.set($event)"
+                    (event)="handlePlayerEvent($event, true)"
+                    (mutedChange)="setMuted($event)"
+                    (closed)="clearOverridePlaylist()"
+                    class="absolute inset-0"
+                    [class.z-10]="!debug_layout_editing()"
+                    [class.z-auto]="debug_layout_editing()"
+                />
+            }
         }
         @if (debug()) {
             @if (debug_layout_editing()) {
@@ -213,6 +228,7 @@ function isCoveredByLoadingOverlay() {
         DebugOverlayComponent,
         IconComponent,
         MediaPlayerComponent,
+        SyncedPlayerComponent,
         TooltipDirective,
     ],
 })
@@ -223,6 +239,8 @@ export class SignagePanelComponent extends AsyncHandler implements OnInit {
     private _settings = inject(SettingsService);
 
     public readonly playlist = this._signage.playlist;
+    /** Video wall details when this display is part of one */
+    public readonly sync = this._signage.sync;
     public readonly override_playlist = this._signage.override_playlist;
     public readonly debug = this._signage.debug;
     public readonly playing_id = this._signage.playing_id;

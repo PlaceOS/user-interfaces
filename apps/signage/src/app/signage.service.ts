@@ -35,10 +35,13 @@ import { MediaCacheService } from './media-cache.service';
 import {
     isMediaValid,
     mockTimeState,
+    setTimeSource,
     time,
     validateMedia,
 } from './media-helpers';
 import { type DisplayMedia, displayMedia, displayPlugin } from './signage-data';
+import { localNow, parseServerTiming, sync_clock } from './sync-clock';
+import { parseSync, seededOrder } from './sync-timeline';
 import { MediaPlayerItem } from './types';
 import { recordHeartbeat, watchdogState } from './watchdog';
 
@@ -49,14 +52,46 @@ const MIN_SCHEDULE_TICK_MS = 250;
 
 const DISPLAY_KEY = 'PlaceOS.SIGNAGE.display_details';
 
+/**
+ * Synchronised (video wall) displays evaluate schedules on a shared grid of
+ * this spacing, at the grid instant, so every display in a wall sees a
+ * schedule open or close at the same moment, however its timers drift.
+ */
+const SYNC_SCHEDULE_GRID_MS = SCHEDULE_TICK_MS;
+/** How long after a grid instant a synchronised display re-evaluates */
+const SYNC_TICK_LEAD_MS = 20;
+/**
+ * How long a synchronised display keeps playing in step after it last reached
+ * the backend. Its clock drifts without new samples, so after this it falls
+ * back to a static item rather than drift out of step with the wall.
+ */
+export const SYNC_OFFLINE_LIMIT_MS = 20 * MINUTES;
+/** Spacing of the extra polls that sync the clock when a wall display starts */
+const SYNC_BURST_INTERVAL_MS = 2 * SECONDS;
+/** Most extra polls taken to sync the clock in a row */
+const SYNC_BURST_MAX = 6;
+/** Longest delay `setTimeout` supports */
+const MAX_TIMEOUT_MS = 2 ** 31 - 1;
+
+/** Server time rounded down to the synchronised schedule grid */
+function syncScheduleTime() {
+    const now = sync_clock.now();
+    return now - (now % SYNC_SCHEDULE_GRID_MS);
+}
+
 export interface MediaEvent {
     type: 'media_count' | 'playlist_count' | 'playlist_through';
     ref_id: string;
 }
 
-interface PlaylistOverride {
+export interface PlaylistOverride {
     ends_at: number;
     playlist: MediaPlayerItem[];
+    /**
+     * When the scheduled runs of the override started. Synchronised displays
+     * play the override from this time, so it is in step across the wall.
+     */
+    starts_at?: number;
     schedule_keys?: string[];
     /** When the last of its scheduled runs stops being detected as active */
     schedule_window_end?: number;
@@ -483,6 +518,13 @@ export class SignageService extends AsyncHandler {
     private _metrics = emptyMetrics();
     /** Scheduled runs that have played, with when each can be forgotten */
     private _completed_schedule_overrides = new Map<string, number>();
+    /**
+     * A display payload for a video wall held until its timeline starts, so
+     * every display in the wall changes content at the same moment
+     */
+    private _pending_display: any = null;
+    /** Extra polls taken in a row to sync the clock */
+    private _sync_burst_count = 0;
     /** Shuffled order of each random playlist and the media list it is for */
     private _shuffles = new Map<
         string,
@@ -496,6 +538,11 @@ export class SignageService extends AsyncHandler {
 
     /** Resolved display details for the active system */
     public readonly display = this._display_data.asReadonly();
+
+    /** Video wall details when this display is part of one, otherwise null */
+    public readonly sync = computed(() =>
+        parseSync(this._display_data()?.sync),
+    );
 
     /** Active mappings, defaults first and then schedules by start and creation time. */
     public readonly active_templates = computed<SignageTemplateMapping[]>(
@@ -581,6 +628,7 @@ export class SignageService extends AsyncHandler {
         if (system_id !== this._display()) {
             this._etag = '';
             this._last_modified = '';
+            this._clearPendingDisplay();
         }
         this._display.set(system_id);
         this._poll();
@@ -626,7 +674,10 @@ export class SignageService extends AsyncHandler {
         recordHeartbeat('poll');
         try {
             const reached_backend = await this._reloadDisplay();
-            if (reached_backend) this._last_poll_success = Date.now();
+            if (reached_backend) {
+                this._last_poll_success = Date.now();
+                this._syncClockBurst();
+            }
         } catch (e) {
             log.error('Display poll failed.', e);
         } finally {
@@ -682,9 +733,27 @@ export class SignageService extends AsyncHandler {
             log.warn('Failed to resolve display plugins.', e);
             return display.plugins || [];
         });
+        if (!this._deferSyncedDisplay(display)) this._applyDisplay(display);
+        // Recorded last. Marking the payload as handled before the work above
+        // completes would make every later poll skip whatever did not finish,
+        // leaving the display stuck until its configuration changed again.
+        // The validators too: sent early, they would get a 304 for the
+        // payload that failed, and it would never be applied.
+        this._display_signature = display_signature;
+        this._setValidators(validators);
+        return !!validators;
+    }
+
+    /** Show `display`, and bring everything derived from it up to date */
+    private _applyDisplay(display: any) {
+        this._clearPendingDisplay();
         for (const id of this._shuffles.keys()) {
             if (!display.playlist_config?.[id]) this._shuffles.delete(id);
         }
+        const was_synced = !!this.sync();
+        const synced = !!parseSync(display.sync);
+        // Wall displays evaluate schedules on the shared server clock
+        setTimeSource(synced ? syncScheduleTime : null);
         this._display_data.set(display);
         try {
             this._bindTriggers(display);
@@ -695,14 +764,80 @@ export class SignageService extends AsyncHandler {
         }
         this._syncMediaCache(display);
         this._checkScheduledOverrides(display, this.override_playlists());
-        // Recorded last. Marking the payload as handled before the work above
-        // completes would make every later poll skip whatever did not finish,
-        // leaving the display stuck until its configuration changed again.
-        // The validators too: sent early, they would get a 304 for the
-        // payload that failed, and it would never be applied.
-        this._display_signature = display_signature;
-        this._setValidators(validators);
-        return !!validators;
+        // Align the schedule timer with the grid, or release it from it
+        if (synced || was_synced) this._scheduleTick();
+    }
+
+    /**
+     * Hold a new payload for a video wall until its timeline starts. The
+     * displays of a wall poll at different times, so applying it on arrival
+     * would change their content at different times. Returns whether it was
+     * held. Only a display already playing a wall timeline holds one: with
+     * nothing on screen there is nothing to keep in step.
+     */
+    private _deferSyncedDisplay(display: any) {
+        const next = parseSync(display.sync);
+        if (!next || !this.sync() || !sync_clock.isSynced()) return false;
+        if (this._display_data()?.id !== display.id) return false;
+        const wait = next.effective_at - sync_clock.now();
+        if (wait <= 0) return false;
+        log.debug(`Holding the new wall timeline for ${Math.round(wait)}ms.`);
+        this._pending_display = display;
+        this.timeout(
+            'sync-pending',
+            () => this._applyDisplay(display),
+            Math.min(wait, MAX_TIMEOUT_MS),
+        );
+        return true;
+    }
+
+    private _clearPendingDisplay() {
+        this.clearTimeout('sync-pending');
+        this._pending_display = null;
+    }
+
+    /**
+     * Whether a video wall display can play in step with the rest of the
+     * wall: its clock is synced and it reached the backend recently. A wall
+     * display that started without the backend, or lost it for longer than
+     * `SYNC_OFFLINE_LIMIT_MS`, shows a static item instead.
+     */
+    public syncReady(now = Date.now()) {
+        return (
+            sync_clock.isSynced() &&
+            this._last_poll_success > 0 &&
+            now - this._last_poll_success < SYNC_OFFLINE_LIMIT_MS
+        );
+    }
+
+    /** Server time now, as every display of a wall sees it */
+    public syncNow() {
+        return sync_clock.now();
+    }
+
+    /**
+     * Poll again shortly while a wall display's clock has too few samples,
+     * so it joins the wall seconds after starting rather than minutes.
+     */
+    private _syncClockBurst() {
+        if (!this.sync() || sync_clock.isSynced()) {
+            this._sync_burst_count = 0;
+            return;
+        }
+        if (this._sync_burst_count >= SYNC_BURST_MAX) return;
+        this._sync_burst_count++;
+        this.timeout('sync-burst', () => this._poll(), SYNC_BURST_INTERVAL_MS);
+    }
+
+    /** Record the server clock reading of a display response */
+    private _recordClockSample(headers: Headers, sent: number) {
+        const received = localNow();
+        try {
+            const timing = parseServerTiming(headers.get('server-timing'));
+            if (timing) sync_clock.addSample(sent, received, timing);
+        } catch (e) {
+            log.warn('Unable to read the server clock.', e);
+        }
     }
 
     /** Keep the validators to send with the next request, if there are any */
@@ -735,10 +870,14 @@ export class SignageService extends AsyncHandler {
         // A timeout cancels the request, so late requests do not pile up.
         const controller = new AbortController();
         const request = async () => {
+            const sent = localNow();
             const response = await placeFetch(
                 displayRequestPath(id, query_params),
                 { headers, cache: 'no-store', signal: controller.signal },
             );
+            if (response.headers) {
+                this._recordClockSample(response.headers, sent);
+            }
             if (response.status === 304) return null;
             if (!response.ok) {
                 throw new Error(`Display request failed: ${response.status}`);
@@ -851,10 +990,16 @@ export class SignageService extends AsyncHandler {
     private _scheduleTick() {
         const { active, speed } = mockTimeState();
         const effective_speed = active && speed > 1 ? speed : 1;
-        const delay = Math.max(
-            MIN_SCHEDULE_TICK_MS,
-            Math.min(SCHEDULE_TICK_MS, SCHEDULE_TICK_MS / effective_speed),
-        );
+        const delay =
+            this.sync() && !active
+                ? this._syncTickDelay()
+                : Math.max(
+                      MIN_SCHEDULE_TICK_MS,
+                      Math.min(
+                          SCHEDULE_TICK_MS,
+                          SCHEDULE_TICK_MS / effective_speed,
+                      ),
+                  );
         clearTimeout(this._schedule_tick_timer);
         this._schedule_tick_timer = setTimeout(() => {
             try {
@@ -877,6 +1022,19 @@ export class SignageService extends AsyncHandler {
                 this._scheduleTick();
             }
         }, delay);
+    }
+
+    /**
+     * Delay to just after the next instant of the shared schedule grid, so
+     * every display of a wall re-evaluates its schedules together
+     */
+    private _syncTickDelay() {
+        const now = sync_clock.now();
+        return (
+            SYNC_SCHEDULE_GRID_MS -
+            (now % SYNC_SCHEDULE_GRID_MS) +
+            SYNC_TICK_LEAD_MS
+        );
     }
 
     /** Force an immediate display refresh. Exposed for diagnostics. */
@@ -926,7 +1084,23 @@ export class SignageService extends AsyncHandler {
                 failed_sync_attempts: this._cache_retry_attempt,
             },
             media_signature: this._media_signature,
+            sync: this._syncSummary(),
             watchdog: watchdogState(),
+        };
+    }
+
+    private _syncSummary() {
+        const sync = this.sync();
+        if (!sync) return null;
+        const pending = parseSync(this._pending_display?.sync);
+        return {
+            ...sync,
+            effective_at: asTime(sync.effective_at),
+            ready: this.syncReady(),
+            server_now: asTime(sync_clock.now()),
+            clock: sync_clock.state(),
+            pending_effective_at: pending ? asTime(pending.effective_at) : null,
+            offline_limit_ms: SYNC_OFFLINE_LIMIT_MS,
         };
     }
 
@@ -1308,10 +1482,18 @@ export class SignageService extends AsyncHandler {
                 ({ ends_at }) => ends_at,
             ),
         );
+        // Held runs started with the current override
+        const starts_at = Math.max(
+            held.length ? this.override_playlist().starts_at || 0 : 0,
+            ...(has_single_pass ? single_pass : active).map(
+                ({ starts_at }) => starts_at,
+            ),
+        );
         log.debug('Setting override playlist', media, ends_at);
         this.override_playlist.set({
             playlist: media,
             ends_at,
+            starts_at,
             schedule_keys: keys,
             schedule_window_end,
         });
@@ -1513,7 +1695,9 @@ export class SignageService extends AsyncHandler {
                     valid_from,
                     valid_until,
                 }));
-                return playlist.random ? this._shuffledMedia(id, media) : media;
+                return playlist.random
+                    ? this._shuffledMedia(id, media, display)
+                    : media;
             })
             .flat();
     }
@@ -1526,13 +1710,20 @@ export class SignageService extends AsyncHandler {
     private _shuffledMedia<T extends { id: string }>(
         playlist_id: string,
         media: T[],
+        display?: any,
     ) {
-        const signature = media.map(({ id }) => id).join('|');
+        // Every display of a wall must shuffle into the same order, so wall
+        // displays seed the shuffle from what they share: the timeline start
+        const sync = parseSync(display?.sync);
+        const media_ids = media.map(({ id }) => id).join('|');
+        const signature = sync
+            ? `${sync.effective_at}:${media_ids}`
+            : media_ids;
         let shuffle = this._shuffles.get(playlist_id);
         if (shuffle?.signature !== signature) {
-            const order: number[] = shuffleArray(
-                media.map((_, index) => index),
-            );
+            const order: number[] = sync
+                ? seededOrder(media.length, `${playlist_id}:${signature}`)
+                : shuffleArray(media.map((_, index) => index));
             shuffle = { signature, order };
             this._shuffles.set(playlist_id, shuffle);
         }
@@ -1755,6 +1946,12 @@ export class SignageService extends AsyncHandler {
     private async _handleTrigger(id: string) {
         const display = this._display_data();
         if (!display?.playlist_mappings) return;
+        // A trigger fires on one display, at no time the rest of its wall
+        // could know in advance, so it would put the wall out of step
+        if (parseSync(display.sync)) {
+            log.debug(`Ignored trigger ${id} on a video wall display.`);
+            return;
+        }
         if (this.override_playlist().playlist?.length > 0) return;
         const playlists = [...display.playlist_mappings[id]];
         const media = this._getPlaylistMedia(
