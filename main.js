@@ -1,6 +1,6 @@
 import {
   legacyFlowsGuard
-} from "./chunk-GZT3ZVBM.js";
+} from "./chunk-3TK5MSPD.js";
 import {
   ProgressBarComponent
 } from "./chunk-JHKJQ7JP.js";
@@ -11,27 +11,27 @@ import {
   navRoutes,
   openSearchPalette,
   searchPaletteOpen
-} from "./chunk-MWPYWKP5.js";
-import "./chunk-3Y2LJRKU.js";
-import "./chunk-R27N57K4.js";
-import "./chunk-XPOJ4OA2.js";
+} from "./chunk-BH4BNBKC.js";
+import "./chunk-4C75AYSN.js";
+import "./chunk-UXQWCHGN.js";
+import "./chunk-M7HNS34F.js";
 import {
   toSignal
 } from "./chunk-Y7V5YGGX.js";
-import "./chunk-K7KIN2AS.js";
+import "./chunk-JJR33OSD.js";
 import "./chunk-DQTHW53B.js";
-import "./chunk-HJD3MCM4.js";
-import "./chunk-UPTACPDG.js";
-import "./chunk-Q7BJZT2X.js";
+import "./chunk-WVGABZSI.js";
+import "./chunk-5NPM5Y4V.js";
+import "./chunk-MGJ2SFV2.js";
 import {
   AuthenticatedImageDirective,
   UserAvatarComponent
-} from "./chunk-IRZEXRL2.js";
-import "./chunk-6XPWT5KA.js";
-import "./chunk-7A7U7L63.js";
+} from "./chunk-C6EJWIVP.js";
+import "./chunk-2XMXRVLR.js";
+import "./chunk-BA7PH6BS.js";
 import "./chunk-7DNFJEGM.js";
-import "./chunk-F4NBXNIE.js";
-import "./chunk-KE3WTBLF.js";
+import "./chunk-RGK2WDNQ.js";
+import "./chunk-NAEI3I53.js";
 import {
   AnnounceDirective,
   PAYMENT_CHECKOUT
@@ -40,7 +40,7 @@ import "./chunk-CZJSLDYQ.js";
 import {
   TooltipDirective
 } from "./chunk-MI3LN6QR.js";
-import "./chunk-GZRGBVUK.js";
+import "./chunk-AJGQRTRN.js";
 import "./chunk-EBH45M35.js";
 import "./chunk-GTFL6VP5.js";
 import {
@@ -97,7 +97,7 @@ import {
   user_groups_loaded,
   waitForOnline,
   watchUserGroupSync
-} from "./chunk-KACVWRCF.js";
+} from "./chunk-TLK3PHZP.js";
 import {
   LocaleService,
   firstTruthyValueFrom,
@@ -539,7 +539,7 @@ var ServiceWorkerUpdateCardComponent = class _ServiceWorkerUpdateCardComponent {
 // libs/components/src/lib/global-loading.component.ts
 var NativeDomainOverlayLoaderComponent_Conditional_0_Defer_1_DepsFn = () => [
   /* @ts-ignore */
-  import("./native-domain-overlay.component-U4JUBTFY.js").then((m) => m.NativeDomainOverlayComponent)
+  import("./native-domain-overlay.component-DH2LG3DQ.js").then((m) => m.NativeDomainOverlayComponent)
 ];
 function NativeDomainOverlayLoaderComponent_Conditional_0_Defer_0_Template(rf, ctx) {
   if (rf & 1) {
@@ -667,7 +667,7 @@ var NativeDomainOverlayLoaderComponent = class _NativeDomainOverlayLoaderCompone
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(NativeDomainOverlayLoaderComponent, () => [
     /* @ts-ignore */
-    import("./native-domain-overlay.component-U4JUBTFY.js").then((m) => m.NativeDomainOverlayComponent)
+    import("./native-domain-overlay.component-DH2LG3DQ.js").then((m) => m.NativeDomainOverlayComponent)
   ], (NativeDomainOverlayComponent) => {
     setClassMetadata(NativeDomainOverlayLoaderComponent, [{
       type: Component,
@@ -1697,11 +1697,11 @@ var SidebarComponent = class _SidebarComponent {
 // apps/workplace/src/app/app.component.ts
 var AppComponent_Defer_7_DepsFn = () => [
   /* @ts-ignore */
-  import("./chat.component-QI3JWEZK.js").then((m) => m.ChatComponent)
+  import("./chat.component-QG4DRLPY.js").then((m) => m.ChatComponent)
 ];
 var AppComponent_Defer_13_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-5UCVQNQF.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-GMR5PJAQ.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
 function AppComponent_Conditional_2_Template(rf, ctx) {
   if (rf & 1) {
@@ -1761,7 +1761,7 @@ var AppComponent = class _AppComponent {
     watchUserGroupSync();
   }
   async ngOnInit() {
-    setMocks(() => import("./src-WVMRMKTF.js").then(({ mocksInit }) => mocksInit()));
+    setMocks(() => import("./src-73BZ2HUQ.js").then(({ mocksInit }) => mocksInit()));
     await this._placeos.init();
     if (this._placeos.has_uploads)
       this._uploads.init();
@@ -1812,9 +1812,9 @@ var AppComponent = class _AppComponent {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./chat.component-QI3JWEZK.js").then((m) => m.ChatComponent),
+    import("./chat.component-QG4DRLPY.js").then((m) => m.ChatComponent),
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-5UCVQNQF.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-GMR5PJAQ.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (ChatComponent, SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -1905,56 +1905,56 @@ var routes = [
     title: "Book",
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard],
-    loadChildren: () => import("./book.routes-VJPNCXQ2.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./book.routes-PFYZ4E5O.js").then((m) => m.ROUTES)
   },
   {
     path: "explore",
     title: "Explore",
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard],
-    loadChildren: () => import("./explore.routes-QNGJ4WNC.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./explore.routes-I6BC7SKD.js").then((m) => m.ROUTES)
   },
   {
     path: "control",
     title: "Control",
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard],
-    loadChildren: () => import("./control.routes-6SZQJNEH.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./control.routes-OO3A3PN5.js").then((m) => m.ROUTES)
   },
   {
     path: "directory",
     title: "Directory",
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard],
-    loadChildren: () => import("./directory.routes-ONKVZ7JA.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./directory.routes-AGFZ2AWT.js").then((m) => m.ROUTES)
   },
   {
     path: "your-bookings",
     title: "Your Bookings",
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard],
-    loadChildren: () => import("./schedule.routes-XHUSSKW7.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./schedule.routes-7GHYFXUH.js").then((m) => m.ROUTES)
   },
   {
     path: "group-events",
     title: "Group Events",
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard],
-    loadChildren: () => import("./group-events.routes-6KBSGGOJ.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./group-events.routes-RHWZRAVP.js").then((m) => m.ROUTES)
   },
   {
     path: "deals-n-offers",
     title: "Deals & Offers",
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard],
-    loadChildren: () => import("./deals.routes-U43AULOY.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./deals.routes-R45YXPFA.js").then((m) => m.ROUTES)
   },
   {
     path: "payments",
     title: "Payments",
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard],
-    loadChildren: () => import("./payments.routes-GC62NKYM.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./payments.routes-Z6B6WTDG.js").then((m) => m.ROUTES)
   },
   {
     path: "landing",
@@ -1962,26 +1962,26 @@ var routes = [
     canMatch: [legacyFlowsGuard],
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard],
-    loadChildren: () => import("./landing.routes-L4VMGAEO.js").then((m) => m.ROUTES)
+    loadChildren: () => import("./landing.routes-DBEVF46M.js").then((m) => m.ROUTES)
   },
   {
     path: "landing",
     title: "Home",
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard],
-    loadComponent: () => import("./landing-new.component-LFZNOEN2.js").then((m) => m.LandingNewComponent)
+    loadComponent: () => import("./landing-new.component-LB6RAECZ.js").then((m) => m.LandingNewComponent)
   },
   {
     path: "team-schedule",
     canActivate: [AuthorisedUserGuard],
     canLoad: [AuthorisedUserGuard],
-    loadComponent: () => import("./team-schedule.component-PEOE4NWV.js").then((m) => m.TeamScheduleComponent)
+    loadComponent: () => import("./team-schedule.component-V6FWDP2M.js").then((m) => m.TeamScheduleComponent)
   },
   {
     path: "embedded/:id",
     title: "Embedded Page",
     canActivate: [AuthorisedUserGuard],
-    loadComponent: () => import("./embedded-url.component-QI3RBVKU.js").then((m) => m.EmbeddedUrlComponent)
+    loadComponent: () => import("./embedded-url.component-NIP4R66D.js").then((m) => m.EmbeddedUrlComponent)
   },
   { path: "**", redirectTo: "-", pathMatch: "full" }
 ];
