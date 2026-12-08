@@ -20,7 +20,7 @@ import {
   timelineNow,
   timelineSlot,
   timelineStart
-} from "./chunk-NLRZ6CUV.js";
+} from "./chunk-2OBDC7WB.js";
 import "./chunk-H2VI2D5P.js";
 import "./chunk-I3SVEGZR.js";
 import "./chunk-CG7F5FZX.js";
@@ -31,7 +31,7 @@ import "./chunk-VJBAUJWT.js";
 import "./chunk-CUDZO5VQ.js";
 import "./chunk-APJTNHSU.js";
 import "./chunk-DKTOYEGV.js";
-import "./chunk-HGR3KVV4.js";
+import "./chunk-XDH5DSO4.js";
 import {
   AnnounceDirective
 } from "./chunk-4YJW66YM.js";
@@ -40,11 +40,11 @@ import "./chunk-3LSGXTOR.js";
 import {
   TranslatePipe
 } from "./chunk-X2YI6BPE.js";
-import "./chunk-5CR7ZVG6.js";
+import "./chunk-TM2EQO2G.js";
 import {
   AsyncHandler,
   VERSION
-} from "./chunk-SNVSBTRG.js";
+} from "./chunk-XNZ7CBHG.js";
 import {
   startOfMinute
 } from "./chunk-WKFMMZPF.js";
@@ -2157,4 +2157,4 @@ export {
   PanelViewComponent
 };
 //# debugId=4d567104-0be1-5c29-b8c5-fcbd2a0013fe
-//# sourceMappingURL=panel-view.component-SN2NGY33.js.map
+//# sourceMappingURL=panel-view.component-CFZXN6PL.js.map

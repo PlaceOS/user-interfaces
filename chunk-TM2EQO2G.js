@@ -35,7 +35,7 @@ import {
   token,
   waitForCurrentUser,
   waitForOnline
-} from "./chunk-SNVSBTRG.js";
+} from "./chunk-XNZ7CBHG.js";
 import {
   CallFailed,
   LocaleService,
@@ -4291,4 +4291,4 @@ export {
   toQueryString
 };
 //# debugId=92c49c66-847e-55bc-9b15-e71bb242e496
-//# sourceMappingURL=chunk-5CR7ZVG6.js.map
+//# sourceMappingURL=chunk-TM2EQO2G.js.map
