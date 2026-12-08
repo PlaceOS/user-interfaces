@@ -43,6 +43,7 @@ import {
     searchParam,
 } from '../signage-service.util';
 import { SignageTemplateService } from '../templates/signage-template.service';
+import { SignageVideoWallService } from '../zones/signage-video-wall.service';
 import { SignageZoneService } from '../zones/signage-zone.service';
 import { type ZoneNode } from './display-zones.util';
 import {
@@ -67,6 +68,7 @@ export class SignageDisplayService {
     private readonly _dialog = inject(Dialog);
     private readonly _context = inject(SignageContextService);
     private readonly _zone_service = inject(SignageZoneService);
+    private readonly _video_walls = inject(SignageVideoWallService);
     private readonly _playlist_service = inject(SignagePlaylistService);
     private readonly _template_service = inject(SignageTemplateService);
 
@@ -490,6 +492,8 @@ export class SignageDisplayService {
                         .show({ id: zone_id })
                         .then(orThrow)
                         .then(decodeEntityNames, () => null),
+                query_video_walls: (search: string, options?: RequestOptions) =>
+                    this._video_walls.query(search, options),
                 onAdd: (data: SystemInput) => addSignageDisplay(data),
                 onEdit: (id: string, data: SystemInput) =>
                     updateSignageDisplay(id, data),

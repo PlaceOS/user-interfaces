@@ -3,6 +3,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
     clearToasts,
+    i18n,
     OrganisationService,
     SettingsService,
     toasts,
@@ -89,6 +90,7 @@ describe('SignageZoneService', () => {
             display_name: 'Reception',
             description: 'Reception displays',
             parent_id: 'building-1',
+            sign_layout: '',
         });
 
         expect(zones.create).toHaveBeenCalledWith({
@@ -98,6 +100,7 @@ describe('SignageZoneService', () => {
                 description: 'Reception displays',
                 parent_id: 'building-1',
                 tags: ['signage'],
+                sign_layout: '',
             },
         });
         expect(result).toEqual(saved_zone);
@@ -125,6 +128,7 @@ describe('SignageZoneService', () => {
             display_name: 'Lobby',
             description: 'Main lobby',
             parent_id: 'building-2',
+            sign_layout: '11\r\n11\n',
         });
 
         expect(zones.update).toHaveBeenCalledWith({
@@ -135,6 +139,7 @@ describe('SignageZoneService', () => {
                 description: 'Main lobby',
                 parent_id: 'building-2',
                 tags: ['signage', 'public'],
+                sign_layout: '11\n11',
             },
         });
 
@@ -146,9 +151,37 @@ describe('SignageZoneService', () => {
                 display_name: 'Building',
                 description: '',
                 parent_id: 'org-1',
+                sign_layout: '',
             },
         );
         expect(zones.update).not.toHaveBeenCalled();
+    });
+
+    it('explains a layout that leaves wall displays without a position', async () => {
+        const service = createService();
+        const zone = signageZone({
+            id: 'zone-wall',
+            parent_id: 'building-1',
+            tags: ['signage'],
+            sign_layout: '111',
+        });
+        // `orThrow` gives the status of a failed call
+        vi.mocked(zones.update).mockRejectedValue(
+            Object.assign(new Error('Unprocessable Entity'), { status: 422 }),
+        );
+
+        const result = await service.saveZone(zone, {
+            name: 'Wall',
+            display_name: '',
+            description: '',
+            parent_id: 'building-1',
+            sign_layout: '1',
+        });
+
+        expect(result).toBeNull();
+        expect(toasts().map(({ message }) => message)).toContain(
+            i18n('SIGNAGE_MANAGER.SVC_VIDEO_WALL_LAYOUT_ERROR'),
+        );
     });
 
     it('clears the zone search when the selected zone changes', () => {
@@ -174,6 +207,7 @@ describe('SignageZoneService', () => {
             display_name: '',
             description: '',
             parent_id: 'room-1',
+            sign_layout: '',
         });
 
         expect(result).toBeNull();

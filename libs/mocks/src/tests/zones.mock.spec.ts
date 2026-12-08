@@ -54,6 +54,22 @@ describe('registerMockZones', () => {
             );
         });
 
+        it('should filter zones by their video wall layout', () => {
+            const created = endpoint<HashMap>(
+                'POST',
+                `${API}/zones`,
+            )({
+                body: { name: 'Wall', tags: [], sign_layout: '11\n11' },
+            });
+
+            const walls = ids(listZones({ video_wall: 'true' }));
+            const others = ids(listZones({ video_wall: 'false' }));
+
+            expect(walls).toContain(created.id);
+            expect(walls.every((id) => !others.includes(id))).toBe(true);
+            expect(others).toContain(MOCK_BUILDINGS[0].id);
+        });
+
         it('should filter zones by parent', () => {
             const region = MOCK_REGIONS[0];
             const children = listZones({ parent_id: region.id });

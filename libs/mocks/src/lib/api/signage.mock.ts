@@ -6,6 +6,7 @@ import {
     persist,
     registerMockEndpoint,
 } from '../session';
+import { MOCK_SPACES } from './spaces.data';
 import { ACTIVE_USER, MOCK_STAFF } from './users.data';
 import { MOCK_BUILDINGS, MOCK_LEVELS, MOCK_ZONES } from './zone.data';
 
@@ -1053,6 +1054,36 @@ function signageDisplay(display_id: string) {
     };
 }
 
+/** Zone of the mock video wall: two rows of three displays */
+export const MOCK_VIDEO_WALL_ID = 'zone-video-wall-foyer';
+
+/**
+ * Add a video wall zone, with the first spaces as displays of the wall.
+ * Spaces restored from the session keep their own wall settings.
+ */
+function addMockVideoWall() {
+    if (!MOCK_ZONES.some((zone) => zone.id === MOCK_VIDEO_WALL_ID)) {
+        MOCK_ZONES.push({
+            id: MOCK_VIDEO_WALL_ID,
+            tags: ['signage'],
+            name: 'Foyer Video Wall',
+            display_name: 'Foyer Video Wall',
+            description: 'Six displays in the main foyer',
+            parent_id: MOCK_BUILDINGS[0]?.id || '',
+            sign_layout: '111\n111',
+        });
+    }
+    MOCK_SPACES.slice(0, 3).forEach((space, index) => {
+        const display = space as typeof space & {
+            sign_sync_zone_id?: string | null;
+            sign_sync_index?: number;
+        };
+        if (display.sign_sync_zone_id !== undefined) return;
+        display.sign_sync_zone_id = MOCK_VIDEO_WALL_ID;
+        display.sign_sync_index = index;
+    });
+}
+
 // Add signage zones to the global zones array
 export function registerMockSignage() {
     // MOCK_ZONES is already imported at the top of the file
@@ -1088,6 +1119,8 @@ export function registerMockSignage() {
             });
         }
     });
+
+    addMockVideoWall();
 
     // Register API endpoints
 

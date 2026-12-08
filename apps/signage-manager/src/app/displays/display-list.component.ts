@@ -1,6 +1,7 @@
 import {
     Component,
     DestroyRef,
+    effect,
     ElementRef,
     inject,
     LOCALE_ID,
@@ -16,8 +17,12 @@ import {
     TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
+import { type System } from '@placeos/ts-client';
 import { IntersectDirective } from '../shared/intersect.directive';
 import { scrollSelectionIntoView } from '../shared/scroll-selection.util';
+import { VideoWallLayoutComponent } from '../shared/video-wall-layout.component';
+import { videoWallDisplayCount } from '../shared/video-wall.util';
+import { SignageVideoWallService } from '../zones/signage-video-wall.service';
 import {
     displayLastSeen,
     displayStatusKey,
@@ -99,8 +104,37 @@ const DISPLAY_REFRESH_MS = 2 * 60 * 1000;
                             ></span>
                         </div>
                         <div class="min-w-0 flex-1">
-                            <div class="truncate font-medium">
-                                {{ display.display_name || display.name }}
+                            <div class="flex items-center gap-2">
+                                <span
+                                    class="min-w-0 flex-1 truncate font-medium"
+                                >
+                                    {{ display.display_name || display.name }}
+                                </span>
+                                @if (display.sign_sync_zone_id) {
+                                    <video-wall-layout
+                                        class="ml-auto"
+                                        [layout]="
+                                            wallLayout(
+                                                display.sign_sync_zone_id
+                                            )
+                                        "
+                                        [index]="display.sign_sync_index ?? 0"
+                                        [size]="28"
+                                        [highlight_class]="
+                                            selected()?.id === display.id
+                                                ? 'bg-current'
+                                                : 'bg-primary'
+                                        "
+                                        [label]="
+                                            wallLabel(display)
+                                                | translate: wallParams(display)
+                                        "
+                                        [appTooltip]="
+                                            wallLabel(display)
+                                                | translate: wallParams(display)
+                                        "
+                                    />
+                                }
                             </div>
                             @if (display.description) {
                                 <div
@@ -168,10 +202,12 @@ const DISPLAY_REFRESH_MS = 2 * 60 * 1000;
         LoadErrorComponent,
         TranslatePipe,
         IntersectDirective,
+        VideoWallLayoutComponent,
     ],
 })
 export class DisplayListComponent {
     private readonly _display_service = inject(SignageDisplayService);
+    private readonly _video_walls = inject(SignageVideoWallService);
     private readonly _display_items =
         viewChildren<ElementRef<HTMLAnchorElement>>('display_item');
 
@@ -200,11 +236,40 @@ export class DisplayListComponent {
             clearInterval(refresh);
         });
 
+        // Displays of a video wall show its layout
+        effect(() =>
+            this._video_walls.load(
+                this.displays().map((display) => display.sign_sync_zone_id),
+            ),
+        );
+
         scrollSelectionIntoView(
             this.displays,
             this._display_items,
             this.selected,
         );
+    }
+
+    /** Layout of a video wall, blank until the wall loads */
+    public wallLayout(zone_id: string) {
+        return this._video_walls.wall(zone_id)?.sign_layout;
+    }
+
+    /** Translation key of the video wall label of a display */
+    public wallLabel(display: System) {
+        return this._video_walls.wall(display.sign_sync_zone_id)
+            ? 'SIGNAGE_MANAGER.VIDEO_WALL_LABEL'
+            : 'SIGNAGE_MANAGER.VIDEO_WALL_LABEL_UNKNOWN';
+    }
+
+    /** Parameters of the video wall label of a display */
+    public wallParams(display: System) {
+        const wall = this._video_walls.wall(display.sign_sync_zone_id);
+        return {
+            name: wall?.display_name || wall?.name || display.sign_sync_zone_id,
+            position: (display.sign_sync_index ?? 0) + 1,
+            count: videoWallDisplayCount(wall?.sign_layout),
+        };
     }
 
     public loadMore() {
