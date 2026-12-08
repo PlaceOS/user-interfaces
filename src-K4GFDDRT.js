@@ -4,7 +4,7 @@ import {
   REMOTE_SETUP_MOCK_SYSTEM,
   REMOTE_SETUP_MODULE,
   remoteSetupCommandBinding
-} from "./chunk-2MNDJD5J.js";
+} from "./chunk-EPYNDRDK.js";
 import {
   MAX_REMOTE_DEBUG_COMMANDS,
   REMOTE_DEBUG_MODULE,
@@ -14,12 +14,12 @@ import {
   remoteDebugLogsBinding,
   remoteDebugResultsBinding,
   toQueryString
-} from "./chunk-3U6WBU3H.js";
+} from "./chunk-PAG6C4O4.js";
 import {
   addMonths,
   getUnixTime,
   isBefore
-} from "./chunk-SUZPFI73.js";
+} from "./chunk-A7R7UZRL.js";
 import {
   addDays,
   addMinutes,
@@ -6930,7 +6930,7 @@ var RemoteDebugModule = class {
     for (const view of seed) {
       this[remoteDebugLogsBinding(view.device.id)] = view;
       this.devices[view.device.id] = __spreadProps(__spreadValues({}, view.device), {
-        last_seen: view.entries.at(-1)?.timestamp ?? 0
+        last_seen: view.entries[view.entries.length - 1]?.timestamp ?? 0
       });
     }
   }
@@ -9738,5 +9738,5 @@ function mocksInit() {
 export {
   mocksInit
 };
-//# debugId=a4245864-f734-57d1-99fc-072a7002295b
-//# sourceMappingURL=src-ZCEYD56M.js.map
+//# debugId=1c2a0f59-8bc5-5222-a641-de09122119d4
+//# sourceMappingURL=src-K4GFDDRT.js.map
