@@ -1,0 +1,4 @@
+import{er as at}from"./chunk-CIDpKYBi.js";import{li as Xr,wr as Ho}from"./main.js";var c=[];var p={};var f={identifier:`Unallocated`};var h=(()=>{class r{async transform(t){if(!t)return p;if(t.startsWith(`unallocated`))return f;let e=c.find(({id:s})=>s===t);if(e)return e;let n=await Ho.show({id:t}).then(Xr).catch(()=>null);return n?(c.push(n),n):p}static{this.ɵfac=function(e){return new(e||r)}}static{this.ɵpipe=at({name:`parkingSpace`,type:r,pure:!0})}}return r})();export{h as t};
+;!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="3596e0d1-2230-543d-b7f0-8b5b8defc234")}catch(e){}}();
+//# debugId=3596e0d1-2230-543d-b7f0-8b5b8defc234
+//# sourceMappingURL=chunk-B4nVvqNS.js.map

@@ -1,0 +1,4 @@
+import{ua as vt}from"./main.js";function r(e){return`${e.id}:${e.instance||``}`}function E(e,t){let o=new Set(t);return e.filter(i=>o.has(r(i)))}function s(e,t){return{dialog:t,confirm:{title:vt(`APP.CONCIERGE.BULK_REJECT_TITLE`),content:vt(`APP.CONCIERGE.BULK_REJECT_MSG`,{count:e}),icon:`event_busy`}}}export{r as n,s as r,E as t};
+;!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="10d14444-ec53-5df6-81e2-7173da24b656")}catch(e){}}();
+//# debugId=10d14444-ec53-5df6-81e2-7173da24b656
+//# sourceMappingURL=chunk-GJc1aPw9.js.map

@@ -1,4 +1,0 @@
-import{ti as Tt}from"./main.js";function r(e){return`${e.id}:${e.instance||``}`}function E(e,t){let o=new Set(t);return e.filter(i=>o.has(r(i)))}function s(e,t){return{dialog:t,confirm:{title:Tt(`APP.CONCIERGE.BULK_REJECT_TITLE`),content:Tt(`APP.CONCIERGE.BULK_REJECT_MSG`,{count:e}),icon:`event_busy`}}}export{r as n,s as r,E as t};
-;!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="16f4746c-872a-5d23-b49d-5b687cc9f86d")}catch(e){}}();
-//# debugId=16f4746c-872a-5d23-b49d-5b687cc9f86d
-//# sourceMappingURL=chunk-DCV5SOAh.js.map
