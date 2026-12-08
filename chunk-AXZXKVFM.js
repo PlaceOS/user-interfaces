@@ -2096,15 +2096,15 @@ var GoogleAnalyticsService = _GoogleAnalyticsService;
 // libs/common/src/lib/version.ts
 var VERSION = {
   "dirty": false,
-  "raw": "8463992",
-  "hash": "8463992",
+  "raw": "02ecb5a",
+  "hash": "02ecb5a",
   "distance": null,
   "tag": null,
   "semver": null,
-  "suffix": "8463992",
+  "suffix": "02ecb5a",
   "semverString": null,
   "version": "1.12.0",
-  "time": 1796627049352
+  "time": 1796708523564
 };
 
 // libs/common/src/lib/settings.service.ts
@@ -2616,5 +2616,5 @@ export {
   themedLogo,
   SettingsService
 };
-//# debugId=2b89dc27-b6d8-54c6-a32c-efdbd3bd7242
-//# sourceMappingURL=chunk-ZLFFTE4J.js.map
+//# debugId=e4f9cbe7-ade5-58f2-ba2e-2d80bb994eb6
+//# sourceMappingURL=chunk-AXZXKVFM.js.map

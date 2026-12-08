@@ -35,7 +35,7 @@ import {
   token,
   waitForCurrentUser,
   waitForOnline
-} from "./chunk-ZLFFTE4J.js";
+} from "./chunk-AXZXKVFM.js";
 import {
   CallFailed,
   LocaleService,
@@ -3033,8 +3033,7 @@ var _PlaceOS_Service = class _PlaceOS_Service extends AsyncHandler {
     try {
       await withTimeout(waitForCurrentUser(), 3e4, "Current user loading timed out.");
     } catch (error) {
-      this._error_handler.handleError(error);
-      this.onInitError();
+      this.onInitError(error);
       return;
     }
     clearNativePkceVerifier();
@@ -3055,9 +3054,15 @@ var _PlaceOS_Service = class _PlaceOS_Service extends AsyncHandler {
     }
     markInitialisationComplete();
   }
-  onInitError() {
-    var _a;
-    if (isMock() || ((_a = currentUser()) == null ? void 0 : _a.is_logged_in))
+  /** Report that the current user did not load, then restart startup */
+  onInitError(error) {
+    var _a, _b;
+    if (((_a = placeSession()) == null ? void 0 : _a.status().kind) === "redirecting") {
+      log("APP", "User wait ended while the login page loads.");
+      return;
+    }
+    this._error_handler.handleError(error);
+    if (isMock() || ((_b = currentUser()) == null ? void 0 : _b.is_logged_in))
       return;
     if (isNativeApp() && getNativeApiKey()) {
       clearNativeApiKey();
@@ -3307,13 +3312,14 @@ var _OrganisationService = class _OrganisationService {
     var _a;
     return this._service.get("app.currency") || ((_a = this.building) == null ? void 0 : _a.currency) || "USD";
   }
-  /** Get binding value from the building/organisation */
-  binding(name) {
-    var _a, _b;
-    return ((_a = this.building) == null ? void 0 : _a.bindings[name]) || ((_b = this._organisation) == null ? void 0 : _b.bindings[name]);
+  /** Get binding value from the building (default: active), else the organisation */
+  binding(name, building = this.building) {
+    var _a;
+    return (building == null ? void 0 : building.bindings[name]) || ((_a = this._organisation) == null ? void 0 : _a.bindings[name]);
   }
-  module(name, default_mod_id = "System") {
-    const binding = this.binding(name);
+  /** Module of a binding from the building (default: active), else the organisation */
+  module(name, default_mod_id = "System", building = this.building) {
+    const binding = this.binding(name, building);
     const system_id = binding instanceof Object ? binding.id || binding.system_id : binding;
     const mod_id = (binding instanceof Object ? binding.mod || binding.module : "") || default_mod_id;
     return !system_id || !mod_id ? null : getModule(system_id, mod_id);
@@ -4303,5 +4309,5 @@ export {
   OrganisationService,
   toQueryString
 };
-//# debugId=ec6a7e96-eb07-5829-8cac-88ddc6bc900a
-//# sourceMappingURL=chunk-3KE3O6K2.js.map
+//# debugId=233ee01c-3406-596f-9b37-272eab650b84
+//# sourceMappingURL=chunk-SVGFKYAN.js.map

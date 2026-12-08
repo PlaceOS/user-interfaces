@@ -5536,7 +5536,10 @@ input:is([type=checkbox], [type=radio]):disabled {
 input:is([type=checkbox], [type=radio]):not([role=switch])::after {
   content: "";
   position: absolute;
-  inset: -0.5rem;
+  top: -0.5rem;
+  right: -0.5rem;
+  bottom: -0.5rem;
+  left: -0.5rem;
   border-radius: 50%;
   transition: background-color 150ms;
 }
