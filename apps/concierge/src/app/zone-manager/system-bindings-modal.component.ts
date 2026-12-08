@@ -256,7 +256,7 @@ export async function systemNames(
  * Systems whose name matches `text`, and the systems of modules whose name
  * matches `text`. Only a logic module has `control_system_id`, so the
  * systems of other modules are found with `module_id`. A failed request
- * gives no results for its part.
+ * gives no results for its part. Each system and module pair shows once.
  */
 export async function searchSystems(
     text: string,
@@ -291,10 +291,17 @@ export async function searchSystems(
             return list.map((sys) => systemResult(sys, mod));
         }),
     );
+    // Modules with the same name in one system give the same result
+    const seen = new Set<string>();
     return [
         ...system_list.map((sys) => systemResult(sys)),
         ...module_results.flat(),
-    ].filter((result) => result.id);
+    ].filter((result) => {
+        const key = `${result.id}|${result.mod}`;
+        if (!result.id || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+    });
 }
 
 /**
@@ -508,6 +515,8 @@ export class SystemBindingsModalComponent implements OnInit {
     public readonly rows = signal<BindingRow[]>([]);
     /** System names by ID. `null` for a system that does not exist */
     public readonly names = signal<Record<string, string | null>>({});
+    /** Description of the stored bindings metadata, kept on save */
+    private _description = '';
     /** Latest search text, and the row whose system input has it */
     public readonly search = signal({ index: -1, text: '' });
     /** Search results, with the row and text that they are for */
@@ -549,6 +558,7 @@ export class SystemBindingsModalComponent implements OnInit {
         this.loading.set(i18n('APP.CONCIERGE.BINDINGS_LOADING'));
         try {
             const stored = await showMetadata(this.zone.id, BINDINGS_METADATA);
+            this._description = stored.description || '';
             this.rows.set(bindingRows(stored.details));
             this.lookupNames(this.rows().map((row) => row.id));
         } catch (e) {
@@ -608,6 +618,8 @@ export class SystemBindingsModalComponent implements OnInit {
 
     /** Use the system of a search result, and its module for a module match */
     public pick(index: number, result: SystemSearchResult) {
+        // The autocomplete writes the picked ID to the input. Do not search with it
+        this.search.set({ index: -1, text: '' });
         const row = this.rows()[index];
         this.updateRow(index, {
             id: result.id,
@@ -629,14 +641,13 @@ export class SystemBindingsModalComponent implements OnInit {
         }
         this.loading.set(i18n('APP.CONCIERGE.BINDINGS_SAVING'));
         try {
-            const stored = await showMetadata(this.zone.id, BINDINGS_METADATA);
             await metadata_v7
                 .update({
                     id: this.zone.id,
                     body: {
                         name: BINDINGS_METADATA,
                         details: toJsonValue(details),
-                        description: stored.description || '',
+                        description: this._description,
                     },
                 })
                 .then(orThrow);

@@ -235,6 +235,28 @@ describe('searchSystems', () => {
         });
     });
 
+    it('should show each system and module pair once', async () => {
+        vi.mocked(ts_client.systems.query).mockImplementation(async (input) =>
+            mockPage({
+                data: input?.module_id
+                    ? [mockData(System, { id: 'sys-1', name: 'Room 1' })]
+                    : [],
+            }),
+        );
+        vi.mocked(ts_client.modules.query).mockResolvedValue(
+            mockPage({
+                data: [
+                    mockData(Module, { id: 'mod-1', name: 'Display' }),
+                    mockData(Module, { id: 'mod-2', name: 'Display' }),
+                ],
+            }),
+        );
+
+        expect(await searchSystems('disp')).toEqual([
+            { id: 'sys-1', name: 'Room 1', mod: 'Display' },
+        ]);
+    });
+
     it('should keep the system results when the module search fails', async () => {
         vi.mocked(ts_client.systems.query).mockResolvedValue(
             mockPage({
@@ -271,6 +293,7 @@ describe('SystemBindingsModalComponent', () => {
     beforeEach(() => {
         clearToasts();
         vi.mocked(ts_client.metadata.update).mockReset();
+        vi.mocked(ts_client.metadata.show).mockClear();
         vi.mocked(ts_client.metadata.show).mockImplementation(
             fromV1Mock(
                 () => ({
@@ -320,6 +343,7 @@ describe('SystemBindingsModalComponent', () => {
 
         await spectator.component.save();
 
+        expect(ts_client.metadata.show).toHaveBeenCalledTimes(1);
         const details = {
             approvals: 'sys-1',
             lockers: { id: 'sys-2', module: 'Lockers' },
@@ -331,6 +355,17 @@ describe('SystemBindingsModalComponent', () => {
         expect(building.bindings).toEqual(details);
         expect(spectator.component.names()['sys-2']).toBe('Room');
         expect(spectator.inject(DialogRef).close).toHaveBeenCalled();
+    });
+
+    it('should not search with the ID of a picked result', async () => {
+        await spectator.component.ngOnInit();
+        const index = indexOf('lockers');
+        // The autocomplete writes the picked ID to the input first
+        spectator.component.onSystemInput(index, 'sys-2');
+        spectator.component.pick(index, { id: 'sys-2', name: 'Room', mod: '' });
+
+        expect(spectator.component.search()).toEqual({ index: -1, text: '' });
+        expect(spectator.component.searching()).toBe(false);
     });
 
     it('should keep a removed known binding in the list without a value', async () => {
