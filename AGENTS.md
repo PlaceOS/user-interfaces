@@ -8,6 +8,7 @@
 - Commit changes only when the user explicitly asks. Use the current working branch unless the task names another branch.
 - Use `feat/*`, `fix/*`, `perf/*`, or `refactor/*` for branch names
 - Don't add dependencies unless absolutely required and Angular doesn't provide the feature.
+- Browser support: the main flows of `booking-panel` and `control` must work on Chrome 86. Do not use JavaScript or DOM APIs that need a later version in these apps or in the libraries they import, unless you add a feature check. Example: use `list[list.length - 1]`, not `list.at(-1)`. The `tsconfig.app.json` of each of these apps sets `lib` to ES2021, so the build rejects newer JavaScript APIs. The build does not reject newer DOM or CSS features. All other apps follow their `.browserslistrc` or the Angular defaults.
 
 ## Read when relevant
 

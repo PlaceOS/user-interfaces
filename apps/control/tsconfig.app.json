@@ -4,6 +4,8 @@
         "outDir": "../../dist/out-tsc",
         "types": [],
         "target": "ES2022",
+        // Chrome 86 devices: type checks reject newer APIs such as `.at()`
+        "lib": ["es2021", "dom", "dom.iterable"],
         "useDefineForClassFields": false
     },
     "files": ["src/main.ts"],

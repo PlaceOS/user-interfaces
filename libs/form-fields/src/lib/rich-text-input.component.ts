@@ -416,7 +416,7 @@ export class RichTextInputComponent
         // initial bundle until a rich-text field is actually rendered.
         const { default: Squire } = await import('squire-rte');
         if (this._editor) return;
-        _editor_el.innerHTML = '';
+        _editor_el.replaceChildren();
         // Capture phase, so this runs before Squire's click listener on the same element
         _editor_el.removeEventListener('click', this._blockImageClick, true);
         _editor_el.addEventListener('click', this._blockImageClick, true);

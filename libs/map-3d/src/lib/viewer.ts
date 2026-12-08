@@ -1334,7 +1334,7 @@ export class Map3DViewer {
     constructor(el: Element, options: Map3DViewerOptions = {}) {
         this.container = el as HTMLElement;
         this._load = options.load;
-        this.container.innerHTML = '';
+        this.container.replaceChildren();
         this.container.style.overflow = 'hidden';
         this.container.style.touchAction = 'none';
 
@@ -2185,7 +2185,7 @@ export class Map3DViewer {
         this._renderer.dispose();
         this._renderer.forceContextLoss();
         this.map_image = null;
-        this.container.innerHTML = '';
+        this.container.replaceChildren();
     }
 
     /** Animate how flat the map is to an amount, from where it is now. */

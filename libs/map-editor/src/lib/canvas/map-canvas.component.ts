@@ -726,7 +726,7 @@ export class MapEditorCanvasComponent implements AfterViewInit {
     ): void {
         const overlay = this._overlay;
         if (!overlay) return;
-        while (overlay.firstChild) overlay.removeChild(overlay.firstChild);
+        overlay.replaceChildren();
         const pending = this._mark();
         drawAnnotations(
             overlay,

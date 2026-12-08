@@ -917,7 +917,8 @@ export class RemoteDebugPanelComponent extends AsyncHandler {
     public async loadOlder() {
         const oldest = this.entries()[0];
         if (!oldest) return;
-        const oldest_shown = this.shown_entries().at(-1);
+        const shown = this.shown_entries();
+        const oldest_shown = shown[shown.length - 1];
         if (oldest_shown && this._canPageLocally()) {
             this.older_than.set(oldest_shown.seq);
             return;
@@ -950,7 +951,7 @@ export class RemoteDebugPanelComponent extends AsyncHandler {
      */
     private _canPageLocally() {
         const shown = this.shown_entries();
-        const oldest_shown = shown.at(-1);
+        const oldest_shown = shown[shown.length - 1];
         return (
             !!oldest_shown &&
             shown.length >= MAX_SHOWN_ENTRIES &&

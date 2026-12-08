@@ -403,7 +403,7 @@ export class DashboardAlertManageComponent
                 data: {
                     alert: this.model(),
                     condition: condition
-                        ? JSON.parse(JSON.stringify(condition))
+                        ? structuredClone(condition)
                         : undefined,
                     system: system,
                 },

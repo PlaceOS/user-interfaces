@@ -480,7 +480,7 @@ export class MapViewer {
     constructor(el: Element) {
         this.container = el as HTMLElement;
         this.id = `m_view-${randomString(8, '0123456789ABCDEF')}`;
-        this.container.innerHTML = '';
+        this.container.replaceChildren();
         this.container.style.overflow = 'hidden';
         this.container.style.touchAction = 'none';
         this.canvas = document.createElement('canvas');
@@ -851,7 +851,7 @@ export class MapViewer {
         this._overlay_instances = [];
         this.map_image = null;
         this._prepared_svg = null;
-        this.container.innerHTML = '';
+        this.container.replaceChildren();
     }
 
     /**
