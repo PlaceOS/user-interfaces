@@ -105,7 +105,8 @@ export function attachToastOutlet(injector: EnvironmentInjector) {
     let last_id = -1;
     const watcher = effect(
         () => {
-            const newest = toasts().at(-1);
+            const list = toasts();
+            const newest = list[list.length - 1];
             // Nothing new, e.g. a toast closed
             if (!newest || newest.id <= last_id) return;
             last_id = newest.id;

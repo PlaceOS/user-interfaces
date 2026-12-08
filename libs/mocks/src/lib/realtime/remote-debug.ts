@@ -77,7 +77,8 @@ export class RemoteDebugModule {
             this[remoteDebugLogsBinding(view.device.id)] = view;
             this.devices[view.device.id] = {
                 ...view.device,
-                last_seen: view.entries.at(-1)?.timestamp ?? 0,
+                last_seen:
+                    view.entries[view.entries.length - 1]?.timestamp ?? 0,
             };
         }
     }

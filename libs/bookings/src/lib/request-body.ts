@@ -108,7 +108,8 @@ function fitEntries(
 ): Record<string, unknown> {
     const output: Record<string, unknown> = {};
     for (const key of keys) {
-        if (!Object.hasOwn(value, key)) continue;
+        // Not `Object.hasOwn`: the booking panel must run on Chrome 86
+        if (!Object.prototype.hasOwnProperty.call(value, key)) continue;
         const item = fit(nodeFor(key), value[key], depth + 1);
         if (item !== SKIP) output[key] = item;
     }
