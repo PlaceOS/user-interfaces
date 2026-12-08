@@ -11,7 +11,7 @@ import {
     SimpleTableComponent,
     splitMiddle,
 } from '../lib/simple-table.component';
-import { fitItems } from '../lib/table-list.component';
+import { TableListComponent, fitItems } from '../lib/table-list.component';
 
 describe('SimpleTableComponent', () => {
     let spectator: Spectator<SimpleTableComponent>;
@@ -592,6 +592,23 @@ describe('SimpleTableComponent', () => {
         expect(popup).toContainText('tag-51');
         expect(popup).toContainText('tag-52');
         vi.useRealTimers();
+    });
+
+    it('should keep the fit of a list when a value function makes a new array with the same items', () => {
+        spectator.setInput({
+            columns: [
+                {
+                    key: 'tags',
+                    name: 'Tags',
+                    value: (row: { tags: string[] }) => row.tags.slice(),
+                },
+            ],
+            data: [{ id: '1', tags: ['quiet', 'window', 'dock'] }],
+        });
+        const list = spectator.query(TableListComponent);
+        list.visible.set(1);
+        spectator.detectChanges();
+        expect(list.visible()).toBe(1);
     });
 
     it('should count the items that a long list does not show', async () => {

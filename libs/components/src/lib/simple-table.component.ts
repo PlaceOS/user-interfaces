@@ -27,7 +27,7 @@ import { TranslatePipe } from './translate.pipe';
  * Column of a `simple-table`. `T` is the type of a row. A table checks the
  * `value` function of its columns against the type of its rows.
  */
-export interface TableColumn<T extends object = any> {
+export interface TableColumn<T extends object = object> {
     key: string;
     name: string;
     sortable?: boolean;
