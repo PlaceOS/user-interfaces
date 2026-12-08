@@ -39,6 +39,7 @@ describe('SignagePanelComponent', () => {
         sessionStorage.clear();
         signage_service = {
             playlist: signal([]),
+            sync: signal(null),
             override_playlist: signal({ ends_at: 0, playlist: [] }),
             debug: signal(false),
             playing_id: signal(''),
@@ -522,5 +523,54 @@ describe('SignagePanelComponent', () => {
 
         spectator.fixture.destroy();
         expect(window.signage).toBeUndefined();
+    });
+
+    describe('video walls', () => {
+        const sync = {
+            zone_id: 'zone-wall',
+            layout: ['11'],
+            index: 0,
+            column: 0,
+            row: 0,
+            columns: 2,
+            rows: 1,
+            effective_at: 1_000,
+        };
+
+        it('keeps a regular display on the media players', () => {
+            build_component();
+            spectator.detectChanges();
+
+            expect(spectator.query('media-player')).toBeTruthy();
+            expect(spectator.query('synced-player')).toBeNull();
+        });
+
+        it('plays a video wall display in step with its wall', () => {
+            signage_service.sync.set(sync);
+            signage_service.override_playlist.set({
+                ends_at: 0,
+                playlist: [{ id: 'takeover' }],
+            });
+            build_component();
+            spectator.detectChanges();
+
+            expect(spectator.query('synced-player')).toBeTruthy();
+            // The synced player also plays the takeover, in step
+            expect(spectator.query('media-player')).toBeNull();
+        });
+
+        it('clears a single-pass takeover once the wall has played it', () => {
+            signage_service.sync.set(sync);
+            build_component();
+            spectator.detectChanges();
+
+            spectator.triggerEventHandler(
+                'synced-player',
+                'override_done',
+                undefined,
+            );
+
+            expect(signage_service.clearPlaylistOverride).toHaveBeenCalled();
+        });
     });
 });

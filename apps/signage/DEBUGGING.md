@@ -19,23 +19,24 @@ questions without needing to reproduce anything.
 
 ### What the snapshot contains
 
-| Key                           | Use it to answer                                                                                                                      |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `version`                     | Which build is actually running (`hash`, `built`)                                                                                     |
-| `online`                      | Whether the client believes it can reach the backend                                                                                  |
-| `updates`                     | Is update checking running, when did it last check, is a new version pending, is a reload being held back                             |
-| `display_id` / `display_name` | Which display this player is bootstrapped to                                                                                          |
-| `poll`                        | `last_attempt`, `last_success`, `next_due`, `in_flight`, `interval_ms`                                                                |
-| `schedule`                    | Tick interval, the player's current time, and mock-time speed                                                                         |
-| `playlists.mapped`            | Every playlist id mapped to this display or its zones                                                                                 |
-| `playlists.active`            | Per playlist: `enabled`, `scheduled`, `active`, `takeover`, `started_at`, `expires_at`                                                |
-| `playlists.takeover`          | The override playlist, its media and when it ends                                                                                     |
-| `active_media`                | What the background playlist currently resolves to                                                                                    |
-| `upcoming_schedules`          | Every scheduled run in the next month, soonest first                                                                                  |
-| `media_cache`                 | Per file `status`, `size`, `owners`; plus totals, budget (`limit_bytes`), `too_large`, `failed_sync_attempts`                         |
-| `watchdog`                    | Heartbeats for `poll` / `schedule` / `playback`, which are `stalled`, the last fatal error, and the recovery count and throttle state |
-| `players`                     | Per player: `state`, `item_index`, `progress_percent`, `playing`, `queue`, `mid_play_through`                                         |
-| `remote_paused`               | Whether the parent frame has paused playback with `signage:pause`                                                                     |
+| Key                           | Use it to answer                                                                                                                                                                                                        |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `version`                     | Which build is actually running (`hash`, `built`)                                                                                                                                                                       |
+| `online`                      | Whether the client believes it can reach the backend                                                                                                                                                                    |
+| `updates`                     | Is update checking running, when did it last check, is a new version pending, is a reload being held back                                                                                                               |
+| `display_id` / `display_name` | Which display this player is bootstrapped to                                                                                                                                                                            |
+| `poll`                        | `last_attempt`, `last_success`, `next_due`, `in_flight`, `interval_ms`                                                                                                                                                  |
+| `schedule`                    | Tick interval, the player's current time, and mock-time speed                                                                                                                                                           |
+| `playlists.mapped`            | Every playlist id mapped to this display or its zones                                                                                                                                                                   |
+| `playlists.active`            | Per playlist: `enabled`, `scheduled`, `active`, `takeover`, `started_at`, `expires_at`                                                                                                                                  |
+| `playlists.takeover`          | The override playlist, its media and when it ends                                                                                                                                                                       |
+| `active_media`                | What the background playlist currently resolves to                                                                                                                                                                      |
+| `upcoming_schedules`          | Every scheduled run in the next month, soonest first                                                                                                                                                                    |
+| `media_cache`                 | Per file `status`, `size`, `owners`; plus totals, budget (`limit_bytes`), `too_large`, `failed_sync_attempts`                                                                                                           |
+| `watchdog`                    | Heartbeats for `poll` / `schedule` / `playback`, which are `stalled`, the last fatal error, and the recovery count and throttle state                                                                                   |
+| `players`                     | Per player: `state`, `item_index`, `progress_percent`, `playing`, `queue`, `mid_play_through`                                                                                                                           |
+| `remote_paused`               | Whether the parent frame asked to pause playback with `signage:pause`. Video wall displays do not pause                                                                                                                 |
+| `sync`                        | Video walls only (`null` otherwise): position in the wall, `ready` (the clock has at least three samples from the last 20 minutes), `server_now`, the server `clock` estimate, `pending_effective_at` for a held update |
 
 Timestamps are ISO strings; `"never"` means it has not happened yet.
 
@@ -244,3 +245,22 @@ result, run `await navigator.storage.persisted()`.
 
 To clear cached media, delete the `SignageMedia` IndexedDB database and the
 `PlaceOS.SIGNAGE.cached_files` key, then reload.
+
+## Video walls
+
+A display whose response has a `sync` block plays with the other displays of its wall. Every display calculates the same timeline from the server clock. The display reads the server clock from the `Server-Timing` header of each poll. The displays do not talk to each other.
+
+- Only items with a known length play. The wall skips play-through plugins. Every transition other than a cut becomes a cross fade.
+- The wall shows the first valid image of the playlist, or black if there is no image, when:
+    - the clock has fewer than three samples from the last 20 minutes. After start, or when the backend comes back, the display polls every two seconds to get them, for at most six extra polls. After that, it polls at its usual interval.
+    - `sync.server_now` is before `sync.effective_at`.
+    - no item of the playlist can play.
+- To show the image offline, the display must have a cached copy of it.
+- An update with a future `effective_at` waits until that time, so all displays change together. Only a display that already has a wall configuration for the same display ID, with a synced clock, holds an update. `sync.pending_effective_at` shows the held update.
+- Wall displays ignore triggers and the parent frame's pause. These would put one display out of step.
+
+| Symptom                             | Check                                                                                                                                                                                          |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Wall stuck on its first image       | `sync.ready`, `sync.clock.synced` and `poll`. A proxy that removes the `Server-Timing` header stops clock samples. If `sync.ready` is true, compare `sync.server_now` with `sync.effective_at` |
+| One display out of step             | `sync.clock.best_delay_ms` is the network round trip of the selected sample. When the display took that sample, its clock error was at most half of this value                                 |
+| Content changes later than expected | `sync.pending_effective_at`                                                                                                                                                                    |

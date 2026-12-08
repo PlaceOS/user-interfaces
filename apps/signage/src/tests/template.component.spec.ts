@@ -40,6 +40,7 @@ describe('SignageTemplateComponent', () => {
         providers: [
             MockProvider(SignageService, {
                 playlist: signal([]),
+                sync: signal(null),
                 override_playlist: signal({ ends_at: 0, playlist: [] }),
                 debug,
                 active_templates,
