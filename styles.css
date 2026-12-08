@@ -402,13 +402,11 @@ textarea {
   box-shadow: none;
 }
 ::-webkit-file-upload-button {
-  -webkit-appearance: button;
   appearance: button;
 }
 button,
 input:where([type=button], [type=reset], [type=submit]),
 ::file-selector-button {
-  -webkit-appearance: button;
   appearance: button;
 }
 ::-webkit-inner-spin-button,
@@ -5114,7 +5112,6 @@ input:is([type=checkbox], [type=radio]):not([role=switch]):focus-visible::after 
 }
 input[type=radio] {
   --toggle-color: var(--secondary);
-  -webkit-appearance: none;
   appearance: none;
   border: 2px solid color-mix(in srgb, var(--base-content) 55%, transparent);
   border-radius: 50%;
@@ -5140,7 +5137,6 @@ input[type=checkbox][role=switch] {
   --switch-thumb-y: -1px;
   --switch-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 4l8 8M12 4l-8 8' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
   --switch-icon-color: color-mix( in srgb, var(--base-content) 50%, transparent );
-  -webkit-appearance: none;
   appearance: none;
   position: relative;
   width: 2.25rem;
