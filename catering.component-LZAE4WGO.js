@@ -8,7 +8,7 @@ import {
 } from "./chunk-6NLRNHQF.js";
 import {
   CustomTooltipComponent
-} from "./chunk-HAV7APBJ.js";
+} from "./chunk-ADTAWQNW.js";
 import {
   CdkMenu,
   CdkMenuItem,
@@ -40,7 +40,7 @@ import {
   orderLocation,
   requestSpacesForZone,
   subDays
-} from "./chunk-K6JBBYYT.js";
+} from "./chunk-R2RAOY6K.js";
 import {
   AnnounceDirective
 } from "./chunk-3Z5SG6ZP.js";
@@ -57,7 +57,7 @@ import {
   PushNotificationService,
   UploadsService,
   jsonEqual
-} from "./chunk-DJ5WV3GW.js";
+} from "./chunk-EDNLJRYJ.js";
 import {
   AssetRequest,
   AsyncHandler,
@@ -84,7 +84,7 @@ import {
   toJsonValue,
   token,
   user_group_names
-} from "./chunk-GCC5RM6W.js";
+} from "./chunk-WDN65ILJ.js";
 import {
   CallFailed,
   addDays,
@@ -4561,7 +4561,7 @@ function fit(node, value, depth) {
 function fitEntries(keys, value, nodeFor, depth) {
   const output2 = {};
   for (const key of keys) {
-    if (!Object.hasOwn(value, key))
+    if (!Object.prototype.hasOwnProperty.call(value, key))
       continue;
     const item = fit(nodeFor(key), value[key], depth + 1);
     if (item !== SKIP)
@@ -18609,5 +18609,5 @@ var CateringComponent = class _CateringComponent {
 export {
   CateringComponent
 };
-//# debugId=229713e2-6fa5-59e4-83e1-f053983e44d7
-//# sourceMappingURL=catering.component-QP4ZBQED.js.map
+//# debugId=026cd77b-cc02-5bec-95e1-be9581b7aae1
+//# sourceMappingURL=catering.component-LZAE4WGO.js.map

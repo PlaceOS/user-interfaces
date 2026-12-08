@@ -3,7 +3,7 @@ import {
   ProgressBarComponent,
   generateMockSpace,
   subDays
-} from "./chunk-K6JBBYYT.js";
+} from "./chunk-R2RAOY6K.js";
 import {
   AnnounceDirective
 } from "./chunk-3Z5SG6ZP.js";
@@ -37,7 +37,7 @@ import {
   serviceWorkerUpdate,
   setMocks,
   toQueryString
-} from "./chunk-DJ5WV3GW.js";
+} from "./chunk-EDNLJRYJ.js";
 import {
   AsyncHandler,
   GroupPermission,
@@ -56,7 +56,7 @@ import {
   user_groups_failed,
   user_groups_loaded,
   waitForOnline
-} from "./chunk-GCC5RM6W.js";
+} from "./chunk-WDN65ILJ.js";
 import {
   addDays,
   addMinutes,
@@ -1481,7 +1481,7 @@ function provideControls() {
         if (!toasts().length)
           return;
         watcher.destroy();
-        import("./toast-outlet-JGBBJ5DQ.js").then(({ attachToastOutlet }) => attachToastOutlet(injector), (error) => console.error("Failed to load the toasts", error));
+        import("./toast-outlet-USAGQ3K2.js").then(({ attachToastOutlet }) => attachToastOutlet(injector), (error) => console.error("Failed to load the toasts", error));
       }, __spreadProps(__spreadValues({}, ngDevMode ? { debugName: "watcher" } : (
         /* istanbul ignore next */
         {}
@@ -8304,7 +8304,7 @@ var RemoteDebugModule = class {
     for (const view of seed) {
       this[remoteDebugLogsBinding(view.device.id)] = view;
       this.devices[view.device.id] = __spreadProps(__spreadValues({}, view.device), {
-        last_seen: view.entries.at(-1)?.timestamp ?? 0
+        last_seen: view.entries[view.entries.length - 1]?.timestamp ?? 0
       });
     }
   }
@@ -11113,11 +11113,11 @@ function mocksInit() {
 // apps/caterer-ui/src/app/app.component.ts
 var AppComponent_Defer_6_DepsFn = () => [
   /* @ts-ignore */
-  import("./chat.component-3WN7YPRN.js").then((m) => m.ChatComponent)
+  import("./chat.component-PWPTZ346.js").then((m) => m.ChatComponent)
 ];
 var AppComponent_Defer_11_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-2UOWE7LC.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-PRPQDO6E.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
 function AppComponent_Defer_4_Template(rf, ctx) {
   if (rf & 1) {
@@ -11182,9 +11182,9 @@ var AppComponent = class _AppComponent {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./chat.component-3WN7YPRN.js").then((m) => m.ChatComponent),
+    import("./chat.component-PWPTZ346.js").then((m) => m.ChatComponent),
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-2UOWE7LC.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-PRPQDO6E.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (ChatComponent, SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -11232,7 +11232,7 @@ var environment = {
 };
 
 // apps/caterer-ui/src/app/app.routes.ts
-var loadCatering = () => import("./catering.component-QP4ZBQED.js").then((m) => m.CateringComponent);
+var loadCatering = () => import("./catering.component-LZAE4WGO.js").then((m) => m.CateringComponent);
 var routes = [
   {
     path: "unauthorised",
@@ -11272,5 +11272,5 @@ if (environment.production) {
   enableProdMode();
 }
 bootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err));
-//# debugId=cc081d2b-30ed-5aec-9dd3-bab64736234b
+//# debugId=e18b390a-ea35-506e-867b-ee00c9025c19
 //# sourceMappingURL=main.js.map
