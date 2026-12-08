@@ -6,7 +6,7 @@ import {
   PaymentEndedError,
   PaymentWindowClosedError,
   openPaymentWindow
-} from "./chunk-JUDOESKS.js";
+} from "./chunk-WFJZ2E23.js";
 import {
   UserAvatarComponent,
   queryAssetCategories,
@@ -15,7 +15,7 @@ import {
   queryTypeAssetsInZone,
   resolveHiddenAssetTypeId,
   validateAssetRequestsForResource
-} from "./chunk-NOTSTTKE.js";
+} from "./chunk-CETPSNKU.js";
 import {
   OPTION_HOST,
   OptionComponent,
@@ -23,10 +23,10 @@ import {
 } from "./chunk-DT6PQTD5.js";
 import {
   SpinnerComponent
-} from "./chunk-SFMNZR47.js";
+} from "./chunk-BUM6KBQH.js";
 import {
   setAuthCookie
-} from "./chunk-ZLT75KBL.js";
+} from "./chunk-DXK2IT75.js";
 import {
   TooltipDirective
 } from "./chunk-DEZ4IJWI.js";
@@ -45,7 +45,7 @@ import {
 } from "./chunk-SI5CUHE5.js";
 import {
   setHours
-} from "./chunk-UCZBNXCY.js";
+} from "./chunk-PO6LBQ2D.js";
 import {
   PlaceCalendarEvent,
   bookedResourceList,
@@ -59,13 +59,13 @@ import {
   searchGuests,
   staff_exports,
   updateBooking
-} from "./chunk-7QTCOWVZ.js";
+} from "./chunk-PEJGOLK2.js";
 import {
   AnnounceDirective
-} from "./chunk-VS2Z223D.js";
+} from "./chunk-4QPXLLWA.js";
 import {
   VirtualKeyboardComponent
-} from "./chunk-EYWIFGAJ.js";
+} from "./chunk-XXAE6IZ2.js";
 import {
   DIALOG_DATA,
   Dialog,
@@ -79,7 +79,7 @@ import {
 } from "./chunk-IYUSIY4L.js";
 import {
   TranslatePipe
-} from "./chunk-ZPPATFMG.js";
+} from "./chunk-VCHMV55U.js";
 import {
   disabled,
   email,
@@ -175,7 +175,7 @@ import {
   unique,
   user_group_names,
   users_exports
-} from "./chunk-N4UFOSQ2.js";
+} from "./chunk-B3V7JXLU.js";
 import {
   IconComponent,
   SafePipe
@@ -6270,7 +6270,7 @@ var PaymentsService = class _PaymentsService {
       resume: (id, options) => this._resume(id, options),
       cancel: (id) => this.call("cancel_payment", id)
     };
-    const { PaymentCheckoutModalComponent } = await import("./payment-checkout-modal.component-OGL6LMJJ.js");
+    const { PaymentCheckoutModalComponent } = await import("./payment-checkout-modal.component-QS6FCIBV.js");
     const ref = this._dialog.open(PaymentCheckoutModalComponent, { data, disableClose: true });
     const payment = await new Promise((resolve) => ref.closed.subscribe((result) => resolve(result)));
     return payment ? { status: "paid", payment } : { status: "cancelled" };
@@ -8532,4 +8532,4 @@ export {
   BookingFormService
 };
 //# debugId=3e219f42-92e5-5d73-a730-abb736da76ac
-//# sourceMappingURL=chunk-QW7AJLFQ.js.map
+//# sourceMappingURL=chunk-T4H5KA5H.js.map
