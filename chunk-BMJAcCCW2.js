@@ -1,0 +1,4 @@
+import{Hr as Oo,Pi as jo,kr as Jt,sa as us,ui as Y,ur as Bn}from"./main.js";function y(r,o){let e=Y(r,o?.in).getDay();return e===0||e===6}function _(r,o,e){let[i,n]=Jt(e?.in,r,o);if(!jo(i)||!jo(n))return NaN;let m=Oo(i,n),d=m<0?-1:1,l=Math.trunc(m/7),a=l*5,t=us(n,l*7);for(;!Bn(i,t);)a+=y(t,e)?0:d,t=us(t,d);return a===0?0:a}export{_ as t};
+;!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="584b4cff-2a0c-5b38-9d05-e32168a0f8de")}catch(e){}}();
+//# debugId=584b4cff-2a0c-5b38-9d05-e32168a0f8de
+//# sourceMappingURL=chunk-BMJAcCCW2.js.map
