@@ -77,7 +77,7 @@ export const CAMERA_SNAPSHOT_TITLE_ID = 'camera-snapshot-title';
                                 <button
                                     type="button"
                                     ripple
-                                    class="hover:bg-base-200 flex min-h-10 shrink-0 items-center space-x-2 rounded-sm px-3 py-2 text-left text-sm"
+                                    class="hover:bg-base-200 flex min-h-10 shrink-0 items-center space-x-2 rounded-sm px-3 py-2 text-left text-sm focus-visible:-outline-offset-3"
                                     [class.bg-base-200]="
                                         $index === feed_index()
                                     "
@@ -90,9 +90,7 @@ export const CAMERA_SNAPSHOT_TITLE_ID = 'camera-snapshot-title';
                                     (click)="selectFeed($index)"
                                 >
                                     <icon class="text-lg">videocam</icon>
-                                    <span class="truncate">{{
-                                        feedName(feed, $index)
-                                    }}</span>
+                                    <span>{{ feedName(feed, $index) }}</span>
                                 </button>
                             }
                         </nav>
@@ -155,11 +153,14 @@ export const CAMERA_SNAPSHOT_TITLE_ID = 'camera-snapshot-title';
                             <icon class="text-6xl opacity-30">hide_image</icon>
                         }
                         @if (has_multiple_feeds()) {
+                            <!-- Named feeds put the counter at the top, clear of the timestamp -->
                             <div
-                                class="absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 items-center space-x-2 rounded-full bg-black/40 px-3 py-1 text-xs text-white"
+                                class="absolute left-1/2 z-10 flex -translate-x-1/2 items-center space-x-2 rounded-full bg-black/40 px-3 py-1 text-xs text-white"
+                                [class.top-2]="has_named_feeds()"
+                                [class.bottom-2]="!has_named_feeds()"
                             >
-                                <!-- Announces the feed change from the previous and next buttons -->
-                                <span aria-live="polite"
+                                <!-- Announces each change to the selected feed -->
+                                <span aria-live="polite" aria-atomic="true"
                                     ><span class="sr-only">Camera feed </span>
                                     @if (has_named_feeds()) {
                                         {{
@@ -242,7 +243,7 @@ export class CameraSnapshotModalComponent extends AsyncHandler {
 
     public readonly has_multiple_feeds = computed(() => this.feed_count() > 1);
 
-    /** Feeds from `camera_feeds` have names, listed in a sidebar */
+    /** True when at least one feed has a name. Shows the sidebar */
     public readonly has_named_feeds = computed(() =>
         this.feeds().some((feed) => !!feed.name),
     );

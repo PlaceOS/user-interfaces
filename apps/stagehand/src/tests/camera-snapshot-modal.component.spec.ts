@@ -101,30 +101,40 @@ describe('CameraSnapshotModalComponent', () => {
         const buttons = spectator.queryAll<HTMLButtonElement>(
             'nav[aria-label="Cameras"] button',
         );
-        expect(buttons.map((b) => b.textContent?.trim())).toEqual([
-            'videocamFront',
-            'videocamRear',
-            'videocamCamera 3',
-        ]);
+        expect(
+            spectator
+                .queryAll('nav[aria-label="Cameras"] button span')
+                .map((label) => label.textContent?.trim()),
+        ).toEqual(['Front', 'Rear', 'Camera 3']);
         expect(buttons[0].getAttribute('aria-current')).toBe('true');
+        expect(counterText()).toBe('Camera feed Front · 1 / 3');
 
         spectator.click(buttons[1]);
-        expect(spectator.component.feed_index()).toBe(1);
         expect(spectator.component.stream_url()).toBe('http://b');
         expect(buttons[1].getAttribute('aria-current')).toBe('true');
         expect(buttons[0].getAttribute('aria-current')).toBeNull();
+        expect(counterText()).toBe('Camera feed Rear · 2 / 3');
 
         // the arrows still move between the named feeds
-        spectator.component.nextFeed();
+        spectator.click('button[aria-label="Next camera feed"]');
         expect(spectator.component.stream_url()).toBe('http://c');
+        expect(counterText()).toBe('Camera feed Camera 3 · 3 / 3');
     });
 
-    it('should not show the sidebar for unnamed feeds', () => {
+    it('should not show the sidebar or names for unnamed feeds', () => {
         spectator = withData({ camera_feeds: urls('http://a', 'http://b') });
         spectator.detectChanges();
         expect(spectator.component.has_named_feeds()).toBe(false);
         expect(spectator.query('nav[aria-label="Cameras"]')).toBeNull();
+        expect(counterText()).toBe('Camera feed 1 / 2');
     });
+
+    /** Text of the feed counter, as a screen reader announces it */
+    const counterText = () =>
+        spectator
+            .query('[aria-live="polite"]')
+            ?.textContent?.replace(/\s+/g, ' ')
+            .trim();
 
     describe('stream feeds', () => {
         let player: Record<string, Mock>;

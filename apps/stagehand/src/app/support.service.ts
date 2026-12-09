@@ -14,7 +14,7 @@ export interface CameraFeed {
 
 /**
  * Camera feeds of a system. Reads `camera_feeds`, or `camera_snapshot_urls`
- * as unnamed feeds when a system has no `camera_feeds`.
+ * as unnamed feeds when no entry of `camera_feeds` has a URL.
  */
 export function cameraFeeds(space: {
     camera_feeds?: Partial<CameraFeed>[] | null;
