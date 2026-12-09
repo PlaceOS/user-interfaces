@@ -40,7 +40,7 @@ import { DashboardsService } from './dashboards/dashboards.service';
 import { afterPageTransition } from './page-transitions';
 import { RoomLinksService } from './room-links.service';
 import { RoomScanDialogComponent } from './room-scan-dialog.component';
-import { SupportService } from './support.service';
+import { CameraFeed, SupportService } from './support.service';
 import { ALERT_SEVERITY_DISPLAY } from './ui/alert-severity';
 import { CameraImageComponent } from './ui/camera-image.component';
 import { PulseOnChangeDirective } from './ui/pulse-on-change.directive';
@@ -588,10 +588,8 @@ export class RemoteSupportComponent extends AsyncHandler implements OnInit {
         this._refreshSnapshots(delay);
     });
 
-    public cameraSnapshotFeed(
-        space: Partial<Space> & { camera_snapshot_urls?: string[] },
-    ): string {
-        return space.camera_snapshot_urls?.[0] || '';
+    public cameraSnapshotFeed(space: { camera_feeds?: CameraFeed[] }): string {
+        return space.camera_feeds?.[0]?.url || '';
     }
 
     public setHovering(hovering: boolean) {
@@ -698,11 +696,11 @@ export class RemoteSupportComponent extends AsyncHandler implements OnInit {
         }
     }
 
-    public openCameraSnapshot(space: Space) {
+    public openCameraSnapshot(space: Space & { camera_feeds?: CameraFeed[] }) {
         this._dialog.open(CameraSnapshotModalComponent, {
             ariaLabelledBy: CAMERA_SNAPSHOT_TITLE_ID,
             data: {
-                camera_snapshot_urls: space.camera_snapshot_urls,
+                camera_feeds: space.camera_feeds || [],
                 camera_url: space.camera_url,
                 room_name: space.display_name || space.name,
             },

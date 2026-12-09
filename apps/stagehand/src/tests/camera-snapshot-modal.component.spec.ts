@@ -35,14 +35,16 @@ describe('CameraSnapshotModalComponent', () => {
             ],
         });
 
-    it('should expose only non-empty snapshot feeds', () => {
+    /** Unnamed feeds, as read from `camera_snapshot_urls` */
+    const urls = (...list: string[]) => list.map((url) => ({ name: '', url }));
+
+    it('should expose only feeds that have a url', () => {
         spectator = withData({
-            camera_snapshot_urls: ['http://one', '', 'http://two'],
+            camera_feeds: urls('http://one', '', 'http://two'),
         });
-        expect(spectator.component.feed_urls()).toEqual([
-            'http://one',
-            'http://two',
-        ]);
+        expect(spectator.component.feeds()).toEqual(
+            urls('http://one', 'http://two'),
+        );
         expect(spectator.component.feed_count()).toBe(2);
         expect(spectator.component.has_multiple_feeds()).toBe(true);
     });
@@ -54,13 +56,13 @@ describe('CameraSnapshotModalComponent', () => {
         ['http://host/snapshot.jpg', false],
         ['http://host/snap.jpg?format=ts', false],
     ])('should read %s as a stream: %s', (url, expected) => {
-        spectator = withData({ camera_snapshot_urls: [url] });
+        spectator = withData({ camera_feeds: urls(url) });
         expect(spectator.component.is_stream_url()).toBe(expected);
     });
 
     it('should cycle through feeds with wrap-around navigation', () => {
         spectator = withData({
-            camera_snapshot_urls: ['http://a', 'http://b', 'http://c'],
+            camera_feeds: urls('http://a', 'http://b', 'http://c'),
         });
         expect(spectator.component.feed_index()).toBe(0);
 
@@ -78,13 +80,61 @@ describe('CameraSnapshotModalComponent', () => {
     });
 
     it('should ignore navigation when only one feed exists', () => {
-        spectator = withData({ camera_snapshot_urls: ['http://only'] });
+        spectator = withData({ camera_feeds: urls('http://only') });
         expect(spectator.component.has_multiple_feeds()).toBe(false);
         spectator.component.nextFeed();
         expect(spectator.component.feed_index()).toBe(0);
         spectator.component.previousFeed();
         expect(spectator.component.feed_index()).toBe(0);
     });
+
+    it('should list named feeds in a sidebar and select them by name', () => {
+        spectator = withData({
+            camera_feeds: [
+                { name: 'Front', url: 'http://a' },
+                { name: 'Rear', url: 'http://b' },
+                { name: '', url: 'http://c' },
+            ],
+        });
+        spectator.detectChanges();
+        expect(spectator.component.has_named_feeds()).toBe(true);
+        const buttons = spectator.queryAll<HTMLButtonElement>(
+            'nav[aria-label="Cameras"] button',
+        );
+        expect(
+            spectator
+                .queryAll('nav[aria-label="Cameras"] button span')
+                .map((label) => label.textContent?.trim()),
+        ).toEqual(['Front', 'Rear', 'Camera 3']);
+        expect(buttons[0].getAttribute('aria-current')).toBe('true');
+        expect(counterText()).toBe('Camera feed Front · 1 / 3');
+
+        spectator.click(buttons[1]);
+        expect(spectator.component.stream_url()).toBe('http://b');
+        expect(buttons[1].getAttribute('aria-current')).toBe('true');
+        expect(buttons[0].getAttribute('aria-current')).toBeNull();
+        expect(counterText()).toBe('Camera feed Rear · 2 / 3');
+
+        // the arrows still move between the named feeds
+        spectator.click('button[aria-label="Next camera feed"]');
+        expect(spectator.component.stream_url()).toBe('http://c');
+        expect(counterText()).toBe('Camera feed Camera 3 · 3 / 3');
+    });
+
+    it('should not show the sidebar or names for unnamed feeds', () => {
+        spectator = withData({ camera_feeds: urls('http://a', 'http://b') });
+        spectator.detectChanges();
+        expect(spectator.component.has_named_feeds()).toBe(false);
+        expect(spectator.query('nav[aria-label="Cameras"]')).toBeNull();
+        expect(counterText()).toBe('Camera feed 1 / 2');
+    });
+
+    /** Text of the feed counter, as a screen reader announces it */
+    const counterText = () =>
+        spectator
+            .query('[aria-live="polite"]')
+            ?.textContent?.replace(/\s+/g, ' ')
+            .trim();
 
     describe('stream feeds', () => {
         let player: Record<string, Mock>;
@@ -100,10 +150,10 @@ describe('CameraSnapshotModalComponent', () => {
             mpegts.isSupported.mockReturnValue(true);
             mpegts.createPlayer.mockReset().mockReturnValue(player);
             spectator = withData({
-                camera_snapshot_urls: [
+                camera_feeds: urls(
                     'http://host/stream/ts',
                     'http://host/snap.jpg',
-                ],
+                ),
             });
             spectator.detectChanges();
         });

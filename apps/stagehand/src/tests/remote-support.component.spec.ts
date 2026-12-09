@@ -23,7 +23,7 @@ const room = (over: Record<string, any> = {}) => ({
     display_name: 'Alpha Room',
     zones: ['bld-1'],
     created_at: 0,
-    camera_snapshot_urls: [] as string[],
+    camera_feeds: [] as { name: string; url: string }[],
     ...over,
 });
 
@@ -119,10 +119,13 @@ describe('RemoteSupportComponent', () => {
         });
     });
 
-    it('should read the first camera snapshot url for a space', () => {
+    it('should read the first camera feed url for a space', () => {
         expect(
             spectator.component.cameraSnapshotFeed({
-                camera_snapshot_urls: ['http://one', 'http://two'],
+                camera_feeds: [
+                    { name: 'Front', url: 'http://one' },
+                    { name: 'Rear', url: 'http://two' },
+                ],
             }),
         ).toBe('http://one');
         expect(spectator.component.cameraSnapshotFeed({})).toBe('');
@@ -324,7 +327,7 @@ describe('RemoteSupportComponent', () => {
 
     it('should open the camera snapshot dialog with the room feed data', () => {
         const space = room({
-            camera_snapshot_urls: ['http://feed'],
+            camera_feeds: [{ name: 'Front', url: 'http://feed' }],
             camera_url: 'http://manage',
             display_name: 'Alpha Room',
         }) as any;
@@ -332,7 +335,7 @@ describe('RemoteSupportComponent', () => {
         expect(dialog_open).toHaveBeenCalledWith(CameraSnapshotModalComponent, {
             ariaLabelledBy: CAMERA_SNAPSHOT_TITLE_ID,
             data: {
-                camera_snapshot_urls: ['http://feed'],
+                camera_feeds: [{ name: 'Front', url: 'http://feed' }],
                 camera_url: 'http://manage',
                 room_name: 'Alpha Room',
             },

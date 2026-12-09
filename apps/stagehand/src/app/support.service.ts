@@ -5,6 +5,30 @@ import { orThrowPage } from '@placeos/ts-client/compat';
 import { inGroupScope } from './support-groups';
 import { SupportGroupsService } from './support-groups.service';
 
+/** A camera of a system, with the name to show for it */
+export interface CameraFeed {
+    /** Empty for a feed from the older `camera_snapshot_urls` */
+    name: string;
+    url: string;
+}
+
+/**
+ * Camera feeds of a system. Reads `camera_feeds`, or `camera_snapshot_urls`
+ * as unnamed feeds when no entry of `camera_feeds` has a URL.
+ */
+export function cameraFeeds(space: {
+    camera_feeds?: Partial<CameraFeed>[] | null;
+    camera_snapshot_urls?: string[] | null;
+}): CameraFeed[] {
+    const feeds = (space.camera_feeds || [])
+        .filter((feed) => !!feed?.url)
+        .map((feed) => ({ name: (feed.name || '').trim(), url: feed.url! }));
+    if (feeds.length) return feeds;
+    return (space.camera_snapshot_urls || [])
+        .filter((url) => !!url)
+        .map((url) => ({ name: '', url }));
+}
+
 @Injectable({
     providedIn: 'root',
 })
@@ -70,20 +94,13 @@ export class SupportService {
                         s.support_url ||
                         s.camera_url ||
                         s.timetable_url ||
-                        this._camera_snapshot_urls(s).length,
+                        cameraFeeds(s).length,
                 )
                 .map((space) => ({
                     ...space,
-                    camera_snapshot_urls: this._camera_snapshot_urls(space),
+                    camera_feeds: cameraFeeds(space),
                 })),
         );
         this.loading.set(false);
-    }
-
-    private _camera_snapshot_urls(space: {
-        camera_snapshot_url?: string;
-        camera_snapshot_urls?: string[];
-    }): string[] {
-        return space.camera_snapshot_urls?.filter((url) => !!url) || [];
     }
 }
