@@ -95,6 +95,21 @@ describe('ZoneListComponent', () => {
         expect(reload_zones).toHaveBeenCalledTimes(1);
     });
 
+    it('marks video wall zones with their layout', async () => {
+        root_zones.set([
+            { id: 'wall', name: 'Foyer wall', sign_layout: '111\n111' },
+            { id: 'room', name: 'Room' },
+        ]);
+        const element: HTMLElement = (await make(true)).nativeElement;
+        const nodes = element.querySelectorAll('cdk-tree-node');
+
+        const wall = nodes[0].querySelector('video-wall-layout');
+        expect(wall?.querySelectorAll('[cell]').length).toBe(6);
+        expect(nodes[0].getAttribute('aria-label')).toContain('Foyer wall, ');
+        expect(nodes[1].querySelector('video-wall-layout')).toBeNull();
+        expect(nodes[1].getAttribute('aria-label')).toBe('Room');
+    });
+
     it('searches every zone until one is selected, then within it', async () => {
         const component = (await make()).componentInstance;
         expect(component.search_label().key).toBe(

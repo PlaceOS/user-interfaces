@@ -54,6 +54,16 @@ const DISPLAY_REFRESH_MS = 2 * 60 * 1000;
             </div>
             @if (displays().length > 0) {
                 @for (display of displays(); track display.id) {
+                    <!-- The icon tells the status and, for a video wall
+                    display, the wall and its position -->
+                    @let icon_label =
+                        (statusLabel(display)
+                            | translate: { time: lastSeen(display) }) +
+                        (display.sign_sync_zone_id
+                            ? ' · ' +
+                              (wallLabel(display)
+                                  | translate: wallParams(display))
+                            : '');
                     <a
                         #display_item
                         ripple
@@ -70,13 +80,7 @@ const DISPLAY_REFRESH_MS = 2 * 60 * 1000;
                         [attr.aria-current]="
                             selected()?.id === display.id ? 'page' : null
                         "
-                        [attr.aria-describedby]="
-                            'display-status-' +
-                            display.id +
-                            (display.sign_sync_zone_id
-                                ? ' display-wall-' + display.id
-                                : '')
-                        "
+                        [attr.aria-describedby]="'display-status-' + display.id"
                         [attr.aria-label]="
                             'SIGNAGE_MANAGER.OPEN_DISPLAY'
                                 | translate
@@ -91,18 +95,28 @@ const DISPLAY_REFRESH_MS = 2 * 60 * 1000;
                             class="relative shrink-0"
                             role="img"
                             [id]="'display-status-' + display.id"
-                            [appTooltip]="
-                                statusLabel(display)
-                                    | translate: { time: lastSeen(display) }
-                            "
-                            [attr.aria-label]="
-                                statusLabel(display)
-                                    | translate: { time: lastSeen(display) }
-                            "
+                            [appTooltip]="icon_label"
+                            [attr.aria-label]="icon_label"
                         >
-                            <icon class="text-2xl">{{
-                                isOnline(display) ? 'tv' : 'tv_off'
-                            }}</icon>
+                            @if (wallLayout(display.sign_sync_zone_id)) {
+                                <video-wall-layout
+                                    class="h-[30px] w-[30px] align-top"
+                                    [layout]="
+                                        wallLayout(display.sign_sync_zone_id)
+                                    "
+                                    [index]="display.sign_sync_index ?? 0"
+                                    [size]="28"
+                                    [highlight_class]="
+                                        selected()?.id === display.id
+                                            ? 'bg-current'
+                                            : 'bg-primary'
+                                    "
+                                />
+                            } @else {
+                                <icon class="text-2xl">{{
+                                    isOnline(display) ? 'tv' : 'tv_off'
+                                }}</icon>
+                            }
                             <span
                                 class="border-base-100 absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full border-2"
                                 [class.bg-success]="isOnline(display)"
@@ -116,32 +130,6 @@ const DISPLAY_REFRESH_MS = 2 * 60 * 1000;
                                 >
                                     {{ display.display_name || display.name }}
                                 </span>
-                                @if (display.sign_sync_zone_id) {
-                                    <video-wall-layout
-                                        class="ml-auto"
-                                        [id]="'display-wall-' + display.id"
-                                        [layout]="
-                                            wallLayout(
-                                                display.sign_sync_zone_id
-                                            )
-                                        "
-                                        [index]="display.sign_sync_index ?? 0"
-                                        [size]="28"
-                                        [highlight_class]="
-                                            selected()?.id === display.id
-                                                ? 'bg-current'
-                                                : 'bg-primary'
-                                        "
-                                        [label]="
-                                            wallLabel(display)
-                                                | translate: wallParams(display)
-                                        "
-                                        [appTooltip]="
-                                            wallLabel(display)
-                                                | translate: wallParams(display)
-                                        "
-                                    />
-                                }
                             </div>
                             @if (display.description) {
                                 <div
@@ -258,7 +246,7 @@ export class DisplayListComponent {
     }
 
     /** Layout of a video wall, blank until the wall loads */
-    public wallLayout(zone_id: string) {
+    public wallLayout(zone_id: string | null | undefined) {
         return this._video_walls.wall(zone_id)?.sign_layout;
     }
 
