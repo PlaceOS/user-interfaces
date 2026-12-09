@@ -293,6 +293,22 @@ describe('ZonesSectionComponent', () => {
         expect(selected_zone()).toEqual({ id: 'z1' });
     });
 
+    it('shows the layout of a video wall zone', async () => {
+        selected_zone.set({ id: 'wall', sign_layout: '11\n01' });
+        const [component, fixture] = await make(true);
+        fixture.detectChanges();
+        const details = () =>
+            fixture.nativeElement.querySelector('[video-wall-details]');
+
+        expect(component.wall_displays()).toBe(3);
+        expect(details()).not.toBeNull();
+
+        selected_zone.set({ id: 'room' });
+        fixture.detectChanges();
+        expect(component.wall_displays()).toBe(0);
+        expect(details()).toBeNull();
+    });
+
     it('allows managers to edit only signage-tagged zones', async () => {
         can_manage_zones.set(true);
         const [component] = await make();

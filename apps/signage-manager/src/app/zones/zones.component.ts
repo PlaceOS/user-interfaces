@@ -17,6 +17,8 @@ import {
     SectionTab,
     SectionTabsComponent,
 } from '../shared/section-tabs.component';
+import { VideoWallLayoutComponent } from '../shared/video-wall-layout.component';
+import { isVideoWall, videoWallDisplayCount } from '../shared/video-wall.util';
 import { SignageContextService } from '../signage-context.service';
 import { SignageTemplateService } from '../templates/signage-template.service';
 import { SignageZoneService } from './signage-zone.service';
@@ -81,6 +83,48 @@ function parseZoneTab(value: string | null): ZoneTab {
                                         </div>
                                     }
                                 </div>
+                                @if (wall_displays()) {
+                                    @let wall_count =
+                                        'SIGNAGE_MANAGER.VIDEO_WALL_DISPLAY_COUNT'
+                                            | translate
+                                                : { count: wall_displays() };
+                                    <!-- Only the layout shows on small screens, as the
+                                    header has little room -->
+                                    <div
+                                        video-wall-details
+                                        class="border-base-300 flex items-center gap-3 rounded-lg border px-3 py-1.5"
+                                    >
+                                        <video-wall-layout
+                                            [layout]="
+                                                selected_zone().sign_layout
+                                            "
+                                            [size]="48"
+                                            [label]="
+                                                'SIGNAGE_MANAGER.ZONE_VIDEO_WALL_LABEL'
+                                                    | translate
+                                                        : {
+                                                              count: wall_displays(),
+                                                          }
+                                            "
+                                        />
+                                        <div
+                                            class="hidden min-w-0 text-sm sm:block"
+                                            aria-hidden="true"
+                                        >
+                                            <div class="font-medium">
+                                                {{
+                                                    'SIGNAGE_MANAGER.VIDEO_WALL'
+                                                        | translate
+                                                }}
+                                            </div>
+                                            <div
+                                                class="text-base-content/70 text-xs"
+                                            >
+                                                {{ wall_count }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
                                 @if (can_manage_selected_zone()) {
                                     <button
                                         icon
@@ -145,6 +189,7 @@ function parseZoneTab(value: string | null): ZoneTab {
         ZoneListComponent,
         ZoneContentComponent,
         SectionTabsComponent,
+        VideoWallLayoutComponent,
         TooltipDirective,
         IconComponent,
         TranslatePipe,
@@ -169,6 +214,11 @@ export class ZonesSectionComponent {
     });
     public readonly view_tab = this._view_tab.active;
     public readonly selected_zone = this._zone_service.selected_zone;
+    /** Number of displays when the zone is a video wall, otherwise 0 */
+    public readonly wall_displays = computed(() => {
+        const zone = this.selected_zone();
+        return isVideoWall(zone) ? videoWallDisplayCount(zone?.sign_layout) : 0;
+    });
     public readonly can_manage_selected_zone = computed(() => {
         const zone = this.selected_zone();
         return (

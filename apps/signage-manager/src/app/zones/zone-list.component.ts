@@ -18,6 +18,8 @@ import {
     TranslatePipe,
 } from '@placeos/components';
 import { type Zone } from '@placeos/ts-client';
+import { VideoWallLayoutComponent } from '../shared/video-wall-layout.component';
+import { isVideoWall, videoWallDisplayCount } from '../shared/video-wall.util';
 import { zoneSearchLabel } from '../shared/zone-select-tree.component';
 import { SignageZoneService } from './signage-zone.service';
 
@@ -32,6 +34,8 @@ interface ZoneTreeNode {
 
 interface FlatZoneTreeNode extends ZoneTreeNode {
     level: number;
+    /** Number of displays when the zone is a video wall, otherwise 0 */
+    wall_displays: number;
 }
 
 @Component({
@@ -79,7 +83,13 @@ interface FlatZoneTreeNode extends ZoneTreeNode {
                         (activation)="openZone(node.zone)"
                         [attr.aria-selected]="selected()?.id === node.zone.id"
                         [attr.aria-label]="
-                            node.zone.display_name || node.zone.name
+                            node.wall_displays
+                                ? (node.zone.display_name || node.zone.name) +
+                                  ', ' +
+                                  ('SIGNAGE_MANAGER.ZONE_VIDEO_WALL_LABEL'
+                                      | translate
+                                          : { count: node.wall_displays })
+                                : node.zone.display_name || node.zone.name
                         "
                         class="motion-fade-in border-base-300 bg-base-200/30 relative flex min-h-0 items-center gap-2 border-b pr-2"
                         [class.bg-primary]="selected()?.id === node.zone.id"
@@ -153,6 +163,29 @@ interface FlatZoneTreeNode extends ZoneTreeNode {
                                                 node.zone.name
                                         }}
                                     </div>
+                                    @if (node.wall_displays) {
+                                        @let wall_label =
+                                            'SIGNAGE_MANAGER.ZONE_VIDEO_WALL_LABEL'
+                                                | translate
+                                                    : {
+                                                          count: node.wall_displays,
+                                                      };
+                                        <span
+                                            video-wall-badge
+                                            class="flex shrink-0 items-center gap-1.5 rounded-full bg-current/10 px-2 py-0.5 text-xs"
+                                            [appTooltip]="wall_label"
+                                        >
+                                            <video-wall-layout
+                                                [layout]="node.zone.sign_layout"
+                                                [size]="24"
+                                                [label]="wall_label"
+                                            />
+                                            <span aria-hidden="true">{{
+                                                'SIGNAGE_MANAGER.VIDEO_WALL'
+                                                    | translate
+                                            }}</span>
+                                        </span>
+                                    }
                                     @if (childCount(node) > 0) {
                                         <span
                                             class="bg-base-200/70 rounded-full px-2 py-0.5 text-xs"
@@ -252,6 +285,7 @@ interface FlatZoneTreeNode extends ZoneTreeNode {
         TooltipDirective,
         CdkTreeModule,
         IconComponent,
+        VideoWallLayoutComponent,
         LoadErrorComponent,
         TranslatePipe,
     ],
@@ -696,7 +730,13 @@ export class ZoneListComponent {
         level: number,
         flat_nodes: FlatZoneTreeNode[],
     ) {
-        flat_nodes.push({ ...node, level });
+        flat_nodes.push({
+            ...node,
+            level,
+            wall_displays: isVideoWall(node.zone)
+                ? videoWallDisplayCount(node.zone.sign_layout)
+                : 0,
+        });
         if (!this.isExpanded(node)) return;
         for (const child of node.children) {
             this.flattenNode(child, level + 1, flat_nodes);

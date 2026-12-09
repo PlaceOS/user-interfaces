@@ -4,6 +4,7 @@ import { provideRouter } from '@angular/router';
 import { DisplayListComponent } from '../../app/displays/display-list.component';
 import { signageDisplay } from '../../app/displays/signage-display';
 import { SignageDisplayService } from '../../app/displays/signage-display.service';
+import { SignageVideoWallService } from '../../app/zones/signage-video-wall.service';
 
 describe('DisplayListComponent', () => {
     const display_search_term = signal('');
@@ -27,14 +28,18 @@ describe('DisplayListComponent', () => {
         refreshDisplays: refresh_displays,
     };
 
-    function make() {
+    function makeFixture() {
         TestBed.configureTestingModule({
             providers: [
                 provideRouter([]),
                 { provide: SignageDisplayService, useValue: display_stub },
             ],
         });
-        return TestBed.createComponent(DisplayListComponent).componentInstance;
+        return TestBed.createComponent(DisplayListComponent);
+    }
+
+    function make() {
+        return makeFixture().componentInstance;
     }
 
     afterEach(() => vi.useRealTimers());
@@ -49,6 +54,43 @@ describe('DisplayListComponent', () => {
         selected_display.set(null);
         displays_has_more.set(false);
         displays_loading.set(false);
+    });
+
+    it('shows a video wall display as its place in the wall', () => {
+        TestBed.overrideProvider(SignageVideoWallService, {
+            useValue: {
+                load: vi.fn(),
+                wall: (id: string) =>
+                    id === 'wall-1'
+                        ? { id, name: 'Foyer', sign_layout: '111\n111' }
+                        : undefined,
+            },
+        });
+        filtered_displays.set([
+            signageDisplay({
+                id: 'd1',
+                name: 'Left',
+                sign_sync_zone_id: 'wall-1',
+                sign_sync_index: 2,
+            }),
+            signageDisplay({ id: 'd2', name: 'Lobby' }),
+        ]);
+        const fixture = makeFixture();
+        fixture.detectChanges();
+        const [wall, lobby] = fixture.nativeElement.querySelectorAll(
+            '[id^="display-status-"]',
+        ) as NodeListOf<HTMLElement>;
+        const cells = [...wall.querySelectorAll('[cell]')];
+
+        expect(
+            fixture.nativeElement.querySelectorAll('video-wall-layout').length,
+        ).toBe(1);
+        expect(wall.querySelector('icon')).toBeNull();
+        expect(cells.findIndex((cell) => cell.hasAttribute('highlight'))).toBe(
+            2,
+        );
+        expect(wall.getAttribute('aria-label')).toContain('Foyer');
+        expect(lobby.querySelector('icon')?.textContent).toContain('tv');
     });
 
     it('reports a display offline when its player has not checked in recently', () => {

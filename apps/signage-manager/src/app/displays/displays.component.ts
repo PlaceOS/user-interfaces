@@ -70,9 +70,22 @@ function parseDisplayTab(value: string | null): DisplayTab {
                                 >
                                     <icon>arrow_back</icon>
                                 </button>
-                                <icon class="shrink-0 text-2xl opacity-60"
-                                    >tv</icon
-                                >
+                                @if (selected_wall()) {
+                                    <!-- The place of the display in its video wall -->
+                                    <video-wall-layout
+                                        header-wall-icon
+                                        [layout]="selected_wall()?.sign_layout"
+                                        [index]="
+                                            selected_display()
+                                                .sign_sync_index ?? 0
+                                        "
+                                        [size]="24"
+                                    />
+                                } @else {
+                                    <icon class="shrink-0 text-2xl opacity-60"
+                                        >tv</icon
+                                    >
+                                }
                                 <div class="min-w-0 flex-1 py-2">
                                     <h4 class="truncate text-lg font-medium">
                                         {{

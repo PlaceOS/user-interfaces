@@ -11,6 +11,7 @@ import { SignagePlaylistService } from '../../app/playlists/signage-playlist.ser
 import { SectionTabsComponent } from '../../app/shared/section-tabs.component';
 import { SignageContextService } from '../../app/signage-context.service';
 import { signageSystem } from '../../app/signage-models';
+import { SignageVideoWallService } from '../../app/zones/signage-video-wall.service';
 
 vi.mock('@placeos/ts-client', { spy: true });
 
@@ -126,6 +127,31 @@ describe('DisplaysSectionComponent', () => {
         for (const tab of ['templates', 'playlists', 'zones']) {
             expect(badge(tab)?.textContent?.trim()).toBe('0');
         }
+    });
+
+    it('shows the place of a video wall display in the header', async () => {
+        const wall = { id: 'wall-1', name: 'Foyer', sign_layout: '11\n11' };
+        TestBed.overrideProvider(SignageVideoWallService, {
+            useValue: {
+                load: vi.fn(),
+                wall: (id: string) => (id === wall.id ? wall : undefined),
+            },
+        });
+        selected_display.set({
+            id: 'd1',
+            sign_sync_zone_id: 'wall-1',
+            sign_sync_index: 1,
+        });
+        const [, fixture] = await make(true);
+        fixture.detectChanges();
+        const icon = () =>
+            fixture.nativeElement.querySelector('[header-wall-icon]');
+
+        expect(icon()).not.toBeNull();
+
+        selected_display.set({ id: 'd2' });
+        fixture.detectChanges();
+        expect(icon()).toBeNull();
     });
 
     it('counts the template mappings of the selected display', async () => {
