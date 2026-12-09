@@ -1,0 +1,4 @@
+import{oi as we,w as D,wr as ot}from"./chunk-DP8lAzyV.js";import{xr as wn}from"./chunk-BKQv4wfs.js";function m(){let t=ot(wn(Date.now()).valueOf()),o,n=()=>{let i=6e4-Date.now()%6e4+50;o=setTimeout(()=>{t.set(wn(Date.now()).valueOf()),n()},i)};return n(),D(we).onDestroy(()=>clearTimeout(o)),t.asReadonly()}export{m as t};
+;!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="b700eb42-5610-5fc4-9784-6ea2e5ab9a12")}catch(e){}}();
+//# debugId=b700eb42-5610-5fc4-9784-6ea2e5ab9a12
+//# sourceMappingURL=chunk-bYReoWL8.js.map
