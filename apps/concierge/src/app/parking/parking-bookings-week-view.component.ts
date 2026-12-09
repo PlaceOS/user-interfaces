@@ -1,7 +1,6 @@
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { CommonModule, DatePipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
-import { ParkingSpacePipe } from '@placeos/assets';
 import {
     AsyncHandler,
     Booking,
@@ -140,16 +139,14 @@ import {
                                         }}
                                     }
                                 </div>
-                                @let bay_name =
-                                    booking.asset_id | parkingSpace | async;
                                 @if (
-                                    bay_name &&
+                                    booking.asset_id &&
                                     !isRequest(booking) &&
                                     !hide_bay_number_column()
                                 ) {
                                     <div class="mt-0.5 opacity-70">
                                         {{
-                                            bay_name?.identifier ||
+                                            bayNumber(booking) ||
                                                 booking.asset_id
                                         }}
                                     </div>
@@ -448,7 +445,6 @@ import {
         TooltipDirective,
         IconComponent,
         TranslatePipe,
-        ParkingSpacePipe,
     ],
 })
 export class ParkingBookingsWeekViewComponent extends AsyncHandler {
@@ -512,6 +508,8 @@ export class ParkingBookingsWeekViewComponent extends AsyncHandler {
     public readonly removeBooking = (e: Booking) =>
         this._state.removeBooking(e);
     public readonly isRequest = (e: Booking) => this._state.isRequest(e);
+    /** Bay identifier of the booked parking space, if it is loaded */
+    public readonly bayNumber = (e: Booking) => this._state.bayNumber(e);
     public readonly canApproveBooking = (e: Booking) =>
         this._state.canApproveBooking(e);
     public readonly isStatusActionDisabled = (e: Booking) =>
