@@ -36,6 +36,7 @@ import { storedSignal } from '../shared/stored-signal';
 import { SignageContextService } from '../signage-context.service';
 import { playlistItemSchedule } from '../signage-models';
 import {
+    isMediaExpired,
     playlistLoopDuration,
     playlistNextPlayTime,
     playlistScheduleExpiryTooltip,
@@ -117,6 +118,10 @@ const NEXT_PLAY_SORT_STORAGE_KEY = 'PlaceOS.SIGNAGE:playlist-next-play-sort:v1';
                                 [class.hover:bg-base-200]="
                                     !isItemSelected(item, $index)
                                 "
+                                [class.expired-item]="
+                                    isExpired(item) &&
+                                    !isItemSelected(item, $index)
+                                "
                                 [class.ring-2]="isBulkItemSelected($index)"
                                 [class.ring-primary]="
                                     isBulkItemSelected($index)
@@ -142,6 +147,7 @@ const NEXT_PLAY_SORT_STORAGE_KEY = 'PlaceOS.SIGNAGE:playlist-next-play-sort:v1';
                                     [item]="item"
                                     [cover]="true"
                                     class="bg-base-300 h-12 w-16 shrink-0 overflow-hidden rounded"
+                                    [class.opacity-60]="isExpired(item)"
                                 />
                                 <button
                                     #item_row
@@ -188,6 +194,17 @@ const NEXT_PLAY_SORT_STORAGE_KEY = 'PlaceOS.SIGNAGE:playlist-next-play-sort:v1';
                                         >
                                             {{ item.media_type }}
                                         </span>
+                                        @if (isExpired(item)) {
+                                            <span
+                                                expired-badge
+                                                class="bg-error text-error-content rounded px-1.5 py-0.5 text-[10px] font-bold"
+                                            >
+                                                {{
+                                                    'SIGNAGE_MANAGER.EXPIRED'
+                                                        | translate
+                                                }}
+                                            </span>
+                                        }
                                         @if (item.play_time) {
                                             <span
                                                 class="font-mono text-[10px] opacity-60"
@@ -368,6 +385,10 @@ const NEXT_PLAY_SORT_STORAGE_KEY = 'PlaceOS.SIGNAGE:playlist-next-play-sort:v1';
                                 [class.hover:bg-base-200]="
                                     !isItemSelected(item, row.index)
                                 "
+                                [class.expired-item]="
+                                    isExpired(item) &&
+                                    !isItemSelected(item, row.index)
+                                "
                                 [class.ring-2]="isBulkItemSelected(row.index)"
                                 [class.ring-primary]="
                                     isBulkItemSelected(row.index)
@@ -391,6 +412,7 @@ const NEXT_PLAY_SORT_STORAGE_KEY = 'PlaceOS.SIGNAGE:playlist-next-play-sort:v1';
                                         [item]="item"
                                         [cover]="true"
                                         class="bg-base-300 h-12 w-16 shrink-0 overflow-hidden rounded"
+                                        [class.opacity-60]="isExpired(item)"
                                     />
                                     <button
                                         type="button"
@@ -438,6 +460,17 @@ const NEXT_PLAY_SORT_STORAGE_KEY = 'PlaceOS.SIGNAGE:playlist-next-play-sort:v1';
                                             >
                                                 {{ item.media_type }}
                                             </span>
+                                            @if (isExpired(item)) {
+                                                <span
+                                                    expired-badge
+                                                    class="bg-error text-error-content rounded px-1.5 py-0.5 text-[10px] font-bold"
+                                                >
+                                                    {{
+                                                        'SIGNAGE_MANAGER.EXPIRED'
+                                                            | translate
+                                                    }}
+                                                </span>
+                                            }
                                             @if (item.play_time) {
                                                 <span
                                                     class="font-mono text-[10px] opacity-60"
@@ -730,6 +763,21 @@ const NEXT_PLAY_SORT_STORAGE_KEY = 'PlaceOS.SIGNAGE:playlist-next-play-sort:v1';
             .cdk-drag-placeholder {
                 opacity: 0.3;
             }
+
+            /* Soft red tint on items that players skip, as their media expired.
+             * An image layer, so it sits over the background colour that the
+             * row and its hover state set. */
+            .expired-item {
+                --expired-tint: color-mix(
+                    in srgb,
+                    var(--error) 10%,
+                    transparent
+                );
+                background-image: linear-gradient(
+                    var(--expired-tint),
+                    var(--expired-tint)
+                );
+            }
         `,
     ],
     imports: [
@@ -868,6 +916,11 @@ export class PlaylistItemsComponent {
     public selectItem(item: PlaylistItem, index: number) {
         this._playlist_service.selected_playlist_item.set(item);
         this._playlist_service.selected_playlist_item_index.set(index);
+    }
+
+    /** Whether the item is past its end date, so players skip it */
+    public isExpired(item: PlaylistItem) {
+        return isMediaExpired(item);
     }
 
     public isItemSelected(item: PlaylistItem, index: number) {

@@ -880,6 +880,39 @@ describe('SignageMediaService', () => {
         expect(service.media()[0].name).toBe('New name');
     });
 
+    it('loads the open playlist again when it holds the edited media', async () => {
+        const media = signageMedia({ id: 'media-1', name: 'Clip' });
+        (playlist_media.update as any).mockResolvedValue(
+            mockReply(signageMedia({ id: 'media-1', valid_until: 1 })),
+        );
+        dialog.open.mockImplementation((_component, config) => ({
+            closed: {
+                subscribe: (handler: (value?: unknown) => void) => {
+                    Promise.resolve()
+                        .then(() => config.data.onEdit(media.id, {}))
+                        .then(() => handler(undefined));
+                    return { unsubscribe: vi.fn() };
+                },
+            },
+        }));
+        const service = createService();
+        const playlists = TestBed.inject(SignagePlaylistService);
+        const open_items = signal([media]);
+        Object.defineProperty(playlists, 'playlist_media_items', {
+            value: open_items,
+        });
+        const reload = vi
+            .spyOn(playlists, 'reloadPlaylistMedia')
+            .mockImplementation(() => undefined);
+
+        await service.editMedia(media);
+        expect(reload).toHaveBeenCalledTimes(1);
+
+        open_items.set([signageMedia({ id: 'other' })]);
+        await service.editMedia(media);
+        expect(reload).toHaveBeenCalledTimes(1);
+    });
+
     describe('a single file upload', () => {
         const metadata = {
             is_landscape: true,

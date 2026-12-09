@@ -28,7 +28,10 @@ import { IntersectDirective } from '../shared/intersect.directive';
 import { mediaTypeLabel } from '../shared/media-labels.util';
 import { MediaThumbnailComponent } from '../shared/media-thumbnail.component';
 import { SignageContextService } from '../signage-context.service';
-import { playlistMediaThumbnailUrl } from '../signage-playlist.util';
+import {
+    isMediaExpired,
+    playlistMediaThumbnailUrl,
+} from '../signage-playlist.util';
 import { MediaSharedGroupsComponent } from './media-shared-groups.component';
 import {
     clampMasonryAspectRatio,
@@ -1277,7 +1280,7 @@ export class MediaListComponent {
     }
 
     public isExpired(item: PlaylistItem): boolean {
-        return !!item.valid_until && item.valid_until * 1000 < Date.now();
+        return isMediaExpired(item);
     }
 
     public typeLabelKey(item: PlaylistItem): string {

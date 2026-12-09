@@ -1034,6 +1034,15 @@ export class SignageMediaService {
         );
         this._syncFolderList([updated_media]);
         this._media_tags.reload();
+        // The open playlist keeps its own copy of the media, so a change such
+        // as a new end date shows only after it loads again
+        if (
+            this._playlist_service
+                .playlist_media_items()
+                .some((item) => item.id === id)
+        ) {
+            this._playlist_service.reloadPlaylistMedia();
+        }
         return updated_media;
     }
 
