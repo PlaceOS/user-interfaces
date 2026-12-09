@@ -1,7 +1,7 @@
 {
   "version": 3,
   "sources": ["playlist-items.component.ts"],
-  "sourcesContent": ["\n            :host {\n                display: flex;\n                flex-direction: column;\n                height: 100%;\n            }\n\n            ::ng-deep .cdk-drag-preview {\n                opacity: 0.6;\n            }\n\n            .cdk-drag-placeholder {\n                opacity: 0.3;\n            }\n        "],
-  "mappings": "AACY,MACI,QAAA,KACA,eAAA,OACA,OAAA,IACJ,CAEA,UAAA,CAAA,iBACI,QAAA,EACJ,CAEA,CAAA,qBACI,QAAA,EACJ",
+  "sourcesContent": ["\n            :host {\n                display: flex;\n                flex-direction: column;\n                height: 100%;\n            }\n\n            ::ng-deep .cdk-drag-preview {\n                opacity: 0.6;\n            }\n\n            .cdk-drag-placeholder {\n                opacity: 0.3;\n            }\n\n            /* Soft red tint on items that players skip, as their media expired.\n             * An image layer, so it sits over the background colour that the\n             * row and its hover state set. */\n            .expired-item {\n                --expired-tint: color-mix(\n                    in srgb,\n                    var(--error) 10%,\n                    transparent\n                );\n                background-image: linear-gradient(\n                    var(--expired-tint),\n                    var(--expired-tint)\n                );\n            }\n        "],
+  "mappings": "AACY,MACI,QAAA,KACA,eAAA,OACA,OAAA,IACJ,CAEA,UAAA,CAAA,iBACI,QAAA,EACJ,CAEA,CAAA,qBACI,QAAA,EACJ,CAKA,CAAA,aACI,gBAAA,oDAKA,iBAAA,wDAIJ",
   "names": []
 }
