@@ -66,6 +66,8 @@ enum TOOLTIP {
         <div
             class="hidden flex-1 items-center justify-end space-x-2 p-4 sm:flex"
         >
+            <!-- Extra actions of a page, before the room actions. Wide screens only. -->
+            <ng-content />
             @for (item of action_list(); track item.id) {
                 @if (item.show) {
                     <div

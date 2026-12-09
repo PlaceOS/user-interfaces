@@ -36,6 +36,7 @@ import {
 import { HelpModalComponent } from './ui/help-modal.component';
 import { SelectMeetingModalComponent } from './ui/select-meeting-modal.component';
 import { SourceSelectModalComponent } from './ui/source-select-modal.component';
+import { VideoWall } from './video-wall/video-wall';
 
 export interface EnvironmentSource {
     name: string;
@@ -260,6 +261,23 @@ export class ControlStateService extends AsyncHandler {
                 (!_.id || (available || []).includes(_.id)),
         );
     });
+    /**
+     * Every bound output, hidden ones too. A video wall window can be an
+     * output that the display list hides.
+     */
+    public readonly output_data = this._output_data.asReadonly();
+    /** Video walls of the room, for the video wall page */
+    public readonly video_walls = this._systemBinding<VideoWall[]>(
+        'videowalls',
+        'System',
+        [],
+    );
+    /**
+     * Output that the room audio follows on a video wall. Undefined when the
+     * room cannot pick the audio of one window.
+     */
+    public readonly audio_following =
+        this._systemBinding<string>('audio_following');
     private readonly _help = this._systemBinding<HashMap>('help');
     /** List of help items */
     public readonly help_items = computed(() => {
@@ -416,6 +434,16 @@ export class ControlStateService extends AsyncHandler {
         if (!output || data?.source === input) return;
         await this.setRoute(input, output);
         if (clear) this._active_output.set('');
+    }
+
+    /** Change the layout of a video wall to one of its presets */
+    public setWallLayout(preset: string, wall_index: number) {
+        return this._command('videowall_layout', [preset, wall_index]);
+    }
+
+    /** Play the room audio from the source of an output */
+    public followAudio(output: string) {
+        return this._command('follow_audio_from', [output]);
     }
 
     public setSelectedInput(input: string) {

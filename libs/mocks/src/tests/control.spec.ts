@@ -71,4 +71,15 @@ describe('mock room control module', () => {
         expect(mod.lighting_scene).toBe('Meeting');
         expect(mod['lights/light1']).toMatchObject({ state: 'Meeting' });
     });
+
+    it('should change the windows of a video wall to a preset', () => {
+        const mod = room();
+        mod.$videowall_layout('single', 0);
+        expect(Object.keys(mod.videowalls[0].windows)).toEqual(['Wall1']);
+
+        const walls = mod.videowalls;
+        mod.$videowall_layout('unknown', 0);
+        mod.$videowall_layout('quad', 5);
+        expect(mod.videowalls).toBe(walls);
+    });
 });

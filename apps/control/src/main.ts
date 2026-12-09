@@ -60,6 +60,14 @@ const routes: Routes = [
         canActivate: [AuthorisedUserGuard],
     },
     {
+        path: 'video-wall/:system',
+        loadComponent: () =>
+            import('./app/video-wall/video-wall-view.component').then(
+                (m) => m.ControlVideoWallViewComponent,
+            ),
+        canActivate: [AuthorisedUserGuard],
+    },
+    {
         path: 'panel/:system/call',
         loadComponent: () =>
             import('./app/video-call/video-call-view.component').then(
