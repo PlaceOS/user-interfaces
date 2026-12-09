@@ -16,6 +16,15 @@ import {
 import { type Zone } from '@placeos/ts-client';
 import { type QueryResponse } from '../shared/paged-list';
 import { byDisplayName, PagedSearch } from '../shared/paged-search';
+import { VideoWallLayoutComponent } from '../shared/video-wall-layout.component';
+import {
+    normaliseVideoWallLayout,
+    resizeVideoWallCells,
+    VIDEO_WALL_MAX_DIMENSION,
+    videoWallCells,
+    videoWallGrid,
+    videoWallLayout,
+} from '../shared/video-wall.util';
 import { ZoneSelectTreeComponent } from '../shared/zone-select-tree.component';
 import { signageZone } from '../signage-models';
 
@@ -38,7 +47,12 @@ export interface ZoneEditFormModel {
     display_name: string;
     description: string;
     parent_id: string;
+    /** Video wall layout, empty when the zone is not a video wall */
+    sign_layout: string;
 }
+
+/** Layout of a new video wall: two rows of two displays */
+const NEW_VIDEO_WALL_LAYOUT = '11\n11';
 
 @Component({
     selector: 'zone-edit-modal',
@@ -138,6 +152,82 @@ export interface ZoneEditFormModel {
                         </div>
                     }
                 </section>
+                <section video-wall-designer>
+                    <label class="flex items-center gap-2 font-medium">
+                        <input
+                            type="checkbox"
+                            role="switch"
+                            [checked]="is_video_wall()"
+                            (change)="setVideoWall($any($event.target).checked)"
+                        />
+                        {{ 'SIGNAGE_MANAGER.VIDEO_WALL' | translate }}
+                    </label>
+                    <p class="mt-1 text-sm opacity-70">
+                        {{ 'SIGNAGE_MANAGER.ZONE_VIDEO_WALL_HINT' | translate }}
+                    </p>
+                    @if (is_video_wall()) {
+                        <div class="mt-3 flex flex-wrap items-end gap-4">
+                            <div>
+                                <label for="signage-zone-wall-rows">{{
+                                    'SIGNAGE_MANAGER.VIDEO_WALL_ROWS'
+                                        | translate
+                                }}</label>
+                                <app-form-field class="no-subscript w-28">
+                                    <input
+                                        id="signage-zone-wall-rows"
+                                        type="number"
+                                        min="1"
+                                        [max]="max_dimension"
+                                        [value]="grid().rows"
+                                        (change)="setSize($event, 'rows')"
+                                    />
+                                </app-form-field>
+                            </div>
+                            <div>
+                                <label for="signage-zone-wall-columns">{{
+                                    'SIGNAGE_MANAGER.VIDEO_WALL_COLUMNS'
+                                        | translate
+                                }}</label>
+                                <app-form-field class="no-subscript w-28">
+                                    <input
+                                        id="signage-zone-wall-columns"
+                                        type="number"
+                                        min="1"
+                                        [max]="max_dimension"
+                                        [value]="grid().columns"
+                                        (change)="setSize($event, 'columns')"
+                                    />
+                                </app-form-field>
+                            </div>
+                            <div class="pb-2 text-sm opacity-70" role="status">
+                                {{
+                                    'SIGNAGE_MANAGER.VIDEO_WALL_DISPLAY_COUNT'
+                                        | translate: { count: grid().displays }
+                                }}
+                            </div>
+                        </div>
+                        <p class="mt-3 mb-2 text-sm opacity-70">
+                            {{
+                                'SIGNAGE_MANAGER.VIDEO_WALL_DESIGNER_HINT'
+                                    | translate
+                            }}
+                        </p>
+                        <div
+                            class="border-base-300 flex justify-center rounded-lg border p-4"
+                        >
+                            <video-wall-layout
+                                mode="edit"
+                                [layout]="model().sign_layout"
+                                (layoutChange)="setLayout($event)"
+                                [size]="320"
+                                [label]="
+                                    'SIGNAGE_MANAGER.VIDEO_WALL_LAYOUT'
+                                        | translate
+                                "
+                            />
+                        </div>
+                    }
+                </section>
             </form>
         </fullscreen-modal-shell>
     `,
@@ -146,6 +236,7 @@ export interface ZoneEditFormModel {
         FormFieldComponent,
         FullscreenModalShellComponent,
         TranslatePipe,
+        VideoWallLayoutComponent,
         ZoneSelectTreeComponent,
     ],
 })
@@ -167,7 +258,13 @@ export class ZoneEditModalComponent {
         display_name: this.zone.display_name || '',
         description: this.zone.description || '',
         parent_id: this.zone.parent_id || this._data.default_parent_id || '',
+        sign_layout: normaliseVideoWallLayout(this.zone.sign_layout),
     });
+    public readonly max_dimension = VIDEO_WALL_MAX_DIMENSION;
+    public readonly is_video_wall = computed(() => !!this.model().sign_layout);
+    public readonly grid = computed(() =>
+        videoWallGrid(this.model().sign_layout),
+    );
     public readonly form = form(this.model, (path) => {
         required(path.name);
         required(path.parent_id);
@@ -196,6 +293,45 @@ export class ZoneEditModalComponent {
     public selectParent(zone: Zone) {
         this.selected_parent.set(zone);
         this.model.update((model) => ({ ...model, parent_id: zone.id }));
+    }
+
+    /** Make the zone a video wall, or a single display */
+    public setVideoWall(enabled: boolean) {
+        this.setLayout(
+            enabled
+                ? normaliseVideoWallLayout(this.zone.sign_layout) ||
+                      NEW_VIDEO_WALL_LAYOUT
+                : '',
+        );
+    }
+
+    public setLayout(sign_layout: string | null | undefined) {
+        this.model.update((model) => ({
+            ...model,
+            sign_layout: sign_layout || '',
+        }));
+    }
+
+    /** Change the rows and columns of the wall, keeping the cells that fit */
+    public resize(rows: number, columns: number) {
+        const cells = resizeVideoWallCells(
+            videoWallCells(this.model().sign_layout),
+            rows,
+            columns,
+        );
+        // A wall keeps at least one display
+        if (!cells.some((row) => row.includes(true))) cells[0][0] = true;
+        this.setLayout(videoWallLayout(cells));
+    }
+
+    /** Resize from a size input, and show the size that the wall took */
+    public setSize(event: Event, axis: 'rows' | 'columns') {
+        const input = event.target as HTMLInputElement;
+        const value = Number(input.value);
+        const { rows, columns } = this.grid();
+        if (axis === 'rows') this.resize(value, columns);
+        else this.resize(rows, value);
+        input.value = `${this.grid()[axis]}`;
     }
 
     public async saveZone() {

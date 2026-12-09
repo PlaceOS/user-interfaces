@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, effect, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { settingSignal } from '@placeos/common';
 import {
@@ -12,8 +12,11 @@ import {
     SectionTab,
     SectionTabsComponent,
 } from '../shared/section-tabs.component';
+import { VideoWallLayoutComponent } from '../shared/video-wall-layout.component';
+import { videoWallDisplayCount } from '../shared/video-wall.util';
 import { SignageContextService } from '../signage-context.service';
 import { signagePlayerUrl } from '../signage-url.util';
+import { SignageVideoWallService } from '../zones/signage-video-wall.service';
 import { DisplayContentComponent } from './display-content.component';
 import { DisplayHeaderComponent } from './display-header.component';
 import { DisplayListComponent } from './display-list.component';
@@ -90,6 +93,58 @@ function parseDisplayTab(value: string | null): DisplayTab {
                                         {{ selected_display().orientation }}
                                     </div>
                                 </div>
+                                @if (selected_display().sign_sync_zone_id) {
+                                    <div
+                                        video-wall-details
+                                        class="border-base-300 hidden items-center gap-3 rounded-lg border px-3 py-1.5 sm:flex"
+                                    >
+                                        <video-wall-layout
+                                            [layout]="
+                                                selected_wall()?.sign_layout
+                                            "
+                                            [index]="
+                                                selected_display()
+                                                    .sign_sync_index ?? 0
+                                            "
+                                            [size]="48"
+                                            [label]="
+                                                'SIGNAGE_MANAGER.VIDEO_WALL_LAYOUT'
+                                                    | translate
+                                            "
+                                        />
+                                        <div class="min-w-0 text-sm">
+                                            <div
+                                                class="text-base-content/60 text-xs"
+                                            >
+                                                {{
+                                                    'SIGNAGE_MANAGER.VIDEO_WALL'
+                                                        | translate
+                                                }}
+                                            </div>
+                                            <div class="truncate font-medium">
+                                                {{ selected_wall_name() }}
+                                            </div>
+                                            @if (selected_wall()) {
+                                                <div
+                                                    class="text-base-content/70 text-xs"
+                                                >
+                                                    {{
+                                                        'SIGNAGE_MANAGER.VIDEO_WALL_POSITION'
+                                                            | translate
+                                                                : {
+                                                                      position:
+                                                                          (selected_display()
+                                                                              .sign_sync_index ??
+                                                                              0) +
+                                                                          1,
+                                                                      count: selected_wall_count(),
+                                                                  }
+                                                    }}
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                }
                                 @if (can_update()) {
                                     <button
                                         icon
@@ -176,9 +231,11 @@ function parseDisplayTab(value: string | null): DisplayTab {
         TooltipDirective,
         IconComponent,
         TranslatePipe,
+        VideoWallLayoutComponent,
     ],
 })
 export class DisplaysSectionComponent {
+    private readonly _video_walls = inject(SignageVideoWallService);
     private readonly _context = inject(SignageContextService);
     private readonly _display_service = inject(SignageDisplayService);
     private readonly _playlist_service = inject(SignagePlaylistService);
@@ -199,6 +256,22 @@ export class DisplaysSectionComponent {
     public readonly view_tab = this._view_tab.active;
     public readonly selected_display = this._display_service.selected_display;
     public readonly can_update = this._context.can_update;
+    /** Video wall of the selected display, once it loads */
+    public readonly selected_wall = computed(() =>
+        this._video_walls.wall(this.selected_display()?.sign_sync_zone_id),
+    );
+    public readonly selected_wall_name = computed(() => {
+        const wall = this.selected_wall();
+        return (
+            wall?.display_name ||
+            wall?.name ||
+            this.selected_display()?.sign_sync_zone_id ||
+            ''
+        );
+    });
+    public readonly selected_wall_count = computed(() =>
+        videoWallDisplayCount(this.selected_wall()?.sign_layout),
+    );
     public readonly can_delete_displays = this._context.can_delete_displays;
 
     public readonly template_count_loading =
@@ -259,6 +332,11 @@ export class DisplaysSectionComponent {
     });
 
     constructor() {
+        effect(() =>
+            this._video_walls.load([
+                this.selected_display()?.sign_sync_zone_id,
+            ]),
+        );
         selectRoutedItem({
             id: this.id,
             list: this._display_service.displays,

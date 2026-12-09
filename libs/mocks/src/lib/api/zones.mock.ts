@@ -110,6 +110,15 @@ export function registerMockZones() {
                     parent_ids.includes(zone.parent_id),
                 );
             }
+            // `true` lists the zones with a video wall layout, `false` the rest
+            const video_wall = request.query_params?.video_wall;
+            if (video_wall === 'true' || video_wall === 'false') {
+                zones = zones.filter(
+                    (zone) =>
+                        !!`${zone.sign_layout || ''}`.trim() ===
+                        (video_wall === 'true'),
+                );
+            }
             return zones;
         },
     });

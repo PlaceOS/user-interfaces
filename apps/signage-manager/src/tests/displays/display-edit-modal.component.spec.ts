@@ -13,6 +13,7 @@ describe('DisplayEditModalComponent', () => {
     const roots = signal<Zone[]>([]);
     const zones = signal<Zone[]>([]);
     const query_zones = vi.fn();
+    const query_video_walls = vi.fn();
     const on_add = vi.fn();
     const on_edit = vi.fn();
     // A zone with the organisation as its only ancestor
@@ -35,6 +36,7 @@ describe('DisplayEditModalComponent', () => {
             query_zones,
             zone_ids,
             load_zone,
+            query_video_walls,
             onAdd: on_add,
             onEdit: on_edit,
         };
@@ -56,6 +58,7 @@ describe('DisplayEditModalComponent', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         query_zones.mockReturnValue(null);
+        query_video_walls.mockReturnValue(null);
         clearToasts();
         dialog_ref.disableClose = false;
         roots.set([signageZone({ id: 'org', name: 'Organisation' })]);
@@ -99,6 +102,8 @@ describe('DisplayEditModalComponent', () => {
             orientation: 'portrait',
             signage: true,
             zones: ['org', 'building'],
+            sign_sync_zone_id: null,
+            sign_sync_index: 0,
         });
         expect(on_edit).not.toHaveBeenCalled();
         expect(dialog_ref.close).toHaveBeenCalledWith(
@@ -197,6 +202,166 @@ describe('DisplayEditModalComponent', () => {
                 message: i18n('SIGNAGE_MANAGER.SVC_DISPLAY_SAVE_ERROR'),
             }),
         );
+    });
+
+    describe('video wall', () => {
+        const wall = signageZone({
+            id: 'wall',
+            display_name: 'Foyer wall',
+            sign_layout: '111\n010\n111',
+        });
+
+        function serveWalls(walls: Zone[]) {
+            query_video_walls.mockImplementation(() =>
+                Promise.resolve({
+                    data: walls,
+                    total: walls.length,
+                    next_offset: null,
+                    next: null,
+                }),
+            );
+        }
+
+        it('saves the wall and the position of the display', async () => {
+            serveWalls([wall]);
+            const component = await make();
+            await vi.waitFor(() =>
+                expect(component.wall_options().map(({ id }) => id)).toEqual([
+                    'wall',
+                ]),
+            );
+            component.model.update((model) => ({
+                ...model,
+                name: 'Foyer 5',
+                sign_sync_zone_id: 'wall',
+            }));
+            component.setWallIndex(6);
+
+            await component.saveDisplay();
+
+            expect(on_add).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    sign_sync_zone_id: 'wall',
+                    sign_sync_index: 6,
+                }),
+            );
+        });
+
+        it('does not save a position outside the wall layout', async () => {
+            serveWalls([wall]);
+            const component = await make();
+            await vi.waitFor(() =>
+                expect(component.wall_options().length).toBe(1),
+            );
+            component.model.update((model) => ({
+                ...model,
+                name: 'Foyer 8',
+                sign_sync_zone_id: 'wall',
+                sign_sync_index: 7,
+            }));
+
+            await component.saveDisplay();
+
+            expect(component.index_invalid()).toBe(true);
+            expect(on_add).not.toHaveBeenCalled();
+        });
+
+        it('loads the saved wall when the search leaves it out', async () => {
+            const saved = signageZone({ id: 'wall-2', sign_layout: '11' });
+            load_zone.mockImplementationOnce(async (id: string) =>
+                id === 'wall-2' ? saved : null,
+            );
+            const component = await make(
+                signageSystem({
+                    id: 'display-1',
+                    sign_sync_zone_id: 'wall-2',
+                    sign_sync_index: 1,
+                }),
+            );
+
+            await vi.waitFor(() =>
+                expect(component.selected_wall()?.id).toBe('wall-2'),
+            );
+            expect(component.wall_options().map(({ id }) => id)).toEqual([
+                'wall-2',
+            ]);
+            expect(component.model().sign_sync_index).toBe(1);
+            expect(component.index_invalid()).toBe(false);
+        });
+
+        it('keeps a wall picked from a search, and its position when picked again', async () => {
+            const far = signageZone({
+                id: 'far',
+                display_name: 'Far wall',
+                sign_layout: '11',
+            });
+            query_video_walls.mockImplementation((search: string) => {
+                const walls = search ? [far] : [wall];
+                return Promise.resolve({
+                    data: walls,
+                    total: walls.length,
+                    next_offset: null,
+                    next: null,
+                });
+            });
+            const component = await make(
+                signageSystem({
+                    id: 'display-1',
+                    sign_sync_zone_id: 'wall',
+                    sign_sync_index: 2,
+                }),
+            );
+            component.wall_list.search.set('far');
+            await vi.waitFor(() =>
+                expect(component.wall_options().map(({ id }) => id)).toEqual([
+                    'far',
+                ]),
+            );
+            component.model.update((model) => ({
+                ...model,
+                sign_sync_zone_id: 'far',
+            }));
+            component.selectWall();
+            // Another wall starts at its first position
+            expect(component.model().sign_sync_index).toBe(0);
+            component.setWallIndex(1);
+
+            // Closing the select clears its search
+            component.wall_list.search.set('');
+            await vi.waitFor(() =>
+                expect(component.wall_list.items().map(({ id }) => id)).toEqual(
+                    ['wall'],
+                ),
+            );
+            expect(component.selected_wall()?.id).toBe('far');
+            component.selectWall();
+            expect(component.model().sign_sync_index).toBe(1);
+        });
+
+        it('clears the position when the display leaves its wall', async () => {
+            const component = await make(
+                signageSystem({
+                    id: 'display-1',
+                    name: 'Foyer',
+                    sign_sync_zone_id: 'wall',
+                    sign_sync_index: 3,
+                }),
+            );
+            component.model.update((model) => ({
+                ...model,
+                sign_sync_zone_id: '',
+            }));
+
+            await component.saveDisplay();
+
+            expect(on_edit).toHaveBeenCalledWith(
+                'display-1',
+                expect.objectContaining({
+                    sign_sync_zone_id: null,
+                    sign_sync_index: 0,
+                }),
+            );
+        });
     });
 
     it('does not save without a name', async () => {

@@ -1,25 +1,38 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
+    afterNextRender,
     Component,
     computed,
     effect,
     inject,
+    Injector,
     linkedSignal,
     signal,
 } from '@angular/core';
-import { form, FormField, required, submit } from '@angular/forms/signals';
+import { FormsModule } from '@angular/forms';
+import {
+    form,
+    FormField,
+    required,
+    submit,
+    validate,
+} from '@angular/forms/signals';
 import { i18n, notifyError, type RequestOptions } from '@placeos/common';
 import {
     FormFieldComponent,
     FullscreenModalShellComponent,
     IconComponent,
+    LoadErrorComponent,
     OptionComponent,
     SelectComponent,
+    SelectTriggerDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { type System, type SystemInput, type Zone } from '@placeos/ts-client';
 import { type QueryResponse } from '../shared/paged-list';
 import { byDisplayName, PagedSearch } from '../shared/paged-search';
+import { VideoWallLayoutComponent } from '../shared/video-wall-layout.component';
+import { isVideoWall, videoWallDisplayCount } from '../shared/video-wall.util';
 import { ZoneSelectTreeComponent } from '../shared/zone-select-tree.component';
 import { signageZone } from '../signage-models';
 
@@ -38,6 +51,11 @@ export interface DisplayEditModalData {
     zone_ids: (zone: Zone) => Promise<string[]>;
     /** Load a zone outside the loaded lists, or null when it cannot be read */
     load_zone: (zone_id: string) => Promise<Zone | null>;
+    /** Search the video wall zones that the display can synchronise with */
+    query_video_walls: (
+        search: string,
+        options?: RequestOptions,
+    ) => QueryResponse<Zone> | null;
     onAdd: (data: SystemInput) => Promise<System>;
     onEdit: (id: string, data: SystemInput) => Promise<System>;
 }
@@ -48,6 +66,10 @@ interface DisplayEditFormModel {
     description: string;
     orientation: System['orientation'];
     zones: string[];
+    /** Video wall zone of the display, empty when it plays on its own */
+    sign_sync_zone_id: string;
+    /** Position of the display in the video wall layout */
+    sign_sync_index: number;
 }
 
 @Component({
@@ -136,6 +158,173 @@ interface DisplayEditFormModel {
                         </app-select>
                     </app-form-field>
                 </div>
+                <section video-wall>
+                    <h3 class="mb-1 font-medium">
+                        {{ 'SIGNAGE_MANAGER.VIDEO_WALL' | translate }}
+                    </h3>
+                    <p class="mb-3 text-sm opacity-70">
+                        {{
+                            'SIGNAGE_MANAGER.DISPLAY_VIDEO_WALL_HINT'
+                                | translate
+                        }}
+                    </p>
+                    <app-form-field class="w-full">
+                        <app-select
+                            #wall_select
+                            [formField]="form.sign_sync_zone_id"
+                            [aria-label]="
+                                'SIGNAGE_MANAGER.VIDEO_WALL' | translate
+                            "
+                            (openedChange)="
+                                wall_list.search.set('');
+                                $event &&
+                                    focusWallSearch(wall_select, wall_filter)
+                            "
+                            (selectionChange)="selectWall()"
+                        >
+                            <app-select-trigger>
+                                <span class="flex items-center gap-2">
+                                    @if (selected_wall(); as wall) {
+                                        <video-wall-layout
+                                            [layout]="wall.sign_layout"
+                                            [index]="model().sign_sync_index"
+                                            [size]="20"
+                                        />
+                                        {{ zoneName(wall) }}
+                                    } @else if (model().sign_sync_zone_id) {
+                                        {{ model().sign_sync_zone_id }}
+                                    } @else {
+                                        {{
+                                            'SIGNAGE_MANAGER.VIDEO_WALL_NONE'
+                                                | translate
+                                        }}
+                                    }
+                                </span>
+                            </app-select-trigger>
+                            <div select-search>
+                                <!-- Focus stays here, so it names the active option -->
+                                <input
+                                    #wall_filter
+                                    class="w-full px-2 py-1"
+                                    role="combobox"
+                                    aria-expanded="true"
+                                    aria-autocomplete="list"
+                                    [attr.aria-controls]="wall_select.panel_id"
+                                    [attr.aria-activedescendant]="
+                                        activeWallOption(wall_select)
+                                    "
+                                    [placeholder]="'COMMON.SEARCH' | translate"
+                                    [attr.aria-label]="
+                                        'SIGNAGE_MANAGER.SEARCH_VIDEO_WALLS'
+                                            | translate
+                                    "
+                                    [ngModel]="wall_list.search()"
+                                    (ngModelChange)="
+                                        wall_list.search.set($event)
+                                    "
+                                    [ngModelOptions]="{ standalone: true }"
+                                    (keydown)="onWallSearchKeydown($event)"
+                                />
+                                <!-- Arrow keys skip the disabled error option -->
+                                <span class="sr-only" role="status">{{
+                                    wall_list.error() && wall_list.term()
+                                        ? ('COMMON.LOAD_ERROR' | translate)
+                                        : ''
+                                }}</span>
+                            </div>
+                            <app-option value="">{{
+                                'SIGNAGE_MANAGER.VIDEO_WALL_NONE' | translate
+                            }}</app-option>
+                            @for (wall of wall_options(); track wall.id) {
+                                <app-option [value]="wall.id">
+                                    <span class="flex items-center gap-2">
+                                        <video-wall-layout
+                                            [layout]="wall.sign_layout"
+                                            [size]="20"
+                                        />
+                                        <span class="flex-1 truncate">{{
+                                            zoneName(wall)
+                                        }}</span>
+                                        <span class="text-xs opacity-60">{{
+                                            'SIGNAGE_MANAGER.VIDEO_WALL_DISPLAY_COUNT'
+                                                | translate
+                                                    : {
+                                                          count: displayCount(
+                                                              wall
+                                                          ),
+                                                      }
+                                        }}</span>
+                                    </span>
+                                </app-option>
+                            }
+                            @if (wall_list.loading()) {
+                                <app-option disabled>{{
+                                    'COMMON.LOADING' | translate
+                                }}</app-option>
+                            } @else if (wall_list.error()) {
+                                <app-option disabled>{{
+                                    'COMMON.LOAD_ERROR' | translate
+                                }}</app-option>
+                            } @else if (!wall_list.items().length) {
+                                <app-option disabled>{{
+                                    'SIGNAGE_MANAGER.VIDEO_WALL_EMPTY'
+                                        | translate
+                                }}</app-option>
+                            }
+                        </app-select>
+                    </app-form-field>
+                    <!-- The closed select shows the walls without a search term.
+                         A failed search shows its error in the open select. -->
+                    @if (wall_list.error() && !wall_list.term()) {
+                        <load-error (retry)="wall_list.retry()" />
+                    }
+                    @if (selected_wall(); as wall) {
+                        <div class="mt-2 flex flex-col items-center gap-2">
+                            <span class="self-start text-sm">
+                                {{
+                                    'SIGNAGE_MANAGER.VIDEO_WALL_PICK_POSITION'
+                                        | translate
+                                }}
+                            </span>
+                            <video-wall-layout
+                                mode="select"
+                                [layout]="wall.sign_layout"
+                                [index]="model().sign_sync_index"
+                                (indexChange)="setWallIndex($event)"
+                                [size]="280"
+                                [label]="
+                                    'SIGNAGE_MANAGER.VIDEO_WALL_PICK_POSITION'
+                                        | translate
+                                "
+                            />
+                            @if (index_invalid()) {
+                                <div class="text-error text-sm" role="alert">
+                                    {{
+                                        'SIGNAGE_MANAGER.VIDEO_WALL_POSITION_INVALID'
+                                            | translate
+                                                : {
+                                                      count: displayCount(wall),
+                                                  }
+                                    }}
+                                </div>
+                            } @else {
+                                <div class="text-sm opacity-70">
+                                    {{
+                                        'SIGNAGE_MANAGER.VIDEO_WALL_POSITION'
+                                            | translate
+                                                : {
+                                                      position:
+                                                          model()
+                                                              .sign_sync_index +
+                                                          1,
+                                                      count: displayCount(wall),
+                                                  }
+                                    }}
+                                </div>
+                            }
+                        </div>
+                    }
+                </section>
                 <section>
                     <h3 class="mb-1 font-medium">
                         {{ 'SIGNAGE_MANAGER.DISPLAY_ZONES' | translate }}
@@ -195,11 +384,15 @@ interface DisplayEditFormModel {
     `,
     imports: [
         FormField,
+        FormsModule,
         FormFieldComponent,
         SelectComponent,
+        SelectTriggerDirective,
+        VideoWallLayoutComponent,
         OptionComponent,
         FullscreenModalShellComponent,
         IconComponent,
+        LoadErrorComponent,
         TranslatePipe,
         ZoneSelectTreeComponent,
     ],
@@ -209,6 +402,7 @@ export class DisplayEditModalComponent {
     private readonly _dialog_ref = inject(
         DialogRef<unknown, DisplayEditModalComponent>,
     );
+    private readonly _injector = inject(Injector);
     // Zones picked or loaded in the modal, which the zone lists can lack
     private readonly _selected_zone_items = signal<Zone[]>([]);
     // Zone ids requested once, so a zone that fails to load shows its id
@@ -236,8 +430,51 @@ export class DisplayEditModalComponent {
         zones: this.display.id
             ? [...this.display.zones]
             : [...this._data.default_zone_ids],
+        sign_sync_zone_id: this.display.sign_sync_zone_id || '',
+        sign_sync_index: this.display.sign_sync_index || 0,
     });
-    public readonly form = form(this.model, (path) => required(path.name));
+    /** Video walls found by the search of the wall select */
+    public readonly wall_list = new PagedSearch<Zone>(
+        (search, signal) => this._data.query_video_walls(search, { signal }),
+        byDisplayName,
+        200,
+    );
+    // The saved or picked wall. A new search can leave it out of the list.
+    private readonly _wall = signal<Zone | null>(null);
+    // Id of the saved or picked wall, to see when the pick changes the wall
+    private _wall_id = this.display.sign_sync_zone_id || '';
+    /** The wall that the display synchronises with, once it is known */
+    public readonly selected_wall = computed(() => {
+        const zone_id = this.model().sign_sync_zone_id;
+        if (!zone_id) return null;
+        return (
+            this.wall_list.items().find(({ id }) => id === zone_id) ||
+            (this._wall()?.id === zone_id ? this._wall() : null)
+        );
+    });
+    /** Walls of the select, with the selected wall when the search lacks it */
+    public readonly wall_options = computed(() => {
+        const walls = this.wall_list.items().filter(isVideoWall);
+        const selected = this.selected_wall();
+        return selected && !walls.some(({ id }) => id === selected.id)
+            ? [selected, ...walls]
+            : walls;
+    });
+    /** Whether the position is outside the layout of the selected wall */
+    public readonly index_invalid = computed(() => {
+        const wall = this.selected_wall();
+        const index = this.model().sign_sync_index;
+        return (
+            !!wall &&
+            (index < 0 || index >= videoWallDisplayCount(wall.sign_layout))
+        );
+    });
+    public readonly form = form(this.model, (path) => {
+        required(path.name);
+        validate(path.sign_sync_index, () =>
+            this.index_invalid() ? { kind: 'video_wall_position' } : null,
+        );
+    });
     public readonly selected_zones = computed(() => {
         const selected_zone_ids = this.model().zones;
         const zones = new Map(
@@ -251,6 +488,13 @@ export class DisplayEditModalComponent {
     });
 
     constructor() {
+        const wall_id = this.display.sign_sync_zone_id;
+        if (wall_id) {
+            this._data.load_zone(wall_id).then((zone) => {
+                // Keep a wall that the user picked while this loaded
+                if (zone && !this._wall()) this._wall.set(zone);
+            });
+        }
         // `zones` holds only the first page of the group, and not the
         // ancestors outside the group, so load the other display zones
         effect(() => {
@@ -288,6 +532,67 @@ export class DisplayEditModalComponent {
         }));
     }
 
+    public zoneName(zone: Zone) {
+        return zone.display_name || zone.name || zone.id;
+    }
+
+    public displayCount(zone: Zone) {
+        return videoWallDisplayCount(zone.sign_layout);
+    }
+
+    /** Keep the wall picked in the select. Another wall starts at position 1. */
+    public selectWall() {
+        const zone_id = this.model().sign_sync_zone_id;
+        const wall = this.wall_list.items().find(({ id }) => id === zone_id);
+        if (wall) this._wall.set(wall);
+        if (zone_id === this._wall_id) return;
+        this._wall_id = zone_id;
+        this.setWallIndex(0);
+    }
+
+    /** Id of the active option, or null when a new search removed it */
+    public activeWallOption(select: SelectComponent) {
+        const id = select.active_id();
+        return id && select.options().some((option) => option.id === id)
+            ? id
+            : null;
+    }
+
+    /** Focus the wall search once the select panel renders */
+    public focusWallSearch(select: SelectComponent, input: HTMLInputElement) {
+        afterNextRender(
+            () => {
+                if (select.opened()) input.focus({ preventScroll: true });
+            },
+            { injector: this._injector },
+        );
+    }
+
+    /**
+     * Keep typed keys in the wall search. The keys that move through the
+     * options go on to the select panel.
+     */
+    public onWallSearchKeydown(event: KeyboardEvent) {
+        const navigation_keys = [
+            'Escape',
+            'Tab',
+            'ArrowUp',
+            'ArrowDown',
+            'Enter',
+        ];
+        if (
+            !navigation_keys.includes(event.key) ||
+            event.ctrlKey ||
+            event.metaKey
+        ) {
+            event.stopPropagation();
+        }
+    }
+
+    public setWallIndex(index: number) {
+        this.model.update((model) => ({ ...model, sign_sync_index: index }));
+    }
+
     public removeZone(zone_id: string) {
         this.model.update((model) => ({
             ...model,
@@ -307,6 +612,10 @@ export class DisplayEditModalComponent {
                 orientation: form_value.orientation,
                 signage: true,
                 zones: form_value.zones,
+                sign_sync_zone_id: form_value.sign_sync_zone_id || null,
+                sign_sync_index: form_value.sign_sync_zone_id
+                    ? form_value.sign_sync_index
+                    : 0,
                 ...(this.display.id ? { version: this.display.version } : {}),
             };
             try {

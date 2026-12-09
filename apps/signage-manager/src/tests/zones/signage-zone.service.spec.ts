@@ -3,6 +3,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
     clearToasts,
+    i18n,
     OrganisationService,
     SettingsService,
     toasts,
@@ -89,6 +90,7 @@ describe('SignageZoneService', () => {
             display_name: 'Reception',
             description: 'Reception displays',
             parent_id: 'building-1',
+            sign_layout: '',
         });
 
         expect(zones.create).toHaveBeenCalledWith({
@@ -125,6 +127,7 @@ describe('SignageZoneService', () => {
             display_name: 'Lobby',
             description: 'Main lobby',
             parent_id: 'building-2',
+            sign_layout: '11\r\n11\n',
         });
 
         expect(zones.update).toHaveBeenCalledWith({
@@ -135,6 +138,7 @@ describe('SignageZoneService', () => {
                 description: 'Main lobby',
                 parent_id: 'building-2',
                 tags: ['signage', 'public'],
+                sign_layout: '11\n11',
             },
         });
 
@@ -146,9 +150,86 @@ describe('SignageZoneService', () => {
                 display_name: 'Building',
                 description: '',
                 parent_id: 'org-1',
+                sign_layout: '',
             },
         );
         expect(zones.update).not.toHaveBeenCalled();
+    });
+
+    it('explains a layout that leaves wall displays without a position', async () => {
+        const service = createService();
+        const zone = signageZone({
+            id: 'zone-wall',
+            parent_id: 'building-1',
+            tags: ['signage'],
+            sign_layout: '111',
+        });
+        const rejected = (field: string) => ({
+            ok: false as const,
+            error: {
+                kind: 'http' as const,
+                status: 422,
+                message: 'invalid',
+                body: { error: 'invalid', failures: [{ field, reason: '' }] },
+                text: null,
+            },
+        });
+        const form = {
+            name: 'Wall',
+            display_name: '',
+            description: '',
+            parent_id: 'building-1',
+            sign_layout: '1',
+        };
+        const messages = () => toasts().map(({ message }) => message);
+
+        vi.mocked(zones.update).mockResolvedValueOnce(rejected('name'));
+        expect(await service.saveZone(zone, form)).toBeNull();
+        expect(messages()).toEqual([
+            i18n('SIGNAGE_MANAGER.SVC_SIGNAGE_ZONE_SAVE_ERROR'),
+        ]);
+
+        clearToasts();
+        vi.mocked(zones.update).mockResolvedValueOnce(rejected('sign_layout'));
+        expect(await service.saveZone(zone, form)).toBeNull();
+        expect(messages()).toEqual([
+            i18n('SIGNAGE_MANAGER.SVC_VIDEO_WALL_LAYOUT_ERROR'),
+        ]);
+    });
+
+    it('sends the layout only when it changes, and blank to clear it', async () => {
+        const service = createService();
+        const zone = signageZone({
+            id: 'zone-wall',
+            parent_id: 'building-1',
+            tags: ['signage'],
+            sign_layout: '11',
+        });
+        vi.mocked(zones.update).mockResolvedValue(mockReply(zone));
+
+        await service.saveZone(zone, {
+            name: 'Wall',
+            display_name: 'Renamed wall',
+            description: '',
+            parent_id: 'building-1',
+            sign_layout: '11',
+        });
+
+        expect(
+            vi.mocked(zones.update).mock.calls[0][0].body,
+        ).not.toHaveProperty('sign_layout');
+
+        await service.saveZone(zone, {
+            name: 'Wall',
+            display_name: 'Renamed wall',
+            description: '',
+            parent_id: 'building-1',
+            sign_layout: '',
+        });
+        expect(vi.mocked(zones.update).mock.calls[1][0].body).toHaveProperty(
+            'sign_layout',
+            '',
+        );
     });
 
     it('clears the zone search when the selected zone changes', () => {
@@ -174,6 +255,7 @@ describe('SignageZoneService', () => {
             display_name: '',
             description: '',
             parent_id: 'room-1',
+            sign_layout: '',
         });
 
         expect(result).toBeNull();
