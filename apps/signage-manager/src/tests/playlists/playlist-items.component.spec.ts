@@ -115,6 +115,28 @@ describe('PlaylistItemsComponent', () => {
         return fixture;
     }
 
+    it.each([false, true])(
+        'marks expired media in the playlist (distribution: %s)',
+        async (distribution) => {
+            const now_s = Math.floor(Date.now() / 1000);
+            selected_playlist.set({ id: 'pl-1', name: 'Lobby', distribution });
+            setItems([
+                { ...media('old'), valid_until: now_s - 60 },
+                { ...media('new'), valid_until: now_s + 3600 },
+                media('always'),
+            ]);
+            const element: HTMLElement = (await render()).nativeElement;
+            const rows = [...element.querySelectorAll('[role="listitem"]')];
+
+            expect(
+                rows.map((row) => !!row.querySelector('[expired-badge]')),
+            ).toEqual([true, false, false]);
+            expect(
+                rows.map((row) => !!row.querySelector('.expired-item')),
+            ).toEqual([true, false, false]);
+        },
+    );
+
     it('keeps the items on screen while they reload', async () => {
         const component = await make();
         playlist_media_loading.set(true);

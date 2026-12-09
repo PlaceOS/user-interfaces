@@ -234,6 +234,14 @@ function scheduleEnd(schedule: Partial<PlaylistSchedule>) {
     return ends.length ? Math.min(...ends) : 0;
 }
 
+/** Whether a media item is past its end date. Players skip expired media. */
+export function isMediaExpired(
+    item: { valid_until?: number | null },
+    now = Date.now(),
+) {
+    return !!item.valid_until && item.valid_until * 1000 < now;
+}
+
 /**
  * When a playlist stopped playing, in Unix seconds: its own end date, or the
  * last schedule end when every schedule has ended. 0 while it can play.
