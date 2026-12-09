@@ -3865,6 +3865,7 @@
         "SEARCH_VIDEO_WALLS": "ビデオウォールを検索",
         "VIDEO_WALL_EMPTY": "ビデオウォールが見つかりません",
         "VIDEO_WALL_DISPLAY_COUNT": "ディスプレイ {{ count }} 台",
+        "ZONE_VIDEO_WALL_LABEL": "ビデオウォール、ディスプレイ {{ count }} 台",
         "VIDEO_WALL_PICK_POSITION": "ウォール内でのこのディスプレイの位置を選択してください",
         "VIDEO_WALL_POSITION": "{{ count }} 台中 {{ position }} 番目",
         "VIDEO_WALL_POSITION_INVALID": "位置を選択してください。このウォールのディスプレイは {{ count }} 台です。",
