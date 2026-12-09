@@ -548,17 +548,26 @@ export class ParkingBlockoutModalComponent extends AsyncHandler {
     /** Save the blockout. See `saveBlockout` for the order of the writes. */
     public async save() {
         const space = this.selected_space();
-        if (!space || !this.valid() || this.loading() || this.load_failed()) {
+        if (
+            !space ||
+            !this.valid() ||
+            this.loading() ||
+            this.load_failed() ||
+            this.saving()
+        ) {
             return;
         }
+        // Set before the first await, so that a second click cannot save again
+        this.saving.set(true);
         const timezone = this._timezoneFor(space);
         const range = this._rangeFor(space);
         const clashes = this._clashes();
         // From the `parking_approval` binding of the bay's building, else the org
         const building = this._buildingFor(space);
-        // In region mode, the bindings of the bay's building can be unloaded
+        // In region mode, the bindings of the bay's building can be unloaded.
+        // A failed load leaves the org binding, or the error below.
         if (clashes.length && building) {
-            await this._org.loadBuildingData(building);
+            await this._org.loadBuildingData(building).catch(() => null);
         }
         const approvals = this._org.module(
             'parking_approval',
@@ -566,10 +575,10 @@ export class ParkingBlockoutModalComponent extends AsyncHandler {
             building,
         );
         if (clashes.length && !approvals) {
+            this.saving.set(false);
             notifyError(i18n('APP.CONCIERGE.PARKING_BLOCKOUT_NO_SYSTEM'));
             return;
         }
-        this.saving.set(true);
         this._dialog_ref.disableClose = true;
         try {
             await saveBlockout(
