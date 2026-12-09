@@ -35,14 +35,16 @@ describe('CameraSnapshotModalComponent', () => {
             ],
         });
 
-    it('should expose only non-empty snapshot feeds', () => {
+    /** Unnamed feeds, as read from `camera_snapshot_urls` */
+    const urls = (...list: string[]) => list.map((url) => ({ name: '', url }));
+
+    it('should expose only feeds that have a url', () => {
         spectator = withData({
-            camera_snapshot_urls: ['http://one', '', 'http://two'],
+            camera_feeds: urls('http://one', '', 'http://two'),
         });
-        expect(spectator.component.feed_urls()).toEqual([
-            'http://one',
-            'http://two',
-        ]);
+        expect(spectator.component.feeds()).toEqual(
+            urls('http://one', 'http://two'),
+        );
         expect(spectator.component.feed_count()).toBe(2);
         expect(spectator.component.has_multiple_feeds()).toBe(true);
     });
@@ -54,13 +56,13 @@ describe('CameraSnapshotModalComponent', () => {
         ['http://host/snapshot.jpg', false],
         ['http://host/snap.jpg?format=ts', false],
     ])('should read %s as a stream: %s', (url, expected) => {
-        spectator = withData({ camera_snapshot_urls: [url] });
+        spectator = withData({ camera_feeds: urls(url) });
         expect(spectator.component.is_stream_url()).toBe(expected);
     });
 
     it('should cycle through feeds with wrap-around navigation', () => {
         spectator = withData({
-            camera_snapshot_urls: ['http://a', 'http://b', 'http://c'],
+            camera_feeds: urls('http://a', 'http://b', 'http://c'),
         });
         expect(spectator.component.feed_index()).toBe(0);
 
@@ -78,12 +80,50 @@ describe('CameraSnapshotModalComponent', () => {
     });
 
     it('should ignore navigation when only one feed exists', () => {
-        spectator = withData({ camera_snapshot_urls: ['http://only'] });
+        spectator = withData({ camera_feeds: urls('http://only') });
         expect(spectator.component.has_multiple_feeds()).toBe(false);
         spectator.component.nextFeed();
         expect(spectator.component.feed_index()).toBe(0);
         spectator.component.previousFeed();
         expect(spectator.component.feed_index()).toBe(0);
+    });
+
+    it('should list named feeds in a sidebar and select them by name', () => {
+        spectator = withData({
+            camera_feeds: [
+                { name: 'Front', url: 'http://a' },
+                { name: 'Rear', url: 'http://b' },
+                { name: '', url: 'http://c' },
+            ],
+        });
+        spectator.detectChanges();
+        expect(spectator.component.has_named_feeds()).toBe(true);
+        const buttons = spectator.queryAll<HTMLButtonElement>(
+            'nav[aria-label="Cameras"] button',
+        );
+        expect(buttons.map((b) => b.textContent?.trim())).toEqual([
+            'videocamFront',
+            'videocamRear',
+            'videocamCamera 3',
+        ]);
+        expect(buttons[0].getAttribute('aria-current')).toBe('true');
+
+        spectator.click(buttons[1]);
+        expect(spectator.component.feed_index()).toBe(1);
+        expect(spectator.component.stream_url()).toBe('http://b');
+        expect(buttons[1].getAttribute('aria-current')).toBe('true');
+        expect(buttons[0].getAttribute('aria-current')).toBeNull();
+
+        // the arrows still move between the named feeds
+        spectator.component.nextFeed();
+        expect(spectator.component.stream_url()).toBe('http://c');
+    });
+
+    it('should not show the sidebar for unnamed feeds', () => {
+        spectator = withData({ camera_feeds: urls('http://a', 'http://b') });
+        spectator.detectChanges();
+        expect(spectator.component.has_named_feeds()).toBe(false);
+        expect(spectator.query('nav[aria-label="Cameras"]')).toBeNull();
     });
 
     describe('stream feeds', () => {
@@ -100,10 +140,10 @@ describe('CameraSnapshotModalComponent', () => {
             mpegts.isSupported.mockReturnValue(true);
             mpegts.createPlayer.mockReset().mockReturnValue(player);
             spectator = withData({
-                camera_snapshot_urls: [
+                camera_feeds: urls(
                     'http://host/stream/ts',
                     'http://host/snap.jpg',
-                ],
+                ),
             });
             spectator.detectChanges();
         });

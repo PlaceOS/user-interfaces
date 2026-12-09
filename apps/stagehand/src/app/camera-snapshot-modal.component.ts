@@ -11,10 +11,11 @@ import {
 } from '@angular/core';
 import { AsyncHandler, randomInt, settingSignal } from '@placeos/common';
 import { DialogCloseDirective, IconComponent } from '@placeos/components';
+import { CameraFeed } from './support.service';
 import { CameraImageComponent } from './ui/camera-image.component';
 
 export interface CameraSnapshotData {
-    camera_snapshot_urls: string[];
+    camera_feeds: CameraFeed[];
     camera_url?: string;
     room_name: string;
 }
@@ -66,75 +67,115 @@ export const CAMERA_SNAPSHOT_TITLE_ID = 'camera-snapshot-title';
                 content
                 class="mb-2 max-h-[65vh] w-3xl max-w-[calc(100vw-2rem)] space-y-4 overflow-auto px-2"
             >
-                <div
-                    class="border-base-300 bg-base-300 relative flex min-h-[45vmin] max-w-full min-w-[80vmin] items-center justify-center overflow-hidden rounded-lg border"
-                >
-                    @if (has_multiple_feeds()) {
-                        <button
-                            icon
-                            type="button"
-                            ripple
-                            class="absolute left-2 z-10 bg-black/40 text-white hover:bg-black/60"
-                            aria-label="Previous camera feed"
-                            (click)="previousFeed()"
+                <div class="flex flex-col gap-2 sm:flex-row">
+                    @if (has_named_feeds()) {
+                        <nav
+                            class="flex shrink-0 gap-1 overflow-auto sm:max-h-[60vh] sm:w-48 sm:flex-col"
+                            aria-label="Cameras"
                         >
-                            <icon>chevron_left</icon>
-                        </button>
-                        <button
-                            icon
-                            type="button"
-                            ripple
-                            class="absolute right-2 z-10 bg-black/40 text-white hover:bg-black/60"
-                            aria-label="Next camera feed"
-                            (click)="nextFeed()"
-                        >
-                            <icon>chevron_right</icon>
-                        </button>
+                            @for (feed of feeds(); track $index) {
+                                <button
+                                    type="button"
+                                    ripple
+                                    class="hover:bg-base-200 flex min-h-10 shrink-0 items-center space-x-2 rounded-sm px-3 py-2 text-left text-sm"
+                                    [class.bg-base-200]="
+                                        $index === feed_index()
+                                    "
+                                    [class.font-medium]="
+                                        $index === feed_index()
+                                    "
+                                    [attr.aria-current]="
+                                        $index === feed_index() ? 'true' : null
+                                    "
+                                    (click)="selectFeed($index)"
+                                >
+                                    <icon class="text-lg">videocam</icon>
+                                    <span class="truncate">{{
+                                        feedName(feed, $index)
+                                    }}</span>
+                                </button>
+                            }
+                        </nav>
                     }
-                    @if (is_stream_url()) {
-                        <video
-                            #stream_video
-                            autoplay
-                            controls
-                            muted
-                            playsinline
-                            class="h-full w-full object-contain"
-                            [attr.aria-label]="
-                                'Camera feed for ' + data.room_name
-                            "
-                        ></video>
-                    } @else if (stream_url()) {
-                        <camera-image
-                            class="h-full min-h-[45vmin] w-full"
-                            [base_url]="stream_url()"
-                            [timestamp]="timestamp()"
-                            [alt]="'Camera feed for ' + data.room_name"
-                        />
-                        <div
-                            class="absolute right-2 bottom-2 overflow-hidden rounded-full px-2 py-1 font-mono text-xs text-white"
-                        >
-                            <div
-                                class="absolute inset-0 z-0 bg-black opacity-30"
-                            ></div>
-                            <div class="relative z-10">
-                                {{ timestamp() | date: 'mediumTime' }}
-                            </div>
-                        </div>
-                    } @else {
-                        <icon class="text-6xl opacity-30">hide_image</icon>
-                    }
-                    @if (has_multiple_feeds()) {
-                        <div
-                            class="absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 items-center space-x-2 rounded-full bg-black/40 px-3 py-1 text-xs text-white"
-                        >
-                            <!-- Announces the feed change from the previous and next buttons -->
-                            <span aria-live="polite"
-                                ><span class="sr-only">Camera feed </span
-                                >{{ feed_index() + 1 }} /
-                                {{ feed_count() }}</span
+                    <div
+                        class="border-base-300 bg-base-300 relative flex min-h-[45vmin] max-w-full min-w-[60vmin] flex-1 items-center justify-center overflow-hidden rounded-lg border"
+                    >
+                        @if (has_multiple_feeds()) {
+                            <button
+                                icon
+                                type="button"
+                                ripple
+                                class="absolute left-2 z-10 bg-black/40 text-white hover:bg-black/60"
+                                aria-label="Previous camera feed"
+                                (click)="previousFeed()"
                             >
-                        </div>
-                    }
+                                <icon>chevron_left</icon>
+                            </button>
+                            <button
+                                icon
+                                type="button"
+                                ripple
+                                class="absolute right-2 z-10 bg-black/40 text-white hover:bg-black/60"
+                                aria-label="Next camera feed"
+                                (click)="nextFeed()"
+                            >
+                                <icon>chevron_right</icon>
+                            </button>
+                        }
+                        @if (is_stream_url()) {
+                            <video
+                                #stream_video
+                                autoplay
+                                controls
+                                muted
+                                playsinline
+                                class="h-full w-full object-contain"
+                                [attr.aria-label]="
+                                    'Camera feed for ' + data.room_name
+                                "
+                            ></video>
+                        } @else if (stream_url()) {
+                            <camera-image
+                                class="h-full min-h-[45vmin] w-full"
+                                [base_url]="stream_url()"
+                                [timestamp]="timestamp()"
+                                [alt]="'Camera feed for ' + data.room_name"
+                            />
+                            <div
+                                class="absolute right-2 bottom-2 overflow-hidden rounded-full px-2 py-1 font-mono text-xs text-white"
+                            >
+                                <div
+                                    class="absolute inset-0 z-0 bg-black opacity-30"
+                                ></div>
+                                <div class="relative z-10">
+                                    {{ timestamp() | date: 'mediumTime' }}
+                                </div>
+                            </div>
+                        } @else {
+                            <icon class="text-6xl opacity-30">hide_image</icon>
+                        }
+                        @if (has_multiple_feeds()) {
+                            <div
+                                class="absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 items-center space-x-2 rounded-full bg-black/40 px-3 py-1 text-xs text-white"
+                            >
+                                <!-- Announces the feed change from the previous and next buttons -->
+                                <span aria-live="polite"
+                                    ><span class="sr-only">Camera feed </span>
+                                    @if (has_named_feeds()) {
+                                        {{
+                                            feedName(
+                                                current_feed(),
+                                                feed_index()
+                                            )
+                                        }}
+                                        &middot;
+                                    }
+                                    {{ feed_index() + 1 }} /
+                                    {{ feed_count() }}</span
+                                >
+                            </div>
+                        }
+                    </div>
                 </div>
                 @if (data.camera_url) {
                     <a
@@ -193,17 +234,24 @@ export class CameraSnapshotModalComponent extends AsyncHandler {
 
     public readonly feed_index = signal(0);
 
-    public readonly feed_urls = computed(() => {
-        return this.data.camera_snapshot_urls?.filter((url) => !!url) || [];
+    public readonly feeds = computed(() => {
+        return this.data.camera_feeds?.filter((feed) => !!feed?.url) || [];
     });
 
-    public readonly feed_count = computed(() => this.feed_urls().length);
+    public readonly feed_count = computed(() => this.feeds().length);
 
     public readonly has_multiple_feeds = computed(() => this.feed_count() > 1);
 
-    public readonly stream_url = computed(() => {
-        return this.feed_urls()[this.feed_index()] || '';
-    });
+    /** Feeds from `camera_feeds` have names, listed in a sidebar */
+    public readonly has_named_feeds = computed(() =>
+        this.feeds().some((feed) => !!feed.name),
+    );
+
+    public readonly current_feed = computed(
+        () => this.feeds()[this.feed_index()],
+    );
+
+    public readonly stream_url = computed(() => this.current_feed()?.url || '');
 
     public readonly is_stream_url = computed(() => {
         const url = this.stream_url().split(/[?#]/)[0].toLowerCase();
@@ -235,6 +283,16 @@ export class CameraSnapshotModalComponent extends AsyncHandler {
 
     public previousFeed() {
         this._setFeedIndex(this.feed_index() - 1);
+    }
+
+    public selectFeed(index: number) {
+        if (index === this.feed_index()) return;
+        this._setFeedIndex(index);
+    }
+
+    /** Name of a feed, or its position when it has no name */
+    public feedName(feed: CameraFeed | undefined, index: number) {
+        return feed?.name || `Camera ${index + 1}`;
     }
 
     private _refresh(delay: number) {

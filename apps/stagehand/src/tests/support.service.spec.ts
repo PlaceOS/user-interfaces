@@ -93,7 +93,7 @@ describe('SupportService', () => {
         expect(ids).toEqual(['support', 'camera', 'timetable', 'snapshot']);
     });
 
-    it('should normalise camera snapshot urls, dropping empty entries', async () => {
+    it('should read camera snapshot urls as unnamed feeds, dropping empty entries', async () => {
         (ts_client.systems.query as any).mockImplementation(
             fromV1Mock(
                 () =>
@@ -114,9 +114,50 @@ describe('SupportService', () => {
             ),
         );
         await create();
-        expect(spectator.service.space_list()[0].camera_snapshot_urls).toEqual([
-            'http://one',
-            'http://two',
+        expect(spectator.service.space_list()[0].camera_feeds).toEqual([
+            { name: '', url: 'http://one' },
+            { name: '', url: 'http://two' },
+        ]);
+    });
+
+    it('should prefer named camera feeds over snapshot urls', async () => {
+        (ts_client.systems.query as any).mockImplementation(
+            fromV1Mock(
+                () =>
+                    Promise.resolve({
+                        data: [
+                            {
+                                id: 'named',
+                                camera_feeds: [
+                                    { name: 'Front', url: 'http://front' },
+                                    { name: 'Empty', url: '' },
+                                ],
+                                camera_snapshot_urls: ['http://old'],
+                            },
+                            {
+                                id: 'only-named',
+                                camera_feeds: [
+                                    { name: 'Rear', url: 'http://rear' },
+                                ],
+                            },
+                            {
+                                id: 'empty-feeds',
+                                camera_feeds: [],
+                                camera_snapshot_urls: ['http://fallback'],
+                            },
+                        ],
+                    }),
+                ['...'],
+                'page',
+            ),
+        );
+        await create();
+        expect(
+            spectator.service.space_list().map((s) => s.camera_feeds),
+        ).toEqual([
+            [{ name: 'Front', url: 'http://front' }],
+            [{ name: 'Rear', url: 'http://rear' }],
+            [{ name: '', url: 'http://fallback' }],
         ]);
     });
 
