@@ -207,6 +207,22 @@ describe('TabOutletComponent', () => {
         expect(service.routeToAll).toHaveBeenCalledWith('i2');
     });
 
+    it('should present the only input of the tab when the selected input is on another tab', () => {
+        const service: any = spectator.inject(ControlStateService);
+        service.tabs.set([
+            { id: 'tab1', name: 'Tab 1', icon: 'tv', inputs: ['i1'] },
+        ]);
+        service.available_inputs.set([
+            { id: 'i1', name: 'Input 1' },
+            { id: 'i2', name: 'Input 2' },
+        ]);
+        service.system.set({ selected_input: 'i2' });
+        service.output_list.set([{ id: 'o1' }, { id: 'o2' }]);
+        spectator.detectChanges();
+        spectator.click('button[present-all]');
+        expect(service.routeToAll).toHaveBeenCalledWith('i1');
+    });
+
     it('should show an error on present-to-all when the tab has no active input', () => {
         clearToasts();
         const service: any = spectator.inject(ControlStateService);
