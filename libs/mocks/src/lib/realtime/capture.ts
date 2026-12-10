@@ -1,14 +1,17 @@
 import { HashMap, randomInt } from '@placeos/common';
 
-let interval;
+/** Time between two ticks of a playing recording */
+const TICK_MS = 3000;
 
 export class CaptureModule {
     status: 'playing' | 'stopped' | 'paused' = 'stopped';
     title: string;
     live: boolean = false;
     remaining: number;
-    current: number;
+    current = 0;
     next: number;
+    /** Tick timer of this module. Each mock system has its own module */
+    _interval: ReturnType<typeof setInterval> | null = null;
 
     constructor(_) {
         this.remaining = randomInt(24 * 60 * 60);
@@ -16,16 +19,17 @@ export class CaptureModule {
 
     $start() {
         this.status = 'playing';
-        interval = setInterval(() => {
-            if (this.remaining < 1) clearInterval(interval);
+        clearInterval(this._interval);
+        this._interval = setInterval(() => {
+            if (this.remaining < 1) clearInterval(this._interval);
             this.remaining = this.remaining - 1;
             this.current = this.current + 1;
-        }, 3000);
+        }, TICK_MS);
     }
 
     $pause() {
         this.status = 'paused';
-        clearInterval(interval);
+        clearInterval(this._interval);
     }
 
     $resume() {
@@ -35,7 +39,7 @@ export class CaptureModule {
     $stop() {
         this.status = 'stopped';
         this.current = 0;
-        clearInterval(interval);
+        clearInterval(this._interval);
     }
 }
 

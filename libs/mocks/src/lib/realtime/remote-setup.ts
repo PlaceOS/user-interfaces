@@ -21,12 +21,13 @@ const SYSTEM_CLEAR_MS = 15 * 60 * 1000;
 /** Binding access of a mock module. Methods run with the module as `this` */
 interface MockModule {
     [name: string]: unknown;
-    listen(name: string): unknown;
 }
 
-/** Set a binding that the mock module may not have yet */
+/**
+ * Set a binding that the mock module may not have yet. The first binding of
+ * a new name keeps the value.
+ */
 function setBinding(mod: MockModule, name: string, value: unknown) {
-    mod.listen(name);
     mod[name] = value;
 }
 
