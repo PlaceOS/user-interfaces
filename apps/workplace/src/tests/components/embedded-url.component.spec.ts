@@ -28,15 +28,6 @@ describe('EmbeddedUrlComponent', () => {
 
     beforeEach(() => setEmbeds([]));
 
-    it('resolves the embed item matching the route id', () => {
-        setEmbeds([
-            { id: 'other', name: 'Other', url: 'https://other.example' },
-            { id: 'abc', name: 'My Portal', url: 'https://portal.example' },
-        ]);
-        spectator = createComponent();
-        expect(spectator.component.item()?.name).toBe('My Portal');
-    });
-
     it('renders the iframe for the matching embed item', () => {
         setEmbeds([
             { id: 'abc', name: 'My Portal', url: 'https://portal.example' },

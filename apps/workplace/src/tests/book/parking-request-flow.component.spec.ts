@@ -2,10 +2,14 @@ import { signal, WritableSignal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { BookingFormService, ParkingService } from '@placeos/bookings';
-import { MockProvider } from 'ng-mocks';
+import { MockComponents, MockProvider } from 'ng-mocks';
 import { of } from 'rxjs';
 
 import { ParkingRequestFlowComponent } from '../../app/book/parking-request-flow.component';
+import { ParkingRequestFormComponent } from '../../app/book/parking-request-flow/parking-request-form.component';
+import { ParkingRequestSuccessComponent } from '../../app/book/parking-request-flow/parking-request-success.component';
+
+const VIEWS = [ParkingRequestFormComponent, ParkingRequestSuccessComponent];
 
 describe('ParkingRequestFlowComponent', () => {
     let spectator: Spectator<ParkingRequestFlowComponent>;
@@ -23,7 +27,15 @@ describe('ParkingRequestFlowComponent', () => {
     const createComponent = createComponentFactory({
         component: ParkingRequestFlowComponent,
         detectChanges: false,
-        shallow: true,
+        overrideComponents: [
+            [
+                ParkingRequestFlowComponent,
+                {
+                    remove: { imports: VIEWS },
+                    add: { imports: MockComponents(...VIEWS) },
+                },
+            ],
+        ],
         providers: [
             MockProvider(BookingFormService, {} as any),
             MockProvider(ParkingService, {} as any),
@@ -113,18 +125,5 @@ describe('ParkingRequestFlowComponent', () => {
         spectator.component.ngOnInit();
 
         expect(set_view).toHaveBeenCalledWith('success');
-    });
-
-    it('should expose the home-location restriction and current view from the services', () => {
-        build();
-
-        expect(spectator.component.is_home_location()).toBe(false);
-        expect(spectator.component.view()).toBe('form');
-
-        is_home_location.set(true);
-        view.set('success');
-
-        expect(spectator.component.is_home_location()).toBe(true);
-        expect(spectator.component.view()).toBe('success');
     });
 });

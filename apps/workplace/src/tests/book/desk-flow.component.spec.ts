@@ -5,7 +5,13 @@ import {
     SpectatorRouting,
 } from '@ngneat/spectator/vitest';
 import { BookingAsset, BookingFormService } from '@placeos/bookings';
-import { BuildingLevel, OrganisationService, Space } from '@placeos/common';
+import {
+    BuildingLevel,
+    clearToasts,
+    OrganisationService,
+    Space,
+    toasts,
+} from '@placeos/common';
 import { SpacePipe } from '@placeos/events';
 import {
     startTestPlaceClient,
@@ -66,12 +72,102 @@ describe('NewDeskFlowComponent', () => {
         spectator.inject(BookingFormService).setView('success');
         expect('desk-flow-success').toExist();
     });
+});
 
-    // it('should set view based of route params', () => {
-    //     expect('desk-flow-success').not.toExist();
-    //     spectator.setRouteParam('step', 'success');
-    //     expect('desk-flow-success').toExist();
-    // });
+describe('NewDeskFlowComponent desk link', () => {
+    const level = new BuildingLevel({ id: 'lvl-1' });
+    const model = signal<Record<string, unknown>>({});
+    const list_resources = vi.fn(async () => [
+        { id: 'desk-1', name: 'Desk 1', zone: { id: 'lvl-2' } },
+        { id: 'desk-2' },
+    ]);
+    let spectator: SpectatorRouting<NewDeskFlowComponent>;
+    const createComponent = createRoutingFactory({
+        component: NewDeskFlowComponent,
+        detectChanges: false,
+        providers: [
+            MockProvider(BookingFormService, {
+                loadForm: vi.fn(),
+                newForm: vi.fn(),
+                setView: vi.fn(),
+                setOptions: vi.fn(),
+                loading: signal(false),
+                listResources: list_resources,
+                form: new FormGroup({}),
+                model,
+                view: signal(''),
+                last_success: null,
+            } as any),
+            MockProvider(OrganisationService, {
+                initialised: signal(true),
+                waitUntilInitialised: () => Promise.resolve(),
+                levelsForBuilding: () => [level],
+            }),
+        ],
+        declarations: [
+            MockComponent(NewDeskFlowFormComponent),
+            MockComponent(NewDeskFlowSuccessComponent),
+        ],
+    });
+
+    beforeEach(() => {
+        model.set({});
+        list_resources.mockClear();
+        clearToasts();
+    });
+
+    // Also stops the timer that hides each toast
+    afterEach(() => clearToasts());
+
+    /** Open the flow with the query param. The route change runs `ngOnInit` */
+    function open(asset_id: string) {
+        spectator = createComponent();
+        spectator.setRouteQueryParam('asset_id', asset_id);
+    }
+
+    it.each([
+        // A desk with no name or zone uses its ID and the first level
+        { id: 'desk-2', name: 'desk-2', zone: level },
+        { id: 'desk-1', name: 'Desk 1', zone: { id: 'lvl-2' } },
+    ])(
+        'should select the desk $id of the asset_id query param',
+        async (desk) => {
+            open(desk.id);
+            await vi.waitFor(() =>
+                expect((model() as any).asset_id).toBe(desk.id),
+            );
+
+            const { resources } = model() as any;
+            expect(resources).toHaveLength(1);
+            expect(resources[0]).toEqual(expect.objectContaining(desk));
+            expect(list_resources).toHaveBeenCalledTimes(1);
+        },
+    );
+
+    it('should tell the user when no desk has the asset_id', async () => {
+        const selection = {
+            title: 'Focus time',
+            asset_id: 'desk-1',
+            resources: [{ id: 'desk-1' }],
+        };
+        model.set(selection);
+        open('desk-9');
+        await vi.waitFor(() => expect(toasts()).toHaveLength(1));
+
+        expect(toasts()[0]).toEqual(
+            expect.objectContaining({
+                type: 'info',
+                message: 'Unable to find desk with given asset ID.',
+            }),
+        );
+        // The lookup leaves the desk that the form had
+        expect(model()).toEqual({
+            title: 'Focus time',
+            asset_id: 'desk-1',
+            resources: [{ id: 'desk-1' }],
+            booking_type: 'desk',
+        });
+    });
 });
 
 describe('NewDeskFlowComponent nearby desk', () => {

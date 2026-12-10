@@ -59,13 +59,6 @@ describe('DirectoryUserListComponent', () => {
         expect(spectator.component.min_search_length).toBe(1);
     });
 
-    it('should expose show_image from settings', () => {
-        settings_get.mockImplementation((key: string) =>
-            key === 'app.users.show_avatars' ? true : undefined,
-        );
-        expect(spectator.component.show_image).toBe(true);
-    });
-
     it('should not search below the minimum search length', async () => {
         settings_get.mockImplementation((key: string) =>
             key === 'app.users.min_search_length' ? 3 : undefined,

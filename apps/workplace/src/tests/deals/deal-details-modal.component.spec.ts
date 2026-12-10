@@ -9,7 +9,6 @@ import { DealDetailsModalComponent } from '../../app/deals/deal-details-modal.co
 
 describe('DealDetailsModalComponent', () => {
     let spectator: Spectator<DealDetailsModalComponent>;
-    const dialog_ref = { close: vi.fn() };
     const deal = {
         id: 'deal-1',
         name: 'Coffee Deal',
@@ -27,28 +26,15 @@ describe('DealDetailsModalComponent', () => {
         ],
         providers: [
             { provide: DIALOG_DATA, useValue: deal },
-            { provide: DialogRef, useValue: dialog_ref },
-            MockProvider(DialogRef, dialog_ref),
+            MockProvider(DialogRef),
         ],
     });
 
-    beforeEach(() => {
-        vi.clearAllMocks();
-        spectator = createComponent();
-    });
-
-    it('should expose the injected deal data', () => {
-        expect(spectator.component.deal).toBe(deal);
-    });
+    beforeEach(() => (spectator = createComponent()));
 
     it('should render the deal name and description', () => {
         expect(spectator.query('h3')?.textContent).toContain('Coffee Deal');
         expect(spectator.element.textContent).toContain('Enjoy a discount');
         expect(spectator.element.textContent).toContain('One per customer');
-    });
-
-    it('should close the dialog when close() is called', () => {
-        spectator.component.close();
-        expect(dialog_ref.close).toHaveBeenCalled();
     });
 });

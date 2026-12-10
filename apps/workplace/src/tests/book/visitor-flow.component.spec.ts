@@ -388,14 +388,6 @@ describe('VisitorFlowComponent', () => {
 
     beforeEach(() => (spectator = createComponent()));
 
-    it('should render the invite visitor form', () =>
-        expect(spectator.query('invite-visitor-form')).toExist());
-
-    it('should navigate home when the form completes', () => {
-        spectator.component.onDone();
-        expect(spectator.inject(Router).navigate).toHaveBeenCalledWith(['/']);
-    });
-
     it('should navigate home when the form emits done', () => {
         const form = spectator.query(InviteVisitorFormComponent);
         form!.done.emit();

@@ -172,4 +172,59 @@ describe('PaymentsComponent', () => {
         expect(list).toContain('Desk booking pay-2');
         expect(list).not.toContain('Desk booking pay-1');
     });
+
+    it('adds the next page to the list with the cursor of the last page', async () => {
+        call.mockResolvedValueOnce({
+            items: [payment('pay-1')],
+            next_cursor: 'page-2',
+        });
+        spectator.detectChanges();
+        await settle();
+
+        call.mockResolvedValueOnce({ items: [payment('pay-2')] });
+        await spectator.component.load(true);
+        spectator.detectChanges();
+
+        expect(call).toHaveBeenLastCalledWith('list_payments', {
+            user_email: EMAIL,
+            limit: 20,
+            cursor: 'page-2',
+        });
+        expect(
+            spectator.queryAll('main ul li').map((li) => li.textContent),
+        ).toEqual([
+            expect.stringContaining('Desk booking pay-1'),
+            expect.stringContaining('Desk booking pay-2'),
+        ]);
+        // The last page has no cursor, so there is no more to load
+        expect(spectator.component.cursor()).toBeUndefined();
+    });
+
+    it('shows the load error in place of the list and loads again on retry', async () => {
+        call.mockRejectedValueOnce(new Error('Driver offline'));
+        spectator.detectChanges();
+        await settle();
+
+        expect(spectator.query('main ul')).not.toExist();
+        expect(spectator.query('main p')).toHaveText('PAYMENTS.LOAD_ERROR');
+
+        spectator.click('main p + button');
+        await settle();
+
+        expect(spectator.query('main p')).not.toExist();
+        expect(spectator.query('main ul')?.textContent).toContain(
+            'Desk booking pay-1',
+        );
+    });
+
+    it('goes home and loads nothing when the building has no payment driver', async () => {
+        const payments = spectator.inject(PaymentsService);
+        Object.defineProperty(payments, 'enabled', { value: false });
+        const navigate = vi.spyOn(spectator.inject(Router), 'navigate');
+        spectator.detectChanges();
+        await settle();
+
+        expect(navigate).toHaveBeenCalledWith(['/']);
+        expect(call).not.toHaveBeenCalled();
+    });
 });

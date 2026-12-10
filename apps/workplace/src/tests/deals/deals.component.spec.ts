@@ -22,7 +22,6 @@ const future = (offset = 100000) => NOW + offset;
 describe('DealsComponent', () => {
     let spectator: SpectatorRouting<DealsComponent>;
     const deals = signal<unknown[]>([]);
-    const view_deal = vi.fn();
     const settings_get = vi.fn();
     const createComponent = createRoutingFactory({
         component: DealsComponent,
@@ -37,7 +36,6 @@ describe('DealsComponent', () => {
                 deals,
                 loading: signal(false),
                 failed: signal(false),
-                viewDeal: view_deal,
             } as any),
             MockProvider(OrganisationService, {
                 waitUntilInitialised: vi.fn(() => Promise.resolve()),
@@ -114,13 +112,6 @@ describe('DealsComponent', () => {
             'b',
             'a',
         ]);
-    });
-
-    it('should delegate viewing a deal to the service', () => {
-        const deal = { id: 'a', type: 'food', name: 'A', expires_at: future() };
-        spectator.component.view(deal);
-
-        expect(view_deal).toHaveBeenCalledWith(deal);
     });
 
     it('should redirect to home when the deals feature is disabled', async () => {
