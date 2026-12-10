@@ -2,15 +2,15 @@ import {
   generateMockSpace,
   setHours,
   subDays
-} from "./chunk-ZDLRGOKR.js";
+} from "./chunk-PG3RVDVN.js";
 import {
   AnnounceDirective
-} from "./chunk-5YYGFJD3.js";
+} from "./chunk-Y5L5PUXJ.js";
 import "./chunk-M2MZMHSU.js";
 import "./chunk-W57NKKHB.js";
 import {
   TranslatePipe
-} from "./chunk-J36Z233V.js";
+} from "./chunk-OCP5TV6I.js";
 import "./chunk-YY2UTXNC.js";
 import "./chunk-JF7EGIEY.js";
 import {
@@ -73,7 +73,7 @@ import {
   user_groups_failed,
   user_groups_loaded,
   waitForOnline
-} from "./chunk-YIUJCNFC.js";
+} from "./chunk-FDBOEQBM.js";
 import {
   IconComponent,
   toasts
@@ -551,7 +551,7 @@ var ServiceWorkerUpdateCardComponent = class _ServiceWorkerUpdateCardComponent {
 // libs/components/src/lib/global-loading.component.ts
 var NativeDomainOverlayLoaderComponent_Conditional_0_Defer_1_DepsFn = () => [
   /* @ts-ignore */
-  import("./native-domain-overlay.component-6BNVZ65T.js").then((m) => m.NativeDomainOverlayComponent)
+  import("./native-domain-overlay.component-V5AV2O7Z.js").then((m) => m.NativeDomainOverlayComponent)
 ];
 function NativeDomainOverlayLoaderComponent_Conditional_0_Defer_0_Template(rf, ctx) {
   if (rf & 1) {
@@ -679,7 +679,7 @@ var NativeDomainOverlayLoaderComponent = class _NativeDomainOverlayLoaderCompone
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(NativeDomainOverlayLoaderComponent, () => [
     /* @ts-ignore */
-    import("./native-domain-overlay.component-6BNVZ65T.js").then((m) => m.NativeDomainOverlayComponent)
+    import("./native-domain-overlay.component-V5AV2O7Z.js").then((m) => m.NativeDomainOverlayComponent)
   ], (NativeDomainOverlayComponent) => {
     setClassMetadata(NativeDomainOverlayLoaderComponent, [{
       type: Component,
@@ -1183,7 +1183,7 @@ function provideControls() {
         if (!toasts().length)
           return;
         watcher.destroy();
-        import("./toast-outlet-QJ7HRFYJ.js").then(({ attachToastOutlet }) => attachToastOutlet(injector), (error) => console.error("Failed to load the toasts", error));
+        import("./toast-outlet-LEWUUQTE.js").then(({ attachToastOutlet }) => attachToastOutlet(injector), (error) => console.error("Failed to load the toasts", error));
       }, __spreadProps(__spreadValues({}, ngDevMode ? { debugName: "watcher" } : (
         /* istanbul ignore next */
         {}
@@ -6443,6 +6443,27 @@ function signageDisplay(display_id) {
     plugins: MOCK_PLUGINS
   };
 }
+var MOCK_VIDEO_WALL_ID = "zone-video-wall-foyer";
+function addMockVideoWall() {
+  if (!MOCK_ZONES.some((zone) => zone.id === MOCK_VIDEO_WALL_ID)) {
+    MOCK_ZONES.push({
+      id: MOCK_VIDEO_WALL_ID,
+      tags: ["signage"],
+      name: "Foyer Video Wall",
+      display_name: "Foyer Video Wall",
+      description: "Six displays in the main foyer",
+      parent_id: MOCK_BUILDINGS[0]?.id || "",
+      sign_layout: "111\n111"
+    });
+  }
+  MOCK_SPACES.slice(0, 3).forEach((space, index) => {
+    const display = space;
+    if (display.sign_sync_zone_id !== void 0)
+      return;
+    display.sign_sync_zone_id = MOCK_VIDEO_WALL_ID;
+    display.sign_sync_index = index;
+  });
+}
 function registerMockSignage() {
   persist("signage-media", MOCK_MEDIA);
   persist("signage-playlists", MOCK_PLAYLISTS);
@@ -6472,6 +6493,7 @@ function registerMockSignage() {
       });
     }
   });
+  addMockVideoWall();
   registerMockEndpoint2({
     path: "/api/engine/v2/groups/current",
     method: "GET",
@@ -8006,7 +8028,7 @@ var RemoteDebugModule = class {
     for (const view of seed) {
       this[remoteDebugLogsBinding(view.device.id)] = view;
       this.devices[view.device.id] = __spreadProps(__spreadValues({}, view.device), {
-        last_seen: view.entries.at(-1)?.timestamp ?? 0
+        last_seen: view.entries[view.entries.length - 1]?.timestamp ?? 0
       });
     }
   }
@@ -10097,7 +10119,8 @@ function registerMockSystems() {
     method: "GET",
     page_size: MOCK_PAGE_SIZE,
     callback: (request) => {
-      const systems = request.query_params?.zone_id ? MOCK_SPACES.filter((_) => _.zones.includes(request.query_params.zone_id)) : MOCK_SPACES;
+      const search = `${request.query_params?.q || ""}`.toLowerCase();
+      const systems = MOCK_SPACES.filter((space) => (!request.query_params?.zone_id || space.zones.includes(request.query_params.zone_id)) && (!search || `${space.display_name || ""} ${space.name}`.toLowerCase().includes(search)));
       if (request.query_params?.signage) {
         return systems.map((space) => __spreadProps(__spreadValues({}, space), {
           signage: true,
@@ -10166,23 +10189,33 @@ function registerMockSystems() {
       ]));
     }
   });
+  const systemModules = (system_id) => {
+    const system = mockSystem(system_id);
+    if (!system)
+      return [];
+    const space = MOCK_SPACES.find((_) => _.id === system_id);
+    return Object.entries(system).filter(([, modules]) => Array.isArray(modules)).flatMap(([name, modules]) => modules.map((_, index) => ({
+      id: `mod-${system_id}-${name}-${index + 1}`,
+      name,
+      custom_name: "",
+      control_system_id: system_id,
+      control_system: { name: space?.name || "", zone_data: [] },
+      running: true,
+      connected: true
+    })));
+  };
   registerMockEndpoint2({
     path: "/api/engine/v2/modules",
     method: "GET",
     page_size: MOCK_PAGE_SIZE,
     callback: (request) => {
       const system_id = request.query_params?.control_system_id;
-      const system = system_id ? mockSystem(system_id) : null;
-      if (!system)
+      if (system_id)
+        return systemModules(system_id);
+      const search = `${request.query_params?.q || ""}`.toLowerCase();
+      if (!search)
         return [];
-      return Object.entries(system).filter(([, modules]) => Array.isArray(modules)).flatMap(([name, modules]) => modules.map((_, index) => ({
-        id: `mod-${system_id}-${name}-${index + 1}`,
-        name,
-        custom_name: "",
-        control_system_id: system_id,
-        running: true,
-        connected: true
-      })));
+      return MOCK_SPACES.flatMap((space) => systemModules(space.id)).filter((mod) => mod.name.toLowerCase().includes(search));
     }
   });
 }
@@ -10465,8 +10498,13 @@ function registerMockZones() {
       if (tag_list.length) {
         zones = zones.filter((zone) => tag_list.some((tag) => zone.tags.includes(tag)));
       }
-      if (request.query_params?.parent_id) {
-        zones = zones.filter((zone) => zone.parent_id === request.query_params.parent_id);
+      const parent_ids = `${request.query_params?.parent_id || ""}`.split(",").filter(Boolean);
+      if (parent_ids.length) {
+        zones = zones.filter((zone) => parent_ids.includes(zone.parent_id));
+      }
+      const video_wall = request.query_params?.video_wall;
+      if (video_wall === "true" || video_wall === "false") {
+        zones = zones.filter((zone) => !!`${zone.sign_layout || ""}`.trim() === (video_wall === "true"));
       }
       return zones;
     }
@@ -10793,11 +10831,11 @@ function mocksInit() {
 // apps/map-kiosk/src/app/app.component.ts
 var AppComponent_Defer_5_DepsFn = () => [
   /* @ts-ignore */
-  import("./chat.component-BXZP52XM.js").then((m) => m.ChatComponent)
+  import("./chat.component-4TA737LH.js").then((m) => m.ChatComponent)
 ];
 var AppComponent_Defer_10_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-7PG7DNZT.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-WSNDD6JP.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
 function AppComponent_Defer_3_Template(rf, ctx) {
   if (rf & 1) {
@@ -10860,9 +10898,9 @@ var AppComponent = class _AppComponent {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./chat.component-BXZP52XM.js").then((m) => m.ChatComponent),
+    import("./chat.component-4TA737LH.js").then((m) => m.ChatComponent),
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-7PG7DNZT.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-WSNDD6JP.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (ChatComponent, SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -10915,22 +10953,22 @@ var routes = [
   },
   {
     path: "bootstrap",
-    loadComponent: () => import("./bootstrap.component-L2VXGSLO.js").then((m) => m.BootstrapComponent),
+    loadComponent: () => import("./bootstrap.component-TK3YFM3F.js").then((m) => m.BootstrapComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "explore",
-    loadComponent: () => import("./explore.route-PHJYJF3V.js").then((m) => m.ExploreComponent),
+    loadComponent: () => import("./explore.route-N2Z65ZTM.js").then((m) => m.ExploreComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "desks",
-    loadComponent: () => import("./desk-booking.component-T6XQG5AF.js").then((m) => m.DeskBookingComponent),
+    loadComponent: () => import("./desk-booking.component-FAYE27MK.js").then((m) => m.DeskBookingComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "parking",
-    loadComponent: () => import("./parking.component-H3W3KIVY.js").then((m) => m.ParkingComponent),
+    loadComponent: () => import("./parking.component-F2WICGUK.js").then((m) => m.ParkingComponent),
     canActivate: [AuthorisedUserGuard]
   },
   { path: "**", redirectTo: "bootstrap" }
@@ -10957,5 +10995,5 @@ if (environment.production) {
   enableProdMode();
 }
 bootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err));
-//# debugId=7777d66e-cb47-5864-b731-12e2bd9fde89
+//# debugId=49596db7-ea92-5b22-8293-62fea113fec5
 //# sourceMappingURL=main.js.map
