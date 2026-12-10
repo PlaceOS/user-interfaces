@@ -112,6 +112,27 @@ describe('EmergencyContactsService', () => {
         expect(calls).toHaveLength(1);
     });
 
+    it('should load contacts saved in the hidden contacts category', async () => {
+        vi.mocked(ts_client.assets.query).mockResolvedValue(
+            mockPage({
+                data: [{ id: 'a1', asset_type_id: 'at1', other_data: {} }],
+            } as any),
+        );
+        // The contacts type is in a hidden category, so it is not a visible type
+        vi.mocked(ts_client.asset_categories.query).mockResolvedValue(
+            mockPage({ data: [{ id: 'cat1', hidden: true }] } as any),
+        );
+        vi.mocked(ts_client.asset_types.query).mockResolvedValue(
+            mockPage({ data: [{ id: 'at1', category_id: 'cat1' }] } as any),
+        );
+        const contacts = await (spectator.service as any)._queryContacts(
+            { id: 'bld-1' },
+            { id: 'at1' },
+            new AbortController().signal,
+        );
+        expect(contacts.map((c: EmergencyContact) => c.id)).toEqual(['a1']);
+    });
+
     it('should generate prefixed contact ids', () => {
         expect(spectator.service.generateContactId()).toMatch(/^contact-/);
     });

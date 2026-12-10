@@ -84,8 +84,15 @@ export function timelineWindow(
     block_end: number,
     timezone: string,
 ): TimelineWindow {
-    const offset = timezone ? getTimezoneDifferenceInHours(timezone) : 0;
     const day = startOfDay(date);
+    // Offset on the shown day, so a daylight saving change is respected
+    const offset = timezone
+        ? getTimezoneDifferenceInHours(
+              timezone,
+              undefined,
+              setHours(day, block_start),
+          )
+        : 0;
     return {
         start: addHours(setHours(day, block_start), -offset).valueOf(),
         end: addHours(setHours(day, block_end), -offset).valueOf(),
@@ -128,10 +135,13 @@ export function timelineOffset(
     timezone: string,
 ): number {
     const current_tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const shown_start = setHours(startOfDay(day), block_start);
+    // Offset on the shown day, so a daylight saving change is respected
     const offset = timezone
-        ? getTimezoneDifferenceInHours(timezone, current_tz)
+        ? getTimezoneDifferenceInHours(timezone, current_tz, shown_start)
         : 0;
-    const start_time = setHours(startOfDay(day), block_start - offset);
+    // addHours keeps a half hour offset, setHours drops the fraction
+    const start_time = addHours(shown_start, -offset);
     const diff = differenceInMinutes(date, start_time);
     return +((Math.max(0, diff / 60) / block_range) * 100).toFixed(2);
 }

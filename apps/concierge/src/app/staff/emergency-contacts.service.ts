@@ -197,6 +197,8 @@ export class EmergencyContactsService {
                     zone_id: bld.id,
                     type_id: asset_type.id,
                     limit: 200,
+                    // Contacts are in a hidden category
+                    hidden: true,
                 },
                 { signal },
             );

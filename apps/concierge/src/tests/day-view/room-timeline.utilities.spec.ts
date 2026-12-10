@@ -146,6 +146,40 @@ describe('room-timeline.utilities', () => {
             ).toBe(50);
         });
 
+        describe('with a building timezone', () => {
+            const original_timezone = process.env.TZ;
+
+            afterEach(() => {
+                vi.useRealTimers();
+                if (original_timezone === undefined) delete process.env.TZ;
+                else process.env.TZ = original_timezone;
+            });
+
+            it('should keep a half hour difference between host and building', () => {
+                // Sydney is UTC+10 and Adelaide is UTC+9:30 in July
+                process.env.TZ = 'Australia/Sydney';
+                const shown_day = Date.parse('2026-07-14T14:00:00Z');
+                // 13:00 in Adelaide, 4 of the 8 hours after 09:00 Adelaide
+                const date = Date.parse('2026-07-15T03:30:00Z');
+                expect(
+                    timelineOffset(date, shown_day, 9, 8, 'Australia/Adelaide'),
+                ).toBe(50);
+            });
+
+            it('should use the timezone offset of the shown day', () => {
+                // Sydney is UTC+10 today (July) and UTC+11 on the shown day
+                process.env.TZ = 'UTC';
+                vi.useFakeTimers({ toFake: ['Date'] });
+                vi.setSystemTime(Date.parse('2026-07-15T00:00:00Z'));
+                const shown_day = Date.parse('2026-01-15T00:00:00Z');
+                // 13:00 in Sydney, 4 of the 8 hours after 09:00 Sydney
+                const date = Date.parse('2026-01-15T02:00:00Z');
+                expect(
+                    timelineOffset(date, shown_day, 9, 8, 'Australia/Sydney'),
+                ).toBe(50);
+            });
+        });
+
         it('should cap a length longer than the shown hours at 100 percent', () => {
             expect(timelineLength(120, 8)).toBe(25);
             expect(timelineLength(24 * 60, 8)).toBe(100);
