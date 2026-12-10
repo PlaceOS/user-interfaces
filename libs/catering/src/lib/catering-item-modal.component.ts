@@ -294,7 +294,7 @@ export interface CateringItemModalData {
                     btn
                     ripple
                     class="w-32"
-                    [disabled]="!form().dirty()"
+                    [disabled]="!form().dirty() || form().invalid()"
                     (click)="saveChanges()"
                 >
                     {{ 'COMMON.SAVE' | translate }}

@@ -186,6 +186,54 @@ describe('catering utilities', () => {
             ).toBe(false);
         });
 
+        it('should read a clock time as the time of day of an hour rule', () => {
+            const item = new CateringItem({ category: 'Drinks' });
+            const at = (hour: number, minute = 0, second = 0) =>
+                makeEvent({
+                    date: new Date(2026, 0, 1, hour, minute, second).valueOf(),
+                });
+            const rule = (type: string, time = '10:30') =>
+                [
+                    { name: '*', rules: [[type, time]] },
+                ] as unknown as AttachedResourceRuleset[];
+
+            expect(
+                cateringItemAvailable(item, rule('after_hour'), at(10, 45)),
+            ).toBe(true);
+            expect(
+                cateringItemAvailable(item, rule('after_hour'), at(10, 30, 30)),
+            ).toBe(true);
+            expect(
+                cateringItemAvailable(item, rule('after_hour'), at(10)),
+            ).toBe(false);
+            expect(
+                cateringItemAvailable(item, rule('before_hour'), at(10)),
+            ).toBe(true);
+            // Other rules read the value as before, not as a clock time
+            const early = makeEvent({
+                date: Date.now() + 4 * 60 * 60 * 1000,
+            });
+            expect(cateringItemAvailable(item, rule('is_before'), early)).toBe(
+                true,
+            );
+            // A time that is not a clock time reads as before
+            expect(
+                cateringItemAvailable(
+                    item,
+                    rule('before_hour', '25:30'),
+                    at(23),
+                ),
+            ).toBe(false);
+            // A whole hour clock time is an exact cutoff too
+            expect(
+                cateringItemAvailable(
+                    item,
+                    rule('after_hour', '10:00'),
+                    at(10, 15),
+                ),
+            ).toBe(true);
+        });
+
         it('should require all rules in a matched ruleset to pass', () => {
             const item = new CateringItem({ category: 'Drinks' });
             const rules = [

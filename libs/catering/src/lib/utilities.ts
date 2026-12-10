@@ -1,5 +1,6 @@
 import { CalendarEvent, CateringItem, stringToMinutes } from '@placeos/common';
 import {
+    AttachedResourceRule,
     AttachedResourceRuleset,
     zoneRulesetLoader,
 } from '@placeos/components';
@@ -7,6 +8,19 @@ import { isAfter, isBefore, setHours, subMinutes } from 'date-fns';
 
 /** Catering rulesets for the zone, cached per zone */
 export const getCateringRulesForZone = zoneRulesetLoader('catering_config');
+
+/** Minutes of the day of a clock time rule value such as `"10:30"`, or null */
+function clockMinutes(value: AttachedResourceRule[1]): number | null {
+    if (typeof value !== 'string') return null;
+    const clock = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(value.trim());
+    return clock ? +clock[1] * 60 + +clock[2] : null;
+}
+
+/** Minutes of the day of the local clock time of `date` */
+function minutesOfDay(date: Date) {
+    const seconds = date.getSeconds() + date.getMilliseconds() / 1000;
+    return date.getHours() * 60 + date.getMinutes() + seconds / 60;
+}
 
 export function cateringItemAvailable(
     item: CateringItem,
@@ -30,6 +44,11 @@ export function cateringItemAvailable(
                     typeof value === 'string'
                         ? stringToMinutes(value)
                         : +value * 60;
+                // A clock time applies only to hour of day rules
+                const clock =
+                    type === 'after_hour' || type === 'before_hour'
+                        ? clockMinutes(value)
+                        : null;
                 switch (type) {
                     case 'is_before':
                         matches += isBefore(now, subMinutes(date, v)) ? 1 : 0;
@@ -38,12 +57,20 @@ export function cateringItemAvailable(
                         matches += isAfter(now, subMinutes(date, v)) ? 1 : 0;
                         break;
                     case 'after_hour':
-                        matches += isAfter(date, setHours(date, v / 60))
+                        matches += (
+                            clock === null
+                                ? isAfter(date, setHours(date, v / 60))
+                                : minutesOfDay(date) > clock
+                        )
                             ? 1
                             : 0;
                         break;
                     case 'before_hour':
-                        matches += isBefore(date, setHours(date, v / 60))
+                        matches += (
+                            clock === null
+                                ? isBefore(date, setHours(date, v / 60))
+                                : minutesOfDay(date) < clock
+                        )
                             ? 1
                             : 0;
                         break;
