@@ -22,12 +22,13 @@ describe('JsonDisplayComponent', () => {
         expect('pre').toContainText('"from_tooltip": true');
     });
 
-    it('should display the json input over tooltip data', () => {
-        spectator.setInput({ json: { name: 'Test', count: 2 } });
+    it('should display the json input over tooltip data with 4 space indentation', () => {
+        const data = { name: 'Test', nested: { count: 2 } };
+        spectator.setInput({ json: data });
         spectator.detectChanges();
-        expect('pre').toContainText('"name": "Test"');
-        expect('pre').toContainText('"count": 2');
-        expect('pre').not.toContainText('from_tooltip');
+        expect(spectator.query('pre').textContent).toBe(
+            '{\n    "name": "Test",\n    "nested": {\n        "count": 2\n    }\n}',
+        );
     });
 
     it('should display errors and circular values without failing', () => {
@@ -39,17 +40,5 @@ describe('JsonDisplayComponent', () => {
         spectator.setInput({ json: circular });
         expect(() => spectator.detectChanges()).not.toThrow();
         expect('pre').toContainText('[object Object]');
-    });
-
-    it('should format json with 4 space indentation', () => {
-        const data = { nested: { value: 1 } };
-        spectator.setInput({ json: data });
-        spectator.detectChanges();
-        expect(spectator.component.formatted_json()).toBe(
-            JSON.stringify(data, undefined, 4),
-        );
-        expect(spectator.query('pre').textContent).toBe(
-            JSON.stringify(data, undefined, 4),
-        );
     });
 });

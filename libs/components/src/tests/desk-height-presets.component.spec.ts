@@ -64,18 +64,22 @@ describe('DeskHeightPresetsComponent', () => {
         expect(spy).toHaveBeenCalled();
     });
 
-    it('should save individual settings when changed', () => {
+    it('should save a height and update its label as the slider moves', () => {
         spectator = createComponent();
-        spectator.component.saveSetting('desk_sitting_height', 70);
+        const slider = spectator.query<HTMLInputElement>(
+            '#desk-sitting-height',
+        );
+        slider.value = '72.5';
+        spectator.dispatchFakeEvent(slider, 'input');
+
         expect(settings_mock.saveUserSetting).toHaveBeenCalledWith(
             'desk_sitting_height',
-            70,
+            72.5,
         );
-    });
-
-    it('should format slider labels as centimetres', () => {
-        spectator = createComponent();
-        expect(spectator.component.formatLabel(72)).toBe('72.0cm');
-        expect(spectator.component.formatLabel(101.5)).toBe('101.5cm');
+        expect(slider.nextElementSibling).toHaveExactTrimmedText('72.5cm');
+        // Whole heights keep one decimal place
+        expect(
+            spectator.query('#desk-standing-height').nextElementSibling,
+        ).toHaveExactTrimmedText('101.0cm');
     });
 });

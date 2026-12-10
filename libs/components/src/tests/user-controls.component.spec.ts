@@ -9,8 +9,9 @@ import {
     WorktimePreference,
     setCurrentUser,
     settingSignal,
+    user_groups_loaded,
 } from '@placeos/common';
-import { users } from '@placeos/ts-client';
+import { groups, users } from '@placeos/ts-client';
 import { mockReply } from '@placeos/ts-client/compat';
 import { format } from 'date-fns';
 
@@ -201,8 +202,23 @@ describe('UserControlsComponent', () => {
             } as any),
         );
         vi.mocked(users.update).mockResolvedValue(mockReply({} as any));
+        vi.mocked(users.current).mockResolvedValue(mockReply(test_user as any));
+        vi.mocked(groups.current).mockResolvedValue(mockReply([]));
         spectator = createComponent();
-        await spectator.component.setLocation('wfh');
+        // The save reloads the user and its groups 300 ms later from a
+        // module timer. Run that reload in this test, so that it does not
+        // run in a later test.
+        vi.useFakeTimers({ toFake: ['setTimeout'] });
+        try {
+            await spectator.component.setLocation('wfh');
+            await vi.advanceTimersByTimeAsync(300);
+            await vi.waitFor(() => expect(groups.current).toHaveBeenCalled());
+            await vi.waitFor(() => expect(user_groups_loaded()).toBe(true));
+        } finally {
+            vi.useRealTimers();
+            vi.mocked(users.current).mockReset();
+            vi.mocked(groups.current).mockReset();
+        }
         const today = format(Date.now(), 'yyyy-MM-dd');
         const { body } = vi.mocked(users.update).mock.calls[0][0];
         expect(body).toMatchObject({
