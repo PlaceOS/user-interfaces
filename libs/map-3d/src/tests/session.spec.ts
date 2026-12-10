@@ -1,4 +1,11 @@
-import { hasMap3D, KIND_ATTR } from '../lib/annotations';
+import {
+    DEFAULT_HEIGHTS,
+    hasMap3D,
+    HEIGHT_ATTR,
+    KIND_ATTR,
+    MAX_HEIGHT,
+    UNIT_ATTR,
+} from '../lib/annotations';
 import { footprintsOf } from '../lib/mesh';
 import { Map3DSession } from '../lib/session';
 import { SMALL_MAP } from './fixtures';
@@ -80,13 +87,23 @@ describe('Map3DSession', () => {
         session.serialise();
         session.markSaved();
         session.setKindHeight('partition', 1);
-        expect(session.can_undo).toBe(true);
         expect(session.dirty).toBe(false);
-        const steps = session['_undo'].length;
-        session.setKindHeight('partition', 2);
-        expect(session['_undo'].length).toBe(steps);
+        expect(session.kindHeight('partition')).toBe(DEFAULT_HEIGHTS.partition);
+        // No step was added: one undo takes off the detection
+        session.undo();
+        expect(session.unit).toBe(0);
+        expect(session.can_undo).toBe(false);
+    });
+
+    it('limits the height of a kind', () => {
+        const session = new Map3DSession(SMALL_MAP);
+        session.detect();
         session.setKindHeight('wall', 99);
-        expect(session.kindHeight('wall')).toBe(20);
+        expect(
+            session.map.svg
+                .querySelector(`[${KIND_ATTR}="wall"]`)!
+                .getAttribute(HEIGHT_ATTR),
+        ).toBe(`${MAX_HEIGHT}`);
     });
 
     it('reverts a scale with many decimal places', () => {
@@ -129,12 +146,15 @@ describe('Map3DSession', () => {
         expect(byName('chairs').count).toBe(4);
     });
 
-    it('finds elements that look the same', () => {
+    it('finds elements of the same paint, and not others', () => {
         const session = new Map3DSession(SMALL_MAP);
-        const [chair] = session.shapesIn(
-            session.map.svg.querySelector('#chairs')!,
+        const [table] = session.shapesIn(
+            session.map.svg.querySelector('#table-1')!,
         );
-        expect(session.similar(chair)).toHaveLength(4);
+        // The floor is a rect in another colour, the shadow one of another class
+        expect(session.similar(table).map((shape) => shape.element.id)).toEqual(
+            ['table-1', 'table-2', 'table-3'],
+        );
     });
 
     it('reverts to the saved annotations', () => {
@@ -177,5 +197,72 @@ describe('Map3DSession', () => {
         expect(session.unit).toBe(0);
         expect(session.map.svg.querySelector(`[${KIND_ATTR}]`)).toBeNull();
         expect(hasMap3D(session.serialise())).toBe(false);
+    });
+
+    it('puts the scale back when removing the 3D view is undone', () => {
+        const session = new Map3DSession(SMALL_MAP);
+        session.detect();
+        const { unit } = session;
+        const counts = session.counts();
+        session.remove();
+        session.undo();
+        expect(session.unit).toBe(unit);
+        expect(session.counts()).toEqual(counts);
+    });
+
+    it('reverts a map opened with no 3D view to none', () => {
+        const session = new Map3DSession(SMALL_MAP);
+        session.detect();
+        session.revert();
+        expect(session.map.svg.hasAttribute(UNIT_ATTR)).toBe(false);
+        expect(session.map.svg.querySelector(`[${KIND_ATTR}]`)).toBeNull();
+        expect(session.dirty).toBe(false);
+    });
+
+    it('drops the redo steps when a new change is made', () => {
+        const session = new Map3DSession(SMALL_MAP);
+        session.detect();
+        session.assign([session.map.svg.querySelector('#chairs')!], 'flat');
+        session.undo();
+        expect(session.can_redo).toBe(true);
+        session.assign([session.map.svg.querySelector('#table-1')!], 'flat');
+        expect(session.can_redo).toBe(false);
+    });
+
+    it('keeps at most 100 undo steps', () => {
+        const session = new Map3DSession(SMALL_MAP);
+        session.detect();
+        const detected = session.unit;
+        for (let width = 1; width <= 100; width++) {
+            session.setWidthMetres(width);
+        }
+        // 100 undos go back to the detection, whose own step is gone
+        for (let step = 0; step < 100; step++) session.undo();
+        expect(session.unit).toBe(detected);
+        expect(session.can_undo).toBe(false);
+    });
+
+    it('ignores a width that is not above 0', () => {
+        const session = new Map3DSession(SMALL_MAP);
+        session.detect();
+        const { unit } = session;
+        session.setWidthMetres(0);
+        session.setWidthMetres(-5);
+        session.setWidthMetres(NaN);
+        expect(session.unit).toBe(unit);
+        session.undo();
+        expect(session.unit).toBe(0);
+    });
+
+    it('lists the groups around an element, outermost first', () => {
+        const session = new Map3DSession(SMALL_MAP);
+        const chair = session.map.svg.querySelector('#chairs circle')!;
+        expect(session.ancestors(chair).map((group) => group.id)).toEqual([
+            'furniture',
+            'chairs',
+        ]);
+        expect(
+            session.ancestors(session.map.svg.querySelector('text')!),
+        ).toEqual([]);
     });
 });

@@ -221,6 +221,46 @@ describe('detectMap3D', () => {
         expect(width).toBeLessThan(120);
     });
 
+    it('sets the scale from desks, counting the parts of one desk once', () => {
+        // Each desk is 40 units long: one rect, and two desks of two halves
+        const map =
+            parseMap(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">
+            <rect id="table-1" x="20" y="20" width="40" height="20" fill="#fff"/>
+            <g id="desk-2">
+                <rect x="120" y="20" width="20" height="20" fill="#fff"/>
+                <rect x="140" y="20" width="20" height="20" fill="#fff"/>
+            </g>
+            <g id="desk-3">
+                <rect x="220" y="20" width="20" height="20" fill="#fff"/>
+                <rect x="240" y="20" width="20" height="20" fill="#fff"/>
+            </g>
+        </svg>`);
+        const result = detectMap3D(map);
+        expect(result.unit_source).toBe('desks');
+        // Between the scale of a 1.6 m desk and that of a 45 m wide map
+        expect(result.unit).toBeCloseTo(Math.sqrt((40 / 1.6) * (400 / 45)));
+        // Two desks of four rects are too few to measure
+        map.svg.querySelector('#table-1')!.remove();
+        expect(
+            detectMap3D(
+                parseMap(new XMLSerializer().serializeToString(map.svg)),
+            ).unit_source,
+        ).toBe('size');
+    });
+
+    it('leaves a fill that covers most of the map in a wall layer flat', () => {
+        const map =
+            parseMap(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">
+            <g id="walls">
+                <rect id="slab" x="0" y="0" width="400" height="200" fill="#ccc"/>
+                <line id="rule" x1="0" y1="100" x2="400" y2="100" stroke="#333" stroke-width="4"/>
+            </g>
+        </svg>`);
+        detectMap3D(map);
+        expect(kindOf(map.svg, '#slab')).toBe('flat');
+        expect(kindOf(map.svg, '#rule')).toBe('wall');
+    });
+
     it('measures the building from its walls, not the whole drawing', () => {
         const map =
             parseMap(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">

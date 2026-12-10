@@ -71,6 +71,16 @@ describe('footprintsOf', () => {
         expect(footprint.lines[0].points).toHaveLength(2);
     });
 
+    it('makes a wall drawn with a hairline wide enough to see', () => {
+        const map =
+            parseMap(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+            <line id="wall" x1="0" y1="10" x2="100" y2="10" stroke="#000" stroke-width="0.1"/>
+        </svg>`);
+        setAnnotation(map.svg.querySelector('#wall')!, { kind: 'wall' });
+        // 0.1 units at 10 units a metre is 1 cm
+        expect(footprintsOf(map, 10)[0].lines[0].width).toBeCloseTo(0.06);
+    });
+
     it('fills an outline that is furniture and follows one that is a wall', () => {
         const { map, set } = setup();
         set('outline', { kind: 'furniture' });
@@ -257,6 +267,32 @@ describe('buildMesh', () => {
         expect(solid.ranges).toHaveLength(1);
         expect(glass.ranges).toHaveLength(1);
         expect(glass.indices.length).toBeGreaterThan(0);
+    });
+
+    it('keeps every block when a map has more than its first buffers hold', () => {
+        // 60 blocks of 20 vertices each, more than the 1024 first allowed
+        const rects = Array.from(
+            { length: 60 },
+            (_, i) =>
+                `<rect x="${(i % 10) * 10}" y="${Math.floor(i / 10) * 10}" width="5" height="5" fill="#fff"/>`,
+        ).join('');
+        const map = parseMap(
+            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60">${rects}</svg>`,
+        );
+        setAnnotation(map.svg, { kind: 'desk', height: 0.7 });
+        const { solid } = buildMesh(footprintsOf(map, 10), {
+            ...options,
+            depth: 6,
+        });
+        expect(solid.ranges).toHaveLength(60);
+        expect(solid.positions.length).toBe(60 * 20 * 3);
+        const bounds = rangeBounds(solid);
+        const box = (range: number) =>
+            [...bounds.slice(range * 6, range * 6 + 6)].map(
+                (n) => +n.toFixed(3),
+            );
+        expect(box(0)).toEqual([0, 0, 0, 0.5, 0.7, 0.5]);
+        expect(box(59)).toEqual([9, 0, 5, 9.5, 0.7, 5.5]);
     });
 
     it('leaves the area of a bookable space on the floor', () => {
@@ -453,23 +489,18 @@ describe('simplifyFootprint', () => {
     });
 
     it('keeps a ring that would run back along itself', () => {
-        // A spike out and back along the same line is not a simple ring
+        // Dropping the point below the bottom edge leaves that edge and the
+        // next running back along each other, which no other edge meets
         const polygons = [
             square([
                 [0, 0],
-                [1, 0],
-                [1, 1],
-                [0.5, 1],
-                [0.5, 2],
-                [0.5, 1.001],
-                [0, 1],
+                [0.04, -0.005],
+                [0.1, 0],
+                [0.05, 5e-10],
+                [0.05, 1],
             ]),
         ];
-        const [result] = simplifyFootprint(polygons, 0.01);
-        // Either kept as it was, or simplified to a ring with no spike
-        if (result !== polygons[0]) {
-            expect(result.outer.some(([, y]) => y > 1.01)).toBe(false);
-        }
+        expect(simplifyFootprint(polygons, 0.01)).toBe(polygons);
     });
 });
 
