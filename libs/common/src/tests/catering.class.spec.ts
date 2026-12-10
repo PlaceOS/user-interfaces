@@ -76,6 +76,20 @@ describe('CateringOrder', () => {
         expect(new CateringOrder().status).toBe('accepted');
     });
 
+    it('should keep the status of each event of the order', () => {
+        const order = new CateringOrder({
+            event_id: 'event-2',
+            status: 'accepted',
+            'event-1_status': 'cancelled',
+            'event-2_status': 'preparing',
+        } as Partial<CateringOrder>);
+
+        expect(order.status).toBe('preparing');
+        order.status = 'ready';
+        expect(order.toJSON()['event-2_status']).toBe('ready');
+        expect(new CateringOrder(order.toJSON()).status).toBe('ready');
+    });
+
     it('should deliver at the event time by default', () => {
         const event_date = new Date(2024, 0, 10, 10, 0).valueOf();
         const order = new CateringOrder({

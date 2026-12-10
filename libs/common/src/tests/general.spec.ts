@@ -11,6 +11,7 @@ import {
     downloadFile,
     errorMessage,
     extractTextFromHTML,
+    formatDuration,
     getAllDayTimeRange,
     getInvalidFields,
     getInvalidSignalFields,
@@ -33,6 +34,7 @@ import {
     unique,
     withTimeout,
 } from '../lib/general';
+import { LocaleService, setTranslationService } from '../lib/locale.service';
 import * as notifications from '../lib/notifications';
 
 describe('General Methods', () => {
@@ -208,6 +210,43 @@ describe('General Methods', () => {
         it('should parse tab-separated content and strip BOM from header', () => {
             const list = csvToJson('\uFEFFname\tcount\r\nJane\t2', '\t');
             expect(list).toEqual([{ name: 'Jane', count: 2 }]);
+        });
+
+        it('should read quoted cells and convert headers and values', () => {
+            const list = csvToJson(
+                'Full Name,Count,Active,Note\r\n' +
+                    '"Doe, Jane",2,TRUE,"Said ""hi""\nthen left"\r\n' +
+                    'Sam,,FALSE,plain',
+            );
+            expect(list).toEqual([
+                {
+                    full_name: 'Doe, Jane',
+                    count: 2,
+                    active: true,
+                    note: 'Said "hi"\nthen left',
+                },
+                { full_name: 'Sam', count: '', active: false, note: 'plain' },
+            ]);
+        });
+    });
+
+    describe('formatDuration', () => {
+        afterEach(() => setTranslationService(undefined));
+
+        it('should use singular and plural keys and skip zero parts', () => {
+            setTranslationService({
+                get: (key: string, args: Record<string, number>) =>
+                    `${key}${JSON.stringify(args)}`,
+            } as LocaleService);
+
+            expect(formatDuration({ days: 1, hours: 2, minutes: 0 })).toBe(
+                'COMMON.TIME_DAY{"days":1} COMMON.TIME_HOURS{"hours":2}',
+            );
+            expect(
+                formatDuration({ hours: 0, minutes: 1 }, { zero: true }),
+            ).toBe(
+                'COMMON.TIME_HOURS{"hours":0} COMMON.TIME_MINUTE{"minutes":1}',
+            );
         });
     });
 
