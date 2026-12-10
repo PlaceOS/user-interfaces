@@ -14,7 +14,6 @@ import {
     deleteParkingFleetVehicle,
     deleteParkingSpace,
     deleteParkingUser,
-    ParkingSpacePipe,
     queryParkingFleetVehicles,
     queryParkingSpaces,
     queryParkingSpacesForZones,
@@ -106,7 +105,6 @@ export type ParkingSpace = Asset;
 export type { ParkingFleetVehicle, ParkingUser } from '@placeos/assets';
 
 const USER_PIPE = new UserPipe();
-const PARKING_SPACE_PIPE = new ParkingSpacePipe();
 const MAX_BOOKING_PAGES = 50;
 /** Time in ms that a level space request stays usable by the spaces load */
 const RECENT_SPACES_MAX_AGE = 30 * 1000;
@@ -308,16 +306,16 @@ export class ParkingStateService extends AsyncHandler {
         },
     });
     /** List of parking spaces for the current building/level */
-    public readonly spaces = computed<ParkingSpace[]>(
-        () => this._spaces_resource.value() ?? [],
+    public readonly spaces = computed<ParkingSpace[]>(() =>
+        // `value()` throws when the request failed
+        this._spaces_resource.hasValue() ? this._spaces_resource.value() : [],
     );
 
     /**
-     * Map of parking space `asset_id` -> bay identifier, resolved via the same
-     * `ParkingSpacePipe` asset list the bay column renders from. Bookings can
-     * reference spaces on any level (outside the currently selected zone), so
-     * resolving through the shared asset cache keeps search consistent with
-     * what is displayed.
+     * Map of parking space `asset_id` -> bay identifier for booked spaces that
+     * are not in `spaces`. Bookings can reference spaces on any level or
+     * building, outside the selected zones. An empty value means the space
+     * is loading or has no identifier.
      */
     private readonly _bay_identifiers = signal<Record<string, string>>({});
 
@@ -331,37 +329,70 @@ export class ParkingStateService extends AsyncHandler {
             this._first_page = this._buildFirstPage(params.options, params.bld);
             this._loadPage(true);
         });
-        // Resolve bay identifiers for the loaded bookings so they can be
-        // searched by bay number/name. Uses the ParkingSpacePipe (shared asset
-        // cache, with a per-id fetch fallback) so resolution matches the
-        // displayed bay column regardless of the selected zone.
+        // Resolve bay identifiers for booked spaces that `spaces` does not
+        // have, so the bay column and search can show them. This uses one
+        // parking space query for each level of these bookings, not one
+        // asset request for each booking.
         effect(() => {
-            const ids = unique(
-                this.bookings()
-                    .map((booking) => booking.asset_id)
-                    .filter((id) => id && !id.startsWith('unallocated')),
-            );
+            // Wait for all booking pages and for `spaces`, which has the bays
+            // of most bookings
+            const pending =
+                this._bookings_loading() ||
+                this._spaces_resource.isLoading() ||
+                (!!this._spaces_params() &&
+                    this._spaces_resource.status() === 'idle');
+            if (pending) return;
+            const space_ids = new Set(this.spaces().map((space) => space.id));
             const known = untracked(this._bay_identifiers);
-            const missing = ids.filter((id) => !(id in known));
-            if (!missing.length) return;
-            Promise.all(
-                missing.map(
-                    async (id) =>
-                        [
-                            id,
-                            (await PARKING_SPACE_PIPE.transform(id))
-                                ?.identifier || '',
-                        ] as const,
-                ),
-            ).then((entries) => {
-                this._bay_identifiers.update((current) => {
-                    const next = { ...current };
-                    for (const [id, identifier] of entries) {
-                        next[id] = identifier;
-                    }
-                    return next;
-                });
-            });
+            const ids_by_level = new Map<string, Set<string>>();
+            for (const { asset_id, zones } of this.bookings()) {
+                if (
+                    !asset_id ||
+                    asset_id.startsWith('unallocated') ||
+                    space_ids.has(asset_id) ||
+                    asset_id in known
+                ) {
+                    continue;
+                }
+                const level_id = this._org.locationWithID(zones).level?.id;
+                if (!level_id) continue;
+                const ids = ids_by_level.get(level_id) || new Set<string>();
+                ids_by_level.set(level_id, ids.add(asset_id));
+            }
+            for (const [level_id, ids] of ids_by_level) {
+                // Mark the ids as known so later runs do not query them again
+                this._setBayIdentifiers(ids, () => '');
+                queryParkingSpacesForZones([level_id]).then(
+                    (list) => {
+                        const found = new Map(
+                            list.map((space) => [
+                                space.id,
+                                space.identifier || '',
+                            ]),
+                        );
+                        // Forget ids that are not found, so the next bookings
+                        // load tries again
+                        this._setBayIdentifiers(ids, (id) => found.get(id));
+                    },
+                    () => this._setBayIdentifiers(ids, () => undefined),
+                );
+            }
+        });
+    }
+
+    /** Set or remove (`undefined`) the bay identifier of each id */
+    private _setBayIdentifiers(
+        ids: Set<string>,
+        identifier: (id: string) => string | undefined,
+    ) {
+        this._bay_identifiers.update((current) => {
+            const next = { ...current };
+            for (const id of ids) {
+                const value = identifier(id);
+                if (value === undefined) delete next[id];
+                else next[id] = value;
+            }
+            return next;
         });
     }
 

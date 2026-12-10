@@ -8,7 +8,6 @@ import {
     signal,
     TemplateRef,
 } from '@angular/core';
-import { ParkingSpacePipe } from '@placeos/assets';
 import {
     AsyncHandler,
     Booking,
@@ -304,7 +303,7 @@ interface ParkingBookingColumnTemplates {
                     <div class="px-4 py-2">
                         @let id = row.asset_id;
                         @if (id && !isRequestId(id)) {
-                            {{ (id | parkingSpace | async)?.identifier || id }}
+                            {{ row.bay_number || id }}
                         } @else {
                             <span class="opacity-70">
                                 {{ 'COMMON.EMPTY' | translate }}
@@ -730,7 +729,6 @@ interface ParkingBookingColumnTemplates {
         CdkMenuTrigger,
         TooltipDirective,
         ParkingBookingsWeekViewComponent,
-        ParkingSpacePipe,
         ViewportVisibilityComponent,
         BookingPaymentComponent,
     ],
