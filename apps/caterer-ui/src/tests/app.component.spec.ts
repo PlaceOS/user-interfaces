@@ -39,7 +39,8 @@ describe('AppComponent', () => {
     // here (it just stashes the handler) which is harmless; we assert the
     // observable effect instead - that PlaceOS is initialised on init.
     it('should initialise PlaceOS on init', () => {
-        spectator.component.ngOnInit();
+        expect(placeos_service.init).not.toHaveBeenCalled();
+        spectator.detectChanges();
 
         expect(placeos_service.init).toHaveBeenCalledTimes(1);
     });

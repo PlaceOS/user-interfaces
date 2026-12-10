@@ -57,12 +57,31 @@ interface Place {
     display_name?: string;
 }
 
+/** Reads signals like the real service, so effects can track them */
 class OrgServiceStub {
+    private readonly _building = signal<Place | undefined>({ id: 'bld-1' });
+    private readonly _buildings = signal<Place[]>([
+        { id: 'bld-1' },
+        { id: 'bld-2' },
+    ]);
     public readonly initialised = signal(true);
     public readonly active_region = signal<Place>({ id: 'region-1' });
-    public readonly active_building = signal<Place>({ id: 'bld-1' });
-    public building: Place | undefined = { id: 'bld-1' };
-    public buildings: Place[] = [{ id: 'bld-1' }, { id: 'bld-2' }];
+    public readonly active_building = this._building.asReadonly();
+    /** Number of times the active building was set */
+    public building_sets = 0;
+    public get building() {
+        return this._building();
+    }
+    public set building(value: Place | undefined) {
+        this.building_sets++;
+        this._building.set(value);
+    }
+    public get buildings() {
+        return this._buildings();
+    }
+    public set buildings(value: Place[]) {
+        this._buildings.set(value);
+    }
     public levelsForRegion = vi.fn().mockReturnValue([{ id: 'lvl-region' }]);
     public levelsForBuilding = vi
         .fn()
@@ -181,6 +200,26 @@ describe('CateringTopbarComponent', () => {
 
             spectator.setRouteQueryParam('building_id', 'missing');
             expect(org.building).toEqual({ id: 'bld-2' });
+        });
+
+        it('should not set the building again when it is already active', () => {
+            spectator.setRouteQueryParam('building_id', 'bld-1');
+            expect(org.building_sets).toBe(0);
+        });
+
+        it('should keep a building picked elsewhere until the URL changes', () => {
+            spectator.setRouteQueryParam('building_id', 'bld-2');
+            expect(org.building).toEqual({ id: 'bld-2' });
+            org.building = { id: 'bld-1' };
+            spectator.detectChanges();
+            expect(org.building).toEqual({ id: 'bld-1' });
+        });
+
+        it('should not apply later search and caterer changes in the URL', () => {
+            spectator.component.setSearch('coffee');
+            spectator.setRouteQueryParam('search', 'tea');
+            spectator.setRouteQueryParam('caterer', 'acme');
+            expect(orders.filters).toEqual({ search: 'coffee' });
         });
     });
 
