@@ -171,6 +171,7 @@ describe('PanelViewComponent', () => {
         delete win['speechSynthesis'];
         delete win['SpeechSynthesisUtterance'];
         delete win['SpeechRecognition'];
+        delete win['webkitSpeechRecognition'];
         Object.defineProperty(navigator, 'mediaDevices', {
             value: undefined,
             configurable: true,
@@ -295,6 +296,18 @@ describe('PanelViewComponent', () => {
 
             expect(spectator.element.textContent).toContain('raw tool output');
         });
+
+        it('should show an unknown progress step with the info icon and its function name', () => {
+            chat.progress.set({ function: 'find_desks', message: '' });
+            spectator.detectChanges();
+
+            expect(
+                spectator.query('button.bg-info icon')?.textContent?.trim(),
+            ).toBe('info');
+            expect(
+                spectator.query('button.bg-info p')?.textContent?.trim(),
+            ).toBe('find_desks');
+        });
     });
 
     describe('voice input', () => {
@@ -384,6 +397,38 @@ describe('PanelViewComponent', () => {
             expect(spectator.component.listening()).toBe(true);
         });
 
+        it('should show the transcript until the phrase is sent', () => {
+            const recognition = FakeRecognition.last!;
+            const transcript = () =>
+                spectator.query('.inset-x-0 .text-sm')?.textContent?.trim();
+
+            recognition.say('hey');
+            spectator.detectChanges();
+            expect(transcript()).toBe('hey');
+
+            // Too short to send, so the panel keeps it on screen
+            vi.advanceTimersByTime(3000);
+            spectator.detectChanges();
+            expect(transcript()).toBe('hey');
+
+            recognition.say('Book a room');
+            spectator.detectChanges();
+            expect(transcript()).toBe('Book a room');
+
+            vi.advanceTimersByTime(3000);
+            spectator.detectChanges();
+            expect(chat.sendMessage).toHaveBeenCalledWith('Book a room');
+            expect(transcript()).toBe('');
+        });
+
+        it('should abort recognition when the panel is destroyed', () => {
+            const recognition = FakeRecognition.last!;
+
+            spectator.fixture.destroy();
+
+            expect(recognition.abort).toHaveBeenCalledTimes(1);
+        });
+
         it('should treat no-speech as idle and other errors as unsupported', () => {
             const recognition = FakeRecognition.last!;
             spectator.component.current_text.set('partial');
@@ -410,6 +455,17 @@ describe('PanelViewComponent', () => {
 
         expect(recognition?.start).toHaveBeenCalledTimes(1);
         expect(FakeRecognition.last).toBe(recognition);
+    });
+
+    it('should not set up voice recognition from a click after destroy', async () => {
+        vi.useFakeTimers();
+        spectator.detectChanges();
+        await vi.advanceTimersByTimeAsync(0);
+
+        spectator.fixture.destroy();
+        document.body.click();
+
+        expect(FakeRecognition.last).toBeUndefined();
     });
 
     it('should hide the webcam preview when the debug query param is false', async () => {
@@ -440,6 +496,17 @@ describe('PanelViewComponent', () => {
         expect(spectator.element.textContent).toContain(
             'Speech Recognition is not supported',
         );
+    });
+
+    it('should use the prefixed webkitSpeechRecognition API when the standard one is missing', async () => {
+        const win = window as unknown as Record<string, unknown>;
+        delete win['SpeechRecognition'];
+        win['webkitSpeechRecognition'] = FakeRecognition;
+
+        await internals()._setupVoiceRecognition();
+
+        expect(FakeRecognition.last?.start).toHaveBeenCalledTimes(1);
+        expect(spectator.component.error().speech_recognition).toBeFalsy();
     });
 
     describe('voice output', () => {
@@ -477,6 +544,13 @@ describe('PanelViewComponent', () => {
             ]);
             await flush();
             expect(spoken()).toEqual(['Room booked', 'You are welcome']);
+            // Each new reply cuts off the speech before it, not itself
+            const cancels = synthesis.cancel.mock.invocationCallOrder;
+            const speaks = synthesis.speak.mock.invocationCallOrder;
+            expect(cancels).toHaveLength(2);
+            expect(cancels[0]).toBeLessThan(speaks[0]);
+            expect(speaks[0]).toBeLessThan(cancels[1]);
+            expect(cancels[1]).toBeLessThan(speaks[1]);
         });
 
         it('should wait for voices to load and prefer the Karen voice', async () => {
@@ -599,6 +673,19 @@ describe('PanelViewComponent', () => {
             expect(result.delete).toHaveBeenCalledTimes(1);
         });
 
+        it('should free the input and keep processing frames after a model run fails', async () => {
+            model.run.mockRejectedValueOnce(new Error('GPU lost'));
+            await frame();
+            const [input] = model.run.mock.calls[0];
+            expect(input.delete).toHaveBeenCalledTimes(1);
+
+            person_score = 0.9;
+            await frame();
+
+            expect(model.run).toHaveBeenCalledTimes(2);
+            expect(spectator.component.person_in_view()).toBe(true);
+        });
+
         it('should skip frames while the model still runs the last one', async () => {
             let finish!: (outputs: unknown[]) => void;
             model.run.mockReturnValueOnce(
@@ -650,6 +737,20 @@ describe('PanelViewComponent', () => {
             expect(chat.close).not.toHaveBeenCalled();
             await vi.advanceTimersByTimeAsync(1);
             expect(chat.close).toHaveBeenCalledTimes(1);
+        });
+
+        it('should keep listening and the chat open while no visitor has been in view', async () => {
+            spectator.component.listening.set(true);
+
+            await frame();
+            expect(model.run).toHaveBeenCalledTimes(1);
+            // Stop later frames so that they cannot reset a pending close
+            spectator.component.setup.set(false);
+            await vi.advanceTimersByTimeAsync(15_000);
+
+            expect(recognition.stop).not.toHaveBeenCalled();
+            expect(spectator.component.listening()).toBe(true);
+            expect(chat.close).not.toHaveBeenCalled();
         });
 
         it('should greet the same visitor again after the service restarts', async () => {
