@@ -8,14 +8,17 @@ describe('Booking class', () => {
         booking = new Booking({});
     });
 
-    it('should render to JSON', () => {
-        const json = booking.toJSON();
-        expect(json.booking_start).toBeTruthy();
-        expect(json.booking_end).toBeTruthy();
-        expect(json.timezone).toBeTruthy();
-        // Check unneeded properties removed
-        expect(json.date).toBeUndefined();
-        expect(json.duration).toBeUndefined();
+    it('should send the booking window in seconds instead of date and duration', () => {
+        const date = new Date(2028, 5, 15, 9, 0, 0, 0).valueOf();
+        const json = new Booking({ date, duration: 90 }).toJSON();
+
+        expect(json.booking_start).toBe(date / 1000);
+        expect(json.booking_end).toBe(date / 1000 + 90 * 60);
+        expect(json.timezone).toBe(
+            Intl.DateTimeFormat().resolvedOptions().timeZone,
+        );
+        expect(json).not.toHaveProperty('date');
+        expect(json).not.toHaveProperty('duration');
     });
 
     it('should allow checking today', () => {

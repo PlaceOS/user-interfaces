@@ -504,27 +504,33 @@ describe('BookingFormService', () => {
         });
     });
 
-    it('should handle form changes', () => {
+    it('should store form changes for the session and drop them on reset and clear', () => {
+        const storedDate = () =>
+            JSON.parse(sessionStorage.getItem('PLACEOS.booking_form') || '{}')
+                .date;
         spectator.service.newForm('desk');
+        // The form is stored on the reactive flush, not synchronously
+        TestBed.tick();
         const form = spectator.service.form;
-        expect(spectator.service.form).toBeTruthy();
-        const spy = vi.spyOn(spectator.service, 'storeForm');
-        expect(spectator.service.storeForm).not.toHaveBeenCalled();
         const date = endOfYear(Date.now()).valueOf();
         spectator.service.model.update((m) => ({ ...m, date }));
-        // The form-change side effect (storeForm) runs on the reactive flush,
-        // not synchronously, so trigger it before asserting it ran.
         TestBed.tick();
-        expect(spectator.service.storeForm).toHaveBeenCalled();
-        expect(spectator.service.model().date).toBe(date);
+        expect(storedDate()).toBe(date);
+
         spectator.service.resetForm();
-        expect(form).toBe(spectator.service.form);
+        TestBed.tick();
+        // Template bindings hold the form, so a reset must keep the object
+        expect(spectator.service.form).toBe(form);
         expect(spectator.service.model().date).not.toBe(date);
+        expect(storedDate()).not.toBe(date);
+
         spectator.service.model.update((m) => ({ ...m, date }));
-        expect(spectator.service.model().date).toBe(date);
+        TestBed.tick();
+        expect(storedDate()).toBe(date);
         spectator.service.clearForm();
+        TestBed.tick();
         expect(spectator.service.model().date).not.toBe(date);
-        spy.mockRestore();
+        expect(storedDate()).not.toBe(date);
     });
 
     it('should not refresh availability when the selected desk changes', async () => {

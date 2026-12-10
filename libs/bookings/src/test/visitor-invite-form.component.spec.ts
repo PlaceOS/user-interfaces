@@ -188,28 +188,31 @@ describe('VisitorInviteFormComponent', () => {
         );
     });
 
-    it('should expose the internal or external setting for template display', () => {
-        expect(spectator.component.allow_visitor_internal_or_external()).toBe(
-            false,
+    it('should offer the internal or external choice only when the setting is on, and save the choice', () => {
+        const service = spectator.inject(BookingFormService);
+        const setting = settingSignal(
+            'visitors.allow_visitor_internal_or_external',
         );
-        settingSignal('visitors.allow_visitor_internal_or_external', false).set(
-            true,
-        );
-        expect(spectator.component.allow_visitor_internal_or_external()).toBe(
-            true,
-        );
+        const original = setting();
+        try {
+            expect('input[name="visitor-type"]').not.toExist();
+
+            setting.set(true);
+            spectator.detectChanges();
+            spectator.click('input[name="visitor-type"][value="external"]');
+
+            expect(service.model().visitor_internal_or_external).toBe(
+                'external',
+            );
+        } finally {
+            setting.set(original);
+        }
     });
 
     it('should default a single visitor to internal', () => {
         expect(spectator.component.model().visitor_internal_or_external).toBe(
             'internal',
         );
-    });
-
-    it('should set the internal or external type for a single visitor', () => {
-        const service = spectator.inject(BookingFormService);
-        spectator.component.setSingleVisitorInternalOrExternal('external');
-        expect(service.model().visitor_internal_or_external).toBe('external');
     });
 
     it('should track internal or external type per visitor and update the assets', () => {

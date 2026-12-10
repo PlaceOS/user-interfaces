@@ -67,6 +67,24 @@ describe('recent visitors', () => {
         expect(visitors.map((_) => _.name)).toEqual(['Alice Again', 'Bob']);
     });
 
+    it('should match an email saved with a mailto prefix or quotes, and drop "null" text and emails', () => {
+        const visitors = parseRecentVisitors([
+            'null|Nobody|Acme|0',
+            'undefined|Nobody|Acme|0',
+            '<alice@example.com>|Alice|Acme|0',
+            // The last item is the most recent
+            'mailto:"Alice@Example.com"|null|undefined|0',
+        ]);
+
+        expect(visitors).toEqual([
+            expect.objectContaining({
+                email: 'alice@example.com',
+                name: '',
+                company: '',
+            }),
+        ]);
+    });
+
     it('should write items that it can read back', () => {
         const visitor = {
             email: 'a@example.com',

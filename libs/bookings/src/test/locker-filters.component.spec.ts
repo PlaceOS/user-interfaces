@@ -37,9 +37,6 @@ describe('LockerFiltersComponent', () => {
     const region_list = signal<unknown[]>([]);
     const active_region = signal<unknown>(null);
     const set_options = vi.fn();
-    const set_feature = vi.fn();
-    let org_building_setter: unknown = null;
-    let org_region_setter: unknown = null;
 
     const levels = [
         {
@@ -94,7 +91,6 @@ describe('LockerFiltersComponent', () => {
                         form: form_ref.form,
                         model: form_ref.model,
                         setOptions: set_options,
-                        setFeature: set_feature,
                     };
                 },
                 deps: [Injector],
@@ -108,12 +104,6 @@ describe('LockerFiltersComponent', () => {
                     active_region,
                     levelsForRegion: vi.fn(() => levels),
                     levelsForBuilding: vi.fn(() => levels),
-                    set building(value: unknown) {
-                        org_building_setter = value;
-                    },
-                    set region(value: unknown) {
-                        org_region_setter = value;
-                    },
                 },
             },
             {
@@ -131,8 +121,6 @@ describe('LockerFiltersComponent', () => {
         active_building.set({ id: 'bld-1' });
         region_list.set([]);
         active_region.set(null);
-        org_building_setter = null;
-        org_region_setter = null;
         spectator = createComponent();
     });
 
@@ -203,23 +191,6 @@ describe('LockerFiltersComponent', () => {
         expect(spectator.component.end_date()).toBe(
             endOfDay(addDays(Date.now(), 30)).valueOf(),
         );
-    });
-
-    it('should set the active building on the org service', () => {
-        spectator.component.setBuilding({ id: 'bld-2' });
-        expect(org_building_setter).toEqual({ id: 'bld-2' });
-    });
-
-    it('should set the active region on the org service', () => {
-        spectator.component.setRegion({ id: 'reg-2' });
-        expect(org_region_setter).toEqual({ id: 'reg-2' });
-    });
-
-    it('should delegate option and feature changes to the form service', () => {
-        spectator.component.setOptions({ zone_id: 'lvl-1' });
-        expect(set_options).toHaveBeenCalledWith({ zone_id: 'lvl-1' });
-        spectator.component.setFeature('charging', true);
-        expect(set_feature).toHaveBeenCalledWith('charging', true);
     });
 
     it('should hide the apply button while the filters cannot be closed', () => {

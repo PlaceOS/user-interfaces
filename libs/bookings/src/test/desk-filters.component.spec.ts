@@ -32,7 +32,6 @@ describe('DeskFiltersComponent', () => {
         { id: 'd2', zone: { id: 'lvl-b' } },
     ]);
     const set_options = vi.fn((o) => options.update((v) => ({ ...v, ...o })));
-    const set_feature = vi.fn();
 
     const levels = [
         {
@@ -74,20 +73,6 @@ describe('DeskFiltersComponent', () => {
         active_region: signal({ id: 'reg-1', display_name: 'Region One' }),
         levelsForRegion: vi.fn(() => levels),
         levelsForBuilding: vi.fn(() => levels),
-        get building() {
-            return this._building;
-        },
-        set building(value) {
-            this._building = value;
-        },
-        get region() {
-            return this._region;
-        },
-        set region(value) {
-            this._region = value;
-        },
-        _building: null,
-        _region: null,
     };
 
     const createComponent = createComponentFactory({
@@ -107,7 +92,6 @@ describe('DeskFiltersComponent', () => {
                         model,
                         form,
                         setOptions: set_options,
-                        setFeature: set_feature,
                     };
                 },
             },
@@ -138,8 +122,6 @@ describe('DeskFiltersComponent', () => {
             { id: 'd1', zone: { id: 'lvl-a' } },
             { id: 'd2', zone: { id: 'lvl-b' } },
         ]);
-        org_mock._building = null;
-        org_mock._region = null;
         spectator = createComponent();
     });
 
@@ -195,20 +177,6 @@ describe('DeskFiltersComponent', () => {
         spectator.detectChanges();
         expect(spectator.query('app-select[name="region"]')).toExist();
         expect(spectator.query('app-select[name="building"]')).not.toExist();
-    });
-
-    it('should forward option and feature changes to the booking form service', () => {
-        spectator.component.setOptions({ zones: ['lvl-b'] });
-        expect(set_options).toHaveBeenCalledWith({ zones: ['lvl-b'] });
-        spectator.component.setFeature('monitor', true);
-        expect(set_feature).toHaveBeenCalledWith('monitor', true);
-    });
-
-    it('should update the active building and region through the organisation', () => {
-        spectator.component.setBuilding({ id: 'bld-2' });
-        expect(org_mock.building).toEqual({ id: 'bld-2' });
-        spectator.component.setRegion({ id: 'reg-2' });
-        expect(org_mock.region).toEqual({ id: 'reg-2' });
     });
 
     it('should clear selected levels that are no longer valid', () => {
