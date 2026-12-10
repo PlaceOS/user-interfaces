@@ -1,1 +1,0 @@
-import{t as cp}from"./main-UMG4KS36.js";function n(){cp(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};

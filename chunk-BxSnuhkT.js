@@ -1,0 +1,1 @@
+import{t as cp}from"./main-UZF2CSBP.js";function n(){cp(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
