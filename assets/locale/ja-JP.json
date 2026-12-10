@@ -2598,7 +2598,17 @@
             "CAMERA_PRESET_DELETE": "プリセット {{ name }} を削除",
             "ACTIONS": "会議室の操作",
             "OUTPUT_ON": "ディスプレイ オン",
-            "OUTPUT_OFF": "ディスプレイ オフ"
+            "OUTPUT_OFF": "ディスプレイ オフ",
+            "VIDEO_WALLS": "ビデオウォール",
+            "VIDEO_WALL_NUMBER": "ウォール {{ number }}",
+            "VIDEO_WALL_LAYOUTS": "レイアウト",
+            "VIDEO_WALL_EMPTY": "ビデオウォールがありません",
+            "VIDEO_WALL_HINT": "ソースを選び、ウォールのウィンドウをタップします。",
+            "VIDEO_WALL_TAP": "タップして共有",
+            "VIDEO_WALL_STANDARD": "標準モード",
+            "VIDEO_WALL_CALL": "ビデオ通話",
+            "VIDEO_WALL_CLEAR": "ウォールをクリア",
+            "VIDEO_WALL_AUDIO": "{{ name }} の音声を再生"
         },
         "SIGNAGE": {
             "BOOTSTRAP_TITLE": "コントロールパネル設定",
