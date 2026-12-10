@@ -1,10 +1,12 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
+    clearToasts,
     OrganisationService,
     setCurrentUser,
     SettingsService,
     StaffUser,
+    toasts,
     user_groups_loaded,
 } from '@placeos/common';
 import {
@@ -610,11 +612,15 @@ describe('SignageGroupAdminService', () => {
         it('reports a failed save without a rejected promise', async () => {
             const service = createService();
             await settle();
+            clearToasts();
             vi.mocked(groups_users.update).mockRejectedValue(new Error('down'));
 
             await expect(
                 service.updateManagedGroupUser(member('user-1', 'a'), READ),
             ).resolves.toBeUndefined();
+            expect(toasts()).toEqual([
+                expect.objectContaining({ type: 'error' }),
+            ]);
         });
 
         it('keeps the groups and the selection when a reload fails', async () => {

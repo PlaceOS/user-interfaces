@@ -141,6 +141,17 @@ describe('DisplayListComponent', () => {
         );
     });
 
+    it('shows a check-in within the last hour as time ago', () => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date(2026, 8, 30, 10, 0));
+        const component = make();
+        const seen_at = new Date(2026, 8, 30, 9, 36).getTime() / 1000;
+
+        expect(component.lastSeen({ signage_last_seen: seen_at })).toBe(
+            '24 min',
+        );
+    });
+
     it('loads the check-in times again every two minutes', () => {
         vi.useFakeTimers();
         make();
