@@ -251,6 +251,22 @@ describe('ParkingLinkService', () => {
         expect(await adapter.getProperty(PARKING_BOOKING_PROPERTY)).toBe('');
     });
 
+    it('keeps the booking and its link when the cancel fails', async () => {
+        await spectator.service.add(space());
+        booking_remove.mockImplementation(() => {
+            throw { status: 500 };
+        });
+
+        await spectator.service.remove();
+
+        expect(`${spectator.service.booking()?.id}`).toBe('101');
+        expect(`${await adapter.getProperty(PARKING_BOOKING_PROPERTY)}`).toBe(
+            '101',
+        );
+        expect(spectator.service.state()).toBe('failed');
+        expect(spectator.service.error()).not.toBe('');
+    });
+
     it.each([
         ['an active', { status: 'approved' }, '109'],
         ['a deleted', { deleted: true }, undefined],

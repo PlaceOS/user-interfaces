@@ -10,7 +10,7 @@ import {
     BookingFormService,
     BookingFormValue,
 } from '@placeos/bookings';
-import { OrganisationService } from '@placeos/common';
+import { Booking, OrganisationService } from '@placeos/common';
 import { parseResponse, Zone, type ZoneInput } from '@placeos/ts-client';
 
 import { DeskSearchComponent } from '../app/calendar/desk-search.component';
@@ -187,5 +187,57 @@ describe('DeskSearchComponent', () => {
         spectator.component.level_id.set('lvl-1');
         spectator.detectChanges();
         expect(options().zone_id).toBeUndefined();
+    });
+
+    it('does not search at the time of a recurring event and says why', async () => {
+        const form = spectator.inject(BookingFormService);
+        vi.mocked(form.listAvailableResources).mockClear();
+        const window = { date: MIDNIGHT, duration: 24 * 60, all_day: true };
+        expect(model()).toMatchObject(window);
+
+        adapter.update({
+            start: MIDNIGHT + 9 * HOUR,
+            end: MIDNIGHT + 10 * HOUR,
+            all_day: false,
+            is_recurring: true,
+        });
+        await spectator.inject(OutlookEventService).refresh();
+        spectator.detectChanges();
+
+        expect(spectator.element).toHaveText('recurring events');
+        expect(model()).toMatchObject(window);
+        expect(form.listAvailableResources).not.toBeCalled();
+    });
+
+    it('clears the map selection only when the desk is booked', async () => {
+        const link = spectator.component.link;
+        const booked = signal<Booking | null>(null);
+        vi.spyOn(link, 'booking').mockImplementation(() => booked());
+        let finishAdd = () => {};
+        const add = vi.spyOn(link, 'add').mockImplementation(
+            () => new Promise((resolve) => (finishAdd = () => resolve())),
+        );
+        const desk = available()[0];
+        spectator.component.selected_desk.set(desk);
+
+        // The booking fails
+        let adding = spectator.component.addDesk(desk);
+        finishAdd();
+        await adding;
+
+        expect(add).toHaveBeenCalledWith(desk);
+        expect(spectator.component.selected_desk()).toBe(desk);
+        expect(spectator.component.adding()).toBe('');
+
+        // The booking succeeds when the add finishes
+        adding = spectator.component.addDesk(desk);
+        expect(spectator.component.adding()).toBe(desk.id);
+        expect(spectator.component.selected_desk()).toBe(desk);
+        booked.set(new Booking({ asset_id: desk.id }));
+        finishAdd();
+        await adding;
+
+        expect(spectator.component.selected_desk()).toBeNull();
+        expect(spectator.component.adding()).toBe('');
     });
 });

@@ -7,6 +7,7 @@ import {
 } from '@ngneat/spectator/vitest';
 import {
     clientId,
+    failInitialisation,
     initialisationComplete,
     initialisationFailure,
     LocaleService,
@@ -45,8 +46,15 @@ function stubMsal(get_token: () => Promise<string>) {
 /** Message or close event that the Office dialog sends to the task pane */
 type DialogEvent = { message?: string; origin?: string; error?: number };
 
-/** Stub the Office dialog API. `opens` is false when the dialog is blocked. */
-function stubDialog(opens = true, naa_supported = true) {
+/**
+ * Stub the Office dialog API. `opens` is false when the dialog is blocked.
+ * `ready` gives the result of `Office.onReady()`.
+ */
+function stubDialog(
+    opens = true,
+    naa_supported = true,
+    ready = async () => ({ host: 'Outlook' }),
+) {
     const handlers: Record<string, (event: DialogEvent) => void> = {};
     const dialog = {
         close: vi.fn(),
@@ -60,8 +68,9 @@ function stubDialog(opens = true, naa_supported = true) {
             cb: (result: { status: string; value: typeof dialog }) => void,
         ) => cb({ status: opens ? 'succeeded' : 'failed', value: dialog }),
     );
+    const messageParent = vi.fn();
     vi.stubGlobal('Office', {
-        onReady: async () => ({ host: 'Outlook' }),
+        onReady: ready,
         HostType: { Outlook: 'Outlook' },
         AsyncResultStatus: { Succeeded: 'succeeded', Failed: 'failed' },
         EventType: {
@@ -69,7 +78,7 @@ function stubDialog(opens = true, naa_supported = true) {
             DialogEventReceived: 'dialogEventReceived',
         },
         context: {
-            ui: { displayDialogAsync },
+            ui: { displayDialogAsync, messageParent },
             requirements: { isSetSupported: () => naa_supported },
         },
         auth: { getAuthContext: async () => ({ tenantId: 'tenant-1' }) },
@@ -77,6 +86,7 @@ function stubDialog(opens = true, naa_supported = true) {
     return {
         dialog,
         displayDialogAsync,
+        messageParent,
         send: (event: DialogEvent) => handlers['dialogMessageReceived'](event),
         close: () => handlers['dialogEventReceived']({ error: 12006 }),
     };
@@ -218,6 +228,31 @@ describe('AppComponent sign in', () => {
         );
     });
 
+    it('sends the PlaceOS token from the sign-in dialog to the task pane', async () => {
+        const office = stubDialog();
+        sessionStorage.clear();
+
+        // No session yet. The login goes to the PlaceOS login page.
+        await spectator.component['_completeAuthDialog']();
+        expect(
+            vi.mocked(createAuthSession).mock.calls.map(
+                ([config]) => config.handle_login,
+            ),
+        ).toEqual([true]);
+        expect(office.messageParent).not.toBeCalled();
+        // The flag finds the dialog again after the login drops the URL hash
+        expect(sessionStorage.getItem('ms-auth')).toBe('true');
+        expect(spectator.component['_isAuthDialog']()).toBe(true);
+
+        setToken('place-token');
+        await spectator.component['_completeAuthDialog']();
+
+        expect(office.messageParent).toHaveBeenCalledExactlyOnceWith(
+            'place-token',
+        );
+        expect(sessionStorage.getItem('ms-auth')).toBeNull();
+    });
+
     it('takes the PlaceOS token only from the add-in origin', async () => {
         const office = stubDialog();
         let signed_in: boolean | null = null;
@@ -330,6 +365,8 @@ describe('AppComponent startup in Outlook', () => {
     }
 
     beforeEach(() => {
+        // Startup state is global. Reset it so each test sees its own result.
+        failInitialisation('');
         // The real ngOnInit and login session, not the stubs of other tests
         vi.restoreAllMocks();
         vi.mocked(createAuthSession).mockReset();
@@ -397,5 +434,39 @@ describe('AppComponent startup in Outlook', () => {
 
         expect(token()).toBe('dialog-token');
         expect(initialisationComplete()()).toBe(true);
+    });
+
+    it('stops with an error when Office does not become ready', async () => {
+        const office = stubDialog(true, true, () =>
+            Promise.reject(new Error('No Office host')),
+        );
+
+        await start();
+
+        expect(initialisationFailure()()).toContain('could not start');
+        expect(createAuthSession).not.toBeCalled();
+        expect(office.displayDialogAsync).not.toBeCalled();
+    });
+
+    it('uses the PlaceOS login outside Outlook', async () => {
+        const office = stubDialog(true, true, async () => ({ host: 'Excel' }));
+        // Only the calls of this test count
+        vi.mocked(msal.createNestablePublicClientApplication).mockClear();
+
+        await start();
+
+        // The second login goes to the PlaceOS login page
+        const logins = vi
+            .mocked(createAuthSession)
+            .mock.calls.map(([config]) => [
+                config.grant.kind,
+                config.handle_login,
+            ]);
+        expect(logins).toEqual([
+            ['code', false],
+            ['code', true],
+        ]);
+        expect(msal.createNestablePublicClientApplication).not.toBeCalled();
+        expect(office.displayDialogAsync).not.toBeCalled();
     });
 });
