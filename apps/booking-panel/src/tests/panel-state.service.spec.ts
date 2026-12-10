@@ -297,6 +297,10 @@ describe('PanelStateService', () => {
                 'the time clashes with the next booking',
                 () => service.bookings.set([event({ date: minutes(20) })]),
             ],
+            [
+                'the time is longer than max_duration',
+                () => setSettings({ max_duration: 20 }),
+            ],
         ])('refuses when %s', async (_, arrange) => {
             arrange();
             await service.quickBook(30);
@@ -418,6 +422,7 @@ describe('PanelStateService', () => {
             ['for a linked system event', { body: 'main_event_id' }, {}],
             ['when ending is disabled', {}, { disable_end_meeting: true }],
             ['when the meeting is checked in', {}, { status: 'busy' }],
+            ['without a pending period', {}, { pending_period: undefined }],
         ])('keeps the meeting %s', (_, data, settings) => {
             service._current.set(event({ date: minutes(-11), ...data }));
             setSettings({ status: 'pending', pending_period: 10, ...settings });
@@ -429,6 +434,21 @@ describe('PanelStateService', () => {
             app_settings['app.features'] = ['presence_release'];
             service._current.set(event({ date: minutes(-5) }));
             setSettings({ status: 'pending', presence: false });
+            check();
+            expect(endCalls()[0]?.[1][2]).toBe('No presence detected.');
+        });
+
+        it('waits presence_release_after minutes before it ends an empty meeting', () => {
+            app_settings['app.features'] = ['presence_release'];
+            app_settings['app.presence_release_after'] = 10;
+            service._current.set(event({ date: minutes(-9) }));
+            setSettings({ status: 'pending', presence: false });
+            // Checks at 9:15, 9:30 and 9:45 after the start keep it
+            check();
+            vi.advanceTimersByTime(30 * 1000);
+            expect(endCalls()).toEqual([]);
+
+            // The check at 10:00 releases it
             check();
             expect(endCalls()[0]?.[1][2]).toBe('No presence detected.');
         });

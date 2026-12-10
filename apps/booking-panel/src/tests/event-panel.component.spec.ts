@@ -3,10 +3,11 @@ import {
     createRoutingFactory,
     SpectatorRouting,
 } from '@ngneat/spectator/vitest';
-import { MockProvider } from 'ng-mocks';
+import { MockProvider, ngMocks } from 'ng-mocks';
 
 import { OrganisationService, SettingsService } from '@placeos/common';
 import { generateQRCode } from '@placeos/common/qr-code';
+import { TranslatePipe } from '@placeos/components';
 import { EventPanelComponent } from '../app/event-panel.component';
 import { PanelStateService } from '../app/panel-state.service';
 
@@ -183,6 +184,34 @@ describe('EventPanelComponent', () => {
         await spectator.component.ngOnInit();
         spectator.detectChanges();
         expect(spectator.query('button[book-tag]')).toBeFalsy();
+    });
+
+    describe('with the start time rendered', () => {
+        beforeAll(() =>
+            ngMocks.defaultMock(TranslatePipe, () => ({
+                transform: (key: string, args?: { time?: string }) =>
+                    `${key} ${args?.time ?? ''}`,
+            })),
+        );
+        afterAll(() => ngMocks.defaultMock(TranslatePipe, undefined));
+
+        it('should show the weekday for a next booking on another day', () => {
+            spectator.component.time.set(new Date(2026, 6, 4, 9, 0).valueOf());
+            const starts = () => spectator.query('p.lowercase:last-of-type');
+            const tomorrow = new Date(2026, 6, 5, 9, 30).valueOf();
+            next.set({ date: tomorrow, event_start: tomorrow / 1000 });
+            spectator.detectChanges();
+            expect(starts().textContent.trim()).toBe(
+                'APP.BOOKING_PANEL.STARTING_AT Sun 9:30 AM',
+            );
+
+            const today = new Date(2026, 6, 4, 9, 30).valueOf();
+            next.set({ date: today, event_start: today / 1000 });
+            spectator.detectChanges();
+            expect(starts().textContent.trim()).toBe(
+                'APP.BOOKING_PANEL.STARTING_AT 9:30 AM',
+            );
+        });
     });
 
     it.each(['false', '0'])(

@@ -3,7 +3,7 @@ import { MockComponent } from 'ng-mocks';
 import { Subject } from 'rxjs';
 
 import { Dialog, DIALOG_DATA } from '@angular/cdk/dialog';
-import { DialogEvent, User } from '@placeos/common';
+import { clearToasts, DialogEvent, toasts, User } from '@placeos/common';
 import { mockComponent } from '@placeos/common/tests';
 import {
     FormFieldComponent,
@@ -38,6 +38,7 @@ describe('BookingModalComponent', () => {
 
     beforeEach(() => {
         for (const key of Object.keys(dialog_data)) delete dialog_data[key];
+        clearToasts();
         spectator = createComponent();
     });
 
@@ -84,11 +85,15 @@ describe('BookingModalComponent', () => {
         expect(events[0].metadata.date).toBe(date);
     });
 
-    it('should not emit without a host', async () => {
+    it('should show an error and not emit without a host', async () => {
         const events = watch();
         await spectator.component.save();
         expect(events).toEqual([]);
         expect(spectator.component.loading()).toBe(false);
+        // Tests load no locale, so the message is the key
+        expect(toasts()).toMatchObject([
+            { type: 'error', message: 'FORM.INVALID_FIELDS' },
+        ]);
     });
 
     it.each([

@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { CalendarEvent } from '@placeos/common';
+import { CalendarEvent, clearToasts, toasts } from '@placeos/common';
 import { addMinutes } from 'date-fns';
 
 import { PanelViewTimelineComponent } from '../../app/new-panel/panel-view-timeline.component';
@@ -42,6 +42,7 @@ describe('PanelViewTimelineComponent', () => {
         panel_settings.set({});
         features = ['timeline_booking'];
         newBooking.mockClear();
+        clearToasts();
         spectator = createComponent();
         const track = spectator.query('[timeline-track]');
         vi.spyOn(track, 'getBoundingClientRect').mockReturnValue({
@@ -109,8 +110,13 @@ describe('PanelViewTimelineComponent', () => {
                 duration: 30,
             }),
         ]);
-        tap(at(126));
+        const stop = tap(at(126));
         expect(newBooking).not.toHaveBeenCalled();
+        expect(toasts()).toMatchObject([
+            { type: 'error', message: 'This time is not available to book' },
+        ]);
+        // The tap must not reach the panel, which would book now
+        expect(stop).toHaveBeenCalled();
     });
 
     it.each([
