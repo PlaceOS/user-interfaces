@@ -1,5 +1,6 @@
 import { mockSystem } from '@placeos/ts-client/compat';
 
+import { startMockSession } from '../lib/session';
 import { createSystem, moduleState } from '../lib/systems-bindings.mock';
 
 vi.mock('@placeos/ts-client/compat');
@@ -71,6 +72,26 @@ describe('createSystem', () => {
         expect(saved()).toEqual({
             Display: { 0: { volume: 10 }, 1: { volume: 70 } },
         });
+    });
+
+    it('should apply module state that another tab saves after start up', () => {
+        startMockSession();
+        const value = system();
+        createSystem({ id: 'sys-other-tab' });
+        const key = 'PLACEOS.mock.system.sys-other-tab';
+        // The unknown module is first, so the test shows that loading goes on
+        const raw = JSON.stringify({
+            Unknown: { 0: { volume: 1 } },
+            Display: { 1: { volume: 55 } },
+        });
+
+        // Browsers fire the event after the other tab writes the value
+        localStorage.setItem(key, raw);
+        window.dispatchEvent(
+            new StorageEvent('storage', { key, newValue: raw }),
+        );
+
+        expect(value.Display.map((mod) => mod.volume)).toEqual([40, 55]);
     });
 
     it('should save one time when a command calls other commands', () => {

@@ -167,7 +167,7 @@ describe('Mock payments module', () => {
                 return_url: '',
                 cancel_url: '',
             }),
-        ).toThrow();
+        ).toThrow('The price changed');
     });
 
     it('gives a new link only for an open payment', () => {
@@ -180,7 +180,7 @@ describe('Mock payments module', () => {
         const paid = mod.$list_payments({ status: 'succeeded' }).items[0];
         expect(() =>
             mod.$get_payment_link(paid.id, 'https://app/done'),
-        ).toThrow();
+        ).toThrow('Payment is succeeded');
     });
 
     it('makes the payment that a mock booking links to on the first read', () => {
@@ -191,7 +191,9 @@ describe('Mock payments module', () => {
             status: 'succeeded',
             reference: { type: 'booking', id: '42' },
         });
-        expect(() => mod.$get_payment('pay-unknown')).toThrow();
+        expect(() => mod.$get_payment('pay-unknown')).toThrow(
+            'Payment not found',
+        );
     });
 
     it('gives each new product its own ID', () => {

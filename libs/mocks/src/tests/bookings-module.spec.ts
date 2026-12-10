@@ -52,6 +52,24 @@ describe('MockBookingModule', () => {
         expect(mod.presence).toBe(true);
     });
 
+    it('should start the pending meeting that begins at the given time', () => {
+        const mod = createBookingsModule(space);
+        const event = addEvent(2);
+        const later = addEvent(60);
+        vi.setSystemTime(NOW + 3 * MINUTE);
+        mod.$poll_bookings();
+        mod.$start_meeting(event.event_start + 60);
+        expect(mod.last_booking_started).toBe(0);
+        // Starting the later booking leaves the current one pending
+        mod.$start_meeting(later.event_start);
+        expect(mod.last_booking_started).toBe(later.event_start);
+        expect(mod.status).toBe('pending');
+
+        mod.$start_meeting(event.event_start);
+        expect(mod.status).toBe('busy');
+        expect(mod.presence).toBe(true);
+    });
+
     it('should release a booking not checked in within the pending period', () => {
         const mod = createBookingsModule(space);
         const event = addEvent(1);
