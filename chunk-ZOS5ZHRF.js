@@ -7,7 +7,7 @@ import {
 } from "./chunk-T6JA63FM.js";
 import {
   i18n
-} from "./chunk-IDCEE6EZ.js";
+} from "./chunk-4A442HLR.js";
 import {
   Component,
   Directive,
@@ -263,4 +263,4 @@ export {
   SpinnerComponent
 };
 //# debugId=222b11d3-ba8a-570e-82de-c357baaa0121
-//# sourceMappingURL=chunk-FRSIPYQJ.js.map
+//# sourceMappingURL=chunk-ZOS5ZHRF.js.map
