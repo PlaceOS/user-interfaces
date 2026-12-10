@@ -50,6 +50,22 @@ describe('ExploreZoomControlComponent', () => {
         });
     });
 
+    it('should keep the zoom between 1 and 10', () => {
+        const state = spectator.inject(ExploreStateService);
+        (state as any).positions = { zoom: 9, center: { x: 0.5, y: 0.5 } };
+        spectator.click('button[z-in]');
+        expect(state.setPositions).toHaveBeenLastCalledWith(10, {
+            x: 0.5,
+            y: 0.5,
+        });
+        (state as any).positions = { zoom: 1.1, center: { x: 0.5, y: 0.5 } };
+        spectator.click('button[z-out]');
+        expect(state.setPositions).toHaveBeenLastCalledWith(1, {
+            x: 0.5,
+            y: 0.5,
+        });
+    });
+
     it('should allow resetting zoom and position', () => {
         const state = spectator.inject(ExploreStateService);
         (state as any).positions = { zoom: 8, center: { x: 0, y: 0 } };

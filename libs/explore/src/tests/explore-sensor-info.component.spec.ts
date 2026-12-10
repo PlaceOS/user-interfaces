@@ -1,8 +1,13 @@
+import { OverlayContainer } from '@angular/cdk/overlay';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MAP_FEATURE_DATA } from '@placeos/common';
 import { ngMocks } from 'ng-mocks';
 
-import { ExploreSensorInfoComponent } from '../lib/explore-sensor-info.component';
+import { CustomTooltipComponent } from 'libs/components/src/lib/custom-tooltip.component';
+import {
+    ExploreSensorInfoComponent,
+    SensorInfoData,
+} from '../lib/explore-sensor-info.component';
 
 describe('ExploreSensorInfoComponent', () => {
     let spectator: Spectator<ExploreSensorInfoComponent>;
@@ -19,24 +24,32 @@ describe('ExploreSensorInfoComponent', () => {
         expect(spectator.component.humidity()).toBe(0);
     });
 
-    it('should expose the provided sensor values', () => {
-        spectator = createComponent({
-            providers: [
-                {
-                    provide: MAP_FEATURE_DATA,
-                    useValue: {
-                        id: 'sensor-1',
-                        temp: 21,
-                        temp_unit: 'F',
-                        humidity: 40,
-                    },
-                },
-            ],
-        });
-        expect(spectator.component.temp()).toBe(21);
-        expect(spectator.component.temp_unit()).toBe('F');
-        expect(spectator.component.humidity()).toBe(40);
-    });
+    it.each([
+        [{ id: 's1', temp: 82, humidity: 40 }, ['82˚C', '40%'], false],
+        [{ id: 's2', temp: 83, temp_unit: 'F' }, ['83˚F'], true],
+    ])(
+        'should show the readings of %o in the tooltip',
+        async (data: Partial<SensorInfoData>, readings, warning) => {
+            spectator = createComponent({
+                providers: [{ provide: MAP_FEATURE_DATA, useValue: data }],
+            });
+            const tooltip = spectator
+                .inject(OverlayContainer)
+                .getContainerElement();
+            spectator.query(CustomTooltipComponent).open();
+
+            await vi.waitFor(() => {
+                spectator.detectChanges();
+                for (const reading of readings) {
+                    expect(tooltip).toHaveText(reading);
+                }
+            });
+            // A missing reading is left out
+            expect(tooltip.textContent.includes('%')).toBe(!!data.humidity);
+            // Above 82 degrees shows a warning
+            expect(!!tooltip.querySelector('icon.text-error')).toBe(warning);
+        },
+    );
 
     it('does not propagate map interactions from the sensor button', () => {
         spectator = createComponent();

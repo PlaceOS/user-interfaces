@@ -47,13 +47,6 @@ describe('SetDatetimeModalComponent', () => {
         expect(spectator.query('footer button')).toContainText('COMMON.SAVE');
     });
 
-    it('should initialise the form from the dialog data', () => {
-        setup();
-        expect(spectator.component.form.value.date).toBe(base_date.valueOf());
-        expect(spectator.component.form.value.duration).toBe(60);
-        expect(spectator.component.form.value.all_day).toBe(false);
-    });
-
     it('should display the resource name', () => {
         setup();
         expect(spectator.query('main')).toContainText('Desk 42');
@@ -95,7 +88,8 @@ describe('SetDatetimeModalComponent', () => {
     });
 
     it('should disable the duration control when all-day is selected', () => {
-        setup({ allow_all_day: true });
+        setup({ allow_all_day: true, duration: 120 });
+        expect(spectator.component.form.value.duration).toBe(120);
         expect(spectator.component.form.controls.duration.disabled).toBe(false);
 
         spectator.component.form.controls.all_day.setValue(true);

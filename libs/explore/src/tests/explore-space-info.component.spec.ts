@@ -152,6 +152,53 @@ describe('ExploreSpaceInfoComponent privacy', () => {
         expect(hide_title.observed).toBe(false);
     });
 
+    it('should show the next booking of today that has not ended', async () => {
+        const noon = new Date();
+        noon.setHours(12, 0, 0, 0);
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(noon);
+        const at = (hours: number, minutes = 0, days = 0) => {
+            const date = new Date(noon);
+            date.setDate(date.getDate() + days);
+            date.setHours(hours, minutes, 0, 0);
+            return date.valueOf();
+        };
+        const event = (title: string, date: number) =>
+            new CalendarEvent({ title, host: 'host', date, duration: 30 });
+        try {
+            events.set([
+                event('Later meeting', at(15)),
+                event('Ended meeting', at(10)),
+                event('Tomorrow meeting', at(13, 0, 1)),
+                event('Next meeting', at(14)),
+            ]);
+            const fixture = await openTooltip();
+            const tooltip = document.querySelector('[name="space-info"]');
+            const text = () => tooltip?.textContent?.replace(/\s+/g, ' ');
+            expect(text()).toContain('Upcoming booking');
+            expect(text()).toContain('Next meeting');
+            expect(text()).not.toContain('Later meeting');
+            expect(text()).not.toContain('Ended meeting');
+            expect(text()).not.toContain('Tomorrow meeting');
+            expect(text()).toContain('Free until 2:00 PM');
+
+            events.set([event('Current meeting', at(11, 45))]);
+            await fixture.whenStable();
+            expect(text()).toContain('Current booking');
+            expect(text()).toContain('Free at 12:15 PM');
+
+            // A booking on another day is not shown
+            events.set([event('Tomorrow meeting', at(13, 0, 1))]);
+            await fixture.whenStable();
+            expect(text()).not.toContain('Tomorrow meeting');
+            expect(text()).not.toContain('booking');
+            expect(text()).not.toContain('Free');
+            fixture.destroy();
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
     it('should show status and booking changes without a new component', async () => {
         const fixture = await openTooltip();
         const tooltip = document.querySelector('[name="space-info"]');

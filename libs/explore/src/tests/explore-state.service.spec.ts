@@ -1,7 +1,9 @@
-import { signal } from '@angular/core';
+import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { createServiceFactory, SpectatorService } from '@ngneat/spectator';
 import { OrganisationService, SettingsService } from '@placeos/common';
+import { systems } from '@placeos/ts-client';
+import { mockPage } from '@placeos/ts-client/compat';
 import { SpacesService } from 'libs/events/src/lib/spaces.service';
 import { of } from 'rxjs';
 
@@ -63,6 +65,70 @@ describe('ExploreStateService', () => {
         active_levels.set([{ id: 'lvl-2' }]);
         TestBed.tick();
         expect(spectator.service.level()).toEqual({ id: 'lvl-2' });
+    });
+
+    it('should load the systems of the active level as spaces, and none when the query fails', async () => {
+        vi.mocked(systems.query).mockResolvedValue(
+            mockPage({
+                data: [{ id: 'sys-1', email: 'Room-1@Place.Tech' }],
+            }) as any,
+        );
+        TestBed.tick();
+        await TestBed.inject(ApplicationRef).whenStable();
+        // Systems become `Space` objects, which lower case the email
+        expect(spectator.service.spaces().map((_) => _.email)).toEqual([
+            'room-1@place.tech',
+        ]);
+        expect(systems.query).toHaveBeenLastCalledWith(
+            { zone_id: ['lvl-1'], limit: 50 },
+            expect.anything(),
+        );
+
+        vi.mocked(systems.query).mockResolvedValue({
+            ok: false,
+            error: { kind: 'network', message: 'offline' },
+        });
+        active_levels.set([{ id: 'lvl-2' }]);
+        TestBed.tick();
+        await TestBed.inject(ApplicationRef).whenStable();
+        expect(systems.query).toHaveBeenLastCalledWith(
+            { zone_id: ['lvl-2'], limit: 50 },
+            expect.anything(),
+        );
+        // A resource in error throws on read, so this needs the fallback
+        expect(spectator.service.spaces()).toEqual([]);
+    });
+
+    it('should clear every group and restore the default options on reset', () => {
+        Object.assign(spectator.inject(SettingsService), {
+            get: (name: string) =>
+                name === 'app.explore.disable' ? 'parking' : undefined,
+        });
+        spectator.service.setFeatures('desks', [{ location: 'desk-1' }]);
+        spectator.service.setActions('desks', [{ id: 'desk-1' } as any]);
+        spectator.service.setLabels('desks', [{ location: 'desk-1' } as any]);
+        spectator.service.setStyles('desks', { '#desk-1': {} });
+        spectator.service.setOptions({ is_public: true, disable: [] });
+        spectator.service.setPositions(4, { x: 0, y: 0 });
+
+        spectator.service.reset();
+
+        expect(spectator.service.map_features()).toEqual([]);
+        expect(spectator.service.map_actions()).toEqual([]);
+        expect(spectator.service.map_labels()).toEqual([]);
+        expect(spectator.service.map_styles()).toEqual({
+            '#zones': { display: 'none' },
+            '#Zones': { display: 'none' },
+            text: { display: 'none' },
+        });
+        expect(spectator.service.options()).toEqual({
+            is_public: false,
+            disable: ['zones', 'devices', 'sensors', 'parking'],
+        });
+        expect(spectator.service.positions).toEqual({
+            zoom: 1,
+            center: { x: 0.5, y: 0.5 },
+        });
     });
 
     it('should find map items by ID and skip excluded groups', () => {

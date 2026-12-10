@@ -63,23 +63,21 @@ describe('ExploreParkingInfoComponent', () => {
         expect(spectator.component.status()).toBe('busy');
     });
 
-    it('should detect the concierge application from the settings', () => {
+    it.each([
+        ['Concierge', true],
+        ['Workplace', false],
+    ])('should show the plate number in %s: %s', (app_name, shown) => {
         spectator = createComponent({
             providers: [
-                MockProvider(MAP_FEATURE_DATA, {}),
-                MockProvider(SettingsService, { app_name: 'Concierge' }),
+                MockProvider(MAP_FEATURE_DATA, {
+                    name: 'Bay 1',
+                    status: 'busy',
+                    plate_number: 'ABC-123',
+                }),
+                MockProvider(SettingsService, { get: vi.fn(), app_name }),
             ],
         });
-        expect(spectator.component.is_concierge()).toBe(true);
-    });
-
-    it('should not flag other applications as concierge', () => {
-        spectator = createComponent({
-            providers: [
-                MockProvider(MAP_FEATURE_DATA, {}),
-                MockProvider(SettingsService, { app_name: 'Workplace' }),
-            ],
-        });
-        expect(spectator.component.is_concierge()).toBe(false);
+        expect(spectator.element).toHaveText('Bay 1');
+        expect(spectator.element.textContent.includes('ABC-123')).toBe(shown);
     });
 });

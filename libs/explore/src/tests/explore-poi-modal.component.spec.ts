@@ -135,5 +135,11 @@ describe('ExplorePointOfInterestModalComponent', () => {
         spectator.component.togglePlay();
         expect(media_el.pause).toHaveBeenCalled();
         expect(spectator.component.playing()).toBe(false);
+
+        // The play state resets when the media ends by itself
+        spectator.component.togglePlay();
+        expect(spectator.component.playing()).toBe(true);
+        media_el.dispatchEvent(new Event('ended'));
+        expect(spectator.component.playing()).toBe(false);
     });
 });

@@ -85,4 +85,47 @@ describe('ExploreDeskInfoComponent', () => {
             booking.date_end,
         );
     });
+
+    it('should take the next booking from the start of a future selected day', () => {
+        const today = new Date();
+        const at = (days: number, hours: number) => {
+            const date = new Date(today);
+            date.setDate(date.getDate() + days);
+            date.setHours(hours, 0, 0, 0);
+            return date;
+        };
+        const booking = (user_name: string, start: Date) =>
+            new Booking({
+                asset_id: 'desk-1',
+                user_name,
+                booking_start: Math.floor(start.getTime() / 1000),
+                booking_end: Math.floor(start.getTime() / 1000) + 30 * 60,
+            });
+        const bookings = signal([
+            booking('Day after', at(2, 10)),
+            booking('Before the selected time', at(1, 8)),
+            booking('Next', at(1, 10)),
+        ]);
+        spectator = createComponent({
+            providers: [
+                {
+                    provide: MAP_FEATURE_DATA,
+                    useValue: {
+                        id: 'desk-1',
+                        status: signal('free'),
+                        user: signal(''),
+                        bookings,
+                        date: at(1, 9).valueOf(),
+                    },
+                },
+            ],
+        });
+
+        expect(spectator.component.current_booking()).toBeUndefined();
+        expect(spectator.component.display_user()).toBe('Next');
+
+        // A booking on another day is not the next booking
+        bookings.set([booking('Day after', at(2, 10))]);
+        expect(spectator.component.next_booking()).toBeUndefined();
+    });
 });
