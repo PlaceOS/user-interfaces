@@ -168,6 +168,13 @@ describe('CateringTopbarComponent', () => {
             expect(org.building).toEqual({ id: 'bld-1' });
         });
 
+        it('should apply building_id when zone_ids is not a known level', () => {
+            spectator.setRouteQueryParam('zone_ids', 'unknown');
+            spectator.setRouteQueryParam('building_id', 'bld-2');
+            expect(spectator.component.zones()).toEqual(['unknown']);
+            expect(org.building).toEqual({ id: 'bld-2' });
+        });
+
         it('should switch building from a valid building_id query param', () => {
             spectator.setRouteQueryParam('building_id', 'bld-2');
             expect(org.building).toEqual({ id: 'bld-2' });

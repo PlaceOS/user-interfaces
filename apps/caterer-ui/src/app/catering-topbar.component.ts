@@ -378,8 +378,7 @@ export class CateringTopbarComponent extends AsyncHandler {
             const zones = params.get('zone_ids').split(',');
             const level = this._org.levelWithID(zones);
             this.zones.set(zones);
-            if (!level) return;
-            this._setBuilding(level.parent_id);
+            if (level) this._setBuilding(level.parent_id);
         }
         if (params.has('building_id')) {
             this._setBuilding(params.get('building_id'));
