@@ -85,4 +85,18 @@ describe('CheckinCovidComponent', () => {
             'results',
         ]);
     });
+
+    it('shows an error and stays on the page when the save fails', async () => {
+        const state = spectator.inject(CheckinStateService);
+        vi.mocked(state.updateGuest).mockRejectedValueOnce(new Error('500'));
+        spectator.component.contact.set('false');
+        spectator.component.symptoms.set('false');
+
+        await spectator.component.confirm();
+
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({ type: 'error' }),
+        );
+        expect(spectator.inject(Router).navigate).not.toHaveBeenCalled();
+    });
 });

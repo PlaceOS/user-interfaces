@@ -218,9 +218,21 @@ export class CheckinPreferencesComponent implements OnInit {
             ...this.beverage(),
             quantity: 1,
         });
-        await setGuestCateringItem(email, catering_item, booking.id);
-        notifySuccess(i18n('APP.VISITOR_KIOSK.BEVERAGE_SUCCESS'));
+        const saved = await setGuestCateringItem(
+            email,
+            catering_item,
+            booking.id,
+        )
+            .then(() => true)
+            .catch((err) => {
+                // Show visitors a plain message. Keep the details for staff.
+                console.error('Error saving beverage.', err);
+                notifyError('Error saving beverage');
+                return false;
+            });
         this.saving.set(false);
+        if (!saved) return;
+        notifySuccess(i18n('APP.VISITOR_KIOSK.BEVERAGE_SUCCESS'));
         this.next();
     }
 

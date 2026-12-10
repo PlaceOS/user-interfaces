@@ -4,7 +4,12 @@ import {
     createRoutingFactory,
     SpectatorRouting,
 } from '@ngneat/spectator/vitest';
-import { CateringItem, OrganisationService } from '@placeos/common';
+import {
+    CateringItem,
+    clearToasts,
+    OrganisationService,
+    toasts,
+} from '@placeos/common';
 import { asset_categories, asset_types, assets } from '@placeos/ts-client';
 import { mockPage } from '@placeos/ts-client/compat';
 import { MockProvider } from 'ng-mocks';
@@ -130,6 +135,25 @@ describe('CheckinPreferencesComponent', () => {
             expect(spectator.inject(Router).navigate).toHaveBeenCalledWith([
                 '/welcome',
             ]);
+        });
+
+        it('shows an error and unlocks the form when the save fails', async () => {
+            clearToasts();
+            catering_set.mockImplementation(() => {
+                throw { status: 500 };
+            });
+            spectator = createComponent();
+            spectator.component.beverage.set(
+                new CateringItem({ id: 'tea', name: 'Tea' }),
+            );
+
+            await spectator.component.update();
+
+            expect(spectator.component.saving()).toBe(false);
+            expect(toasts()).toContainEqual(
+                expect.objectContaining({ type: 'error' }),
+            );
+            expect(spectator.inject(Router).navigate).not.toHaveBeenCalled();
         });
 
         it('continues without saving when no beverage is chosen', async () => {

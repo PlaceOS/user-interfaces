@@ -141,10 +141,16 @@ export class CheckinCovidComponent {
         const contact = this.contact();
         if (!symptoms || !contact)
             return notifyError('Please select yes or no for each question');
-        await this._checkin.updateGuest({
-            covid: contact === 'true',
-            symptoms: symptoms === 'true',
-        });
+        try {
+            await this._checkin.updateGuest({
+                covid: contact === 'true',
+                symptoms: symptoms === 'true',
+            });
+        } catch (err) {
+            // Show visitors a plain message. Keep the details for staff.
+            console.error('Error saving COVID-19 answers.', err);
+            return notifyError('Error saving answers, please try again');
+        }
         if (symptoms === 'false' && contact === 'false') {
             this._router.navigate(['/checkin', 'results']);
         } else {
