@@ -535,6 +535,57 @@ describe('MapEditorComponent', () => {
         expect(host.session.history.length).toBe(1);
     });
 
+    it('adds and removes elements with Shift and drags the whole selection as one move', () => {
+        const canvas = fixture.debugElement.query(
+            By.directive(MapEditorCanvasComponent),
+        ).componentInstance as MapEditorCanvasComponent;
+        const doc = host.session.doc;
+        const shadow = viewport.shadowRoot as ShadowRoot;
+        const first = doc.byId('plant-1') as Element;
+        const second = doc.byId('plant-2') as Element;
+        let hits: Element[] = [first];
+        shadow.elementsFromPoint = () => hits;
+        canvas.view.set({ scale: 1, tx: 0, ty: 0 });
+        const event = (x: number, shiftKey = false) =>
+            ({
+                button: 0,
+                pointerId: 1,
+                clientX: x,
+                clientY: 0,
+                shiftKey,
+                preventDefault() {},
+            }) as PointerEvent;
+        const click = (shiftKey = false) => {
+            canvas.onPointerDown(event(0, shiftKey));
+            canvas.onPointerUp(event(0, shiftKey));
+        };
+
+        click();
+        hits = [second];
+        click(true);
+        expect(host.session.selection()).toEqual([
+            anchor(doc, 'plant-1'),
+            anchor(doc, 'plant-2'),
+        ]);
+
+        hits = [first];
+        canvas.onPointerDown(event(0));
+        canvas.onPointerMove(event(5));
+        canvas.onPointerMove(event(10));
+        canvas.onPointerUp(event(10));
+        expect(first.getAttribute('transform')).toBe('translate(10 0)');
+        expect(second.getAttribute('transform')).toBe('translate(10 0)');
+        expect(host.session.history.length).toBe(1);
+        host.session.undo();
+        expect(doc.byId('plant-1')?.getAttribute('transform')).toBeNull();
+        expect(doc.byId('plant-2')?.getAttribute('transform')).toBeNull();
+        host.session.redo();
+
+        hits = [doc.byId('plant-1') as Element];
+        click(true);
+        expect(host.session.selection()).toEqual([anchor(doc, 'plant-2')]);
+    });
+
     it('zooms in and out with the wheel and the keyboard', () => {
         const canvas = fixture.debugElement.query(
             By.directive(MapEditorCanvasComponent),

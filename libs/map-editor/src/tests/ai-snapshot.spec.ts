@@ -3,8 +3,10 @@ import {
     snapshotMarkup,
     snapshotSize,
 } from '../lib/ai/snapshot';
+import { snapshotTags } from '../lib/ai/thread';
 import { AttributeGeometryProvider } from '../lib/geometry';
 import { MapDocument } from '../lib/map-document';
+import { buildIndex } from '../lib/map-index';
 import { anchor, OFFICE } from './fixtures';
 
 describe('snapshot', () => {
@@ -70,6 +72,36 @@ describe('snapshot tags', () => {
         expect(result.markup).toContain('>area-1.01-status</text>');
         expect((result.markup.match(/<text/g) || []).length).toBe(1);
         expect(result.outlined).toEqual([]);
+    });
+});
+
+describe('snapshotTags', () => {
+    it('tags large rooms and zones and the elements the instruction names, once each', () => {
+        // viewBox area 1,000,000: a room or zone needs 2,000 to get a tag.
+        const doc = MapDocument.load(
+            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+                <rect id="area-1.01-status" x="0" y="0" width="100" height="100"/>
+                <rect id="area-1.02-status" x="100" y="0" width="100" height="100"/>
+                <rect id="table-01.001" x="200" y="0" width="10" height="10"/>
+                <rect id="table-01.002" x="220" y="0" width="10" height="10"/>
+                <rect id="zone-1" x="0" y="200" width="50" height="50"/>
+                <rect id="zone-2" x="0" y="300" width="40" height="40"/>
+                <rect id="plant-1" x="500" y="500" width="300" height="300"/>
+            </svg>`,
+            { geometry: new AttributeGeometryProvider() },
+        );
+        const tags = snapshotTags(
+            buildIndex(doc),
+            'move table-01.001 next to area 1.01',
+        );
+        expect(tags).toEqual(
+            [
+                'area-1.01-status',
+                'area-1.02-status',
+                'zone-1',
+                'table-01.001',
+            ].map((id) => anchor(doc, id)),
+        );
     });
 });
 

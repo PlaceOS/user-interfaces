@@ -41,4 +41,20 @@ describe('protected ids', () => {
         expect(set.failed_sources).toEqual([]);
         expect(ProtectedIdSet.empty().size).toBe(0);
     });
+
+    it('takes the first labelled entry for an id and skips empty ids', () => {
+        const labelled = {
+            id: 'table-01.001',
+            kind: 'desk',
+            label: 'Desk 1',
+        } as const;
+        const set = new ProtectedIdSet([
+            { id: 'table-01.001', kind: 'area', label: '' },
+            labelled,
+            { id: 'table-01.001', kind: 'room', label: 'Other' },
+            { id: '', kind: 'other', label: 'Nothing' },
+        ]);
+        expect(set.ids()).toEqual([labelled]);
+        expect(set.labelOf('table-01.001')).toBe('Desk 1');
+    });
 });
