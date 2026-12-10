@@ -81,6 +81,44 @@ describe('EventCardComponent', () => {
         },
     );
 
+    it.each([
+        { level: { display_name: 'Level 1' }, label: 'Level 1, Boardroom' },
+        { level: undefined, label: 'Building A, Boardroom' },
+    ])(
+        'should show the room of the event as "$label"',
+        async ({ level, label }) => {
+            const org = spectator.inject(OrganisationService);
+            // Replace the members on this test's instance only, so the stubs
+            // do not leak into other tests
+            Object.assign(org, {
+                levelWithID: vi.fn(() => level),
+                buildings: [{ id: 'bld-1', name: 'Building A' }],
+            });
+            vi.spyOn(
+                spectator.inject(SpacePipe, true),
+                'transform',
+            ).mockResolvedValue(
+                new Space({
+                    id: 'sys-1',
+                    name: 'Boardroom',
+                    zones: ['bld-1', 'lvl-1'],
+                }),
+            );
+
+            spectator.setInput({
+                event: new CalendarEvent({
+                    resources: [new Space({ id: 'sys-1' })],
+                }),
+            });
+
+            await vi.waitFor(() =>
+                expect(
+                    spectator.component.location().replace(/\s+/g, ' ').trim(),
+                ).toBe(label),
+            );
+        },
+    );
+
     it('should show the start and end days of a multi-day event', () => {
         spectator.setInput({
             event: new CalendarEvent({

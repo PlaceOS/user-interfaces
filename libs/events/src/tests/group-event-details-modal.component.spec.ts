@@ -133,6 +133,27 @@ describe('GroupEventDetailsModalComponent', () => {
         expect(spectator.component.is_online()).toBe(true);
     });
 
+    it.each([
+        { attendance_type: 'ONSITE', body: '<p>Intro</p><p>Outro</p>' },
+        { attendance_type: 'ANY', body: null },
+        { attendance_type: 'ONLINE', body: null },
+    ] as const)(
+        'should remove the online meeting block from the details of onsite-only events ($attendance_type)',
+        ({ attendance_type, body }) => {
+            const line = `<p>${'_'.repeat(80)}</p>`;
+            const raw = `<p>Intro</p>${line}<p>Join the meeting</p>${line}<p>Outro</p>`;
+            spectator.component.event.set(
+                new CalendarEvent({
+                    ...event,
+                    body: raw,
+                    extension_data: { attendance_type },
+                }),
+            );
+
+            expect(spectator.component.body()).toBe(body ?? raw);
+        },
+    );
+
     it('should count attendees excluding the group calendar', () =>
         expect(spectator.component.attendees()).toBe(1));
 
