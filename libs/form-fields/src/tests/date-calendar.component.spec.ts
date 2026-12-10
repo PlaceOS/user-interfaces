@@ -84,6 +84,16 @@ describe('DateCalendarComponent', () => {
         expect(first_day()).toEqual(new Date(2026, 2, 30));
     });
 
+    it('should go back to the month of today from a date less than a month before it', () => {
+        // 15 March is less than a full month before 1 April
+        spectator.component.writeValue(new Date(2026, 2, 15).valueOf());
+        spectator.component.setMonthToCurrent();
+        // April 2026 starts on a Wednesday, so its first week starts 29 March
+        expect(new Date(spectator.component.displayed_dates()[0].id)).toEqual(
+            new Date(2026, 2, 29),
+        );
+    });
+
     it('should disable every day when the control is disabled', () => {
         spectator.component.setDisabledState(true);
         spectator.detectChanges();

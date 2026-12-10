@@ -15,7 +15,7 @@ import { provideValueAccessor } from '@placeos/common/value-accessor';
 import {
     addDays,
     addMonths,
-    differenceInMonths,
+    differenceInCalendarMonths,
     isBefore,
     isSameMonth,
     isValid,
@@ -196,7 +196,7 @@ export class DateCalendarComponent
     }
 
     public setMonthToCurrent() {
-        const diff = differenceInMonths(this.date(), startOfMonth(Date.now()));
+        const diff = differenceInCalendarMonths(this.date(), Date.now());
         this.offset.set(-diff);
         this.generateDates();
     }

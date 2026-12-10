@@ -25,7 +25,7 @@ import {
     unique,
 } from '@placeos/common';
 import { provideValueAccessor } from '@placeos/common/value-accessor';
-import { first } from 'rxjs/operators';
+import { filter, take } from 'rxjs/operators';
 
 import { CommonModule } from '@angular/common';
 import {
@@ -755,7 +755,9 @@ export class UserListFieldComponent
                 .toLowerCase();
             /* istanbul ignore else */
             if (!el.email) {
-                el.email = `${display}+${id}@guest.${USER_DOMAIN}`;
+                // USER_DOMAIN can start with `@`
+                const domain = USER_DOMAIN.replace(/^@/, '');
+                el.email = `${display}+${id}@guest.${domain}`;
             }
             const internal_domains: string[] =
                 this._settings.get('app.bookings.internal_emails') ||
@@ -903,7 +905,11 @@ export class UserListFieldComponent
         const event = ref.componentInstance?.event;
         if (!event) return;
         outputToObservable(event)
-            .pipe(first((_) => _.reason === 'done'))
+            // The output completes without an event when the modal closes
+            .pipe(
+                filter((_) => _.reason === 'done'),
+                take(1),
+            )
             .subscribe((event) => {
                 this.addUser(event.metadata);
                 ref.close();
