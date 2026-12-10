@@ -1,6 +1,6 @@
 {
   "configVersion": 1,
-  "timestamp": 1796862442665,
+  "timestamp": 1796862695159,
   "index": "./index.html",
   "assetGroups": [
     {
@@ -290,7 +290,7 @@
     "./index.html": "de074daefa19617eaf3ec798a3b76d1fcd5fb06f",
     "./it-QU3G5YF2.js": "df266fb6a478ecd66647efa5d8da4e08d532f92e",
     "./ja-TYBOLWFA.js": "093a00170c4cba5fbf01cb6b40cb0311bd977202",
-    "./main.js": "776bbee72dc607cb08649500807caff8040edbfc",
+    "./main.js": "e86f7eb9f7966fce8f6c32b1c2101fa878191f82",
     "./manifest.webmanifest": "d120a9e067258db909ac2e6c21f22d7cc147f8b2",
     "./maplibre-gl-G2ZLYZGX.js": "c48ad9843827578dccc3e355c6fdcb1defd95368",
     "./native-domain-overlay.component-CRP8fRml.js": "5b7f0a49d42e7c35e73ac39eae6bce3b62156bd4",
