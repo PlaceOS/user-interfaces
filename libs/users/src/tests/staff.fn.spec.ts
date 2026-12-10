@@ -75,6 +75,19 @@ describe('[Staff API]', () => {
             expect(list[0]).toBeInstanceOf(StaffUser);
         });
 
+        it('should reject with the status when the directory request fails', async () => {
+            registerMockEndpoint({
+                path: STAFF,
+                method: 'GET',
+                callback: () => {
+                    throw { status: 503 };
+                },
+            });
+            await expect(searchStaff('Jim')).rejects.toMatchObject({
+                status: 503,
+            });
+        });
+
         it('should allow filtering staff', async () => {
             serve([[{ name: 'Jim' }]]);
             await searchStaff('Jim');
@@ -194,6 +207,39 @@ describe('[Staff API]', () => {
                 searchStaff('Jack', controller.signal),
             ).rejects.toThrow();
             expect(mockGet).toHaveBeenCalledTimes(1);
+        });
+
+        it('follows the next link when the Link header has several links', async () => {
+            links = [
+                '</api/staff/v1/people?page=0>; rel="prev", </api/staff/v1/people?page=2>; rel="next"',
+            ];
+            serve([[], [{ id: 'member' }]]);
+            expect((await searchStaff('Jack')).map((u) => u.id)).toEqual([
+                'member',
+            ]);
+            expect(mockGet.mock.calls[1][0]).toBe(
+                '/api/staff/v1/people?page=2',
+            );
+        });
+
+        it('stops after 20 pages when every page links to a new one', async () => {
+            // Each mock response waits at least 200ms, so skip the waits
+            vi.useFakeTimers({ toFake: ['setTimeout'] });
+            onTestFinished(() => {
+                vi.useRealTimers();
+            });
+            // 21 linked pages, so a search without the cap reads one more
+            serve([[]], (_, index) =>
+                index < 20
+                    ? `</api/staff/v1/people?page=${index + 1}>; rel="next"`
+                    : '',
+            );
+            const [list] = await Promise.all([
+                searchStaff('Jack'),
+                vi.runAllTimersAsync(),
+            ]);
+            expect(list).toEqual([]);
+            expect(mockGet).toHaveBeenCalledTimes(20);
         });
 
         it.each([
