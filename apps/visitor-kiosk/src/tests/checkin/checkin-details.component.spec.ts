@@ -41,7 +41,7 @@ describe('CheckinDetailsComponent', () => {
         updateGuest: vi.fn(async () => undefined),
         checkinGuest: vi.fn(async () => null),
         form,
-        event: signal({}),
+        event: signal<{ induction?: string }>({}),
         metadata: '',
     };
     const createComponent = createRoutingFactory({
@@ -64,6 +64,7 @@ describe('CheckinDetailsComponent', () => {
         clearToasts();
         form.set(guestForm());
         state.metadata = '';
+        state.event.set({});
         spectator = createComponent();
     });
 
@@ -93,15 +94,21 @@ describe('CheckinDetailsComponent', () => {
         ]);
     });
 
-    it('does not check in while a required detail is missing', async () => {
-        const service = spectator.inject(CheckinStateService);
-        service.form.update((form) => ({ ...form, name: '' }));
+    it.each([
+        ['name', { name: '' }],
+        ['email', { email: 'visitor' }],
+    ])(
+        'does not check in while the %s is missing or invalid',
+        async (_, change) => {
+            const service = spectator.inject(CheckinStateService);
+            service.form.update((form) => ({ ...form, ...change }));
 
-        await spectator.component.updateGuest();
+            await spectator.component.updateGuest();
 
-        expect(service.updateGuest).not.toHaveBeenCalled();
-        expect(service.checkinGuest).not.toHaveBeenCalled();
-    });
+            expect(service.updateGuest).not.toHaveBeenCalled();
+            expect(service.checkinGuest).not.toHaveBeenCalled();
+        },
+    );
 
     it('waits for induction acceptance before checking in', async () => {
         settingSignal('induction_enabled', false).set(true);
@@ -116,6 +123,21 @@ describe('CheckinDetailsComponent', () => {
         expect(spectator.inject(Router).navigate).toHaveBeenCalledWith([
             '/checkin',
             'induction',
+        ]);
+    });
+
+    it('checks in a visitor who already accepted the induction', async () => {
+        settingSignal('induction_enabled', false).set(true);
+        settingSignal('induction_details').set('Terms and conditions');
+        settingSignal('induction_after_details', false).set(true);
+        state.event.set({ induction: 'accepted' });
+
+        await spectator.component.updateGuest();
+
+        expect(state.checkinGuest).toHaveBeenCalledTimes(1);
+        expect(spectator.inject(Router).navigate).toHaveBeenCalledWith([
+            '/checkin',
+            'results',
         ]);
     });
 

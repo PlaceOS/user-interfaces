@@ -35,6 +35,28 @@ describe('TakePhotoComponent', () => {
         expect(track.stop).toHaveBeenCalled();
     });
 
+    it('should stop the camera when the visitor leaves after it opens', async () => {
+        const track = { stop: vi.fn() };
+        vi.stubGlobal('navigator', {
+            mediaDevices: {
+                getUserMedia: vi.fn(async () => ({ getTracks: () => [track] })),
+            },
+        });
+        spectator = createComponent();
+        Object.defineProperty(spectator.query('video'), 'readyState', {
+            value: HTMLMediaElement.HAVE_ENOUGH_DATA,
+        });
+        spectator.detectChanges();
+        await vi.waitFor(() =>
+            expect(spectator.component.loading()).toBe(false),
+        );
+        expect(track.stop).not.toHaveBeenCalled();
+
+        spectator.fixture.destroy();
+
+        expect(track.stop).toHaveBeenCalled();
+    });
+
     it('blocks a photo and shows a message when the camera cannot start', async () => {
         vi.spyOn(console, 'error').mockImplementation(() => undefined);
         vi.stubGlobal('navigator', {

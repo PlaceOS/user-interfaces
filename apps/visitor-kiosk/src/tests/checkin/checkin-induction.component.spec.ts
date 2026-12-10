@@ -251,5 +251,20 @@ describe('CheckinInductionComponent', () => {
                 spectator.inject(CheckinStateService).declineInduction,
             ).toHaveBeenCalled();
         });
+
+        it('lets the visitor accept only after they agree to the terms', async () => {
+            settingSignal('induction_enabled', false).set(true);
+            settingSignal('induction_details').set('Terms');
+            spectator.detectChanges();
+            await spectator.fixture.whenStable();
+            const accept = () => spectator.query('button[btn]:not(.clear)');
+            expect(accept()).toBeDisabled();
+
+            spectator.click('input[type="checkbox"]');
+            await spectator.fixture.whenStable();
+            spectator.detectChanges();
+
+            expect(accept()).not.toBeDisabled();
+        });
     });
 });

@@ -54,6 +54,11 @@ describe('CheckinResultsComponent', () => {
         spectator = createComponent();
     });
 
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.restoreAllMocks();
+    });
+
     it('fills the configured check-in message with the visit details', () => {
         settings['app.checked_in_template'] =
             '{{ visitor_name }} ({{ visitor_email }}) meets {{ host_name }} ' +
@@ -78,6 +83,66 @@ describe('CheckinResultsComponent', () => {
         expect(spectator.component.result_template()).toBe(
             'Please use the visitor access lift over there',
         );
+    });
+
+    it('fills the visit date and time into the check-in message', () => {
+        settings['app.checked_in_template'] = '{{ date }} at {{ time }}';
+        event.update(
+            (booking) =>
+                new Booking({
+                    ...booking,
+                    date: new Date(2026, 0, 2, 9, 30).valueOf(),
+                }),
+        );
+
+        expect(spectator.component.result_template()).toBe(
+            'Jan 2, 2026 at 9:30 AM',
+        );
+    });
+
+    it('hides the print button when label printing is off', async () => {
+        const print = vi.spyOn(spectator.component, 'print');
+        settings['app.allow_printing_label'] = false;
+        await spectator.component.ngOnInit();
+        spectator.detectChanges();
+
+        // The only button left is confirm
+        expect(spectator.queryAll('button[btn]')).toHaveLength(1);
+        spectator.click('button[btn]');
+
+        expect(print).not.toHaveBeenCalled();
+        expect(spectator.inject(Router).navigate).toHaveBeenCalledWith([
+            '/welcome',
+        ]);
+    });
+
+    it('prints a label for the visitor and hides it after printing', async () => {
+        vi.useFakeTimers();
+        // The label must be on the page when the print dialog opens
+        let printed_label: Element | null = null;
+        const print = vi
+            .spyOn(window, 'print')
+            .mockImplementation(
+                () => (printed_label = spectator.query('user-label')),
+            );
+        event.update(
+            (booking) => new Booking({ ...booking, asset_id: 'v@example.com' }),
+        );
+        await spectator.component.ngOnInit();
+        spectator.detectChanges();
+
+        spectator.click('button[btn]');
+        spectator.detectChanges();
+
+        expect(spectator.component.qr_code()).toBeTruthy();
+        await vi.runAllTimersAsync();
+        expect(print).toHaveBeenCalledTimes(1);
+        expect(printed_label).toBeTruthy();
+
+        window.dispatchEvent(new Event('afterprint'));
+        spectator.detectChanges();
+
+        expect(spectator.query('user-label')).toBeNull();
     });
 
     it('fills label size values that the setting leaves out', async () => {
