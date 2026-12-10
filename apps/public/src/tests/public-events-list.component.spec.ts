@@ -16,6 +16,7 @@ describe('PublicEventsListComponent', () => {
             events: PublicEvent[];
             loading: string;
             system_id: string;
+            failed: boolean;
         }> = {},
     ): ComponentFixture<PublicEventsListComponent> {
         const fixture = TestBed.createComponent(PublicEventsListComponent);
@@ -36,7 +37,14 @@ describe('PublicEventsListComponent', () => {
         );
     });
 
-    it('shows the loading text instead of the list while loading', () => {
+    it('hides the empty-state message when the load failed', () => {
+        const fixture = create({ events: [], failed: true });
+        expect(fixture.nativeElement.textContent).not.toContain(
+            'No public events are available right now.',
+        );
+    });
+
+    it('shows the loading text and disables refresh while loading', () => {
         const fixture = create({
             events: [{ id: 'e1', title: 'Hidden' }],
             loading: 'Loading public events...',
@@ -46,6 +54,9 @@ describe('PublicEventsListComponent', () => {
         );
         expect(fixture.nativeElement.querySelectorAll('article').length).toBe(
             0,
+        );
+        expect(fixture.nativeElement.querySelector('button').disabled).toBe(
+            true,
         );
     });
 

@@ -6,6 +6,7 @@ import {
     eventLocation,
     eventTime,
     eventTitle,
+    focusIfLost,
     isSystemEvent,
     preservedQueryParams,
     querySystemId,
@@ -149,6 +150,24 @@ describe('public event helpers', () => {
                 'Time to be confirmed',
             );
         });
+    });
+
+    it('should move focus only when focus is on the page body', () => {
+        const heading = document.createElement('h2');
+        heading.tabIndex = -1;
+        const input = document.createElement('input');
+        document.body.append(heading, input);
+
+        (document.activeElement as HTMLElement | null)?.blur();
+        focusIfLost(heading);
+        expect(document.activeElement).toBe(heading);
+
+        input.focus();
+        focusIfLost(heading);
+        expect(document.activeElement).toBe(input);
+
+        heading.remove();
+        input.remove();
     });
 
     it('should read description text without creating elements in the page', () => {
