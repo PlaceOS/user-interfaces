@@ -291,6 +291,78 @@ describe('[Catering Assets]', () => {
         expect(item.caterer).toBe('standalone');
     });
 
+    it('should save the item details in other_data and read them back', async () => {
+        const { catering_assets } = await load_modules();
+        vi.mocked(ts_client.asset_categories.query).mockImplementation(
+            fromV1Mock(
+                () => response([{ id: 'cat-1', name: '_CATERING_' }]),
+                ['...'],
+                'page',
+            ),
+        );
+        vi.mocked(ts_client.asset_types.query).mockImplementation(
+            fromV1Mock(
+                () => response([{ id: 'type-1', name: 'CATERING:Acme' }]),
+                ['...'],
+                'page',
+            ),
+        );
+        vi.mocked(ts_client.assets.create).mockImplementation(({ body }) =>
+            // The saved asset, with a price the server changed
+            Promise.resolve(
+                mockReply({
+                    id: 'asset-1',
+                    ...body,
+                    other_data: {
+                        ...(body.other_data as any),
+                        unit_price: 450,
+                    },
+                } as any),
+            ),
+        );
+
+        const item = await catering_assets.saveCateringItem(
+            {
+                name: 'Coffee',
+                caterer: 'Acme',
+                category: 'Drinks',
+                unit_price: 400,
+                tags: ['Hot'],
+                accept_points: true,
+            },
+            'bld-1',
+        );
+
+        expect(ts_client.assets.create).toHaveBeenCalledWith({
+            body: {
+                name: 'Coffee',
+                identifier: 'Coffee',
+                zone_id: 'bld-1',
+                asset_type_id: 'type-1',
+                images: [],
+                other_data: {
+                    category: 'Drinks',
+                    description: '',
+                    unit_price: 400,
+                    quantity: 0,
+                    options: [],
+                    tags: ['Hot'],
+                    accept_points: true,
+                    discount_cap: 0,
+                    hide_for_zones: [],
+                },
+            },
+        });
+        expect(item).toMatchObject({
+            id: 'asset-1',
+            caterer: 'Acme',
+            category: 'Drinks',
+            unit_price: 450,
+            tags: ['Hot'],
+            accept_points: true,
+        });
+    });
+
     it('should rethrow save errors other than a missing asset', async () => {
         const { catering_assets } = await load_modules();
         vi.mocked(ts_client.asset_categories.query).mockImplementation(
