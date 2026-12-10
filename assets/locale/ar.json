@@ -2598,7 +2598,17 @@
             "CAMERA_PRESET_DELETE": "حذف الإعداد المسبق {{ name }}",
             "ACTIONS": "عناصر التحكم في الغرفة",
             "OUTPUT_ON": "الشاشة قيد التشغيل",
-            "OUTPUT_OFF": "الشاشة متوقفة"
+            "OUTPUT_OFF": "الشاشة متوقفة",
+            "VIDEO_WALLS": "الجدران المرئية",
+            "VIDEO_WALL_NUMBER": "الجدار {{ number }}",
+            "VIDEO_WALL_LAYOUTS": "التخطيطات",
+            "VIDEO_WALL_EMPTY": "لا توجد جدران مرئية",
+            "VIDEO_WALL_HINT": "اختر مصدرًا، ثم انقر على نافذة في الجدار.",
+            "VIDEO_WALL_TAP": "انقر للمشاركة",
+            "VIDEO_WALL_STANDARD": "الوضع القياسي",
+            "VIDEO_WALL_CALL": "مكالمة فيديو",
+            "VIDEO_WALL_CLEAR": "مسح الجدار",
+            "VIDEO_WALL_AUDIO": "تشغيل الصوت من {{ name }}"
         },
         "SIGNAGE": {
             "BOOTSTRAP_TITLE": "إعداد لوحة التحكم",
