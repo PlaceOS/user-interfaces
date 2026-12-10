@@ -235,11 +235,6 @@ export class GroupEventCardComponent implements OnInit {
         () => this.event()?.extension_data.attendance_type !== 'ONLINE',
     );
     public readonly has_space = computed(() => !!this.space()?.id);
-    public readonly is_online = computed(
-        () =>
-            !this.is_onsite ||
-            this.event()?.extension_data.attendance_type === 'ANY',
-    );
     public readonly group_event_calendar = settingSignal(
         'group_events_calendar',
     );

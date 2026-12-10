@@ -1121,20 +1121,6 @@ export class EventDetailsModalComponent implements OnInit {
         }
     }
 
-    public status(id: string): string {
-        const booking = this.event().linked_bookings.find(
-            (_) => _.asset_id === id,
-        );
-        if (booking.status) return booking.status;
-        return booking
-            ? booking.approved
-                ? 'approved'
-                : booking.rejected
-                  ? 'rejected'
-                  : 'pending'
-            : 'pending';
-    }
-
     public viewLocation() {
         this.hide_map.set(true);
         const ref = this._dialog.open(MapLocateModalComponent, {
