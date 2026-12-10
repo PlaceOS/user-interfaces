@@ -9,7 +9,9 @@ import {
     EMPTY_REPORT,
     SiteAttendanceReportService,
 } from 'apps/concierge/src/app/reports/attendance/site-attendance-report.service';
-import { MockProvider } from 'ng-mocks';
+import { MockComponent, MockProvider } from 'ng-mocks';
+
+import { ReportsOptionsComponent } from 'apps/concierge/src/app/reports/reports-options.component';
 
 describe('SiteAttendanceReportComponent', () => {
     let spectator: Spectator<SiteAttendanceReportComponent>;
@@ -22,6 +24,16 @@ describe('SiteAttendanceReportComponent', () => {
         component: SiteAttendanceReportComponent,
         shallow: true,
         detectChanges: false,
+        // A mock of the options bar, so the tests can send its outputs
+        overrideComponents: [
+            [
+                SiteAttendanceReportComponent,
+                {
+                    remove: { imports: [ReportsOptionsComponent] },
+                    add: { imports: [MockComponent(ReportsOptionsComponent)] },
+                },
+            ],
+        ],
         providers: [
             MockProvider(SiteAttendanceReportService, {
                 report: signal(EMPTY_REPORT),
@@ -140,16 +152,15 @@ describe('SiteAttendanceReportComponent', () => {
         expect(spectator.component.loading()).toBe(true);
     });
 
-    it('should delegate generate and download actions to the service', () => {
-        spectator.component.generateReport();
-        spectator.component.downloadReport();
+    it('should generate and download the report from the report options', () => {
+        const service = spectator.inject(SiteAttendanceReportService);
+        const options = spectator.query(ReportsOptionsComponent)!;
+        options.generate.emit();
+        expect(service.generateReport).toHaveBeenCalledTimes(1);
+        expect(service.downloadReport).not.toHaveBeenCalled();
 
-        expect(
-            spectator.inject(SiteAttendanceReportService).generateReport,
-        ).toHaveBeenCalled();
-        expect(
-            spectator.inject(SiteAttendanceReportService).downloadReport,
-        ).toHaveBeenCalled();
+        options.download.emit();
+        expect(service.downloadReport).toHaveBeenCalledTimes(1);
     });
 
     it('should clear zones when query params do not include them', () => {

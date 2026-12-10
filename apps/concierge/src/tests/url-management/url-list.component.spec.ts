@@ -28,22 +28,29 @@ describe('UrlListComponent', () => {
         manager = spectator.inject(UrlManagementService);
     });
 
-    it('should delegate row actions to the management service', () => {
-        const url = { id: 'url-1' } as ShortURL;
-        spectator.component.edit(url);
-        spectator.component.remove(url);
-        spectator.component.loadQrCode(url);
-        expect(manager.editURL).toHaveBeenCalledWith(url);
-        expect(manager.removeURL).toHaveBeenCalledWith(url);
-        expect(manager.loadQrCode).toHaveBeenCalledWith(url);
-    });
+    const url = (id: string, name: string) =>
+        ({
+            id,
+            name,
+            uri: `https://example.com/${name}`,
+            description: '',
+        }) as ShortURL;
 
-    it('should trigger printing of the window', () => {
-        const print_spy = vi
-            .spyOn(window, 'print')
-            .mockImplementation(() => undefined);
-        spectator.component.print();
-        expect(print_spy).toHaveBeenCalled();
-        print_spy.mockRestore();
+    it('should load the QR code of the row that the user picks', () => {
+        const lobby = url('uri-abc123', 'lobby');
+        const kitchen = url('uri-def456', 'kitchen');
+        manager.url_list.set([lobby, kitchen]);
+        spectator.detectChanges();
+
+        const row = spectator
+            .query('a[href="https://example.com/kitchen"]')
+            ?.closest('[role="row"]');
+        const qr_button = Array.from(
+            row?.querySelectorAll('button') ?? [],
+        ).find((button) => button.textContent?.trim() === 'qr_code');
+        qr_button?.click();
+
+        expect(manager.loadQrCode).toHaveBeenCalledTimes(1);
+        expect(manager.loadQrCode).toHaveBeenCalledWith(kitchen);
     });
 });

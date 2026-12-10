@@ -13,7 +13,7 @@ import {
 
 vi.mock('@placeos/ts-client', { spy: true });
 
-import { mockData } from '@placeos/common/tests';
+import { httpFailure, mockData } from '@placeos/common/tests';
 import * as ts_client from '@placeos/ts-client';
 import { fromV1Mock, mockPage, mockReply } from '@placeos/ts-client/compat';
 import { toJsonValue } from '../../app/metadata';
@@ -289,6 +289,107 @@ describe('EmergencyContactsService', () => {
             );
 
             expect(await spectator.service.needsMigration()).toBe(false);
+        });
+    });
+
+    describe('migrateFromMetadata', () => {
+        const legacy: EmergencyContact = {
+            id: 'contact-1',
+            name: 'Jane',
+            email: 'jane@x.com',
+            phone: '123',
+            roles: ['Warden'],
+            zone: '',
+        };
+
+        beforeEach(() => {
+            vi.mocked(ts_client.metadata.update).mockClear();
+            vi.mocked(ts_client.metadata.show).mockResolvedValue(
+                mockReply({
+                    emergency_contacts: mockData(ts_client.Metadata, {
+                        details: toJsonValue({
+                            contacts: [legacy],
+                            roles: ['Warden'],
+                        }),
+                    }),
+                }),
+            );
+            vi.mocked(ts_client.asset_categories.query).mockResolvedValue(
+                mockPage({
+                    data: [
+                        mockData(ts_client.AssetCategory, {
+                            id: 'cat-1',
+                            name: '_EMERGENCY_CONTACTS_',
+                        }),
+                    ],
+                }),
+            );
+            vi.mocked(ts_client.asset_types.query).mockResolvedValue(
+                mockPage({
+                    data: [
+                        mockData(ts_client.AssetType, {
+                            id: 'at1',
+                            name: '_EMERGENCY_CONTACTS_',
+                            category_id: 'cat-1',
+                        }),
+                    ],
+                }),
+            );
+        });
+
+        it('should move the roles and contacts to assets, then mark the metadata as migrated', async () => {
+            expect(await spectator.service.migrateFromMetadata()).toBe(true);
+
+            expect(ts_client.asset_categories.update).toHaveBeenCalledWith({
+                id: 'cat-1',
+                body: expect.objectContaining({
+                    description: JSON.stringify({ roles: ['Warden'] }),
+                }),
+            });
+            expect(ts_client.assets.create).toHaveBeenCalledWith({
+                body: expect.objectContaining({
+                    asset_type_id: 'at1',
+                    identifier: 'Jane',
+                    other_data: {
+                        email: 'jane@x.com',
+                        phone: '123',
+                        roles: ['Warden'],
+                    },
+                }),
+            });
+            expect(ts_client.metadata.update).toHaveBeenCalledWith({
+                id: 'bld-1',
+                body: expect.objectContaining({
+                    name: 'emergency_contacts',
+                    details: { contacts: [], roles: [], migrated: true },
+                }),
+            });
+        });
+
+        it.each([
+            ['the roles', () => ts_client.asset_categories.update],
+            ['a contact', () => ts_client.assets.create],
+        ])(
+            'should keep the legacy metadata when %s cannot be saved',
+            async (_, write) => {
+                vi.mocked(write()).mockResolvedValue(httpFailure(500));
+
+                expect(await spectator.service.migrateFromMetadata()).toBe(
+                    false,
+                );
+
+                expect(write()).toHaveBeenCalled();
+                expect(ts_client.metadata.update).not.toHaveBeenCalled();
+            },
+        );
+
+        it('should not report success when the legacy metadata cannot be marked as migrated', async () => {
+            vi.mocked(ts_client.metadata.update).mockResolvedValue(
+                httpFailure(500),
+            );
+
+            expect(await spectator.service.migrateFromMetadata()).toBe(false);
+            expect(ts_client.metadata.update).toHaveBeenCalled();
         });
     });
 });

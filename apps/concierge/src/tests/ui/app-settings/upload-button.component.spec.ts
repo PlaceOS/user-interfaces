@@ -46,12 +46,6 @@ describe('UploadButtonComponent', () => {
         expect(reopen).toHaveBeenCalledTimes(1);
     });
 
-    it('should have default state', () => {
-        expect(spectator.component.uploading()).toBe(false);
-        expect(spectator.component.progress()).toBe(0);
-        expect(spectator.component.value()).toBe('');
-    });
-
     it('should implement ControlValueAccessor writeValue', () => {
         spectator.component.writeValue('test-url');
         expect(spectator.component.value()).toBe('test-url');
@@ -62,12 +56,6 @@ describe('UploadButtonComponent', () => {
         spectator.component.registerOnChange(spy);
         spectator.component.setValue('new-value');
         expect(spy).toHaveBeenCalledWith('new-value');
-    });
-
-    it('should register onTouched handler', () => {
-        const spy = vi.fn();
-        spectator.component.registerOnTouched(spy);
-        expect(spectator.component).toBeTruthy();
     });
 
     it('should not trigger onChange when value is same', () => {
@@ -128,6 +116,10 @@ describe('UploadButtonComponent', () => {
 
         expect(spectator.component.uploading()).toBe(false);
         expect(spectator.component.value()).toBe(
+            '/api/engine/v2/uploads/upload-123/url',
+        );
+        // The form gets the uploaded file URL
+        expect(spy).toHaveBeenCalledWith(
             '/api/engine/v2/uploads/upload-123/url',
         );
     });

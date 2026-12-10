@@ -1,8 +1,9 @@
+import { TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { clearToasts, toasts, UploadsService } from '@placeos/common';
-import { mockComponent } from '@placeos/common/tests';
+import { mockComponent, mockData } from '@placeos/common/tests';
 import {
     FormFieldComponent,
     FullscreenModalShellComponent,
@@ -12,6 +13,7 @@ import {
 import { DurationFieldComponent } from '@placeos/form-fields';
 import { MockProvider } from 'ng-mocks';
 import { Subject } from 'rxjs';
+import { parse as parseYaml } from 'yaml';
 
 import { BookingPanelSettingsModalComponent } from '../../../app/ui/app-settings/booking-panel-settings-modal.component';
 
@@ -60,6 +62,7 @@ describe('BookingPanelSettingsModalComponent', () => {
 
     beforeEach(() => {
         clearToasts();
+        vi.clearAllMocks();
         vi.mocked(ts_client.settings.query).mockResolvedValue(
             mockPage({
                 data: [],
@@ -125,51 +128,84 @@ describe('BookingPanelSettingsModalComponent', () => {
         );
     });
 
-    it('should save new settings via addSettings when no existing settings', async () => {
-        // querySettings returns empty on both init load and save load
-        (ts_client.settings.query as any).mockResolvedValueOnce(
-            mockPage({
-                data: [],
+    /** The settings that a create or update call saved, parsed from YAML */
+    const savedSettings = (body: { settings_string?: string }) =>
+        parseYaml(body.settings_string ?? '');
+
+    it('should create the panel settings of the zone when it has none', async () => {
+        await spectator.component.ngOnInit();
+        spectator.component.model.update((m) => ({ ...m, min_duration: 30 }));
+
+        await spectator.component.save();
+
+        const [{ body }] = vi.mocked(ts_client.settings.create).mock.calls[0];
+        expect(body).toEqual(
+            expect.objectContaining({
+                parent_id: 'zone-1',
+                encryption_level: 0,
             }),
         );
-        await spectator.component.ngOnInit();
-        await spectator.component.save();
-        expect(ts_client.settings.create).toHaveBeenCalled();
+        expect(savedSettings(body)).toEqual(
+            expect.objectContaining({ min_duration: 30, max_duration: 480 }),
+        );
+        expect(ts_client.settings.update).not.toHaveBeenCalled();
+        expect(spectator.inject(DialogRef).close).toHaveBeenCalled();
     });
 
-    it('should save existing settings via updateSettings when settings exist', async () => {
-        (ts_client.settings.query as any).mockResolvedValue(
+    it('should update the existing settings with the form changes and keep keys the form does not show', async () => {
+        const settingsPage = (settings_string: string) =>
             mockPage({
                 data: [
-                    {
+                    mockData(ts_client.Settings, {
                         id: 'setting-1',
                         encryption_level: 0,
-                        settings_string: MOCK_SETTINGS_STRING,
-                    },
+                        settings_string,
+                    }),
                 ],
-            }),
+            });
+        vi.mocked(ts_client.settings.query).mockResolvedValue(
+            settingsPage(MOCK_SETTINGS_STRING),
         );
         await spectator.component.ngOnInit();
+        expect(spectator.component.model().max_duration).toBe(60);
+        spectator.component.model.update((m) => ({ ...m, pending_before: 10 }));
+        // Another user adds a key while the modal is open
+        vi.mocked(ts_client.settings.query).mockResolvedValue(
+            settingsPage(`${MOCK_SETTINGS_STRING}custom_key: kept\n`),
+        );
+
         await spectator.component.save();
-        expect(ts_client.settings.update).toHaveBeenCalled();
+
+        const [{ id, body }] = vi.mocked(ts_client.settings.update).mock
+            .calls[0];
+        expect(id).toBe('setting-1');
+        expect(savedSettings(body)).toEqual(
+            expect.objectContaining({
+                custom_key: 'kept',
+                pending_before: 10,
+                max_duration: 60,
+            }),
+        );
+        expect(ts_client.settings.create).not.toHaveBeenCalled();
+        expect(spectator.inject(DialogRef).close).toHaveBeenCalled();
     });
 
-    it('should close dialog after save with existing settings', async () => {
-        (ts_client.settings.query as any).mockResolvedValue(
-            mockPage({
-                data: [
-                    {
-                        id: 'setting-1',
-                        encryption_level: 0,
-                        settings_string: MOCK_SETTINGS_STRING,
-                    },
-                ],
-            }),
-        );
+    it('should round the minimum duration down to 15 minutes when the maximum is over an hour', async () => {
         await spectator.component.ngOnInit();
-        await spectator.component.save();
-        const dialog_ref = spectator.inject(DialogRef);
-        expect(dialog_ref.close).toHaveBeenCalled();
+        TestBed.flushEffects();
+        spectator.component.model.update((m) => ({
+            ...m,
+            min_duration: 55,
+            max_duration: 60,
+        }));
+        TestBed.flushEffects();
+        expect(spectator.component.model().min_duration).toBe(55);
+
+        // 75 minutes is the first step over an hour
+        spectator.component.model.update((m) => ({ ...m, max_duration: 75 }));
+        TestBed.flushEffects();
+
+        expect(spectator.component.model().min_duration).toBe(45);
     });
 
     it('should show error when save fails', async () => {
