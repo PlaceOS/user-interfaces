@@ -548,17 +548,34 @@ export class PlaceOS_Service extends AsyncHandler {
         markInitialisationComplete();
     }
 
-    /** Report that the current user did not load, then restart startup */
+    /**
+     * Report that the current user did not load, then restart startup. A
+     * failed sign in is logged, not reported.
+     */
     private onInitError(error: unknown) {
         // Without a token, the session goes to the login page. Requests fail
         // until the browser leaves the page, and a slow login page can take
         // longer than the wait. A reload would cancel that navigation, and
         // the login would start again.
-        if (placeSession()?.status().kind === 'redirecting') {
+        const status = placeSession()?.status();
+        if (status?.kind === 'redirecting') {
             log('APP', 'User wait ended while the login page loads.');
             return;
         }
-        this._error_handler.handleError(error);
+        // A failed sign in, such as a login frame that did not load, is the
+        // cause, not an app error. The session logged it, and the reload
+        // below tries the sign in again.
+        if (status?.kind === 'signed_out' && status.error) {
+            log(
+                'APP',
+                `User wait ended after sign in failed: ${status.error.kind}`,
+                undefined,
+                'warn',
+                true,
+            );
+        } else {
+            this._error_handler.handleError(error);
+        }
         if (isMock() || currentUser()?.is_logged_in) return;
         // An API key that can't load the current user is likely invalid —
         // without this the key keeps token() truthy and the reload below

@@ -69,6 +69,18 @@ describe('PlaceOS current user timeout', () => {
         expect(reload).not.toHaveBeenCalled();
     });
 
+    it('does not report, but reloads, after the sign in failed', () => {
+        vi.spyOn(fake.session, 'status').mockReturnValue({
+            kind: 'signed_out',
+            error: { kind: 'frame_failed', reason: 'timeout' },
+        });
+
+        service['onInitError'](new Error('Current user loading timed out.'));
+
+        expect(error_handler.handleError).not.toHaveBeenCalled();
+        expect(reload).toHaveBeenCalledOnce();
+    });
+
     it('reports and reloads when the session is not redirecting', () => {
         const error = new Error('Current user loading timed out.');
 
