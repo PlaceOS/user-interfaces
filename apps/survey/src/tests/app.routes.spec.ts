@@ -1,3 +1,4 @@
+import { PlatformLocation } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { LocaleService } from '@placeos/common';
@@ -44,6 +45,8 @@ describe('app routes', () => {
             id: 'survey-1',
             component: SurveyComponent,
         });
+        // Shared survey links use hash routes
+        expect(TestBed.inject(PlatformLocation).hash).toBe('#/survey-1');
     });
 
     it('should open a survey from the survey/:id path', async () => {
@@ -55,8 +58,8 @@ describe('app routes', () => {
         });
     });
 
-    it('should redirect unknown paths to not-found', async () => {
-        expect(await matched('/a/b/c')).toEqual({
+    it.each(['/a/b/c', '/'])('should redirect %s to not-found', async (url) => {
+        expect(await matched(url)).toEqual({
             url: '/not-found',
             path: 'not-found',
             id: undefined,
