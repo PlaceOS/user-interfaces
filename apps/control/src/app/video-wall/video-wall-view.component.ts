@@ -1,16 +1,19 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { i18n, notifyError } from '@placeos/common';
 import { IconComponent, TranslatePipe } from '@placeos/components';
 
 import { ControlStateService, RoomInput } from '../control-state.service';
-import { errorText } from '../error-text';
 import { TopbarHeaderComponent } from '../topbar-header.component';
 import { ControlConnectingComponent } from '../ui/connecting.component';
 import { NextMeetingComponent } from '../ui/next-meeting.component';
 import { SplashComponent } from '../ui/splash.component';
-import { placeWallWindows, wallPresets } from './video-wall';
+import { VolumeControlComponent } from '../ui/volume-control.component';
+import {
+    notifyRouteFailure,
+    placeWallWindows,
+    wallPresets,
+} from './video-wall';
 import { VideoWallComponent } from './video-wall.component';
 
 /**
@@ -268,36 +271,7 @@ import { VideoWallComponent } from './video-wall.component';
                                 <div
                                     class="bg-base-100 flex min-w-64 flex-1 items-center gap-3 rounded-md px-4 shadow-sm sm:max-w-sm sm:flex-none"
                                 >
-                                    <button
-                                        icon
-                                        ripple
-                                        mute
-                                        type="button"
-                                        [attr.aria-label]="
-                                            'APP.CONTROL.MUTE' | translate
-                                        "
-                                        [attr.aria-pressed]="!!system()?.mute"
-                                        (click)="toggleMute()"
-                                    >
-                                        <icon aria-hidden="true">{{
-                                            system()?.mute
-                                                ? 'volume_off'
-                                                : 'volume_up'
-                                        }}</icon>
-                                    </button>
-                                    <input
-                                        type="range"
-                                        min="0"
-                                        max="100"
-                                        step="1"
-                                        class="min-w-0 flex-1"
-                                        [class.opacity-50]="system()?.mute"
-                                        [attr.aria-label]="
-                                            'APP.CONTROL.VOLUME' | translate
-                                        "
-                                        [value]="system()?.volume || 0"
-                                        (input)="setVolume($event)"
-                                    />
+                                    <control-volume class="min-w-0 flex-1" />
                                     <span class="w-10 text-right text-sm">
                                         {{ system()?.volume || 0 }}%
                                     </span>
@@ -331,6 +305,7 @@ import { VideoWallComponent } from './video-wall.component';
         ControlConnectingComponent,
         NextMeetingComponent,
         SplashComponent,
+        VolumeControlComponent,
         IconComponent,
         TranslatePipe,
         RouterLink,
@@ -395,7 +370,7 @@ export class ControlVideoWallViewComponent {
 
     /** Select an input. A window that waits for an input shows it. */
     public selectInput(input: RoomInput) {
-        this._state.setOutputSource(input.id);
+        notifyRouteFailure(this._state.setOutputSource(input.id));
     }
 
     /** Change the active wall to a layout preset */
@@ -408,22 +383,10 @@ export class ControlVideoWallViewComponent {
 
     /** Clear every window of the active wall that is not locked */
     public clearWall() {
-        return Promise.all(
-            this.wall_routes().map((_) => this._state.unroute(_.id)),
-        ).catch((error) =>
-            notifyError(
-                i18n('APP.CONTROL.ROUTE_ERROR', { error: errorText(error) }),
+        return notifyRouteFailure(
+            Promise.all(
+                this.wall_routes().map((_) => this._state.unroute(_.id)),
             ),
         );
-    }
-
-    public setVolume(event: Event) {
-        const value = Number((event.target as HTMLInputElement).value);
-        if (this.system()?.mute) this._state.setMute(false);
-        this._state.setVolume(value);
-    }
-
-    public toggleMute() {
-        this._state.setMute(!this.system()?.mute);
     }
 }

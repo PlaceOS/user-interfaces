@@ -6,12 +6,14 @@ import {
 import { mockComponent } from '@placeos/common/tests';
 import { MockComponent, MockPipe, MockProvider, ngMocks } from 'ng-mocks';
 
+import { clearToasts, toasts } from '@placeos/common';
 import { IconComponent, TranslatePipe } from '@placeos/components';
 import { ControlStateService } from '../../app/control-state.service';
 import { TopbarHeaderComponent } from '../../app/topbar-header.component';
 import { ControlConnectingComponent } from '../../app/ui/connecting.component';
 import { NextMeetingComponent } from '../../app/ui/next-meeting.component';
 import { SplashComponent } from '../../app/ui/splash.component';
+import { VolumeControlComponent } from '../../app/ui/volume-control.component';
 import { ControlVideoWallViewComponent } from '../../app/video-wall/video-wall-view.component';
 import { VideoWallComponent } from '../../app/video-wall/video-wall.component';
 
@@ -39,6 +41,7 @@ describe('ControlVideoWallViewComponent', () => {
             MockComponent(ControlConnectingComponent),
             MockComponent(NextMeetingComponent),
             MockComponent(SplashComponent),
+            MockComponent(VolumeControlComponent),
             mockComponent(IconComponent),
             MockPipe(TranslatePipe, (v) => v),
         ],
@@ -72,6 +75,7 @@ describe('ControlVideoWallViewComponent', () => {
         service = spectator.inject(ControlStateService);
         // The mock service is shared, so reset the state of each test
         vi.clearAllMocks();
+        clearToasts();
         service.system.set({ connected: true, active: true });
         service.video_walls.set([WALL]);
         service.tabs.set([]);
@@ -98,6 +102,16 @@ describe('ControlVideoWallViewComponent', () => {
         expect(spectator.queryAll('[source]')).toHaveLength(2);
         spectator.click(spectator.queryAll('[source]')[1]);
         expect(service.setOutputSource).toHaveBeenCalledWith('PC2');
+    });
+
+    it('should show an error when the route of a selected source fails', async () => {
+        service.setOutputSource.mockRejectedValueOnce({ msg: 'offline' });
+        spectator.click(spectator.queryAll('[source]')[0]);
+        await vi.waitFor(() =>
+            expect(toasts()).toContainEqual(
+                expect.objectContaining({ type: 'error' }),
+            ),
+        );
     });
 
     it('should switch between walls when the room has more than one', () => {

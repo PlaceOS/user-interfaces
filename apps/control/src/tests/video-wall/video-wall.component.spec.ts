@@ -3,6 +3,7 @@ import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { mockComponent } from '@placeos/common/tests';
 import { MockPipe } from 'ng-mocks';
 
+import { clearToasts, toasts } from '@placeos/common';
 import { IconComponent, TranslatePipe } from '@placeos/components';
 import { ControlStateService } from '../../app/control-state.service';
 import { VideoWallComponent } from '../../app/video-wall/video-wall.component';
@@ -62,6 +63,8 @@ describe('VideoWallComponent', () => {
                 disconnect() {}
             },
         );
+        vi.clearAllMocks();
+        clearToasts();
         spectator = createComponent({ props: { wall: WALL } });
         service = spectator.inject(ControlStateService);
         resize([{ contentRect: { width: 800, height: 900 } }]);
@@ -80,6 +83,7 @@ describe('VideoWallComponent', () => {
         const windows = spectator.queryAll('[wall-window]');
         expect(windows).toHaveLength(3);
         expect(windows[0]).toContainText('PC 1');
+        expect(windows[0].querySelector('.sr-only')).toHaveText('Left:');
         expect(windows[1]).toContainText('APP.CONTROL.VIDEO_WALL_TAP');
         expect(windows[1]).toHaveClass('border-dashed');
         const frame = windows[1].closest<HTMLElement>('.absolute.p-1');
@@ -91,6 +95,16 @@ describe('VideoWallComponent', () => {
     it('should route the selected input to a tapped window', () => {
         spectator.click(spectator.queryAll('[wall-window]')[1]);
         expect(service.setOutput).toHaveBeenCalledWith('Wall2');
+    });
+
+    it('should show an error when the route of a tapped window fails', async () => {
+        service.setOutput.mockRejectedValueOnce({ msg: 'offline' });
+        spectator.click(spectator.queryAll('[wall-window]')[1]);
+        await vi.waitFor(() =>
+            expect(toasts()).toContainEqual(
+                expect.objectContaining({ type: 'error' }),
+            ),
+        );
     });
 
     it('should not route to a locked window', () => {

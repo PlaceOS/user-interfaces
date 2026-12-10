@@ -392,13 +392,18 @@ export class ControlStateService extends AsyncHandler {
         this._calendar.set(cal);
     }
 
-    /** Set the active calendar */
+    /**
+     * Set the active output. With a selected input, route it to the output
+     * and return the route, which rejects when the route fails. With no
+     * selected input, the output waits for the next input that the user picks.
+     */
     public setOutput(id: string) {
         this._active_output.set(id);
-        if (this._system()?.selected_input) {
-            this.setOutputSource(this._system()?.selected_input);
-            this._active_output.set('');
-        }
+        const input = this._system()?.selected_input;
+        if (!input) return;
+        const route = this.setOutputSource(input);
+        this._active_output.set('');
+        return route;
     }
 
     /** Route input source to output */

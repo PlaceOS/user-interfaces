@@ -8,13 +8,11 @@ import {
     signal,
     viewChild,
 } from '@angular/core';
-import { i18n, notifyError } from '@placeos/common';
 import { IconComponent, TranslatePipe } from '@placeos/components';
 
 import { ControlStateService, RoomInput } from '../control-state.service';
-import { errorText } from '../error-text';
 import { ICON_MAP } from '../ui/output-display.component';
-import { placeWallWindows, VideoWall } from './video-wall';
+import { notifyRouteFailure, placeWallWindows, VideoWall } from './video-wall';
 
 /** Classes of a window for each of its states */
 const WINDOW_TONES = {
@@ -66,9 +64,12 @@ type WallWindowItem = ReturnType<VideoWallComponent['windows']>[number];
                                     [class]="tones[item.tone]"
                                     [class.border-primary!]="item.highlight"
                                     [disabled]="item.locked"
-                                    [attr.aria-label]="item.name"
                                     (click)="tapWindow(item)"
                                 >
+                                    <!-- Screen readers read the window name, then the visible text -->
+                                    <span class="sr-only"
+                                        >{{ item.name }}:</span
+                                    >
                                     <icon aria-hidden="true" class="text-3xl">
                                         {{
                                             item.locked
@@ -224,17 +225,11 @@ export class VideoWallComponent {
     /** Route the selected input to the window */
     public tapWindow(item: WallWindowItem) {
         if (item.locked) return;
-        this._state.setOutput(item.id);
+        notifyRouteFailure(this._state.setOutput(item.id));
     }
 
     public clearWindow(id: string) {
-        this._state.unroute(id)?.catch((error) =>
-            notifyError(
-                i18n('APP.CONTROL.ROUTE_ERROR', {
-                    error: errorText(error),
-                }),
-            ),
-        );
+        notifyRouteFailure(this._state.unroute(id));
     }
 
     public followAudio(id: string) {

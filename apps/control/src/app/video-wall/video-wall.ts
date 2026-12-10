@@ -1,3 +1,7 @@
+import { i18n, notifyError } from '@placeos/common';
+
+import { errorText } from '../error-text';
+
 /** Most windows that one wall shows. Bounds the work for bad driver data. */
 export const VIDEO_WALL_MAX_WINDOWS = 64;
 /** Most layout presets that one wall shows */
@@ -66,4 +70,13 @@ export function wallPresets(wall: VideoWall | null | undefined) {
     return Object.entries(wall?.presets || {})
         .slice(0, VIDEO_WALL_MAX_PRESETS)
         .map(([id, name]) => ({ id, name: name || id }));
+}
+
+/** Show the route error notice when a route change fails */
+export function notifyRouteFailure(route: Promise<unknown> | undefined) {
+    return route?.catch((error) =>
+        notifyError(
+            i18n('APP.CONTROL.ROUTE_ERROR', { error: errorText(error) }),
+        ),
+    );
 }
