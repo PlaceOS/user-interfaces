@@ -3550,7 +3550,17 @@
             "CAMERA_PRESET_DELETE": "Delete preset {{ name }}",
             "ACTIONS": "Room controls",
             "OUTPUT_ON": "Display on",
-            "OUTPUT_OFF": "Display off"
+            "OUTPUT_OFF": "Display off",
+            "VIDEO_WALLS": "Video walls",
+            "VIDEO_WALL_NUMBER": "Wall {{ number }}",
+            "VIDEO_WALL_LAYOUTS": "Layout",
+            "VIDEO_WALL_EMPTY": "No video walls",
+            "VIDEO_WALL_HINT": "Pick a source, then tap a window on the wall.",
+            "VIDEO_WALL_TAP": "Tap to share",
+            "VIDEO_WALL_STANDARD": "Standard mode",
+            "VIDEO_WALL_CALL": "Video call",
+            "VIDEO_WALL_CLEAR": "Clear wall",
+            "VIDEO_WALL_AUDIO": "Play audio from {{ name }}"
         },
         "SIGNAGE": {
             "BOOTSTRAP_TITLE": "Signage",
