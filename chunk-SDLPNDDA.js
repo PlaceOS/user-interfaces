@@ -8,7 +8,7 @@ import {
 import {
   CustomTooltipComponent,
   CustomTooltipData
-} from "./chunk-5UXORZ26.js";
+} from "./chunk-Q4YI7WRT.js";
 import {
   CdkMenu,
   CdkMenuItem,
@@ -25,7 +25,7 @@ import {
 } from "./chunk-VV6VKB57.js";
 import {
   SpinnerComponent
-} from "./chunk-MEB2LCDG.js";
+} from "./chunk-KR6DLDEA.js";
 import {
   DIALOG_DATA,
   Dialog,
@@ -40,7 +40,7 @@ import {
 } from "./chunk-RQNCGXIK.js";
 import {
   SpacePipe
-} from "./chunk-3EIXJA5P.js";
+} from "./chunk-3LIKAQQ3.js";
 import {
   CONTROL_STORE_KEY
 } from "./chunk-VGS37IMQ.js";
@@ -50,7 +50,7 @@ import {
   firstValueWhere,
   getModule,
   jsonEqual
-} from "./chunk-VMFMEZ3P.js";
+} from "./chunk-K4NKV5Z3.js";
 import {
   AsyncHandler,
   CalendarEvent,
@@ -65,13 +65,13 @@ import {
   themedLogo,
   token,
   waitForOnline
-} from "./chunk-AP7Q6VG5.js";
+} from "./chunk-5EEDD6MS.js";
 import {
   AnnounceDirective
-} from "./chunk-IY6SCZBC.js";
+} from "./chunk-VYK336FM.js";
 import {
   TranslatePipe
-} from "./chunk-Q5ZQOSAI.js";
+} from "./chunk-JJMUK5ZF.js";
 import {
   CallFailed,
   array,
@@ -100,7 +100,7 @@ import {
   systems_exports,
   union,
   unique
-} from "./chunk-C2IYC27E.js";
+} from "./chunk-666KWYO6.js";
 import {
   ActiveDescendantKeyManager,
   CdkTrapFocus
@@ -4291,6 +4291,11 @@ var ChangelogService = _ChangelogService;
 })();
 
 // node_modules/@placeos/ts-client/dist/generated/staff/schemas.js
+var ControlSystemCameraFeedSchema = /* @__PURE__ */ object({
+  name: /* @__PURE__ */ string(),
+  url: /* @__PURE__ */ string()
+}, ["name", "url"]);
+var ControlSystemCameraFeed = ControlSystemCameraFeedSchema;
 var ControlSystemSchema = /* @__PURE__ */ object({
   /** Unix time in seconds. */
   created_at: /* @__PURE__ */ nullable(/* @__PURE__ */ integer()),
@@ -4310,9 +4315,11 @@ var ControlSystemSchema = /* @__PURE__ */ object({
   approval: /* @__PURE__ */ nullable(/* @__PURE__ */ boolean()),
   images: /* @__PURE__ */ nullable(/* @__PURE__ */ array(/* @__PURE__ */ string())),
   security_groups: /* @__PURE__ */ nullable(/* @__PURE__ */ array(/* @__PURE__ */ string())),
+  organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
   timezone: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
   support_url: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
   timetable_url: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+  camera_feeds: /* @__PURE__ */ nullable(/* @__PURE__ */ array(ControlSystemCameraFeed)),
   camera_snapshot_urls: /* @__PURE__ */ nullable(
     /* @__PURE__ */ array(/* @__PURE__ */ string())
   ),
@@ -4585,14 +4592,12 @@ var AVAILABILITY = /* @__PURE__ */ operation({
     period_end: /* @__PURE__ */ integer(),
     /**
      * a comma separated list of calendar ids (email addresses) to include; for room
-     * resource
-     * calendars prefer `system_ids`
+     * resource calendars prefer `system_ids`
      */
     calendars: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * a comma separated list of zone ids (buildings or levels); all rooms (systems with a
-     * calendar
-     * email) in any of these zones are checked
+     * calendar email) in any of these zones are checked
      */
     zone_ids: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /** a comma separated list of room system ids to check */
@@ -4644,14 +4649,12 @@ var FREE_BUSY = /* @__PURE__ */ operation({
     period_end: /* @__PURE__ */ integer(),
     /**
      * a comma separated list of calendar ids (email addresses) to include; for room
-     * resource
-     * calendars prefer `system_ids`
+     * resource calendars prefer `system_ids`
      */
     calendars: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * a comma separated list of zone ids (buildings or levels); all rooms (systems with a
-     * calendar
-     * email) in any of these zones are checked
+     * calendar email) in any of these zones are checked
      */
     zone_ids: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /** a comma separated list of room system ids to check */
@@ -4729,8 +4732,7 @@ var ADD_ATTENDEE = /* @__PURE__ */ operation({
     calendar: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * (office365 only) when true, existing attendees are also emailed about the change,
-     * otherwise
-     * only the new attendee is notified
+     * otherwise only the new attendee is notified
      */
     notify_existing_attendees: /* @__PURE__ */ boolean()
   }, ["id"]),
@@ -4824,8 +4826,7 @@ var CLASHING_ASSETS = /* @__PURE__ */ operation({
   params: /* @__PURE__ */ parameters({
     /**
      * return the system if it is available instead of clashes, requires `system_id` on the
-     * event,
-     * defaults to false
+     * event, defaults to false
      */
     return_available: /* @__PURE__ */ boolean(),
     /**
@@ -4867,8 +4868,7 @@ var DECLINE = /* @__PURE__ */ operation({
     system_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * calendar the event is on, defaults to the current user's calendar; the user needs
-     * write
-     * access to it
+     * write access to it
      */
     calendar: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /** set to `false` to prevent attendees being notified, defaults to true */
@@ -4919,8 +4919,7 @@ var DESTROY = /* @__PURE__ */ operation({
     system_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * calendar the event is on, defaults to the current user's calendar; the user needs
-     * write
-     * access to it
+     * write access to it
      */
     calendar: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /** set to `false` to prevent attendees being notified, defaults to true */
@@ -5045,8 +5044,7 @@ var GUEST_CHECKIN = /* @__PURE__ */ operation({
     system_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * calendar to look the event up on, defaults to the room's resource calendar; the user
-     * needs
-     * write access to it
+     * needs write access to it
      */
     calendar: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /** `true` to check in (default), `false` to check out */
@@ -5161,8 +5159,7 @@ var PATCH_METADATA = /* @__PURE__ */ operation({
     system_id: /* @__PURE__ */ string(),
     /**
      * calendar to look the event up on when metadata doesn't exist yet, defaults to the
-     * room's
-     * resource calendar
+     * room's resource calendar
      */
     calendar: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /** the event's ical uid, an alternative lookup for when the event id doesn't match */
@@ -5204,8 +5201,7 @@ var QUERY2 = /* @__PURE__ */ operation({
     zone_ids: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * comma separated list of room (system) ids, events are listed from each room's
-     * resource
-     * calendar
+     * resource calendar
      */
     system_ids: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /** include cancelled events, defaults to false */
@@ -5214,16 +5210,13 @@ var QUERY2 = /* @__PURE__ */ operation({
     ical_uid: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * optional advanced search filter in Microsoft Graph (Azure AD) OData filter syntax,
-     * passed to
-     * the calendar provider
+     * passed to the calendar provider
      */
     filter: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * how to respond to calendar errors: `notify` (default) returns 206 with
-     * X-Calendar-Errors
-     * headers, `limit` returns 429 if any calendar was rate limited, `all` returns 500 on
-     * any
-     * calendar error
+     * X-Calendar-Errors headers, `limit` returns 429 if any calendar was rate limited,
+     * `all` returns 500 on any calendar error
      */
     strict: EventsStrict
   }, ["period_start", "period_end"]),
@@ -5262,8 +5255,7 @@ var REPLACE_METADATA = /* @__PURE__ */ operation({
     system_id: /* @__PURE__ */ string(),
     /**
      * calendar to look the event up on when metadata doesn't exist yet, defaults to the
-     * room's
-     * resource calendar
+     * room's resource calendar
      */
     calendar: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /** the event's ical uid, an alternative lookup for when the event id doesn't match */
@@ -5312,22 +5304,19 @@ var UPDATE = /* @__PURE__ */ operation({
     id: /* @__PURE__ */ string(),
     /**
      * the room (system) id the event is currently booked in, its resource calendar is
-     * searched when
-     * `calendar` isn't provided and its metadata is updated
+     * searched when `calendar` isn't provided and its metadata is updated
      */
     system_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * the calendar the event id belongs to, defaults to the current user's calendar; the
-     * user needs
-     * write access to it
+     * user needs write access to it
      */
     calendar: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * (office365 only) set to false when the only change is adding attendees, so that
-     * existing
-     * attendees aren't notified by email. Warning: while false, only the attendee changes
-     * are
-     * propagated to the provider - any other edits in the request body are ignored
+     * existing attendees aren't notified by email. Warning: while false, only the attendee
+     * changes are propagated to the provider - any other edits in the request body are
+     * ignored
      */
     notify_existing_attendees: /* @__PURE__ */ boolean()
   }, ["id"]),
@@ -11713,5 +11702,5 @@ export {
   ControlConnectingComponent,
   SplashComponent
 };
-//# debugId=d4008935-01f8-5cb6-befe-35ce39c3cc10
-//# sourceMappingURL=chunk-EGKPIYMG.js.map
+//# debugId=43761f81-6e5a-5d9f-9c83-47d7948f45d5
+//# sourceMappingURL=chunk-SDLPNDDA.js.map

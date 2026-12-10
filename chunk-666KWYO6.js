@@ -748,7 +748,8 @@ function createClient(config) {
     fetch: fetchFunction,
     missing_fields: config.missing_fields ?? "error",
     mock: config.mock ?? null,
-    log: config.log ?? null
+    log: config.log ?? null,
+    organisation_id: config.organisation_id ?? null
   });
 }
 var configured_client = null;
@@ -823,7 +824,7 @@ function nextPage(client, operation2, input, headers, options) {
   }
   if (PAGE_KEYS.every((key) => next[key] === input[key]))
     return null;
-  if (position.cursor === void 0 && input["cursor"] === void 0) {
+  if (position.cursor === void 0 && (input["cursor"] ?? null) === null) {
     const offset = typeof input["offset"] === "number" ? input["offset"] : 0;
     const recurrence = typeof input["recurrence"] === "number" ? input["recurrence"] : 0;
     const next_offset = position.offset ?? 0;
@@ -836,7 +837,8 @@ function nextPage(client, operation2, input, headers, options) {
 }
 async function send(client, operation2, input, options) {
   assert(isRecord(input), "the input is an object");
-  const _a2 = input, { body } = _a2, params = __objRest(_a2, ["body"]);
+  const selected = selectOrganisation(client, operation2, input);
+  const _a2 = selected, { body } = _a2, params = __objRest(_a2, ["body"]);
   const params_checked = checkRequest(operation2.params, params);
   assertValid(params_checked, `the parameters of ${operation2.method} ${operation2.path}`);
   assert(isRecord(params_checked.value), "the checked parameters are an object");
@@ -855,7 +857,7 @@ async function send(client, operation2, input, options) {
   const signal2 = options.signal;
   const mock = client.mock;
   if (mock !== null) {
-    const answered = await waitWithin(() => Promise.resolve(mock({ name: operation2.name, input })), deadline_ms, signal2);
+    const answered = await waitWithin(() => Promise.resolve(mock({ name: operation2.name, input: selected })), deadline_ms, signal2);
     if (!answered.ok)
       return limitError(answered.error, timeout_ms);
     if (answered.value !== null) {
@@ -930,6 +932,19 @@ async function send(client, operation2, input, options) {
     };
   }
   return { ok: true, value: __spreadProps(__spreadValues({}, reply), { data: data.value }) };
+}
+var ORGANISATION_MOVES = /* @__PURE__ */ new Set(["domains.update"]);
+function selectOrganisation(client, operation2, input) {
+  if (client.organisation_id === null || input["organisation_id"] !== void 0)
+    return input;
+  const node = operation2.params.node;
+  assert(node.kind === "object", "the params schema is an object");
+  if (!node.keys.has("organisation_id") || ORGANISATION_MOVES.has(operation2.name))
+    return input;
+  const id = client.organisation_id();
+  if (id === null || id === "")
+    return input;
+  return __spreadProps(__spreadValues({}, input), { organisation_id: id });
 }
 function httpError(status, bytes) {
   const parsed = decodeJson(bytes);
@@ -1706,12 +1721,17 @@ function createRealtime(config) {
     cancelKeepAlive = null;
   }
   function socketUrl(credential) {
+    var _a2;
     const origin = config.base_url.length > 0 ? config.base_url : new URL(environment.currentUrl()).origin;
     const url = new URL(CONTROL_PATH, origin);
     const secure = url.protocol === "https:";
     url.protocol = secure ? "wss:" : "ws:";
     if (config.fixed_device === true)
       url.searchParams.set("fixed_device", "true");
+    const organisation_id = ((_a2 = config.organisation_id) == null ? void 0 : _a2.call(config)) ?? null;
+    if (organisation_id !== null && organisation_id !== "") {
+      url.searchParams.set("organisation_id", organisation_id);
+    }
     let token = null;
     switch (credential.kind) {
       case "none":
@@ -2004,6 +2024,7 @@ function parseRequest(text) {
 var systems_exports = {};
 __export(systems_exports, {
   addModule: () => addModule,
+  camera: () => camera,
   create: () => create,
   destroy: () => destroy,
   execute: () => execute2,
@@ -2139,6 +2160,11 @@ var UserAdminResponseSchema = /* @__PURE__ */ object({
   "work_overrides"
 ]);
 var UserAdminResponse = UserAdminResponseSchema;
+var ControlSystemCameraFeedSchema = /* @__PURE__ */ object({
+  name: /* @__PURE__ */ string(),
+  url: /* @__PURE__ */ string()
+}, ["name", "url"]);
+var ControlSystemCameraFeed = ControlSystemCameraFeedSchema;
 var TriggerActionsEmailSchema = /* @__PURE__ */ object({
   emails: /* @__PURE__ */ nullable(/* @__PURE__ */ array(/* @__PURE__ */ string())),
   content: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
@@ -2194,6 +2220,7 @@ var TriggerSchema = /* @__PURE__ */ object({
   enable_webhook: /* @__PURE__ */ nullable(/* @__PURE__ */ boolean()),
   any_match: /* @__PURE__ */ nullable(/* @__PURE__ */ boolean()),
   supported_methods: /* @__PURE__ */ nullable(/* @__PURE__ */ array(/* @__PURE__ */ string())),
+  organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
   control_system_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
   trigger_instances: /* @__PURE__ */ nullable(/* @__PURE__ */ array(TriggerInstance)),
   id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
@@ -2218,6 +2245,8 @@ var ZoneSchema = /* @__PURE__ */ object({
   triggers: /* @__PURE__ */ nullable(/* @__PURE__ */ array(/* @__PURE__ */ string())),
   images: /* @__PURE__ */ nullable(/* @__PURE__ */ array(/* @__PURE__ */ string())),
   playlists: /* @__PURE__ */ nullable(/* @__PURE__ */ array(/* @__PURE__ */ string())),
+  sign_layout: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+  organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
   place_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
   parent_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
   remove_triggers: /* @__PURE__ */ nullable(/* @__PURE__ */ array(/* @__PURE__ */ string())),
@@ -2263,6 +2292,7 @@ var ModuleSchema = /* @__PURE__ */ object({
   notes: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
   ignore_connected: /* @__PURE__ */ nullable(/* @__PURE__ */ boolean()),
   ignore_startstop: /* @__PURE__ */ nullable(/* @__PURE__ */ boolean()),
+  organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
   has_runtime_error: /* @__PURE__ */ nullable(/* @__PURE__ */ boolean()),
   /** Unix time in seconds. */
   error_timestamp: /* @__PURE__ */ nullable(/* @__PURE__ */ integer()),
@@ -2392,6 +2422,28 @@ var SignagePluginSchema = /* @__PURE__ */ object({
   id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
 });
 var SignagePlugin = SignagePluginSchema;
+var SignageSyncSchema = /* @__PURE__ */ object({
+  /** the zone describing the wall */
+  zone_id: /* @__PURE__ */ string(),
+  /** the wall grid, one string per row: 1 is a display, 0 is empty space */
+  layout: /* @__PURE__ */ array(/* @__PURE__ */ string()),
+  /** this display's index among the 1s in the layout, row by row, left to right */
+  index: /* @__PURE__ */ integer("Int32"),
+  /** this display's zero-based column in the layout */
+  column: /* @__PURE__ */ integer("Int32"),
+  /** this display's zero-based row in the layout */
+  row: /* @__PURE__ */ integer("Int32"),
+  /** the number of columns in the layout */
+  columns: /* @__PURE__ */ integer("Int32"),
+  /** the number of rows in the layout */
+  rows: /* @__PURE__ */ integer("Int32"),
+  /**
+   * unix epoch (ms) the timeline described by this payload starts, identical for every
+   * display in the wall
+   */
+  effective_at: /* @__PURE__ */ integer()
+}, ["zone_id", "layout", "index", "column", "row", "columns", "rows", "effective_at"]);
+var SignageSync = SignageSyncSchema;
 var SignageTemplateLayoutPositionSchema = /* @__PURE__ */ literal([
   "top",
   "bottom",
@@ -2461,9 +2513,11 @@ var ControlSystemSchema = /* @__PURE__ */ object({
   approval: /* @__PURE__ */ nullable(/* @__PURE__ */ boolean()),
   images: /* @__PURE__ */ nullable(/* @__PURE__ */ array(/* @__PURE__ */ string())),
   security_groups: /* @__PURE__ */ nullable(/* @__PURE__ */ array(/* @__PURE__ */ string())),
+  organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
   timezone: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
   support_url: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
   timetable_url: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+  camera_feeds: /* @__PURE__ */ nullable(/* @__PURE__ */ array(ControlSystemCameraFeed)),
   camera_snapshot_urls: /* @__PURE__ */ nullable(
     /* @__PURE__ */ array(/* @__PURE__ */ string())
   ),
@@ -2480,6 +2534,8 @@ var ControlSystemSchema = /* @__PURE__ */ object({
   sign_width: /* @__PURE__ */ nullable(/* @__PURE__ */ integer("Int32")),
   playlists: /* @__PURE__ */ nullable(/* @__PURE__ */ array(/* @__PURE__ */ string())),
   signage: /* @__PURE__ */ nullable(/* @__PURE__ */ boolean()),
+  sign_sync_zone_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+  sign_sync_index: /* @__PURE__ */ nullable(/* @__PURE__ */ integer("Int32")),
   /** Unix time in seconds. */
   signage_last_seen: /* @__PURE__ */ nullable(/* @__PURE__ */ integer()),
   playlist_item_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
@@ -2501,6 +2557,7 @@ var ControlSystemSchema = /* @__PURE__ */ object({
   template_schedules: /* @__PURE__ */ nullable(
     /* @__PURE__ */ array(SignageTemplateSystemTemplate)
   ),
+  sync: /* @__PURE__ */ nullable(SignageSync),
   id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
   update_triggers: /* @__PURE__ */ boolean()
 }, ["update_triggers"]);
@@ -2565,6 +2622,12 @@ var GroupsCurrentGroupSchema = /* @__PURE__ */ object({
   permissions: /* @__PURE__ */ integer("Int32")
 }, ["group", "permissions"]);
 var GroupsCurrentGroup = GroupsCurrentGroupSchema;
+var ImagePayloadSchema = /* @__PURE__ */ object({
+  type: /* @__PURE__ */ string(),
+  mimeType: /* @__PURE__ */ string(),
+  data: /* @__PURE__ */ string()
+}, ["type", "mimeType", "data"]);
+var ImagePayload = ImagePayloadSchema;
 var MetadataInterfaceSchema = /* @__PURE__ */ object({
   name: /* @__PURE__ */ string(),
   description: /* @__PURE__ */ string(),
@@ -2731,11 +2794,44 @@ var ADD_MODULE = /* @__PURE__ */ operation({
   path_keys: ["sys_id", "module_id"],
   params: /* @__PURE__ */ parameters({
     sys_id: /* @__PURE__ */ string(),
-    module_id: /* @__PURE__ */ string()
+    module_id: /* @__PURE__ */ string(),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["sys_id", "module_id"]),
   body: null,
   response: ControlSystem,
   name: "systems.addModule"
+});
+function camera(input, options) {
+  return call(CAMERA, input, options);
+}
+var CAMERA = /* @__PURE__ */ operation({
+  method: "GET",
+  path: "/api/engine/v2/systems/{sys_id}/camera/{name}",
+  path_keys: ["sys_id", "name"],
+  params: /* @__PURE__ */ parameters({
+    sys_id: /* @__PURE__ */ string(),
+    /**
+     * the exact camera feed name from the system's camera_feeds. Use %20 or + for a space
+     * and %2B for a literal plus.
+     */
+    name: /* @__PURE__ */ string(),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
+  }, ["sys_id", "name"]),
+  body: null,
+  response: /* @__PURE__ */ nullable(ImagePayload),
+  name: "systems.camera"
 });
 function create(input, options) {
   return call(CREATE, input, options);
@@ -2744,7 +2840,15 @@ var CREATE = /* @__PURE__ */ operation({
   method: "POST",
   path: "/api/engine/v2/systems",
   path_keys: [],
-  params: /* @__PURE__ */ parameters({}),
+  params: /* @__PURE__ */ parameters({
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
+  }),
   body: ControlSystem,
   response: ControlSystem,
   name: "systems.create"
@@ -2757,7 +2861,14 @@ var DESTROY = /* @__PURE__ */ operation({
   path: "/api/engine/v2/systems/{sys_id}",
   path_keys: ["sys_id"],
   params: /* @__PURE__ */ parameters({
-    sys_id: /* @__PURE__ */ string()
+    sys_id: /* @__PURE__ */ string(),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["sys_id"]),
   body: null,
   response: "text",
@@ -2775,7 +2886,14 @@ var EXECUTE = /* @__PURE__ */ operation({
     /** the combined module class and index, index is optional and defaults to 1 */
     module_slug: /* @__PURE__ */ string(),
     /** the method to execute on the module */
-    method: /* @__PURE__ */ string()
+    method: /* @__PURE__ */ string(),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["sys_id", "module_slug", "method"]),
   body: /* @__PURE__ */ array(/* @__PURE__ */ json()),
   response: /* @__PURE__ */ json(),
@@ -2790,7 +2908,14 @@ var FIND_BY_EMAIL = /* @__PURE__ */ operation({
   path_keys: [],
   params: /* @__PURE__ */ parameters({
     /** comma seperated list of emails */
-    in: /* @__PURE__ */ array(/* @__PURE__ */ string())
+    in: /* @__PURE__ */ array(/* @__PURE__ */ string()),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["in"]),
   body: null,
   response: /* @__PURE__ */ array(ControlSystem),
@@ -2806,7 +2931,14 @@ var FUNCTIONS = /* @__PURE__ */ operation({
   params: /* @__PURE__ */ parameters({
     sys_id: /* @__PURE__ */ string(),
     /** the combined module class and index, index is optional and defaults to 1 */
-    module_slug: /* @__PURE__ */ string()
+    module_slug: /* @__PURE__ */ string(),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["sys_id", "module_slug"]),
   body: null,
   response: /* @__PURE__ */ record(SystemsFunctionDetails),
@@ -2821,7 +2953,14 @@ var METADATA = /* @__PURE__ */ operation({
   path_keys: ["sys_id"],
   params: /* @__PURE__ */ parameters({
     sys_id: /* @__PURE__ */ string(),
-    name: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
+    name: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["sys_id"]),
   body: null,
   response: /* @__PURE__ */ record(MetadataInterface),
@@ -2851,8 +2990,7 @@ var QUERY = /* @__PURE__ */ operation({
     zone_id: /* @__PURE__ */ nullable(/* @__PURE__ */ array(/* @__PURE__ */ string())),
     /**
      * return systems anchored by this group's GroupZone rows; non-support callers must have
-     * Read on
-     * the group
+     * Read on the group
      */
     group_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
@@ -2864,6 +3002,8 @@ var QUERY = /* @__PURE__ */ operation({
     public: /* @__PURE__ */ nullable(/* @__PURE__ */ boolean()),
     /** return systems which are signage */
     signage: /* @__PURE__ */ nullable(/* @__PURE__ */ boolean()),
+    /** only rows owned by this organisation (must be within reach) */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * filters results by the given text: a record matches when any word matches its searchable
      * fields as a whole word, and the last word also matches as a prefix (search as you type)
@@ -2876,7 +3016,9 @@ var QUERY = /* @__PURE__ */ operation({
     /** deprecated, ignored — pagination follows the `Link` header's offset */
     ref: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /** deprecated, ignored — search covers the resource's indexed fields */
-    fields: /* @__PURE__ */ array(/* @__PURE__ */ string())
+    fields: /* @__PURE__ */ array(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }),
   body: null,
   response: /* @__PURE__ */ array(ControlSystem),
@@ -2891,7 +3033,14 @@ var REMOVE_MODULE = /* @__PURE__ */ operation({
   path_keys: ["sys_id", "module_id"],
   params: /* @__PURE__ */ parameters({
     sys_id: /* @__PURE__ */ string(),
-    module_id: /* @__PURE__ */ string()
+    module_id: /* @__PURE__ */ string(),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["sys_id", "module_id"]),
   body: null,
   response: ControlSystem,
@@ -2905,7 +3054,14 @@ var SETTINGS = /* @__PURE__ */ operation({
   path: "/api/engine/v2/systems/{sys_id}/settings",
   path_keys: ["sys_id"],
   params: /* @__PURE__ */ parameters({
-    sys_id: /* @__PURE__ */ string()
+    sys_id: /* @__PURE__ */ string(),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["sys_id"]),
   body: null,
   response: /* @__PURE__ */ array(Settings),
@@ -2921,7 +3077,14 @@ var SHOW = /* @__PURE__ */ operation({
   params: /* @__PURE__ */ parameters({
     sys_id: /* @__PURE__ */ string(),
     /** return the system with the zone, module and driver information collected */
-    complete: /* @__PURE__ */ boolean()
+    complete: /* @__PURE__ */ boolean(),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["sys_id"]),
   body: null,
   response: ControlSystem,
@@ -2937,7 +3100,14 @@ var START = /* @__PURE__ */ operation({
   params: /* @__PURE__ */ parameters({
     sys_id: /* @__PURE__ */ string(),
     /** start modules that only occur in the selected system */
-    single_occurrence: /* @__PURE__ */ boolean()
+    single_occurrence: /* @__PURE__ */ boolean(),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["sys_id"]),
   body: null,
   response: "text",
@@ -2953,7 +3123,14 @@ var STATE = /* @__PURE__ */ operation({
   params: /* @__PURE__ */ parameters({
     sys_id: /* @__PURE__ */ string(),
     /** the combined module class and index, index is optional and defaults to 1 */
-    module_slug: /* @__PURE__ */ string()
+    module_slug: /* @__PURE__ */ string(),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["sys_id", "module_slug"]),
   body: null,
   response: /* @__PURE__ */ record(/* @__PURE__ */ string()),
@@ -2971,7 +3148,14 @@ var STATE_LOOKUP = /* @__PURE__ */ operation({
     /** the combined module class and index, index is optional and defaults to 1 */
     module_slug: /* @__PURE__ */ string(),
     /** the status key we are interested in */
-    key: /* @__PURE__ */ string()
+    key: /* @__PURE__ */ string(),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["sys_id", "module_slug", "key"]),
   body: null,
   response: /* @__PURE__ */ json(),
@@ -2987,7 +3171,14 @@ var STOP = /* @__PURE__ */ operation({
   params: /* @__PURE__ */ parameters({
     sys_id: /* @__PURE__ */ string(),
     /** stop modules that only occur in the selected system */
-    single_occurrence: /* @__PURE__ */ boolean()
+    single_occurrence: /* @__PURE__ */ boolean(),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["sys_id"]),
   body: null,
   response: "text",
@@ -3001,7 +3192,14 @@ var SYS_ZONES = /* @__PURE__ */ operation({
   path: "/api/engine/v2/systems/{sys_id}/zones",
   path_keys: ["sys_id"],
   params: /* @__PURE__ */ parameters({
-    sys_id: /* @__PURE__ */ string()
+    sys_id: /* @__PURE__ */ string(),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["sys_id"]),
   body: null,
   response: /* @__PURE__ */ array(Zone),
@@ -3015,7 +3213,14 @@ var TYPES = /* @__PURE__ */ operation({
   path: "/api/engine/v2/systems/{sys_id}/types",
   path_keys: ["sys_id"],
   params: /* @__PURE__ */ parameters({
-    sys_id: /* @__PURE__ */ string()
+    sys_id: /* @__PURE__ */ string(),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["sys_id"]),
   body: null,
   response: /* @__PURE__ */ record(/* @__PURE__ */ integer("Int32")),
@@ -3032,10 +3237,16 @@ var UPDATE = /* @__PURE__ */ operation({
     sys_id: /* @__PURE__ */ string(),
     /**
      * must be provided to prevent overwriting newer config with old, in the case where
-     * multiple
-     * people might be editing a system
+     * multiple people might be editing a system
      */
-    version: /* @__PURE__ */ integer("Int32")
+    version: /* @__PURE__ */ integer("Int32"),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["sys_id", "version"]),
   body: ControlSystem,
   response: ControlSystem,
@@ -3061,7 +3272,15 @@ var CREATE2 = /* @__PURE__ */ operation({
   method: "POST",
   path: "/api/engine/v2/groups",
   path_keys: [],
-  params: /* @__PURE__ */ parameters({}),
+  params: /* @__PURE__ */ parameters({
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
+  }),
   body: Group,
   response: Group,
   name: "groups.create"
@@ -3075,7 +3294,14 @@ var CURRENT = /* @__PURE__ */ operation({
   path_keys: [],
   params: /* @__PURE__ */ parameters({
     /** filter to groups participating in this subsystem (e.g. 'signage') */
-    subsystem: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
+    subsystem: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }),
   body: null,
   response: /* @__PURE__ */ array(GroupsCurrentGroup),
@@ -3089,7 +3315,14 @@ var DESTROY2 = /* @__PURE__ */ operation({
   path: "/api/engine/v2/groups/{id}",
   path_keys: ["id"],
   params: /* @__PURE__ */ parameters({
-    id: /* @__PURE__ */ string()
+    id: /* @__PURE__ */ string(),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["id"]),
   body: null,
   response: "text",
@@ -3105,7 +3338,14 @@ var FEATURES = /* @__PURE__ */ operation({
   params: /* @__PURE__ */ parameters({
     id: /* @__PURE__ */ string(),
     /** only return this subsystem's features */
-    subsystem: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
+    subsystem: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["id"]),
   body: null,
   response: /* @__PURE__ */ record(/* @__PURE__ */ record(/* @__PURE__ */ json())),
@@ -3130,7 +3370,14 @@ var QUERY2 = /* @__PURE__ */ operation({
     /** deprecated, ignored — pagination follows the `Link` header's offset */
     ref: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /** deprecated, ignored — search covers the resource's indexed fields */
-    fields: /* @__PURE__ */ array(/* @__PURE__ */ string())
+    fields: /* @__PURE__ */ array(/* @__PURE__ */ string()),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }),
   body: null,
   response: /* @__PURE__ */ array(Group),
@@ -3144,7 +3391,14 @@ var SHOW2 = /* @__PURE__ */ operation({
   path: "/api/engine/v2/groups/{id}",
   path_keys: ["id"],
   params: /* @__PURE__ */ parameters({
-    id: /* @__PURE__ */ string()
+    id: /* @__PURE__ */ string(),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["id"]),
   body: null,
   response: Group,
@@ -3157,7 +3411,15 @@ var SYNC_AD_GROUPS = /* @__PURE__ */ operation({
   method: "POST",
   path: "/api/engine/v2/groups/ad_groups/sync",
   path_keys: [],
-  params: /* @__PURE__ */ parameters({}),
+  params: /* @__PURE__ */ parameters({
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
+  }),
   body: GroupsAdGroupSync,
   response: /* @__PURE__ */ array(GroupUser),
   name: "groups.syncAdGroups"
@@ -3170,7 +3432,14 @@ var UPDATE2 = /* @__PURE__ */ operation({
   path: "/api/engine/v2/groups/{id}",
   path_keys: ["id"],
   params: /* @__PURE__ */ parameters({
-    id: /* @__PURE__ */ string()
+    id: /* @__PURE__ */ string(),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["id"]),
   body: Group,
   response: Group,
@@ -3200,7 +3469,14 @@ var BULK_FETCH = /* @__PURE__ */ operation({
     /** the name of the metadata key to fetch */
     name: /* @__PURE__ */ string(),
     /** comma-separated list of parent IDs (zones, systems, users, etc.) */
-    parent_ids: /* @__PURE__ */ array(/* @__PURE__ */ string())
+    parent_ids: /* @__PURE__ */ array(/* @__PURE__ */ string()),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["name", "parent_ids"]),
   body: null,
   response: /* @__PURE__ */ record(/* @__PURE__ */ nullable(MetadataInterface)),
@@ -3219,7 +3495,14 @@ var CHILDREN_METADATA = /* @__PURE__ */ operation({
     /** the parent metadata is included in the results by default */
     include_parent: /* @__PURE__ */ boolean(),
     /** filter for a particular metadata key */
-    name: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
+    name: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["id"]),
   body: null,
   response: /* @__PURE__ */ array(MetadataChildren),
@@ -3236,7 +3519,14 @@ var DESTROY3 = /* @__PURE__ */ operation({
     /** the parent id of the metadata to be returned */
     id: /* @__PURE__ */ string(),
     /** the name of the metadata key */
-    name: /* @__PURE__ */ string()
+    name: /* @__PURE__ */ string(),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["id", "name"]),
   body: null,
   response: "text",
@@ -3257,7 +3547,14 @@ var HISTORY = /* @__PURE__ */ operation({
     /** the maximum number of results to return */
     limit: /* @__PURE__ */ integer("Int32"),
     /** the starting offset of the result set. Used to implement pagination */
-    offset: /* @__PURE__ */ integer("Int32")
+    offset: /* @__PURE__ */ integer("Int32"),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["id"]),
   body: null,
   response: /* @__PURE__ */ record(/* @__PURE__ */ array(MetadataInterface)),
@@ -3272,7 +3569,14 @@ var MERGE = /* @__PURE__ */ operation({
   path_keys: ["id"],
   params: /* @__PURE__ */ parameters({
     /** the parent id of the metadata to be updated */
-    id: /* @__PURE__ */ string()
+    id: /* @__PURE__ */ string(),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["id"]),
   body: MetadataInterface,
   response: MetadataInterface,
@@ -3287,7 +3591,14 @@ var RENAME = /* @__PURE__ */ operation({
   path_keys: ["id"],
   params: /* @__PURE__ */ parameters({
     /** the parent id of the metadata to be renamed */
-    id: /* @__PURE__ */ string()
+    id: /* @__PURE__ */ string(),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["id"]),
   body: MetadataRename,
   response: MetadataInterface,
@@ -3304,7 +3615,14 @@ var SHOW3 = /* @__PURE__ */ operation({
     /** the parent id of the metadata to be returned */
     id: /* @__PURE__ */ string(),
     /** the name of the metadata key */
-    name: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
+    name: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["id"]),
   body: null,
   response: /* @__PURE__ */ record(MetadataInterface),
@@ -3319,7 +3637,14 @@ var UPDATE3 = /* @__PURE__ */ operation({
   path_keys: ["id"],
   params: /* @__PURE__ */ parameters({
     /** the parent id of the metadata to be replaced */
-    id: /* @__PURE__ */ string()
+    id: /* @__PURE__ */ string(),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["id"]),
   body: MetadataInterface,
   response: MetadataInterface,
@@ -3350,7 +3675,15 @@ var CREATE3 = /* @__PURE__ */ operation({
   method: "POST",
   path: "/api/engine/v2/users",
   path_keys: [],
-  params: /* @__PURE__ */ parameters({}),
+  params: /* @__PURE__ */ parameters({
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
+  }),
   body: /* @__PURE__ */ json(),
   response: /* @__PURE__ */ union([
     UserAdminMetadataResponse,
@@ -3367,7 +3700,15 @@ var CURRENT2 = /* @__PURE__ */ operation({
   method: "GET",
   path: "/api/engine/v2/users/current",
   path_keys: [],
-  params: /* @__PURE__ */ parameters({}),
+  params: /* @__PURE__ */ parameters({
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
+  }),
   body: null,
   response: UserAdminMetadataResponse,
   name: "users.current"
@@ -3381,7 +3722,14 @@ var DELETE_RESOURCE_TOKEN = /* @__PURE__ */ operation({
   path_keys: ["id"],
   params: /* @__PURE__ */ parameters({
     /** the id of the user */
-    id: /* @__PURE__ */ string()
+    id: /* @__PURE__ */ string(),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["id"]),
   body: null,
   response: "text",
@@ -3397,7 +3745,14 @@ var DESTROY4 = /* @__PURE__ */ operation({
   params: /* @__PURE__ */ parameters({
     /** the id of the user */
     id: /* @__PURE__ */ string(),
-    force_removal: /* @__PURE__ */ boolean()
+    force_removal: /* @__PURE__ */ boolean(),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["id"]),
   body: null,
   response: "text",
@@ -3412,7 +3767,14 @@ var GROUPS = /* @__PURE__ */ operation({
   path_keys: [],
   params: /* @__PURE__ */ parameters({
     /** the user emails whos group membership we are interested */
-    emails: /* @__PURE__ */ array(/* @__PURE__ */ string())
+    emails: /* @__PURE__ */ array(/* @__PURE__ */ string()),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["emails"]),
   body: null,
   response: /* @__PURE__ */ array(UserGroupResponse),
@@ -3429,7 +3791,14 @@ var METADATA2 = /* @__PURE__ */ operation({
     /** the id of the user */
     id: /* @__PURE__ */ string(),
     /** filter metadata by a particular entry */
-    name: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
+    name: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["id"]),
   body: null,
   response: /* @__PURE__ */ record(MetadataInterface),
@@ -3449,6 +3818,11 @@ var QUERY3 = /* @__PURE__ */ operation({
     include_metadata: /* @__PURE__ */ boolean(),
     /** admin users can view other domains, ignored for other users */
     authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /**
+     * admin users can list the users of every domain owned by this organisation (must be within
+     * reach)
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * filters results by the given text: a record matches when any word matches its searchable
      * fields as a whole word, and the last word also matches as a prefix (search as you type)
@@ -3481,7 +3855,15 @@ var RESOURCE_TOKEN = /* @__PURE__ */ operation({
   method: "POST",
   path: "/api/engine/v2/users/resource_token",
   path_keys: [],
-  params: /* @__PURE__ */ parameters({}),
+  params: /* @__PURE__ */ parameters({
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
+  }),
   body: null,
   response: UserResourceToken,
   name: "users.resourceToken"
@@ -3495,7 +3877,14 @@ var REVIVE = /* @__PURE__ */ operation({
   path_keys: ["id"],
   params: /* @__PURE__ */ parameters({
     /** the id of the user */
-    id: /* @__PURE__ */ string()
+    id: /* @__PURE__ */ string(),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["id"]),
   body: null,
   response: "text",
@@ -3514,7 +3903,14 @@ var SEARCH = /* @__PURE__ */ operation({
     /** the maximum number of results to return */
     limit: /* @__PURE__ */ integer("Int32"),
     /** the starting offset of the result set. Used to implement pagination */
-    offset: /* @__PURE__ */ integer("Int32")
+    offset: /* @__PURE__ */ integer("Int32"),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["filter"]),
   body: null,
   response: /* @__PURE__ */ array(
@@ -3538,7 +3934,14 @@ var SHOW4 = /* @__PURE__ */ operation({
     /** the id of the user */
     id: /* @__PURE__ */ string(),
     /** include user metadata in the response */
-    include_metadata: /* @__PURE__ */ boolean()
+    include_metadata: /* @__PURE__ */ boolean(),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["id"]),
   body: null,
   response: /* @__PURE__ */ union([
@@ -3558,7 +3961,14 @@ var UPDATE4 = /* @__PURE__ */ operation({
   path_keys: ["id"],
   params: /* @__PURE__ */ parameters({
     /** the id of the user */
-    id: /* @__PURE__ */ string()
+    id: /* @__PURE__ */ string(),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["id"]),
   body: /* @__PURE__ */ json(),
   response: /* @__PURE__ */ union([
@@ -3578,7 +3988,14 @@ var USER_RESOURCE_TOKEN = /* @__PURE__ */ operation({
   path_keys: ["id"],
   params: /* @__PURE__ */ parameters({
     /** the id of the user */
-    id: /* @__PURE__ */ string()
+    id: /* @__PURE__ */ string(),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["id"]),
   body: null,
   response: UserResourceToken,
@@ -3605,7 +4022,12 @@ var CREATE4 = /* @__PURE__ */ operation({
   method: "POST",
   path: "/api/engine/v2/zones",
   path_keys: [],
-  params: /* @__PURE__ */ parameters({}),
+  params: /* @__PURE__ */ parameters({
+    /** the organisation that owns a new root zone (cluster admins only) */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
+  }),
   body: Zone,
   response: Zone,
   name: "zones.create"
@@ -3618,7 +4040,14 @@ var DESTROY5 = /* @__PURE__ */ operation({
   path: "/api/engine/v2/zones/{id}",
   path_keys: ["id"],
   params: /* @__PURE__ */ parameters({
-    id: /* @__PURE__ */ string()
+    id: /* @__PURE__ */ string(),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["id"]),
   body: null,
   response: "text",
@@ -3634,7 +4063,14 @@ var METADATA3 = /* @__PURE__ */ operation({
   params: /* @__PURE__ */ parameters({
     id: /* @__PURE__ */ string(),
     /** only return the metadata key we are interested in */
-    name: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
+    name: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["id"]),
   body: null,
   response: /* @__PURE__ */ record(MetadataInterface),
@@ -3650,22 +4086,27 @@ var QUERY4 = /* @__PURE__ */ operation({
   params: /* @__PURE__ */ parameters({
     /**
      * only return zones who have this zone as a parent (supports comma-separated list). Use
-     * 'root'
-     * to get zones with no parent
+     * 'root' to get zones with no parent
      */
     parent_id: /* @__PURE__ */ nullable(/* @__PURE__ */ array(/* @__PURE__ */ string())),
     /** return zones with particular tags */
     tags: /* @__PURE__ */ nullable(/* @__PURE__ */ array(/* @__PURE__ */ string())),
     /**
      * filter to zones a group has direct GroupZone anchors on; non-support callers must have
-     * Read
-     * on the group. Forces include_children_count=true so callers can drill down.
+     * Read on the group. Forces include_children_count=true so callers can drill down.
      */
     group_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /** include children_count for each zone (useful for tree views) */
     include_children_count: /* @__PURE__ */ boolean(),
     /** with group_id, include anchor zones and their descendants, excluding denied subtrees */
     descendants: /* @__PURE__ */ boolean(),
+    /** only rows owned by this organisation (must be within reach) */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /**
+     * true: only zones configured as a video wall (sign_layout set), false: only zones that are
+     * not
+     */
+    video_wall: /* @__PURE__ */ nullable(/* @__PURE__ */ boolean()),
     /**
      * filters results by the given text: a record matches when any word matches its searchable
      * fields as a whole word, and the last word also matches as a prefix (search as you type)
@@ -3678,7 +4119,9 @@ var QUERY4 = /* @__PURE__ */ operation({
     /** deprecated, ignored — pagination follows the `Link` header's offset */
     ref: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /** deprecated, ignored — search covers the resource's indexed fields */
-    fields: /* @__PURE__ */ array(/* @__PURE__ */ string())
+    fields: /* @__PURE__ */ array(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }),
   body: null,
   response: /* @__PURE__ */ array(Zone),
@@ -3694,7 +4137,14 @@ var SHOW5 = /* @__PURE__ */ operation({
   params: /* @__PURE__ */ parameters({
     id: /* @__PURE__ */ string(),
     /** also return any triggers associated with the zone */
-    complete: /* @__PURE__ */ boolean()
+    complete: /* @__PURE__ */ boolean(),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["id"]),
   body: null,
   response: Zone,
@@ -3707,7 +4157,15 @@ var TAGS = /* @__PURE__ */ operation({
   method: "GET",
   path: "/api/engine/v2/zones/tags",
   path_keys: [],
-  params: /* @__PURE__ */ parameters({}),
+  params: /* @__PURE__ */ parameters({
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
+  }),
   body: null,
   response: /* @__PURE__ */ array(/* @__PURE__ */ string()),
   name: "zones.tags"
@@ -3720,7 +4178,14 @@ var TRIGGER_INSTANCES = /* @__PURE__ */ operation({
   path: "/api/engine/v2/zones/{id}/triggers",
   path_keys: ["id"],
   params: /* @__PURE__ */ parameters({
-    id: /* @__PURE__ */ string()
+    id: /* @__PURE__ */ string(),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["id"]),
   body: null,
   response: /* @__PURE__ */ array(Trigger),
@@ -3734,7 +4199,14 @@ var UPDATE5 = /* @__PURE__ */ operation({
   path: "/api/engine/v2/zones/{id}",
   path_keys: ["id"],
   params: /* @__PURE__ */ parameters({
-    id: /* @__PURE__ */ string()
+    id: /* @__PURE__ */ string(),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["id"]),
   body: Zone,
   response: Zone,
@@ -3752,7 +4224,14 @@ var ZONE_EXECUTE = /* @__PURE__ */ operation({
     /** the combined module class and index, index is optional and defaults to 1 */
     module_slug: /* @__PURE__ */ string(),
     /** the method to execute on the module */
-    method: /* @__PURE__ */ string()
+    method: /* @__PURE__ */ string(),
+    /**
+     * organisation selected for this REST request; all roles default to the authenticated
+     * domain owner when omitted
+     */
+    organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+    /** target domain when an organisation has multiple domains */
+    authority_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string())
   }, ["id", "module_slug", "method"]),
   body: /* @__PURE__ */ array(/* @__PURE__ */ json()),
   response: ZonesZoneExecResponse,
@@ -7697,5 +8176,5 @@ export {
   errorMessage2 as errorMessage,
   loggableError
 };
-//# debugId=619dd160-96dc-500e-af95-40af62e8032d
-//# sourceMappingURL=chunk-C2IYC27E.js.map
+//# debugId=1df123c0-52ae-5dde-8b90-906acd20c9bf
+//# sourceMappingURL=chunk-666KWYO6.js.map

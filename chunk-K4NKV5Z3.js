@@ -35,7 +35,7 @@ import {
   token,
   waitForCurrentUser,
   waitForOnline
-} from "./chunk-AP7Q6VG5.js";
+} from "./chunk-5EEDD6MS.js";
 import {
   CallFailed,
   LocaleService,
@@ -56,7 +56,7 @@ import {
   unique,
   withTimeout,
   zones_exports
-} from "./chunk-C2IYC27E.js";
+} from "./chunk-666KWYO6.js";
 import {
   notifyError,
   notifyInfo,
@@ -3033,8 +3033,7 @@ var _PlaceOS_Service = class _PlaceOS_Service extends AsyncHandler {
     try {
       await withTimeout(waitForCurrentUser(), 3e4, "Current user loading timed out.");
     } catch (error) {
-      this._error_handler.handleError(error);
-      this.onInitError();
+      this.onInitError(error);
       return;
     }
     clearNativePkceVerifier();
@@ -3055,9 +3054,23 @@ var _PlaceOS_Service = class _PlaceOS_Service extends AsyncHandler {
     }
     markInitialisationComplete();
   }
-  onInitError() {
-    var _a;
-    if (isMock() || ((_a = currentUser()) == null ? void 0 : _a.is_logged_in))
+  /**
+   * Report that the current user did not load, then restart startup. A
+   * failed sign in is logged, not reported.
+   */
+  onInitError(error) {
+    var _a, _b;
+    const status = (_a = placeSession()) == null ? void 0 : _a.status();
+    if ((status == null ? void 0 : status.kind) === "redirecting") {
+      log("APP", "User wait ended while the login page loads.");
+      return;
+    }
+    if ((status == null ? void 0 : status.kind) === "signed_out" && status.error) {
+      log("APP", `User wait ended after sign in failed: ${status.error.kind}`, void 0, "warn", true);
+    } else {
+      this._error_handler.handleError(error);
+    }
+    if (isMock() || ((_b = currentUser()) == null ? void 0 : _b.is_logged_in))
       return;
     if (isNativeApp() && getNativeApiKey()) {
       clearNativeApiKey();
@@ -3190,6 +3203,7 @@ var ZONE_LOAD_TIMEOUT = 30 * 1e3;
 var GEOLOCATION_TIMEOUT = 10 * 1e3;
 var METADATA_CACHE_PREFIX = `${ORG_CACHE_PREFIX}.metadata`;
 var MAX_CACHE_AGE = 7 * 24 * 60 * 60 * 1e3;
+var ALL_BUILDINGS_LIMIT = 2500;
 function cachedAuthority() {
   var _a;
   const auth = authority();
@@ -3995,10 +4009,21 @@ var _OrganisationService = class _OrganisationService {
     await this._loadAllBuildings();
     return this.buildings.find((bld) => bld.id === id) || null;
   }
-  /** Load the buildings for every region into the building list */
+  /**
+   * Load the buildings for every region into the building list. One zone
+   * query gets the buildings of all regions, so the request count does not
+   * grow with the number of regions.
+   */
   async _loadAllBuildings() {
-    const lists = await Promise.all(this.regions.map((region) => this.loadBuildings(region.id)));
-    this._building_list.set(unique([...this._building_list(), ...lists.flat()], "id"));
+    const region_ids = this.regions.map((region) => region.id);
+    if (!region_ids.length)
+      return;
+    const buildings = (await this._queryZones({
+      tags: ["building"],
+      parent_id: region_ids,
+      limit: ALL_BUILDINGS_LIMIT
+    })).map((zone) => new Building(zone));
+    this._building_list.set(unique([...this._building_list(), ...buildings], "id"));
   }
   async _setDefaultBuilding() {
     var _a;
@@ -4291,5 +4316,5 @@ export {
   OrganisationService,
   toQueryString
 };
-//# debugId=61abed6d-9a94-5855-96ee-f6e65d843272
-//# sourceMappingURL=chunk-VMFMEZ3P.js.map
+//# debugId=289c5c04-8eb9-5645-8501-91ae4496718f
+//# sourceMappingURL=chunk-K4NKV5Z3.js.map

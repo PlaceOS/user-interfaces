@@ -1,6 +1,6 @@
 import {
   LocaleService
-} from "./chunk-C2IYC27E.js";
+} from "./chunk-666KWYO6.js";
 import {
   LiveAnnouncer
 } from "./chunk-EOUTRJNR.js";
@@ -63,4 +63,4 @@ export {
   AnnounceDirective
 };
 //# debugId=1b489875-fb8d-5a4e-88a1-0f156b0425b6
-//# sourceMappingURL=chunk-IY6SCZBC.js.map
+//# sourceMappingURL=chunk-VYK336FM.js.map

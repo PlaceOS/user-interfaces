@@ -35,7 +35,7 @@ import {
   toDate,
   unique,
   users_exports
-} from "./chunk-C2IYC27E.js";
+} from "./chunk-666KWYO6.js";
 import {
   BehaviorSubject,
   Injectable,
@@ -2096,15 +2096,15 @@ var GoogleAnalyticsService = _GoogleAnalyticsService;
 // libs/common/src/lib/version.ts
 var VERSION = {
   "dirty": false,
-  "raw": "150c104",
-  "hash": "150c104",
+  "raw": "5097df3",
+  "hash": "5097df3",
   "distance": null,
   "tag": null,
   "semver": null,
-  "suffix": "150c104",
+  "suffix": "5097df3",
   "semverString": null,
   "version": "1.12.0",
-  "time": 1796708291194
+  "time": 1796863877166
 };
 
 // libs/common/src/lib/settings.service.ts
@@ -2616,5 +2616,5 @@ export {
   themedLogo,
   SettingsService
 };
-//# debugId=9067a61c-3fd7-50f6-81c0-23673a4bb02d
-//# sourceMappingURL=chunk-AP7Q6VG5.js.map
+//# debugId=b36c0777-77be-5827-80b2-1c1796f26abf
+//# sourceMappingURL=chunk-5EEDD6MS.js.map
