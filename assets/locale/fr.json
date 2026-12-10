@@ -2598,7 +2598,17 @@
             "CAMERA_PRESET_DELETE": "Supprimer le préréglage {{ name }}",
             "ACTIONS": "Commandes de la salle",
             "OUTPUT_ON": "Écran allumé",
-            "OUTPUT_OFF": "Écran éteint"
+            "OUTPUT_OFF": "Écran éteint",
+            "VIDEO_WALLS": "Murs d'images",
+            "VIDEO_WALL_NUMBER": "Mur {{ number }}",
+            "VIDEO_WALL_LAYOUTS": "Dispositions",
+            "VIDEO_WALL_EMPTY": "Aucun mur d'images",
+            "VIDEO_WALL_HINT": "Choisissez une source, puis touchez une fenêtre du mur.",
+            "VIDEO_WALL_TAP": "Touchez pour partager",
+            "VIDEO_WALL_STANDARD": "Mode standard",
+            "VIDEO_WALL_CALL": "Appel vidéo",
+            "VIDEO_WALL_CLEAR": "Vider le mur",
+            "VIDEO_WALL_AUDIO": "Lire l'audio de {{ name }}"
         },
         "SIGNAGE": {
             "BOOTSTRAP_TITLE": "Configuration du panneau de contrôle",
