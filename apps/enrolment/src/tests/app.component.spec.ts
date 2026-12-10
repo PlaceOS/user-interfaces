@@ -6,8 +6,10 @@ import {
     failInitialisation,
     initialisationComplete,
     isMock,
+    setCurrentUser,
     settingSignal,
     SettingsService,
+    StaffUser,
 } from '@placeos/common';
 import { type FakeSession, startFakePlaceClient } from '@placeos/common/tests';
 import {
@@ -19,6 +21,7 @@ import {
     clearMockEndpoints,
     listMockedEndpoints,
 } from '@placeos/ts-client/compat';
+import { USER_DOMAIN } from '@placeos/users';
 import { BehaviorSubject } from 'rxjs';
 
 import { AppComponent } from '../app/app.component';
@@ -137,6 +140,53 @@ describe('AppComponent', () => {
         expect(isMock()).toBe(true);
         expect(set_overrides).toHaveBeenCalledWith([{}]);
         expect(initialisationComplete()()).toBe(true);
+    });
+
+    it.each([
+        ['a list', ['theme']],
+        ['a value', 'dark'],
+    ])('should ignore an enrolment config that is %s', async (_, config) => {
+        fake.signIn({ ...AUTHORITY, config: { enrolment: config } }, 'token');
+
+        await start();
+
+        expect(set_overrides).toHaveBeenCalledWith([{}]);
+    });
+
+    it('should take the internal user domain from the enrolment config', async () => {
+        // Like the real service, `app.*` keys read the overrides without the
+        // prefix, and only once the domain config overrides apply
+        let overrides: { internal_user_domain?: string } = {};
+        set_overrides.mockImplementation(([value]) => (overrides = value));
+        vi.mocked(spectator.inject(SettingsService).get).mockImplementation(
+            (key: string) =>
+                key === 'app.internal_user_domain'
+                    ? overrides.internal_user_domain
+                    : undefined,
+        );
+        setCurrentUser(new StaffUser({ email: 'user@other.example' }));
+        fake.signIn(
+            {
+                ...AUTHORITY,
+                config: {
+                    enrolment: { internal_user_domain: '@corp.example' },
+                },
+            },
+            'token',
+        );
+
+        await start();
+
+        expect(USER_DOMAIN).toBe('@corp.example');
+    });
+
+    it('should use the email domain of the user as the internal user domain', async () => {
+        setCurrentUser(new StaffUser({ email: 'user@other.example' }));
+        fake.signIn(AUTHORITY, 'token');
+
+        await start();
+
+        expect(USER_DOMAIN).toBe('@other.example');
     });
 
     it('should show an authentication error when sign in does not end', async () => {
