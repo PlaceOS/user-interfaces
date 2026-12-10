@@ -56,7 +56,8 @@ describe('RichTextInputComponent', () => {
     };
 
     beforeEach(() => {
-        Object.values(mockEditor).forEach((fn) => fn.mockClear?.());
+        // Reset to the original mocks, so a test can change what they do
+        Object.values(mockEditor).forEach((fn) => fn.mockReset?.());
         mockEditor.hasFormat.mockReturnValue(false);
         mockEditor.getHTML.mockReturnValue('<p>content</p>');
         spectator = createComponent();
@@ -78,20 +79,17 @@ describe('RichTextInputComponent', () => {
         expect(mockEditor.setHTML).toHaveBeenCalledWith('<p>external</p>');
     });
 
-    it('should enable bold formatting when not already applied', async () => {
+    it('should not reset the editor when the form sends back its own value', async () => {
         await initialiseEditor();
-        mockEditor.hasFormat.mockReturnValue(false);
-        spectator.component.toggleBold();
-        expect(mockEditor.bold).toHaveBeenCalled();
-        expect(mockEditor.removeBold).not.toHaveBeenCalled();
-    });
+        mockEditor.getHTML.mockReturnValue('<p>typed</p>');
+        spectator.component.makeOrderedList();
+        mockEditor.setHTML.mockClear();
 
-    it('should remove bold formatting when already applied', async () => {
-        await initialiseEditor();
-        mockEditor.hasFormat.mockReturnValue(true);
-        spectator.component.toggleBold();
-        expect(mockEditor.removeBold).toHaveBeenCalled();
-        expect(mockEditor.bold).not.toHaveBeenCalled();
+        // Setting the editor html again would move the cursor
+        spectator.component.writeValue('<p>typed</p>');
+        expect(mockEditor.setHTML).not.toHaveBeenCalled();
+        spectator.component.writeValue('<p>other</p>');
+        expect(mockEditor.setHTML).toHaveBeenCalledWith('<p>other</p>');
     });
 
     it('should sync the editor html back to the form control on change', async () => {
@@ -103,14 +101,45 @@ describe('RichTextInputComponent', () => {
         expect(on_change).toHaveBeenCalledWith('<p>typed</p>');
     });
 
-    it('should toggle italic formatting off when already active', async () => {
+    it.each([
+        ['bold', 'B', 'toggleBold', 'bold', 'removeBold'],
+        ['italic', 'I', 'toggleItalic', 'italic', 'removeItalic'],
+    ] as const)(
+        'should toggle %s on and off and show it on the toolbar',
+        async (state, format, toggle, add, remove) => {
+            await initialiseEditor();
+            // The editor mock keeps the formats that are on
+            const active = new Set<string>();
+            mockEditor.hasFormat.mockImplementation(((fmt: string) =>
+                active.has(fmt)) as any);
+            mockEditor[add].mockImplementation(() => active.add(format));
+            mockEditor[remove].mockImplementation(() => active.delete(format));
+
+            spectator.component[toggle]();
+            expect(mockEditor[add]).toHaveBeenCalledTimes(1);
+            expect(spectator.component.toolbar_state()[state]).toBe(true);
+
+            spectator.component[toggle]();
+            expect(mockEditor[remove]).toHaveBeenCalledTimes(1);
+            expect(mockEditor[add]).toHaveBeenCalledTimes(1);
+            expect(spectator.component.toolbar_state()[state]).toBe(false);
+        },
+    );
+
+    it('should set the default font face as inherit and send the change', async () => {
+        const on_change = vi.fn();
         await initialiseEditor();
-        mockEditor.hasFormat.mockImplementation(
-            ((fmt: string) => fmt === 'I') as any,
+        spectator.component.registerOnChange(on_change);
+        const html = '<p><span style="font-family: inherit">content</span></p>';
+        mockEditor.setFontFace.mockImplementation(() =>
+            mockEditor.getHTML.mockReturnValue(html),
         );
-        spectator.component.toggleItalic();
-        expect(mockEditor.removeItalic).toHaveBeenCalled();
-        expect(spectator.component.toolbar_state().italic).toBe(true);
+        const select = { value: 'default' } as HTMLSelectElement;
+
+        spectator.component.setFontFace({ target: select } as unknown as Event);
+
+        expect(mockEditor.setFontFace).toHaveBeenCalledWith('inherit');
+        expect(on_change).toHaveBeenCalledWith(html);
     });
 
     it('should send an empty value when the editor only has an empty block', async () => {
