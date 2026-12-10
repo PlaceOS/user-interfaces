@@ -1,1 +1,0 @@
-import{t as Lm}from"./main-PEISDXKS.js";function n(){Lm(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};

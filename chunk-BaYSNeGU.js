@@ -1,0 +1,1 @@
+import{t as Wm}from"./main-UZEFUSXH.js";function n(){Wm(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
