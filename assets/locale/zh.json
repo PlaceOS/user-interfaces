@@ -3865,6 +3865,7 @@
         "SEARCH_VIDEO_WALLS": "搜索视频墙",
         "VIDEO_WALL_EMPTY": "未找到视频墙",
         "VIDEO_WALL_DISPLAY_COUNT": "{{ count }} 块显示屏",
+        "ZONE_VIDEO_WALL_LABEL": "视频墙，{{ count }} 块显示屏",
         "VIDEO_WALL_PICK_POSITION": "选择此显示屏在墙中的位置",
         "VIDEO_WALL_POSITION": "第 {{ position }} 个，共 {{ count }} 个",
         "VIDEO_WALL_POSITION_INVALID": "请选择位置。此墙有 {{ count }} 块显示屏。",
