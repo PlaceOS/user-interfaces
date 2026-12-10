@@ -21,4 +21,12 @@ describe('payment amounts', () => {
     it('formats an amount in the minor unit', () => {
         expect(formatAmount(1250, 'USD')).toContain('12.50');
     });
+
+    it('shows an amount with an unknown currency code as a number and the code', () => {
+        expect(formatAmount(1250, 'ABCD')).toBe('12.50 ABCD');
+    });
+
+    it('formats an amount without a currency as USD', () => {
+        expect(formatAmount(1250, '')).toBe(formatAmount(1250, 'USD'));
+    });
 });

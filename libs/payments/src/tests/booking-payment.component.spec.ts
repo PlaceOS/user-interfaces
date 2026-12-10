@@ -3,6 +3,7 @@ import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockProvider } from 'ng-mocks';
 
 import { Dialog } from '@angular/cdk/dialog';
+import { clearToasts, toasts } from 'libs/common/src/lib/notifications';
 import { BookingPaymentComponent } from '../lib/booking-payment.component';
 import { PaymentDetailsModalComponent } from '../lib/payment-details-modal.component';
 import type { Payment } from '../lib/payment.types';
@@ -33,6 +34,7 @@ describe('BookingPaymentComponent', () => {
         enabled.set(true);
         call.mockClear();
         open.mockClear();
+        clearToasts();
         spectator = createComponent();
     });
 
@@ -87,5 +89,33 @@ describe('BookingPaymentComponent', () => {
 
         const [, { data }] = open.mock.calls[0];
         expect(data.exclude_resource_ids).toEqual(['room-2', 'room-3']);
+    });
+
+    it('shows the error and lets the user try again when the payment fails to load', async () => {
+        let fail: (error: unknown) => void = () => null;
+        call.mockReturnValueOnce(
+            new Promise<Payment>((_, reject) => (fail = reject)),
+        );
+        spectator.setInput('payment_id', 'pay-1');
+        spectator.detectChanges();
+        const button = () =>
+            spectator.query<HTMLButtonElement>('button[name="view-payment"]');
+
+        spectator.click(button()!);
+        spectator.detectChanges();
+        expect(button()?.disabled).toBe(true);
+        fail('Provider down');
+        // The error toast shows after the rejection settles
+        await new Promise((resolve) => setTimeout(resolve));
+        spectator.detectChanges();
+
+        expect(open).not.toHaveBeenCalled();
+        expect(toasts()).toEqual([
+            expect.objectContaining({
+                type: 'error',
+                message: 'PAYMENTS.LOAD_ERROR',
+            }),
+        ]);
+        expect(button()?.disabled).toBe(false);
     });
 });

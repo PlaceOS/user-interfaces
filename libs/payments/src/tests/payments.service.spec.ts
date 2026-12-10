@@ -1,4 +1,5 @@
 import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { createServiceFactory, SpectatorService } from '@ngneat/spectator';
 import { MockProvider } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -12,7 +13,12 @@ import {
     PaymentEndedError,
     PaymentWindowClosedError,
 } from '../lib/payment-checkout';
-import type { Payment, PaymentQuote } from '../lib/payment.types';
+import type {
+    Payment,
+    PaymentCapability,
+    PaymentMethod,
+    PaymentQuote,
+} from '../lib/payment.types';
 import { isPaymentContext, PaymentsService } from '../lib/payments.service';
 
 const QUOTE: PaymentQuote = {
@@ -21,6 +27,16 @@ const QUOTE: PaymentQuote = {
     subtotal: 2500,
     tax: 0,
     total: 2500,
+};
+
+const METHOD: PaymentMethod = {
+    id: 'pm-1',
+    type: 'card',
+    brand: 'visa',
+    last4: '4242',
+    exp_month: 1,
+    exp_year: 2030,
+    is_default: true,
 };
 
 const dialog_open = vi.fn();
@@ -93,14 +109,18 @@ describe('PaymentsService', () => {
         expect(page(false, '[::1]')).toBe(true);
     });
 
-    it('passes the arguments to the driver in order', async () => {
-        driver.refund_payment = () => payment('refunded');
-        await spectator.service.call('refund_payment', 'pay-1', 500, 'Late');
-        expect(module?.execute).toHaveBeenCalledWith('refund_payment', [
-            'pay-1',
-            500,
-            'Late',
-        ]);
+    it('rejects with the message of a driver error, else with the error as it is', async () => {
+        driver.cancel_payment = () =>
+            Promise.reject({ code: 7, msg: 'Card expired' });
+        await expect(
+            spectator.service.call('cancel_payment', 'pay-1'),
+        ).rejects.toBe('Card expired');
+
+        const error = { code: 500 };
+        driver.cancel_payment = () => Promise.reject(error);
+        await expect(
+            spectator.service.call('cancel_payment', 'pay-1'),
+        ).rejects.toBe(error);
     });
 
     it('does not ask for payment when the items have no price', async () => {
@@ -164,6 +184,45 @@ describe('PaymentsService', () => {
         });
         return dialog_open.mock.calls[0][1].data;
     };
+
+    /** Load the driver settings with the capabilities */
+    const loadConfig = async (capabilities: PaymentCapability[]) => {
+        driver.get_config = () => ({
+            provider: 'test',
+            currency: 'AUD',
+            privileged: false,
+            capabilities,
+        });
+        TestBed.tick();
+        await vi.waitFor(() => expect(spectator.service.config()).toBeTruthy());
+    };
+
+    it.each([
+        ['does not list', ['refunds'], []],
+        ['lists', ['saved_methods'], [METHOD]],
+    ] as const)(
+        '%s the saved methods of the user for the capabilities of the driver',
+        async (_, capabilities, methods) => {
+            await loadConfig([...capabilities]);
+            driver.list_payment_methods = vi.fn(() => [METHOD]);
+            const data = await openCheckout();
+            expect(data.methods).toEqual(methods);
+            expect(data.can_save_method).toBe(methods.length > 0);
+            expect(driver.list_payment_methods).toHaveBeenCalledTimes(
+                methods.length,
+            );
+        },
+    );
+
+    it('opens the checkout with no saved methods when the list fails', async () => {
+        await loadConfig(['saved_methods']);
+        driver.list_payment_methods = vi.fn(() =>
+            Promise.reject({ msg: 'Provider down' }),
+        );
+        const data = await openCheckout();
+        expect(driver.list_payment_methods).toHaveBeenCalled();
+        expect(data.methods).toEqual([]);
+    });
 
     it('sends the same idempotency key when the user retries a failed checkout', async () => {
         const data = await openCheckout();
@@ -270,6 +329,47 @@ describe('PaymentsService', () => {
             new PaymentWindowClosedError('pay-1'),
         );
         await vi.advanceTimersByTimeAsync(10_000);
+        await result;
+        expect(driver.cancel_payment).not.toHaveBeenCalled();
+    });
+
+    it('accepts a payment that completes just after the user closes the hosted page', async () => {
+        vi.useFakeTimers();
+        // The provider can be slow to update the payment
+        const states: Payment['status'][] = [
+            'pending',
+            'pending',
+            'authorized',
+        ];
+        driver.get_payment = () => payment(states.shift() || 'authorized');
+        const done = spectator.service.waitForPayment('pay-1', {
+            window: { closed: true } as Window,
+        });
+        const result = expect(done).resolves.toEqual(payment('authorized'));
+        await vi.advanceTimersByTimeAsync(5_000);
+        await result;
+    });
+
+    it('stops after 3 failed checks in sequence only', async () => {
+        vi.useFakeTimers();
+        const checks: (Payment['status'] | null)[] = [
+            null,
+            null,
+            'pending',
+            null,
+            null,
+            'authorized',
+        ];
+        driver.get_payment = () => {
+            const status = checks.shift();
+            return status
+                ? payment(status)
+                : Promise.reject({ msg: 'Provider unavailable' });
+        };
+        driver.cancel_payment = vi.fn();
+        const done = spectator.service.waitForPayment('pay-1');
+        const result = expect(done).resolves.toEqual(payment('authorized'));
+        await vi.advanceTimersByTimeAsync(15_000);
         await result;
         expect(driver.cancel_payment).not.toHaveBeenCalled();
     });
@@ -528,6 +628,46 @@ describe('PaymentsService', () => {
         await expect(
             spectator.service.release(payment('authorized'), 'Save failed'),
         ).resolves.toBe('PAYMENTS.RELEASE_FAILED');
+    });
+
+    it('shows the setup page for a new method and resolves when the user closes it', async () => {
+        vi.useFakeTimers();
+        driver.create_setup_session = () => ({
+            id: 'seti-1',
+            url: 'https://pay.example.com/seti-1',
+            expires_at: 0,
+        });
+        const window_ref = { closed: false, location: { href: '' } };
+        let done = false;
+        const added = spectator.service
+            .addPaymentMethod(window_ref as unknown as Window)
+            .then(() => (done = true));
+        await vi.advanceTimersByTimeAsync(5_000);
+        expect(window_ref.location.href).toBe('https://pay.example.com/seti-1');
+        expect(done).toBe(false);
+
+        window_ref.closed = true;
+        await vi.advanceTimersByTimeAsync(1_000);
+        await added;
+        expect(done).toBe(true);
+    });
+
+    it('closes the window when the setup page fails to load', async () => {
+        driver.create_setup_session = () =>
+            Promise.reject({ msg: 'Provider down' });
+        const window_ref = { close: vi.fn() };
+        await expect(
+            spectator.service.addPaymentMethod(window_ref as unknown as Window),
+        ).rejects.toBe('Provider down');
+        expect(window_ref.close).toHaveBeenCalled();
+    });
+
+    it('does not start a setup when the browser blocks the window', async () => {
+        driver.create_setup_session = vi.fn();
+        await expect(spectator.service.addPaymentMethod(null)).rejects.toBe(
+            'PAYMENTS.POPUP_BLOCKED',
+        );
+        expect(driver.create_setup_session).not.toHaveBeenCalled();
     });
 
     it('does not complete a payment without a reference', async () => {
