@@ -6,7 +6,7 @@ import {
 } from "./chunk-SU54X3HO.js";
 import {
   CustomTooltipComponent
-} from "./chunk-MX3BHJIE.js";
+} from "./chunk-G3RNZJUR.js";
 import "./chunk-U5NH3S5F.js";
 import "./chunk-VP3T3RSF.js";
 import "./chunk-KKFWKZYD.js";
@@ -24,12 +24,12 @@ import "./chunk-3EONKEEQ.js";
 import {
   Clipboard,
   OrganisationService
-} from "./chunk-2BK2LNPR.js";
+} from "./chunk-PHNI4DL6.js";
 import {
   DEFAULT_SETTINGS,
   SettingsService
-} from "./chunk-BSXDMSGL.js";
-import "./chunk-37IRTNPZ.js";
+} from "./chunk-MJTWYA6F.js";
+import "./chunk-4REOPC5J.js";
 import "./chunk-I3XY3TJK.js";
 import "./chunk-ATRL5KJS.js";
 import "./chunk-K742HDGY.js";
@@ -1246,4 +1246,4 @@ export {
   SettingsDebugPanelComponent
 };
 //# debugId=021ccc96-c42e-57be-8744-b6250cec394f
-//# sourceMappingURL=settings-debug-panel.component-UBRK7LE2.js.map
+//# sourceMappingURL=settings-debug-panel.component-SDHLFRUU.js.map

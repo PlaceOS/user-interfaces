@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["synced-player.component.ts"],
+  "sourcesContent": ["\n        :host {\n            display: block;\n            position: relative;\n            overflow: hidden;\n            height: 100%;\n            width: 100%;\n            background: #000;\n        }\n    "],
+  "mappings": ";AACQ;AACI,WAAA;AACA,YAAA;AACA,YAAA;AACA,UAAA;AACA,SAAA;AACA,cAAA;AACJ;",
+  "names": []
+}

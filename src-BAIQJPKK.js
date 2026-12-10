@@ -4,7 +4,7 @@ import {
   REMOTE_SETUP_MOCK_SYSTEM,
   REMOTE_SETUP_MODULE,
   remoteSetupCommandBinding
-} from "./chunk-3L5XTGGD.js";
+} from "./chunk-AUWMUYAS.js";
 import {
   MAX_REMOTE_DEBUG_COMMANDS,
   REMOTE_DEBUG_MODULE,
@@ -14,12 +14,12 @@ import {
   remoteDebugLogsBinding,
   remoteDebugResultsBinding,
   toQueryString
-} from "./chunk-2BK2LNPR.js";
+} from "./chunk-PHNI4DL6.js";
 import {
   addMonths,
   getUnixTime,
   isBefore
-} from "./chunk-BSXDMSGL.js";
+} from "./chunk-MJTWYA6F.js";
 import {
   addDays,
   addMinutes,
@@ -37,7 +37,7 @@ import {
   timePeriodsIntersect,
   toDate,
   unique
-} from "./chunk-37IRTNPZ.js";
+} from "./chunk-4REOPC5J.js";
 import "./chunk-K742HDGY.js";
 import "./chunk-YRZDBVH7.js";
 import "./chunk-XPOMQQI5.js";
@@ -5367,6 +5367,27 @@ function signageDisplay(display_id) {
     plugins: MOCK_PLUGINS
   };
 }
+var MOCK_VIDEO_WALL_ID = "zone-video-wall-foyer";
+function addMockVideoWall() {
+  if (!MOCK_ZONES.some((zone) => zone.id === MOCK_VIDEO_WALL_ID)) {
+    MOCK_ZONES.push({
+      id: MOCK_VIDEO_WALL_ID,
+      tags: ["signage"],
+      name: "Foyer Video Wall",
+      display_name: "Foyer Video Wall",
+      description: "Six displays in the main foyer",
+      parent_id: MOCK_BUILDINGS[0]?.id || "",
+      sign_layout: "111\n111"
+    });
+  }
+  MOCK_SPACES.slice(0, 3).forEach((space, index) => {
+    const display = space;
+    if (display.sign_sync_zone_id !== void 0)
+      return;
+    display.sign_sync_zone_id = MOCK_VIDEO_WALL_ID;
+    display.sign_sync_index = index;
+  });
+}
 function registerMockSignage() {
   persist("signage-media", MOCK_MEDIA);
   persist("signage-playlists", MOCK_PLAYLISTS);
@@ -5396,6 +5417,7 @@ function registerMockSignage() {
       });
     }
   });
+  addMockVideoWall();
   registerMockEndpoint2({
     path: "/api/engine/v2/groups/current",
     method: "GET",
@@ -6930,7 +6952,7 @@ var RemoteDebugModule = class {
     for (const view of seed) {
       this[remoteDebugLogsBinding(view.device.id)] = view;
       this.devices[view.device.id] = __spreadProps(__spreadValues({}, view.device), {
-        last_seen: view.entries.at(-1)?.timestamp ?? 0
+        last_seen: view.entries[view.entries.length - 1]?.timestamp ?? 0
       });
     }
   }
@@ -9021,7 +9043,8 @@ function registerMockSystems() {
     method: "GET",
     page_size: MOCK_PAGE_SIZE,
     callback: (request) => {
-      const systems = request.query_params?.zone_id ? MOCK_SPACES.filter((_) => _.zones.includes(request.query_params.zone_id)) : MOCK_SPACES;
+      const search = `${request.query_params?.q || ""}`.toLowerCase();
+      const systems = MOCK_SPACES.filter((space) => (!request.query_params?.zone_id || space.zones.includes(request.query_params.zone_id)) && (!search || `${space.display_name || ""} ${space.name}`.toLowerCase().includes(search)));
       if (request.query_params?.signage) {
         return systems.map((space) => __spreadProps(__spreadValues({}, space), {
           signage: true,
@@ -9090,23 +9113,33 @@ function registerMockSystems() {
       ]));
     }
   });
+  const systemModules = (system_id) => {
+    const system = mockSystem(system_id);
+    if (!system)
+      return [];
+    const space = MOCK_SPACES.find((_) => _.id === system_id);
+    return Object.entries(system).filter(([, modules]) => Array.isArray(modules)).flatMap(([name, modules]) => modules.map((_, index) => ({
+      id: `mod-${system_id}-${name}-${index + 1}`,
+      name,
+      custom_name: "",
+      control_system_id: system_id,
+      control_system: { name: space?.name || "", zone_data: [] },
+      running: true,
+      connected: true
+    })));
+  };
   registerMockEndpoint2({
     path: "/api/engine/v2/modules",
     method: "GET",
     page_size: MOCK_PAGE_SIZE,
     callback: (request) => {
       const system_id = request.query_params?.control_system_id;
-      const system = system_id ? mockSystem(system_id) : null;
-      if (!system)
+      if (system_id)
+        return systemModules(system_id);
+      const search = `${request.query_params?.q || ""}`.toLowerCase();
+      if (!search)
         return [];
-      return Object.entries(system).filter(([, modules]) => Array.isArray(modules)).flatMap(([name, modules]) => modules.map((_, index) => ({
-        id: `mod-${system_id}-${name}-${index + 1}`,
-        name,
-        custom_name: "",
-        control_system_id: system_id,
-        running: true,
-        connected: true
-      })));
+      return MOCK_SPACES.flatMap((space) => systemModules(space.id)).filter((mod) => mod.name.toLowerCase().includes(search));
     }
   });
 }
@@ -9389,8 +9422,13 @@ function registerMockZones() {
       if (tag_list.length) {
         zones = zones.filter((zone) => tag_list.some((tag) => zone.tags.includes(tag)));
       }
-      if (request.query_params?.parent_id) {
-        zones = zones.filter((zone) => zone.parent_id === request.query_params.parent_id);
+      const parent_ids = `${request.query_params?.parent_id || ""}`.split(",").filter(Boolean);
+      if (parent_ids.length) {
+        zones = zones.filter((zone) => parent_ids.includes(zone.parent_id));
+      }
+      const video_wall = request.query_params?.video_wall;
+      if (video_wall === "true" || video_wall === "false") {
+        zones = zones.filter((zone) => !!`${zone.sign_layout || ""}`.trim() === (video_wall === "true"));
       }
       return zones;
     }
@@ -9716,5 +9754,5 @@ function mocksInit() {
 export {
   mocksInit
 };
-//# debugId=c5688978-ba40-5564-bc75-2cf28465aea0
-//# sourceMappingURL=src-O76M2SMG.js.map
+//# debugId=459babf2-a817-5e2b-bedf-a32d0e09b3ed
+//# sourceMappingURL=src-BAIQJPKK.js.map

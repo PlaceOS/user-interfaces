@@ -1,6 +1,6 @@
 import {
   SpinnerComponent
-} from "./chunk-VTLS7I6L.js";
+} from "./chunk-SDLYR4XV.js";
 import {
   PANEL_POSITIONS,
   VIEWPORT_MARGIN
@@ -26,26 +26,26 @@ import {
 } from "./chunk-OQDJRCPY.js";
 import {
   RemoteSetupService
-} from "./chunk-3L5XTGGD.js";
+} from "./chunk-AUWMUYAS.js";
 import {
   TranslatePipe
-} from "./chunk-VYU5E2CD.js";
+} from "./chunk-LZCKCOZZ.js";
 import "./chunk-3EONKEEQ.js";
 import {
   OrganisationService
-} from "./chunk-2BK2LNPR.js";
+} from "./chunk-PHNI4DL6.js";
 import {
   AsyncHandler,
   SettingsService,
   VERSION
-} from "./chunk-BSXDMSGL.js";
+} from "./chunk-MJTWYA6F.js";
 import {
   i18n,
   log,
   orThrowPage,
   signage_templates_exports,
   systems_exports
-} from "./chunk-37IRTNPZ.js";
+} from "./chunk-4REOPC5J.js";
 import {
   ActiveDescendantKeyManager
 } from "./chunk-I3XY3TJK.js";
@@ -2863,4 +2863,4 @@ export {
   BootstrapComponent
 };
 //# debugId=5e37b600-eecb-5dcf-90ba-c2383d8142f4
-//# sourceMappingURL=bootstrap.component-4A7JDSO2.js.map
+//# sourceMappingURL=bootstrap.component-XIERGCJK.js.map

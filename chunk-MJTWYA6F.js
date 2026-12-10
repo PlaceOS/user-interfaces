@@ -22,7 +22,7 @@ import {
   toDate,
   unique,
   users_exports
-} from "./chunk-37IRTNPZ.js";
+} from "./chunk-4REOPC5J.js";
 import {
   BehaviorSubject,
   Injectable,
@@ -363,15 +363,15 @@ var HotkeysService = class _HotkeysService {
 // libs/common/src/lib/version.ts
 var VERSION = {
   "dirty": false,
-  "raw": "150c104",
-  "hash": "150c104",
+  "raw": "5097df3",
+  "hash": "5097df3",
   "distance": null,
   "tag": null,
   "semver": null,
-  "suffix": "150c104",
+  "suffix": "5097df3",
   "semverString": null,
   "version": "1.12.0",
-  "time": 1796708292029
+  "time": 1796863866805
 };
 
 // libs/common/src/lib/settings.ts
@@ -1947,5 +1947,5 @@ export {
   settingSignal,
   SettingsService
 };
-//# debugId=51b40dc7-ec87-5930-953f-c1209b3bda64
-//# sourceMappingURL=chunk-BSXDMSGL.js.map
+//# debugId=4fb34c76-2cae-570a-af45-e4403ddf59a5
+//# sourceMappingURL=chunk-MJTWYA6F.js.map

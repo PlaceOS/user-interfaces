@@ -1,12 +1,12 @@
 import {
   SpinnerComponent
-} from "./chunk-VTLS7I6L.js";
+} from "./chunk-SDLYR4XV.js";
 import {
   TooltipDirective
 } from "./chunk-SU54X3HO.js";
 import {
   CustomTooltipComponent
-} from "./chunk-MX3BHJIE.js";
+} from "./chunk-G3RNZJUR.js";
 import "./chunk-U5NH3S5F.js";
 import "./chunk-VP3T3RSF.js";
 import "./chunk-KKFWKZYD.js";
@@ -27,16 +27,16 @@ import {
   isDebugEnabled,
   recordHeartbeat,
   watchdogState
-} from "./chunk-XNI6LUIC.js";
+} from "./chunk-24L4V5CI.js";
 import {
   TranslatePipe
-} from "./chunk-VYU5E2CD.js";
+} from "./chunk-LZCKCOZZ.js";
 import "./chunk-3EONKEEQ.js";
 import {
   getModule,
   setAutoReloadGate,
   updateCheckState
-} from "./chunk-2BK2LNPR.js";
+} from "./chunk-PHNI4DL6.js";
 import {
   API_PATH,
   AsyncHandler,
@@ -51,7 +51,7 @@ import {
   isOnline,
   placeFetch,
   token
-} from "./chunk-BSXDMSGL.js";
+} from "./chunk-MJTWYA6F.js";
 import {
   MediaAnimation,
   addDays,
@@ -85,7 +85,7 @@ import {
   toDate,
   toZonedTime,
   withTimeout
-} from "./chunk-37IRTNPZ.js";
+} from "./chunk-4REOPC5J.js";
 import "./chunk-I3XY3TJK.js";
 import "./chunk-ATRL5KJS.js";
 import "./chunk-K742HDGY.js";
@@ -2406,6 +2406,10 @@ var DebugOverlayComponent = class _DebugOverlayComponent {
 var _time_override = 0;
 var _time_anchor = null;
 var _time_speed = 0;
+var _time_source = null;
+function setTimeSource(source) {
+  _time_source = source;
+}
 function setMockTime(date, speed = 0) {
   _time_override = date;
   _time_anchor = date ? Date.now() : null;
@@ -2415,7 +2419,7 @@ function setMockTime(date, speed = 0) {
 }
 function time() {
   const offset = _time_anchor !== null ? (Date.now() - _time_anchor) * _time_speed : 0;
-  return (_time_override || Date.now()) + offset;
+  return (_time_override || (_time_source ? _time_source() : Date.now())) + offset;
 }
 function mockTimeState() {
   return {
@@ -7156,10 +7160,250 @@ function getLastCronRunTimestampInRange(cron_string, search_limit_in_seconds, no
   });
 }
 
+// apps/signage/src/app/sync-clock.ts
+var MAX_SAMPLES = 10;
+var AGE_PENALTY = 1e-4;
+var SYNC_MIN_SAMPLES = 3;
+var SYNC_MAX_SAMPLE_AGE = 20 * 60 * 1e3;
+function localNow() {
+  return performance.timeOrigin + performance.now();
+}
+function parseServerTiming(header) {
+  if (!header)
+    return null;
+  let proc = NaN;
+  let clock = NaN;
+  for (const metric of header.split(",")) {
+    const [name, ...params] = metric.split(";").map((_) => _.trim());
+    for (const param of params) {
+      const [key, raw = ""] = param.split("=").map((_) => _.trim());
+      const value = parseFloat(raw.replace(/^"|"$/g, ""));
+      if (name === "proc" && key === "dur")
+        proc = value;
+      if (name === "clock" && key === "desc")
+        clock = value;
+    }
+  }
+  if (!Number.isFinite(proc) || !Number.isFinite(clock) || proc < 0) {
+    return null;
+  }
+  return { proc, clock };
+}
+var SyncClock = class {
+  constructor() {
+    this._samples = [];
+    this._offset = 0;
+    this._selected = null;
+  }
+  /** Number of samples currently held */
+  get sample_count() {
+    return this._samples.length;
+  }
+  /** Current estimate of server minus local time, in milliseconds */
+  get offset() {
+    this._refresh(localNow());
+    return this._offset;
+  }
+  /** Whether there are enough recent samples to trust the estimate */
+  isSynced() {
+    return this._recent(localNow()).length >= SYNC_MIN_SAMPLES;
+  }
+  /** Server time now, in unix milliseconds */
+  now() {
+    const now = localNow();
+    this._refresh(now);
+    return now + this._offset;
+  }
+  /**
+   * Record a request sent at local time `sent` whose response arrived at
+   * `received`, both from `localNow()`. Returns whether it was accepted.
+   */
+  addSample(sent, received, timing) {
+    const delay2 = received - sent - timing.proc;
+    if (!Number.isFinite(delay2) || delay2 < 0)
+      return false;
+    const server_received = timing.clock - timing.proc;
+    const offset = (server_received - sent + (timing.clock - received)) / 2;
+    this._samples = this._recent(received);
+    this._samples.push({ offset, delay: delay2, at: received });
+    if (this._samples.length > MAX_SAMPLES)
+      this._samples.shift();
+    this._select(received);
+    return true;
+  }
+  /** Forget every sample, e.g. when the display changes */
+  reset() {
+    this._samples = [];
+    this._offset = 0;
+    this._selected = null;
+  }
+  _recent(now) {
+    return this._samples.filter((sample) => now - sample.at < SYNC_MAX_SAMPLE_AGE);
+  }
+  /** Diagnostics snapshot */
+  state() {
+    const offset = this.offset;
+    const best = this._selected;
+    return {
+      synced: this.isSynced(),
+      offset_ms: Math.round(offset * 1e3) / 1e3,
+      best_delay_ms: best ? Math.round(best.delay * 1e3) / 1e3 : null,
+      samples: this._samples.length
+    };
+  }
+  /**
+   * Take the offset from the recent sample least likely to be wrong. Half
+   * the round trip bounds the error of a sample, so the one with the
+   * shortest round trip wins, with older samples penalised for the drift
+   * since they were taken. With no recent sample the offset is kept, but
+   * the clock is not trusted.
+   */
+  _select(now) {
+    const recent = this._recent(now);
+    this._selected = recent.length ? recent.reduce((best, sample) => this._score(sample, now) < this._score(best, now) ? sample : best) : null;
+    if (this._selected)
+      this._offset = this._selected.offset;
+  }
+  /** The sample in use can expire between polls: choose again when it does */
+  _refresh(now) {
+    if (this._selected && now - this._selected.at >= SYNC_MAX_SAMPLE_AGE) {
+      this._select(now);
+    }
+  }
+  _score(sample, now) {
+    return sample.delay + (now - sample.at) * AGE_PENALTY;
+  }
+};
+var sync_clock = new SyncClock();
+
+// apps/signage/src/app/sync-timeline.ts
+function parseSync(value) {
+  if (!value || typeof value !== "object")
+    return null;
+  const sync = value;
+  const numbers = [
+    "index",
+    "column",
+    "row",
+    "columns",
+    "rows",
+    "effective_at"
+  ];
+  if (numbers.some((key) => !Number.isFinite(sync[key])))
+    return null;
+  if (typeof sync.zone_id !== "string" || !Array.isArray(sync.layout)) {
+    return null;
+  }
+  if (sync.columns < 1 || sync.rows < 1)
+    return null;
+  return {
+    zone_id: sync.zone_id,
+    layout: sync.layout.filter((row) => typeof row === "string"),
+    index: sync.index,
+    column: sync.column,
+    row: sync.row,
+    columns: sync.columns,
+    rows: sync.rows,
+    effective_at: sync.effective_at
+  };
+}
+function isImageItem(item) {
+  return item.type === "image" || item.type === "external_image";
+}
+function isSyncPlayable(item) {
+  if (!item?.id || !(item.duration > 0))
+    return false;
+  switch (item.type) {
+    case "image":
+    case "external_image":
+    case "video":
+    case "webpage":
+      return true;
+    case "plugin":
+      return !!item.plugin && item.plugin.playback_type !== "playsthrough";
+    default:
+      return false;
+  }
+}
+function syncAnimation(animation) {
+  return animation === MediaAnimation.Cut ? MediaAnimation.Cut : MediaAnimation.CrossFade;
+}
+function playableItems(playlist, now) {
+  return (playlist || []).filter((item) => isSyncPlayable(item) && isMediaValid(item, now));
+}
+function resolveTimeline(items, origin, now) {
+  if (!items.length || now < origin)
+    return null;
+  const total = items.reduce((sum, item) => sum + item.duration, 0);
+  if (!(total > 0))
+    return null;
+  let position = (now - origin) % total;
+  const cycle_start = now - position;
+  let started_at = cycle_start;
+  for (let index = 0; index < items.length; index++) {
+    const item = items[index];
+    if (position < item.duration) {
+      return {
+        item,
+        index,
+        started_at,
+        ends_at: started_at + item.duration,
+        next: items[(index + 1) % items.length]
+      };
+    }
+    position -= item.duration;
+    started_at += item.duration;
+  }
+  return null;
+}
+function timelineLength(items) {
+  return items.reduce((sum, item) => sum + item.duration, 0);
+}
+function fallbackItem(playlist, now) {
+  const images = (playlist || []).filter((item) => item?.id && isImageItem(item));
+  return images.find((item) => isMediaValid(item, now)) || null;
+}
+function hashString(value) {
+  let hash = 2166136261;
+  for (let i = 0; i < value.length; i++) {
+    hash ^= value.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+function seededRandom(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = state + 1831565813 >>> 0;
+    let t = state;
+    t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function seededOrder(length, seed) {
+  const random = seededRandom(hashString(seed));
+  const order = Array.from({ length }, (_, index) => index);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
 // apps/signage/src/app/signage.service.ts
 var SCHEDULE_TICK_MS = 15 * SECONDS;
 var MIN_SCHEDULE_TICK_MS = 250;
 var DISPLAY_KEY = "PlaceOS.SIGNAGE.display_details";
+var SYNC_SCHEDULE_GRID_MS = SCHEDULE_TICK_MS;
+var SYNC_TICK_DELAY_MS = 20;
+var SYNC_BURST_INTERVAL_MS = 2 * SECONDS;
+var SYNC_BURST_MAX = 6;
+var MAX_TIMEOUT_MS = 2 ** 31 - 1;
+function syncScheduleTime() {
+  const now = sync_clock.now();
+  return now - now % SYNC_SCHEDULE_GRID_MS;
+}
 function emptyMetrics() {
   return { play_through_counts: {}, playlist_counts: {}, media_counts: {} };
 }
@@ -7366,6 +7610,7 @@ var SignageService = class _SignageService extends AsyncHandler {
     if (system_id !== this._display()) {
       this._etag = "";
       this._last_modified = "";
+      this._clearPendingDisplay();
     }
     this._display.set(system_id);
     this._poll();
@@ -7426,6 +7671,8 @@ var SignageService = class _SignageService extends AsyncHandler {
     this._last_override_playlists = [];
     this._metrics = emptyMetrics();
     this._completed_schedule_overrides = /* @__PURE__ */ new Map();
+    this._pending_display = null;
+    this._sync_burst_count = 0;
     this._shuffles = /* @__PURE__ */ new Map();
     this.override_playlist = signal(
       {
@@ -7438,6 +7685,13 @@ var SignageService = class _SignageService extends AsyncHandler {
       )
     );
     this.display = this._display_data.asReadonly();
+    this.sync = computed(
+      () => parseSync(this._display_data()?.sync),
+      ...ngDevMode ? [{ debugName: "sync" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
     this.active_templates = computed(() => {
       this._tick();
       const mappings = this._display_data()?.template_schedules;
@@ -7532,8 +7786,10 @@ var SignageService = class _SignageService extends AsyncHandler {
     recordHeartbeat("poll");
     try {
       const reached_backend = await this._reloadDisplay();
-      if (reached_backend)
+      if (reached_backend) {
         this._last_poll_success = Date.now();
+        this._syncClockBurst();
+      }
     } catch (e) {
       log3.error("Display poll failed.", e);
     } finally {
@@ -7582,10 +7838,22 @@ var SignageService = class _SignageService extends AsyncHandler {
       log3.warn("Failed to resolve display plugins.", e);
       return display.plugins || [];
     });
-    for (const id2 of this._shuffles.keys()) {
-      if (!display.playlist_config?.[id2])
-        this._shuffles.delete(id2);
+    if (!this._deferSyncedDisplay(display))
+      this._applyDisplay(display);
+    this._display_signature = display_signature;
+    this._setValidators(validators);
+    return !!validators;
+  }
+  /** Show `display`, and bring everything derived from it up to date */
+  _applyDisplay(display) {
+    this._clearPendingDisplay();
+    for (const id of this._shuffles.keys()) {
+      if (!display.playlist_config?.[id])
+        this._shuffles.delete(id);
     }
+    const was_synced = !!this.sync();
+    const synced = !!parseSync(display.sync);
+    setTimeSource(synced ? syncScheduleTime : null);
     this._display_data.set(display);
     try {
       this._bindTriggers(display);
@@ -7594,9 +7862,74 @@ var SignageService = class _SignageService extends AsyncHandler {
     }
     this._syncMediaCache(display);
     this._checkScheduledOverrides(display, this.override_playlists());
-    this._display_signature = display_signature;
-    this._setValidators(validators);
-    return !!validators;
+    if (synced || was_synced)
+      this._scheduleTick();
+  }
+  /**
+   * Hold a new payload for a video wall until its timeline starts. The
+   * displays of a wall poll at different times, so applying it on arrival
+   * would change their content at different times. Returns whether it was
+   * held. Only a display that already has a wall configuration for the same
+   * display ID, and at least three clock samples, holds one.
+   */
+  _deferSyncedDisplay(display) {
+    const next = parseSync(display.sync);
+    if (!next || !this.sync() || !sync_clock.isSynced())
+      return false;
+    if (this._display_data()?.id !== display.id)
+      return false;
+    const wait = next.effective_at - sync_clock.now();
+    if (wait <= 0)
+      return false;
+    log3.debug(`Holding the new wall timeline for ${Math.round(wait)}ms.`);
+    this._pending_display = display;
+    this.timeout("sync-pending", () => {
+      if (!this._deferSyncedDisplay(display)) {
+        this._applyDisplay(display);
+      }
+    }, Math.min(wait, MAX_TIMEOUT_MS));
+    return true;
+  }
+  _clearPendingDisplay() {
+    this.clearTimeout("sync-pending");
+    this._pending_display = null;
+  }
+  /**
+   * Whether the clock of a video wall display can be trusted: it has at
+   * least three samples less than `SYNC_MAX_SAMPLE_AGE` old. When it
+   * cannot, the display shows a static item instead.
+   */
+  syncReady() {
+    return sync_clock.isSynced();
+  }
+  /** Server time now, as every display of a wall sees it */
+  syncNow() {
+    return sync_clock.now();
+  }
+  /**
+   * Poll again shortly while a wall display's clock has too few samples,
+   * so it joins the wall seconds after starting rather than minutes.
+   */
+  _syncClockBurst() {
+    if (!this.sync() || sync_clock.isSynced()) {
+      this._sync_burst_count = 0;
+      return;
+    }
+    if (this._sync_burst_count >= SYNC_BURST_MAX)
+      return;
+    this._sync_burst_count++;
+    this.timeout("sync-burst", () => this._poll(), SYNC_BURST_INTERVAL_MS);
+  }
+  /** Record the server clock reading of a display response */
+  _recordClockSample(headers, sent) {
+    const received = localNow();
+    try {
+      const timing = parseServerTiming(headers.get("server-timing"));
+      if (timing)
+        sync_clock.addSample(sent, received, timing);
+    } catch (e) {
+      log3.warn("Unable to read the server clock.", e);
+    }
   }
   /** Keep the validators to send with the next request, if there are any */
   _setValidators(validators) {
@@ -7623,7 +7956,11 @@ var SignageService = class _SignageService extends AsyncHandler {
     }
     const controller = new AbortController();
     const request = async () => {
+      const sent = localNow();
       const response = await placeFetch(displayRequestPath(id, query_params), { headers, cache: "no-store", signal: controller.signal });
+      if (response.headers) {
+        this._recordClockSample(response.headers, sent);
+      }
       if (response.status === 304)
         return null;
       if (!response.ok) {
@@ -7676,7 +8013,8 @@ var SignageService = class _SignageService extends AsyncHandler {
    * trigger would turn true again and replay its playlist.
    */
   _bindTriggers(display) {
-    const names = Object.keys(display.playlist_mappings || {}).filter((_) => _.startsWith("trig-")).map((id) => ({ id, name: `trigger_listen-${display.id}-${id}` }));
+    const mappings = parseSync(display.sync) ? {} : display.playlist_mappings;
+    const names = Object.keys(mappings || {}).filter((_) => _.startsWith("trig-")).map((id) => ({ id, name: `trigger_listen-${display.id}-${id}` }));
     const wanted = new Set(names.map((_) => _.name));
     for (const name of Object.keys(this._subscriptions)) {
       if (name.startsWith("trigger_") && !wanted.has(name)) {
@@ -7715,7 +8053,7 @@ var SignageService = class _SignageService extends AsyncHandler {
   _scheduleTick() {
     const { active, speed } = mockTimeState();
     const effective_speed = active && speed > 1 ? speed : 1;
-    const delay2 = Math.max(MIN_SCHEDULE_TICK_MS, Math.min(SCHEDULE_TICK_MS, SCHEDULE_TICK_MS / effective_speed));
+    const delay2 = this.sync() && !active ? this._syncTickDelay() : Math.max(MIN_SCHEDULE_TICK_MS, Math.min(SCHEDULE_TICK_MS, SCHEDULE_TICK_MS / effective_speed));
     clearTimeout(this._schedule_tick_timer);
     this._schedule_tick_timer = setTimeout(() => {
       try {
@@ -7733,6 +8071,14 @@ var SignageService = class _SignageService extends AsyncHandler {
         this._scheduleTick();
       }
     }, delay2);
+  }
+  /**
+   * Delay to just after the next instant of the shared schedule grid, so
+   * every display of a wall re-evaluates its schedules together
+   */
+  _syncTickDelay() {
+    const now = sync_clock.now();
+    return SYNC_SCHEDULE_GRID_MS - now % SYNC_SCHEDULE_GRID_MS + SYNC_TICK_DELAY_MS;
   }
   /** Force an immediate display refresh. Exposed for diagnostics. */
   refresh() {
@@ -7777,8 +8123,23 @@ var SignageService = class _SignageService extends AsyncHandler {
         failed_sync_attempts: this._cache_retry_attempt
       }),
       media_signature: this._media_signature,
+      sync: this._syncSummary(),
       watchdog: watchdogState()
     };
+  }
+  _syncSummary() {
+    const sync = this.sync();
+    if (!sync)
+      return null;
+    const pending = parseSync(this._pending_display?.sync);
+    return __spreadProps(__spreadValues({}, sync), {
+      effective_at: asTime(sync.effective_at),
+      ready: this.syncReady(),
+      server_now: asTime(sync_clock.now()),
+      clock: sync_clock.state(),
+      pending_effective_at: pending ? asTime(pending.effective_at) : null,
+      offline_limit_ms: SYNC_MAX_SAMPLE_AGE
+    });
   }
   _activePlaylistSummary(display) {
     if (!display?.playlist_mappings?.[display.id])
@@ -8030,10 +8391,12 @@ var SignageService = class _SignageService extends AsyncHandler {
     const media = this._getPlaylistMedia(display, [...new Set(runs.map(({ playlist_id }) => playlist_id))], () => true, has_single_pass ? "single-pass" : "takeover");
     const ends_at = has_single_pass ? 0 : Math.max(...active.map(({ ends_at: ends_at2 }) => ends_at2));
     const schedule_window_end = Math.max(this.override_playlist().schedule_window_end || 0, ...(has_single_pass ? single_pass : active).map(({ ends_at: ends_at2 }) => ends_at2));
+    const starts_at = Math.max(held.length ? this.override_playlist().starts_at || 0 : 0, ...(has_single_pass ? single_pass : active).map(({ starts_at: starts_at2 }) => starts_at2));
     log3.debug("Setting override playlist", media, ends_at);
     this.override_playlist.set({
       playlist: media,
       ends_at,
+      starts_at,
       schedule_keys: keys,
       schedule_window_end
     });
@@ -8148,7 +8511,7 @@ var SignageService = class _SignageService extends AsyncHandler {
         valid_from,
         valid_until
       }));
-      return playlist.random ? this._shuffledMedia(id, media) : media;
+      return playlist.random ? this._shuffledMedia(id, media, display) : media;
     }).flat();
   }
   /**
@@ -8156,11 +8519,13 @@ var SignageService = class _SignageService extends AsyncHandler {
    * playlist's media list changes: the playlist is rebuilt on every schedule
    * tick, and a new order each time would restart the item on screen.
    */
-  _shuffledMedia(playlist_id, media) {
-    const signature = media.map(({ id }) => id).join("|");
+  _shuffledMedia(playlist_id, media, display) {
+    const sync = parseSync(display?.sync);
+    const media_ids = media.map(({ id }) => id).join("|");
+    const signature = sync ? `${sync.effective_at}:${media_ids}` : media_ids;
     let shuffle = this._shuffles.get(playlist_id);
     if (shuffle?.signature !== signature) {
-      const order = shuffleArray(media.map((_, index) => index));
+      const order = sync ? seededOrder(media.length, `${playlist_id}:${signature}`) : shuffleArray(media.map((_, index) => index));
       shuffle = { signature, order };
       this._shuffles.set(playlist_id, shuffle);
     }
@@ -8326,26 +8691,780 @@ var SignageService = class _SignageService extends AsyncHandler {
   }], () => [], null);
 })();
 
-// apps/signage/src/app/signage.component.ts
-var _c07 = () => ({ x: 0.01, y: 0.99 });
-var _c14 = () => ({ x: 0.99, y: 0.99 });
-function SignagePanelComponent_Conditional_1_Template(rf, ctx) {
+// apps/signage/src/app/synced-player.component.ts
+var _c07 = ["layer_0"];
+var _c14 = ["layer_1"];
+var _c22 = ["img_0"];
+var _c32 = ["img_1"];
+var _c42 = ["video_0"];
+var _c52 = ["video_1"];
+var _c62 = ["web_0"];
+var _c72 = ["web_1"];
+function SyncedPlayerComponent_Conditional_9_Template(rf, ctx) {
   if (rf & 1) {
     const _r1 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "media-player", 2);
-    \u0275\u0275listener("playing_id", function SignagePanelComponent_Conditional_1_Template_media_player_playing_id_0_listener($event) {
+    \u0275\u0275elementStart(0, "plugin-embed", 15);
+    \u0275\u0275listener("loaded", function SyncedPlayerComponent_Conditional_9_Template_plugin_embed_loaded_0_listener() {
+      \u0275\u0275restoreView(_r1);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.onLoaded(0, "plugin"));
+    });
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext();
+    \u0275\u0275property("plugin", ctx_r1.plugins()[0])("config", ctx_r1.plugin_configs()[0])("play", ctx_r1.plugin_plays()[0]);
+  }
+}
+function SyncedPlayerComponent_Conditional_18_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r3 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "plugin-embed", 15);
+    \u0275\u0275listener("loaded", function SyncedPlayerComponent_Conditional_18_Template_plugin_embed_loaded_0_listener() {
+      \u0275\u0275restoreView(_r3);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.onLoaded(1, "plugin"));
+    });
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext();
+    \u0275\u0275property("plugin", ctx_r1.plugins()[1])("config", ctx_r1.plugin_configs()[1])("play", ctx_r1.plugin_plays()[1]);
+  }
+}
+var VIDEO_SEEK_THRESHOLD = 0.5;
+var VIDEO_NUDGE_THRESHOLD = 0.03;
+var VIDEO_SETTLED_THRESHOLD = 8e-3;
+var VIDEO_MAX_NUDGE = 0.1;
+var VIDEO_SEEK_LEAD = 0.08;
+var INTERACTIVE_PRELOAD_LEAD_TIME2 = 10 * 1e3;
+var INTERACTIVE_REVEAL_TIMEOUT = 5 * 1e3;
+var VIDEO_SEEK_COOLDOWN = 1e3;
+var VIDEO_PLAY_RETRY = 1e3;
+var BACKUP_FRAME_INTERVAL = 250;
+function emptyLayer() {
+  return {
+    item: null,
+    started_at: 0,
+    key: "",
+    url: "",
+    ready: false,
+    played: false,
+    last_seek: -Infinity,
+    last_play: -Infinity
+  };
+}
+function targetKey(item, started_at) {
+  return `${item.id}@${started_at}`;
+}
+function isInteractive(item) {
+  return item.type === "webpage" || item.type === "plugin";
+}
+var SyncedPlayerComponent = class _SyncedPlayerComponent {
+  constructor() {
+    this._signage = inject(SignageService);
+    this.sync = input.required(
+      ...ngDevMode ? [{ debugName: "sync" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.playlist = input(
+      [],
+      ...ngDevMode ? [{ debugName: "playlist" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.override = input(
+      {
+        ends_at: 0,
+        playlist: []
+      },
+      ...ngDevMode ? [{ debugName: "override" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.animation_time = input(
+      1e3,
+      ...ngDevMode ? [{ debugName: "animation_time" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.muted = input(
+      true,
+      ...ngDevMode ? [{ debugName: "muted" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.playing_id = output();
+    this.event = output();
+    this.override_done = output();
+    this.plugins = signal(
+      [
+        null,
+        null
+      ],
+      ...ngDevMode ? [{ debugName: "plugins" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.plugin_configs = signal(
+      [null, null],
+      ...ngDevMode ? [{ debugName: "plugin_configs" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this.plugin_plays = signal(
+      [0, 0],
+      ...ngDevMode ? [{ debugName: "plugin_plays" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._layer_0 = viewChild.required(
+      "layer_0",
+      ...ngDevMode ? [{ debugName: "_layer_0" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._layer_1 = viewChild.required(
+      "layer_1",
+      ...ngDevMode ? [{ debugName: "_layer_1" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._img_0 = viewChild.required(
+      "img_0",
+      ...ngDevMode ? [{ debugName: "_img_0" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._img_1 = viewChild.required(
+      "img_1",
+      ...ngDevMode ? [{ debugName: "_img_1" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._video_0 = viewChild.required(
+      "video_0",
+      ...ngDevMode ? [{ debugName: "_video_0" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._video_1 = viewChild.required(
+      "video_1",
+      ...ngDevMode ? [{ debugName: "_video_1" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._web_0 = viewChild.required(
+      "web_0",
+      ...ngDevMode ? [{ debugName: "_web_0" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._web_1 = viewChild.required(
+      "web_1",
+      ...ngDevMode ? [{ debugName: "_web_1" }] : (
+        /* istanbul ignore next */
+        []
+      )
+    );
+    this._layers = [emptyLayer(), emptyLayer()];
+    this._front = 0;
+    this._shown_key = "";
+    this._frame_request = 0;
+    this._backup_timer = null;
+    this._last_frame = 0;
+    this._destroyed = false;
+    this._override_done_for = 0;
+  }
+  ngOnInit() {
+    this._requestFrame();
+    this._backup_timer = setInterval(() => {
+      if (performance.now() - this._last_frame > BACKUP_FRAME_INTERVAL) {
+        this.renderFrame();
+      }
+    }, BACKUP_FRAME_INTERVAL);
+  }
+  ngOnDestroy() {
+    this._destroyed = true;
+    cancelAnimationFrame(this._frame_request);
+    if (this._backup_timer)
+      clearInterval(this._backup_timer);
+    for (const index of [0, 1])
+      this._clearLayer(index);
+  }
+  /**
+   * An element of a layer finished loading. `type` names the element, as a
+   * cleared element can still report loading (an iframe loads a blank page
+   * when its source is removed) after the layer moved to another item.
+   */
+  onLoaded(index, type) {
+    const layer = this._layers[index];
+    if (!layer.item)
+      return;
+    const element = isImageItem(layer.item) ? "image" : layer.item.type;
+    if (element !== type)
+      return;
+    if (layer.item.type === "video") {
+      const video = this._videoElement(index);
+      if (layer.started_at > this._signage.syncNow()) {
+        video.pause();
+        video.currentTime = 0;
+      }
+    }
+    if (layer.item.type === "plugin")
+      this._configurePlugin(index);
+    layer.ready = true;
+  }
+  onLoadError(index) {
+    const layer = this._layers[index];
+    if (!layer.item)
+      return;
+    log("SyncedPlayer", `Failed to load ${layer.item.type} media "${layer.item.name}"`, [layer.url], "warn");
+  }
+  /**
+   * Bring the screen up to date with the shared clock. Runs every frame;
+   * public so it can be driven directly.
+   */
+  renderFrame() {
+    if (this._destroyed)
+      return;
+    this._last_frame = performance.now();
+    recordHeartbeat("playback");
+    const now = this._signage.syncNow();
+    const target = this._target(now);
+    if (!target) {
+      this._showNothing();
+      recordHeartbeat("content");
+      return;
+    }
+    if (this._layers[this._front].key !== target.key) {
+      this._bringToFront(target, now);
+    }
+    const front = this._layers[this._front];
+    const back_index = this._front === 0 ? 1 : 0;
+    const back = this._layers[back_index];
+    const fade = target.animation === MediaAnimation.Cut ? 0 : Math.max(0, this.animation_time() ?? 1e3);
+    const fading = now - front.started_at < fade;
+    const ready = this._isReady(front, now);
+    const opacity = !ready ? 0 : !fading ? 1 : Math.max(0, (now - front.started_at) / fade);
+    this._setOpacity(this._front, opacity, 2);
+    if (fading) {
+      const outgoing = !!back.item && back.started_at <= now;
+      this._setOpacity(back_index, outgoing ? 1 : 0, 1);
+    } else {
+      const next = target.next;
+      const preload = next && (!isInteractive(next.item) || next.started_at - now <= INTERACTIVE_PRELOAD_LEAD_TIME2);
+      if (preload && back.key !== targetKey(next.item, next.started_at)) {
+        this._loadLayer(back_index, next.item, next.started_at);
+      } else if (!preload && back.item) {
+        this._clearLayer(back_index);
+      }
+      this._setOpacity(back_index, 0, 1);
+    }
+    if (front.item?.type === "plugin" && !front.played) {
+      if (now >= front.started_at)
+        this._playPlugin(this._front);
+    }
+    this._syncVideo(this._front, now);
+    if (back.item?.type === "video" && back.started_at > now) {
+      this._holdVideo(back_index);
+    }
+    this._applyMuted();
+    if (ready)
+      recordHeartbeat("content");
+  }
+  /** What should be on screen at `now`, or null for a black screen */
+  _target(now) {
+    const sync = this.sync();
+    if (!this._signage.syncReady() || now < sync.effective_at) {
+      return this._fallbackTarget(now);
+    }
+    const override = this.override();
+    if (override?.playlist?.length) {
+      const target = this._overrideTarget(override, now, sync);
+      if (target)
+        return target;
+    }
+    const items = playableItems(this.playlist(), now);
+    return this._timelineTarget(items, sync.effective_at, now) || this._fallbackTarget(now);
+  }
+  _overrideTarget(override, now, sync) {
+    const origin = override.starts_at || sync.effective_at;
+    const items = playableItems(override.playlist, now);
+    if (!override.ends_at) {
+      if (now >= origin + timelineLength(items)) {
+        if (this._override_done_for !== origin) {
+          this._override_done_for = origin;
+          this.override_done.emit();
+        }
+        return null;
+      }
+    }
+    return this._timelineTarget(items, origin, now);
+  }
+  _timelineTarget(items, origin, now) {
+    const slot = resolveTimeline(items, origin, now);
+    if (!slot)
+      return null;
+    return {
+      item: slot.item,
+      started_at: slot.started_at,
+      key: targetKey(slot.item, slot.started_at),
+      animation: syncAnimation(slot.item.animation),
+      next: { item: slot.next, started_at: slot.ends_at }
+    };
+  }
+  /**
+   * The first image of the playlist, shown when this display can't keep in
+   * step with the wall: it needs neither the clock nor the network.
+   */
+  _fallbackTarget(now) {
+    const item = fallbackItem(this.playlist(), now);
+    if (!item)
+      return null;
+    return {
+      item,
+      started_at: -Infinity,
+      key: `static:${item.id}`,
+      animation: MediaAnimation.Cut
+    };
+  }
+  /** Make `target` the front layer, using a layer already prepared for it */
+  _bringToFront(target, now) {
+    const previous = this._layers[this._front];
+    const prepared = this._layers.findIndex((layer) => layer.key === target.key);
+    const index = prepared >= 0 ? prepared : this._front === 0 && previous.item ? 1 : this._front === 1 && previous.item ? 0 : this._front;
+    if (this._layers[index].key !== target.key) {
+      this._loadLayer(index, target.item, target.started_at);
+    }
+    this._creditItem(previous, now);
+    this._front = index;
+    if (this._shown_key !== target.key) {
+      this._shown_key = target.key;
+      this.playing_id.emit(target.item.id);
+    }
+  }
+  /** Count an item when at least half its slot has passed */
+  _creditItem(layer, now) {
+    const item = layer.item;
+    if (!item || !Number.isFinite(layer.started_at))
+      return;
+    if (now - layer.started_at >= item.duration / 2) {
+      this.event.emit({ type: "media_count", ref_id: item.id });
+    }
+  }
+  _showNothing() {
+    for (const index of [0, 1]) {
+      if (this._layers[index].item)
+        this._clearLayer(index);
+      this._setOpacity(index, 0, index === this._front ? 2 : 1);
+    }
+    if (this._shown_key) {
+      this._shown_key = "";
+      this.playing_id.emit("");
+    }
+  }
+  /** Whether the layer can be shown */
+  _isReady(layer, now) {
+    if (!layer.item)
+      return false;
+    if (layer.ready)
+      return true;
+    return isInteractive(layer.item) && Number.isFinite(layer.started_at) && now - layer.started_at > INTERACTIVE_REVEAL_TIMEOUT;
+  }
+  /** Load `item` into a layer, ready to show from `started_at` */
+  _loadLayer(index, item, started_at) {
+    const previous = this._layers[index];
+    const reused = item.type === "plugin" && !!item.plugin?.uri && previous.ready && this.plugins()[index]?.uri === item.plugin.uri;
+    this._clearLayer(index);
+    const key = Number.isFinite(started_at) ? targetKey(item, started_at) : `static:${item.id}`;
+    const layer = __spreadProps(__spreadValues({}, emptyLayer()), {
+      item,
+      started_at,
+      key
+    });
+    this._layers[index] = layer;
+    if (item.type === "plugin") {
+      this._setPlugin(index, item.plugin || null);
+      if (reused)
+        this.onLoaded(index, "plugin");
+      return;
+    }
+    Promise.resolve().then(() => item.getURL()).then((resolved) => {
+      if (this._layers[index] !== layer || this._destroyed) {
+        this._revoke(`${resolved || ""}`);
+        return;
+      }
+      layer.url = resolved ? `${resolved}` : "";
+      if (layer.url)
+        this._setSource(index, item, layer.url);
+    }).catch((e) => log("SyncedPlayer", `Unable to resolve URL for media "${item.name}"`, [e], "warn"));
+  }
+  _setSource(index, item, url) {
+    const element = item.type === "video" ? this._videoElement(index) : item.type === "webpage" ? this._webElement(index) : this._imageElement(index);
+    element.src = url;
+    element.classList.remove("hidden");
+  }
+  /** Remove whatever a layer holds and release its resources */
+  _clearLayer(index) {
+    const layer = this._layers[index];
+    const video = this._videoElement(index);
+    if (video?.hasAttribute("src")) {
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+    }
+    for (const element of [
+      this._imageElement(index),
+      this._webElement(index),
+      video
+    ]) {
+      if (!element)
+        continue;
+      element.classList.add("hidden");
+      element.removeAttribute("src");
+    }
+    this._revoke(layer.url);
+    if (layer.item?.type === "plugin")
+      this._setPlugin(index, null);
+    this._layers[index] = emptyLayer();
+  }
+  _revoke(url) {
+    if (url.startsWith("blob:"))
+      URL.revokeObjectURL(url);
+  }
+  _setOpacity(index, opacity, z_index) {
+    const style = this._layerElement(index).style;
+    const value = `${opacity}`;
+    if (style.opacity !== value)
+      style.opacity = value;
+    const z = `${z_index}`;
+    if (style.zIndex !== z)
+      style.zIndex = z;
+  }
+  _setPlugin(index, plugin) {
+    const plugins = [...this.plugins()];
+    plugins[index] = plugin;
+    this.plugins.set(plugins);
+    if (!plugin) {
+      this._setPluginConfig(index, null);
+      this._setPluginPlay(index, 0);
+    }
+  }
+  _configurePlugin(index) {
+    const item = this._layers[index].item;
+    if (!item)
+      return;
+    this._setPluginConfig(index, {
+      instance_id: item.id,
+      config: item.plugin_params || {},
+      timing: { scheduled_duration_ms: item.duration }
+    });
+  }
+  _setPluginConfig(index, config) {
+    const configs = [...this.plugin_configs()];
+    configs[index] = config;
+    this.plugin_configs.set(configs);
+  }
+  _playPlugin(index) {
+    const layer = this._layers[index];
+    layer.played = true;
+    if (!this.plugin_configs()[index])
+      this._configurePlugin(index);
+    this._setPluginPlay(index, Math.max(Date.now(), this.plugin_plays()[index] + 1));
+  }
+  _setPluginPlay(index, value) {
+    const plays = [...this.plugin_plays()];
+    plays[index] = value;
+    this.plugin_plays.set(plays);
+  }
+  /**
+   * Keep the video of a layer at the position the shared clock says it
+   * should be at: small errors are nudged out with the playback rate, so
+   * the picture never jumps, and large ones are seeked away.
+   */
+  _syncVideo(index, now) {
+    const layer = this._layers[index];
+    if (layer.item?.type !== "video" || !layer.ready)
+      return;
+    const video = this._videoElement(index);
+    if (!Number.isFinite(layer.started_at))
+      return;
+    const expected = (now - layer.started_at) / 1e3;
+    if (expected < 0) {
+      this._holdVideo(index);
+      return;
+    }
+    const tick = performance.now();
+    if (Number.isFinite(video.duration) && expected >= video.duration) {
+      if (!video.paused)
+        video.pause();
+      if (video.duration - video.currentTime > VIDEO_NUDGE_THRESHOLD && tick - layer.last_seek >= VIDEO_SEEK_COOLDOWN) {
+        layer.last_seek = tick;
+        video.currentTime = video.duration;
+      }
+      return;
+    }
+    if (video.ended && video.duration - expected <= VIDEO_SEEK_THRESHOLD) {
+      return;
+    }
+    const error = video.currentTime - expected;
+    if (Math.abs(error) > VIDEO_SEEK_THRESHOLD) {
+      if (tick - layer.last_seek >= VIDEO_SEEK_COOLDOWN) {
+        layer.last_seek = tick;
+        video.currentTime = expected + VIDEO_SEEK_LEAD;
+      }
+      this._setRate(video, 1);
+    } else if (Math.abs(error) > VIDEO_NUDGE_THRESHOLD) {
+      const nudge = Math.max(-VIDEO_MAX_NUDGE, Math.min(VIDEO_MAX_NUDGE, -error / 2));
+      this._setRate(video, 1 + nudge);
+    } else if (Math.abs(error) < VIDEO_SETTLED_THRESHOLD) {
+      this._setRate(video, 1);
+    }
+    if (video.paused && tick - layer.last_play >= VIDEO_PLAY_RETRY) {
+      layer.last_play = tick;
+      video.play()?.catch?.((e) => log("SyncedPlayer", "Video playback could not be started.", [e, layer.item], "warn"));
+    }
+  }
+  /** A video waiting for its turn holds its first frame */
+  _holdVideo(index) {
+    const video = this._videoElement(index);
+    if (!video.paused)
+      video.pause();
+    if (video.currentTime !== 0 && this._layers[index].ready) {
+      video.currentTime = 0;
+    }
+  }
+  _setRate(video, rate) {
+    if (Math.abs(video.playbackRate - rate) > 1e-3) {
+      video.playbackRate = rate;
+    }
+  }
+  _applyMuted() {
+    const muted = this.muted();
+    for (const index of [0, 1]) {
+      const video = this._videoElement(index);
+      if (video.muted !== muted)
+        video.muted = muted;
+    }
+  }
+  _layerElement(index) {
+    return (index ? this._layer_1() : this._layer_0()).nativeElement;
+  }
+  _imageElement(index) {
+    return (index ? this._img_1() : this._img_0()).nativeElement;
+  }
+  _videoElement(index) {
+    return (index ? this._video_1() : this._video_0()).nativeElement;
+  }
+  _webElement(index) {
+    return (index ? this._web_1() : this._web_0()).nativeElement;
+  }
+  _requestFrame() {
+    if (this._destroyed)
+      return;
+    this._frame_request = requestAnimationFrame(() => {
+      try {
+        this.renderFrame();
+      } catch (e) {
+        log("SyncedPlayer", "Failed to render a frame.", [e], "error");
+      } finally {
+        this._requestFrame();
+      }
+    });
+  }
+  static {
+    this.\u0275fac = function SyncedPlayerComponent_Factory(__ngFactoryType__) {
+      return new (__ngFactoryType__ || _SyncedPlayerComponent)();
+    };
+  }
+  static {
+    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _SyncedPlayerComponent, selectors: [["synced-player"]], viewQuery: function SyncedPlayerComponent_Query(rf, ctx) {
+      if (rf & 1) {
+        \u0275\u0275viewQuerySignal(ctx._layer_0, _c07, 5)(ctx._layer_1, _c14, 5)(ctx._img_0, _c22, 5)(ctx._img_1, _c32, 5)(ctx._video_0, _c42, 5)(ctx._video_1, _c52, 5)(ctx._web_0, _c62, 5)(ctx._web_1, _c72, 5);
+      }
+      if (rf & 2) {
+        \u0275\u0275queryAdvance(8);
+      }
+    }, inputs: { sync: [1, "sync"], playlist: [1, "playlist"], override: [1, "override"], animation_time: [1, "animation_time"], muted: [1, "muted"] }, outputs: { playing_id: "playing_id", event: "event", override_done: "override_done" }, decls: 19, vars: 10, consts: [["layer_0", ""], ["img_0", ""], ["video_0", ""], ["web_0", ""], ["layer_1", ""], ["img_1", ""], ["video_1", ""], ["web_1", ""], ["data-testid", "wall-canvas", 1, "absolute"], ["data-testid", "layer-0", 1, "pointer-events-none", "absolute", "inset-0", "bg-black", 2, "opacity", "0"], [1, "absolute", "inset-0", "hidden", "h-full", "w-full", "object-contain", "object-center", 3, "load", "error"], ["playsinline", "", "preload", "auto", 1, "absolute", "inset-0", "hidden", "h-full", "w-full", "object-contain", "object-center", 3, "loadeddata", "error"], ["sandbox", "allow-scripts allow-same-origin allow-forms", 1, "absolute", "inset-0", "hidden", "h-full", "w-full", "border-0", 3, "load"], [1, "absolute", "inset-0", "h-full", "w-full", 3, "plugin", "config", "play"], ["data-testid", "layer-1", 1, "pointer-events-none", "absolute", "inset-0", "bg-black", 2, "opacity", "0"], [1, "absolute", "inset-0", "h-full", "w-full", 3, "loaded", "plugin", "config", "play"]], template: function SyncedPlayerComponent_Template(rf, ctx) {
+      if (rf & 1) {
+        \u0275\u0275elementStart(0, "div", 8)(1, "div", 9, 0)(3, "img", 10, 1);
+        \u0275\u0275listener("load", function SyncedPlayerComponent_Template_img_load_3_listener() {
+          return ctx.onLoaded(0, "image");
+        })("error", function SyncedPlayerComponent_Template_img_error_3_listener() {
+          return ctx.onLoadError(0);
+        });
+        \u0275\u0275elementEnd();
+        \u0275\u0275elementStart(5, "video", 11, 2);
+        \u0275\u0275listener("loadeddata", function SyncedPlayerComponent_Template_video_loadeddata_5_listener() {
+          return ctx.onLoaded(0, "video");
+        })("error", function SyncedPlayerComponent_Template_video_error_5_listener() {
+          return ctx.onLoadError(0);
+        });
+        \u0275\u0275elementEnd();
+        \u0275\u0275elementStart(7, "iframe", 12, 3);
+        \u0275\u0275listener("load", function SyncedPlayerComponent_Template_iframe_load_7_listener() {
+          return ctx.onLoaded(0, "webpage");
+        });
+        \u0275\u0275elementEnd();
+        \u0275\u0275conditionalCreate(9, SyncedPlayerComponent_Conditional_9_Template, 1, 3, "plugin-embed", 13);
+        \u0275\u0275elementEnd();
+        \u0275\u0275elementStart(10, "div", 14, 4)(12, "img", 10, 5);
+        \u0275\u0275listener("load", function SyncedPlayerComponent_Template_img_load_12_listener() {
+          return ctx.onLoaded(1, "image");
+        })("error", function SyncedPlayerComponent_Template_img_error_12_listener() {
+          return ctx.onLoadError(1);
+        });
+        \u0275\u0275elementEnd();
+        \u0275\u0275elementStart(14, "video", 11, 6);
+        \u0275\u0275listener("loadeddata", function SyncedPlayerComponent_Template_video_loadeddata_14_listener() {
+          return ctx.onLoaded(1, "video");
+        })("error", function SyncedPlayerComponent_Template_video_error_14_listener() {
+          return ctx.onLoadError(1);
+        });
+        \u0275\u0275elementEnd();
+        \u0275\u0275elementStart(16, "iframe", 12, 7);
+        \u0275\u0275listener("load", function SyncedPlayerComponent_Template_iframe_load_16_listener() {
+          return ctx.onLoaded(1, "webpage");
+        });
+        \u0275\u0275elementEnd();
+        \u0275\u0275conditionalCreate(18, SyncedPlayerComponent_Conditional_18_Template, 1, 3, "plugin-embed", 13);
+        \u0275\u0275elementEnd()();
+      }
+      if (rf & 2) {
+        \u0275\u0275styleProp("width", ctx.sync().columns * 100, "%")("height", ctx.sync().rows * 100, "%")("left", -ctx.sync().column * 100, "%")("top", -ctx.sync().row * 100, "%");
+        \u0275\u0275advance(9);
+        \u0275\u0275conditional(ctx.plugins()[0] ? 9 : -1);
+        \u0275\u0275advance(9);
+        \u0275\u0275conditional(ctx.plugins()[1] ? 18 : -1);
+      }
+    }, dependencies: [PluginEmbedComponent], styles: ["\n[_nghost-%COMP%] {\n  display: block;\n  position: relative;\n  overflow: hidden;\n  height: 100%;\n  width: 100%;\n  background: #000;\n}\n/*# sourceMappingURL=synced-player.component.css.map */"] });
+  }
+};
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(SyncedPlayerComponent, [{
+    type: Component,
+    args: [{ selector: "synced-player", template: `
+        <div
+            class="absolute"
+            data-testid="wall-canvas"
+            [style.width.%]="sync().columns * 100"
+            [style.height.%]="sync().rows * 100"
+            [style.left.%]="-sync().column * 100"
+            [style.top.%]="-sync().row * 100"
+        >
+            <div
+                #layer_0
+                data-testid="layer-0"
+                class="pointer-events-none absolute inset-0 bg-black"
+                style="opacity: 0"
+            >
+                <img
+                    #img_0
+                    class="absolute inset-0 hidden h-full w-full object-contain object-center"
+                    (load)="onLoaded(0, 'image')"
+                    (error)="onLoadError(0)"
+                />
+                <video
+                    #video_0
+                    class="absolute inset-0 hidden h-full w-full object-contain object-center"
+                    playsinline
+                    preload="auto"
+                    (loadeddata)="onLoaded(0, 'video')"
+                    (error)="onLoadError(0)"
+                ></video>
+                <iframe
+                    #web_0
+                    sandbox="allow-scripts allow-same-origin allow-forms"
+                    class="absolute inset-0 hidden h-full w-full border-0"
+                    (load)="onLoaded(0, 'webpage')"
+                ></iframe>
+                @if (plugins()[0]) {
+                    <plugin-embed
+                        class="absolute inset-0 h-full w-full"
+                        [plugin]="plugins()[0]"
+                        [config]="plugin_configs()[0]"
+                        [play]="plugin_plays()[0]"
+                        (loaded)="onLoaded(0, 'plugin')"
+                    />
+                }
+            </div>
+            <div
+                #layer_1
+                data-testid="layer-1"
+                class="pointer-events-none absolute inset-0 bg-black"
+                style="opacity: 0"
+            >
+                <img
+                    #img_1
+                    class="absolute inset-0 hidden h-full w-full object-contain object-center"
+                    (load)="onLoaded(1, 'image')"
+                    (error)="onLoadError(1)"
+                />
+                <video
+                    #video_1
+                    class="absolute inset-0 hidden h-full w-full object-contain object-center"
+                    playsinline
+                    preload="auto"
+                    (loadeddata)="onLoaded(1, 'video')"
+                    (error)="onLoadError(1)"
+                ></video>
+                <iframe
+                    #web_1
+                    sandbox="allow-scripts allow-same-origin allow-forms"
+                    class="absolute inset-0 hidden h-full w-full border-0"
+                    (load)="onLoaded(1, 'webpage')"
+                ></iframe>
+                @if (plugins()[1]) {
+                    <plugin-embed
+                        class="absolute inset-0 h-full w-full"
+                        [plugin]="plugins()[1]"
+                        [config]="plugin_configs()[1]"
+                        [play]="plugin_plays()[1]"
+                        (loaded)="onLoaded(1, 'plugin')"
+                    />
+                }
+            </div>
+        </div>
+    `, imports: [PluginEmbedComponent], styles: ["/* angular:styles/component:css;ea7543e92e2fcd7abb4bda8c4ea6b1d04cc97519c6a81e72205a3832f3e44e15;/home/runner/work/user-interfaces/user-interfaces/apps/signage/src/app/synced-player.component.ts */\n:host {\n  display: block;\n  position: relative;\n  overflow: hidden;\n  height: 100%;\n  width: 100%;\n  background: #000;\n}\n/*# sourceMappingURL=synced-player.component.css.map */\n"] }]
+  }], null, { sync: [{ type: Input, args: [{ isSignal: true, alias: "sync", required: true }] }], playlist: [{ type: Input, args: [{ isSignal: true, alias: "playlist", required: false }] }], override: [{ type: Input, args: [{ isSignal: true, alias: "override", required: false }] }], animation_time: [{ type: Input, args: [{ isSignal: true, alias: "animation_time", required: false }] }], muted: [{ type: Input, args: [{ isSignal: true, alias: "muted", required: false }] }], playing_id: [{ type: Output, args: ["playing_id"] }], event: [{ type: Output, args: ["event"] }], override_done: [{ type: Output, args: ["override_done"] }], _layer_0: [{ type: ViewChild, args: ["layer_0", { isSignal: true }] }], _layer_1: [{ type: ViewChild, args: ["layer_1", { isSignal: true }] }], _img_0: [{ type: ViewChild, args: ["img_0", { isSignal: true }] }], _img_1: [{ type: ViewChild, args: ["img_1", { isSignal: true }] }], _video_0: [{ type: ViewChild, args: ["video_0", { isSignal: true }] }], _video_1: [{ type: ViewChild, args: ["video_1", { isSignal: true }] }], _web_0: [{ type: ViewChild, args: ["web_0", { isSignal: true }] }], _web_1: [{ type: ViewChild, args: ["web_1", { isSignal: true }] }] });
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(SyncedPlayerComponent, { className: "SyncedPlayerComponent", filePath: "apps/signage/src/app/synced-player.component.ts", lineNumber: 220 });
+})();
+
+// apps/signage/src/app/signage.component.ts
+var _c08 = () => ({ x: 0.01, y: 0.99 });
+var _c15 = () => ({ x: 0.99, y: 0.99 });
+function SignagePanelComponent_Conditional_0_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r1 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "synced-player", 1);
+    \u0275\u0275listener("playing_id", function SignagePanelComponent_Conditional_0_Template_synced_player_playing_id_0_listener($event) {
       \u0275\u0275restoreView(_r1);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.playing_id.set($event));
-    })("event", function SignagePanelComponent_Conditional_1_Template_media_player_event_0_listener($event) {
+    })("event", function SignagePanelComponent_Conditional_0_Template_synced_player_event_0_listener($event) {
       \u0275\u0275restoreView(_r1);
       const ctx_r1 = \u0275\u0275nextContext();
-      return \u0275\u0275resetView(ctx_r1.handlePlayerEvent($event, true));
-    })("mutedChange", function SignagePanelComponent_Conditional_1_Template_media_player_mutedChange_0_listener($event) {
-      \u0275\u0275restoreView(_r1);
-      const ctx_r1 = \u0275\u0275nextContext();
-      return \u0275\u0275resetView(ctx_r1.setMuted($event));
-    })("closed", function SignagePanelComponent_Conditional_1_Template_media_player_closed_0_listener() {
+      return \u0275\u0275resetView(ctx_r1.handlePlayerEvent($event));
+    })("override_done", function SignagePanelComponent_Conditional_0_Template_synced_player_override_done_0_listener() {
       \u0275\u0275restoreView(_r1);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.clearOverridePlaylist());
@@ -8354,30 +9473,86 @@ function SignagePanelComponent_Conditional_1_Template(rf, ctx) {
   }
   if (rf & 2) {
     const ctx_r1 = \u0275\u0275nextContext();
+    \u0275\u0275property("sync", ctx)("playlist", ctx_r1.playlist())("override", ctx_r1.override_playlist())("animation_time", ctx_r1.animation_time)("muted", ctx_r1.muted());
+  }
+}
+function SignagePanelComponent_Conditional_1_Conditional_1_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r4 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "media-player", 4);
+    \u0275\u0275listener("playing_id", function SignagePanelComponent_Conditional_1_Conditional_1_Template_media_player_playing_id_0_listener($event) {
+      \u0275\u0275restoreView(_r4);
+      const ctx_r1 = \u0275\u0275nextContext(2);
+      return \u0275\u0275resetView(ctx_r1.playing_id.set($event));
+    })("event", function SignagePanelComponent_Conditional_1_Conditional_1_Template_media_player_event_0_listener($event) {
+      \u0275\u0275restoreView(_r4);
+      const ctx_r1 = \u0275\u0275nextContext(2);
+      return \u0275\u0275resetView(ctx_r1.handlePlayerEvent($event, true));
+    })("mutedChange", function SignagePanelComponent_Conditional_1_Conditional_1_Template_media_player_mutedChange_0_listener($event) {
+      \u0275\u0275restoreView(_r4);
+      const ctx_r1 = \u0275\u0275nextContext(2);
+      return \u0275\u0275resetView(ctx_r1.setMuted($event));
+    })("closed", function SignagePanelComponent_Conditional_1_Conditional_1_Template_media_player_closed_0_listener() {
+      \u0275\u0275restoreView(_r4);
+      const ctx_r1 = \u0275\u0275nextContext(2);
+      return \u0275\u0275resetView(ctx_r1.clearOverridePlaylist());
+    });
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext(2);
     \u0275\u0275classProp("z-10", !ctx_r1.debug_layout_editing())("z-auto", ctx_r1.debug_layout_editing());
     \u0275\u0275property("playlist", ctx_r1.override_playlist().playlist)("controls", ctx_r1.debug())("layout_editing", ctx_r1.debug_layout_editing())("layout_reset_count", ctx_r1.debug_layout_reset_count())("can_close", true)("muted", ctx_r1.muted())("transparent", ctx_r1.transparent())("animation_time", ctx_r1.animation_time);
   }
 }
+function SignagePanelComponent_Conditional_1_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r3 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "media-player", 2);
+    \u0275\u0275listener("playing_id", function SignagePanelComponent_Conditional_1_Template_media_player_playing_id_0_listener($event) {
+      \u0275\u0275restoreView(_r3);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.playing_id.set($event));
+    })("event", function SignagePanelComponent_Conditional_1_Template_media_player_event_0_listener($event) {
+      \u0275\u0275restoreView(_r3);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.handlePlayerEvent($event));
+    })("mutedChange", function SignagePanelComponent_Conditional_1_Template_media_player_mutedChange_0_listener($event) {
+      \u0275\u0275restoreView(_r3);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.setMuted($event));
+    });
+    \u0275\u0275elementEnd();
+    \u0275\u0275conditionalCreate(1, SignagePanelComponent_Conditional_1_Conditional_1_Template, 1, 12, "media-player", 3);
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext();
+    \u0275\u0275classProp("z-0", !ctx_r1.debug_layout_editing())("z-auto", ctx_r1.debug_layout_editing());
+    \u0275\u0275property("playlist", ctx_r1.playlist())("controls", ctx_r1.debug())("layout_editing", ctx_r1.debug_layout_editing())("layout_reset_count", ctx_r1.debug_layout_reset_count())("muted", ctx_r1.muted())("transparent", ctx_r1.transparent())("override", ctx_r1.override_playlist().playlist.length > 0)("animation_time", ctx_r1.animation_time);
+    \u0275\u0275advance();
+    \u0275\u0275conditional(ctx_r1.override_playlist().playlist.length > 0 ? 1 : -1);
+  }
+}
 function SignagePanelComponent_Conditional_2_Conditional_0_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275element(0, "div", 3);
+    \u0275\u0275element(0, "div", 5);
   }
 }
 function SignagePanelComponent_Conditional_2_Conditional_4_Template(rf, ctx) {
   if (rf & 1) {
-    const _r3 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "button", 12);
+    const _r5 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "button", 14);
     \u0275\u0275listener("click", function SignagePanelComponent_Conditional_2_Conditional_4_Template_button_click_0_listener() {
-      \u0275\u0275restoreView(_r3);
+      \u0275\u0275restoreView(_r5);
       const ctx_r1 = \u0275\u0275nextContext(2);
       return \u0275\u0275resetView(ctx_r1.resetDebugLayout());
     });
     \u0275\u0275elementStart(1, "icon");
     \u0275\u0275text(2, "restart_alt");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(3, "button", 13);
+    \u0275\u0275elementStart(3, "button", 15);
     \u0275\u0275listener("click", function SignagePanelComponent_Conditional_2_Conditional_4_Template_button_click_3_listener() {
-      \u0275\u0275restoreView(_r3);
+      \u0275\u0275restoreView(_r5);
       const ctx_r1 = \u0275\u0275nextContext(2);
       return \u0275\u0275resetView(ctx_r1.debug_layout_editing.set(!ctx_r1.debug_layout_editing()));
     });
@@ -8395,10 +9570,10 @@ function SignagePanelComponent_Conditional_2_Conditional_4_Template(rf, ctx) {
 }
 function SignagePanelComponent_Conditional_2_Conditional_5_Template(rf, ctx) {
   if (rf & 1) {
-    const _r4 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "button", 14);
+    const _r6 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "button", 16);
     \u0275\u0275listener("click", function SignagePanelComponent_Conditional_2_Conditional_5_Template_button_click_0_listener() {
-      \u0275\u0275restoreView(_r4);
+      \u0275\u0275restoreView(_r6);
       const ctx_r1 = \u0275\u0275nextContext(2);
       return \u0275\u0275resetView(ctx_r1.debug_layout_editing.set(!ctx_r1.debug_layout_editing()));
     });
@@ -8421,24 +9596,24 @@ function SignagePanelComponent_Conditional_2_Conditional_19_Template(rf, ctx) {
 }
 function SignagePanelComponent_Conditional_2_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275conditionalCreate(0, SignagePanelComponent_Conditional_2_Conditional_0_Template, 1, 0, "div", 3);
-    \u0275\u0275elementStart(1, "div", 4)(2, "div", 5);
+    \u0275\u0275conditionalCreate(0, SignagePanelComponent_Conditional_2_Conditional_0_Template, 1, 0, "div", 5);
+    \u0275\u0275elementStart(1, "div", 6)(2, "div", 7);
     \u0275\u0275text(3);
     \u0275\u0275elementEnd();
-    \u0275\u0275conditionalCreate(4, SignagePanelComponent_Conditional_2_Conditional_4_Template, 6, 3)(5, SignagePanelComponent_Conditional_2_Conditional_5_Template, 3, 2, "button", 6);
+    \u0275\u0275conditionalCreate(4, SignagePanelComponent_Conditional_2_Conditional_4_Template, 6, 3)(5, SignagePanelComponent_Conditional_2_Conditional_5_Template, 3, 2, "button", 8);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(6, "debug-overlay", 7)(7, "div", 8);
+    \u0275\u0275elementStart(6, "debug-overlay", 9)(7, "div", 10);
     \u0275\u0275text(8);
     \u0275\u0275pipe(9, "date");
     \u0275\u0275pipe(10, "date");
-    \u0275\u0275elementStart(11, "span", 9);
+    \u0275\u0275elementStart(11, "span", 11);
     \u0275\u0275text(12, "|");
     \u0275\u0275elementEnd();
     \u0275\u0275text(13, "\xA0");
-    \u0275\u0275elementStart(14, "span", 10);
+    \u0275\u0275elementStart(14, "span", 12);
     \u0275\u0275text(15);
     \u0275\u0275elementEnd()()();
-    \u0275\u0275elementStart(16, "debug-overlay", 11)(17, "div", 8);
+    \u0275\u0275elementStart(16, "debug-overlay", 13)(17, "div", 10);
     \u0275\u0275text(18);
     \u0275\u0275conditionalCreate(19, SignagePanelComponent_Conditional_2_Conditional_19_Template, 2, 0, "span");
     \u0275\u0275elementEnd()();
@@ -8453,13 +9628,13 @@ function SignagePanelComponent_Conditional_2_Template(rf, ctx) {
     \u0275\u0275advance();
     \u0275\u0275conditional(ctx_r1.debug_layout_editing() ? 4 : 5);
     \u0275\u0275advance(2);
-    \u0275\u0275property("editing", ctx_r1.debug_layout_editing())("reset_count", ctx_r1.debug_layout_reset_count())("initial_position", \u0275\u0275pureFunction0(21, _c07));
+    \u0275\u0275property("editing", ctx_r1.debug_layout_editing())("reset_count", ctx_r1.debug_layout_reset_count())("initial_position", \u0275\u0275pureFunction0(21, _c08));
     \u0275\u0275advance(2);
     \u0275\u0275textInterpolate2(" ", \u0275\u0275pipeBind2(9, 15, ctx_r1.version_date, "mediumDate"), " \u2013 ", \u0275\u0275pipeBind2(10, 18, ctx_r1.version_date, "shortTime"), " ");
     \u0275\u0275advance(7);
     \u0275\u0275textInterpolate(ctx_r1.version_hash);
     \u0275\u0275advance();
-    \u0275\u0275property("editing", ctx_r1.debug_layout_editing())("reset_count", ctx_r1.debug_layout_reset_count())("initial_position", \u0275\u0275pureFunction0(22, _c14));
+    \u0275\u0275property("editing", ctx_r1.debug_layout_editing())("reset_count", ctx_r1.debug_layout_reset_count())("initial_position", \u0275\u0275pureFunction0(22, _c15));
     \u0275\u0275advance(2);
     \u0275\u0275textInterpolate1(" ", ctx_r1.playing_id(), " ");
     \u0275\u0275advance();
@@ -8480,6 +9655,7 @@ var SignagePanelComponent = class _SignagePanelComponent extends AsyncHandler {
     this._signage = inject(SignageService);
     this._settings = inject(SettingsService);
     this.playlist = this._signage.playlist;
+    this.sync = this._signage.sync;
     this.override_playlist = this._signage.override_playlist;
     this.debug = this._signage.debug;
     this.playing_id = this._signage.playing_id;
@@ -8678,32 +9854,22 @@ var SignagePanelComponent = class _SignagePanelComponent extends AsyncHandler {
       if (rf & 2) {
         \u0275\u0275queryAdvance();
       }
-    }, inputs: { transparent: [1, "transparent"] }, features: [\u0275\u0275InheritDefinitionFeature], decls: 3, vars: 14, consts: [[3, "playing_id", "event", "mutedChange", "playlist", "controls", "layout_editing", "layout_reset_count", "muted", "transparent", "override", "animation_time"], [1, "absolute", "inset-0", 3, "playlist", "controls", "layout_editing", "layout_reset_count", "can_close", "muted", "transparent", "animation_time", "z-10", "z-auto"], [1, "absolute", "inset-0", 3, "playing_id", "event", "mutedChange", "closed", "playlist", "controls", "layout_editing", "layout_reset_count", "can_close", "muted", "transparent", "animation_time"], ["data-testid", "debug-layout-grid", 1, "debug-layout-grid", "pointer-events-none", "absolute", "inset-0", "z-10"], [1, "border-base-300", "bg-base-100", "text-base-content", "absolute", "top-0", "left-1/2", "z-30", "flex", "w-40", "-translate-x-1/2", "items-center", "gap-1", "rounded-b-lg", "border-x", "border-b", "p-1", "text-xs", "shadow-lg"], [1, "flex-1", "px-4", "text-sm"], ["icon", "", "default", "", "aria-label", "Edit debug layout", 3, "appTooltip"], ["overlay_id", "build-details", "label", "build details", "icon", "info", 3, "editing", "reset_count", "initial_position"], ["stroke", "", 1, "text-base-100/60", "bg-base-content/40", "rounded", "px-2", "py-1", "font-mono", "text-[0.625rem]"], [1, "opacity-50"], [1, "select-all"], ["overlay_id", "playing-item", "label", "playing item", "icon", "perm_media", 3, "editing", "reset_count", "initial_position"], ["icon", "", "default", "", "aria-label", "Reset debug layout", 3, "click", "appTooltip"], ["icon", "", "default", "", "aria-label", "Finish editing debug layout", 1, "border-success", "bg-success-light", "text-success", 3, "click", "appTooltip"], ["icon", "", "default", "", "aria-label", "Edit debug layout", 3, "click", "appTooltip"]], template: function SignagePanelComponent_Template(rf, ctx) {
+    }, inputs: { transparent: [1, "transparent"] }, features: [\u0275\u0275InheritDefinitionFeature], decls: 3, vars: 2, consts: [[3, "sync", "playlist", "override", "animation_time", "muted"], [3, "playing_id", "event", "override_done", "sync", "playlist", "override", "animation_time", "muted"], [3, "playing_id", "event", "mutedChange", "playlist", "controls", "layout_editing", "layout_reset_count", "muted", "transparent", "override", "animation_time"], [1, "absolute", "inset-0", 3, "playlist", "controls", "layout_editing", "layout_reset_count", "can_close", "muted", "transparent", "animation_time", "z-10", "z-auto"], [1, "absolute", "inset-0", 3, "playing_id", "event", "mutedChange", "closed", "playlist", "controls", "layout_editing", "layout_reset_count", "can_close", "muted", "transparent", "animation_time"], ["data-testid", "debug-layout-grid", 1, "debug-layout-grid", "pointer-events-none", "absolute", "inset-0", "z-10"], [1, "border-base-300", "bg-base-100", "text-base-content", "absolute", "top-0", "left-1/2", "z-30", "flex", "w-40", "-translate-x-1/2", "items-center", "gap-1", "rounded-b-lg", "border-x", "border-b", "p-1", "text-xs", "shadow-lg"], [1, "flex-1", "px-4", "text-sm"], ["icon", "", "default", "", "aria-label", "Edit debug layout", 3, "appTooltip"], ["overlay_id", "build-details", "label", "build details", "icon", "info", 3, "editing", "reset_count", "initial_position"], ["stroke", "", 1, "text-base-100/60", "bg-base-content/40", "rounded", "px-2", "py-1", "font-mono", "text-[0.625rem]"], [1, "opacity-50"], [1, "select-all"], ["overlay_id", "playing-item", "label", "playing item", "icon", "perm_media", 3, "editing", "reset_count", "initial_position"], ["icon", "", "default", "", "aria-label", "Reset debug layout", 3, "click", "appTooltip"], ["icon", "", "default", "", "aria-label", "Finish editing debug layout", 1, "border-success", "bg-success-light", "text-success", 3, "click", "appTooltip"], ["icon", "", "default", "", "aria-label", "Edit debug layout", 3, "click", "appTooltip"]], template: function SignagePanelComponent_Template(rf, ctx) {
       if (rf & 1) {
-        \u0275\u0275elementStart(0, "media-player", 0);
-        \u0275\u0275listener("playing_id", function SignagePanelComponent_Template_media_player_playing_id_0_listener($event) {
-          return ctx.playing_id.set($event);
-        })("event", function SignagePanelComponent_Template_media_player_event_0_listener($event) {
-          return ctx.handlePlayerEvent($event);
-        })("mutedChange", function SignagePanelComponent_Template_media_player_mutedChange_0_listener($event) {
-          return ctx.setMuted($event);
-        });
-        \u0275\u0275elementEnd();
-        \u0275\u0275conditionalCreate(1, SignagePanelComponent_Conditional_1_Template, 1, 12, "media-player", 1);
+        \u0275\u0275conditionalCreate(0, SignagePanelComponent_Conditional_0_Template, 1, 5, "synced-player", 0)(1, SignagePanelComponent_Conditional_1_Template, 2, 13);
         \u0275\u0275conditionalCreate(2, SignagePanelComponent_Conditional_2_Template, 20, 23);
       }
       if (rf & 2) {
-        \u0275\u0275classProp("z-0", !ctx.debug_layout_editing())("z-auto", ctx.debug_layout_editing());
-        \u0275\u0275property("playlist", ctx.playlist())("controls", ctx.debug())("layout_editing", ctx.debug_layout_editing())("layout_reset_count", ctx.debug_layout_reset_count())("muted", ctx.muted())("transparent", ctx.transparent())("override", ctx.override_playlist().playlist.length > 0)("animation_time", ctx.animation_time);
-        \u0275\u0275advance();
-        \u0275\u0275conditional(ctx.override_playlist().playlist.length > 0 ? 1 : -1);
-        \u0275\u0275advance();
+        let tmp_0_0;
+        \u0275\u0275conditional((tmp_0_0 = ctx.sync()) ? 0 : 1, tmp_0_0);
+        \u0275\u0275advance(2);
         \u0275\u0275conditional(ctx.debug() ? 2 : -1);
       }
     }, dependencies: [
       DebugOverlayComponent,
       IconComponent,
       MediaPlayerComponent,
+      SyncedPlayerComponent,
       TooltipDirective,
       DatePipe
     ], styles: ["\n[_nghost-%COMP%] {\n  display: block;\n  height: 100%;\n  width: 100%;\n}\n.stroke[_ngcontent-%COMP%] {\n  -webkit-text-stroke: 1px #000;\n}\n.debug-layout-grid[_ngcontent-%COMP%] {\n  background-image:\n    linear-gradient(\n      to right,\n      color-mix(in srgb, var(--%NS%primary) 35%, transparent) 1px,\n      transparent 1px),\n    linear-gradient(\n      to bottom,\n      color-mix(in srgb, var(--%NS%primary) 35%, transparent) 1px,\n      transparent 1px);\n  background-size: 5% 5%;\n}\n@media (min-width: 1024px) {\n  .debug-layout-grid[_ngcontent-%COMP%] {\n    background-size: 2.5% 2.5%;\n  }\n}\n/*# sourceMappingURL=signage.component.css.map */"] });
@@ -8713,39 +9879,53 @@ var SignagePanelComponent = class _SignagePanelComponent extends AsyncHandler {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(SignagePanelComponent, [{
     type: Component,
     args: [{ selector: "signage-panel", template: `
-        <media-player
-            [playlist]="playlist()"
-            [controls]="debug()"
-            [layout_editing]="debug_layout_editing()"
-            [layout_reset_count]="debug_layout_reset_count()"
-            [muted]="muted()"
-            [transparent]="transparent()"
-            [override]="override_playlist().playlist.length > 0"
-            [animation_time]="animation_time"
-            (playing_id)="playing_id.set($event)"
-            (event)="handlePlayerEvent($event)"
-            (mutedChange)="setMuted($event)"
-            [class.z-0]="!debug_layout_editing()"
-            [class.z-auto]="debug_layout_editing()"
-        />
-        @if (override_playlist().playlist.length > 0) {
+        @if (sync(); as sync) {
+            <!-- A video wall display plays in step with the rest of its wall -->
+            <synced-player
+                [sync]="sync"
+                [playlist]="playlist()"
+                [override]="override_playlist()"
+                [animation_time]="animation_time"
+                [muted]="muted()"
+                (playing_id)="playing_id.set($event)"
+                (event)="handlePlayerEvent($event)"
+                (override_done)="clearOverridePlaylist()"
+            />
+        } @else {
             <media-player
-                [playlist]="override_playlist().playlist"
+                [playlist]="playlist()"
                 [controls]="debug()"
                 [layout_editing]="debug_layout_editing()"
                 [layout_reset_count]="debug_layout_reset_count()"
-                [can_close]="true"
                 [muted]="muted()"
                 [transparent]="transparent()"
+                [override]="override_playlist().playlist.length > 0"
                 [animation_time]="animation_time"
                 (playing_id)="playing_id.set($event)"
-                (event)="handlePlayerEvent($event, true)"
+                (event)="handlePlayerEvent($event)"
                 (mutedChange)="setMuted($event)"
-                (closed)="clearOverridePlaylist()"
-                class="absolute inset-0"
-                [class.z-10]="!debug_layout_editing()"
+                [class.z-0]="!debug_layout_editing()"
                 [class.z-auto]="debug_layout_editing()"
             />
+            @if (override_playlist().playlist.length > 0) {
+                <media-player
+                    [playlist]="override_playlist().playlist"
+                    [controls]="debug()"
+                    [layout_editing]="debug_layout_editing()"
+                    [layout_reset_count]="debug_layout_reset_count()"
+                    [can_close]="true"
+                    [muted]="muted()"
+                    [transparent]="transparent()"
+                    [animation_time]="animation_time"
+                    (playing_id)="playing_id.set($event)"
+                    (event)="handlePlayerEvent($event, true)"
+                    (mutedChange)="setMuted($event)"
+                    (closed)="clearOverridePlaylist()"
+                    class="absolute inset-0"
+                    [class.z-10]="!debug_layout_editing()"
+                    [class.z-auto]="debug_layout_editing()"
+                />
+            }
         }
         @if (debug()) {
             @if (debug_layout_editing()) {
@@ -8845,12 +10025,13 @@ var SignagePanelComponent = class _SignagePanelComponent extends AsyncHandler {
       DebugOverlayComponent,
       IconComponent,
       MediaPlayerComponent,
+      SyncedPlayerComponent,
       TooltipDirective
     ], styles: ["/* angular:styles/component:css;b14f5503c90bc73fe8e3edbf873bd4e28c274ac3da8973c1859825c5b030b8eb;/home/runner/work/user-interfaces/user-interfaces/apps/signage/src/app/signage.component.ts */\n:host {\n  display: block;\n  height: 100%;\n  width: 100%;\n}\n.stroke {\n  -webkit-text-stroke: 1px #000;\n}\n.debug-layout-grid {\n  background-image:\n    linear-gradient(\n      to right,\n      color-mix(in srgb, var(--primary) 35%, transparent) 1px,\n      transparent 1px),\n    linear-gradient(\n      to bottom,\n      color-mix(in srgb, var(--primary) 35%, transparent) 1px,\n      transparent 1px);\n  background-size: 5% 5%;\n}\n@media (min-width: 1024px) {\n  .debug-layout-grid {\n    background-size: 2.5% 2.5%;\n  }\n}\n/*# sourceMappingURL=signage.component.css.map */\n"] }]
   }], null, { transparent: [{ type: Input, args: [{ isSignal: true, alias: "transparent", required: false }] }], _players: [{ type: ViewChildren, args: [forwardRef(() => MediaPlayerComponent), { isSignal: true }] }] });
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(SignagePanelComponent, { className: "SignagePanelComponent", filePath: "apps/signage/src/app/signage.component.ts", lineNumber: 219 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(SignagePanelComponent, { className: "SignagePanelComponent", filePath: "apps/signage/src/app/signage.component.ts", lineNumber: 235 });
 })();
 
 // apps/signage/src/app/template.component.ts
@@ -9268,5 +10449,5 @@ var SignageTemplateComponent = class _SignageTemplateComponent extends AsyncHand
 export {
   SignageTemplateComponent
 };
-//# debugId=9bc27484-b388-50d4-a62e-dc24524d8a8f
-//# sourceMappingURL=template.component-5QTXYNQC.js.map
+//# debugId=6796557e-88b1-5719-8c40-8b800003f117
+//# sourceMappingURL=template.component-A7QIKHU6.js.map
