@@ -2598,7 +2598,17 @@
             "CAMERA_PRESET_DELETE": "Elimina preset {{ name }}",
             "ACTIONS": "Controlli della sala",
             "OUTPUT_ON": "Schermo acceso",
-            "OUTPUT_OFF": "Schermo spento"
+            "OUTPUT_OFF": "Schermo spento",
+            "VIDEO_WALLS": "Videowall",
+            "VIDEO_WALL_NUMBER": "Videowall {{ number }}",
+            "VIDEO_WALL_LAYOUTS": "Layout",
+            "VIDEO_WALL_EMPTY": "Nessun videowall",
+            "VIDEO_WALL_HINT": "Scegli una sorgente, poi tocca una finestra del videowall.",
+            "VIDEO_WALL_TAP": "Tocca per condividere",
+            "VIDEO_WALL_STANDARD": "Modalità standard",
+            "VIDEO_WALL_CALL": "Videochiamata",
+            "VIDEO_WALL_CLEAR": "Svuota videowall",
+            "VIDEO_WALL_AUDIO": "Riproduci l'audio da {{ name }}"
         },
         "SIGNAGE": {
             "BOOTSTRAP_TITLE": "Impostazione Pannello di Controllo",
