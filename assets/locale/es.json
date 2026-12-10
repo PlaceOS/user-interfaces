@@ -2598,7 +2598,17 @@
             "CAMERA_PRESET_DELETE": "Eliminar ajuste predefinido {{ name }}",
             "ACTIONS": "Controles de la sala",
             "OUTPUT_ON": "Pantalla encendida",
-            "OUTPUT_OFF": "Pantalla apagada"
+            "OUTPUT_OFF": "Pantalla apagada",
+            "VIDEO_WALLS": "Videowalls",
+            "VIDEO_WALL_NUMBER": "Videowall {{ number }}",
+            "VIDEO_WALL_LAYOUTS": "Diseños",
+            "VIDEO_WALL_EMPTY": "No hay videowalls",
+            "VIDEO_WALL_HINT": "Elija una fuente y luego toque una ventana del videowall.",
+            "VIDEO_WALL_TAP": "Toque para compartir",
+            "VIDEO_WALL_STANDARD": "Modo estándar",
+            "VIDEO_WALL_CALL": "Videollamada",
+            "VIDEO_WALL_CLEAR": "Vaciar videowall",
+            "VIDEO_WALL_AUDIO": "Reproducir audio de {{ name }}"
         },
         "SIGNAGE": {
             "BOOTSTRAP_TITLE": "Configuración del Panel de Control",
