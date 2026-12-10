@@ -168,6 +168,7 @@ describe('AppComponent', () => {
             expect.objectContaining({ base_url: '' }),
         );
         expect(isMock()).toBe(false);
+        expect(listMockedEndpoints()).toEqual([]);
         expect(initialisationComplete()()).toBe(true);
     });
 
@@ -200,15 +201,20 @@ describe('AppComponent', () => {
             await spectator.component.ngOnInit();
             expect(endpoints_at_setup).toBeGreaterThan(0);
         });
-
-        it('should leave mock mode disabled when the setting is falsy and not on the demo domain', async () => {
-            await spectator.component.ngOnInit();
-            expect(isMock()).toBe(false);
-            expect(listMockedEndpoints()).toEqual([]);
-        });
     });
 
     describe('domain redirects', () => {
+        it('should navigate to the redirect URL', async () => {
+            // jsdom only does same-document (hash) navigation. A mapping of
+            // the empty path gives a redirect URL that differs only in its
+            // hash, so `location.hash` shows the real `location.href` change.
+            setAuthorityConfig({
+                path_mappings: { 'localhost:3000': { '': '/#redirected' } },
+            });
+            await spectator.component.ngOnInit();
+            expect(location.hash).toBe('#redirected');
+        });
+
         it('should redirect to the mapped domain for the user email domain', async () => {
             setCurrentUser(new StaffUser({ email: 'alice@acme.com' }));
             setAuthorityConfig({
@@ -218,11 +224,33 @@ describe('AppComponent', () => {
             expect(redirectUrl()).toBe('http://acme.place.tech');
         });
 
+        it('should wait for the user to load, then redirect by their email domain', async () => {
+            vi.useFakeTimers();
+            setCurrentUser(null as unknown as StaffUser);
+            setAuthorityConfig({
+                redirect_mappings: { 'acme.com': 'acme.place.tech' },
+            });
+            const init = spectator.component.ngOnInit();
+            await vi.advanceTimersByTimeAsync(1_000);
+            expect(redirectUrl()).toBeUndefined();
+
+            setCurrentUser(new StaffUser({ email: 'alice@acme.com' }));
+            await init;
+            expect(redirectUrl()).toBe('http://acme.place.tech');
+        });
+
         it('should fall back to the current host when no domain mapping matches', async () => {
             setCurrentUser(new StaffUser({ email: 'alice@other.com' }));
             setAuthorityConfig({
                 redirect_mappings: { 'acme.com': 'acme.place.tech' },
             });
+            await spectator.component.ngOnInit();
+            expect(redirectUrl()).toBe('http://localhost:3000');
+        });
+
+        it('should ignore a domain mapping that is not a string', async () => {
+            setCurrentUser(new StaffUser({ email: 'alice@acme.com' }));
+            setAuthorityConfig({ redirect_mappings: { 'acme.com': 42 } });
             await spectator.component.ngOnInit();
             expect(redirectUrl()).toBe('http://localhost:3000');
         });
