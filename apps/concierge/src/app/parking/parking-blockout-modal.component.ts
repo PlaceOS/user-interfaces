@@ -557,8 +557,10 @@ export class ParkingBlockoutModalComponent extends AsyncHandler {
         ) {
             return;
         }
-        // Set before the first await, so that a second click cannot save again
+        // Set before the first await, so that a second click cannot save
+        // again and Esc or the backdrop cannot close the modal mid-save
         this.saving.set(true);
+        this._dialog_ref.disableClose = true;
         const timezone = this._timezoneFor(space);
         const range = this._rangeFor(space);
         const clashes = this._clashes();
@@ -576,10 +578,10 @@ export class ParkingBlockoutModalComponent extends AsyncHandler {
         );
         if (clashes.length && !approvals) {
             this.saving.set(false);
+            this._dialog_ref.disableClose = false;
             notifyError(i18n('APP.CONCIERGE.PARKING_BLOCKOUT_NO_SYSTEM'));
             return;
         }
-        this._dialog_ref.disableClose = true;
         try {
             await saveBlockout(
                 {
