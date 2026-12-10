@@ -1,8 +1,7 @@
 import { signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { mockComponent, mockDirective } from '@placeos/common/tests';
-import { MockModule, MockPipe, MockProvider, ngMocks } from 'ng-mocks';
+import { MockComponent, MockPipe, MockProvider, ngMocks } from 'ng-mocks';
 import { ControlStateService } from '../app/control-state.service';
 
 import {
@@ -12,10 +11,10 @@ import {
     TranslatePipe,
 } from '@placeos/components';
 import { ControlStatusBarComponent } from '../app/status-bar.component';
+import { VolumeControlComponent } from '../app/ui/volume-control.component';
 
 describe('ControlStatusBarComponent', () => {
     let spectator: Spectator<ControlStatusBarComponent>;
-    const system = signal({});
     const capture_list = signal([]);
     const has_master_audio = signal<boolean | undefined>(true);
     const createComponent = createComponentFactory({
@@ -25,21 +24,17 @@ describe('ControlStatusBarComponent', () => {
             mockDirective(BindingDirective),
             MockPipe(MediaDurationPipe),
             MockPipe(TranslatePipe, (v) => v),
+            MockComponent(VolumeControlComponent),
         ],
         providers: [
             MockProvider(ControlStateService, {
-                system,
                 capture_list,
                 has_master_audio,
-                setVolume: vi.fn(),
-                setMute: vi.fn(),
             }),
         ],
-        imports: [MockModule(FormsModule)],
     });
 
     beforeEach(() => {
-        system.set({});
         capture_list.set([]);
         has_master_audio.set(true);
         vi.clearAllMocks();
@@ -66,43 +61,14 @@ describe('ControlStatusBarComponent', () => {
         expect('[place-action="pause"]').toExist();
     });
 
-    it('should name the mute button and expose its state', () => {
-        expect('button[mute]').toHaveAttribute(
-            'aria-label',
-            'APP.CONTROL.MUTE',
-        );
-        expect('button[mute]').toHaveAttribute('aria-pressed', 'false');
-        const service = spectator.inject(ControlStateService);
-        (service as any).system.set({ mute: true });
-        spectator.detectChanges();
-        expect('button[mute]').toHaveAttribute('aria-pressed', 'true');
-    });
-
     it('should hide the master volume only when the room has no master audio', () => {
         const service = spectator.inject(ControlStateService);
         (service as any).has_master_audio.set(undefined);
         spectator.detectChanges();
-        expect('button[mute]').toExist();
+        expect('control-volume').toExist();
         (service as any).has_master_audio.set(false);
         spectator.detectChanges();
-        expect('button[mute]').not.toExist();
-    });
-
-    it('should toggle the mute state when the mute button is pressed', () => {
-        const service = spectator.inject(ControlStateService);
-        spectator.click('button[mute]');
-        expect(service.setMute).toHaveBeenLastCalledWith(true);
-        (service as any).system.set({ mute: true });
-        spectator.click('button[mute]');
-        expect(service.setMute).toHaveBeenLastCalledWith(false);
-    });
-
-    it('should unmute when the volume changes while muted', () => {
-        const service = spectator.inject(ControlStateService);
-        (service as any).system.set({ mute: true, volume: 20 });
-        spectator.component.setVolume(30);
-        expect(service.setMute).toHaveBeenCalledWith(false);
-        expect(service.setVolume).toHaveBeenCalledWith(30);
+        expect('control-volume').not.toExist();
     });
 
     it('should send recording commands to the bound capture module', () => {

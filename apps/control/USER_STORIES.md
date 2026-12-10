@@ -612,3 +612,23 @@ The Control app is an AV/Room Control interface designed to be displayed on touc
 - Meeting time and duration shown
 - Meeting title visible
 - Upcoming meetings accessible
+
+---
+
+## Video Walls
+
+### US-052: Route Sources to Video Wall Windows
+**As a** room operator
+**I want to** see the video wall and put a source in each window
+**So that** I can control what each part of the wall shows
+
+**Acceptance Criteria:**
+- The page at `#/video-wall/<system ID>` shows the walls of the `videowalls` status on the `System` module
+- Each window shows at its position, with its source, or "Tap to share" when it is empty
+- The user picks a source, then taps a window to route the source to it
+- The close button of a window clears it, and "Clear wall" clears all windows of the wall
+- Locked windows cannot be changed
+- When the room has the `audio_following` status, the speaker button of a window runs `follow_audio_from(output)`
+- A room with more than one wall shows a button for each wall
+- Layout buttons run `videowall_layout(preset, wall_index)`. The wall `preset` value marks the active layout
+- "Standard mode" opens the tabbed view, and "Video call" opens the call page when the room has video call controls

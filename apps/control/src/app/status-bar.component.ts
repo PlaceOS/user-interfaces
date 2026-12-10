@@ -1,5 +1,4 @@
 import { Component, computed, inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import {
     BindingDirective,
     IconComponent,
@@ -8,6 +7,7 @@ import {
 } from '@placeos/components';
 import { ControlStateService } from './control-state.service';
 import { PulseOnChangeDirective } from './ui/pulse-on-change.directive';
+import { VolumeControlComponent } from './ui/volume-control.component';
 
 @Component({
     selector: 'control-status-bar',
@@ -131,31 +131,9 @@ import { PulseOnChangeDirective } from './ui/pulse-on-change.directive';
         }
         <div class="flex-1"></div>
         @if (has_master_audio() !== false) {
-            <div
-                class="text-base-content flex w-full items-center space-x-2 px-4 py-2 sm:w-lg sm:max-w-[50%]"
-            >
-                <button
-                    icon
-                    ripple
-                    mute
-                    [attr.aria-label]="'APP.CONTROL.MUTE' | translate"
-                    [attr.aria-pressed]="!!system()?.mute"
-                    (click)="toggleMute()"
-                >
-                    <icon aria-hidden="true">{{ volume_icon() }}</icon>
-                </button>
-                <input
-                    type="range"
-                    min="0"
-                    max="100"
-                    step="1"
-                    class="flex-1 transition-opacity duration-(--motion-fast)"
-                    [class.opacity-50]="system()?.mute"
-                    [attr.aria-label]="'APP.CONTROL.VOLUME' | translate"
-                    [ngModel]="system()?.volume || 0"
-                    (ngModelChange)="setVolume($event)"
-                />
-            </div>
+            <control-volume
+                class="text-base-content w-full px-4 py-2 sm:w-lg sm:max-w-[50%]"
+            />
         }
     `,
     styles: [
@@ -180,7 +158,7 @@ import { PulseOnChangeDirective } from './ui/pulse-on-change.directive';
     imports: [
         BindingDirective,
         PulseOnChangeDirective,
-        FormsModule,
+        VolumeControlComponent,
         IconComponent,
         MediaDurationPipe,
         TranslatePipe,
@@ -189,32 +167,14 @@ import { PulseOnChangeDirective } from './ui/pulse-on-change.directive';
 export class ControlStatusBarComponent {
     private _state = inject(ControlStateService);
 
-    /** Details of the active system */
-    public readonly system = this._state.system;
     public readonly has_master_audio = this._state.has_master_audio;
 
     public readonly capture_mod = computed(() => this._state.capture_list()[0]);
-
-    public readonly volume_icon = computed(() => {
-        const sys = this.system();
-        if (sys?.mute) return 'volume_off';
-        return sys?.volume > 0 ? 'volume_up' : 'volume_mute';
-    });
 
     public rec_status: string;
     public rec_title: string;
     public rec_remaining: number;
     public rec_next: number;
-
-    /** Set the master volume. Moving the slider while muted also unmutes. */
-    public readonly setVolume = (v: number) => {
-        if (this.system()?.mute) this._state.setMute(false);
-        this._state.setVolume(v);
-    };
-    public readonly toggleMute = () => {
-        const sys = this.system();
-        this._state.setMute(!sys?.mute);
-    };
 
     public get id() {
         return this._state.id;

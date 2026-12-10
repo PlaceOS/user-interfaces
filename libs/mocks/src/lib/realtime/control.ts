@@ -35,6 +35,24 @@ export interface RoomOutput {
     following: string;
 }
 
+/** Window layouts of the mock video wall, keyed by preset ID */
+const WALL_LAYOUTS: HashMap<HashMap> = {
+    quad: {
+        Wall1: { top: 0, left: 0, width: 1920, height: 1080 },
+        Wall2: { top: 0, left: 1920, width: 1920, height: 1080 },
+        Wall3: { top: 1080, left: 0, width: 1920, height: 1080 },
+        Wall4: { top: 1080, left: 1920, width: 1920, height: 1080 },
+    },
+    feature: {
+        Wall1: { top: 0, left: 0, width: 2560, height: 2160 },
+        Wall2: { top: 0, left: 2560, width: 1280, height: 1080 },
+        Wall3: { top: 1080, left: 2560, width: 1280, height: 1080 },
+    },
+    single: {
+        Wall1: { top: 0, left: 0, width: 3840, height: 2160 },
+    },
+};
+
 class RoomModule {
     public readonly name: string;
     public readonly connected: boolean;
@@ -177,6 +195,20 @@ Plug your laptop into the HDMI to stream it to the screen, or access the CMS to 
             controls: 'vidconf-controls',
         },
     ];
+
+    /** Video walls. Window keys are the IDs of the outputs that show them. */
+    public videowalls: HashMap[] = [
+        {
+            name: 'Main Wall',
+            width: 3840,
+            height: 2160,
+            presets: { quad: 'Quad', feature: 'Feature', single: 'Single' },
+            preset: 'quad',
+            windows: WALL_LAYOUTS.quad,
+        },
+    ];
+    /** Wall output that the room audio follows */
+    public audio_following = 'Wall1';
 
     public volume = 0;
 
@@ -361,6 +393,20 @@ Plug your laptop into the HDMI to stream it to the screen, or access the CMS to 
         }
     }
 
+    /** Change the windows of a video wall to a layout preset */
+    $videowall_layout(preset: string, index = 0) {
+        const windows = WALL_LAYOUTS[preset];
+        if (!windows || !this.videowalls[index]) return;
+        this.videowalls = this.videowalls.map((wall, i) =>
+            i === index ? { ...wall, preset, windows } : wall,
+        );
+    }
+
+    /** Play the room audio from the source of an output */
+    $follow_audio_from(output: string) {
+        if (this.outputs.includes(output)) this.audio_following = output;
+    }
+
     /** Select a camera */
     $selected_camera(camera_id: string) {
         if (this.available_cameras.includes(camera_id)) {
@@ -504,6 +550,11 @@ const output_list: HashMap = {
         mod: 'Display_5',
         source: 'TV1',
     },
+    // Windows of the video wall. Hidden, so the display list does not show them.
+    Wall1: { name: 'Wall 1', type: 'Display', source: 'PC2', hidden: true },
+    Wall2: { name: 'Wall 2', type: 'Display', hidden: true },
+    Wall3: { name: 'Wall 3', type: 'Display', source: 'PC3', hidden: true },
+    Wall4: { name: 'Wall 4', type: 'Display', locked: true, hidden: true },
 };
 
 const env_sources: any[] = [

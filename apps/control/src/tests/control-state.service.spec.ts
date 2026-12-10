@@ -247,6 +247,16 @@ describe('ControlStateService', () => {
         expect(spectator.service.active_output()).toBe('');
     });
 
+    it('should return the route when an output is chosen, so a failure can show', async () => {
+        connect([{ id: 'out-1', source: '' }]);
+        bindings['selected_input']('in-1');
+        execute.mockRejectedValue({ code: 3, msg: 'offline' });
+        await expect(spectator.service.setOutput('out-1')).rejects.toEqual({
+            code: 3,
+            msg: 'offline',
+        });
+    });
+
     it('should not send the selected input again when it is already selected', () => {
         vi.useFakeTimers();
         connect();
