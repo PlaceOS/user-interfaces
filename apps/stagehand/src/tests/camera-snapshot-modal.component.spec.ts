@@ -7,6 +7,7 @@ import {
     CameraSnapshotData,
     CameraSnapshotModalComponent,
 } from '../app/camera-snapshot-modal.component';
+import { CameraImageComponent } from '../app/ui/camera-image.component';
 
 // The stream player loads `mpegts.js` on demand; tests control it here
 const mpegts = vi.hoisted(() => ({
@@ -127,6 +128,43 @@ describe('CameraSnapshotModalComponent', () => {
         expect(spectator.component.has_named_feeds()).toBe(false);
         expect(spectator.query('nav[aria-label="Cameras"]')).toBeNull();
         expect(counterText()).toBe('Camera feed 1 / 2');
+    });
+
+    describe('snapshot refresh', () => {
+        beforeEach(() => vi.useFakeTimers());
+        afterEach(() => {
+            vi.clearAllTimers();
+            vi.useRealTimers();
+        });
+
+        it('should refresh a snapshot each interval, but not a live stream', () => {
+            spectator = withData({
+                camera_feeds: urls(
+                    'http://host/snap.jpg',
+                    'http://host/stream/ts',
+                ),
+            });
+            /** Timestamp the shown snapshot image loads with */
+            const shown = () => {
+                spectator.detectChanges();
+                return spectator.query(CameraImageComponent).timestamp();
+            };
+            const first = shown();
+            // the default interval is 10 seconds, plus up to a second of jitter
+            vi.advanceTimersByTime(9_999);
+            expect(shown()).toBe(first);
+            vi.advanceTimersByTime(1_001);
+            const second = shown();
+            expect(second).toBeGreaterThan(first);
+            vi.advanceTimersByTime(11_000);
+            expect(shown()).toBeGreaterThan(second);
+
+            spectator.component.nextFeed();
+            spectator.detectChanges();
+            const switched = spectator.component.timestamp();
+            vi.advanceTimersByTime(60_000);
+            expect(spectator.component.timestamp()).toBe(switched);
+        });
     });
 
     /** Text of the feed counter, as a screen reader announces it */

@@ -3,9 +3,11 @@ import { TestBed } from '@angular/core/testing';
 import {
     clearNativeApiKey,
     clearNativeDomain,
+    clearToasts,
     setNativeApiKey,
     setNativeDomain,
     settingSignal,
+    toasts,
 } from '@placeos/common';
 import {
     ConfirmModalComponent,
@@ -62,6 +64,8 @@ describe('RoomLinksService', () => {
     });
 
     afterEach(() => {
+        vi.restoreAllMocks();
+        clearToasts();
         delete native_window.Capacitor;
         clearNativeDomain();
         clearNativeApiKey();
@@ -141,6 +145,47 @@ describe('RoomLinksService', () => {
     it('should not open an insecure page on another site', async () => {
         setNative();
         await links.show('http://vendor.example/room/1', 'Alpha');
+        expect(dialog_open).not.toHaveBeenCalled();
+        expect(browser_open).not.toHaveBeenCalled();
+    });
+
+    it('should open a page on another site in a new tab on the web after the user confirms', async () => {
+        const window_open = vi.spyOn(window, 'open').mockReturnValue(null);
+        const event = new Subject<{ reason: string }>();
+        dialog_open.mockReturnValue({
+            componentInstance: { event },
+            closed: new Subject(),
+            close: vi.fn(),
+        });
+        const shown = links.show('https://vendor.example/room/1', 'Alpha');
+        await vi.waitFor(() =>
+            expect(dialog_open).toHaveBeenCalledWith(
+                ConfirmModalComponent,
+                expect.anything(),
+            ),
+        );
+        expect(window_open).not.toHaveBeenCalled();
+
+        event.next({ reason: 'done' });
+        await shown;
+        expect(window_open).toHaveBeenCalledWith(
+            'https://vendor.example/room/1',
+            '_blank',
+            'noopener',
+        );
+        expect(browser_open).not.toHaveBeenCalled();
+    });
+
+    it('should tell the user, and open nothing, for a link that is not valid', async () => {
+        const window_open = vi.spyOn(window, 'open').mockReturnValue(null);
+        await links.show('not a link', 'Alpha');
+        expect(toasts()).toEqual([
+            expect.objectContaining({
+                type: 'error',
+                message: 'This room link is not valid.',
+            }),
+        ]);
+        expect(window_open).not.toHaveBeenCalled();
         expect(dialog_open).not.toHaveBeenCalled();
         expect(browser_open).not.toHaveBeenCalled();
     });
