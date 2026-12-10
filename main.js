@@ -3,10 +3,10 @@ import {
   setHours,
   setInternalUserDomain,
   subDays
-} from "./chunk-SRLC6GU6.js";
+} from "./chunk-XWZYKR3F.js";
 import {
   TranslatePipe
-} from "./chunk-OPEAOOXX.js";
+} from "./chunk-77EI2RAB.js";
 import "./chunk-M7IDS266.js";
 import "./chunk-T3X7XBJX.js";
 import {
@@ -82,7 +82,7 @@ import {
   waitForCurrentUser,
   waitForOnline,
   withTimeout
-} from "./chunk-YD5R4UXS.js";
+} from "./chunk-4Q5WVQ52.js";
 import {
   IconComponent,
   toasts
@@ -347,7 +347,7 @@ var ServiceWorkerUpdateCardComponent = class _ServiceWorkerUpdateCardComponent {
 // libs/components/src/lib/global-loading.component.ts
 var NativeDomainOverlayLoaderComponent_Conditional_0_Defer_1_DepsFn = () => [
   /* @ts-ignore */
-  import("./native-domain-overlay.component-CIBYSSDK.js").then((m) => m.NativeDomainOverlayComponent)
+  import("./native-domain-overlay.component-EJOG67AC.js").then((m) => m.NativeDomainOverlayComponent)
 ];
 function NativeDomainOverlayLoaderComponent_Conditional_0_Defer_0_Template(rf, ctx) {
   if (rf & 1) {
@@ -475,7 +475,7 @@ var NativeDomainOverlayLoaderComponent = class _NativeDomainOverlayLoaderCompone
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(NativeDomainOverlayLoaderComponent, () => [
     /* @ts-ignore */
-    import("./native-domain-overlay.component-CIBYSSDK.js").then((m) => m.NativeDomainOverlayComponent)
+    import("./native-domain-overlay.component-EJOG67AC.js").then((m) => m.NativeDomainOverlayComponent)
   ], (NativeDomainOverlayComponent) => {
     setClassMetadata(NativeDomainOverlayLoaderComponent, [{
       type: Component,
@@ -979,7 +979,7 @@ function provideControls() {
         if (!toasts().length)
           return;
         watcher.destroy();
-        import("./toast-outlet-5UGCPQRK.js").then(({ attachToastOutlet }) => attachToastOutlet(injector), (error) => console.error("Failed to load the toasts", error));
+        import("./toast-outlet-3GZ4MR4V.js").then(({ attachToastOutlet }) => attachToastOutlet(injector), (error) => console.error("Failed to load the toasts", error));
       }, __spreadProps(__spreadValues({}, ngDevMode ? { debugName: "watcher" } : (
         /* istanbul ignore next */
         {}
@@ -6239,6 +6239,27 @@ function signageDisplay(display_id) {
     plugins: MOCK_PLUGINS
   };
 }
+var MOCK_VIDEO_WALL_ID = "zone-video-wall-foyer";
+function addMockVideoWall() {
+  if (!MOCK_ZONES.some((zone) => zone.id === MOCK_VIDEO_WALL_ID)) {
+    MOCK_ZONES.push({
+      id: MOCK_VIDEO_WALL_ID,
+      tags: ["signage"],
+      name: "Foyer Video Wall",
+      display_name: "Foyer Video Wall",
+      description: "Six displays in the main foyer",
+      parent_id: MOCK_BUILDINGS[0]?.id || "",
+      sign_layout: "111\n111"
+    });
+  }
+  MOCK_SPACES.slice(0, 3).forEach((space, index) => {
+    const display = space;
+    if (display.sign_sync_zone_id !== void 0)
+      return;
+    display.sign_sync_zone_id = MOCK_VIDEO_WALL_ID;
+    display.sign_sync_index = index;
+  });
+}
 function registerMockSignage() {
   persist("signage-media", MOCK_MEDIA);
   persist("signage-playlists", MOCK_PLAYLISTS);
@@ -6268,6 +6289,7 @@ function registerMockSignage() {
       });
     }
   });
+  addMockVideoWall();
   registerMockEndpoint2({
     path: "/api/engine/v2/groups/current",
     method: "GET",
@@ -7802,7 +7824,7 @@ var RemoteDebugModule = class {
     for (const view of seed) {
       this[remoteDebugLogsBinding(view.device.id)] = view;
       this.devices[view.device.id] = __spreadProps(__spreadValues({}, view.device), {
-        last_seen: view.entries.at(-1)?.timestamp ?? 0
+        last_seen: view.entries[view.entries.length - 1]?.timestamp ?? 0
       });
     }
   }
@@ -9893,7 +9915,8 @@ function registerMockSystems() {
     method: "GET",
     page_size: MOCK_PAGE_SIZE,
     callback: (request) => {
-      const systems = request.query_params?.zone_id ? MOCK_SPACES.filter((_) => _.zones.includes(request.query_params.zone_id)) : MOCK_SPACES;
+      const search = `${request.query_params?.q || ""}`.toLowerCase();
+      const systems = MOCK_SPACES.filter((space) => (!request.query_params?.zone_id || space.zones.includes(request.query_params.zone_id)) && (!search || `${space.display_name || ""} ${space.name}`.toLowerCase().includes(search)));
       if (request.query_params?.signage) {
         return systems.map((space) => __spreadProps(__spreadValues({}, space), {
           signage: true,
@@ -9962,23 +9985,33 @@ function registerMockSystems() {
       ]));
     }
   });
+  const systemModules = (system_id) => {
+    const system = mockSystem(system_id);
+    if (!system)
+      return [];
+    const space = MOCK_SPACES.find((_) => _.id === system_id);
+    return Object.entries(system).filter(([, modules]) => Array.isArray(modules)).flatMap(([name, modules]) => modules.map((_, index) => ({
+      id: `mod-${system_id}-${name}-${index + 1}`,
+      name,
+      custom_name: "",
+      control_system_id: system_id,
+      control_system: { name: space?.name || "", zone_data: [] },
+      running: true,
+      connected: true
+    })));
+  };
   registerMockEndpoint2({
     path: "/api/engine/v2/modules",
     method: "GET",
     page_size: MOCK_PAGE_SIZE,
     callback: (request) => {
       const system_id = request.query_params?.control_system_id;
-      const system = system_id ? mockSystem(system_id) : null;
-      if (!system)
+      if (system_id)
+        return systemModules(system_id);
+      const search = `${request.query_params?.q || ""}`.toLowerCase();
+      if (!search)
         return [];
-      return Object.entries(system).filter(([, modules]) => Array.isArray(modules)).flatMap(([name, modules]) => modules.map((_, index) => ({
-        id: `mod-${system_id}-${name}-${index + 1}`,
-        name,
-        custom_name: "",
-        control_system_id: system_id,
-        running: true,
-        connected: true
-      })));
+      return MOCK_SPACES.flatMap((space) => systemModules(space.id)).filter((mod) => mod.name.toLowerCase().includes(search));
     }
   });
 }
@@ -10261,8 +10294,13 @@ function registerMockZones() {
       if (tag_list.length) {
         zones = zones.filter((zone) => tag_list.some((tag) => zone.tags.includes(tag)));
       }
-      if (request.query_params?.parent_id) {
-        zones = zones.filter((zone) => zone.parent_id === request.query_params.parent_id);
+      const parent_ids = `${request.query_params?.parent_id || ""}`.split(",").filter(Boolean);
+      if (parent_ids.length) {
+        zones = zones.filter((zone) => parent_ids.includes(zone.parent_id));
+      }
+      const video_wall = request.query_params?.video_wall;
+      if (video_wall === "true" || video_wall === "false") {
+        zones = zones.filter((zone) => !!`${zone.sign_layout || ""}`.trim() === (video_wall === "true"));
       }
       return zones;
     }
@@ -10628,7 +10666,7 @@ async function authority2() {
 // apps/outlook-addin/src/app/app.component.ts
 var AppComponent_Defer_2_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-ZMAZ3OFN.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-GUWNBNZB.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
 function AppComponent_Defer_0_Template(rf, ctx) {
   if (rf & 1) {
@@ -10847,7 +10885,7 @@ var AppComponent = class _AppComponent extends AsyncHandler {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-ZMAZ3OFN.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-GUWNBNZB.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -10889,7 +10927,7 @@ var routes = [
     children: [
       {
         path: "calendar",
-        loadComponent: () => import("./calendar-pane.component-VAUCNPW2.js").then((m) => m.CalendarPaneComponent)
+        loadComponent: () => import("./calendar-pane.component-KYT65SDK.js").then((m) => m.CalendarPaneComponent)
       },
       { path: "**", redirectTo: "calendar" }
     ]
@@ -10915,5 +10953,5 @@ if (environment.production) {
   enableProdMode();
 }
 bootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err));
-//# debugId=62bc3565-2612-5d6e-a26a-8ef193dc50c1
+//# debugId=e79c7615-3667-5bac-bc68-b7088ca299bc
 //# sourceMappingURL=main.js.map

@@ -3,7 +3,7 @@ import {
 } from "./chunk-QYIPSPG3.js";
 import {
   CustomTooltipComponent
-} from "./chunk-RU3MJZ5I.js";
+} from "./chunk-UBH7MWYX.js";
 import {
   CdkMenu,
   CdkMenuItem,
@@ -24,7 +24,7 @@ import {
   PaymentWindowClosedError,
   SpinnerComponent,
   openPaymentWindow
-} from "./chunk-LRR33SGY.js";
+} from "./chunk-CTP3BB3P.js";
 import {
   DIALOG_DATA,
   Dialog,
@@ -47,10 +47,10 @@ import {
   SpacePipe,
   requestSpacesForZone,
   setHours
-} from "./chunk-SRLC6GU6.js";
+} from "./chunk-XWZYKR3F.js";
 import {
   TranslatePipe
-} from "./chunk-OPEAOOXX.js";
+} from "./chunk-77EI2RAB.js";
 import {
   FormField,
   disabled,
@@ -191,7 +191,7 @@ import {
   userSignal,
   user_group_names,
   users_exports
-} from "./chunk-YD5R4UXS.js";
+} from "./chunk-4Q5WVQ52.js";
 import {
   IconComponent,
   SafePipe,
@@ -3775,7 +3775,7 @@ var MapViewer = class {
     this._action_last_triggered = /* @__PURE__ */ new Map();
     this.container = el;
     this.id = `m_view-${randomString(8, "0123456789ABCDEF")}`;
-    this.container.innerHTML = "";
+    this.container.replaceChildren();
     this.container.style.overflow = "hidden";
     this.container.style.touchAction = "none";
     this.canvas = document.createElement("canvas");
@@ -4060,7 +4060,7 @@ var MapViewer = class {
     this._overlay_instances = [];
     this.map_image = null;
     this._prepared_svg = null;
-    this.container.innerHTML = "";
+    this.container.replaceChildren();
   }
   /**
    * Pixels per normalised map unit on each axis at the given zoom level.
@@ -5564,7 +5564,7 @@ var DynamicMapComponent = class _DynamicMapComponent {
         []
       )
     );
-    this._load3DViewer = () => import("./viewer-DMCWFVQ3.js").then((m) => m.Map3DViewer);
+    this._load3DViewer = () => import("./viewer-ZEQ2OJKS.js").then((m) => m.Map3DViewer);
     effect(() => {
       this._viewer_version();
       const src = this.src();
@@ -8345,6 +8345,11 @@ var AutocompleteTriggerDirective = class _AutocompleteTriggerDirective {
 })();
 
 // node_modules/@placeos/ts-client/dist/generated/staff/schemas.js
+var ControlSystemCameraFeedSchema = /* @__PURE__ */ object({
+  name: /* @__PURE__ */ string(),
+  url: /* @__PURE__ */ string()
+}, ["name", "url"]);
+var ControlSystemCameraFeed = ControlSystemCameraFeedSchema;
 var ControlSystemSchema = /* @__PURE__ */ object({
   /** Unix time in seconds. */
   created_at: /* @__PURE__ */ nullable(/* @__PURE__ */ integer()),
@@ -8364,9 +8369,11 @@ var ControlSystemSchema = /* @__PURE__ */ object({
   approval: /* @__PURE__ */ nullable(/* @__PURE__ */ boolean()),
   images: /* @__PURE__ */ nullable(/* @__PURE__ */ array(/* @__PURE__ */ string())),
   security_groups: /* @__PURE__ */ nullable(/* @__PURE__ */ array(/* @__PURE__ */ string())),
+  organisation_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
   timezone: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
   support_url: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
   timetable_url: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
+  camera_feeds: /* @__PURE__ */ nullable(/* @__PURE__ */ array(ControlSystemCameraFeed)),
   camera_snapshot_urls: /* @__PURE__ */ nullable(
     /* @__PURE__ */ array(/* @__PURE__ */ string())
   ),
@@ -8801,10 +8808,8 @@ var ADD_ATTENDEE = /* @__PURE__ */ operation({
     id: /* @__PURE__ */ integer(),
     /**
      * the occurrence of a recurring booking to act on, the instance id (the occurrence
-     * start time
-     * as a unix epoch in seconds) as returned in the booking `instance` field. Omit to act
-     * on the
-     * booking or whole series
+     * start time as a unix epoch in seconds) as returned in the booking `instance` field.
+     * Omit to act on the booking or whole series
      */
     instance: /* @__PURE__ */ nullable(/* @__PURE__ */ integer())
   }, ["id"]),
@@ -8825,10 +8830,8 @@ var APPROVE = /* @__PURE__ */ operation({
     utm_source: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * the occurrence of a recurring booking to act on, the instance id (the occurrence
-     * start time
-     * as a unix epoch in seconds) as returned in the booking `instance` field. Omit to act
-     * on the
-     * booking or whole series
+     * start time as a unix epoch in seconds) as returned in the booking `instance` field.
+     * Omit to act on the booking or whole series
      */
     instance: /* @__PURE__ */ nullable(/* @__PURE__ */ integer())
   }, ["id"]),
@@ -8847,10 +8850,8 @@ var APPROVE_INSTANCE = /* @__PURE__ */ operation({
     id: /* @__PURE__ */ integer(),
     /**
      * the occurrence of a recurring booking to act on, the instance id (the occurrence
-     * start time
-     * as a unix epoch in seconds) as returned in the booking `instance` field. Omit to act
-     * on the
-     * booking or whole series
+     * start time as a unix epoch in seconds) as returned in the booking `instance` field.
+     * Omit to act on the booking or whole series
      */
     instance: /* @__PURE__ */ nullable(/* @__PURE__ */ integer()),
     /** the client or channel making the change, recorded for analytics */
@@ -8903,16 +8904,13 @@ var BOOKED = /* @__PURE__ */ operation({
     period_end: /* @__PURE__ */ integer(),
     /**
      * the booking type to search, such as desk, parking, locker, visitor or group-event.
-     * Required
-     * unless event_id or ical_uid is provided
+     * Required unless event_id or ical_uid is provided
      */
     type: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * only include bookings in any of these zones (e.g. a building or level), comma separated
-     * zone
-     * ids. When provided, bookings of all users in the zones are returned unless `user` or
-     * `email`
-     * is also set
+     * zone ids. When provided, bookings of all users in the zones are returned unless `user` or
+     * `email` is also set
      */
     zones: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
@@ -8929,8 +8927,7 @@ var BOOKED = /* @__PURE__ */ operation({
     include_booked_by: /* @__PURE__ */ nullable(/* @__PURE__ */ boolean()),
     /**
      * true only includes checked in bookings, false only includes bookings that have been
-     * checked
-     * out
+     * checked out
      */
     checked_in: /* @__PURE__ */ nullable(/* @__PURE__ */ boolean()),
     /** only include bookings last changed before this time, unix epoch in seconds */
@@ -8943,8 +8940,7 @@ var BOOKED = /* @__PURE__ */ operation({
     approved: /* @__PURE__ */ nullable(/* @__PURE__ */ boolean()),
     /**
      * only include bookings whose extension data contains all of these key/value pairs, as a
-     * JSON
-     * object
+     * JSON object
      */
     extension_data: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /** only include bookings in this process state, a user defined value (see update_state) */
@@ -8953,8 +8949,7 @@ var BOOKED = /* @__PURE__ */ operation({
     department: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * return the bookings linked to this calendar event id (e.g. an Office365 or Google event
-     * id).
-     * When set, `type` is optional and the period, zone and user filters are ignored
+     * id). When set, `type` is optional and the period, zone and user filters are ignored
      */
     event_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
@@ -8966,14 +8961,12 @@ var BOOKED = /* @__PURE__ */ operation({
     limit: /* @__PURE__ */ integer("Int32"),
     /**
      * the number of bookings to skip, prefer following the `Link` header which pages with
-     * `cursor`.
-     * Ignored when `cursor` is set
+     * `cursor`. Ignored when `cursor` is set
      */
     offset: /* @__PURE__ */ integer("Int32"),
     /**
      * opaque position to continue listing from, used for pagination (take the next value from
-     * the
-     * `Link` header)
+     * the `Link` header)
      */
     cursor: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
@@ -9006,10 +8999,8 @@ var CHECK_IN = /* @__PURE__ */ operation({
     utm_source: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * the occurrence of a recurring booking to act on, the instance id (the occurrence
-     * start time
-     * as a unix epoch in seconds) as returned in the booking `instance` field. Omit to act
-     * on the
-     * booking or whole series
+     * start time as a unix epoch in seconds) as returned in the booking `instance` field.
+     * Omit to act on the booking or whole series
      */
     instance: /* @__PURE__ */ nullable(/* @__PURE__ */ integer())
   }, ["id"]),
@@ -9028,10 +9019,8 @@ var CHECK_IN_INSTANCE = /* @__PURE__ */ operation({
     id: /* @__PURE__ */ integer(),
     /**
      * the occurrence of a recurring booking to act on, the instance id (the occurrence
-     * start time
-     * as a unix epoch in seconds) as returned in the booking `instance` field. Omit to act
-     * on the
-     * booking or whole series
+     * start time as a unix epoch in seconds) as returned in the booking `instance` field.
+     * Omit to act on the booking or whole series
      */
     instance: /* @__PURE__ */ nullable(/* @__PURE__ */ integer()),
     /** true to check in, false to check out. Defaults to true */
@@ -9053,14 +9042,12 @@ var CLASHING_ASSETS = /* @__PURE__ */ operation({
   params: /* @__PURE__ */ parameters({
     /**
      * when true, return the assets from the booking's asset_ids that are NOT booked, so
-     * asset_ids
-     * must contain every candidate asset
+     * asset_ids must contain every candidate asset
      */
     return_available: /* @__PURE__ */ boolean(),
     /**
      * when true, return objects with asset_id, booking_start and booking_end for each clash
-     * rather
-     * than plain asset ids. Cannot be combined with return_available
+     * rather than plain asset ids. Cannot be combined with return_available
      */
     include_clash_time: /* @__PURE__ */ boolean()
   }),
@@ -9085,8 +9072,7 @@ var CREATE = /* @__PURE__ */ operation({
     limit_override: /* @__PURE__ */ nullable(/* @__PURE__ */ integer("Int32")),
     /**
      * link the booking to this calendar event id (e.g. an Office365 or Google event id). The
-     * event
-     * must already have staff-api metadata, otherwise 422 is returned
+     * event must already have staff-api metadata, otherwise 422 is returned
      */
     event_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
@@ -9112,10 +9098,8 @@ var DESTROY = /* @__PURE__ */ operation({
     utm_source: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * the occurrence of a recurring booking to act on, the instance id (the occurrence
-     * start time
-     * as a unix epoch in seconds) as returned in the booking `instance` field. Omit to act
-     * on the
-     * booking or whole series
+     * start time as a unix epoch in seconds) as returned in the booking `instance` field.
+     * Omit to act on the booking or whole series
      */
     instance: /* @__PURE__ */ nullable(/* @__PURE__ */ integer())
   }, ["id"]),
@@ -9136,10 +9120,8 @@ var DESTROY_ATTENDEE = /* @__PURE__ */ operation({
     attendee_id: /* @__PURE__ */ string(),
     /**
      * the occurrence of a recurring booking to act on, the instance id (the occurrence
-     * start time
-     * as a unix epoch in seconds) as returned in the booking `instance` field. Omit to act
-     * on the
-     * booking or whole series
+     * start time as a unix epoch in seconds) as returned in the booking `instance` field.
+     * Omit to act on the booking or whole series
      */
     instance: /* @__PURE__ */ nullable(/* @__PURE__ */ integer())
   }, ["id", "attendee_id"]),
@@ -9158,10 +9140,8 @@ var DESTROY_INSTANCE = /* @__PURE__ */ operation({
     id: /* @__PURE__ */ integer(),
     /**
      * the occurrence of a recurring booking to act on, the instance id (the occurrence
-     * start time
-     * as a unix epoch in seconds) as returned in the booking `instance` field. Omit to act
-     * on the
-     * booking or whole series
+     * start time as a unix epoch in seconds) as returned in the booking `instance` field.
+     * Omit to act on the booking or whole series
      */
     instance: /* @__PURE__ */ nullable(/* @__PURE__ */ integer()),
     /** the client or channel making the change, recorded for analytics */
@@ -9190,10 +9170,8 @@ var EDIT = /* @__PURE__ */ operation({
     booking_end: /* @__PURE__ */ nullable(/* @__PURE__ */ integer()),
     /**
      * the occurrence of a recurring booking to act on, the instance id (the occurrence
-     * start time
-     * as a unix epoch in seconds) as returned in the booking `instance` field. Omit to act
-     * on the
-     * booking or whole series
+     * start time as a unix epoch in seconds) as returned in the booking `instance` field.
+     * Omit to act on the booking or whole series
      */
     instance: /* @__PURE__ */ nullable(/* @__PURE__ */ integer())
   }, ["id"]),
@@ -9216,10 +9194,8 @@ var GUEST_CHECKIN = /* @__PURE__ */ operation({
     state: /* @__PURE__ */ boolean(),
     /**
      * the occurrence of a recurring booking to act on, the instance id (the occurrence
-     * start time
-     * as a unix epoch in seconds) as returned in the booking `instance` field. Omit to act
-     * on the
-     * booking or whole series
+     * start time as a unix epoch in seconds) as returned in the booking `instance` field.
+     * Omit to act on the booking or whole series
      */
     instance: /* @__PURE__ */ nullable(/* @__PURE__ */ integer())
   }, ["id", "guest_id"]),
@@ -9238,16 +9214,13 @@ var GUEST_LIST = /* @__PURE__ */ operation({
     id: /* @__PURE__ */ integer(),
     /**
      * when true and this is a parent booking, also include guests from its linked (child)
-     * bookings.
-     * Defaults to false
+     * bookings. Defaults to false
      */
     include_linked: /* @__PURE__ */ boolean(),
     /**
      * the occurrence of a recurring booking to act on, the instance id (the occurrence
-     * start time
-     * as a unix epoch in seconds) as returned in the booking `instance` field. Omit to act
-     * on the
-     * booking or whole series
+     * start time as a unix epoch in seconds) as returned in the booking `instance` field.
+     * Omit to act on the booking or whole series
      */
     instance: /* @__PURE__ */ nullable(/* @__PURE__ */ integer())
   }, ["id"]),
@@ -9271,10 +9244,8 @@ var PATCH_EXTDATA = /* @__PURE__ */ operation({
     signal_changes: /* @__PURE__ */ boolean(),
     /**
      * the occurrence of a recurring booking to act on, the instance id (the occurrence
-     * start time
-     * as a unix epoch in seconds) as returned in the booking `instance` field. Omit to act
-     * on the
-     * booking or whole series
+     * start time as a unix epoch in seconds) as returned in the booking `instance` field.
+     * Omit to act on the booking or whole series
      */
     instance: /* @__PURE__ */ nullable(/* @__PURE__ */ integer())
   }, ["id"]),
@@ -9293,10 +9264,8 @@ var PATCH_EXTDATA_INSTANCE = /* @__PURE__ */ operation({
     id: /* @__PURE__ */ integer(),
     /**
      * the occurrence of a recurring booking to act on, the instance id (the occurrence
-     * start time
-     * as a unix epoch in seconds) as returned in the booking `instance` field. Omit to act
-     * on the
-     * booking or whole series
+     * start time as a unix epoch in seconds) as returned in the booking `instance` field.
+     * Omit to act on the booking or whole series
      */
     instance: /* @__PURE__ */ nullable(/* @__PURE__ */ integer()),
     /**
@@ -9323,8 +9292,7 @@ var QUERY = /* @__PURE__ */ operation({
     period_end: /* @__PURE__ */ integer(),
     /**
      * the booking type to search, such as desk, parking, locker, visitor or group-event.
-     * Required
-     * unless event_id or ical_uid is provided
+     * Required unless event_id or ical_uid is provided
      */
     type: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /** when true, deleted and non-deleted bookings are returned (overrides `deleted`) */
@@ -9342,10 +9310,8 @@ var QUERY = /* @__PURE__ */ operation({
     checked_out: /* @__PURE__ */ boolean(),
     /**
      * only include bookings in any of these zones (e.g. a building or level), comma separated
-     * zone
-     * ids. When provided, bookings of all users in the zones are returned unless `user` or
-     * `email`
-     * is also set
+     * zone ids. When provided, bookings of all users in the zones are returned unless `user` or
+     * `email` is also set
      */
     zones: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
@@ -9362,8 +9328,7 @@ var QUERY = /* @__PURE__ */ operation({
     include_booked_by: /* @__PURE__ */ nullable(/* @__PURE__ */ boolean()),
     /**
      * true only includes checked in bookings, false only includes bookings that have been
-     * checked
-     * out
+     * checked out
      */
     checked_in: /* @__PURE__ */ nullable(/* @__PURE__ */ boolean()),
     /** only include bookings last changed before this time, unix epoch in seconds */
@@ -9378,8 +9343,7 @@ var QUERY = /* @__PURE__ */ operation({
     rejected: /* @__PURE__ */ nullable(/* @__PURE__ */ boolean()),
     /**
      * only include bookings whose extension data contains all of these key/value pairs, as a
-     * JSON
-     * object
+     * JSON object
      */
     extension_data: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /** only include bookings in this process state, a user defined value (see update_state) */
@@ -9388,8 +9352,7 @@ var QUERY = /* @__PURE__ */ operation({
     department: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * return the bookings linked to this calendar event id (e.g. an Office365 or Google event
-     * id).
-     * When set, `type` is optional and the period, zone and user filters are ignored
+     * id). When set, `type` is optional and the period, zone and user filters are ignored
      */
     event_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
@@ -9401,14 +9364,12 @@ var QUERY = /* @__PURE__ */ operation({
     limit: /* @__PURE__ */ integer("Int32"),
     /**
      * the number of bookings to skip, prefer following the `Link` header which pages with
-     * `cursor`.
-     * Ignored when `cursor` is set
+     * `cursor`. Ignored when `cursor` is set
      */
     offset: /* @__PURE__ */ integer("Int32"),
     /**
      * opaque position to continue listing from, used for pagination (take the next value from
-     * the
-     * `Link` header)
+     * the `Link` header)
      */
     cursor: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
@@ -9443,10 +9404,8 @@ var REJECT = /* @__PURE__ */ operation({
     utm_source: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * the occurrence of a recurring booking to act on, the instance id (the occurrence
-     * start time
-     * as a unix epoch in seconds) as returned in the booking `instance` field. Omit to act
-     * on the
-     * booking or whole series
+     * start time as a unix epoch in seconds) as returned in the booking `instance` field.
+     * Omit to act on the booking or whole series
      */
     instance: /* @__PURE__ */ nullable(/* @__PURE__ */ integer())
   }, ["id"]),
@@ -9465,10 +9424,8 @@ var REJECT_INSTANCE = /* @__PURE__ */ operation({
     id: /* @__PURE__ */ integer(),
     /**
      * the occurrence of a recurring booking to act on, the instance id (the occurrence
-     * start time
-     * as a unix epoch in seconds) as returned in the booking `instance` field. Omit to act
-     * on the
-     * booking or whole series
+     * start time as a unix epoch in seconds) as returned in the booking `instance` field.
+     * Omit to act on the booking or whole series
      */
     instance: /* @__PURE__ */ nullable(/* @__PURE__ */ integer()),
     /** the client or channel making the change, recorded for analytics */
@@ -9489,10 +9446,8 @@ var SHOW = /* @__PURE__ */ operation({
     id: /* @__PURE__ */ integer(),
     /**
      * the occurrence of a recurring booking to act on, the instance id (the occurrence
-     * start time
-     * as a unix epoch in seconds) as returned in the booking `instance` field. Omit to act
-     * on the
-     * booking or whole series
+     * start time as a unix epoch in seconds) as returned in the booking `instance` field.
+     * Omit to act on the booking or whole series
      */
     instance: /* @__PURE__ */ nullable(/* @__PURE__ */ integer())
   }, ["id"]),
@@ -9511,10 +9466,8 @@ var SHOW_INSTANCE = /* @__PURE__ */ operation({
     id: /* @__PURE__ */ integer(),
     /**
      * the occurrence of a recurring booking to act on, the instance id (the occurrence
-     * start time
-     * as a unix epoch in seconds) as returned in the booking `instance` field. Omit to act
-     * on the
-     * booking or whole series
+     * start time as a unix epoch in seconds) as returned in the booking `instance` field.
+     * Omit to act on the booking or whole series
      */
     instance: /* @__PURE__ */ nullable(/* @__PURE__ */ integer())
   }, ["id", "instance"]),
@@ -9533,16 +9486,13 @@ var UPDATE = /* @__PURE__ */ operation({
     id: /* @__PURE__ */ integer(),
     /**
      * the maximum number of concurrent bookings of this type the user may hold in the
-     * booking's
-     * zones, used instead of the tenant's configured booking limit
+     * booking's zones, used instead of the tenant's configured booking limit
      */
     limit_override: /* @__PURE__ */ nullable(/* @__PURE__ */ integer("Int32")),
     /**
      * the occurrence of a recurring booking to act on, the instance id (the occurrence
-     * start time
-     * as a unix epoch in seconds) as returned in the booking `instance` field. Omit to act
-     * on the
-     * booking or whole series
+     * start time as a unix epoch in seconds) as returned in the booking `instance` field.
+     * Omit to act on the booking or whole series
      */
     instance: /* @__PURE__ */ nullable(/* @__PURE__ */ integer())
   }, ["id"]),
@@ -9565,10 +9515,8 @@ var UPDATE_INDUCTION = /* @__PURE__ */ operation({
     utm_source: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * the occurrence of a recurring booking to act on, the instance id (the occurrence
-     * start time
-     * as a unix epoch in seconds) as returned in the booking `instance` field. Omit to act
-     * on the
-     * booking or whole series
+     * start time as a unix epoch in seconds) as returned in the booking `instance` field.
+     * Omit to act on the booking or whole series
      */
     instance: /* @__PURE__ */ nullable(/* @__PURE__ */ integer())
   }, ["id", "induction"]),
@@ -9587,10 +9535,8 @@ var UPDATE_INDUCTION_INSTANCE = /* @__PURE__ */ operation({
     id: /* @__PURE__ */ integer(),
     /**
      * the occurrence of a recurring booking to act on, the instance id (the occurrence
-     * start time
-     * as a unix epoch in seconds) as returned in the booking `instance` field. Omit to act
-     * on the
-     * booking or whole series
+     * start time as a unix epoch in seconds) as returned in the booking `instance` field.
+     * Omit to act on the booking or whole series
      */
     instance: /* @__PURE__ */ nullable(/* @__PURE__ */ integer()),
     /** the induction status: tentative, accepted or declined */
@@ -9613,16 +9559,13 @@ var UPDATE_INSTANCE = /* @__PURE__ */ operation({
     id: /* @__PURE__ */ integer(),
     /**
      * the occurrence of a recurring booking to act on, the instance id (the occurrence
-     * start time
-     * as a unix epoch in seconds) as returned in the booking `instance` field. Omit to act
-     * on the
-     * booking or whole series
+     * start time as a unix epoch in seconds) as returned in the booking `instance` field.
+     * Omit to act on the booking or whole series
      */
     instance: /* @__PURE__ */ nullable(/* @__PURE__ */ integer()),
     /**
      * the maximum number of concurrent bookings of this type the user may hold in the
-     * booking's
-     * zones, used instead of the tenant's configured booking limit
+     * booking's zones, used instead of the tenant's configured booking limit
      */
     limit_override: /* @__PURE__ */ nullable(/* @__PURE__ */ integer("Int32"))
   }, ["id", "instance"]),
@@ -9645,10 +9588,8 @@ var UPDATE_STATE = /* @__PURE__ */ operation({
     utm_source: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * the occurrence of a recurring booking to act on, the instance id (the occurrence
-     * start time
-     * as a unix epoch in seconds) as returned in the booking `instance` field. Omit to act
-     * on the
-     * booking or whole series
+     * start time as a unix epoch in seconds) as returned in the booking `instance` field.
+     * Omit to act on the booking or whole series
      */
     instance: /* @__PURE__ */ nullable(/* @__PURE__ */ integer())
   }, ["id", "state"]),
@@ -9667,10 +9608,8 @@ var UPDATE_STATE_INSTANCE = /* @__PURE__ */ operation({
     id: /* @__PURE__ */ integer(),
     /**
      * the occurrence of a recurring booking to act on, the instance id (the occurrence
-     * start time
-     * as a unix epoch in seconds) as returned in the booking `instance` field. Omit to act
-     * on the
-     * booking or whole series
+     * start time as a unix epoch in seconds) as returned in the booking `instance` field.
+     * Omit to act on the booking or whole series
      */
     instance: /* @__PURE__ */ nullable(/* @__PURE__ */ integer()),
     /** the new user defined process state of the booking */
@@ -9705,14 +9644,12 @@ var AVAILABILITY = /* @__PURE__ */ operation({
     period_end: /* @__PURE__ */ integer(),
     /**
      * a comma separated list of calendar ids (email addresses) to include; for room
-     * resource
-     * calendars prefer `system_ids`
+     * resource calendars prefer `system_ids`
      */
     calendars: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * a comma separated list of zone ids (buildings or levels); all rooms (systems with a
-     * calendar
-     * email) in any of these zones are checked
+     * calendar email) in any of these zones are checked
      */
     zone_ids: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /** a comma separated list of room system ids to check */
@@ -9764,14 +9701,12 @@ var FREE_BUSY = /* @__PURE__ */ operation({
     period_end: /* @__PURE__ */ integer(),
     /**
      * a comma separated list of calendar ids (email addresses) to include; for room
-     * resource
-     * calendars prefer `system_ids`
+     * resource calendars prefer `system_ids`
      */
     calendars: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * a comma separated list of zone ids (buildings or levels); all rooms (systems with a
-     * calendar
-     * email) in any of these zones are checked
+     * calendar email) in any of these zones are checked
      */
     zone_ids: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /** a comma separated list of room system ids to check */
@@ -9849,8 +9784,7 @@ var ADD_ATTENDEE2 = /* @__PURE__ */ operation({
     calendar: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * (office365 only) when true, existing attendees are also emailed about the change,
-     * otherwise
-     * only the new attendee is notified
+     * otherwise only the new attendee is notified
      */
     notify_existing_attendees: /* @__PURE__ */ boolean()
   }, ["id"]),
@@ -9944,8 +9878,7 @@ var CLASHING_ASSETS2 = /* @__PURE__ */ operation({
   params: /* @__PURE__ */ parameters({
     /**
      * return the system if it is available instead of clashes, requires `system_id` on the
-     * event,
-     * defaults to false
+     * event, defaults to false
      */
     return_available: /* @__PURE__ */ boolean(),
     /**
@@ -9987,8 +9920,7 @@ var DECLINE = /* @__PURE__ */ operation({
     system_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * calendar the event is on, defaults to the current user's calendar; the user needs
-     * write
-     * access to it
+     * write access to it
      */
     calendar: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /** set to `false` to prevent attendees being notified, defaults to true */
@@ -10039,8 +9971,7 @@ var DESTROY2 = /* @__PURE__ */ operation({
     system_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * calendar the event is on, defaults to the current user's calendar; the user needs
-     * write
-     * access to it
+     * write access to it
      */
     calendar: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /** set to `false` to prevent attendees being notified, defaults to true */
@@ -10165,8 +10096,7 @@ var GUEST_CHECKIN2 = /* @__PURE__ */ operation({
     system_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * calendar to look the event up on, defaults to the room's resource calendar; the user
-     * needs
-     * write access to it
+     * needs write access to it
      */
     calendar: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /** `true` to check in (default), `false` to check out */
@@ -10281,8 +10211,7 @@ var PATCH_METADATA = /* @__PURE__ */ operation({
     system_id: /* @__PURE__ */ string(),
     /**
      * calendar to look the event up on when metadata doesn't exist yet, defaults to the
-     * room's
-     * resource calendar
+     * room's resource calendar
      */
     calendar: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /** the event's ical uid, an alternative lookup for when the event id doesn't match */
@@ -10324,8 +10253,7 @@ var QUERY3 = /* @__PURE__ */ operation({
     zone_ids: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * comma separated list of room (system) ids, events are listed from each room's
-     * resource
-     * calendar
+     * resource calendar
      */
     system_ids: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /** include cancelled events, defaults to false */
@@ -10334,16 +10262,13 @@ var QUERY3 = /* @__PURE__ */ operation({
     ical_uid: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * optional advanced search filter in Microsoft Graph (Azure AD) OData filter syntax,
-     * passed to
-     * the calendar provider
+     * passed to the calendar provider
      */
     filter: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * how to respond to calendar errors: `notify` (default) returns 206 with
-     * X-Calendar-Errors
-     * headers, `limit` returns 429 if any calendar was rate limited, `all` returns 500 on
-     * any
-     * calendar error
+     * X-Calendar-Errors headers, `limit` returns 429 if any calendar was rate limited,
+     * `all` returns 500 on any calendar error
      */
     strict: EventsStrict
   }, ["period_start", "period_end"]),
@@ -10382,8 +10307,7 @@ var REPLACE_METADATA = /* @__PURE__ */ operation({
     system_id: /* @__PURE__ */ string(),
     /**
      * calendar to look the event up on when metadata doesn't exist yet, defaults to the
-     * room's
-     * resource calendar
+     * room's resource calendar
      */
     calendar: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /** the event's ical uid, an alternative lookup for when the event id doesn't match */
@@ -10432,22 +10356,19 @@ var UPDATE2 = /* @__PURE__ */ operation({
     id: /* @__PURE__ */ string(),
     /**
      * the room (system) id the event is currently booked in, its resource calendar is
-     * searched when
-     * `calendar` isn't provided and its metadata is updated
+     * searched when `calendar` isn't provided and its metadata is updated
      */
     system_id: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * the calendar the event id belongs to, defaults to the current user's calendar; the
-     * user needs
-     * write access to it
+     * user needs write access to it
      */
     calendar: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * (office365 only) set to false when the only change is adding attendees, so that
-     * existing
-     * attendees aren't notified by email. Warning: while false, only the attendee changes
-     * are
-     * propagated to the provider - any other edits in the request body are ignored
+     * existing attendees aren't notified by email. Warning: while false, only the attendee
+     * changes are propagated to the provider - any other edits in the request body are
+     * ignored
      */
     notify_existing_attendees: /* @__PURE__ */ boolean()
   }, ["id"]),
@@ -10561,10 +10482,8 @@ var QUERY4 = /* @__PURE__ */ operation({
     q: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
      * An optional advanced search filter using Azure AD filter syntax. Provides more control
-     * over
-     * the search criteria and takes precedence over the 'q' parameter. Supports both Azure AD
-     * and
-     * Google providers.
+     * over the search criteria and takes precedence over the 'q' parameter. Supports both Azure
+     * AD and Google providers.
      */
     filter: /* @__PURE__ */ nullable(/* @__PURE__ */ string()),
     /**
@@ -11332,7 +11251,7 @@ function fit(node, value, depth) {
 function fitEntries(keys, value, nodeFor, depth) {
   const output2 = {};
   for (const key of keys) {
-    if (!Object.hasOwn(value, key))
+    if (!Object.prototype.hasOwnProperty.call(value, key))
       continue;
     const item = fit(nodeFor(key), value[key], depth + 1);
     if (item !== SKIP)
@@ -14406,7 +14325,7 @@ var PaymentsService = class _PaymentsService {
       resume: (id, options) => this._resume(id, options),
       cancel: (id) => this.call("cancel_payment", id)
     };
-    const { PaymentCheckoutModalComponent } = await import("./payment-checkout-modal.component-RQP7TBVK.js");
+    const { PaymentCheckoutModalComponent } = await import("./payment-checkout-modal.component-GKU2UP2R.js");
     const ref = this._dialog.open(PaymentCheckoutModalComponent, { data, disableClose: true });
     const payment = await new Promise((resolve) => ref.closed.subscribe((result) => resolve(result)));
     return payment ? { status: "paid", payment } : { status: "cancelled" };
@@ -25956,5 +25875,5 @@ var CalendarPaneComponent = class _CalendarPaneComponent {
 export {
   CalendarPaneComponent
 };
-//# debugId=88badb92-9301-5778-b7de-03ef196f1295
-//# sourceMappingURL=calendar-pane.component-VAUCNPW2.js.map
+//# debugId=d0c8019f-3d60-599c-a747-facabe0452c1
+//# sourceMappingURL=calendar-pane.component-KYT65SDK.js.map

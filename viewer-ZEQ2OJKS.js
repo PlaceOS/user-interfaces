@@ -34849,7 +34849,7 @@ var Map3DViewer = class {
     this._debug_count_start = 0;
     this.container = el;
     this._load = options.load;
-    this.container.innerHTML = "";
+    this.container.replaceChildren();
     this.container.style.overflow = "hidden";
     this.container.style.touchAction = "none";
     this._renderer = new WebGLRenderer({
@@ -35548,7 +35548,7 @@ ${shader.fragmentShader.replace("#include <color_fragment>", `diffuseColor.rgb =
     this._renderer.dispose();
     this._renderer.forceContextLoss();
     this.map_image = null;
-    this.container.innerHTML = "";
+    this.container.replaceChildren();
   }
   /** Animate how flat the map is to an amount, from where it is now. */
   _moveFlat(to) {
@@ -37097,5 +37097,5 @@ export {
   turnAbout,
   turnTarget
 };
-//# debugId=d27ba36c-f71c-58bd-856c-a05a2b91f520
-//# sourceMappingURL=viewer-DMCWFVQ3.js.map
+//# debugId=2acbabda-56bb-5762-828c-6a3d48ab4a06
+//# sourceMappingURL=viewer-ZEQ2OJKS.js.map
