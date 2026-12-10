@@ -346,6 +346,37 @@ describe('StoreService', () => {
         ).resolves.toBeNull();
     });
 
+    it('applies a server floorplan without its local fields, keeping local objects when it has none', async () => {
+        const floorplan = await store.addFloorplan(
+            'project-1',
+            'Local Level',
+            0,
+            'level-1',
+        );
+        await store.createObject(floorplan.id, { label: 'Local Desk' });
+
+        const applied = await store.applyServerFloorplan(floorplan.id, {
+            id: 'other-floorplan',
+            project_id: 'other-project',
+            level_zone_id: 'level-9',
+            floor_name: 'Server Level',
+        });
+
+        expect(applied).toMatchObject({
+            id: floorplan.id,
+            project_id: 'project-1',
+            level_zone_id: 'level-1',
+            floor_name: 'Server Level',
+        });
+        await expect(store.getFloorplan(floorplan.id)).resolves.toMatchObject({
+            project_id: 'project-1',
+            floor_name: 'Server Level',
+        });
+        await expect(store.listObjects(floorplan.id)).resolves.toEqual([
+            expect.objectContaining({ label: 'Local Desk' }),
+        ]);
+    });
+
     it("finds a level's floorplan, adding its building's floors once even while another sync runs", async () => {
         const zone = (id: string, name: string) => ({
             id,
@@ -471,6 +502,28 @@ describe('StoreService', () => {
 
         await store.updateFloorplan(floorplan.id, { background_color: '#fff' });
         expect(store.server_save_error()).toBe('');
+    });
+
+    it('replaces the objects of a floor with a level SVG, and keeps them when the file is not an SVG', async () => {
+        const floorplan = await store.addFloorplan('project-1', 'Level 1');
+        await store.createObject(floorplan.id, { label: 'Old Desk' });
+
+        await expect(
+            store.importLevelSvg(
+                floorplan.id,
+                '<html><body>Sign in</body></html>',
+            ),
+        ).rejects.toThrow('not a valid SVG');
+        await expect(store.listObjects(floorplan.id)).resolves.toEqual([
+            expect.objectContaining({ label: 'Old Desk' }),
+        ]);
+
+        await store.importLevelSvg(
+            floorplan.id,
+            '<svg viewBox="0 0 10 10"><rect id="room-1" width="5" height="5"/></svg>',
+        );
+        const objects = await store.listObjects(floorplan.id);
+        expect(objects.map((object) => object.svg_id)).toEqual(['room-1']);
     });
 
     it('imports a level SVG into an existing local floorplan', async () => {
