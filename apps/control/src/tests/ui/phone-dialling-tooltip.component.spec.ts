@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockComponent } from 'ng-mocks';
 
+import { clearToasts, toasts } from '@placeos/common';
 import { FormFieldComponent, IconComponent } from '@placeos/components';
 import {
     startTestPlaceClient,
@@ -56,6 +57,14 @@ describe('PhoneDiallingTooltipComponent', () => {
         expect(execute).toHaveBeenCalledWith('qsc_dial_hangup', []);
         await spectator.component.clear();
         expect(execute).toHaveBeenCalledWith('qsc_dial_pad_clear', []);
+    });
+
+    it('should show an error and not reject when a dial command fails', async () => {
+        clearToasts();
+        execute.mockRejectedValue(new Error('offline'));
+        await expect(spectator.component.handleInput('5')).resolves.toBe(false);
+        await expect(spectator.component.dialPhone()).resolves.toBe(false);
+        expect(toasts().filter((_) => _.type === 'error')).toHaveLength(2);
     });
 
     it('should show the dial button when the phone is idle', () => {
