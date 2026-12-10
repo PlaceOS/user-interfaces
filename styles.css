@@ -1202,6 +1202,9 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .h-\[17\.25rem\] {
   height: 17.25rem;
 }
+#placeos .h-\[30px\] {
+  height: 30px;
+}
 #placeos .h-\[60vh\] {
   height: 60vh;
 }
@@ -1552,6 +1555,9 @@ input:where([type=button], [type=reset], [type=submit]),
 }
 #placeos .w-\[28rem\] {
   width: 28rem;
+}
+#placeos .w-\[30px\] {
+  width: 30px;
 }
 #placeos .w-\[32rem\] {
   width: 32rem;
@@ -2207,6 +2213,9 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .rounded-\[0\.75em\] {
   border-radius: 0.75em;
 }
+#placeos .rounded-\[1px\] {
+  border-radius: 1px;
+}
 #placeos .rounded-full {
   border-radius: calc(infinity * 1px);
 }
@@ -2388,6 +2397,14 @@ input:where([type=button], [type=reset], [type=submit]),
 @supports (color: color-mix(in lab, red, red)) {
   #placeos .border-base-content\/10 {
     border-color: color-mix(in oklab, var(--base-content) 10%, transparent);
+  }
+}
+#placeos .border-base-content\/50 {
+  border-color: var(--base-content);
+}
+@supports (color: color-mix(in lab, red, red)) {
+  #placeos .border-base-content\/50 {
+    border-color: color-mix(in oklab, var(--base-content) 50%, transparent);
   }
 }
 #placeos .border-base-content\/\[0\.06\] {
@@ -2603,6 +2620,17 @@ input:where([type=button], [type=reset], [type=submit]),
 }
 #placeos .bg-black\/80 {
   background-color: color-mix(in oklab, #000000 80%, transparent);
+}
+#placeos .bg-current {
+  background-color: currentcolor;
+}
+#placeos .bg-current\/10 {
+  background-color: currentcolor;
+}
+@supports (color: color-mix(in lab, red, red)) {
+  #placeos .bg-current\/10 {
+    background-color: color-mix(in oklab, currentcolor 10%, transparent);
+  }
 }
 #placeos .bg-error {
   background-color: var(--error);
@@ -3078,6 +3106,9 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .text-right {
   text-align: right;
 }
+#placeos .align-top {
+  vertical-align: top;
+}
 #placeos .font-mono {
   font-family: var(--font-mono);
 }
@@ -3423,6 +3454,9 @@ input:where([type=button], [type=reset], [type=submit]),
 }
 #placeos .opacity-30 {
   opacity: 30%;
+}
+#placeos .opacity-35 {
+  opacity: 35%;
 }
 #placeos .opacity-40 {
   opacity: 40%;
