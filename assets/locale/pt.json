@@ -2598,7 +2598,17 @@
             "CAMERA_PRESET_DELETE": "Excluir predefinição {{ name }}",
             "ACTIONS": "Controles da sala",
             "OUTPUT_ON": "Ecrã ligado",
-            "OUTPUT_OFF": "Ecrã desligado"
+            "OUTPUT_OFF": "Ecrã desligado",
+            "VIDEO_WALLS": "Videowalls",
+            "VIDEO_WALL_NUMBER": "Videowall {{ number }}",
+            "VIDEO_WALL_LAYOUTS": "Esquemas",
+            "VIDEO_WALL_EMPTY": "Sem videowalls",
+            "VIDEO_WALL_HINT": "Escolha uma fonte e toque numa janela do videowall.",
+            "VIDEO_WALL_TAP": "Toque para partilhar",
+            "VIDEO_WALL_STANDARD": "Modo padrão",
+            "VIDEO_WALL_CALL": "Videochamada",
+            "VIDEO_WALL_CLEAR": "Limpar videowall",
+            "VIDEO_WALL_AUDIO": "Reproduzir áudio de {{ name }}"
         },
         "SIGNAGE": {
             "BOOTSTRAP_TITLE": "Configuração do Painel de Controle",
