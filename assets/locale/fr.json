@@ -3865,6 +3865,7 @@
         "SEARCH_VIDEO_WALLS": "Rechercher des murs vidéo",
         "VIDEO_WALL_EMPTY": "Aucun mur vidéo trouvé",
         "VIDEO_WALL_DISPLAY_COUNT": "{{ count }} écrans",
+        "ZONE_VIDEO_WALL_LABEL": "Mur vidéo, {{ count }} écrans",
         "VIDEO_WALL_PICK_POSITION": "Sélectionnez la position de cet écran dans le mur",
         "VIDEO_WALL_POSITION": "Position {{ position }} sur {{ count }}",
         "VIDEO_WALL_POSITION_INVALID": "Sélectionnez une position. Ce mur compte {{ count }} écrans.",

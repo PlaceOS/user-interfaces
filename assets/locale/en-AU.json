@@ -935,6 +935,7 @@
         "SEARCH_VIDEO_WALLS": "Search video walls",
         "VIDEO_WALL_EMPTY": "No video walls found",
         "VIDEO_WALL_DISPLAY_COUNT": "{{ count }} displays",
+        "ZONE_VIDEO_WALL_LABEL": "Video wall, {{ count }} displays",
         "VIDEO_WALL_PICK_POSITION": "Select the position of this display in the wall",
         "VIDEO_WALL_POSITION": "Position {{ position }} of {{ count }}",
         "VIDEO_WALL_POSITION_INVALID": "Select a position. This wall has {{ count }} displays.",
