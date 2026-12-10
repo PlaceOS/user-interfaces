@@ -466,6 +466,9 @@ export class AppTimetableComponent extends AsyncHandler implements OnInit {
             return;
         }
         this.goToPage((this.current_page() + 1) % this.page_count());
+        // Use the clock of the check above. On e-ink panels `date` is rounded
+        // down to the minute, so `Date.now()` would delay the next page a minute.
+        this._page_changed = this.date();
     }
 
     /** Scroll the current time into view after the delay, then repeat */
