@@ -35,7 +35,7 @@ import {
   token,
   waitForCurrentUser,
   waitForOnline
-} from "./chunk-RAIA6JDR.js";
+} from "./chunk-CIWRROB4.js";
 import {
   CallFailed,
   LocaleService,
@@ -56,7 +56,7 @@ import {
   unique,
   withTimeout,
   zones_exports
-} from "./chunk-Q7KVNSVN.js";
+} from "./chunk-WIO6GGRH.js";
 import {
   notifyError,
   notifyInfo,
@@ -3021,8 +3021,7 @@ var PlaceOS_Service = class _PlaceOS_Service extends AsyncHandler {
     try {
       await withTimeout(waitForCurrentUser(), 3e4, "Current user loading timed out.");
     } catch (error) {
-      this._error_handler.handleError(error);
-      this.onInitError();
+      this.onInitError(error);
       return;
     }
     clearNativePkceVerifier();
@@ -3043,7 +3042,21 @@ var PlaceOS_Service = class _PlaceOS_Service extends AsyncHandler {
     }
     markInitialisationComplete();
   }
-  onInitError() {
+  /**
+   * Report that the current user did not load, then restart startup. A
+   * failed sign in is logged, not reported.
+   */
+  onInitError(error) {
+    const status = placeSession()?.status();
+    if (status?.kind === "redirecting") {
+      log("APP", "User wait ended while the login page loads.");
+      return;
+    }
+    if (status?.kind === "signed_out" && status.error) {
+      log("APP", `User wait ended after sign in failed: ${status.error.kind}`, void 0, "warn", true);
+    } else {
+      this._error_handler.handleError(error);
+    }
     if (isMock() || currentUser()?.is_logged_in)
       return;
     if (isNativeApp() && getNativeApiKey()) {
@@ -3179,6 +3192,7 @@ var ZONE_LOAD_TIMEOUT = 30 * 1e3;
 var GEOLOCATION_TIMEOUT = 10 * 1e3;
 var METADATA_CACHE_PREFIX = `${ORG_CACHE_PREFIX}.metadata`;
 var MAX_CACHE_AGE = 7 * 24 * 60 * 60 * 1e3;
+var ALL_BUILDINGS_LIMIT = 2500;
 function cachedAuthority() {
   const auth = authority();
   if (auth?.id) {
@@ -3968,10 +3982,21 @@ var OrganisationService = class _OrganisationService {
     await this._loadAllBuildings();
     return this.buildings.find((bld) => bld.id === id) || null;
   }
-  /** Load the buildings for every region into the building list */
+  /**
+   * Load the buildings for every region into the building list. One zone
+   * query gets the buildings of all regions, so the request count does not
+   * grow with the number of regions.
+   */
   async _loadAllBuildings() {
-    const lists = await Promise.all(this.regions.map((region) => this.loadBuildings(region.id)));
-    this._building_list.set(unique([...this._building_list(), ...lists.flat()], "id"));
+    const region_ids = this.regions.map((region) => region.id);
+    if (!region_ids.length)
+      return;
+    const buildings = (await this._queryZones({
+      tags: ["building"],
+      parent_id: region_ids,
+      limit: ALL_BUILDINGS_LIMIT
+    })).map((zone) => new Building(zone));
+    this._building_list.set(unique([...this._building_list(), ...buildings], "id"));
   }
   async _setDefaultBuilding() {
     log3("No building set yet, applying defaults...");
@@ -4256,5 +4281,5 @@ export {
   OrganisationService,
   toQueryString
 };
-//# debugId=61ed8508-b102-599a-b574-e63ca526dda6
-//# sourceMappingURL=chunk-2SQR5UBX.js.map
+//# debugId=13ed2653-82d0-5685-b263-bd61f1888696
+//# sourceMappingURL=chunk-D3UN7BYR.js.map

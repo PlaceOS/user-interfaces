@@ -2,15 +2,15 @@ import {
   REMOTE_SETUP_MOCK_SYSTEM,
   REMOTE_SETUP_MODULE,
   remoteSetupCommandBinding
-} from "./chunk-TSBO6UXX.js";
+} from "./chunk-MOGKKCW2.js";
 import {
   AnnounceDirective
-} from "./chunk-F6LUCGIY.js";
+} from "./chunk-PA2ABAQT.js";
 import "./chunk-ABFBCTYQ.js";
 import "./chunk-JFWCPKNL.js";
 import {
   TranslatePipe
-} from "./chunk-UZW5PKLA.js";
+} from "./chunk-WICJIOWV.js";
 import {
   LazySentryErrorHandler,
   MAX_REMOTE_DEBUG_COMMANDS,
@@ -34,7 +34,7 @@ import {
   serviceWorkerUpdate,
   setMocks,
   toQueryString
-} from "./chunk-2SQR5UBX.js";
+} from "./chunk-D3UN7BYR.js";
 import {
   AsyncHandler,
   GroupPermission,
@@ -51,7 +51,7 @@ import {
   user_groups_failed,
   user_groups_loaded,
   waitForOnline
-} from "./chunk-RAIA6JDR.js";
+} from "./chunk-CIWRROB4.js";
 import {
   addDays,
   addMinutes,
@@ -71,7 +71,7 @@ import {
   timePeriodsIntersect,
   toDate,
   unique
-} from "./chunk-Q7KVNSVN.js";
+} from "./chunk-WIO6GGRH.js";
 import {
   toasts
 } from "./chunk-GZGP5CLI.js";
@@ -1296,7 +1296,7 @@ function provideControls() {
         if (!toasts().length)
           return;
         watcher.destroy();
-        import("./toast-outlet-YSWXGTGH.js").then(({ attachToastOutlet }) => attachToastOutlet(injector), (error) => console.error("Failed to load the toasts", error));
+        import("./toast-outlet-MJCNH6OI.js").then(({ attachToastOutlet }) => attachToastOutlet(injector), (error) => console.error("Failed to load the toasts", error));
       }, __spreadProps(__spreadValues({}, ngDevMode ? { debugName: "watcher" } : (
         /* istanbul ignore next */
         {}
@@ -6556,6 +6556,27 @@ function signageDisplay(display_id) {
     plugins: MOCK_PLUGINS
   };
 }
+var MOCK_VIDEO_WALL_ID = "zone-video-wall-foyer";
+function addMockVideoWall() {
+  if (!MOCK_ZONES.some((zone) => zone.id === MOCK_VIDEO_WALL_ID)) {
+    MOCK_ZONES.push({
+      id: MOCK_VIDEO_WALL_ID,
+      tags: ["signage"],
+      name: "Foyer Video Wall",
+      display_name: "Foyer Video Wall",
+      description: "Six displays in the main foyer",
+      parent_id: MOCK_BUILDINGS[0]?.id || "",
+      sign_layout: "111\n111"
+    });
+  }
+  MOCK_SPACES.slice(0, 3).forEach((space, index) => {
+    const display = space;
+    if (display.sign_sync_zone_id !== void 0)
+      return;
+    display.sign_sync_zone_id = MOCK_VIDEO_WALL_ID;
+    display.sign_sync_index = index;
+  });
+}
 function registerMockSignage() {
   persist("signage-media", MOCK_MEDIA);
   persist("signage-playlists", MOCK_PLAYLISTS);
@@ -6585,6 +6606,7 @@ function registerMockSignage() {
       });
     }
   });
+  addMockVideoWall();
   registerMockEndpoint2({
     path: "/api/engine/v2/groups/current",
     method: "GET",
@@ -8119,7 +8141,7 @@ var RemoteDebugModule = class {
     for (const view of seed) {
       this[remoteDebugLogsBinding(view.device.id)] = view;
       this.devices[view.device.id] = __spreadProps(__spreadValues({}, view.device), {
-        last_seen: view.entries.at(-1)?.timestamp ?? 0
+        last_seen: view.entries[view.entries.length - 1]?.timestamp ?? 0
       });
     }
   }
@@ -10210,7 +10232,8 @@ function registerMockSystems() {
     method: "GET",
     page_size: MOCK_PAGE_SIZE,
     callback: (request) => {
-      const systems = request.query_params?.zone_id ? MOCK_SPACES.filter((_) => _.zones.includes(request.query_params.zone_id)) : MOCK_SPACES;
+      const search = `${request.query_params?.q || ""}`.toLowerCase();
+      const systems = MOCK_SPACES.filter((space) => (!request.query_params?.zone_id || space.zones.includes(request.query_params.zone_id)) && (!search || `${space.display_name || ""} ${space.name}`.toLowerCase().includes(search)));
       if (request.query_params?.signage) {
         return systems.map((space) => __spreadProps(__spreadValues({}, space), {
           signage: true,
@@ -10279,23 +10302,33 @@ function registerMockSystems() {
       ]));
     }
   });
+  const systemModules = (system_id) => {
+    const system = mockSystem(system_id);
+    if (!system)
+      return [];
+    const space = MOCK_SPACES.find((_) => _.id === system_id);
+    return Object.entries(system).filter(([, modules]) => Array.isArray(modules)).flatMap(([name, modules]) => modules.map((_, index) => ({
+      id: `mod-${system_id}-${name}-${index + 1}`,
+      name,
+      custom_name: "",
+      control_system_id: system_id,
+      control_system: { name: space?.name || "", zone_data: [] },
+      running: true,
+      connected: true
+    })));
+  };
   registerMockEndpoint2({
     path: "/api/engine/v2/modules",
     method: "GET",
     page_size: MOCK_PAGE_SIZE,
     callback: (request) => {
       const system_id = request.query_params?.control_system_id;
-      const system = system_id ? mockSystem(system_id) : null;
-      if (!system)
+      if (system_id)
+        return systemModules(system_id);
+      const search = `${request.query_params?.q || ""}`.toLowerCase();
+      if (!search)
         return [];
-      return Object.entries(system).filter(([, modules]) => Array.isArray(modules)).flatMap(([name, modules]) => modules.map((_, index) => ({
-        id: `mod-${system_id}-${name}-${index + 1}`,
-        name,
-        custom_name: "",
-        control_system_id: system_id,
-        running: true,
-        connected: true
-      })));
+      return MOCK_SPACES.flatMap((space) => systemModules(space.id)).filter((mod) => mod.name.toLowerCase().includes(search));
     }
   });
 }
@@ -10578,8 +10611,13 @@ function registerMockZones() {
       if (tag_list.length) {
         zones = zones.filter((zone) => tag_list.some((tag) => zone.tags.includes(tag)));
       }
-      if (request.query_params?.parent_id) {
-        zones = zones.filter((zone) => zone.parent_id === request.query_params.parent_id);
+      const parent_ids = `${request.query_params?.parent_id || ""}`.split(",").filter(Boolean);
+      if (parent_ids.length) {
+        zones = zones.filter((zone) => parent_ids.includes(zone.parent_id));
+      }
+      const video_wall = request.query_params?.video_wall;
+      if (video_wall === "true" || video_wall === "false") {
+        zones = zones.filter((zone) => !!`${zone.sign_layout || ""}`.trim() === (video_wall === "true"));
       }
       return zones;
     }
@@ -10906,11 +10944,11 @@ function mocksInit() {
 // apps/assistant-panel/src/app/app.component.ts
 var AppComponent_Defer_5_DepsFn = () => [
   /* @ts-ignore */
-  import("./chat.component-TCUA7ZSY.js").then((m) => m.ChatComponent)
+  import("./chat.component-U7XA632W.js").then((m) => m.ChatComponent)
 ];
 var AppComponent_Defer_10_DepsFn = () => [
   /* @ts-ignore */
-  import("./settings-debug-panel-launcher.component-JOCS6XDE.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+  import("./settings-debug-panel-launcher.component-WLX6KS5H.js").then((m) => m.SettingsDebugPanelLauncherComponent)
 ];
 function AppComponent_Defer_3_Template(rf, ctx) {
   if (rf & 1) {
@@ -10974,9 +11012,9 @@ var AppComponent = class _AppComponent {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(AppComponent, () => [
     /* @ts-ignore */
-    import("./chat.component-TCUA7ZSY.js").then((m) => m.ChatComponent),
+    import("./chat.component-U7XA632W.js").then((m) => m.ChatComponent),
     /* @ts-ignore */
-    import("./settings-debug-panel-launcher.component-JOCS6XDE.js").then((m) => m.SettingsDebugPanelLauncherComponent)
+    import("./settings-debug-panel-launcher.component-WLX6KS5H.js").then((m) => m.SettingsDebugPanelLauncherComponent)
   ], (ChatComponent, SettingsDebugPanelLauncherComponent) => {
     setClassMetadata(AppComponent, [{
       type: Component,
@@ -11026,12 +11064,12 @@ var routes = [
   { path: "unauthorised", component: UnauthorisedComponent },
   {
     path: "bootstrap",
-    loadComponent: () => import("./bootstrap.component-XIPQU7GS.js").then((m) => m.BootstrapComponent),
+    loadComponent: () => import("./bootstrap.component-5BL4QDAY.js").then((m) => m.BootstrapComponent),
     canActivate: [AuthorisedUserGuard]
   },
   {
     path: "panel/:system_id",
-    loadComponent: () => import("./panel-view.component-HOKC4627.js").then((m) => m.PanelViewComponent),
+    loadComponent: () => import("./panel-view.component-LSBXQ763.js").then((m) => m.PanelViewComponent),
     canActivate: [AuthorisedUserGuard]
   },
   { path: "**", redirectTo: "bootstrap" }
@@ -11060,5 +11098,5 @@ if (environment.production) {
 }
 console.log("Production:", !!environment.production);
 bootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err));
-//# debugId=89e3c3f1-d41f-5582-9b1e-2833ecb9129c
+//# debugId=0ccb0790-a36f-5aea-9b6a-6c2e5811fbdf
 //# sourceMappingURL=main.js.map

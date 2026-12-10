@@ -191,7 +191,8 @@ function attachToastOutlet(injector) {
   const dialog_opened = injector.get(Dialog).afterOpened.subscribe(raise);
   let last_id = -1;
   const watcher = effect(() => {
-    const newest = toasts().at(-1);
+    const list = toasts();
+    const newest = list[list.length - 1];
     if (!newest || newest.id <= last_id)
       return;
     last_id = newest.id;
@@ -214,5 +215,5 @@ export {
   ToastStackComponent,
   attachToastOutlet
 };
-//# debugId=4562168b-bf23-58c8-b06a-f4bab07ffea7
-//# sourceMappingURL=toast-outlet-YSWXGTGH.js.map
+//# debugId=86d067ec-7ba2-52bb-bf7d-2b8edb151e62
+//# sourceMappingURL=toast-outlet-MJCNH6OI.js.map

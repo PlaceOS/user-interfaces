@@ -1,19 +1,19 @@
 import {
   ChatService,
   DateFromPipe
-} from "./chunk-QUH3DDF6.js";
+} from "./chunk-J4V2ADIA.js";
 import {
   TranslatePipe
-} from "./chunk-UZW5PKLA.js";
-import "./chunk-2SQR5UBX.js";
+} from "./chunk-WICJIOWV.js";
+import "./chunk-D3UN7BYR.js";
 import {
   AsyncHandler,
   SettingsService,
   User,
   current_user,
   settingSignal
-} from "./chunk-RAIA6JDR.js";
-import "./chunk-Q7KVNSVN.js";
+} from "./chunk-CIWRROB4.js";
+import "./chunk-WIO6GGRH.js";
 import "./chunk-GZGP5CLI.js";
 import "./chunk-YRZDBVH7.js";
 import {
@@ -674,4 +674,4 @@ export {
   ChatComponent
 };
 //# debugId=80f729f4-e4e0-5711-9ec0-320404fefda0
-//# sourceMappingURL=chat.component-TCUA7ZSY.js.map
+//# sourceMappingURL=chat.component-U7XA632W.js.map
