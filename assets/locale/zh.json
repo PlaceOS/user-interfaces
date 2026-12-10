@@ -2598,7 +2598,17 @@
             "CAMERA_PRESET_DELETE": "删除预设 {{ name }}",
             "ACTIONS": "房间控制",
             "OUTPUT_ON": "显示器开启",
-            "OUTPUT_OFF": "显示器关闭"
+            "OUTPUT_OFF": "显示器关闭",
+            "VIDEO_WALLS": "视频墙",
+            "VIDEO_WALL_NUMBER": "视频墙 {{ number }}",
+            "VIDEO_WALL_LAYOUTS": "布局",
+            "VIDEO_WALL_EMPTY": "没有视频墙",
+            "VIDEO_WALL_HINT": "选择一个信号源，然后点击视频墙上的窗口。",
+            "VIDEO_WALL_TAP": "点击共享",
+            "VIDEO_WALL_STANDARD": "标准模式",
+            "VIDEO_WALL_CALL": "视频通话",
+            "VIDEO_WALL_CLEAR": "清空视频墙",
+            "VIDEO_WALL_AUDIO": "播放 {{ name }} 的音频"
         },
         "SIGNAGE": {
             "BOOTSTRAP_TITLE": "控制面板设置",
