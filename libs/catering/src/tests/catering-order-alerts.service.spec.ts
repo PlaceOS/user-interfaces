@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import {
     createServiceFactory,
     SpectatorService,
@@ -92,7 +93,17 @@ describe('CateringOrderAlertsService', () => {
     });
 
     it('should remember the setting on this device', async () => {
+        expect(spectator.service.enabled()).toBe(false);
         await spectator.service.setEnabled(true);
-        expect(localStorage.getItem('PLACEOS.catering.alerts')).toBe('true');
+
+        // A new page load makes a new service, which reads the setting
+        const next = TestBed.runInInjectionContext(
+            () => new CateringOrderAlertsService(),
+        );
+        try {
+            expect(next.enabled()).toBe(true);
+        } finally {
+            next.ngOnDestroy();
+        }
     });
 });

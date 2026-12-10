@@ -227,18 +227,34 @@ describe('CateringOrdersService', () => {
         });
     });
 
-    it('should search order charge codes and notes', () => {
+    it('should search order charge codes, notes and item options', () => {
         const order = new CateringOrder({
             id: 'order-1',
             charge_code: 'CC-42',
             notes: 'Nut allergy',
-            items: [new CateringItem({ name: 'Coffee', quantity: 1 })],
+            items: [
+                new CateringItem({
+                    name: 'Coffee',
+                    quantity: 1,
+                    options: [
+                        {
+                            id: 'oat',
+                            name: 'Oat milk',
+                            group: 'Milk',
+                            multiple: false,
+                            unit_price: 0,
+                        },
+                    ],
+                }),
+            ],
         });
         setOrders([order]);
 
         spectator.service.filters = { search: 'cc-42' };
         expect(spectator.service.filtered()).toEqual([order]);
         spectator.service.filters = { search: 'allergy' };
+        expect(spectator.service.filtered()).toEqual([order]);
+        spectator.service.filters = { search: 'oat milk' };
         expect(spectator.service.filtered()).toEqual([order]);
         spectator.service.filters = { search: 'tea' };
         expect(spectator.service.filtered()).toEqual([]);

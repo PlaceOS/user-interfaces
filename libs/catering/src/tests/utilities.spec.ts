@@ -261,6 +261,21 @@ describe('catering utilities', () => {
             ).toBe(true);
         });
 
+        // The rules editor saves meeting lengths as text, e.g. "90 minutes"
+        it('should read rule values that are saved as duration text', () => {
+            const item = new CateringItem({ category: 'Drinks' });
+            const rules = [
+                { name: '*', rules: [['min_length', '90 minutes']] },
+            ] as unknown as AttachedResourceRuleset[];
+
+            expect(
+                cateringItemAvailable(item, rules, makeEvent({ duration: 89 })),
+            ).toBe(false);
+            expect(
+                cateringItemAvailable(item, rules, makeEvent({ duration: 90 })),
+            ).toBe(true);
+        });
+
         it('should require all rules in a matched ruleset to pass', () => {
             const item = new CateringItem({ category: 'Drinks' });
             const rules = [

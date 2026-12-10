@@ -101,6 +101,26 @@ describe('CateringListFieldComponent', () => {
         expect(spectator.component.orders()).toEqual([order]);
     });
 
+    // The modal returns an empty list when the user removes the last item.
+    // This covers the fallback for a result with only zero quantities.
+    it('should remove an order when the modal returns only zero quantities', () => {
+        const order = new CateringOrder({
+            id: 'order-1',
+            caterer: 'Cafe',
+            items: [
+                new CateringItem({ id: 'coffee', caterer: 'Cafe', quantity: 1 }),
+            ],
+        });
+        spectator.component.setValue([order]);
+        dialog_result = [
+            new CateringItem({ id: 'coffee', caterer: 'Cafe', quantity: 0 }),
+        ];
+
+        spectator.component.editOrder(order);
+
+        expect(spectator.component.orders()).toEqual([]);
+    });
+
     it('should show a new order after an edited order is removed', () => {
         const existing_order = new CateringOrder({
             id: 'order-1',
