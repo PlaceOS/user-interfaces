@@ -1177,6 +1177,47 @@ describe('MediaCacheService', () => {
             expect(fetch_spy).toHaveBeenCalledTimes(1);
         });
 
+        it('should try a file that did not fit again once there is room for it', async () => {
+            const body = new ReadableStream<Uint8Array>({
+                start: (controller) => {
+                    controller.enqueue(new Uint8Array(100));
+                    controller.close();
+                },
+            });
+            const fetch_spy = vi
+                .fn()
+                .mockResolvedValueOnce(
+                    streamed_response(
+                        new ReadableStream({ start: (c) => c.close() }),
+                        100,
+                    ),
+                )
+                .mockResolvedValueOnce(streamed_response(body, 100));
+            Object.defineProperty(globalThis, 'fetch', {
+                configurable: true,
+                value: fetch_spy,
+            });
+            await spectator.service.requestFilesToCache(
+                ['/huge.mp4'],
+                'display-1',
+                { max_size: 50 },
+            );
+            expect(spectator.service.cacheState().too_large).toEqual([
+                '/huge.mp4',
+            ]);
+
+            const has_failures = await spectator.service.requestFilesToCache(
+                ['/huge.mp4'],
+                'display-1',
+                { max_size: 200 },
+            );
+
+            expect(has_failures).toBe(false);
+            expect(fetch_spy).toHaveBeenCalledTimes(2);
+            expect(spectator.service.isCachedFile('/huge.mp4')).toBe(true);
+            expect(spectator.service.cacheState().too_large).toEqual([]);
+        });
+
         it('should evict files outside the playlist to make room before storing', async () => {
             Object.defineProperty(globalThis, 'fetch', {
                 configurable: true,

@@ -430,6 +430,18 @@ describe('recovery watchdog', () => {
         expect(watchdogState().recoveries_in_last_hour).toBe(1);
     });
 
+    it('should refuse a second requested recovery while one is under way', () => {
+        // The page is still on its way out from the first reload
+        reload = vi.fn();
+        start();
+
+        expect(requestRecovery('init-error')).toBe(true);
+        expect(requestRecovery('init-error')).toBe(false);
+
+        expect(reload).toHaveBeenCalledTimes(1);
+        expect(watchdogState().recoveries_in_last_hour).toBe(1);
+    });
+
     it('should hold a repeatedly requested recovery to the same limits', async () => {
         for (let attempt = 0; attempt < 6; attempt++) {
             resetWatchdog();

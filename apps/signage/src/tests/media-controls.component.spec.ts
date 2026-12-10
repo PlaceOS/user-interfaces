@@ -197,7 +197,7 @@ describe('MediaProgressBarComponent', () => {
             props: {
                 state: 'PLAYING',
                 progress: 25,
-                playback_start: 0,
+                playback_start: 1000,
                 playback_duration: 10000,
                 waiting: true,
             },

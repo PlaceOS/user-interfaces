@@ -390,12 +390,49 @@ describe('SignagePanelComponent', () => {
         });
     });
 
-    it('should always forward player events to the signage service', () => {
+    /** Show `playlist` as a takeover, and return the background and takeover players */
+    const showTakeover = (playlist: Partial<MediaPlayerItem>[]) => {
+        signage_service.override_playlist.set({ ends_at: 0, playlist });
+        spectator.detectChanges();
+        const players = spectator.queryAll(MediaPlayerComponent);
+        expect(players).toHaveLength(2);
+        return players;
+    };
+    const image = (id: string, playlist: string) =>
+        ({
+            id,
+            playlist,
+            type: 'image',
+            getURL: async () => `https://media.test/${id}.png`,
+        }) satisfies Partial<MediaPlayerItem>;
+
+    it('should end a one-shot override when the last item that can still play has played', () => {
         build_component();
-        const event = { type: 'media_count', ref_id: 'media-1' } as const;
+        const [, takeover] = showTakeover([
+            image('media-a', 'playlist-a'),
+            {
+                ...image('media-b', 'playlist-b'),
+                // Expired, so the player skips it
+                valid_until: Math.floor(Date.now() / 1000) - 60,
+            },
+        ]);
 
-        spectator.component.handlePlayerEvent(event);
+        takeover.event.emit({ type: 'playlist_through', ref_id: 'playlist-a' });
 
+        expect(signage_service.clearPlaylistOverride).toHaveBeenCalled();
+    });
+
+    it('should not end an override when the background playlist plays through', () => {
+        build_component();
+        const [background] = showTakeover([image('override-1', 'playlist-1')]);
+        const event = {
+            type: 'playlist_through',
+            ref_id: 'playlist-1',
+        } as const;
+
+        background.event.emit(event);
+
+        expect(signage_service.clearPlaylistOverride).not.toHaveBeenCalled();
         expect(signage_service.storeMetricEvent).toHaveBeenCalledWith(event);
     });
 

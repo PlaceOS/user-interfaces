@@ -5,6 +5,7 @@ import {
     notifyError,
     OrganisationService,
     PlaceOS_Service,
+    RemoteSetupService,
     requestInitReload,
     setInitReloadHandler,
     setNotifyFilter,
@@ -65,13 +66,16 @@ describe('AppComponent', () => {
         expect(spectator.query('router-outlet')).not.toBeNull();
     });
 
-    it('should register mock handlers and initialise PlaceOS on init', () => {
-        // `setMocks(...)` runs for real here (workspace-module exports
-        // cannot be intercepted under the native unit-test builder); the only
-        // externally observable effect is the PlaceOS_Service init call.
+    it('should initialise PlaceOS and offer remote setup on init', () => {
+        const remote_setup = spectator.inject(RemoteSetupService);
+        expect(remote_setup.setup_url()).toBe('');
+
         spectator.component.ngOnInit();
 
         expect(placeos_service.init).toHaveBeenCalledTimes(1);
+        expect(remote_setup.setup_url()).toContain(
+            '/signage-manager/#/remote-setup?device=',
+        );
     });
 
     describe('recovery', () => {
