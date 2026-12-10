@@ -3865,6 +3865,7 @@
         "SEARCH_VIDEO_WALLS": "البحث في جدران الفيديو",
         "VIDEO_WALL_EMPTY": "لم يتم العثور على جدران فيديو",
         "VIDEO_WALL_DISPLAY_COUNT": "{{ count }} شاشات",
+        "ZONE_VIDEO_WALL_LABEL": "جدار فيديو، {{ count }} شاشات",
         "VIDEO_WALL_PICK_POSITION": "اختر موضع هذه الشاشة في الجدار",
         "VIDEO_WALL_POSITION": "الموضع {{ position }} من {{ count }}",
         "VIDEO_WALL_POSITION_INVALID": "اختر موضعًا. يحتوي هذا الجدار على {{ count }} شاشات.",
