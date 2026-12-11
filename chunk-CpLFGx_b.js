@@ -1,1 +1,0 @@
-import{t as Wm}from"./main-MCADNBJA.js";function n(){Wm(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
