@@ -1,0 +1,1 @@
+import{t as Wm}from"./main-2D4JRHDD.js";function n(){Wm(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
