@@ -1,0 +1,12 @@
+{
+  "version": 3,
+  "sources": [
+    "apps/signage-manager/src/app/shared/range-limits.util.ts"
+  ],
+  "sourcesContent": [
+    "import {\n    LogicFn,\n    MAX,\n    MAX_NUMBER,\n    metadata,\n    MIN,\n    MIN_NUMBER,\n    PathKind,\n    SchemaPath,\n    SchemaPathRules,\n} from '@angular/forms/signals';\n\n/**\n * Set the `min` and `max` of a range input from its form schema. A template\n * cannot bind them on an input with `[formField]`. Unlike the `min()` and\n * `max()` rules, a stored value out of the range stays valid.\n * @param path Field of the range input\n * @param min Lowest value of the range\n * @param max Highest value of the range\n */\nexport function rangeLimits<K extends PathKind>(\n    path: SchemaPath<number, SchemaPathRules.Supported, K>,\n    min: LogicFn<number, number, K>,\n    max: LogicFn<number, number, K>,\n) {\n    metadata(path, MIN_NUMBER, min);\n    metadata(path, MIN, () => MIN_NUMBER);\n    metadata(path, MAX_NUMBER, max);\n    metadata(path, MAX, () => MAX_NUMBER);\n}\n"
+  ],
+  "mappings": ";;;;;;;;;AAoBM,SAAU,YACZ,MACA,KACA,KAA+B;AAE/B,WAAS,MAAM,YAAY,GAAG;AAC9B,WAAS,MAAM,KAAK,MAAM,UAAU;AACpC,WAAS,MAAM,YAAY,GAAG;AAC9B,WAAS,MAAM,KAAK,MAAM,UAAU;AACxC;",
+  "names": [],
+  "debugId": "fba9fbe1-c19d-5c31-a09b-b58d34e0fc8e"
+}
