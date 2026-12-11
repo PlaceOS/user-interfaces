@@ -1,0 +1,12 @@
+{
+  "version": 3,
+  "sources": [
+    "libs/components/src/lib/controls/overlay.ts"
+  ],
+  "sourcesContent": [
+    "import { ConnectedPosition } from '@angular/cdk/overlay';\n\n/** Least space between a floating panel or tooltip and the viewport edge */\nexport const VIEWPORT_MARGIN = 4;\n\n/** Space between a floating panel and the element that opened it */\nconst PANEL_GAP = 2;\n\n/** Positions below the trigger, then above it */\nfunction positions(align: ConnectedPosition['originX']): ConnectedPosition[] {\n    return [\n        {\n            originX: align,\n            originY: 'bottom',\n            overlayX: align,\n            overlayY: 'top',\n            offsetY: PANEL_GAP,\n        },\n        {\n            originX: align,\n            originY: 'top',\n            overlayX: align,\n            overlayY: 'bottom',\n            offsetY: -PANEL_GAP,\n        },\n    ];\n}\n\n/** Positions of a panel that a form field opens, e.g. a select or autocomplete */\nexport const PANEL_POSITIONS = positions('start');\n\n/**\n * CDK menu positions for a button trigger: below, then above, aligned to\n * the start of the trigger and then its end. Use with `[cdkMenuPosition]`.\n * It replaces the default `mat-menu` position.\n */\nexport const MENU_POSITIONS: ConnectedPosition[] = [\n    ...positions('start'),\n    ...positions('end'),\n];\n\n/** Menu positions aligned to the end of the trigger first (`xPosition=\"before\"`) */\nexport const MENU_POSITIONS_END: ConnectedPosition[] = [\n    ...positions('end'),\n    ...positions('start'),\n];\n\n/** Menu positions above the trigger first (`yPosition=\"above\"`) */\nexport const MENU_POSITIONS_ABOVE: ConnectedPosition[] = [\n    MENU_POSITIONS[1],\n    MENU_POSITIONS[0],\n    MENU_POSITIONS[3],\n    MENU_POSITIONS[2],\n];\n"
+  ],
+  "mappings": ";AAGO,IAAM,kBAAkB;AAG/B,IAAM,YAAY;AAGlB,SAAS,UAAU,OAAmC;AAClD,SAAO;IACH;MACI,SAAS;MACT,SAAS;MACT,UAAU;MACV,UAAU;MACV,SAAS;;IAEb;MACI,SAAS;MACT,SAAS;MACT,UAAU;MACV,UAAU;MACV,SAAS,CAAC;;;AAGtB;AAGO,IAAM,kBAAkB,UAAU,OAAO;AAOzC,IAAM,iBAAsC;EAC/C,GAAG,UAAU,OAAO;EACpB,GAAG,UAAU,KAAK;;AAIf,IAAM,qBAA0C;EACnD,GAAG,UAAU,KAAK;EAClB,GAAG,UAAU,OAAO;;AAIjB,IAAM,uBAA4C;EACrD,eAAe,CAAC;EAChB,eAAe,CAAC;EAChB,eAAe,CAAC;EAChB,eAAe,CAAC;;",
+  "names": [],
+  "debugId": "ee34e647-aed6-5fbc-9994-e6c5cadf12e5"
+}
