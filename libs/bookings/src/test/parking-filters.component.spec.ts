@@ -33,12 +33,14 @@ describe('ParkingFiltersComponent', () => {
         all_day: false,
     });
     const setOptions = vi.fn();
+    const setFeature = vi.fn();
     const state_mock = {
         options,
         features,
         model,
         form: { date: () => ({ disabled: () => false }) },
         setOptions,
+        setFeature,
     };
 
     const levels = [
@@ -84,6 +86,8 @@ describe('ParkingFiltersComponent', () => {
         }),
         levelsForRegion: vi.fn(() => levels),
         levelsForBuilding: vi.fn(() => levels),
+        building: null as unknown,
+        region: null as unknown,
     };
 
     const createComponent = createComponentFactory({
@@ -91,7 +95,11 @@ describe('ParkingFiltersComponent', () => {
         providers: [
             { provide: BookingFormService, useValue: state_mock },
             { provide: OrganisationService, useValue: org_mock },
-            { provide: SettingsService, useValue: createSettingsServiceMock() },
+            // A new mock for each test, so a setting does not leak to the next test
+            {
+                provide: SettingsService,
+                useFactory: () => createSettingsServiceMock(),
+            },
         ],
         declarations: [
             MockComponent(SettingsToggleComponent),
@@ -111,6 +119,8 @@ describe('ParkingFiltersComponent', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
+        org_mock.building = null;
+        org_mock.region = null;
         options.set({ zone_id: 'lvl-a', show_fav: false, features: [] });
         features.set(['EV', 'Accessible']);
         spectator = createComponent();
@@ -129,6 +139,27 @@ describe('ParkingFiltersComponent', () => {
         spectator.detectChanges();
         expect(spectator.query('app-select[name="region"]')).toExist();
         expect(spectator.query('app-select[name="building"]')).not.toExist();
+
+        spectator.triggerEventHandler(
+            'app-select[name="region"]',
+            'ngModelChange',
+            { id: 'reg-2' },
+        );
+        expect(org_mock.region).toEqual({ id: 'reg-2' });
+    });
+
+    it('should set the active building from the building selector', () => {
+        spectator.triggerEventHandler(
+            'app-select[name="building"]',
+            'ngModelChange',
+            { id: 'bld-2' },
+        );
+        expect(org_mock.building).toEqual({ id: 'bld-2' });
+    });
+
+    it('should set the feature of the checkbox that changes', () => {
+        spectator.click('input[aria-label="Accessible"]');
+        expect(setFeature).toHaveBeenCalledWith('Accessible', true);
     });
 
     it('should show the level selector by default', () => {
@@ -178,7 +209,6 @@ describe('ParkingFiltersComponent', () => {
         (settings.get as Mock).mockImplementation((key: string) => values[key]);
         expect(spectator.component.allow_all_day()).toBe(false);
     });
-
 });
 
 describe('ParkingFiltersComponent timezone', () => {

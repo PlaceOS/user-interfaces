@@ -1,5 +1,6 @@
 import { Injector, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 import { Spectator, createComponentFactory } from '@ngneat/spectator/vitest';
 import { Booking, OrganisationService, SettingsService } from '@placeos/common';
 import { createSettingsServiceMock } from '@placeos/common/tests';
@@ -32,6 +33,7 @@ describe('DeskFiltersComponent', () => {
         { id: 'd2', zone: { id: 'lvl-b' } },
     ]);
     const set_options = vi.fn((o) => options.update((v) => ({ ...v, ...o })));
+    const set_feature = vi.fn();
 
     const levels = [
         {
@@ -73,6 +75,8 @@ describe('DeskFiltersComponent', () => {
         active_region: signal({ id: 'reg-1', display_name: 'Region One' }),
         levelsForRegion: vi.fn(() => levels),
         levelsForBuilding: vi.fn(() => levels),
+        building: null as unknown,
+        region: null as unknown,
     };
 
     const createComponent = createComponentFactory({
@@ -92,11 +96,16 @@ describe('DeskFiltersComponent', () => {
                         model,
                         form,
                         setOptions: set_options,
+                        setFeature: set_feature,
                     };
                 },
             },
             { provide: OrganisationService, useValue: org_mock },
-            { provide: SettingsService, useValue: createSettingsServiceMock() },
+            // A new mock for each test, so a setting does not leak to the next test
+            {
+                provide: SettingsService,
+                useFactory: () => createSettingsServiceMock(),
+            },
         ],
         declarations: [
             MockComponent(SettingsToggleComponent),
@@ -116,6 +125,8 @@ describe('DeskFiltersComponent', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
+        org_mock.building = null;
+        org_mock.region = null;
         options.set({ zones: ['lvl-a'], show_fav: false, features: [] });
         features.set(['sit-stand', 'monitor']);
         resources.set([
@@ -177,6 +188,30 @@ describe('DeskFiltersComponent', () => {
         spectator.detectChanges();
         expect(spectator.query('app-select[name="region"]')).toExist();
         expect(spectator.query('app-select[name="building"]')).not.toExist();
+
+        spectator.triggerEventHandler(
+            'app-select[name="region"]',
+            'ngModelChange',
+            { id: 'reg-2' },
+        );
+        expect(org_mock.region).toEqual({ id: 'reg-2' });
+    });
+
+    it('should set the active building from the building selector', () => {
+        spectator.triggerEventHandler(
+            'app-select[name="building"]',
+            'ngModelChange',
+            { id: 'bld-2' },
+        );
+        expect(org_mock.building).toEqual({ id: 'bld-2' });
+    });
+
+    it('should set the feature of the toggle that changes', () => {
+        const second = spectator.debugElement.queryAll(
+            By.css('section[features] settings-toggle'),
+        )[1];
+        spectator.triggerEventHandler(second, 'ngModelChange', true);
+        expect(set_feature).toHaveBeenCalledWith('monitor', true);
     });
 
     it('should clear selected levels that are no longer valid', () => {
