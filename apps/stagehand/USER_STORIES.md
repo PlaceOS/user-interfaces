@@ -382,6 +382,7 @@ Stagehand is an AV systems monitoring and management application for facility ma
 **Acceptance Criteria:**
 
 - Request browser notification permission
+- In the iOS and Android apps, request device notification permission and show OS notifications
 - Send push notification when alert triggers
 - Include alert severity, location, and device in notification
 - Critical alerts require user interaction (stay on screen)

@@ -42,6 +42,7 @@
         "icon_background_color_dark": "#18181B",
         "splash_background_color": "#fafafa",
         "splash_background_color_dark": "#18181B",
-        "camera_usage": "Stagehand uses the camera to scan the QR code of a room."
+        "camera_usage": "Stagehand uses the camera to scan the QR code of a room.",
+        "notifications": true
     }
 }
