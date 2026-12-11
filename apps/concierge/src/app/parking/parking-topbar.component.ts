@@ -124,6 +124,20 @@ import {
                     <button
                         btn
                         ripple
+                        class="inverse w-40 space-x-2"
+                        data-testid="parking-block-bay"
+                        (click)="blockBay()"
+                    >
+                        <div class="pl-2">
+                            {{
+                                'APP.CONCIERGE.PARKING_BLOCKOUT_ADD' | translate
+                            }}
+                        </div>
+                        <icon>do_not_disturb_on</icon>
+                    </button>
+                    <button
+                        btn
+                        ripple
                         class="w-44 space-x-2"
                         data-shortcut="new"
                         (click)="newRequest()"
@@ -737,6 +751,10 @@ export class ParkingTopbarComponent extends AsyncHandler implements OnInit {
             date: date || Date.now(),
             allow_time_changes: true,
         });
+    }
+
+    public blockBay() {
+        this._state.blockBay();
     }
 
     public async newRequest() {

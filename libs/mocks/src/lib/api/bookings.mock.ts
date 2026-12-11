@@ -9,7 +9,7 @@ import { ACTIVE_USER } from './users.data';
 const ALL_BOOKINGS = [...MOCK_BOOKINGS, ...MOCK_CATERING_BOOKINGS];
 
 /** Find the booking with the given ID, or throw a 404 */
-function findBooking(id: string | number) {
+export function findBooking(id: string | number) {
     const booking = ALL_BOOKINGS.find((b) => `${b.id}` === `${id}`);
     if (!booking) {
         throw {

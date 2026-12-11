@@ -264,6 +264,7 @@ Each custom action requires an `id` (passed to the action handler when selected)
 | `parking.can_book_for_anyone`                 | boolean  | –       | Allow the parking request modal to select an external host. Defaults to `false`.                                                                                                                                                                             |
 | `parking.request_submission_notes_html`       | string   | –       | HTML content shown below the parking request form. Defaults to an empty string.                                                                                                                                                                              |
 | `parking.allow_deleting`                      | boolean  | `false` | Allow parking bookings to be deleted from parking lists.                                                                                                                                                                                                     |
+| `parking.blockout_range_max_days`             | number   | –       | Last day of a blockout in the **Block a Bay** modal, as days from today. When unset or `0`, there is no limit.                                                                                                                                               |
 | `parking.allow_all_day`                       | boolean  | –       | Allow all day parking bookings in the parking booking form. Defaults to `false`. The parking space select modal shows the all day option when this key or `bookings.allow_all_day` is `true`.                                                                |
 | `parking.show_users`                          | boolean  | –       | Show the assigned user in the parking space details on the assign space map. Defaults to `false`.                                                                                                                                                            |
 | `parking.show_status_details`                 | boolean  | –       | Show the status of the space in the parking space details on the assign space map. Defaults to `true`.                                                                                                                                                       |
@@ -288,6 +289,8 @@ Each custom action requires an `id` (passed to the action handler when selected)
 ```
 
 Each custom column requires a `field` (the booking extension data field to display). `name` or `display_name` sets the column header, and `size` sets the CSS width of the column.
+
+The **Block a Bay** modal moves the bookings that clash with a blockout to the wait list. It finds the `ParkingApproval` driver through the `parking_approval` binding of the building zone of the bay, or of the organisation zone. The binding is a system ID, or an object with `id` and an optional `mod` (the default module is `ParkingApproval`). The modal calls `move_to_waitlist(id)` for each clashing booking, or `move_to_waitlist(id, instance)` for an instance of a series. Without the binding, a blockout with clashes cannot save. Blockouts have no approval step.
 
 ## Lockers
 

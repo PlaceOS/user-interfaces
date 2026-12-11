@@ -16,6 +16,7 @@ import {
 import { createBookingsModule } from './realtime/events';
 import { createLockerLocationsModule } from './realtime/locker-locations';
 import { createMeetingPushModule } from './realtime/meeting';
+import { createParkingApprovalModule } from './realtime/parking-approval';
 import { createPaymentsModule } from './realtime/payments';
 import {
     HearingAugmentationModule,
@@ -153,6 +154,7 @@ export function createSystem(space: HashMap) {
         VidConf: [createVideoConferenceModule()],
         Payments: [createPaymentsModule(space)],
         LockerLocations: [createLockerLocationsModule()],
+        ParkingApproval: [createParkingApprovalModule()],
         Lighting: [new LightingModule()],
         HearingAugmentation: [new HearingAugmentationModule()],
         Logger: [new LoggerModule()],

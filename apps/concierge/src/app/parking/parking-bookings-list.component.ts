@@ -8,6 +8,7 @@ import {
     signal,
     TemplateRef,
 } from '@angular/core';
+import { isParkingBlockout } from '@placeos/bookings';
 import {
     AsyncHandler,
     Booking,
@@ -35,6 +36,7 @@ import {
     selectedBookings,
 } from '../ui/bulk-booking-actions';
 import { PulseOnChangeDirective } from '../ui/pulse-on-change.directive';
+import { blockoutRangeLabel } from './parking-blockout.utilities';
 import { ParkingBookingsWeekViewComponent } from './parking-bookings-week-view.component';
 import { ParkingStateService } from './parking-state.service';
 import {
@@ -201,11 +203,13 @@ interface ParkingBookingColumnTemplates {
                     <ng-container *ngTemplateOutlet="load_more" />
                 </simple-table>
                 <ng-template #payment_template let-row="row">
-                    <booking-payment
-                        class="block px-3"
-                        [payment_id]="row.extension_data?.payment_id"
-                        [reference]="{ type: 'booking', id: row.id }"
-                    ></booking-payment>
+                    @if (!row.is_blockout) {
+                        <booking-payment
+                            class="block px-3"
+                            [payment_id]="row.extension_data?.payment_id"
+                            [reference]="{ type: 'booking', id: row.id }"
+                        ></booking-payment>
+                    }
                 </ng-template>
                 <!-- Dash for a cell without a value, like the table's own empty cells -->
                 <ng-template #empty>
@@ -217,37 +221,47 @@ interface ParkingBookingColumnTemplates {
                     </span>
                 </ng-template>
                 <ng-template #date_template let-row="row">
-                    <div
-                        class="px-3 py-1 whitespace-nowrap tabular-nums"
-                        data-testid="parking-booking-time"
-                    >
-                        @if (isAllDayBooking(row)) {
-                            {{ 'COMMON.ALL_DAY' | translate }}
-                        } @else {
-                            {{
-                                row.date | date: time_format : timezone
-                            }}&ndash;{{
-                                row.date_end | date: time_format : timezone
-                            }}
-                            @if (isNextDay(row)) {
-                                <sup>+1</sup>
+                    @if (row.is_blockout) {
+                        <ng-container *ngTemplateOutlet="empty" />
+                    } @else {
+                        <div
+                            class="px-3 py-1 whitespace-nowrap tabular-nums"
+                            data-testid="parking-booking-time"
+                        >
+                            @if (isAllDayBooking(row)) {
+                                {{ 'COMMON.ALL_DAY' | translate }}
+                            } @else {
+                                {{
+                                    row.date | date: time_format : timezone
+                                }}&ndash;{{
+                                    row.date_end | date: time_format : timezone
+                                }}
+                                @if (isNextDay(row)) {
+                                    <sup>+1</sup>
+                                }
                             }
-                        }
-                    </div>
+                        </div>
+                    }
                 </ng-template>
                 <ng-template #person_template let-row="row">
-                    <ng-container
-                        *ngTemplateOutlet="
-                            person;
-                            context: {
-                                name: row.user_name,
-                                email: row.user_email,
-                            }
-                        "
-                    />
+                    @if (row.is_blockout) {
+                        <ng-container *ngTemplateOutlet="empty" />
+                    } @else {
+                        <ng-container
+                            *ngTemplateOutlet="
+                                person;
+                                context: {
+                                    name: row.user_name,
+                                    email: row.user_email,
+                                }
+                            "
+                        />
+                    }
                 </ng-template>
                 <ng-template #host_template let-row="row">
+                    <!-- A blockout is in the name of its maker, so show the maker -->
                     @if (
+                        !row.is_blockout &&
                         row.booked_by_email &&
                         row.booked_by_email === row.user_email
                     ) {
@@ -283,7 +297,22 @@ interface ParkingBookingColumnTemplates {
                     </div>
                 </ng-template>
                 <ng-template #state_template let-row="row">
-                    @if (row.deleted) {
+                    @if (row.is_blockout && !isCancelledBooking(row)) {
+                        <div
+                            class="bg-base-300 text-base-content mx-auto flex size-6 items-center justify-center rounded-sm text-lg"
+                            [appTooltip]="
+                                'APP.CONCIERGE.PARKING_BLOCKOUT' | translate
+                            "
+                            appTooltipPosition="right"
+                        >
+                            <icon
+                                [label]="
+                                    'APP.CONCIERGE.PARKING_BLOCKOUT' | translate
+                                "
+                                >do_not_disturb_on</icon
+                            >
+                        </div>
+                    } @else if (row.deleted) {
                         <div
                             class="bg-error text-error-content mx-auto flex size-6 items-center justify-center rounded-sm text-lg"
                             [appTooltip]="'COMMON.TYPE_CANCELLED' | translate"
@@ -383,7 +412,9 @@ interface ParkingBookingColumnTemplates {
                     </div>
                 </ng-template>
                 <ng-template #plate_template let-row="row">
-                    @if (row?.extension_data?.plate_number) {
+                    @if (
+                        !row.is_blockout && row?.extension_data?.plate_number
+                    ) {
                         <span
                             class="min-w-0 truncate px-3 py-1 font-mono uppercase"
                         >
@@ -428,146 +459,204 @@ interface ParkingBookingColumnTemplates {
                 </ng-template>
                 <ng-template #type_template let-row="row">
                     <div class="flex w-full justify-center px-3">
-                        <div
-                            class="bg-base-300 text-base-content inline-flex size-6 items-center justify-center rounded"
-                            [appTooltip]="vehicleTypeLabel(row) | translate"
-                            appTooltipPosition="right"
-                        >
-                            <icon
-                                class="text-lg"
-                                [label]="vehicleTypeLabel(row) | translate"
-                                >{{ vehicleTypeIcon(row) }}</icon
+                        @if (row.is_blockout) {
+                            <div
+                                class="bg-base-300 text-base-content inline-flex size-6 items-center justify-center rounded"
+                                [appTooltip]="
+                                    'APP.CONCIERGE.PARKING_BLOCKOUT' | translate
+                                "
+                                appTooltipPosition="right"
                             >
-                        </div>
+                                <icon
+                                    class="text-lg"
+                                    [label]="
+                                        'APP.CONCIERGE.PARKING_BLOCKOUT'
+                                            | translate
+                                    "
+                                    >do_not_disturb_on</icon
+                                >
+                            </div>
+                        } @else {
+                            <div
+                                class="bg-base-300 text-base-content inline-flex size-6 items-center justify-center rounded"
+                                [appTooltip]="vehicleTypeLabel(row) | translate"
+                                appTooltipPosition="right"
+                            >
+                                <icon
+                                    class="text-lg"
+                                    [label]="vehicleTypeLabel(row) | translate"
+                                    >{{ vehicleTypeIcon(row) }}</icon
+                                >
+                            </div>
+                        }
                     </div>
                 </ng-template>
                 <ng-template #status_template let-row="row">
-                    @let chip = statusChip(row);
-                    @let locked = isStatusActionDisabled(row);
-                    <div class="min-w-0 px-2">
-                        <button
-                            type="button"
-                            status-chip
-                            class="max-w-full"
-                            [style.--chip]="chip.color"
-                            [pulseOnChange]="chip.label"
-                            [cdkMenuTriggerFor]="menu"
-                            [disabled]="locked"
-                        >
-                            <span dot aria-hidden="true"></span>
-                            <span class="truncate">
-                                {{ chip.label | translate }}
+                    @if (row.is_blockout && !isCancelledBooking(row)) {
+                        <div class="min-w-0 px-2">
+                            <span
+                                status-chip
+                                class="max-w-full"
+                                style="--chip: var(--base-content)"
+                                data-testid="parking-blockout-status"
+                                [appTooltip]="row.extension_data?.reason || ''"
+                            >
+                                <span dot aria-hidden="true"></span>
+                                <span class="truncate">
+                                    {{
+                                        'APP.CONCIERGE.PARKING_BLOCKOUT_STATUS'
+                                            | translate
+                                                : { range: row.blockout_range }
+                                    }}
+                                </span>
                             </span>
-                            @if (!locked) {
-                                <icon chevron aria-hidden="true"
-                                    >expand_more</icon
-                                >
-                            }
-                        </button>
-                    </div>
-                    <ng-template #menu
-                        ><div cdkMenu>
-                            @if (isRecurringInstance(row)) {
-                                <button
-                                    cdkMenuItem
-                                    [disabled]="!canApproveBooking(row)"
-                                    (click)="approve(row)"
-                                >
-                                    <div class="flex items-center space-x-2">
-                                        <icon class="text-2xl"
-                                            >event_available</icon
+                        </div>
+                    } @else {
+                        @let chip = statusChip(row);
+                        @let locked = isStatusActionDisabled(row);
+                        <div class="min-w-0 px-2">
+                            <button
+                                type="button"
+                                status-chip
+                                class="max-w-full"
+                                [style.--chip]="chip.color"
+                                [pulseOnChange]="chip.label"
+                                [cdkMenuTriggerFor]="menu"
+                                [disabled]="locked"
+                            >
+                                <span dot aria-hidden="true"></span>
+                                <span class="truncate">
+                                    {{ chip.label | translate }}
+                                </span>
+                                @if (!locked) {
+                                    <icon chevron aria-hidden="true"
+                                        >expand_more</icon
+                                    >
+                                }
+                            </button>
+                        </div>
+                        <ng-template #menu
+                            ><div cdkMenu>
+                                @if (isRecurringInstance(row)) {
+                                    <button
+                                        cdkMenuItem
+                                        [disabled]="!canApproveBooking(row)"
+                                        (click)="approve(row)"
+                                    >
+                                        <div
+                                            class="flex items-center space-x-2"
                                         >
-                                        <div class="pr-2">
-                                            {{
-                                                'APP.CONCIERGE.PARKING_APPROVE_INSTANCE'
-                                                    | translate
-                                            }}
+                                            <icon class="text-2xl"
+                                                >event_available</icon
+                                            >
+                                            <div class="pr-2">
+                                                {{
+                                                    'APP.CONCIERGE.PARKING_APPROVE_INSTANCE'
+                                                        | translate
+                                                }}
+                                            </div>
                                         </div>
-                                    </div>
-                                </button>
-                                <button
-                                    cdkMenuItem
-                                    [disabled]="!canApproveBooking(row)"
-                                    (click)="approve(row, true)"
-                                >
-                                    <div class="flex items-center space-x-2">
-                                        <icon class="text-2xl"
-                                            >event_available</icon
+                                    </button>
+                                    <button
+                                        cdkMenuItem
+                                        [disabled]="!canApproveBooking(row)"
+                                        (click)="approve(row, true)"
+                                    >
+                                        <div
+                                            class="flex items-center space-x-2"
                                         >
-                                        <div class="pr-2">
-                                            {{
-                                                'APP.CONCIERGE.APPROVE_SERIES'
-                                                    | translate
-                                            }}
+                                            <icon class="text-2xl"
+                                                >event_available</icon
+                                            >
+                                            <div class="pr-2">
+                                                {{
+                                                    'APP.CONCIERGE.APPROVE_SERIES'
+                                                        | translate
+                                                }}
+                                            </div>
                                         </div>
-                                    </div>
-                                </button>
-                                <button
-                                    cdkMenuItem
-                                    [disabled]="!canApproveBooking(row)"
-                                    (click)="reject(row)"
-                                >
-                                    <div class="flex items-center space-x-2">
-                                        <icon class="text-2xl">event_busy</icon>
-                                        <div class="pr-2">
-                                            {{
-                                                'APP.CONCIERGE.PARKING_DECLINE_INSTANCE'
-                                                    | translate
-                                            }}
-                                        </div>
-                                    </div>
-                                </button>
-                                <button
-                                    cdkMenuItem
-                                    [disabled]="!canApproveBooking(row)"
-                                    (click)="reject(row, true)"
-                                >
-                                    <div class="flex items-center space-x-2">
-                                        <icon class="text-2xl">event_busy</icon>
-                                        <div class="pr-2">
-                                            {{
-                                                'APP.CONCIERGE.REJECT_SERIES'
-                                                    | translate
-                                            }}
-                                        </div>
-                                    </div>
-                                </button>
-                            } @else {
-                                <button
-                                    cdkMenuItem
-                                    [disabled]="!canApproveBooking(row)"
-                                    (click)="approve(row)"
-                                >
-                                    <div class="flex items-center space-x-2">
-                                        <icon class="text-2xl"
-                                            >event_available</icon
+                                    </button>
+                                    <button
+                                        cdkMenuItem
+                                        [disabled]="!canApproveBooking(row)"
+                                        (click)="reject(row)"
+                                    >
+                                        <div
+                                            class="flex items-center space-x-2"
                                         >
-                                        <div class="pr-2">
-                                            {{
-                                                'APP.CONCIERGE.PARKING_APPROVE'
-                                                    | translate
-                                            }}
+                                            <icon class="text-2xl"
+                                                >event_busy</icon
+                                            >
+                                            <div class="pr-2">
+                                                {{
+                                                    'APP.CONCIERGE.PARKING_DECLINE_INSTANCE'
+                                                        | translate
+                                                }}
+                                            </div>
                                         </div>
-                                    </div>
-                                </button>
-                                <button
-                                    cdkMenuItem
-                                    [disabled]="!canApproveBooking(row)"
-                                    (click)="reject(row)"
-                                >
-                                    <div class="flex items-center space-x-2">
-                                        <icon class="text-2xl">event_busy</icon>
-                                        <div class="pr-2">
-                                            {{
-                                                'APP.CONCIERGE.PARKING_DECLINE'
-                                                    | translate
-                                            }}
+                                    </button>
+                                    <button
+                                        cdkMenuItem
+                                        [disabled]="!canApproveBooking(row)"
+                                        (click)="reject(row, true)"
+                                    >
+                                        <div
+                                            class="flex items-center space-x-2"
+                                        >
+                                            <icon class="text-2xl"
+                                                >event_busy</icon
+                                            >
+                                            <div class="pr-2">
+                                                {{
+                                                    'APP.CONCIERGE.REJECT_SERIES'
+                                                        | translate
+                                                }}
+                                            </div>
                                         </div>
-                                    </div>
-                                </button>
-                            }
-                        </div></ng-template
-                    >
+                                    </button>
+                                } @else {
+                                    <button
+                                        cdkMenuItem
+                                        [disabled]="!canApproveBooking(row)"
+                                        (click)="approve(row)"
+                                    >
+                                        <div
+                                            class="flex items-center space-x-2"
+                                        >
+                                            <icon class="text-2xl"
+                                                >event_available</icon
+                                            >
+                                            <div class="pr-2">
+                                                {{
+                                                    'APP.CONCIERGE.PARKING_APPROVE'
+                                                        | translate
+                                                }}
+                                            </div>
+                                        </div>
+                                    </button>
+                                    <button
+                                        cdkMenuItem
+                                        [disabled]="!canApproveBooking(row)"
+                                        (click)="reject(row)"
+                                    >
+                                        <div
+                                            class="flex items-center space-x-2"
+                                        >
+                                            <icon class="text-2xl"
+                                                >event_busy</icon
+                                            >
+                                            <div class="pr-2">
+                                                {{
+                                                    'APP.CONCIERGE.PARKING_DECLINE'
+                                                        | translate
+                                                }}
+                                            </div>
+                                        </div>
+                                    </button>
+                                }
+                            </div></ng-template
+                        >
+                    }
                 </ng-template>
                 <ng-template #requested_at_template let-row="row">
                     @if (row.created_at) {
@@ -636,11 +725,13 @@ interface ParkingBookingColumnTemplates {
                                 ripple
                                 class="text-[0.8rem]"
                                 [disabled]="
-                                    row.checked_in ||
-                                    row.state === 'in_progress' ||
-                                    row.status === 'ended' ||
-                                    isCancelledBooking(row) ||
-                                    row.instance
+                                    row.is_blockout
+                                        ? isCancelledBooking(row)
+                                        : row.checked_in ||
+                                          row.state === 'in_progress' ||
+                                          row.status === 'ended' ||
+                                          isCancelledBooking(row) ||
+                                          row.instance
                                 "
                                 [appTooltip]="
                                     'APP.CONCIERGE.PARKING_EDIT' | translate
@@ -653,7 +744,7 @@ interface ParkingBookingColumnTemplates {
                                 <icon class="text-[1.5em]">edit</icon>
                             </button>
                         }
-                        @if (can_delete()) {
+                        @if (canDelete(row)) {
                             <button
                                 icon
                                 default
@@ -661,10 +752,12 @@ interface ParkingBookingColumnTemplates {
                                 ripple
                                 class="text-[0.8rem]"
                                 [disabled]="
-                                    row.checked_in ||
-                                    row.state === 'in_progress' ||
-                                    row.status === 'ended' ||
-                                    isCancelledBooking(row)
+                                    row.is_blockout
+                                        ? isCancelledBooking(row)
+                                        : row.checked_in ||
+                                          row.state === 'in_progress' ||
+                                          row.status === 'ended' ||
+                                          isCancelledBooking(row)
                                 "
                                 [appTooltip]="
                                     'BOOKINGS.ACTION_DELETE' | translate
@@ -807,27 +900,33 @@ export class ParkingBookingsListComponent
         );
         return this._state
             .filterEventSearch(list, search)
-            .map((booking) => ({
-                ...booking,
-                vehicle_type: this.vehicleType(booking),
-                notes: booking.extension_data?.notes || '',
-                // Surface plate number as a root field so the table can sort by it
-                plate_number: booking.extension_data?.plate_number || '',
-                created_at: (booking.created_at || 0) * 1000,
-                // Resolve the human-readable bay identifier onto the row so the
-                // table's built-in search matches it (the `asset_id` field only
-                // holds the space id, not the bay number/name).
-                bay_number: this._state.bayNumber(booking),
-                ...(this.use_region()
-                    ? this._state.bookingLocation(booking)
-                    : {}),
-                // Intersection of the booking's user groups with the
-                // configured `show_user_groups` filter, surfaced for display.
-                user_groups: this.matchedUserGroups(booking),
-                parking_group: this.allocationGroup(booking),
-                space_restriction: this.spaceRestriction(booking),
-                ...this.customExtensionColumnValues(booking),
-            }))
+            .map((booking) =>
+                isParkingBlockout(booking)
+                    ? this._blockoutRow(booking)
+                    : {
+                          ...booking,
+                          is_blockout: false,
+                          vehicle_type: this.vehicleType(booking),
+                          notes: booking.extension_data?.notes || '',
+                          // Surface plate number as a root field so the table can sort by it
+                          plate_number:
+                              booking.extension_data?.plate_number || '',
+                          created_at: (booking.created_at || 0) * 1000,
+                          // Resolve the human-readable bay identifier onto the row so the
+                          // table's built-in search matches it (the `asset_id` field only
+                          // holds the space id, not the bay number/name).
+                          bay_number: this._state.bayNumber(booking),
+                          ...(this.use_region()
+                              ? this._state.bookingLocation(booking)
+                              : {}),
+                          // Intersection of the booking's user groups with the
+                          // configured `show_user_groups` filter, surfaced for display.
+                          user_groups: this.matchedUserGroups(booking),
+                          parking_group: this.allocationGroup(booking),
+                          space_restriction: this.spaceRestriction(booking),
+                          ...this.customExtensionColumnValues(booking),
+                      },
+            )
             .sort((a, b) =>
                 (a.bay_number || a.asset_name || '').localeCompare(
                     b.bay_number || b.asset_name || '',
@@ -841,8 +940,37 @@ export class ParkingBookingsListComponent
         let count = 1;
         if (this.isRequest(row) && !this.hide_assign_space) count += 1;
         if (this.canEdit(row)) count += 1;
-        if (this.can_delete()) count += 1;
+        if (this.canDelete(row)) count += 1;
         return count;
+    }
+
+    /**
+     * Table row of a bay blockout. Only the bay and the person who made it
+     * show. The other fields are blank, so that sorting puts them together.
+     */
+    private _blockoutRow(booking: Booking) {
+        const blank: Record<string, string> = {};
+        for (const column of this.custom_extension_columns) {
+            blank[this.customExtensionColumnKey(column.field)] = '';
+        }
+        return {
+            ...booking,
+            ...blank,
+            is_blockout: true,
+            blockout_range: blockoutRangeLabel(booking),
+            user_name: '',
+            vehicle_type: '',
+            notes: '',
+            plate_number: '',
+            created_at: 0,
+            bay_number: this._state.bayNumber(booking),
+            building_name: '',
+            level_name: '',
+            location: '',
+            user_groups: [] as string[],
+            parking_group: '',
+            space_restriction: '',
+        };
     }
 
     public readonly reject = (e, series = false) =>
@@ -859,6 +987,7 @@ export class ParkingBookingsListComponent
     public readonly canApproveBooking = (e: Booking) =>
         this._state.canApproveBooking(e);
     public readonly isStatusActionDisabled = (e: Booking) =>
+        isParkingBlockout(e) ||
         e?.status === 'ended' ||
         this.isAssignedBooking(e) ||
         this.isCancelledBooking(e) ||
@@ -894,7 +1023,13 @@ export class ParkingBookingsListComponent
     );
     public readonly can_delete = settingSignal('parking.allow_deleting', false);
 
+    /** Blockouts can always be removed. Other bookings need `parking.allow_deleting`. */
+    public canDelete(bkn: Booking) {
+        return isParkingBlockout(bkn) || !!this.can_delete();
+    }
+
     public canEdit(bkn: Booking) {
+        if (isParkingBlockout(bkn)) return true;
         const allocated = !bkn?.asset_id?.startsWith('unallocated');
         return allocated
             ? (this.can_edit_allocated() ?? this.can_edit())
@@ -1103,8 +1238,10 @@ export class ParkingBookingsListComponent
         templates: ParkingBookingColumnTemplates,
     ): TableColumn[] {
         let max_count = 0;
+        let has_blockout = false;
         for (const bkn of this.bookings()) {
             max_count = Math.max(max_count, this.action_count(bkn));
+            has_blockout ||= isParkingBlockout(bkn);
         }
         // Columns with a `priority` move into the row details on a narrow
         // table. Higher numbers move first. The time and actions columns
@@ -1189,7 +1326,8 @@ export class ParkingBookingsListComponent
                 key: 'status',
                 name: templates.status_label,
                 content: templates.status_template,
-                size: '9.5rem',
+                // Room for a blockout chip such as "Blocked Dec 28 - Jan 04"
+                size: has_blockout ? '12.5rem' : '9.5rem',
                 priority: 3,
             },
             {

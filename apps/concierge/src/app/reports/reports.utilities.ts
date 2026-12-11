@@ -1,4 +1,5 @@
 import { ParamMap } from '@angular/router';
+import { isParkingBlockout } from '@placeos/bookings';
 import {
     BookableHoursRange,
     Booking,
@@ -31,8 +32,13 @@ export function reportQueryOptions(
     return options;
 }
 
+/** Bay blockouts are not use of a bay, so reports leave them out */
 function isActiveReportBooking(booking: Booking): boolean {
-    return !booking.deleted && !isDeclinedReportBooking(booking);
+    return (
+        !booking.deleted &&
+        !isDeclinedReportBooking(booking) &&
+        !isParkingBlockout(booking)
+    );
 }
 
 export function activeReportBookings<T extends Booking>(bookings: T[]): T[] {
