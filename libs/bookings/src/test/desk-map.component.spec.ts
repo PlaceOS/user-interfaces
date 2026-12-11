@@ -11,6 +11,7 @@ import { OptionComponent } from 'libs/components/src/lib/controls/option.compone
 import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
 import { InteractiveMapComponent } from 'libs/components/src/lib/interactive-map.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
+import { DEFAULT_COLOURS } from 'libs/explore/src/lib/explore-spaces.service';
 import { BookingFormService } from '../lib/booking-form.service';
 import { DeskMapComponent } from '../lib/desk-select-modal/desk-map.component';
 
@@ -21,6 +22,7 @@ describe('DeskMapComponent', () => {
     const options = signal<any>({});
     const loading = signal<string>('');
     const set_options = vi.fn((o) => options.update((v) => ({ ...v, ...o })));
+    const resource_user_name = vi.fn((_id: string) => '');
 
     const levels = [
         {
@@ -71,7 +73,7 @@ describe('DeskMapComponent', () => {
                     loading,
                     options,
                     setOptions: set_options,
-                    resourceUserName: vi.fn(() => ''),
+                    resourceUserName: resource_user_name,
                 },
             },
             {
@@ -95,6 +97,7 @@ describe('DeskMapComponent', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
+        resource_user_name.mockImplementation(() => '');
         available_resources.set([]);
         resources.set([]);
         options.set({});
@@ -171,10 +174,38 @@ describe('DeskMapComponent', () => {
         expect(spectator.component.features()).toEqual([]);
     });
 
-    it('should track desk statuses via the styles effect', () => {
-        resources.set([{ id: 'd1', map_id: 'm1' }]);
-        available_resources.set([{ id: 'd1', map_id: 'm1' }]);
-        spectator.detectChanges();
-        expect(spectator.component.statuses['d1']()).toBe('free');
+    it('should colour each desk by status, preferring desk colours over generic and default colours', () => {
+        const settings = spectator.inject(SettingsService);
+        settings.get.mockImplementation((key: string) =>
+            key === 'app.explore.colors'
+                ? { 'desk-free': '#00ff00', free: '#0000ff', busy: '#ff0000' }
+                : undefined,
+        );
+        resource_user_name.mockImplementation((id) =>
+            id === 'd2' ? 'Jo' : '',
+        );
+        resources.set([
+            { id: 'd1', map_id: 'm1' },
+            { id: 'd2', map_id: 'm2' },
+            { id: 'd3' },
+            { id: 'd4', map_id: 'm4' },
+        ]);
+        available_resources.set([
+            { id: 'd1', map_id: 'm1' },
+            { id: 'd4', map_id: 'm4' },
+        ]);
+        spectator.setInput('active', 'd4');
+
+        const { statuses, styles } = spectator.component;
+        expect(['d1', 'd2', 'd3', 'd4'].map((id) => statuses[id]())).toEqual([
+            'free',
+            'busy',
+            'not-bookable',
+            'active',
+        ]);
+        expect(styles()['#m1'].fill).toBe('#00ff00');
+        expect(styles()['#m2'].fill).toBe('#ff0000');
+        expect(styles()['#d3'].fill).toBe(DEFAULT_COLOURS['not-bookable']);
+        expect(styles()['#m4'].fill).toBe('#512DA8');
     });
 });

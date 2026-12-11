@@ -1,6 +1,6 @@
 import { routeDirections, turnDirection } from '../lib/directions';
 import { findPath, pathLength } from '../lib/path';
-import { NavBuilding } from '../lib/route';
+import { NavBuilding, Route } from '../lib/route';
 import { at, gridFrom, levelFrom } from './fixtures';
 
 // Two floors joined by a lift at the left and stairs at the right. The
@@ -74,13 +74,29 @@ describe('NavBuilding', () => {
         expect(step_free.legs.map((leg) => leg.level_id)).toEqual(['1', 'g']);
     });
 
-    it('evacuates to the nearest fire exit by stairs, never by lift', () => {
-        const [route] = building().evacuationRoutes({
-            level_id: '1',
-            position: { x: 0.05, y: 0.5 },
+    it('takes stairs for one floor, and the lift for many', () => {
+        // Five floors, each with the lift and stairs side by side
+        const tower = new NavBuilding(
+            [0, 1, 2, 3, 4].map((floor) => ({
+                id: `${floor}`,
+                data: levelFrom(`\n${'.'.repeat(20)}\n`, floor, [
+                    { id: 'l', kind: 'lift', name: 'L', col: 0, row: 0 },
+                    { id: 's', kind: 'stairs', name: 'S', col: 1, row: 0 },
+                ]),
+            })),
+        );
+        const at_floor = (floor: number) => ({
+            level_id: `${floor}`,
+            position: { x: 0.5, y: 0.5 },
         });
-        expect(route.end_point?.name).toBe('North exit');
-        expect(route.transfers.map((item) => item.kind)).toEqual(['stairs']);
+        const down_one = tower.route(at_floor(1), at_floor(0))!;
+        expect(down_one.transfers).toEqual([
+            expect.objectContaining({ kind: 'stairs', floors: -1 }),
+        ]);
+        const down_four = tower.route(at_floor(4), at_floor(0))!;
+        expect(down_four.transfers).toEqual([
+            expect.objectContaining({ kind: 'lift', floors: -4 }),
+        ]);
     });
 
     it('gives routes to the nearest fire exits, nearest first', () => {
@@ -206,6 +222,42 @@ describe('NavBuilding', () => {
         expect(route.distance_m).toBeCloseTo(pathLength(grid, shortest), 5);
     });
 
+    it('evacuates to a farther exit when a wall cuts off the nearest', () => {
+        const exit = (name: string, col: number) => ({
+            id: name,
+            kind: 'fire-exit' as const,
+            name,
+            col,
+            row: 0,
+        });
+        // The near exit is 4 m away behind a wall, the far exit 7 m away
+        const level = new NavBuilding([
+            {
+                id: 'g',
+                data: levelFrom('..#.........\n..#.........', 0, [
+                    exit('Near', 0),
+                    exit('Far', 11),
+                ]),
+            },
+        ]);
+        const from = { level_id: 'g', position: { x: 4.5 / 12, y: 0.25 } };
+        const routes = level.evacuationRoutes(from);
+        expect(routes.map((route) => route.end_point?.name)).toEqual(['Far']);
+    });
+
+    it('answers null when the start is far from a walkway', () => {
+        const level = new NavBuilding([
+            { id: 'f', data: levelFrom('#########..', 0) },
+        ]);
+        // The nearest walkable cell is 9 m away, past `SNAP_M`
+        expect(
+            level.route(
+                { level_id: 'f', position: { x: 0.05, y: 0.5 } },
+                { level_id: 'f', position: { x: 0.95, y: 0.5 } },
+            ),
+        ).toBeNull();
+    });
+
     it('answers null when there is no way to the end', () => {
         const alone = new NavBuilding([{ id: '1', data: FIRST }]);
         expect(
@@ -252,6 +304,49 @@ describe('routeDirections', () => {
         );
         expect(steps.map((step) => step.kind)).toEqual(['depart', 'arrive']);
         expect(steps[0].distance_m).toBeCloseTo(10, 5);
+    });
+
+    it('gives the metres of a walk outside in its transfer step', () => {
+        const leg = (level_id: string) => ({
+            level_id,
+            points: [
+                { x: 0, y: 0.5 },
+                { x: 1, y: 0.5 },
+            ],
+            distance_m: 10,
+        });
+        const route: Route = {
+            legs: [leg('a'), leg('b')],
+            transfers: [
+                {
+                    kind: 'outdoor',
+                    name: 'East door',
+                    to_name: 'West door',
+                    from_level_id: 'a',
+                    to_level_id: 'b',
+                    path: [],
+                    distance_m: 90,
+                },
+            ],
+            distance_m: 110,
+            end_point: null,
+        };
+        const size = { width_m: 10, height_m: 10 };
+        const steps = routeDirections(
+            route,
+            new Map([
+                ['a', size],
+                ['b', size],
+            ]),
+        );
+        expect(
+            steps.map((step) => [step.kind, step.level_id, step.distance_m]),
+        ).toEqual([
+            ['depart', 'a', 10],
+            ['transfer', 'a', 90],
+            ['depart', 'b', 10],
+            ['arrive', 'b', 0],
+        ]);
     });
 
     it('lists the depart, turns with landmarks, transfer and arrival', () => {

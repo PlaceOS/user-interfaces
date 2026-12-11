@@ -1,7 +1,7 @@
 import { MapAIAnnotation } from '../lib/ai/types';
 import { MemoryDraftStore } from '../lib/draft-store';
 import { AttributeGeometryProvider } from '../lib/geometry';
-import { MapDocument } from '../lib/map-document';
+import { MapDocument, MapDocumentError } from '../lib/map-document';
 import { MapOp } from '../lib/ops';
 import { MapEditorSession } from '../lib/session';
 import { anchor, OFFICE, readMap } from './fixtures';
@@ -91,6 +91,14 @@ describe('MapEditorSession', () => {
         expect(s.undoLatest()).toBe(true);
         expect(s.annotations()).toHaveLength(1);
         expect(s.doc.byId('table-01.001')?.getAttribute('fill')).toBe('red');
+    });
+
+    it('keeps at most 20 marks', () => {
+        const s = session();
+        for (let i = 0; i < 25; i++) s.addAnnotation(MARK);
+        expect(s.annotations().map((mark) => mark.n)).toEqual(
+            Array.from({ length: 20 }, (_, i) => i + 1),
+        );
     });
 
     it('applies ops as one history entry and bumps the version', () => {
@@ -299,6 +307,23 @@ describe('MapEditorSession', () => {
         expect(s.dirty()).toBe(false);
     });
 
+    it('leaves the document and history alone when restored markup does not load', () => {
+        const s = session();
+        s.apply([recolour(s.doc, 'table-01.001', 'red')], 'Recolour');
+        s.apply([recolour(s.doc, 'table-01.001', 'blue')], 'Recolour again');
+        s.undo();
+        const before = s.doc.serialise();
+        expect(() => s.restore('<svg', 'Restore draft')).toThrow(
+            MapDocumentError,
+        );
+        expect(s.doc.serialise()).toBe(before);
+        expect(s.history.length).toBe(1);
+        expect(s.undo_label()).toBe('Recolour');
+        expect(s.version()).toBe(3);
+        expect(s.redo()).toBe(true);
+        expect(s.doc.byId('table-01.001')?.getAttribute('fill')).toBe('blue');
+    });
+
     it('reverts to the loaded document with the anchors intact', () => {
         const s = session();
         const table = anchor(s.doc, 'table-01.001');
@@ -364,6 +389,22 @@ describe('MapEditorSession', () => {
         expect(await store.get(key)).not.toBeNull();
         await s.clearDraft();
         expect(await store.get(key)).toBeNull();
+    });
+
+    it('keeps writing drafts after a write fails', async () => {
+        const store = new MemoryDraftStore();
+        const s = session(OFFICE, { draft_store: store });
+        const key = await s.draftKey();
+        const put = vi
+            .spyOn(store, 'put')
+            .mockRejectedValueOnce(new Error('quota'));
+        s.apply([recolour(s.doc, 'plant-1', 'red')], 'Recolour');
+        await expect(s.flushDraft()).resolves.toBeUndefined();
+        expect(put).toHaveBeenCalledTimes(1);
+        expect(await store.get(key)).toBeNull();
+        s.apply([recolour(s.doc, 'plant-1', 'blue')], 'Recolour');
+        await s.flushDraft();
+        expect((await store.get(key))?.markup).toBe(s.doc.serialise());
     });
 
     it('writes one draft once changes stop for the delay', async () => {

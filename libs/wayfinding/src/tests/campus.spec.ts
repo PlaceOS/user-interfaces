@@ -1,4 +1,4 @@
-import { campusRoute, MAX_OUTDOOR_M } from '../lib/campus';
+import { campusRoute, MAX_OUTDOOR_M, withinWalk } from '../lib/campus';
 import { geoDistance, GeoPosition, mapToGeo } from '../lib/geo';
 import { OutdoorNetwork } from '../lib/outdoor';
 import { NavBuilding, reverseRoute } from '../lib/route';
@@ -146,6 +146,29 @@ describe('campusRoute', () => {
         };
         const distant = new NavBuilding([{ id: 'b0', data: ground(far) }]);
         expect(campusRoute(placed, start, distant, end)).toBeNull();
+    });
+});
+
+describe('withinWalk', () => {
+    const placed = (lng: number) =>
+        new NavBuilding([{ id: 'x', data: ground({ ...A, lng }) }]);
+
+    it('measures between the sides of the plans, not their centres', () => {
+        const a = placed(153);
+        expect(withinWalk(a, placed(153 + east(LAT, 100)))).toBe(true);
+        // The centres are past `MAX_OUTDOOR_M`, but the plans are closer.
+        // Each plan reaches 5.7 m from its centre, so only both together
+        // cover the 8 m.
+        const edge = placed(153 + east(LAT, MAX_OUTDOOR_M + 8));
+        expect(withinWalk(a, edge)).toBe(true);
+        const far = placed(153 + east(LAT, MAX_OUTDOOR_M + 100));
+        expect(withinWalk(a, far)).toBe(false);
+    });
+
+    it('needs a level with a place in each building', () => {
+        const unplaced = new NavBuilding([{ id: 'x', data: ground() }]);
+        expect(withinWalk(placed(153), unplaced)).toBe(false);
+        expect(withinWalk(unplaced, placed(153))).toBe(false);
     });
 });
 

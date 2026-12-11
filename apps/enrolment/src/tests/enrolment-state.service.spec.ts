@@ -122,10 +122,16 @@ describe('EnrolmentStateService', () => {
 
     describe('handleUserToken', () => {
         it('should authenticate and load the guest named in the token', async () => {
-            spectator.service.handleUserToken(validToken());
+            const exp = getUnixTime(Date.now()) + 600;
+            const token = validToken({ exp });
+            spectator.service.handleUserToken(token);
             await settle();
 
-            expect(api.fake.session.useToken).toHaveBeenCalledTimes(1);
+            // The token expires when the link does
+            expect(api.fake.session.useToken).toHaveBeenCalledExactlyOnceWith(
+                token,
+                exp * 1000,
+            );
             expect(paths('GET')[0]).toBe(GUEST_PATH);
             expect(spectator.service.guest()?.email).toBe('guest@example.com');
         });

@@ -64,6 +64,21 @@ describe('AssetDetailsComponent', () => {
         expect(item.quantity).toBe(1);
     });
 
+    it('should limit the quantity to the units that are still free', () => {
+        // Other requests of the booking hold one of the three units
+        const item = {
+            id: '1',
+            name: 'Projector',
+            assets: [{}, {}, {}],
+            available: 2,
+        } as AssetGroup & { available: number };
+        spectator.setInput('item', item);
+        spectator.detectChanges();
+
+        expect('[actions] p').toHaveText('2 Available');
+        expect(spectator.query(CounterComponent).max).toBe(2);
+    });
+
     it('should emit close when the back button is clicked', () => {
         const on_close = vi.fn();
         spectator.output('close').subscribe(on_close);

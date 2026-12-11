@@ -44,8 +44,8 @@ describe('BootstrapComponent', () => {
     });
 
     /** Create the component and let `ngOnInit` finish its async start */
-    const setup = async () => {
-        spectator = createComponent();
+    const setup = async (queryParams?: Record<string, string>) => {
+        spectator = createComponent({ queryParams });
         router = spectator.inject(Router);
         spectator.detectChanges();
         await vi.advanceTimersByTimeAsync(0);
@@ -146,6 +146,12 @@ describe('BootstrapComponent', () => {
         spectator.setRouteQueryParam('osk', 'no');
         spectator.detectChanges();
         expect(localStorage.getItem('OSK.enabled')).toBe('false');
+    });
+
+    it('should turn on the keyboard from the osk param at the setup check', async () => {
+        await setup({ osk: 'true' });
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(VirtualKeyboardComponent.enabled).toBe(true);
     });
 
     it('should bootstrap from the level param once the org is ready', async () => {

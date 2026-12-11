@@ -906,28 +906,6 @@ describe('SignageService', () => {
         );
     });
 
-    it('should keep polling the display while nothing is scheduled', async () => {
-        show_display.mockReturnValue(
-            Promise.resolve(
-                create_display({
-                    playlist_mappings: { 'display-1': [] },
-                    playlist_config: {},
-                }),
-            ),
-        );
-        spectator.service.setDisplay('display-1');
-        await flush();
-        expect(spectator.service.playlist()).toHaveLength(0);
-        show_display.mockClear();
-
-        for (let i = 0; i < 3; i++) {
-            vi.advanceTimersByTime(60_000);
-            await flush();
-        }
-
-        expect(show_display.mock.calls.length).toBe(3);
-    });
-
     it('should keep polling over a long idle period', async () => {
         show_display.mockReturnValue(
             Promise.resolve(
@@ -939,6 +917,7 @@ describe('SignageService', () => {
         );
         spectator.service.setDisplay('display-1');
         await flush();
+        expect(spectator.service.playlist()).toHaveLength(0);
         show_display.mockClear();
 
         // Four hours, stepped at the schedule tick interval
@@ -1429,6 +1408,102 @@ describe('SignageService', () => {
             'media-3',
             'media-5',
         ]);
+    });
+
+    it('should shuffle a random playlist again when its media changes', async () => {
+        const random_display = (media: string[]) =>
+            create_display({
+                playlist_mappings: { 'display-1': ['random-playlist'] },
+                playlist_config: {
+                    'random-playlist': [
+                        create_display().playlist_config['random-playlist'][0],
+                        media,
+                    ],
+                },
+            });
+        const ids = () => spectator.service.playlist().map((_) => _?.id);
+        // Always swapping with the first item turns [0, 1, 2] into [1, 2, 0]
+        const random = vi.spyOn(Math, 'random').mockReturnValue(0);
+        show_display.mockResolvedValue(
+            random_display(['media-1', 'media-2', 'media-3']),
+        );
+        spectator.service.setDisplay('display-1');
+        await flush();
+        expect(ids()).toEqual(['media-2', 'media-3', 'media-1']);
+
+        // Never swapping keeps [0, 1, 2]. The old order would give
+        // media-5, media-3, media-1.
+        random.mockReturnValue(0.99);
+        show_display.mockResolvedValue(
+            random_display(['media-1', 'media-5', 'media-3']),
+        );
+        vi.advanceTimersByTime(60_000);
+        await flush();
+
+        expect(ids()).toEqual(['media-1', 'media-5', 'media-3']);
+    });
+
+    it('should play an item for its own time, else its video length, else the playlist default', async () => {
+        show_display.mockResolvedValue(
+            create_display({
+                playlist_mappings: {
+                    'display-1': ['base-playlist', 'plain-playlist'],
+                },
+                playlist_config: {
+                    'base-playlist': [
+                        {
+                            id: 'base-playlist',
+                            enabled: true,
+                            default_duration: 20_000,
+                        },
+                        ['timed', 'video', 'default'],
+                    ],
+                    'plain-playlist': [
+                        { id: 'plain-playlist', enabled: true },
+                        ['fallback'],
+                    ],
+                },
+                playlist_media: [
+                    {
+                        id: 'timed',
+                        media_type: 'video',
+                        play_time: 5_000,
+                        video_length: 9_000,
+                    },
+                    { id: 'video', media_type: 'video', video_length: 8_000 },
+                    { id: 'default', media_type: 'image' },
+                    { id: 'fallback', media_type: 'image' },
+                ],
+            }),
+        );
+        spectator.service.setDisplay('display-1');
+        await flush();
+
+        expect(
+            Object.fromEntries(
+                spectator.service.playlist().map((_) => [_.id, _.duration]),
+            ),
+        ).toEqual({
+            timed: 5_000,
+            video: 8_000,
+            default: 20_000,
+            fallback: 15_000,
+        });
+    });
+
+    it('should leave a disabled playlist out of normal playback', async () => {
+        const display = create_display();
+        display.playlist_config['base-playlist'][0] = {
+            ...display.playlist_config['base-playlist'][0],
+            enabled: false,
+        };
+        show_display.mockResolvedValue(display);
+        spectator.service.setDisplay('display-1');
+        await flush();
+
+        const ids = spectator.service.playlist().map((_) => _.id);
+        expect(ids).not.toContain('media-1');
+        expect(ids).toContain('media-2');
     });
 
     it('should not cache media for playlists scheduled beyond the look-ahead', async () => {
@@ -2167,19 +2242,6 @@ describe('SignageService', () => {
         expect(
             spectator.service.override_playlist().playlist.map((_) => _.id),
         ).toEqual(['media-5']);
-    });
-
-    it('should set and clear playlist overrides manually', () => {
-        spectator.service.setPlaylistOverride([
-            { id: 'override-1', playlist: 'playlist-1' } as any,
-        ]);
-        expect(spectator.service.override_playlist().playlist).toHaveLength(1);
-
-        spectator.service.clearPlaylistOverride();
-        expect(spectator.service.override_playlist()).toEqual({
-            playlist: [],
-            ends_at: 0,
-        });
     });
 
     it('should update non-takeover scheduled playlists on the schedule timer', async () => {

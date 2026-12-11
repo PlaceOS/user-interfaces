@@ -397,6 +397,26 @@ describe('ControlStateService', () => {
         expect(localStorage.getItem(CONTROL_STORE_KEY)).toBe('sys-1');
     });
 
+    it('should ignore a missing system after the panel moved to another system', async () => {
+        const router = spectator.inject(Router);
+        const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+        localStorage.setItem(CONTROL_STORE_KEY, 'sys-2');
+        let fail: (error: unknown) => void = () => undefined;
+        loadSpace.mockImplementation(
+            (id: string) =>
+                new Promise((_, reject) => {
+                    if (id === 'missing') fail = reject;
+                }),
+        );
+        spectator.service.setID('missing');
+        expect(loadSpace).toHaveBeenCalledWith('missing');
+        spectator.service.setID('sys-2');
+        fail({ status: 404 });
+        await new Promise((r) => setTimeout(r));
+        expect(navigate).not.toHaveBeenCalled();
+        expect(localStorage.getItem(CONTROL_STORE_KEY)).toBe('sys-2');
+    });
+
     it('should load calendars and pick the first when selecting a meeting', async () => {
         calendar_list.set([]);
         await spectator.service.selectMeeting();

@@ -647,6 +647,99 @@ describe('MediaPlayerComponent', () => {
         });
     });
 
+    it('should not credit an item that was left by half way through', () => {
+        const event_spy = vi.spyOn(spectator.component.event, 'emit');
+        load_playlist([
+            create_item('media-1', { playlist: 'playlist-1' }),
+            create_item('media-2', { playlist: 'playlist-1' }),
+        ]);
+        spectator.component.index.set(1);
+        spectator.component.progress.set(50);
+
+        spectator.component.nextItem();
+
+        expect(event_spy).toHaveBeenCalledWith({
+            type: 'playlist_count',
+            ref_id: 'playlist-1',
+        });
+        const types = event_spy.mock.calls.map(([event]) => event.type);
+        expect(types).not.toContain('media_count');
+        expect(types).not.toContain('playlist_through');
+    });
+
+    it('should report a pass of a playlist with nothing left that can play', () => {
+        // A takeover whose media has all expired must still end
+        const event_spy = vi.spyOn(spectator.component.event, 'emit');
+        const expired = Math.floor(Date.now() / 1000) - 60;
+
+        load_playlist([
+            create_item('media-1', { valid_until: expired }),
+            create_item('media-2', { valid_until: expired }),
+        ]);
+
+        expect(event_spy).toHaveBeenCalledWith({
+            type: 'playlist_through',
+            ref_id: 'playlist-1',
+        });
+    });
+
+    it('should stay paused while a takeover plays over it, and resume after', () => {
+        vi.useFakeTimers();
+        load_playlist([create_item('media-1')]);
+        spectator.component.index.set(0);
+        spectator.component.state.set('PLAYING');
+
+        spectator.setInput('override', true);
+        expect(spectator.component.state()).toBe('PAUSED');
+
+        // Something else resumes it while the takeover is still up
+        spectator.component.togglePause();
+        vi.advanceTimersByTime(1000);
+        expect(spectator.component.state()).toBe('PAUSED');
+
+        spectator.setInput('override', false);
+        vi.advanceTimersByTime(1000);
+        expect(spectator.component.state()).toBe('PLAYING');
+    });
+
+    it('should wait before trying again once every item has failed to load', () => {
+        setMockTime(10_000);
+        load_playlist([create_item('bad-1'), create_item('bad-2')]);
+        let retry: () => void = () => undefined;
+        const timeout_spy = vi
+            .spyOn(spectator.component as any, 'timeout')
+            .mockImplementation((name: string, fn: () => void) => {
+                if (name === 'retry-failed-media') retry = fn;
+            });
+        const retry_calls = () =>
+            timeout_spy.mock.calls.filter(
+                ([name]) => name === 'retry-failed-media',
+            );
+        spectator.component['_item_urls'] = {
+            'bad-1': 'blob:bad-1',
+            'bad-2': 'blob:bad-2',
+        };
+
+        spectator.component.setPlaylistItem(0);
+        // Failed after its first second, so it is skipped at once
+        spectator.component['_item_start'] = 9_000;
+        spectator.component.onMediaLoadError('image');
+        expect(spectator.component.index()).toBe(1);
+        expect(retry_calls()).toHaveLength(0);
+
+        spectator.component['_item_start'] = 9_000;
+        spectator.component.onMediaLoadError('image');
+
+        // Both failed: stop cycling and try again after thirty seconds
+        expect(spectator.component.index()).toBe(1);
+        expect(retry_calls()).toEqual([
+            ['retry-failed-media', expect.any(Function), 30_000],
+        ]);
+        const set_item_spy = vi.spyOn(spectator.component, 'setPlaylistItem');
+        retry();
+        expect(set_item_spy).toHaveBeenCalledWith(1);
+    });
+
     it('should emit media and playlist metrics when a NONE loop reaches the end', () => {
         const event_spy = vi.spyOn(spectator.component.event, 'emit');
         const items = [
@@ -1001,6 +1094,8 @@ describe('MediaPlayerComponent', () => {
         spectator.component.index.set(0);
         spectator.component.active_output.set(0);
         spectator.component.pending_output.set(0);
+        // The current item is on screen, not waiting to be revealed
+        spectator.component['_clearDeferredReveal']();
         spectator.component['_output_items'] = [items[0], null];
         spectator.component['_item_start'] = Date.now() - 4_000;
         spectator.component['_item_real_start'] = Date.now() - 4_000;
@@ -1034,6 +1129,8 @@ describe('MediaPlayerComponent', () => {
         spectator.component.index.set(0);
         spectator.component.active_output.set(0);
         spectator.component.pending_output.set(0);
+        // The current item is on screen, not waiting to be revealed
+        spectator.component['_clearDeferredReveal']();
         spectator.component['_output_items'] = [items[0], null];
         spectator.component['_item_start'] = -2_000;
         spectator.component['_item_real_start'] = 250;
@@ -1317,19 +1414,29 @@ describe('MediaPlayerComponent', () => {
 
     it('should pause cleanly if replaying a looping video is blocked', async () => {
         load_playlist([create_item('video-1', { type: 'video' })]);
-        spectator.component.index.set(0);
+        spectator.component['_item_urls'] = { 'video-1': 'blob:video-1' };
         spectator.component.loop.set('ONE');
-        const next_item_spy = vi.spyOn(spectator.component, 'nextItem');
+        spectator.component.state.set('PLAYING');
+        const play = vi.fn().mockResolvedValue(undefined);
         Object.defineProperty(HTMLMediaElement.prototype, 'play', {
             configurable: true,
-            value: vi
-                .fn()
-                .mockRejectedValue(new Error('Playback blocked by browser')),
+            value: play,
         });
+        // The first pass plays
+        spectator.component.setPlaylistItem(0);
+        await vi.waitFor(() => expect(play).toHaveBeenCalledTimes(1));
+        expect(spectator.component.state()).toBe('PLAYING');
+        play.mockRejectedValue(new Error('Playback blocked by browser'));
+        const next_item_spy = vi.spyOn(spectator.component, 'nextItem');
 
+        // The replay at the same speed is blocked
         spectator.component.nextItem();
+        await vi.waitFor(() => expect(play).toHaveBeenCalledTimes(2));
         await Promise.resolve();
 
+        // Paused on the item rather than skipping round and round
+        expect(spectator.component.state()).toBe('PAUSED');
+        expect(spectator.component.progress_start()).toBe(0);
         expect(next_item_spy).toHaveBeenCalledTimes(1);
     });
 

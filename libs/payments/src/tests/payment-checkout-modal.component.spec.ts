@@ -2,8 +2,12 @@ import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
+    CheckoutCancelledError,
     PaymentCheckoutData,
+    PaymentEndedError,
     PaymentWindowClosedError,
+    type PayOptions,
+    type ResumeOptions,
 } from '../lib/payment-checkout';
 import { PaymentCheckoutModalComponent } from '../lib/payment-checkout-modal.component';
 import type { Payment } from '../lib/payment.types';
@@ -56,12 +60,105 @@ describe('PaymentCheckoutModalComponent', () => {
 
     it('charges the default saved method without a payment window', async () => {
         const open = vi.spyOn(window, 'open');
+        // Only a new method can be saved
+        spectator.component.save_method.set(true);
         await spectator.component.pay();
         expect(open).not.toHaveBeenCalled();
         expect(data.pay).toHaveBeenCalledWith(
-            expect.objectContaining({ method_id: 'pm-1', window: null }),
+            expect.objectContaining({
+                method_id: 'pm-1',
+                save_method: false,
+                window: null,
+            }),
         );
         expect(close).toHaveBeenCalledWith({ id: 'pay-1' });
+    });
+
+    it('selects the default saved method, also when it is not the first', () => {
+        data.methods = [
+            { ...data.methods[0], id: 'pm-1', is_default: false },
+            { ...data.methods[0], id: 'pm-2', is_default: true },
+        ];
+        spectator = createComponent();
+        expect(spectator.component.method_id()).toBe('pm-2');
+    });
+
+    it('pays with a new method in a payment window, and saves it when the user asks', async () => {
+        const window_ref = popup();
+        vi.spyOn(window, 'open').mockReturnValue(window_ref);
+        spectator.component.method_id.set('');
+        spectator.component.save_method.set(true);
+        await spectator.component.pay();
+        expect(data.pay).toHaveBeenCalledWith(
+            expect.objectContaining({
+                method_id: undefined,
+                save_method: true,
+                window: window_ref,
+            }),
+        );
+    });
+
+    it('goes back to the review with no error when the user stops the payment', async () => {
+        let signal: AbortSignal | undefined;
+        data.pay = vi.fn((options: PayOptions) => {
+            signal = options.signal;
+            return new Promise<Payment>((_, reject) =>
+                signal?.addEventListener('abort', () =>
+                    reject(new CheckoutCancelledError()),
+                ),
+            );
+        });
+        const paying = spectator.component.pay();
+        expect(spectator.component.view()).toBe('processing');
+        spectator.component.stop();
+        expect(signal?.aborted).toBe(true);
+        await paying;
+        expect(spectator.component.view()).toBe('review');
+        expect(spectator.component.error()).toBe('');
+        expect(close).not.toHaveBeenCalled();
+    });
+
+    it('stops the wait, and leaves the cancel to the service, when the modal closes during a reopen', async () => {
+        vi.spyOn(window, 'open').mockReturnValue(popup());
+        data.pay = vi.fn(async () => {
+            throw new PaymentWindowClosedError('pay-1');
+        });
+        let signal: AbortSignal | undefined;
+        data.resume = vi.fn((_: string, options: ResumeOptions) => {
+            signal = options.signal;
+            return new Promise<Payment>(() => null);
+        });
+        await spectator.component.pay();
+        void spectator.component.reopen();
+        spectator.fixture.destroy();
+        expect(signal?.aborted).toBe(true);
+        expect(data.cancel).not.toHaveBeenCalled();
+    });
+
+    it('cancels the open payment when the modal closes', async () => {
+        data.pay = vi.fn(async () => {
+            throw new PaymentWindowClosedError('pay-1');
+        });
+        await spectator.component.pay();
+        spectator.fixture.destroy();
+        expect(data.cancel).toHaveBeenCalledWith('pay-1');
+    });
+
+    it('goes back to the review with the error when a reopened payment ended', async () => {
+        vi.spyOn(window, 'open').mockReturnValue(popup());
+        data.pay = vi.fn(async () => {
+            throw new PaymentWindowClosedError('pay-1');
+        });
+        data.resume = vi.fn(async () => {
+            throw new PaymentEndedError('Card declined');
+        });
+        await spectator.component.pay();
+        await spectator.component.reopen();
+        // The payment ended, so the user can pay again
+        expect(spectator.component.view()).toBe('review');
+        expect(spectator.component.error()).toBe('Card declined');
+        spectator.fixture.destroy();
+        expect(data.cancel).not.toHaveBeenCalled();
     });
 
     it('shows the error and stays open when the payment fails', async () => {

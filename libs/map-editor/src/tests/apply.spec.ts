@@ -478,6 +478,28 @@ describe('applyOps', () => {
             expect(doc.byId('inner')).not.toBeNull();
         });
 
+        it('numbers further copies after a given new id', () => {
+            const doc = office();
+            const { applied } = one(doc, {
+                op: 'duplicate',
+                why: '',
+                target: { id: 'plant-1' },
+                translate: [0, 30],
+                count: 3,
+                new_id: 'plant-copy',
+            });
+            expect(applied.created.length).toBe(3);
+            expect(
+                ['plant-copy', 'plant-copy-2', 'plant-copy-3'].map((id) =>
+                    doc.byId(id)?.getAttribute('transform'),
+                ),
+            ).toEqual([
+                'translate(0 30)',
+                'translate(0 60)',
+                'translate(0 90)',
+            ]);
+        });
+
         it('defaults to an ai- id and refuses collisions', () => {
             const doc = office();
             one(doc, {

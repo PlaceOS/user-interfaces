@@ -71,13 +71,19 @@ describe('ExploreMapControlComponent', () => {
             { id: 'bld-1', name: 'Building 1' },
             { id: 'bld-2', name: 'Building 2' },
         ]);
+        (spectator.inject(OrganisationService).active_building as any).set({
+            id: 'bld-1',
+            name: 'Building 1',
+        });
         spectator.detectChanges();
         expect('[buildings]').toExist();
-        const spy = vi.spyOn(spectator.component, 'setBuilding');
         spectator.click('[buildings] app-select');
         spectator.detectChanges();
-        spectator.click(document.querySelector('app-option'));
-        expect(spy).toHaveBeenCalledWith({ id: 'bld-1', name: 'Building 1' });
+        spectator.click(document.querySelectorAll('app-option')[1]);
+        expect(spectator.inject(OrganisationService).building).toEqual({
+            id: 'bld-2',
+            name: 'Building 2',
+        });
     });
 
     it('should allow switching levels', async () => {

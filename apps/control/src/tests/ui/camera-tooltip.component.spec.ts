@@ -135,6 +135,23 @@ describe('CameraTooltipComponent', () => {
         expect('button[preset]:not(.inverse)').toHaveText('Desk');
     });
 
+    it('should delete a preset of the active camera, but not the last one', () => {
+        const execute = mockExecute();
+        available_cameras.set([
+            { id: 'cam1', name: 'Camera 1', mod: 'Camera_1' },
+        ]);
+        selected_camera.set('cam1');
+        spectator.component.presets.set(['Wide']);
+        spectator.detectChanges();
+        expect('button[preset] + button').not.toExist();
+
+        spectator.component.presets.set(['Wide', 'Desk']);
+        spectator.detectChanges();
+        spectator.click(spectator.queryAll('button[preset] + button')[1]);
+        expect(place.modules()).toEqual(['sys-1|System_1']);
+        expect(execute).toHaveBeenCalledWith('remove_preset', ['Desk', 'cam1']);
+    });
+
     it('should show no presets when the camera index has no presets', () => {
         available_cameras.set([
             { id: 'cam1', name: 'Camera 1', mod: 'VidConf_1', index: '2' },

@@ -1,3 +1,4 @@
+import { NavigationEnd, Router } from '@angular/router';
 import {
     createRoutingFactory,
     SpectatorRouting,
@@ -39,6 +40,7 @@ describe('AppComponent', () => {
         localStorage.clear();
         VirtualKeyboardComponent.enabled = false;
         settingSignal<boolean>('chat.enabled', false).set(false);
+        settingSignal<number>('inactivity_timeout_secs', 120).set(120);
         setLocationHref('/');
         placeos = { init: vi.fn(), setInitialToken: vi.fn() };
         spectator = createComponent({
@@ -47,6 +49,7 @@ describe('AppComponent', () => {
     });
 
     afterEach(() => {
+        vi.useRealTimers();
         setLocationHref('/');
     });
 
@@ -94,5 +97,29 @@ describe('AppComponent', () => {
         await spectator.fixture.whenStable();
         spectator.detectChanges();
         expect(spectator.query('global-chat')).toBeTruthy();
+    });
+
+    it('warns the visitor before the idle reset and stays when they continue', () => {
+        vi.useFakeTimers();
+        const url = '/checkin/details';
+        Object.defineProperty(spectator.inject(Router), 'url', {
+            configurable: true,
+            value: url,
+        });
+        spectator.detectChanges();
+        spectator.emitRouterEvent(new NavigationEnd(1, url, url));
+        vi.advanceTimersByTime(100_000);
+        spectator.detectChanges();
+        expect(spectator.query('p[announce]')).toBeTruthy();
+
+        spectator.click('button[btn]');
+        spectator.detectChanges();
+
+        expect(spectator.query('p[announce]')).toBeNull();
+        // Past the first reset time, but not the restarted one
+        vi.advanceTimersByTime(100_000);
+        spectator.detectChanges();
+        expect(spectator.inject(Router).navigate).not.toHaveBeenCalled();
+        expect(spectator.query('p[announce]')).toBeTruthy();
     });
 });

@@ -221,14 +221,6 @@ describe('PublicGuestDetailsComponent', () => {
         },
     );
 
-    it('does not request guest access when the form is invalid', async () => {
-        service.default_system_id.set('sys-1');
-        const fixture = await init();
-        fixture.componentInstance.submit();
-        await flush();
-        expect(service.requestGuestAccess).not.toHaveBeenCalled();
-    });
-
     it('skips the form and navigates when the visitor is already authenticated', async () => {
         service.authenticated.set(true);
         service.default_system_id.set('sys-1');

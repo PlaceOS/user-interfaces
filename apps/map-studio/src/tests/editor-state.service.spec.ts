@@ -35,6 +35,9 @@ describe('EditorStateService', () => {
         await editor.load(floorplan.id);
     });
 
+    // In afterEach, so a failed assertion cannot leak a stub into later tests
+    afterEach(() => vi.unstubAllGlobals());
+
     it('stores an uploaded image size so the kiosk uses the same canvas', async () => {
         // jsdom decodes no images; report a fixed natural size instead
         vi.stubGlobal(
@@ -55,7 +58,6 @@ describe('EditorStateService', () => {
         const saved = await store.getFloorplan(floorplan_id);
         expect([saved.canvas_width, saved.canvas_height]).toEqual([1600, 900]);
         expect(editor.canvas_width()).toBe(1600);
-        vi.unstubAllGlobals();
     });
 
     it('requires confirmation before replacing a legacy SVG draft', async () => {
@@ -81,7 +83,6 @@ describe('EditorStateService', () => {
             floorplan_id,
             expect.stringContaining('<rect'),
         );
-        vi.unstubAllGlobals();
     });
 
     it('offers to apply a newer server floorplan', async () => {
@@ -106,7 +107,6 @@ describe('EditorStateService', () => {
         );
         expect(apply).toHaveBeenCalledWith(floorplan_id, server);
         expect(editor.floorplan()?.floor_name).toBe('Server Level');
-        vi.unstubAllGlobals();
     });
 
     it('offers to import a level SVG the first time an empty floorplan opens', async () => {
@@ -140,7 +140,6 @@ describe('EditorStateService', () => {
         expect(
             localStorage.getItem(`map-studio.svg-import.${floorplan.id}`),
         ).toBe('checked');
-        vi.unstubAllGlobals();
     });
 
     it("offers the level's current map when it is not the one the floorplan came from", async () => {
@@ -195,7 +194,6 @@ describe('EditorStateService', () => {
             svg,
             '/maps/new.svg',
         );
-        vi.unstubAllGlobals();
     });
 
     it('undoes and redoes a geometry change', async () => {
@@ -585,6 +583,51 @@ describe('EditorStateService', () => {
         await editor.save();
         await editor.load(floorplan_id);
         expect(editor.layers().some((l) => l.id === 'zones')).toBe(false);
+    });
+
+    it('adds new default layers to an older save and a layer for objects on an unknown one', async () => {
+        await store.createObject(floorplan_id, {
+            label: 'Artwork',
+            layer: 'imported-art',
+        });
+        const rooms = {
+            ...editor.layers().find((l) => l.id === 'rooms')!,
+            name: 'Meeting rooms',
+        };
+        await store.updateFloorplan(floorplan_id, {
+            // A save from before layersVersion 2 knew only these layers
+            canvas_state: {
+                objects: [],
+                viewport: { x: 0, y: 0, zoom: 1 },
+                selectedIds: [],
+                layers: [rooms],
+                gridEnabled: true,
+                snapEnabled: true,
+                gridSize: 20,
+            },
+        });
+
+        await editor.load(floorplan_id);
+
+        const ids = editor.layers().map((l) => l.id);
+        expect(ids).toEqual(
+            expect.arrayContaining(['rooms', 'desks', 'zones']),
+        );
+        expect(ids).toContain('imported-art');
+        // The saved layer keeps its settings; only missing defaults are added
+        expect(editor.layers().find((l) => l.id === 'rooms')?.name).toBe(
+            'Meeting rooms',
+        );
+        expect(editor.visible_objects()).toHaveLength(2);
+    });
+
+    it('keeps the last layer', async () => {
+        editor.setLayers(editor.layers().filter((l) => l.id === 'rooms'));
+
+        await editor.deleteLayer('rooms');
+
+        expect(editor.layers().map((l) => l.id)).toEqual(['rooms']);
+        expect(editor.objects()).toHaveLength(1);
     });
 
     it('saves the canvas state back to the floorplan', async () => {

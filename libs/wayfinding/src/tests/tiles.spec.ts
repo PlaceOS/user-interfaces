@@ -47,19 +47,35 @@ describe('tiles', () => {
         ).toBe(true);
     });
 
-    it('finds the tiles of an area, up to a limit', () => {
-        // About 1 km square in Brisbane, at zoom 14
-        const tiles = tilesFor({
-            west: 153.02,
-            south: -27.475,
-            east: 153.03,
-            north: -27.465,
-        })!;
-        expect(tiles.length).toBeGreaterThan(0);
-        expect(tiles.length).toBeLessThanOrEqual(MAX_TILES);
+    it('finds the tiles of an area, row by row, up to a limit', () => {
+        // Tile 15156, 9493 at zoom 14 covers longitudes 153.0176 to
+        // 153.0396 and latitudes -27.4693 to -27.4888, in Brisbane
         expect(
-            tilesFor({ west: 152, south: -28, east: 154, north: -27 }),
-        ).toBeNull();
+            tilesFor({
+                west: 153.02,
+                south: -27.48,
+                east: 153.03,
+                north: -27.47,
+            }),
+        ).toEqual([{ x: 15156, y: 9493 }]);
+        // Across its west and south edges
+        expect(
+            tilesFor({
+                west: 153.017,
+                south: -27.49,
+                east: 153.018,
+                north: -27.488,
+            }),
+        ).toEqual([
+            { x: 15155, y: 9493 },
+            { x: 15156, y: 9493 },
+            { x: 15155, y: 9494 },
+            { x: 15156, y: 9494 },
+        ]);
+        // 4 by 4 tiles is the limit, and one more column is past it
+        const area = { west: 153, south: -27.53, east: 153.07, north: -27.47 };
+        expect(tilesFor(area)?.length).toBe(MAX_TILES);
+        expect(tilesFor({ ...area, east: 153.09 })).toBeNull();
     });
 
     it('cuts lines at the tile edges, and marks the cut ends', () => {
@@ -221,9 +237,21 @@ describe('tiles', () => {
             expect(a.lat).toBeCloseTo(b.lat, 12);
         });
 
-        it('fails when a tile does not load', async () => {
+        it('fails when a tile does not load, or is too large', async () => {
             useTiles(() => new Response(null, { status: 503 }));
             await expect(loadWalkways(bounds)).rejects.toThrow('503');
+            useTiles(() => new Response(new Uint8Array(4_000_001)));
+            await expect(loadWalkways(bounds)).rejects.toThrow(
+                'Tile too large',
+            );
+        });
+
+        it('loads no tiles for an area that needs too many', async () => {
+            const fetch = useTiles(() => new Response(footpathTile()));
+            const area = { west: 152, south: -28, east: 154, north: -27 };
+            expect(await loadWalkways(area)).toEqual([]);
+            const urls = fetch.mock.calls.map(([url]) => url);
+            expect(urls.filter((url) => url.endsWith('.pbf'))).toEqual([]);
         });
     });
 });

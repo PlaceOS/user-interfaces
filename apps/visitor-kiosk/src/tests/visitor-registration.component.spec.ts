@@ -8,12 +8,14 @@ import {
 import { BookingFormService } from '@placeos/bookings';
 import {
     Booking,
+    clearToasts,
     EMPTY_USER,
     isEmptyUser,
     OrganisationService,
     Region,
     settingSignal,
     SettingsService,
+    toasts,
     User,
 } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
@@ -98,18 +100,6 @@ describe('VisitorRegistrationComponent', () => {
         vi.useRealTimers();
     });
 
-    it('should expose a selected host after one is chosen', () => {
-        const host = new User({
-            id: 'host-1',
-            name: 'Host User',
-            email: 'host@example.com',
-        });
-
-        spectator.component.setHost(host);
-
-        expect(spectator.component.host()).toEqual(host);
-    });
-
     it('should disable browser autocomplete on every input', async () => {
         vi.useFakeTimers();
         TestBed.runInInjectionContext(() => spectator.component.ngOnInit());
@@ -125,26 +115,6 @@ describe('VisitorRegistrationComponent', () => {
             ),
         ).toBe(true);
         vi.useRealTimers();
-    });
-
-    it('does not register a visitor without a name', async () => {
-        const booking_form = spectator.inject(BookingFormService);
-        const post_form = vi.spyOn(booking_form, 'postForm');
-        vi.useFakeTimers();
-        TestBed.runInInjectionContext(() => spectator.component.ngOnInit());
-        vi.useRealTimers();
-        spectator.component.setHost(
-            new User({ id: 'host-1', email: 'host@example.com' }),
-        );
-        booking_form.model.update((m) => ({
-            ...m,
-            asset_name: ' ',
-            asset_id: 'visitor@example.com',
-        }));
-
-        await spectator.component.register();
-
-        expect(post_form).not.toHaveBeenCalled();
     });
 
     it('should keep cleared host blank in the backing model', () => {
@@ -215,6 +185,26 @@ describe('VisitorRegistrationComponent', () => {
             TestBed.runInInjectionContext(() => spectator.component.ngOnInit());
             vi.useRealTimers();
             fillValidForm();
+            clearToasts();
+        });
+
+        it.each([
+            ['a name', () => ({ asset_name: ' ' })],
+            ['a host', () => ({ user: EMPTY_USER })],
+        ])('does not register a visitor without %s', async (_, change) => {
+            const booking_form = spectator.inject(BookingFormService);
+            const post_form = vi.spyOn(booking_form, 'postForm');
+            booking_form.model.update((m) => ({ ...m, ...change() }));
+
+            await spectator.component.register();
+
+            expect(post_form).not.toHaveBeenCalled();
+            expect(toasts()).toContainEqual(
+                expect.objectContaining({
+                    type: 'error',
+                    message: 'FORM.INVALID_FIELDS',
+                }),
+            );
         });
 
         it('saves the visitor as self-registered and opens the details', async () => {
@@ -236,6 +226,9 @@ describe('VisitorRegistrationComponent', () => {
                         }),
                     ],
                     zones: ['org-1', 'region-1', 'bld-1'],
+                    user: expect.objectContaining({
+                        email: 'host@example.com',
+                    }),
                 }),
             );
             const checkin = spectator.inject(CheckinStateService);
@@ -274,6 +267,12 @@ describe('VisitorRegistrationComponent', () => {
             expect(spectator.inject(CheckinStateService).event()).toBeNull();
             expect(spectator.inject(Router).navigate).not.toHaveBeenCalled();
             expect(spectator.component.loading()).toBe(false);
+            expect(toasts()).toContainEqual(
+                expect.objectContaining({
+                    type: 'error',
+                    message: 'APP.VISITOR_KIOSK.REGISTRATION_ERROR',
+                }),
+            );
         });
     });
 });

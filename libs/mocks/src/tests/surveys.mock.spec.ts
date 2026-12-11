@@ -60,7 +60,7 @@ describe('registerMockSurveys', () => {
             )({
                 route_params: { id: `${id}` },
             }),
-        ).toThrow();
+        ).toThrow('Question not found');
         expect(MOCK_QUESTIONS.find((q) => q.id === id)).toMatchObject({
             deleted: true,
         });

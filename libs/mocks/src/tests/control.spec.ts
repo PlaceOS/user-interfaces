@@ -72,6 +72,20 @@ describe('mock room control module', () => {
         expect(mod['lights/light1']).toMatchObject({ state: 'Meeting' });
     });
 
+    it('should set a room accessory only to one of its states', () => {
+        const mod = room();
+        const before = mod.room_accessories;
+        const blind = () => mod.room_accessories.find((_) => _.id === 'blind1');
+        mod.$set_accessory_state('blind1', 'Sideways');
+        expect(mod.room_accessories).toBe(before);
+        expect(blind().state).toBe('Open');
+
+        mod.$set_accessory_state('blind1', 'Closed');
+        // A new list notifies the bindings of the accessories
+        expect(mod.room_accessories).not.toBe(before);
+        expect(blind().state).toBe('Closed');
+    });
+
     it('should change the windows of a video wall to a preset', () => {
         const mod = room();
         mod.$videowall_layout('single', 0);

@@ -1,8 +1,9 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { MockComponent, MockProvider } from 'ng-mocks';
+import { MockComponent, MockProvider, ngMocks } from 'ng-mocks';
 
 import { UploadsService } from '@placeos/common';
 import { mockDirective } from '@placeos/common/tests';
@@ -29,15 +30,35 @@ describe('ImageFieldComponent', () => {
 
     beforeEach(() => (spectator = createComponent()));
 
-    it('should show the upload prompt when empty', () => {
+    it('should show the upload prompt when empty and the image when set', () => {
         expect(spectator.query('img[auth]')).toBeNull();
-    });
+        expect(spectator.query('h3')).toExist();
 
-    it('should render the image when a url is present', () => {
         spectator.component.writeValue('https://example.com/image.png');
         spectator.detectChanges();
-        expect(spectator.component.url()).toBe('https://example.com/image.png');
-        expect(spectator.query('img[auth]')).not.toBeNull();
+
+        const image = spectator.debugElement.query(By.css('img[auth]'));
+        expect(ngMocks.input(image, 'source')).toBe(
+            'https://example.com/image.png',
+        );
+        expect(spectator.query('h3')).toBeNull();
+    });
+
+    it('should block a second pick while an upload runs', () => {
+        const input = spectator.query<HTMLInputElement>('input[type="file"]');
+        expect(input).not.toBeDisabled();
+        Object.defineProperty(input, 'files', {
+            value: [new File([], 'a.png', { type: 'image/png' })],
+        });
+
+        // The mocked upload never completes
+        input.dispatchEvent(new Event('change'));
+        spectator.detectChanges();
+
+        expect(
+            spectator.inject(UploadsService).uploadFileWithProgress,
+        ).toHaveBeenCalled();
+        expect(input).toBeDisabled();
     });
 
     it('should clear the current image from the clear button', () => {

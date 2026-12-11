@@ -1,5 +1,6 @@
 import { Injector, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 import { Spectator, createComponentFactory } from '@ngneat/spectator/vitest';
 import { Booking, OrganisationService, SettingsService } from '@placeos/common';
 import { createSettingsServiceMock } from '@placeos/common/tests';
@@ -74,20 +75,8 @@ describe('DeskFiltersComponent', () => {
         active_region: signal({ id: 'reg-1', display_name: 'Region One' }),
         levelsForRegion: vi.fn(() => levels),
         levelsForBuilding: vi.fn(() => levels),
-        get building() {
-            return this._building;
-        },
-        set building(value) {
-            this._building = value;
-        },
-        get region() {
-            return this._region;
-        },
-        set region(value) {
-            this._region = value;
-        },
-        _building: null,
-        _region: null,
+        building: null as unknown,
+        region: null as unknown,
     };
 
     const createComponent = createComponentFactory({
@@ -112,7 +101,11 @@ describe('DeskFiltersComponent', () => {
                 },
             },
             { provide: OrganisationService, useValue: org_mock },
-            { provide: SettingsService, useValue: createSettingsServiceMock() },
+            // A new mock for each test, so a setting does not leak to the next test
+            {
+                provide: SettingsService,
+                useFactory: () => createSettingsServiceMock(),
+            },
         ],
         declarations: [
             MockComponent(SettingsToggleComponent),
@@ -132,14 +125,14 @@ describe('DeskFiltersComponent', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
+        org_mock.building = null;
+        org_mock.region = null;
         options.set({ zones: ['lvl-a'], show_fav: false, features: [] });
         features.set(['sit-stand', 'monitor']);
         resources.set([
             { id: 'd1', zone: { id: 'lvl-a' } },
             { id: 'd2', zone: { id: 'lvl-b' } },
         ]);
-        org_mock._building = null;
-        org_mock._region = null;
         spectator = createComponent();
     });
 
@@ -195,20 +188,30 @@ describe('DeskFiltersComponent', () => {
         spectator.detectChanges();
         expect(spectator.query('app-select[name="region"]')).toExist();
         expect(spectator.query('app-select[name="building"]')).not.toExist();
-    });
 
-    it('should forward option and feature changes to the booking form service', () => {
-        spectator.component.setOptions({ zones: ['lvl-b'] });
-        expect(set_options).toHaveBeenCalledWith({ zones: ['lvl-b'] });
-        spectator.component.setFeature('monitor', true);
-        expect(set_feature).toHaveBeenCalledWith('monitor', true);
-    });
-
-    it('should update the active building and region through the organisation', () => {
-        spectator.component.setBuilding({ id: 'bld-2' });
-        expect(org_mock.building).toEqual({ id: 'bld-2' });
-        spectator.component.setRegion({ id: 'reg-2' });
+        spectator.triggerEventHandler(
+            'app-select[name="region"]',
+            'ngModelChange',
+            { id: 'reg-2' },
+        );
         expect(org_mock.region).toEqual({ id: 'reg-2' });
+    });
+
+    it('should set the active building from the building selector', () => {
+        spectator.triggerEventHandler(
+            'app-select[name="building"]',
+            'ngModelChange',
+            { id: 'bld-2' },
+        );
+        expect(org_mock.building).toEqual({ id: 'bld-2' });
+    });
+
+    it('should set the feature of the toggle that changes', () => {
+        const second = spectator.debugElement.queryAll(
+            By.css('section[features] settings-toggle'),
+        )[1];
+        spectator.triggerEventHandler(second, 'ngModelChange', true);
+        expect(set_feature).toHaveBeenCalledWith('monitor', true);
     });
 
     it('should clear selected levels that are no longer valid', () => {

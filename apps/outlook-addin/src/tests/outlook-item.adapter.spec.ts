@@ -1,4 +1,7 @@
-import { OfficeItemAdapter } from '../app/calendar/outlook-item.adapter';
+import {
+    hasOfficeAppointment,
+    OfficeItemAdapter,
+} from '../app/calendar/outlook-item.adapter';
 
 /** Callback result of an Office.js async call */
 interface Result<T> {
@@ -136,6 +139,27 @@ describe('OfficeItemAdapter', () => {
         await expect(adapter.save()).rejects.toThrow('Mailbox is read-only');
     });
 
+    it('adds and removes a room as a room location of the event', async () => {
+        const room = [{ id: 'room.a@place.tech', type: 'room' }];
+        const addAsync = vi.fn((_: unknown, cb: Callback<void>) =>
+            cb({ status: 'succeeded' }),
+        );
+        const error = new Error('Item is read-only');
+        const removeAsync = vi.fn((_: unknown, cb: Callback<void>) =>
+            cb({ status: 'failed', error }),
+        );
+        Object.assign(item.enhancedLocation, { addAsync, removeAsync });
+        const adapter = new OfficeItemAdapter();
+
+        await adapter.addRoom('room.a@place.tech');
+        await expect(adapter.removeRoom('room.a@place.tech')).rejects.toBe(
+            error,
+        );
+
+        expect(addAsync).toHaveBeenCalledWith(room, expect.any(Function));
+        expect(removeAsync).toHaveBeenCalledWith(room, expect.any(Function));
+    });
+
     it('removes a property that is set to an empty value', async () => {
         item.props.values['placeos_desk_booking_id'] = 'bkn-1';
         const adapter = new OfficeItemAdapter();
@@ -174,5 +198,32 @@ describe('OfficeItemAdapter', () => {
             ['recurrenceChanged', onChange, expect.any(Function)],
             ['enhancedLocationsChanged', onChange, expect.any(Function)],
         ]);
+    });
+});
+
+describe('hasOfficeAppointment', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    /** Office.js with the given mailbox item */
+    const stubItem = (item: { itemType: string } | null) =>
+        vi.stubGlobal('Office', {
+            MailboxEnums: {
+                ItemType: { Appointment: 'appointment', Message: 'message' },
+            },
+            context: { mailbox: { item } },
+        });
+
+    it('is true only inside an Outlook appointment', () => {
+        // A browser without Office.js
+        expect(hasOfficeAppointment()).toBe(false);
+
+        stubItem(null);
+        expect(hasOfficeAppointment()).toBe(false);
+
+        stubItem({ itemType: 'message' });
+        expect(hasOfficeAppointment()).toBe(false);
+
+        stubItem({ itemType: 'appointment' });
+        expect(hasOfficeAppointment()).toBe(true);
     });
 });

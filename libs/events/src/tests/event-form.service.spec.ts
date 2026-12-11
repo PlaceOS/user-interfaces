@@ -1201,6 +1201,30 @@ describe('EventFormService', () => {
         expect(service.model().title).not.toBe('Old meeting');
     });
 
+    it('should open the form page with the values of newFormWith on a new event', () => {
+        service.newForm(
+            new CalendarEvent({ id: 'event-1', title: 'Old meeting' }),
+        );
+        const room = { id: 'space-1', email: 'space-1@test.com', zones: [] };
+
+        service.newFormWith({ resources: [room] });
+        service.loadForm();
+
+        expect(service.model().id).toBe('');
+        expect(service.model().title).toBe('');
+        expect(service.model().resources).toEqual([room]);
+    });
+
+    it('should forget the values of newFormWith after the form is cleared', () => {
+        const room = { id: 'space-1', email: 'space-1@test.com', zones: [] };
+        service.newFormWith({ resources: [room] });
+
+        service.clearForm();
+        service.loadForm();
+
+        expect(service.model().resources).toEqual([]);
+    });
+
     it('should keep custom all-day events marked all-day in the form', () => {
         const event = new CalendarEvent({
             id: 'event-1',

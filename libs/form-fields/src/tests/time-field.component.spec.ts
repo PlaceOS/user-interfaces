@@ -72,17 +72,38 @@ describe('TimeFieldComponent', () => {
         expect('button[time-field]').toHaveAttribute('type', 'button');
     });
 
-    it('should allow the user to select a time', () => {
-        spectator.click('button[time-field]');
-        const option_elements = document.querySelectorAll('[cdkMenuItem]');
-        expect(option_elements.length).toBeGreaterThan(0);
-        option_elements[0].dispatchEvent(new Event('click'));
+    it('should send the date of the time option the user picks', () => {
+        const on_change = vi.fn();
+        // A day that is not today, with no daylight saving change
+        const day = new Date(2030, 0, 15).valueOf();
+        spectator.setInput({ no_past_times: false, from: day });
+        spectator.component.registerOnChange(on_change);
+        spectator.component.writeValue(day);
         spectator.detectChanges();
-        expect(spectator.component.time()).toBe(
-            `${spectator.component.time_options()[0].id}`,
+        spectator.click('button[time-field]');
+
+        document
+            .querySelector('[cdkMenuItem][data-time="00:30"]')
+            .dispatchEvent(new Event('click'));
+
+        expect(on_change).toHaveBeenCalledTimes(1);
+        expect(on_change).toHaveBeenCalledWith(
+            new Date(2030, 0, 15, 0, 30).valueOf(),
         );
-        spectator.component.writeValue(startOfDay(Date.now()).valueOf());
-        expect(spectator.component.time()).toBe(`00:00`);
+        expect(spectator.component.time()).toBe('00:30');
+    });
+
+    it('should disable the field when no time is left to pick', () => {
+        spectator.setInput({ no_past_times: false });
+        spectator.detectChanges();
+        expect('button[time-field]').not.toBeDisabled();
+
+        // The minimum duration does not fit in the allowed hours
+        spectator.setInput({ range: { start: 9, end: 10 }, min_duration: 90 });
+        spectator.detectChanges();
+
+        expect(spectator.component.time_options()).toEqual([]);
+        expect('button[time-field]').toBeDisabled();
     });
 
     it('should allow customising the step between time options', () => {

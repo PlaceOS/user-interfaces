@@ -1,20 +1,12 @@
-import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
     createRoutingFactory,
     SpectatorRouting,
 } from '@ngneat/spectator/vitest';
-import { MockComponent, MockDirective, MockProvider } from 'ng-mocks';
+import { MockProvider } from 'ng-mocks';
 
 import { SettingsService } from '@placeos/common';
-import {
-    AutocompleteComponent,
-    AutocompleteTriggerDirective,
-    FormFieldComponent,
-    OptionComponent,
-    SpinnerComponent,
-    SystemBootstrapComponent,
-} from '@placeos/components';
+import { SystemBootstrapComponent } from '@placeos/components';
 import { BootstrapComponent } from '../app/bootstrap.component';
 
 describe('BootstrapComponent', () => {
@@ -22,14 +14,6 @@ describe('BootstrapComponent', () => {
     const createComponent = createRoutingFactory({
         component: BootstrapComponent,
         providers: [MockProvider(SettingsService, { get: vi.fn() })],
-        imports: [
-            FormsModule,
-            MockComponent(AutocompleteComponent),
-            MockDirective(AutocompleteTriggerDirective),
-            MockComponent(OptionComponent),
-            MockComponent(FormFieldComponent),
-            MockComponent(SpinnerComponent),
-        ],
     });
 
     beforeEach(() => {

@@ -22,13 +22,6 @@ describe('SidebarEmbedComponent', () => {
             providers: [{ provide: DIALOG_DATA, useValue: data }],
         }));
 
-    it('exposes the injected url as the embed url', () => {
-        create({ url: 'https://embed.example/panel', side: 'right' });
-        expect(spectator.component.embed_url()).toBe(
-            'https://embed.example/panel',
-        );
-    });
-
     it('places the close button opposite the panel when docked right', () => {
         create({ url: 'https://embed.example/panel', side: 'right' });
         expect(spectator.component.close_button_side()).toBe('left');

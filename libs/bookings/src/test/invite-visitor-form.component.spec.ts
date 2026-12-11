@@ -209,20 +209,7 @@ describe('InviteVisitorFormComponent', () => {
         expect(org.building.id).toBe('bld-1');
     });
 
-    it('should contain form fields', () => {
-        expect('a-date-field').toExist();
-        expect('a-time-field').toExist();
-        expect('a-duration-field').toExist();
-        // `name` was removed from `[formField]` inputs (NG8022), so assert on
-        // the stable `id`s instead.
-        expect('input#visitor-name').toExist();
-        expect('input#visitor-email').toExist();
-        // The reason input now binds via `[formField]="form.title"`, which sets
-        // its `name` to the field path, so assert on the stable label instead.
-        expect('label[for="reason"]').toExist();
-    });
-
-    it('should show all-day and internal host fields from visitor settings', () => {
+    it('should show all-day and internal host fields from visitor settings, and hide the time of an all-day visit', () => {
         const settings = spectator.inject(SettingsService);
         (settings.get as Mock).mockImplementation((key: string) =>
             [
@@ -238,6 +225,17 @@ describe('InviteVisitorFormComponent', () => {
         expect('input[type=checkbox]').toExist();
         expect('host-select-field').toExist();
         expect('a-user-search-field').not.toExist();
+        expect('a-time-field').toExist();
+        expect('a-duration-field').toExist();
+
+        spectator
+            .inject(BookingFormService)
+            .model.update((m) => ({ ...m, all_day: true }));
+        spectator.detectChanges();
+
+        expect('a-date-field').toExist();
+        expect('a-time-field').not.toExist();
+        expect('a-duration-field').not.toExist();
     });
 
     it('should let the visitors timezone setting override the bookings setting', () => {
@@ -272,16 +270,19 @@ describe('InviteVisitorFormComponent', () => {
         expect('host-select-field').not.toExist();
     });
 
-    it('should expose the internal or external setting for template display', () => {
+    it('should offer the internal or external choice only when the setting is on, and save the choice', () => {
+        const service = spectator.inject(BookingFormService);
         const settings = spectator.inject(SettingsService);
+        expect('input[name="visitor-type"]').not.toExist();
+
         (settings.get as Mock).mockImplementation(
             (key: string) =>
                 key === 'app.visitors.allow_visitor_internal_or_external',
         );
+        spectator.detectChanges();
+        spectator.click('input[name="visitor-type"][value="external"]');
 
-        expect(spectator.component.allow_visitor_internal_or_external()).toBe(
-            true,
-        );
+        expect(service.model().visitor_internal_or_external).toBe('external');
         (settings.get as Mock).mockImplementation(() => undefined);
     });
 
@@ -289,14 +290,6 @@ describe('InviteVisitorFormComponent', () => {
         expect(spectator.component.model().visitor_internal_or_external).toBe(
             'internal',
         );
-    });
-
-    it('should set the internal or external type for a single visitor', () => {
-        const service = spectator.inject(BookingFormService);
-
-        spectator.component.setSingleVisitorInternalOrExternal('external');
-
-        expect(service.model().visitor_internal_or_external).toBe('external');
     });
 
     it('should track internal or external type per visitor and update the assets', () => {

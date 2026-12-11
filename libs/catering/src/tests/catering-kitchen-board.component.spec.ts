@@ -6,6 +6,7 @@ import {
     OrganisationService,
     SettingsService,
 } from '@placeos/common';
+import { isToday, subDays } from 'date-fns';
 import { MockProvider } from 'ng-mocks';
 
 import { CateringKitchenBoardComponent } from '../lib/catering-kitchen-board.component';
@@ -22,7 +23,8 @@ describe('CateringKitchenBoardComponent', () => {
             MockProvider(CateringOrdersService, {
                 matching,
                 load_error: signal(false),
-                filters: {},
+                // A day that the orders view chose before
+                filters: { caterer: 'Cafe', date: subDays(Date.now(), 1).valueOf() },
                 startPolling: vi.fn(() => () => null),
                 changeStatus,
             }),
@@ -64,6 +66,12 @@ describe('CateringKitchenBoardComponent', () => {
         ]);
         expect(spectator.queryAll('[kitchen-card]').length).toBe(2);
         expect(spectator.component.done_counts().delivered).toBe(1);
+    });
+
+    it('should always show the orders of today', () => {
+        const { filters } = spectator.inject(CateringOrdersService);
+        expect(filters.caterer).toBe('Cafe');
+        expect(isToday(filters.date)).toBe(true);
     });
 
     it('should move an order to the next status', () => {

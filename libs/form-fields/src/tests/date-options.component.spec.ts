@@ -125,9 +125,12 @@ describe('DateOptionsComponent', () => {
     it('should ignore invalid date query params', () => {
         query_params = { date: 'invalid' };
         spectator = createComponent();
+        const date = spectator.component.date();
+        const emitted = vi.fn();
+        spectator.output('dateChange').subscribe(emitted);
         vi.runOnlyPendingTimers();
-        spectator.detectChanges();
 
-        expect(spectator.query('.display')).toHaveText('Apr 22, 2026');
+        expect(emitted).not.toHaveBeenCalled();
+        expect(spectator.component.date()).toBe(date);
     });
 });

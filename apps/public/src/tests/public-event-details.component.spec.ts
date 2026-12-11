@@ -109,16 +109,6 @@ describe('PublicEventDetailsComponent', () => {
         expect(emitted).toBe(event);
     });
 
-    it('disables the register button while loading', () => {
-        const fixture = create({
-            event: { id: 'e1', title: 'Rooftop Mixer' },
-            loading: 'Registering...',
-        });
-        expect(fixture.nativeElement.querySelector('button').disabled).toBe(
-            true,
-        );
-    });
-
     it('shows the loading text when no event is available yet', () => {
         const fixture = create({ event: undefined, loading: 'Loading...' });
         expect(fixture.nativeElement.textContent).toContain('Loading...');

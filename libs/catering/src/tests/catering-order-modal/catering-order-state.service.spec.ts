@@ -220,6 +220,43 @@ describe('CateringOrderStateService', () => {
             expect(ts_client.metadata.show).toHaveBeenCalledTimes(1);
         });
 
+        it('should show an empty menu when the menu fails to load', async () => {
+            await loadFor([item('1')]);
+            loadMenu.mockRejectedValue(new Error('offline'));
+            spectator.service.setOptions({ zone: 'zone-2' });
+            TestBed.tick();
+            expect(spectator.service.loading()).toBe('[MENU]');
+            await flush();
+
+            expect(spectator.service.available_menu()).toEqual([]);
+            expect(spectator.service.loading()).toBe('');
+        });
+
+        it('should load the charge codes and closed rooms of the building', async () => {
+            vi.mocked(ts_client.metadata.show).mockImplementation(
+                fromV1Mock(
+                    () =>
+                        ({
+                            details: {
+                                charge_codes: ['CC-1'],
+                                disabled_rooms: ['room-1'],
+                            },
+                        }) as never,
+                    ['id', 'name'],
+                    'data',
+                    'name',
+                ),
+            );
+            await loadFor([]);
+
+            expect(ts_client.metadata.show).toHaveBeenCalledWith(
+                { id: 'bld-1', name: 'catering-settings' },
+                expect.anything(),
+            );
+            expect(spectator.service.charge_codes()).toEqual(['CC-1']);
+            expect(spectator.service.availability()).toEqual(['room-1']);
+        });
+
         it('should ignore a slow response from an older load', async () => {
             let resolveOld: (items: CateringItem[]) => void = () => undefined;
             loadMenu.mockReturnValueOnce(

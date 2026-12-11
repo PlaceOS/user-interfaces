@@ -621,4 +621,78 @@ describe('LockerStateService', () => {
             expect(bookings.rejectInstance).not.toHaveBeenCalled();
         });
     });
+
+    describe('share and open a locker', () => {
+        const locker = { id: 'l-1', bank_id: 'bank-1', name: 'L1' } as any;
+        let execute: ReturnType<typeof vi.fn>;
+
+        beforeEach(() => {
+            clearToasts();
+            execute = vi.fn().mockResolvedValue(undefined);
+            // Set before the service is made, as the mock copies it then
+            organisation_service.module = vi.fn(() => ({ execute }));
+            spectator = createService();
+        });
+
+        afterEach(() => {
+            clearToasts();
+            delete organisation_service.module;
+            vi.mocked(spectator.inject(Dialog).open).mockReset();
+        });
+
+        it('should send nothing when the user closes the user picker', async () => {
+            vi.mocked(spectator.inject(Dialog).open).mockReturnValue({
+                closed: of(undefined),
+            } as any);
+
+            await spectator.service.shareLocker(locker);
+
+            expect(execute).not.toHaveBeenCalled();
+        });
+
+        it('should allocate the locker, then share it with the chosen user', async () => {
+            vi.mocked(spectator.inject(Dialog).open).mockReturnValue({
+                closed: of({ id: 'user-2', name: 'Sam' }),
+            } as any);
+            let allocate: () => void = () => undefined;
+            execute.mockReturnValueOnce(
+                new Promise<void>((resolve) => (allocate = resolve)),
+            );
+
+            const sharing = spectator.service.shareLocker(locker);
+            await vi.advanceTimersByTimeAsync(0);
+            expect(execute.mock.calls).toEqual([
+                ['locker_allocate_me', ['bank-1', 'l-1']],
+            ]);
+
+            allocate();
+            await sharing;
+            expect(execute.mock.calls).toEqual([
+                ['locker_allocate_me', ['bank-1', 'l-1']],
+                ['locker_share_mine', ['bank-1', 'l-1', 'user-2']],
+            ]);
+        });
+
+        it('should show an error and not throw when the locker does not open', async () => {
+            execute.mockRejectedValue('Jammed');
+
+            await expect(
+                spectator.service.openLocker(locker),
+            ).resolves.toBeUndefined();
+
+            expect(execute).toHaveBeenCalledWith('locker_unlock_mine', [
+                'bank-1',
+                'l-1',
+            ]);
+            expect(toasts()).toContainEqual(
+                expect.objectContaining({
+                    type: 'error',
+                    message: 'APP.CONCIERGE.LOCKERS_OPEN_ERROR',
+                }),
+            );
+            expect(toasts()).not.toContainEqual(
+                expect.objectContaining({ type: 'success' }),
+            );
+        });
+    });
 });

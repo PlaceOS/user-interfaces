@@ -3,6 +3,7 @@ import {
     createRoutingFactory,
     SpectatorRouting,
 } from '@ngneat/spectator/vitest';
+import { clearToasts, toasts } from '@placeos/common';
 import { mockComponent } from '@placeos/common/tests';
 import { TranslatePipe } from '@placeos/components';
 import { ngMocks } from 'ng-mocks';
@@ -61,6 +62,7 @@ describe('CheckinViewComponent', () => {
         start_meeting.mockReset();
         new_booking.mockReset();
         state_service.system = '';
+        clearToasts();
         spectator = createComponent();
     });
 
@@ -81,16 +83,16 @@ describe('CheckinViewComponent', () => {
         expect(state_service.system).toBe('sys-42');
     });
 
-    it('should treat missing user query param as having a user', () => {
-        spectator.detectChanges();
-        expect(spectator.component.has_user()).toBe(true);
-    });
-
-    it('should clear the user flag when user=false query param is set', () => {
+    it('should ask for a host when the link has user=false', () => {
         spectator.setRouteQueryParam('user', 'false');
-        spectator.component.ngOnInit();
         spectator.detectChanges();
-        expect(spectator.component.has_user()).toBe(false);
+        spectator.click(NOW_BUTTON);
+        expect(new_booking).toHaveBeenCalledWith(
+            expect.any(Number),
+            false,
+            false,
+            true,
+        );
     });
 
     it('should render the room image background when configured', () => {
@@ -169,6 +171,9 @@ describe('CheckinViewComponent', () => {
         spectator.detectChanges();
         spectator.component.bookSlot(Date.now() - 20 * 60 * 1000);
         expect(new_booking).not.toHaveBeenCalled();
+        expect(toasts()).toMatchObject([
+            { type: 'error', message: 'This time is not available to book' },
+        ]);
     });
 
     it('should offer one book button while the room is free', () => {

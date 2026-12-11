@@ -13,7 +13,7 @@ import {
 import { MockComponent, MockProvider } from 'ng-mocks';
 import { frameLoop } from 'qr/dom.js';
 
-import { SettingsService } from '@placeos/common';
+import { clearToasts, SettingsService, toasts } from '@placeos/common';
 import { CheckinQRScanComponent } from '../../app/checkin/checkin-qr-scan.component';
 import { CheckinStateService } from '../../app/checkin/checkin-state.service';
 
@@ -317,14 +317,36 @@ describe('CheckinQRScanComponent', () => {
         expect(await decodesBetween(3000, 3500)).toBe(5);
     });
 
-    it('resumes scanning after an invalid QR code', async () => {
+    it('shows an error and resumes scanning after an invalid QR code', async () => {
+        clearToasts();
         qr_mocks.camera.readFrame.mockResolvedValue('invalid');
 
         qr_mocks.frame_callback?.(0);
 
         await vi.waitFor(() => expect(qr_mocks.cancel_scan).toHaveBeenCalled());
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: 'APP.VISITOR_KIOSK.INVALID_QR_CODE',
+            }),
+        );
+        expect(state.loadGuestAndEvent).not.toHaveBeenCalled();
         expect(qr_mocks.rear_camera).toHaveBeenCalledTimes(1);
         expect(frameLoop).toHaveBeenCalledTimes(2);
+    });
+
+    it('stops the camera when the visitor leaves the page', async () => {
+        await vi.waitFor(() => expect(frameLoop).toHaveBeenCalled());
+        const video_el = spectator.query<HTMLVideoElement>('video');
+        video_el.srcObject = {} as MediaStream;
+
+        spectator.fixture.destroy();
+
+        expect(qr_mocks.cancel_scan).toHaveBeenCalled();
+        expect(qr_mocks.camera.stop).toHaveBeenCalled();
+        expect(qr_mocks.full_decoder.clear).toHaveBeenCalled();
+        expect(qr_mocks.center_decoder.clear).toHaveBeenCalled();
+        expect(video_el.srcObject).toBeNull();
     });
 
     it('keeps an already checked-in visitor out of the check-in flow', async () => {

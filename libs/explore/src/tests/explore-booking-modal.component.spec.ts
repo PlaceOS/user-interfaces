@@ -6,7 +6,12 @@ import {
 } from '@ngneat/spectator/vitest';
 import { MockProvider, ngMocks } from 'ng-mocks';
 
-import { SettingsService } from '@placeos/common';
+import {
+    currentUser,
+    SettingsService,
+    setCurrentUser,
+    StaffUser,
+} from '@placeos/common';
 import { clearToasts, toasts } from 'libs/common/src/lib/notifications';
 import { generateEventForm } from 'libs/events/src/lib/event-form';
 import { EventFormService } from 'libs/events/src/lib/event-form.service';
@@ -71,6 +76,22 @@ describe('ExploreBookingModalComponent', () => {
     it('should display selected space', () => {
         open();
         expect('[name="space"]').toContainText('Test Space');
+    });
+
+    it('should book the space for the current user', () => {
+        const previous = currentUser();
+        setCurrentUser(
+            new StaffUser({ id: 'me', email: 'me@place.tech', name: 'Me' }),
+        );
+        try {
+            open();
+            const model = spectator.inject(EventFormService).model();
+            expect(model.resources.map((_) => _.id)).toEqual(['one']);
+            expect(model.host).toBe('me@place.tech');
+            expect(model.organiser?.email).toBe('me@place.tech');
+        } finally {
+            setCurrentUser(previous);
+        }
     });
 
     it('should show the success page after booking in the workplace app', async () => {

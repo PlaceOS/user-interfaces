@@ -1,3 +1,4 @@
+import type { MockInstance } from 'vitest';
 import {
     createServiceFactory,
     SpectatorService,
@@ -23,6 +24,8 @@ describe('OutlookEventService', () => {
     let adapter: MemoryItemAdapter;
 
     const createService = createServiceFactory(OutlookEventService);
+    /** Records the window listeners that `init()` adds */
+    let add_listener: MockInstance<typeof window.addEventListener>;
 
     let api: StubApi;
     /** Gives the saved event */
@@ -44,11 +47,17 @@ describe('OutlookEventService', () => {
             is_recurring: false,
             room_emails: [],
         });
+        add_listener = vi.spyOn(window, 'addEventListener');
         spectator = createService();
         spectator.service.useAdapter(adapter);
     });
 
     afterEach(() => {
+        // A focus listener of this service must not refresh it in later tests
+        for (const [type, listener] of add_listener.mock.calls) {
+            window.removeEventListener(type, listener);
+        }
+        add_listener.mockRestore();
         vi.useRealTimers();
         vi.unstubAllGlobals();
     });
@@ -177,6 +186,25 @@ describe('OutlookEventService', () => {
         await spectator.service.init();
         adapter.update({ subject: 'Quarterly review meeting' });
 
+        await vi.advanceTimersByTimeAsync(199);
+        expect(spectator.service.event()?.subject).toBe(
+            'Working from London office',
+        );
+
+        await vi.advanceTimersByTimeAsync(1);
+
+        expect(spectator.service.event()?.subject).toBe(
+            'Quarterly review meeting',
+        );
+    });
+
+    it('reads the event again 200 ms after the user returns to the task pane', async () => {
+        vi.useFakeTimers();
+        await spectator.service.init();
+        // Outlook reports no event for a subject change
+        adapter.details.subject = 'Quarterly review meeting';
+
+        window.dispatchEvent(new Event('focus'));
         await vi.advanceTimersByTimeAsync(199);
         expect(spectator.service.event()?.subject).toBe(
             'Working from London office',

@@ -18,6 +18,7 @@ import {
     setCurrentUser,
     SettingsService,
     StaffUser,
+    updateCheckState,
 } from '@placeos/common';
 import { type FakeSession, startFakePlaceClient } from '@placeos/common/tests';
 import {
@@ -256,7 +257,11 @@ describe('AppComponent', () => {
 
             await spectator.component.ngOnInit();
 
-            expect(spectator.router.navigate).toHaveBeenCalled();
+            expect(spectator.router.navigate).toHaveBeenCalledWith([], {
+                queryParams: { 'x-api-key': null },
+                queryParamsHandling: 'merge',
+                replaceUrl: true,
+            });
         });
     });
 
@@ -356,6 +361,20 @@ describe('AppComponent', () => {
             expect(serviceWorkerUpdate()()).toEqual(
                 expect.objectContaining({ action: 'Refresh' }),
             );
+        });
+
+        it('should apply the service_worker setting once settings load', async () => {
+            const init = spectator.component.ngOnInit();
+            // Let startup run as far as it can before settings load, so a
+            // read that does not wait for settings would miss the value.
+            await new Promise((resolve) => setTimeout(resolve, 50));
+            expect(updateCheckState().auto_reload).toBe(false);
+            setting_values = { service_worker: { auto_reload: true } };
+
+            settings.initialised.next(true);
+            await init;
+
+            expect(updateCheckState().auto_reload).toBe(true);
         });
     });
 

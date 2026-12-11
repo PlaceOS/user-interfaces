@@ -2,6 +2,7 @@ import {
     bookingMatchesWindow,
     bookingWindow,
     formatEventPeriod,
+    localTimezoneLabel,
     OutlookEvent,
     roomStateFromResponse,
     roomWindow,
@@ -141,5 +142,26 @@ describe('formatEventPeriod', () => {
         expect(format({ ...all_day, end: MIDNIGHT + 48 * HOUR })).toBe(
             'Thu 1 Oct – Fri 2 Oct · All day',
         );
+    });
+});
+
+describe('localTimezoneLabel', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    /** Set the time zone that the runtime reports */
+    const useZone = (timeZone: string) =>
+        vi
+            .spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions')
+            .mockReturnValue({ timeZone } as Intl.ResolvedDateTimeFormatOptions);
+
+    it('shows the city of the local time zone', () => {
+        useZone('America/New_York');
+        expect(localTimezoneLabel()).toBe('New York');
+
+        useZone('America/Argentina/Buenos_Aires');
+        expect(localTimezoneLabel()).toBe('Buenos Aires');
+
+        useZone('UTC');
+        expect(localTimezoneLabel()).toBe('UTC');
     });
 });

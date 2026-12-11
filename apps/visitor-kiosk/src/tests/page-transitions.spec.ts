@@ -84,6 +84,27 @@ describe('onPageTransitionCreated', () => {
             false,
         );
     });
+
+    it('keeps the mark of a newer transition when an older one ends', async () => {
+        const first = startTransition(
+            ['checkin', 'scan'],
+            ['checkin', 'details'],
+        );
+        const second = startTransition(
+            ['checkin', 'details'],
+            ['checkin', 'induction'],
+        );
+
+        first.finish();
+        await Promise.resolve();
+        expect(document.documentElement.dataset['pageMotion']).toBe('forward');
+
+        second.finish();
+        await Promise.resolve();
+        expect(document.documentElement.hasAttribute('data-page-motion')).toBe(
+            false,
+        );
+    });
 });
 
 describe('flowDirection', () => {

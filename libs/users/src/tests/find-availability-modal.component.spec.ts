@@ -82,6 +82,7 @@ describe('FindAvailabilityModalComponent', () => {
     };
 
     beforeEach(() => {
+        freeBusy.mockReset();
         freeBusy.mockResolvedValue(mockReply([]));
         spectator = createComponent();
     });
@@ -153,6 +154,26 @@ describe('FindAvailabilityModalComponent', () => {
         expect(spectator.component.today()).toBe(false);
     });
 
+    it('should disable the past hours of today only', () => {
+        vi.useFakeTimers({
+            now: new Date('2030-06-01T09:30:00'),
+            toFake: ['Date'],
+        });
+        spectator = createComponent();
+        const disabled = () =>
+            spectator
+                .queryAll('[hour]')
+                .map((hour) => hour.getAttribute('disabled'));
+        // 00:00 to 08:00 have passed; the current 09:00 hour is open
+        expect(disabled()).toEqual([
+            ...new Array(9).fill('true'),
+            ...new Array(15).fill('false'),
+        ]);
+        spectator.component.onDateChange(NINE_AM + 24 * 60 * 60 * 1000);
+        spectator.detectChanges();
+        expect(disabled()).toEqual(new Array(24).fill('false'));
+    });
+
     it('should map busy periods to positions keyed by lower case email', async () => {
         const start = new Date('2030-06-01T06:00:00');
         const starts_at = getUnixTime(start);
@@ -202,6 +223,31 @@ describe('FindAvailabilityModalComponent', () => {
         await new Promise((resolve) => setTimeout(resolve, 350));
         await spectator.fixture.whenStable();
         expect(freeBusy).not.toHaveBeenCalled();
+    });
+
+    it('should request free/busy again for an added user and for a new day', async () => {
+        // The timeline scrolls after 300ms, and jsdom has no `scrollTo`
+        spectator.query<HTMLElement>('[scroll]')!.scrollTo = () => undefined;
+        await vi.waitFor(() => expect(freeBusy).toHaveBeenCalled());
+        spectator.component.addUser(new User({ email: 'B@Place.Tech' }));
+        await vi.waitFor(() =>
+            expect(freeBusy).toHaveBeenLastCalledWith(
+                expect.objectContaining({
+                    calendars: 'host@place.tech,a@place.tech,b@place.tech',
+                }),
+                expect.anything(),
+            ),
+        );
+        spectator.component.onDateChange(NINE_AM + 24 * 60 * 60 * 1000);
+        await vi.waitFor(() =>
+            expect(freeBusy).toHaveBeenLastCalledWith(
+                expect.objectContaining({
+                    period_start: getUnixTime(new Date('2030-06-02T00:00:00')),
+                    period_end: getUnixTime(new Date('2030-06-02T23:59:59')),
+                }),
+                expect.anything(),
+            ),
+        );
     });
 
     it('should show no busy periods when the free/busy request fails', async () => {

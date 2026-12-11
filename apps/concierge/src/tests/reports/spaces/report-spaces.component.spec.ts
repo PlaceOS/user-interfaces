@@ -115,10 +115,17 @@ describe('ReportSpacesComponent', () => {
         expect(spectator.component.total_count()).toBe(5);
     });
 
-    it('should delegate generate and download to the report state', () => {
-        spectator.component.generateReport();
-        spectator.component.downloadReport();
-        expect(generate).toHaveBeenCalled();
-        expect(download).toHaveBeenCalled();
+    it('should generate and download the report from the report options', () => {
+        // The mocked child, so the test sends its real outputs
+        const options = () => spectator.query(ReportsOptionsComponent)!;
+        options().generate.emit();
+        expect(generate).toHaveBeenCalledTimes(1);
+        expect(download).not.toHaveBeenCalled();
+
+        options().download.emit();
+        expect(download).toHaveBeenLastCalledWith(false);
+
+        options().downloadWithoutCancelled.emit();
+        expect(download).toHaveBeenLastCalledWith(true);
     });
 });

@@ -1,6 +1,7 @@
 import { Injector, runInInjectionContext, signal } from '@angular/core';
 import { FormsModule, NgModel } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
+import { By } from '@angular/platform-browser';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import {
     Booking,
@@ -38,8 +39,7 @@ describe('LockerFiltersComponent', () => {
     const active_region = signal<unknown>(null);
     const set_options = vi.fn();
     const set_feature = vi.fn();
-    let org_building_setter: unknown = null;
-    let org_region_setter: unknown = null;
+    const org_mock = { building: null as unknown, region: null as unknown };
 
     const levels = [
         {
@@ -101,38 +101,33 @@ describe('LockerFiltersComponent', () => {
             },
             {
                 provide: OrganisationService,
-                useValue: {
+                useValue: Object.assign(org_mock, {
                     active_buildings,
                     active_building,
                     region_list,
                     active_region,
                     levelsForRegion: vi.fn(() => levels),
                     levelsForBuilding: vi.fn(() => levels),
-                    set building(value: unknown) {
-                        org_building_setter = value;
-                    },
-                    set region(value: unknown) {
-                        org_region_setter = value;
-                    },
-                },
+                }),
             },
+            // A new mock for each test, so a setting does not leak to the next test
             {
                 provide: SettingsService,
-                useValue: createSettingsServiceMock(),
+                useFactory: () => createSettingsServiceMock(),
             },
         ],
     });
 
     beforeEach(() => {
         vi.clearAllMocks();
+        org_mock.building = null;
+        org_mock.region = null;
         options.set({ zone_id: '' });
         features.set([]);
         active_buildings.set([{ id: 'bld-1' }, { id: 'bld-2' }]);
         active_building.set({ id: 'bld-1' });
         region_list.set([]);
         active_region.set(null);
-        org_building_setter = null;
-        org_region_setter = null;
         spectator = createComponent();
     });
 
@@ -205,23 +200,6 @@ describe('LockerFiltersComponent', () => {
         );
     });
 
-    it('should set the active building on the org service', () => {
-        spectator.component.setBuilding({ id: 'bld-2' });
-        expect(org_building_setter).toEqual({ id: 'bld-2' });
-    });
-
-    it('should set the active region on the org service', () => {
-        spectator.component.setRegion({ id: 'reg-2' });
-        expect(org_region_setter).toEqual({ id: 'reg-2' });
-    });
-
-    it('should delegate option and feature changes to the form service', () => {
-        spectator.component.setOptions({ zone_id: 'lvl-1' });
-        expect(set_options).toHaveBeenCalledWith({ zone_id: 'lvl-1' });
-        spectator.component.setFeature('charging', true);
-        expect(set_feature).toHaveBeenCalledWith('charging', true);
-    });
-
     it('should hide the apply button while the filters cannot be closed', () => {
         expect(spectator.component.can_close()).toBe(false);
         expect(
@@ -237,8 +215,37 @@ describe('LockerFiltersComponent', () => {
     it('should render feature toggles for the available features', () => {
         features.set(['charging', 'lockable']);
         spectator.detectChanges();
-        expect(
-            spectator.queryAll('section[features] settings-toggle').length,
-        ).toBe(2);
+        const toggles = spectator.queryAll('section[features] settings-toggle');
+        expect(toggles.length).toBe(2);
+
+        const second = spectator.debugElement.queryAll(
+            By.css('section[features] settings-toggle'),
+        )[1];
+        spectator.triggerEventHandler(second, 'ngModelChange', true);
+        expect(set_feature).toHaveBeenCalledWith('lockable', true);
+    });
+
+    it('should set the active building from the building selector', () => {
+        spectator.triggerEventHandler(
+            'app-select[name="building"]',
+            'ngModelChange',
+            { id: 'bld-2' },
+        );
+        expect(org_mock.building).toEqual({ id: 'bld-2' });
+    });
+
+    it('should set the active region from the region selector', () => {
+        const settings = spectator.inject(SettingsService);
+        (settings.get as Mock).mockImplementation((key: string) =>
+            key === 'app.use_region' ? true : undefined,
+        );
+        region_list.set([{ id: 'reg-1' }, { id: 'reg-2' }]);
+        spectator.detectChanges();
+        spectator.triggerEventHandler(
+            'app-select[name="region"]',
+            'ngModelChange',
+            { id: 'reg-2' },
+        );
+        expect(org_mock.region).toEqual({ id: 'reg-2' });
     });
 });

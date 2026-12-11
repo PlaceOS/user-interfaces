@@ -50,15 +50,6 @@ describe('PhoneDiallingTooltipComponent', () => {
         expect(execute).toHaveBeenCalledWith('qsc_dial_pad', ['5']);
     });
 
-    it('should dial, hangup and clear via the System module', async () => {
-        await spectator.component.dialPhone();
-        expect(execute).toHaveBeenCalledWith('qsc_dial_makecall', []);
-        await spectator.component.hangup();
-        expect(execute).toHaveBeenCalledWith('qsc_dial_hangup', []);
-        await spectator.component.clear();
-        expect(execute).toHaveBeenCalledWith('qsc_dial_pad_clear', []);
-    });
-
     it('should show an error and not reject when a dial command fails', async () => {
         clearToasts();
         execute.mockRejectedValue(new Error('offline'));
@@ -67,12 +58,13 @@ describe('PhoneDiallingTooltipComponent', () => {
         expect(toasts().filter((_) => _.type === 'error')).toHaveLength(2);
     });
 
-    it('should show the dial button when the phone is idle', () => {
+    it('should show the dial button when the phone is idle and dial on click', () => {
         const service = spectator.inject(ControlStateService);
         (service.system as any).set({});
         spectator.detectChanges();
-        expect('button[btn]:not(.inverse)').toExist();
         expect('button[btn].inverse').not.toExist();
+        spectator.click('button[btn]:not(.inverse)');
+        expect(execute).toHaveBeenCalledWith('qsc_dial_makecall', []);
     });
 
     it('should show the hangup button when off-hook or ringing', () => {

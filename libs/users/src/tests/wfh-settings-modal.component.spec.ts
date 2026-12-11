@@ -14,6 +14,7 @@ import { mockReply } from '@placeos/ts-client/compat';
 import { MockComponent } from 'ng-mocks';
 
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+import { clearToasts, toasts } from 'libs/common/src/lib/notifications';
 import { mockData } from 'libs/common/src/tests/mock-data';
 import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
 import { OptionComponent } from 'libs/components/src/lib/controls/option.component';
@@ -230,7 +231,34 @@ describe('WFHSettingsModalComponent', () => {
         expect(close_fn).toHaveBeenCalledWith(body['work_preferences']);
     });
 
-    it('should stay open and restore modal controls when saving fails', async () => {
+    it('should lock the modal while the save is in progress', async () => {
+        vi.useFakeTimers({ toFake: ['setTimeout'] });
+        spectator = createComponent();
+        const user = mockData(User, { id: 'user-1', groups: [] });
+        let updated!: (
+            value: Awaited<ReturnType<typeof ts_client.users.update>>,
+        ) => void;
+        vi.mocked(ts_client.users.current).mockResolvedValue(mockReply(user));
+        vi.mocked(ts_client.users.update).mockReturnValue(
+            new Promise((resolve) => (updated = resolve)),
+        );
+        const saving = spectator.component.saveChanges();
+        expect(spectator.component.loading()).toBe(true);
+        expect(spectator.inject(DialogRef).disableClose).toBe(true);
+        // Still locked while the update request is pending
+        await vi.waitFor(() =>
+            expect(ts_client.users.update).toHaveBeenCalled(),
+        );
+        expect(spectator.component.loading()).toBe(true);
+        expect(spectator.inject(DialogRef).disableClose).toBe(true);
+        updated(mockReply(user));
+        await saving;
+        expect(spectator.component.loading()).toBe(false);
+        expect(spectator.inject(DialogRef).disableClose).toBe(false);
+    });
+
+    it('should stay open, show an error and restore modal controls when saving fails', async () => {
+        onTestFinished(() => clearToasts());
         spectator = createComponent();
         vi.mocked(ts_client.users.current).mockRejectedValue(
             new Error('Unable to load user'),
@@ -241,6 +269,12 @@ describe('WFHSettingsModalComponent', () => {
         );
 
         expect(close_fn).not.toHaveBeenCalled();
+        expect(toasts()).toEqual([
+            expect.objectContaining({
+                type: 'error',
+                message: 'Unable to save user work preferences.',
+            }),
+        ]);
         expect(spectator.component.loading()).toBe(false);
         expect(spectator.inject(DialogRef).disableClose).toBe(false);
     });

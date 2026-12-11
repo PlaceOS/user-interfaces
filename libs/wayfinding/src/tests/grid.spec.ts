@@ -1,5 +1,5 @@
 import { decodeCells, encodeCells, NavGrid } from '../lib/grid';
-import { parseLevelNavData } from '../lib/types';
+import { MAX_POINTS, parseLevelNavData } from '../lib/types';
 import { at, gridFrom } from './fixtures';
 
 describe('cell encoding', () => {
@@ -38,9 +38,28 @@ describe('parseLevelNavData', () => {
         expect(parsed?.floor).toBe(2);
     });
 
+    it('keeps the map URL, rounds the floor and caps the points', () => {
+        const point = { id: 'a', kind: 'exit', name: 'A', x: 0, y: 0 };
+        const data = {
+            ...gridFrom('...').toData(0, []),
+            floor: 1.6,
+            map_id: 'https://maps.test/level-1.svg',
+            points: Array(MAX_POINTS + 10).fill(point),
+        };
+        const parsed = parseLevelNavData(data);
+        expect(parsed?.map_id).toBe(data.map_id);
+        expect(parsed?.floor).toBe(2);
+        expect(parsed?.points.length).toBe(MAX_POINTS);
+        expect(parseLevelNavData({ ...data, map_id: 5 })).not.toHaveProperty(
+            'map_id',
+        );
+    });
+
     it('rejects data with sizes out of bounds', () => {
         const data = gridFrom('...').toData(0, []);
         expect(parseLevelNavData({ ...data, cols: 5000 })).toBeNull();
+        expect(parseLevelNavData({ ...data, cols: 2.5 })).toBeNull();
+        expect(parseLevelNavData({ ...data, cells: null })).toBeNull();
         expect(parseLevelNavData({ ...data, version: 2 })).toBeNull();
         expect(parseLevelNavData('nope')).toBeNull();
     });

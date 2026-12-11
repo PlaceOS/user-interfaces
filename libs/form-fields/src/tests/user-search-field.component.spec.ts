@@ -231,6 +231,24 @@ describe('UserSearchFieldComponent', () => {
         expect(spectator.component.user().email).toBe('b@example.com');
     });
 
+    it('should clear the user from the clear button and tell the form', () => {
+        const on_change = vi.fn();
+        const user = new User({ id: 'a', name: 'Amy', email: 'a@example.com' });
+        spectator.setInput({ clear: true });
+        spectator.component.registerOnChange(on_change);
+        spectator.component.writeValue(user);
+        spectator.detectChanges();
+        const input = spectator.query<HTMLInputElement>('input');
+        expect(input.value).toBe('Amy');
+
+        spectator.click('button[icon]');
+        spectator.detectChanges();
+
+        expect(on_change).toHaveBeenCalledWith(null);
+        expect(spectator.component.user()).toBeNull();
+        expect(input.value).toBe('');
+    });
+
     it('should set an external user when the typed email option is picked', () => {
         const on_change = vi.fn();
         spectator.component.registerOnChange(on_change);

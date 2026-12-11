@@ -10,7 +10,7 @@ import {
 } from '@placeos/ts-client';
 import { SettingsToggleComponent } from 'libs/components/src/lib/settings-toggle.component';
 import { DurationFieldComponent } from 'libs/form-fields/src/lib/duration-field.component';
-import { MockComponent, MockProvider } from 'ng-mocks';
+import { MockComponent, MockProvider, ngMocks } from 'ng-mocks';
 
 import { AssetFiltersComponent } from '../lib/asset-select-modal/asset-filters.component';
 import { AssetStateService } from '../lib/asset-state.service';
@@ -30,6 +30,7 @@ describe('AssetFiltersComponent', () => {
     let settings_mock: ReturnType<typeof createSettingsServiceMock>;
     const category_list = signal<AssetCategory[]>([]);
     const options = signal<any>({});
+    const toggle_category = vi.fn();
 
     const createComponent = createComponentFactory({
         component: AssetFiltersComponent,
@@ -45,11 +46,13 @@ describe('AssetFiltersComponent', () => {
                 category_list: category_list,
                 options: options,
                 getOptions: () => state_options,
+                toggleCategory: toggle_category,
             }),
         ],
     });
 
     beforeEach(() => {
+        toggle_category.mockClear();
         settings_mock = createSettingsServiceMock();
         state_options = {
             date: new Date('2026-04-01T09:00:00').valueOf(),
@@ -63,10 +66,35 @@ describe('AssetFiltersComponent', () => {
         spectator = createComponent();
     });
 
-    it('should render a toggle for each category', () => {
+    it('should toggle a category from its toggle', () => {
         spectator.detectChanges();
-        // One toggle for the deliver-at-time option plus one per category
-        expect(spectator.queryAll('settings-toggle')).toHaveLength(3);
+        // The first toggle is the deliver-at-time option
+        const [, ...toggles] = spectator.queryAll(SettingsToggleComponent);
+        expect(toggles.map((_) => _.label)).toEqual(['Audio', 'Video']);
+
+        const [, , video] = ngMocks.findAll(SettingsToggleComponent);
+        ngMocks.change(video, true);
+
+        expect(toggle_category).toHaveBeenCalledWith('cat-2');
+    });
+
+    it('should end the delivery time before the booking by the end offset', () => {
+        settings_mock.get.mockImplementation((key: string) =>
+            key === 'app.assets.end_offset' ? 20 : undefined,
+        );
+        spectator = createComponent();
+        // The picker max is the last minute inside the window
+        const picker_max = () => {
+            spectator.detectChanges();
+            return spectator.query(DurationFieldComponent).max;
+        };
+        expect(picker_max()).toBe(39);
+
+        // The delivery window is at least 15 minutes
+        state_options.duration = 30;
+        options.set({ ...state_options });
+        TestBed.tick();
+        expect(picker_max()).toBe(14);
     });
 
     it('should not generate day options for single-day durations', () => {

@@ -89,34 +89,15 @@ describe('AlertConditionComparisonFormComponent', () => {
         });
     });
 
-    it('joins the sub-keys of a side into a comma string', () => {
-        spectator.component.left_side.set({
-            mod: 'Display_1',
-            status: 'power',
-            keys: ['a', 'b'],
-        });
-        expect(spectator.component.keysFor('left')).toBe('a,b');
-        expect(spectator.component.keysFor('right')).toBe('');
-    });
-
-    it('splits comma separated sub-key input into an array', () => {
+    it('reads comma separated sub-key input back as the same string', () => {
         spectator.component.setSideKeys('left', 'x,y,z');
         expect(spectator.component.sideData('left').keys).toEqual([
             'x',
             'y',
             'z',
         ]);
-    });
-
-    it('updates the module and status of a side independently', () => {
-        spectator.component.setSideMod('left', 'Display_1');
-        spectator.component.setSideStatus('left', 'power');
-        expect(spectator.component.sideData('left')).toMatchObject({
-            mod: 'Display_1',
-            status: 'power',
-        });
-        // the right side is untouched
-        expect(spectator.component.sideData('right').mod).toBe('');
+        expect(spectator.component.keysFor('left')).toBe('x,y,z');
+        expect(spectator.component.keysFor('right')).toBe('');
     });
 
     it('writes the side data through to the form field on update', () => {
@@ -131,6 +112,9 @@ describe('AlertConditionComparisonFormComponent', () => {
             mod: 'Display_1',
             status: 'power',
         });
+        // the right side is untouched
+        expect(form.right().value()).toBe('');
+        expect(spectator.component.sideData('right').mod).toBe('');
     });
 
     it('defaults missing sub-keys to an empty array when saving a side', () => {
@@ -241,7 +225,7 @@ describe('AlertConditionComparisonFormComponent', () => {
         expect(spectator.component.rhs_type()).toBe('status_var');
     });
 
-    it('builds the selectable module list from the system modules on change', async () => {
+    it('lists the modules in the order of the system, numbered per class', async () => {
         vi.mocked(modules_v7.query).mockResolvedValue(
             mockPage({
                 data: [
@@ -253,9 +237,10 @@ describe('AlertConditionComparisonFormComponent', () => {
         );
         const form = makeCompareForm({ left: '', right: '' });
         spectator.fixture.componentRef.setInput('form', form);
+        // the query returns the modules in another order than the system
         spectator.fixture.componentRef.setInput('system', {
             id: 'sys-1',
-            modules: ['mod-1', 'mod-2', 'mod-3'],
+            modules: ['mod-3', 'mod-1', 'mod-2'],
         });
 
         spectator.component.ngOnChanges({
@@ -267,9 +252,14 @@ describe('AlertConditionComparisonFormComponent', () => {
             control_system_id: 'sys-1',
         });
         expect(spectator.component.module_list().map((_) => _.name)).toEqual([
+            'Bookings_1',
             'Display_1',
             'Display_2',
-            'Bookings_1',
+        ]);
+        expect(spectator.component.module_list().map((_) => _.id)).toEqual([
+            'mod-3',
+            'mod-1',
+            'mod-2',
         ]);
     });
 });

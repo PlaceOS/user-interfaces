@@ -4,10 +4,50 @@ import {
     buildLauncherApplications,
     faviconUrls,
     isSelfReference,
+    readApplications,
     redirectPath,
 } from './application-loader.util';
 
 describe('application loader utilities', () => {
+    describe('readApplications', () => {
+        it('reads the server numeric id as text, so restriction ids match it', () => {
+            const apps = readApplications([
+                {
+                    id: 5,
+                    name: 'Admin',
+                    redirect_uri: 'https://example.com/admin/',
+                },
+            ]);
+
+            expect(apps).toEqual([
+                {
+                    id: '5',
+                    name: 'Admin',
+                    redirect_uri: 'https://example.com/admin/',
+                },
+            ]);
+            expect(
+                buildLauncherApplications(apps, {
+                    restrictions: [{ id: '5', groups: ['admins'] }],
+                }),
+            ).toEqual([]);
+        });
+
+        it('drops non-object items and fields that are not a string or number', () => {
+            expect(
+                readApplications([
+                    null,
+                    'app',
+                    ['https://example.com/'],
+                    { id: true, name: { en: 'Admin' }, redirect_uri: null },
+                ]),
+            ).toEqual([
+                { id: undefined, name: undefined, redirect_uri: undefined },
+            ]);
+        });
+    });
+
+
     describe('buildLauncherApplications', () => {
         it('filters unsupported redirect URIs and sorts by display name', () => {
             const apps = buildLauncherApplications([

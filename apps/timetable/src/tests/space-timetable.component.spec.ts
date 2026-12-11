@@ -64,12 +64,13 @@ describe('SpaceTimetableComponent', () => {
     });
 
     it('should report when the room status changes today', () => {
+        // Bindings do not sort bookings
         spectator.component.updateBookings([
-            booking('a', 10, 11),
-            booking('b', 11, 12),
-            booking('c', 11.5, 12.5),
             booking('d', 14, 15),
+            booking('c', 11.5, 12.5),
             booking('tomorrow', 33, 34),
+            booking('b', 11, 12),
+            booking('a', 10, 11),
         ]);
         const statusAt = (hour: number) => {
             spectator.setInput({ day, now: time(hour) });
@@ -92,15 +93,21 @@ describe('SpaceTimetableComponent', () => {
             day,
             now: time(10.5),
         });
-        spectator.component.updateBookings([booking('a', 10, 11)]);
-        spectator.detectChanges();
+        const bookings = (value: unknown) => {
+            spectator.triggerEventHandler(
+                'i[bind="bookings"]',
+                'modelChange',
+                value,
+            );
+            spectator.detectChanges();
+        };
+        bookings([booking('a', 10, 11)]);
 
         expect('.text-xl').toHaveText('Room 1');
         expect(text('[status]')).toBe('Busy until 11:00 AM');
 
         // Bindings send `null` before the module has a value
-        spectator.component.updateBookings(null);
-        spectator.detectChanges();
+        bookings(null);
         expect(text('[status]')).toBe('Free');
     });
 

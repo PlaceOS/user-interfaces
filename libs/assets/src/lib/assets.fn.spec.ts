@@ -270,6 +270,30 @@ describe('[Assets]', () => {
             const res = await assets_fn.queryAssetTypes({});
             expect(res.data.map((t: any) => t.id)).toEqual(['t1']);
         });
+
+        it('should keep hidden types and not send the hidden flag when asked for them', async () => {
+            const { assets_fn } = await load_modules();
+            vi.mocked(ts_client.asset_types.query).mockImplementation(
+                fromV1Mock(
+                    () => response([{ id: 't2', category_id: 'c2' }]),
+                    ['...'],
+                    'page',
+                ),
+            );
+
+            const res = await assets_fn.queryAssetTypes({
+                hidden: true,
+                category_id: 'c2',
+            });
+
+            expect(res.data.map((t: any) => t.id)).toEqual(['t2']);
+            // The asset type API has no `hidden` filter
+            expect(ts_client.asset_types.query).toHaveBeenCalledWith(
+                { category_id: 'c2' },
+                expect.anything(),
+            );
+            expect(ts_client.asset_categories.query).not.toHaveBeenCalled();
+        });
     });
 
     describe('queryAssets', () => {
@@ -369,6 +393,34 @@ describe('[Assets]', () => {
                 },
             );
         });
+
+        it('should send only the schema fields of an asset, as plain JSON', async () => {
+            const { assets_fn } = await load_modules();
+            vi.mocked(ts_client.assets.update).mockResolvedValue(
+                mockReply({} as never),
+            );
+
+            // `showGroupFull` and the forms add fields the API rejects
+            await assets_fn.saveAsset({
+                id: 'a1',
+                name: 'Chair',
+                notes: undefined,
+                purchase_order_number: 'PO-1',
+                category: { id: 'c1' },
+                other_data: { colour: 'red', size: undefined },
+            });
+
+            // Strict, so a key with an undefined value fails
+            const [input] = vi.mocked(ts_client.assets.update).mock.calls[0];
+            expect(input).toStrictEqual({
+                id: 'a1',
+                body: {
+                    id: 'a1',
+                    name: 'Chair',
+                    other_data: { colour: 'red' },
+                },
+            });
+        });
     });
 
     describe('saveAssetsInBulk', () => {
@@ -390,14 +442,17 @@ describe('[Assets]', () => {
 
         it('should add in bulk when any asset is new', async () => {
             const { assets_fn } = await load_modules();
-            const assets = [{ id: 'a' }, { name: 'new' }];
             vi.mocked(ts_client.assets.bulkCreate).mockResolvedValue(
                 mockReply([]),
             );
 
-            await assets_fn.saveAssetsInBulk(assets);
+            await assets_fn.saveAssetsInBulk([
+                { id: 'a', purchase_order_number: 'PO-1' },
+                { name: 'new' },
+            ]);
+            // Each body keeps only the schema fields
             expect(ts_client.assets.bulkCreate).toHaveBeenCalledWith({
-                body: assets,
+                body: [{ id: 'a' }, { name: 'new' }],
             });
             expect(ts_client.assets.bulkUpdate).not.toHaveBeenCalled();
         });
@@ -501,6 +556,34 @@ describe('[Assets]', () => {
             await assets_fn.queryAssetGroupsExtended({ zone_id: 'z' });
             await assets_fn.queryAssetGroupsExtended({ zone_id: 'z' });
             expect(ts_client.asset_types.query).toHaveBeenCalledTimes(1);
+        });
+
+        it('should load again after a failed load', async () => {
+            const { assets_fn } = await load_modules();
+            vi.mocked(ts_client.asset_types.query)
+                .mockRejectedValueOnce(new Error('offline'))
+                .mockImplementation(
+                    fromV1Mock(
+                        () =>
+                            response([
+                                { id: 't1', name: 'Chairs', category_id: 'c1' },
+                            ]),
+                        ['...'],
+                        'page',
+                    ),
+                );
+            vi.mocked(ts_client.assets.query).mockImplementation(
+                fromV1Mock(() => response([]), ['...'], 'page'),
+            );
+
+            await expect(
+                assets_fn.queryAssetGroupsExtended({ zone_id: 'z' }),
+            ).rejects.toThrow('offline');
+            const groups = await assets_fn.queryAssetGroupsExtended({
+                zone_id: 'z',
+            });
+
+            expect(groups.map((g: AssetGroup) => g.id)).toEqual(['t1']);
         });
 
         it('should keep only the requested type and its assets', async () => {

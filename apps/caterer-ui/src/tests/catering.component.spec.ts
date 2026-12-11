@@ -31,21 +31,23 @@ function linkPaths(spectator: SpectatorRouting<CateringComponent>) {
     return [...new Set(calls.map(([commands]) => commands.join('/')))];
 }
 
+const FACTORY_OPTIONS = {
+    component: CateringComponent,
+    overrideComponents: [
+        [
+            CateringComponent,
+            {
+                remove: { imports: CHILD_VIEWS },
+                add: { imports: MockComponents(...CHILD_VIEWS) },
+            },
+        ],
+    ],
+} satisfies Parameters<typeof createRoutingFactory<CateringComponent>>[0];
+
 describe('CateringComponent', () => {
     let spectator: SpectatorRouting<CateringComponent>;
 
-    const create_component = createRoutingFactory({
-        component: CateringComponent,
-        overrideComponents: [
-            [
-                CateringComponent,
-                {
-                    remove: { imports: CHILD_VIEWS },
-                    add: { imports: MockComponents(...CHILD_VIEWS) },
-                },
-            ],
-        ],
-    });
+    const create_component = createRoutingFactory(FACTORY_OPTIONS);
 
     beforeEach(() => (spectator = create_component()));
 
@@ -95,5 +97,21 @@ describe('CateringComponent', () => {
         expect(spectator.query('main')).toBeFalsy();
         expect(spectator.query('catering-kitchen-board a')).toBeTruthy();
         expect(linkPaths(spectator)).toEqual(['/orders']);
+    });
+});
+
+describe('CateringComponent with an unknown view', () => {
+    const create_component = createRoutingFactory({
+        ...FACTORY_OPTIONS,
+        params: { view: 'other' },
+    });
+
+    it('should show the topbar and the menu and orders options', () => {
+        const spectator = create_component();
+
+        expect(spectator.query('catering-topbar')).toBeTruthy();
+        expect(spectator.query('catering-order-list')).toBeFalsy();
+        expect(spectator.query('catering-menu')).toBeFalsy();
+        expect(linkPaths(spectator)).toEqual(['/menu', '/orders']);
     });
 });

@@ -522,7 +522,40 @@ describe('CateringStateService', () => {
         const copy = add.mock.calls[0][0];
         expect(copy.id).toBe('');
         expect(copy.unit_price).toBe(400);
-        expect(copy.name).not.toBe('Coffee');
+        // Tests have no translations, so the name is the translation key
+        expect(copy.name).toBe('CATERING.ITEM_COPY_NAME');
+    });
+
+    it('should put a saved item in the menu, or show an error', async () => {
+        setMenu([
+            new CateringItem({ id: 'a', name: 'Coffee' }),
+            new CateringItem({ id: 'b', name: 'Tea' }),
+        ]);
+
+        spectator.service.updateItem(
+            new CateringItem({ id: 'a', name: 'Flat white' }),
+        );
+        await flush();
+        expect(spectator.service.menu().map((i) => i.name)).toEqual([
+            'Flat white',
+            'Tea',
+        ]);
+
+        vi.mocked(ts_client.assets.update).mockRejectedValueOnce('offline');
+        spectator.service.updateItem(
+            new CateringItem({ id: 'b', name: 'Green tea' }),
+        );
+        await flush();
+        expect(spectator.service.menu().map((i) => i.name)).toEqual([
+            'Flat white',
+            'Tea',
+        ]);
+        expect(toasts()).toContainEqual(
+            expect.objectContaining({
+                type: 'error',
+                message: 'CATERING.ITEM_SAVE_ERROR',
+            }),
+        );
     });
 
     it('should only save items that need a change for the zone', async () => {
@@ -567,6 +600,28 @@ describe('CateringStateService', () => {
     });
 
     describe('building load', () => {
+        afterEach(() => vi.useRealTimers());
+
+        it('should load the menu of the building', async () => {
+            vi.useFakeTimers();
+            vi.mocked(ts_client.assets.query).mockResolvedValue(
+                mockPage({
+                    data: [{ id: 'a', name: 'Coffee' }],
+                } as any),
+            );
+
+            TestBed.tick();
+            await vi.advanceTimersByTimeAsync(1000);
+
+            expect(ts_client.assets.query).toHaveBeenCalledWith(
+                expect.objectContaining({ zone_id: 'bld-1', type_id: 'type-1' }),
+                expect.anything(),
+            );
+            expect(spectator.service.menu().map((i) => i.name)).toEqual([
+                'Coffee',
+            ]);
+        });
+
         it('should load the catering settings of the building', async () => {
             vi.mocked(ts_client.metadata.show).mockImplementation(
                 fromV1Mock(

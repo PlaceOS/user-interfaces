@@ -109,6 +109,18 @@ describe('ItemListFieldComponent', () => {
         expect(spectator.query<HTMLInputElement>('input').value).toBe('');
     });
 
+    it('should add the typed text on blur only when no suggestion shows', () => {
+        spectator.setInput('options', ['Lobby', 'News']);
+        spectator.typeInElement('lob', 'input');
+        expect(spectator.component.matching_options()).toEqual(['Lobby']);
+        spectator.blur('input');
+        expect(spectator.component.value()).toEqual([]);
+
+        spectator.typeInElement('Cafeteria', 'input');
+        spectator.blur('input');
+        expect(spectator.component.value()).toEqual(['Cafeteria']);
+    });
+
     it('should still allow adding items that are not suggested', () => {
         const input: HTMLInputElement = spectator.query('input');
         spectator.setInput('options', ['Lobby', 'News']);

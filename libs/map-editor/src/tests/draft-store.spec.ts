@@ -8,6 +8,8 @@ import {
 } from '../lib/draft-store';
 
 describe('draft store', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
     it('keys drafts by zone and source hash', async () => {
         expect(await sha256Hex('abc')).toBe(
             'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
@@ -16,6 +18,13 @@ describe('draft store', () => {
         expect(await draftKeyFor('zone-1', 'abc')).toBe(
             `${DRAFT_KEY_PREFIX}zone-1:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad`,
         );
+    });
+
+    it('falls back to an fnv- hash where WebCrypto is missing', async () => {
+        for (const crypto of [undefined, {}]) {
+            vi.stubGlobal('crypto', crypto);
+            expect(await sha256Hex('abc')).toBe('fnv-1a47e90b');
+        }
     });
 
     it('stores, lists and deletes drafts in memory', async () => {

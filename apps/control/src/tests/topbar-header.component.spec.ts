@@ -198,10 +198,34 @@ describe('TopbarHeaderComponent', () => {
         expect(dialog_close).toHaveBeenCalled();
     });
 
-    it('should lock the controls on a locked secondary room', () => {
+    it('should only offer join and power on a locked secondary room', () => {
+        system.set({ dial_bindings: {} });
+        join_modes.set({ a: { name: 'A' }, b: { name: 'B' } });
+        join_status.set([true, true]);
         spectator = createComponent();
-        expect(spectator.component.locked()).toBe(false);
+        /** Stack level of an action. 99 shows it above the lockout overlay */
+        const level = (id: string) =>
+            spectator.query(`button[type="${id}"]`).parentElement.style.zIndex;
+        /** Actions in the phone menu */
+        const menuItems = () =>
+            spectator
+                .queryAll('[cdkMenuItem]', { root: true })
+                .map((_) => _.getAttribute('type'));
+        const trigger = () =>
+            spectator.query<HTMLElement>('button[aria-haspopup]');
+        expect(level('join')).toBe('');
+        expect(trigger().style.zIndex).toBe('');
+        spectator.click(trigger());
+        expect(menuItems()).toEqual(['phone', 'join', 'power']);
+        spectator.click(trigger());
+
         join_status.set([false, true]);
-        expect(spectator.component.locked()).toBe(true);
+        spectator.detectChanges();
+        expect(level('join')).toBe('99');
+        expect(level('power')).toBe('99');
+        expect(level('phone')).toBe('');
+        expect(trigger().style.zIndex).toBe('99');
+        spectator.click(trigger());
+        expect(menuItems()).toEqual(['join', 'power']);
     });
 });

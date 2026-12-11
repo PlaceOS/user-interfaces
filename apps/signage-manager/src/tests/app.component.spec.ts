@@ -11,8 +11,10 @@ import { SignageContextService } from '../app/signage-context.service';
 describe('AppComponent', () => {
     const placeos = { init: vi.fn() };
     const uploads = { init: vi.fn() };
+    // Like the real service, image generation is off until `load` finishes
+    let image_gen_available = false;
     const image_gen = {
-        enabled: vi.fn(() => true),
+        enabled: vi.fn(() => image_gen_available),
         load: vi.fn(),
         loadRecent: vi.fn(),
     };
@@ -37,7 +39,11 @@ describe('AppComponent', () => {
         router.url = '/media';
         router.routerState.snapshot.root = {};
         placeos.init.mockResolvedValue(undefined);
-        image_gen.load.mockResolvedValue(undefined);
+        image_gen_available = false;
+        image_gen.load.mockImplementation(async () => {
+            await Promise.resolve();
+            image_gen_available = true;
+        });
         image_gen.loadRecent.mockResolvedValue([]);
         await TestBed.configureTestingModule({
             imports: [AppComponent],
@@ -55,16 +61,15 @@ describe('AppComponent', () => {
     });
 
     // Creating the component runs ngOnInit. Image generation loads through a
-    // dynamic import, so wait for its last call before checking the calls.
-    it('initialises PlaceOS then the uploads service on init', async () => {
+    // dynamic import, so wait for its calls before checking them.
+    it('loads recent images only when image generation is available', async () => {
+        image_gen.load.mockResolvedValueOnce(undefined);
         TestBed.createComponent(AppComponent);
 
-        await vi.waitFor(() => expect(image_gen.loadRecent).toHaveBeenCalled());
+        await vi.waitFor(() => expect(image_gen.load).toHaveBeenCalledOnce());
+        await new Promise((resolve) => setTimeout(resolve));
 
-        expect(placeos.init).toHaveBeenCalledTimes(1);
-        expect(uploads.init).toHaveBeenCalledTimes(1);
-        expect(image_gen.load).toHaveBeenCalledTimes(1);
-        expect(image_gen.loadRecent).toHaveBeenCalledTimes(1);
+        expect(image_gen.loadRecent).not.toHaveBeenCalled();
     });
 
     it('waits for PlaceOS init to resolve before starting uploads', async () => {

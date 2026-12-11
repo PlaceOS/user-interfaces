@@ -50,11 +50,20 @@ describe('[ParkingSpacePipe]', () => {
         expect(ts_client.assets.show).toHaveBeenCalledTimes(1);
     });
 
-    it('should return an empty space when the API errors', async () => {
+    it('should return an empty space when the API errors and fetch again later', async () => {
         const { pipe_module } = await load_modules();
-        vi.mocked(ts_client.assets.show).mockRejectedValue(new Error('nope'));
+        vi.mocked(ts_client.assets.show)
+            .mockRejectedValueOnce(new Error('offline'))
+            .mockResolvedValue(
+                mockReply({ id: 'space-2', identifier: 'B-02' } as any),
+            );
         const pipe = new pipe_module.ParkingSpacePipe();
 
-        expect(await pipe.transform('missing')).toEqual({});
+        expect(await pipe.transform('space-2')).toEqual({});
+        // A failed lookup is not cached
+        expect(await pipe.transform('space-2')).toEqual({
+            id: 'space-2',
+            identifier: 'B-02',
+        });
     });
 });

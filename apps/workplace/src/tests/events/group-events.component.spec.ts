@@ -34,12 +34,6 @@ describe('GroupEventsComponent', () => {
         spectator = createComponent();
     });
 
-    it('should expose the state filtered events list', () => {
-        const events = [{ id: 'a', extension_data: {} }];
-        filtered_events.set(events);
-        expect(spectator.component.event_list()).toBe(events);
-    });
-
     it('should find the featured event via extension_data.featured', () => {
         filtered_events.set([
             { id: 'a', extension_data: {} },

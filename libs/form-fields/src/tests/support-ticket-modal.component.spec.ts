@@ -4,6 +4,7 @@ import { MockProvider } from 'ng-mocks';
 
 import { DialogRef } from '@angular/cdk/dialog';
 import { OrganisationService, SettingsService } from '@placeos/common';
+import { clearToasts, toasts } from 'libs/common/src/lib/notifications';
 import type { Mock } from 'vitest';
 import { SupportTicketModalComponent } from '../lib/support-ticket-modal.component';
 
@@ -38,9 +39,12 @@ describe('SupportTicketModalComponent', () => {
     });
 
     beforeEach(() => {
+        clearToasts();
         settings = {};
         spectator = createComponent();
         close_spy = spectator.inject(DialogRef).close as unknown as Mock;
+        // The mock is shared by every fixture
+        close_spy.mockClear();
         execute_spy = vi.fn(() => Promise.resolve());
         vi.mocked(spectator.inject(OrganisationService).module).mockReturnValue(
             { execute: execute_spy } as any,
@@ -93,9 +97,8 @@ describe('SupportTicketModalComponent', () => {
         expect(html).not.toContain('<b>Jane</b>');
     });
 
-    it('should stop loading when sending fails', async () => {
+    it('should report a failed send, stop loading and stay open', async () => {
         execute_spy.mockRejectedValueOnce(new Error('offline'));
-        close_spy.mockClear();
         spectator.component.model.set({
             name: 'Jane',
             email: 'jane@place.tech',
@@ -105,8 +108,39 @@ describe('SupportTicketModalComponent', () => {
             images: [],
         });
         await spectator.component.submit();
+        expect(execute_spy).toHaveBeenCalledTimes(1);
         expect(spectator.component.loading()).toBe(false);
         expect(close_spy).not.toHaveBeenCalled();
+        expect(toasts()).toEqual([
+            expect.objectContaining({
+                type: 'error',
+                message: 'COMMON.SUPPORT_FAILED',
+            }),
+        ]);
+    });
+
+    it('should report a missing mailer and send nothing', async () => {
+        vi.mocked(spectator.inject(OrganisationService).module).mockReturnValue(
+            undefined,
+        );
+        spectator.component.model.set({
+            name: 'Jane',
+            email: 'jane@place.tech',
+            location: 'Head Office',
+            description: '<p>Broken</p>',
+            issue_type: '',
+            images: [],
+        });
+        await spectator.component.submit();
+        expect(execute_spy).not.toHaveBeenCalled();
+        expect(close_spy).not.toHaveBeenCalled();
+        expect(spectator.component.loading()).toBe(false);
+        expect(toasts()).toEqual([
+            expect.objectContaining({
+                type: 'error',
+                message: 'COMMON.SUPPORT_NO_MAILER',
+            }),
+        ]);
     });
 
     it('should send to the issue type address with safe html and full image urls', async () => {

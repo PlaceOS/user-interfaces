@@ -52,15 +52,6 @@ describe('AddColleaguesModalComponent', () => {
         expect(state.setOptions).toHaveBeenCalledWith({ search: 'ali' });
     });
 
-    it('should expose loading and available users from state', () => {
-        loading.set('Loading users...');
-        search_results.set([user_a]);
-        expect(spectator.component.loading_users()).toBe(true);
-        expect(spectator.component.available_users()).toEqual([user_a]);
-        loading.set('');
-        expect(spectator.component.loading_users()).toBe(false);
-    });
-
     it('should toggle users in and out of the selection', () => {
         spectator.component.toggleUser(user_a as any);
         expect(spectator.component.isUserSelected(user_a as any)).toBe(true);

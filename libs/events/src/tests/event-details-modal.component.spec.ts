@@ -25,7 +25,12 @@ import { EventDetailsModalComponent } from '../lib/event-details-modal.component
 
 import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
+import { mockReply } from '@placeos/ts-client/compat';
+import { events } from '@placeos/ts-client/staff';
 import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.directive';
+
+// The real events.fn wrappers run; only the staff operations are stubbed.
+vi.mock('@placeos/ts-client/staff', { spy: true });
 
 describe('EventDetailsModalComponent', () => {
     let spectator: Spectator<EventDetailsModalComponent>;
@@ -260,6 +265,91 @@ describe('EventDetailsModalComponent', () => {
             ).toBe(label);
         },
     );
+
+    it('should count the attendee responses, with needsAction as pending', () => {
+        spectator.component.event.set(
+            new CalendarEvent({
+                attendees: (
+                    [
+                        'accepted',
+                        'declined',
+                        'declined',
+                        'tentative',
+                        'needsAction',
+                        'needsAction',
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                    ] as const
+                ).map(
+                    (response_status, i) =>
+                        new User({
+                            email: `user-${i}@test.com`,
+                            response_status,
+                        }),
+                ),
+            }),
+        );
+
+        expect(spectator.component.accept_count()).toBe(1);
+        expect(spectator.component.declined_count()).toBe(2);
+        expect(spectator.component.pending_count()).toBe(3);
+    });
+
+    describe('room metadata', () => {
+        /** Load the details of `event` with its room resolved as sys-1 */
+        const load = (event: CalendarEvent) => {
+            vi.mocked(
+                spectator.inject(SpacePipe, true).transform,
+            ).mockResolvedValueOnce(new Space({ id: 'sys-1' }));
+            spectator.component.event.set(event);
+            spectator.component.ngOnInit();
+        };
+
+        it('should add the catering in the room metadata to the event', async () => {
+            vi.mocked(events.getMetadata).mockResolvedValueOnce(
+                mockReply({ catering: [{ id: 'order-1' }] }),
+            );
+
+            load(
+                new CalendarEvent({
+                    id: 'event-1',
+                    host: 'host@test.com',
+                    system: { id: 'sys-1' },
+                    extension_data: { featured: true },
+                } as any),
+            );
+
+            await vi.waitFor(() =>
+                expect(spectator.component.has_catering()).toBe(true),
+            );
+            const { catering, featured } =
+                spectator.component.event().extension_data;
+            expect(catering.map(({ id }) => id)).toEqual(['order-1']);
+            expect(featured).toBe(true);
+            expect(events.getMetadata).toHaveBeenCalledWith(
+                expect.objectContaining({ id: 'event-1', system_id: 'sys-1' }),
+            );
+        });
+
+        it('should not load the room metadata when the event has catering', async () => {
+            load(
+                new CalendarEvent({
+                    id: 'event-1',
+                    host: 'host@test.com',
+                    system: { id: 'sys-1' },
+                    extension_data: { catering: [{ id: 'order-1' }] },
+                } as any),
+            );
+
+            await vi.waitFor(() =>
+                expect(spectator.component.space().id).toBe('sys-1'),
+            );
+            await spectator.fixture.whenStable();
+            expect(events.getMetadata).not.toHaveBeenCalled();
+        });
+    });
 
     it('should show attendees', () => {
         expect('attendee-list').not.toExist();

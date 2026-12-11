@@ -62,6 +62,31 @@ describe('MicrophoneTooltipComponent', () => {
         expect(`[name="mic1"] input[type=range]`).toExist();
     });
 
+    it('should show a muted microphone at zero and unmute it when its level moves', async () => {
+        mic_list.set([{ id: 'mic1', name: 'Microphone 1' }]);
+        spectator.component.volume['mic1'] = 40;
+        spectator.detectChanges();
+        const slider = () =>
+            spectator.query<HTMLInputElement>('[name="mic1"] input');
+        spectator.click('[name="mic1"] button[mute]');
+        // ngModel writes its value after a microtask
+        await spectator.fixture.whenStable();
+        expect('[name="mic1"] button[mute]').toHaveAttribute(
+            'aria-pressed',
+            'true',
+        );
+        expect(slider().value).toBe('0');
+
+        slider().value = '30';
+        spectator.dispatchFakeEvent(slider(), 'input');
+        await spectator.fixture.whenStable();
+        expect('[name="mic1"] button[mute]').toHaveAttribute(
+            'aria-pressed',
+            'false',
+        );
+        expect(spectator.component.volume['mic1']).toBe(30);
+    });
+
     it('should disable mixer controls that have no mixer ID', async () => {
         microphones.set([
             { name: 'Lectern', mute_id: 'm1', level_id: 'l1' },

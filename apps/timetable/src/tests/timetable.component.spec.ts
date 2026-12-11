@@ -79,8 +79,9 @@ describe('AppTimetableComponent', () => {
             const space = (id: string, name: string, data = {}) =>
                 new Space({ id, name, bookable: true, zones: ['z1'], ...data });
             space_list = [
-                space('zulu', 'Zulu'),
+                // Sorted by display name before name
                 space('alpha', 'Alpha'),
+                space('zulu', 'Zulu', { display_name: 'Aardvark' }),
                 space('closed', 'Closed', { bookable: false }),
                 space('other', 'Other', { zones: ['z2'] }),
                 space('listed', 'Listed'),
@@ -94,8 +95,8 @@ describe('AppTimetableComponent', () => {
             expect(component.columns().map(({ id }) => id)).toEqual([
                 'listed',
                 'other',
-                'alpha',
                 'zulu',
+                'alpha',
                 'unknown',
             ]);
             expect(component.missing_ids()).toEqual(['unknown']);
@@ -255,6 +256,14 @@ describe('AppTimetableComponent', () => {
             vi.advanceTimersByTime(1);
             expect(scroll).toHaveBeenCalledWith({
                 top: 60 - 600 / 3,
+                behavior: 'smooth',
+            });
+
+            // Line near the bottom
+            layout(500);
+            vi.advanceTimersByTime(5 * 60 * 1000);
+            expect(scroll).toHaveBeenLastCalledWith({
+                top: 400 - 600 / 3,
                 behavior: 'smooth',
             });
         });
@@ -509,6 +518,13 @@ describe('AppTimetableComponent', () => {
         expect(nightAt(20)).toBe(false);
         component.night_mode.set(true);
         expect([7, 8, 17, 18].map(nightAt)).toEqual([true, false, false, true]);
+
+        nightAt(7);
+        spectator.detectChanges();
+        expect('[night]').toContainText('7:00 AM');
+        nightAt(8);
+        spectator.detectChanges();
+        expect('[night]').not.toExist();
     });
 
     it('should move the UI and night clock over time unless e-ink', () => {

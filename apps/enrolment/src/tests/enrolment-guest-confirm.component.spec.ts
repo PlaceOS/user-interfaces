@@ -71,6 +71,23 @@ describe('EnrolmentGuestConfirmComponent', () => {
         expect(buttons().every((btn) => btn.disabled)).toBe(true);
     });
 
+    it('should show the loaded details and keep edits in the form', () => {
+        fillValidDetails();
+        spectator.detectChanges();
+        const name = spectator.query<HTMLInputElement>(
+            'input[placeholder="Name"]',
+        )!;
+        expect(name.value).toBe('Guest User');
+        expect(state.form().dirty()).toBe(false);
+
+        spectator.typeInElement('Changed Name', name);
+        spectator.detectChanges();
+
+        expect(state.model().name).toBe('Changed Name');
+        // Check in saves the details only when the form is dirty
+        expect(state.form().dirty()).toBe(true);
+    });
+
     it('should save the details when the update action is used', async () => {
         const update_guest = vi
             .spyOn(state, 'updateGuest')

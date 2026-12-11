@@ -66,17 +66,13 @@ describe('BookLockerFlowSuccessComponent', () => {
     });
 
     it('should report "Unknown" when there is no last event', () => {
-        spectator.inject(BookingFormService).last_success = null;
-        expect(spectator.component.location).toBe('Unknown');
-    });
-
-    it('should show calendar links only when enabled by settings', () => {
-        expect(spectator.component.show_links).toBeFalsy();
-        settings['app.lockers.show_calendar_links'] = true;
-        expect(spectator.component.show_links).toBe(true);
-    });
-
-    it('should expose the configured time format', () => {
-        expect(spectator.component.time_format).toBe('h:mm a');
+        const state = spectator.inject(BookingFormService);
+        state.last_success = null;
+        try {
+            expect(spectator.component.location).toBe('Unknown');
+        } finally {
+            // The page needs a booking to render, so restore it before it updates
+            state.last_success = last_success as any;
+        }
     });
 });

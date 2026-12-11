@@ -135,6 +135,22 @@ describe('UserPipe', () => {
             expect(user.email).toBe('pat@other.tech');
         });
 
+        it('should not share a request with an exact lookup of the same email', async () => {
+            serve(`${STAFF}/:id`, () => ({
+                id: 'staff-quinn',
+                name: 'Quinn Full',
+                email: 'quinn@place.tech',
+            }));
+            serve(STAFF, () => [{ id: 'staff-q', name: 'Quinn Prefix' }]);
+            const [exact, prefix] = await Promise.all([
+                pipe.transform('quinn@place.tech'),
+                pipe.transform('quinn@place.tech', 'email-prefix'),
+            ]);
+            expect(exact.name).toBe('Quinn Full');
+            expect(prefix.name).toBe('Quinn Prefix');
+            expect(prefix.email).toBe('quinn@place.tech');
+        });
+
         it('should return an empty user when no staff match or the search fails', async () => {
             serve(STAFF, () => []);
             expect(

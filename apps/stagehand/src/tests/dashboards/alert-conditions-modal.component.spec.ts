@@ -94,24 +94,6 @@ describe('AlertConditionModalComponent', () => {
 
     beforeEach(() => dialog_close.mockClear());
 
-    it('should treat a modal without a condition as new', () => {
-        spectator = build({ system: {}, alert: base_alert() });
-        expect(spectator.component.is_new).toBe(true);
-    });
-
-    it('should treat a modal with a condition as an edit', () => {
-        spectator = build({
-            system: {},
-            alert: base_alert(),
-            condition: {
-                left: 'connected',
-                operator: TriggerConditionOperator.EQ,
-                right: false,
-            },
-        });
-        expect(spectator.component.is_new).toBe(false);
-    });
-
     it('should not close the dialog when a compare condition is invalid', async () => {
         spectator = build({ system: {}, alert: base_alert() });
         // default model has an empty status variable on the left -> invalid
@@ -123,6 +105,7 @@ describe('AlertConditionModalComponent', () => {
     it('should append a new comparison and close the dialog on save', async () => {
         const alert = base_alert();
         spectator = build({ system: {}, alert });
+        expect(spectator.component.is_new).toBe(true);
         spectator.component.model.set({
             ...spectator.component.model(),
             left: '"connected"',
@@ -142,15 +125,28 @@ describe('AlertConditionModalComponent', () => {
         });
     });
 
-    it('should replace the edited comparison rather than adding one', async () => {
+    it('should replace the edited comparison in place, keeping the others', async () => {
+        const first = {
+            left: 'power',
+            operator: TriggerConditionOperator.EQ,
+            right: true,
+        };
         const existing = {
             left: 'connected',
             operator: TriggerConditionOperator.EQ,
             right: false,
         };
+        const last = {
+            left: 'volume',
+            operator: TriggerConditionOperator.GT,
+            right: 50,
+        };
         const alert = base_alert();
-        alert.conditions.comparisons = [existing];
-        spectator = build({ system: {}, alert, condition: existing });
+        alert.conditions.comparisons = [first, existing, last];
+        const before = structuredClone(alert);
+        // the dialog edits a copy of the condition
+        spectator = build({ system: {}, alert, condition: { ...existing } });
+        expect(spectator.component.is_new).toBe(false);
         spectator.component.model.set({
             ...spectator.component.model(),
             left: '"connected"',
@@ -161,12 +157,17 @@ describe('AlertConditionModalComponent', () => {
         await spectator.component.save();
 
         const conditions = dialog_close.mock.calls[0][0];
-        expect(conditions.comparisons).toHaveLength(1);
-        expect(conditions.comparisons[0]).toEqual({
-            left: 'connected',
-            operator: TriggerConditionOperator.NEQ,
-            right: true,
-        });
+        expect(conditions.comparisons).toEqual([
+            before.conditions.comparisons[0],
+            {
+                left: 'connected',
+                operator: TriggerConditionOperator.NEQ,
+                right: true,
+            },
+            before.conditions.comparisons[2],
+        ]);
+        // the alert the dialog opened with is unchanged
+        expect(alert).toEqual(before);
     });
 
     it('should ignore save while an action is already loading', async () => {

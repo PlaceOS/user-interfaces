@@ -9,9 +9,10 @@ import { TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { DialogEvent, SettingsService, User } from '@placeos/common';
+import { clearToasts, toasts } from 'libs/common/src/lib/notifications';
 import { generateMockUser } from 'libs/users/src/lib/user.utilities';
 import { MockComponent, MockProvider } from 'ng-mocks';
-import { config, NEVER, Observable, of } from 'rxjs';
+import { config, NEVER, Observable, of, Subject } from 'rxjs';
 
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { UserAvatarComponent } from 'libs/components/src/lib/user-avatar.component';
@@ -117,10 +118,50 @@ describe('UserListFieldComponent', () => {
         expect('[user]').toHaveLength(user_list.length);
     });
 
-    it('should allow user to indicate that they want to add a new contact', async () => {
-        expect('[name="new-contact"]').toExist();
+    it('should add the contact made in the new contact modal', () => {
+        const event = new Subject<{ reason: string; metadata?: User }>();
+        const close = vi.fn();
+        vi.mocked(spectator.inject(Dialog).open).mockReturnValueOnce({
+            componentInstance: { event },
+            close,
+        } as any);
         spectator.click('[name="new-contact"]');
-        expect(spectator.inject(Dialog).open).toHaveBeenCalled();
+        expect(close).not.toHaveBeenCalled();
+
+        event.next({
+            reason: 'done',
+            metadata: new User({ name: 'Jo', email: 'jo@example.com' }),
+        });
+        expect(spectator.component.active_list()).toEqual([
+            expect.objectContaining({ id: 'jo@example.com', name: 'Jo' }),
+        ]);
+        expect(close).toHaveBeenCalledTimes(1);
+    });
+
+    it('should add a valid typed email on Enter or comma', () => {
+        const input = spectator.query<HTMLInputElement>(
+            'input[name="user_email"]',
+        );
+        const press = (text: string, key: string) => {
+            spectator.typeInElement(text, input);
+            const event = new KeyboardEvent('keydown', {
+                key,
+                cancelable: true,
+            });
+            input.dispatchEvent(event);
+            return event.defaultPrevented;
+        };
+
+        expect(press('jo@example.com', 'Tab')).toBe(false);
+        press('not-an-email', 'Enter');
+        expect(spectator.component.active_list()).toEqual([]);
+
+        expect(press('jo@example.com', 'Enter')).toBe(true);
+        expect(press('amy@example.com', ',')).toBe(true);
+        expect(spectator.component.active_list()).toEqual([
+            expect.objectContaining({ email: 'jo@example.com', name: 'jo' }),
+            expect.objectContaining({ email: 'amy@example.com', name: 'amy' }),
+        ]);
     });
 
     it('should preserve the file picker default action when the input is clicked', () => {
@@ -150,7 +191,9 @@ describe('UserListFieldComponent', () => {
 
     /** Send CSV text through the file input, with a mocked FileReader */
     const importCsv = async (text: string, type = 'text/csv') => {
-        vi.spyOn(window, 'FileReader').mockImplementation(function () {
+        const reader = vi.spyOn(window, 'FileReader');
+        onTestFinished(() => reader.mockRestore());
+        reader.mockImplementation(function () {
             return {
                 readAsText: () => null,
                 addEventListener: (event_type, callback) =>
@@ -184,6 +227,32 @@ describe('UserListFieldComponent', () => {
         expect(spectator.component.addUsers).toHaveBeenCalledTimes(1);
         expect(spectator.component.active_list()).toHaveLength(2);
         expect(spectator.component.active_list()[0].phone).toBe('01234567890');
+    });
+
+    it('should reject a file that is not a CSV file', () => {
+        clearToasts();
+        const reader = vi.spyOn(window, 'FileReader');
+        onTestFinished(() => {
+            reader.mockRestore();
+            clearToasts();
+        });
+        spectator.component.addUsersFromFile({
+            target: {
+                files: [{ type: 'application/pdf', size: 1, name: 'a.pdf' }],
+            },
+        });
+        expect(reader).not.toHaveBeenCalled();
+        expect(toasts()).toEqual([expect.objectContaining({ type: 'error' })]);
+    });
+
+    it('should name CSV users without an email from their names and make an email from it', async () => {
+        vi.spyOn(spectator.component, 'confirmCsvImport').mockResolvedValue(
+            true,
+        );
+        await importCsv('First Name,Last Name,Email\nJo,Smith,');
+        const [user] = spectator.component.active_list();
+        expect(user.name).toBe('Jo Smith');
+        expect(user.email.startsWith('jo_smith+')).toBe(true);
     });
 
     it('should keep the visit expected value set by the CSV import', async () => {

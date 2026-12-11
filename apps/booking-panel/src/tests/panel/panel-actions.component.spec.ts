@@ -92,6 +92,20 @@ describe('PanelViewActionsComponent', () => {
         expect('[quick-book]').not.toExist();
     });
 
+    it('should hide quick book and extend when booking is disabled', () => {
+        features = ['quick_book', 'extend_meeting'];
+        panel_settings.set({ disable_book_now: true });
+        spectator.detectChanges();
+        expect('[quick-book]').not.toExist();
+
+        status.set('busy');
+        current.set(
+            new CalendarEvent({ id: 'event-1', date: Date.now(), duration: 30 }),
+        );
+        spectator.detectChanges();
+        expect('[extend]').not.toExist();
+    });
+
     it('should extend a meeting when the room is free after it', () => {
         features = ['extend_meeting'];
         status.set('busy');

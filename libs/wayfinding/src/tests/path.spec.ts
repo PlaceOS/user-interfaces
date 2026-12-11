@@ -151,6 +151,16 @@ describe('generateGrid', () => {
         expect(grid.walkable[8 * 10 + 8]).toBe(1);
     });
 
+    it('needs the scale of the map', () => {
+        const view_box = { x: 0, y: 0, width: 100, height: 100 };
+        expect(() => generateGrid([], { view_box, unit: 0 })).toThrow(
+            'Map scale',
+        );
+        expect(() =>
+            generateGrid([], { view_box: { ...view_box, height: 0 }, unit: 1 }),
+        ).toThrow('Map scale');
+    });
+
     it('grows cells so a large map stays within the grid bounds', () => {
         const grid = generateGrid([], {
             view_box: { x: 0, y: 0, width: 5000, height: 1000 },

@@ -133,28 +133,6 @@ describe('buildSvg', () => {
         expect(parse(svg).querySelector('parsererror')).toBeNull();
     });
 
-    it('groups objects by type and keeps their svg ids', () => {
-        const svg = buildSvg(
-            [
-                object({ id: 'a', svg_id: 'room-001' }),
-                object({
-                    id: 'b',
-                    svg_id: 'desk-001',
-                    object_type: 'desk',
-                    layer: 'desks',
-                }),
-            ],
-            100,
-            100,
-        );
-        const doc = parse(svg);
-
-        expect(doc.querySelector('#rooms')).not.toBeNull();
-        expect(doc.querySelector('#desks')).not.toBeNull();
-        expect(doc.querySelector('#room-001')).not.toBeNull();
-        expect(doc.querySelector('#desk-001')).not.toBeNull();
-    });
-
     it('leaves hidden objects out', () => {
         const svg = buildSvg(
             [object({ id: 'a', svg_id: 'room-001', visible: false })],
@@ -238,6 +216,8 @@ describe('buildSvg', () => {
         expect(
             doc.getElementById('room-001')?.parentElement?.hasAttribute('id'),
         ).toBe(false);
+        // Each object keeps its svg id inside its type group
+        expect(doc.querySelector('#desks rect#desk-001')).not.toBeNull();
     });
 
     it('exports path objects with their path data', () => {

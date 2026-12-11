@@ -194,6 +194,26 @@ describe('BootstrapComponent', () => {
         expect(spectator.component.loading()).not.toBe('');
     });
 
+    it('should forget an old template when a display is picked without one', async () => {
+        localStorage.setItem('PlaceOS.SIGNAGE.template', 'template-old');
+        build_component(true);
+        const router = spectator.inject(Router);
+        let template_on_navigate: string | null = 'unset';
+        vi.mocked(router.navigate).mockImplementation(async () => {
+            template_on_navigate = localStorage.getItem(
+                'PlaceOS.SIGNAGE.template',
+            );
+            return true;
+        });
+        spectator.component.active_display.set('display-1');
+
+        await spectator.component.bootstrapPanel();
+
+        // Otherwise the next start opens the old template again
+        expect(template_on_navigate).toBeNull();
+        expect(router.navigate).toHaveBeenCalledWith(['/signage', 'display-1']);
+    });
+
     it.each([
         ['is refused', () => Promise.resolve(false)],
         ['fails', () => Promise.reject(new Error('Guard failed'))],

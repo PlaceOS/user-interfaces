@@ -14,6 +14,7 @@ import { AuthenticatedImageDirective } from 'libs/components/src/lib/authenticat
 import { ChipListComponent } from 'libs/components/src/lib/controls/chip-list.component';
 import { FormFieldComponent } from 'libs/components/src/lib/controls/form-field.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
+import { ImageViewerComponent } from 'libs/components/src/lib/image-viewer.component';
 import { ImageListFieldComponent } from '../lib/image-list-field.component';
 
 /** Upload state as `UploadsService.uploadFileWithProgress` reports it */
@@ -118,18 +119,26 @@ describe('ImageListFieldComponent', () => {
         expect(spectator.component.uploads()).toHaveLength(0);
     });
 
-    it('should copy an image url to the clipboard', () => {
-        const clipboard = spectator.inject(Clipboard);
-        spectator.component.copyLink('copy.png');
-        expect(clipboard.copy).toHaveBeenCalledWith('copy.png');
-    });
+    it('should copy, view and remove the image whose button is clicked', () => {
+        spectator.component.writeValue(['a.png', 'b.png']);
+        spectator.detectChanges();
+        // Copy, view and remove buttons of the second image
+        const [copy, view, remove] = Array.from(
+            spectator
+                .queryAll('[image] [actions]')[1]
+                .querySelectorAll<HTMLButtonElement>('button'),
+        );
 
-    it('should open the image viewer dialog', () => {
-        const dialog = spectator.inject(Dialog);
-        spectator.component.viewImage('view.png');
-        expect(dialog.open).toHaveBeenCalledWith(expect.anything(), {
-            data: 'view.png',
-        });
+        copy.click();
+        expect(spectator.inject(Clipboard).copy).toHaveBeenCalledWith('b.png');
+        view.click();
+        expect(spectator.inject(Dialog).open).toHaveBeenCalledWith(
+            ImageViewerComponent,
+            { data: 'b.png' },
+        );
+        remove.click();
+        expect(spectator.component.list()).toEqual(['a.png']);
+        clearToasts();
     });
 
     describe('upload failures', () => {

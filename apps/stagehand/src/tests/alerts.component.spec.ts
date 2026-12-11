@@ -218,28 +218,25 @@ describe('AlertsComponent', () => {
         expect(systems.show).toHaveBeenCalledTimes(1);
     });
 
-    it('should load filter values from query parameters on init', () => {
-        spectator = build({
+    it('should load the filters and location from the query parameters on init', () => {
+        const params = {
             search: 'projector',
             severity: 'critical',
             device_type: 'display',
             status: 'open',
-        });
+            region: 'region-1',
+            building: 'building-1',
+        };
+        spectator = build(params);
         spectator.component.ngOnInit();
         expect(spectator.component.search()).toBe('projector');
         expect(spectator.component.severity()).toBe('critical');
         expect(spectator.component.device_type()).toBe('display');
         expect(spectator.component.status()).toBe('open');
-        expect(dashboards_service.loadDashboards).toHaveBeenCalled();
-    });
-
-    it('should apply the region and building query params on init', () => {
-        const params = { region: 'region-1', building: 'building-1' };
-        spectator = build(params);
-        spectator.component.ngOnInit();
         expect(dashboards_service.applyLocationParams).toHaveBeenCalledWith(
             params,
         );
+        expect(dashboards_service.loadDashboards).toHaveBeenCalled();
     });
 
     it('should keep the filters and location in the URL', async () => {
@@ -308,14 +305,37 @@ describe('AlertsComponent', () => {
         vi.useRealTimers();
     });
 
-    it('should navigate to the selected dashboard route, keeping the filters', () => {
+    it('should navigate to the selected dashboard, keeping the filters, then show its alerts', async () => {
         vi.useFakeTimers();
         spectator = build();
         spectator.component.setDashboard('dash-9');
-        vi.advanceTimersByTime(100);
+        await vi.advanceTimersByTimeAsync(99);
+        expect(router.navigate).not.toHaveBeenCalledWith(
+            ['/alerts', 'dash-9'],
+            expect.anything(),
+        );
+
+        await vi.advanceTimersByTimeAsync(1);
         expect(router.navigate).toHaveBeenCalledWith(['/alerts', 'dash-9'], {
             queryParamsHandling: 'preserve',
         });
+        // listen only once the dashboard has loaded
+        let loaded = () => {};
+        dashboards_service.setDashboard.mockImplementation(
+            () => new Promise<void>((resolve) => (loaded = resolve)),
+        );
+        await vi.advanceTimersByTimeAsync(300);
+        expect(dashboards_service.setDashboard).toHaveBeenCalledWith('dash-9');
+        expect(
+            dashboards_service.listenForDashboardAlerts,
+        ).not.toHaveBeenCalled();
+
+        loaded();
+        await vi.advanceTimersByTimeAsync(0);
+        expect(spectator.component.dashboard()).toBe('dash-9');
+        expect(
+            dashboards_service.listenForDashboardAlerts,
+        ).toHaveBeenCalledWith(true);
         vi.clearAllTimers();
         vi.useRealTimers();
     });

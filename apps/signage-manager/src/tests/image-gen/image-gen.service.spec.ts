@@ -208,7 +208,7 @@ describe('ImageGenService', () => {
         expect(service.jobs()[job.id].state).toBe('failed');
     });
 
-    it('propagates a failed claim', async () => {
+    it('tries a failed claim three times before it rejects', async () => {
         vi.useFakeTimers();
         vi.mocked(signage_ai.claim).mockRejectedValue(
             new Error('claim failed'),
@@ -218,9 +218,21 @@ describe('ImageGenService', () => {
             service.claim('job-1', 'upload-1', 'media-1'),
         ).rejects.toThrow('claim failed');
 
-        await vi.runAllTimersAsync();
+        await Promise.all([claim, vi.runAllTimersAsync()]);
+        expect(signage_ai.claim).toHaveBeenCalledTimes(3);
+    });
 
-        await claim;
+    it('resolves with the job when a retried claim succeeds', async () => {
+        vi.useFakeTimers();
+        vi.mocked(signage_ai.claim)
+            .mockRejectedValueOnce(new Error('busy'))
+            .mockResolvedValueOnce(apiJob({ ...runningJob(), state: 'done' }));
+        const service = TestBed.inject(ImageGenService);
+        const claim = expect(
+            service.claim('job-1', 'upload-1', 'media-1'),
+        ).resolves.toMatchObject({ id: 'job-1', state: 'done' });
+
+        await Promise.all([claim, vi.runAllTimersAsync()]);
     });
 
     it('marks a job failed when status polling exhausts its retries', async () => {

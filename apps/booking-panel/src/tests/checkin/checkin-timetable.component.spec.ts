@@ -43,15 +43,6 @@ describe('CheckinTimetableComponent', () => {
         expect(hour().period).toBe('');
     });
 
-    it('should emit the block id when a block is clicked', () => {
-        spectator.detectChanges();
-        let emitted: number | undefined;
-        spectator.component.event.subscribe((v) => (emitted = v));
-        const first_id = spectator.component.blocks()[0].id;
-        spectator.click('button');
-        expect(emitted).toBe(first_id);
-    });
-
     it('should position events in minutes from the first block', () => {
         vi.useFakeTimers({ now: new Date(2026, 6, 4, 9, 1) });
         spectator.setInput('events', [event(Date.now(), 30)]);

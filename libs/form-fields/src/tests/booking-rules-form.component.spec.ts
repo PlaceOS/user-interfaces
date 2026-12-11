@@ -3,6 +3,7 @@ import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockComponent, MockProvider } from 'ng-mocks';
 
 import { OrganisationService, SettingsService } from '@placeos/common';
+import { clearToasts, toasts } from 'libs/common/src/lib/notifications';
 import { SettingsToggleComponent } from 'libs/components/src/lib/settings-toggle.component';
 import { BookingRulesFormComponent } from '../lib/booking-rules-form.component';
 import { DateFieldComponent } from '../lib/date-field.component';
@@ -71,10 +72,13 @@ describe('BookingRulesFormComponent', () => {
         const on_change = vi.fn();
         spectator.component.rulesetChange.subscribe(on_change);
         spectator.component.form.controls.name.setValue('');
+        clearToasts();
 
         spectator.component.post();
 
         expect(on_change).not.toHaveBeenCalled();
+        expect(toasts()).toEqual([expect.objectContaining({ type: 'error' })]);
+        clearToasts();
     });
 
     it('should emit only the active conditions when posting a valid form', () => {
@@ -128,10 +132,12 @@ describe('BookingRulesFormComponent', () => {
         const start = new Date(2026, 5, 10, 15, 0).valueOf();
         const end = new Date(2026, 5, 12, 9, 0).valueOf();
         spectator.component.setIsPeriod(start, end);
-        const period =
-            spectator.component.form.getRawValue().conditions.is_period;
-        expect(new Date(period[0]).getHours()).toBe(0);
-        expect(new Date(period[1]).getHours()).toBe(23);
+        expect(
+            spectator.component.form.getRawValue().conditions.is_period,
+        ).toEqual([
+            new Date(2026, 5, 10).valueOf(),
+            new Date(2026, 5, 12, 23, 59, 59, 999).valueOf(),
+        ]);
     });
 
     it('should make a period that ends before it starts a single day', () => {

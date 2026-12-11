@@ -89,6 +89,47 @@ describe('PublicEventsService', () => {
             );
         });
 
+        it('should share one authority request between calls at the same time', async () => {
+            const responders: ((value: Response) => void)[] = [];
+            const fetch = vi.fn(
+                () =>
+                    new Promise<Response>((resolve) =>
+                        responders.push(resolve),
+                    ),
+            );
+            vi.stubGlobal('fetch', fetch);
+            const service = TestBed.inject(PublicEventsService);
+
+            // Each caller reads the authority when its own call resolves
+            const loaded = Promise.all([
+                service.init().then(() => service.default_system_id()),
+                service.init().then(() => service.default_system_id()),
+            ]);
+            for (const respond of responders) {
+                respond({
+                    ok: true,
+                    json: () =>
+                        Promise.resolve(authority({ system_id: 'sys-1' })),
+                } as Response);
+            }
+
+            expect(await loaded).toEqual(['sys-1', 'sys-1']);
+            expect(fetch).toHaveBeenCalledTimes(1);
+        });
+
+        it('should load the authority again after a failure', async () => {
+            const fetch = stubAuthorityFetch({ system_id: 'sys-1' });
+            fetch.mockResolvedValueOnce({ ok: false } as Response);
+            const service = TestBed.inject(PublicEventsService);
+
+            await service.init();
+            expect(service.authority()).toBeNull();
+            await service.init();
+
+            expect(fetch).toHaveBeenCalledTimes(2);
+            expect(service.default_system_id()).toBe('sys-1');
+        });
+
         it('should show an authority load failure as the error', async () => {
             vi.stubGlobal(
                 'fetch',
@@ -254,6 +295,24 @@ describe('PublicEventsService', () => {
                 new StorageEvent('storage', {
                     key: GUEST_KEY,
                     newValue: null,
+                    storageArea: localStorage,
+                }),
+            );
+
+            expect(await lastBearer()()).toBeNull();
+            expect(service.guest()).toBeNull();
+        });
+
+        it('should forget a remembered guest when another tab clears the storage', async () => {
+            localStorage.setItem(GUEST_KEY, JSON.stringify(guest));
+            storeToken(localStorage);
+            const service = TestBed.inject(PublicEventsService);
+
+            // `localStorage.clear()` in another tab sends a null key
+            localStorage.clear();
+            window.dispatchEvent(
+                new StorageEvent('storage', {
+                    key: null,
                     storageArea: localStorage,
                 }),
             );
@@ -516,6 +575,53 @@ describe('PublicEventsService', () => {
                 { id: 'event-1', title: 'Public Event' },
             ]);
             expect(service.loading()).toBe('');
+        });
+
+        it('should keep only the text, number and boolean fields of object items', async () => {
+            sessionStorage.setItem(GUEST_KEY, JSON.stringify(guest));
+            storeToken();
+            vi.mocked(public_events.query).mockResolvedValue(
+                mockReply([
+                    null,
+                    'event-text',
+                    42,
+                    ['event-in-array'],
+                    {
+                        id: 'event-1',
+                        capacity: 20,
+                        open: false,
+                        room: { name: 'Room 1' },
+                        tags: ['tag'],
+                        note: null,
+                    },
+                ]),
+            );
+            const service = TestBed.inject(PublicEventsService);
+
+            await service.loadEvents('system-1');
+
+            expect(service.events()).toEqual([
+                { id: 'event-1', capacity: 20, open: false },
+            ]);
+        });
+
+        it('should load the events again after a failed load', async () => {
+            sessionStorage.setItem(GUEST_KEY, JSON.stringify(guest));
+            storeToken();
+            vi.mocked(public_events.query).mockRejectedValueOnce(
+                new Error('Server unavailable'),
+            );
+            const service = TestBed.inject(PublicEventsService);
+
+            await service.loadEvents('system-1');
+            vi.mocked(public_events.query).mockResolvedValue(
+                mockReply([{ id: 'event-1' }]),
+            );
+            await service.loadEvents('system-1');
+
+            expect(public_events.query).toHaveBeenCalledTimes(2);
+            expect(service.events()).toEqual([{ id: 'event-1' }]);
+            expect(service.error()).toBe('');
         });
 
         it('should use an existing guest token', async () => {

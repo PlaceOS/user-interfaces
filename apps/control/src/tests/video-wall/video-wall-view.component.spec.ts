@@ -123,11 +123,49 @@ describe('ControlVideoWallViewComponent', () => {
         expect(ngMocks.input('video-wall', 'wall')).toBe(second);
     });
 
+    it('should show the last wall when the open wall goes away', () => {
+        const second = { ...WALL, name: 'Wall B' };
+        const third = { ...WALL, name: 'Wall C' };
+        service.video_walls.set([WALL, second, third]);
+        spectator.detectChanges();
+        spectator.click(spectator.queryAll('[wall-list] button')[2]);
+        service.video_walls.set([WALL, second]);
+        spectator.detectChanges();
+        expect(ngMocks.input('video-wall', 'wall')).toBe(second);
+    });
+
     it('should mark the active layout and change the layout', () => {
         const buttons = spectator.queryAll('[wall-presets] button');
         expect(buttons[1]).toHaveAttribute('aria-pressed', 'true');
         spectator.click(buttons[0]);
         expect(service.setWallLayout).toHaveBeenCalledWith('quad', 0);
+    });
+
+    it('should not change the layout again until the change completes', async () => {
+        let done: (ok: boolean) => void = () => undefined;
+        service.setWallLayout.mockImplementationOnce(
+            () => new Promise<boolean>((resolve) => (done = resolve)),
+        );
+        const [quad, single] = spectator.queryAll<HTMLButtonElement>(
+            '[wall-presets] button',
+        );
+        // Both clicks arrive before the view disables the buttons
+        quad.click();
+        single.click();
+        expect(service.setWallLayout).toHaveBeenCalledTimes(1);
+        spectator.detectChanges();
+        expect(quad).toBeDisabled();
+        expect(single).toBeDisabled();
+
+        done(true);
+        await vi.waitFor(() => {
+            spectator.detectChanges();
+            expect(
+                spectator.queryAll('[wall-presets] button')[1],
+            ).not.toBeDisabled();
+        });
+        spectator.click(spectator.queryAll('[wall-presets] button')[1]);
+        expect(service.setWallLayout).toHaveBeenLastCalledWith('single', 0);
     });
 
     it('should clear the windows of the wall that are not locked', async () => {

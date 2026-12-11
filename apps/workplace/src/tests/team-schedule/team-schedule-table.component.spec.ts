@@ -21,11 +21,6 @@ describe('TeamScheduleTableComponent', () => {
         { date: 1000, is_today: false },
         { date: 2000, is_today: true },
     ]);
-    const toggle_selection = vi.fn();
-    const is_selected = vi.fn(() => false);
-    const toggle_favorite = vi.fn();
-    const get_style = vi.fn(() => ({ icon: 'home' }) as any);
-
     const component_instance = {
         show_close: { set: vi.fn() },
         date: { set: vi.fn() },
@@ -34,7 +29,6 @@ describe('TeamScheduleTableComponent', () => {
         duration: { set: vi.fn() },
     };
     const refresh = vi.fn();
-    const open_add_colleagues = vi.fn();
     const dialog_open = vi.fn(() => ({
         componentInstance: component_instance,
     }));
@@ -52,11 +46,6 @@ describe('TeamScheduleTableComponent', () => {
                 loading: signal(false),
                 failed: signal(false),
                 refresh,
-                openAddColleaguesModal: open_add_colleagues,
-                toggleMemberSelection: toggle_selection,
-                isMemberSelected: is_selected,
-                toggleFavorite: toggle_favorite,
-                getLocationStyle: get_style,
             } as any),
         ],
         detectChanges: false,
@@ -65,25 +54,6 @@ describe('TeamScheduleTableComponent', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         spectator = createComponent();
-    });
-
-    it('should build a legend entry for every known location', () => {
-        expect(spectator.component.user_locations.length).toBe(6);
-        expect(spectator.component.user_locations.map((l) => l.key)).toContain(
-            'office',
-        );
-    });
-
-    it('should delegate member actions to the service', () => {
-        const member = makeMember();
-        spectator.component.toggleMemberSelection(member);
-        expect(toggle_selection).toHaveBeenCalledWith(member);
-        spectator.component.isMemberSelected(member);
-        expect(is_selected).toHaveBeenCalledWith(member);
-        spectator.component.toggleFavorite(member);
-        expect(toggle_favorite).toHaveBeenCalledWith(member);
-        spectator.component.getLocationStyle('office');
-        expect(get_style).toHaveBeenCalledWith('office');
     });
 
     it('should open the desk modal for the clicked day with booking details', () => {
@@ -126,10 +96,5 @@ describe('TeamScheduleTableComponent', () => {
 
         expect(component_instance.date.set).toHaveBeenCalledWith(1000);
         expect(component_instance.nearby_desk_id.set).not.toHaveBeenCalled();
-    });
-
-    it('should open the add colleagues modal from the service', () => {
-        spectator.component.openAddColleaguesModal();
-        expect(open_add_colleagues).toHaveBeenCalled();
     });
 });

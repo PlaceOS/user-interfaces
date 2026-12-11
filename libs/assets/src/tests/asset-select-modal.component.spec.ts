@@ -67,14 +67,23 @@ describe('AssetSelectModalComponent', () => {
     });
 
     it('should add and remove groups from the selection', () => {
-        const group = { id: '1', quantity: 2 } as AssetGroup;
-        spectator.component.setSelected(group, true);
-        expect(spectator.component.selected()).toContain(group);
+        const first = { id: '1', quantity: 2 } as AssetGroup;
+        const second = { id: '2', quantity: 1 } as AssetGroup;
+        // The list splits the selected IDs on commas to badge them
+        const list_selected = () => {
+            spectator.detectChanges();
+            return spectator.query(AssetListComponent).selected;
+        };
+        spectator.component.setSelected(first, true);
+        spectator.component.setSelected(second, true);
         expect(spectator.component.isSelected('1')).toBe(true);
+        expect(list_selected()).toBe('1,2');
 
-        spectator.component.setSelected(group, false);
-        expect(spectator.component.selected()).not.toContain(group);
+        spectator.component.setSelected(first, false);
+        expect(spectator.component.selected()).toEqual([second]);
         expect(spectator.component.isSelected('1')).toBe(false);
+        expect(spectator.component.isSelected('2')).toBe(true);
+        expect(list_selected()).toBe('2');
     });
 
     it('should not treat a group as selected when only a longer id matches', () => {
@@ -82,20 +91,6 @@ describe('AssetSelectModalComponent', () => {
 
         expect(spectator.component.isSelected('1')).toBe(false);
         expect(spectator.component.isSelected('11')).toBe(true);
-    });
-
-    it('should ignore selection changes for a null group', () => {
-        spectator.component.setSelected(null, true);
-        expect(spectator.component.selected()).toEqual([]);
-    });
-
-    it('should total the quantity across selected groups', () => {
-        spectator.component.selected.set([
-            { id: '1', quantity: 2 } as AssetGroup,
-            { id: '2', quantity: 3 } as AssetGroup,
-        ]);
-        expect(spectator.component.count()).toBe(5);
-        expect(spectator.component.selected_ids()).toBe('1,2');
     });
 
     it('should toggle the group in the saved favourites', () => {

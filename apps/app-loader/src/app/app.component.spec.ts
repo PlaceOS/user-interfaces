@@ -1,6 +1,8 @@
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import {
+    clearCacheCheck,
     EMPTY_USER,
+    initialisationComplete,
     isMock,
     setCurrentUser,
     SettingsService,
@@ -82,6 +84,8 @@ describe('AppComponent', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
+        // Startup state is module-wide, so every test starts incomplete
+        clearCacheCheck();
         settings_mock.initialised = new BehaviorSubject<boolean>(false);
         useSettings({
             composer: {},
@@ -137,6 +141,7 @@ describe('AppComponent', () => {
             authority_id: 'auth-1',
         });
         expect(spectator.component.loading()).toBe(false);
+        expect(initialisationComplete()()).toBe(true);
         const tiles = spectator.queryAll('.app-grid a');
         expect(tiles.length).toBe(2);
         const names = spectator
@@ -264,6 +269,7 @@ describe('AppComponent', () => {
         }
 
         expect(oauth_applications.query).not.toHaveBeenCalled();
+        expect(initialisationComplete()()).toBe(false);
         expect(spectator.component.loading()).toBe(false);
         expect(spectator.component.error()).toBe(
             'Unable to load applications right now.',
@@ -284,6 +290,7 @@ describe('AppComponent', () => {
         await runInit();
 
         expect(oauth_applications.query).not.toHaveBeenCalled();
+        expect(initialisationComplete()()).toBe(true);
         expect(spectator.query('section')).toHaveText(
             'No applications configured for this domain.',
         );

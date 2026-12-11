@@ -1,4 +1,5 @@
 import { setAnnotation } from '../lib/annotations';
+import { parseMap } from '../lib/shapes';
 import {
     cellGroups,
     convexHull,
@@ -10,6 +11,7 @@ import {
     nearestDrawn,
     panCentre,
     renderPixelRatio,
+    shapeContains,
     strokeWidth,
     textureKey,
     turnAbout,
@@ -197,6 +199,34 @@ describe('elementAt', () => {
     it('finds nothing outside every element', () => {
         expect(elementAt(bounds, { x: 0.9, y: 0.9 })).toBe('');
         expect(elementAt(undefined, { x: 0.15, y: 0.15 })).toBe('');
+    });
+});
+
+describe('shapeContains', () => {
+    const { shapes } =
+        parseMap(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <path id="ring" fill-rule="evenodd" fill="#ccc" d="M10 10 h40 v40 h-40 z M20 20 h10 v10 h-10 z"/>
+        <rect id="outline" x="60" y="10" width="20" height="20" fill="none" stroke="#000" stroke-width="2"/>
+    </svg>`);
+    const [ring, outline] = shapes;
+
+    it('holds a point in a fill but not in its hole', () => {
+        expect(shapeContains(ring, 15, 15, 0)).toBe(true);
+        expect(shapeContains(ring, 25, 25, 0)).toBe(false);
+    });
+
+    it('does not reach past the edge of a fill with no stroke', () => {
+        expect(shapeContains(ring, 50.5, 30, 1)).toBe(false);
+    });
+
+    it('holds a point on a stroke to half its width and the tolerance', () => {
+        // The right edge is at x = 80: half the stroke is 1, the tolerance 0.5
+        expect(shapeContains(outline, 78.5, 20, 0.5)).toBe(true);
+        expect(shapeContains(outline, 78.4, 20, 0.5)).toBe(false);
+    });
+
+    it('leaves the inside of an outline with no fill', () => {
+        expect(shapeContains(outline, 70, 20, 0.5)).toBe(false);
     });
 });
 

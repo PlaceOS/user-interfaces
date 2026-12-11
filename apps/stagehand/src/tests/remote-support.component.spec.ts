@@ -141,6 +141,21 @@ describe('RemoteSupportComponent', () => {
         expect(spectator.component.status()).toBe(previous_ref);
     });
 
+    it('should show the booking status of each room as text and a colour', () => {
+        const status = (id: string) => [
+            spectator.component.statusText(id),
+            spectator.component.statusChip(id),
+        ];
+        spectator.component.setStatus(room({ id: 'a' }) as any, 'free');
+        spectator.component.setStatus(room({ id: 'b' }) as any, 'busy');
+        spectator.component.setStatus(room({ id: 'c' }) as any, 'pending');
+        expect(status('a')).toEqual(['Available', 'var(--success)']);
+        expect(status('b')).toEqual(['In Use', 'var(--error)']);
+        expect(status('c')).toEqual(['Pending', 'var(--warn)']);
+        // a room with no status yet
+        expect(status('d')).toEqual(['No status', 'var(--base-content)']);
+    });
+
     it('should set and clear the current and next booking for a room', () => {
         const space = room() as any;
         const current = { id: 'evt-1', title: 'Standup' } as any;

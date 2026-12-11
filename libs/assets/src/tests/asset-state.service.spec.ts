@@ -319,6 +319,80 @@ describe('AssetStateService', () => {
         );
     });
 
+    it('should not show the groups of options that changed while loading', async () => {
+        type TypesResponse = {
+            data: object[];
+            total: number;
+            next: () => null;
+        };
+        let resolve_old: (value: TypesResponse) => void = () => undefined;
+        vi.mocked(ts_client.asset_categories.query).mockImplementation(
+            fromV1Mock(
+                () => response([{ id: 'c1', name: 'Audio' }]),
+                ['...'],
+                'page',
+            ),
+        );
+        vi.mocked(ts_client.asset_types.query).mockImplementation(
+            fromV1Mock(
+                ({ zone_id }) =>
+                    zone_id === 'zone-old'
+                        ? new Promise<TypesResponse>((r) => (resolve_old = r))
+                        : response(
+                              zone_id === 'zone-new'
+                                  ? [
+                                        {
+                                            id: 't2',
+                                            name: 'Mic',
+                                            category_id: 'c1',
+                                        },
+                                    ]
+                                  : [],
+                          ),
+                ['...'],
+                'page',
+            ),
+        );
+        vi.mocked(ts_client.assets.query).mockImplementation(
+            fromV1Mock(
+                () =>
+                    response([
+                        { id: 'a1', asset_type_id: 't1' },
+                        { id: 'a2', asset_type_id: 't2' },
+                    ]),
+                ['...'],
+                'page',
+            ),
+        );
+        const names = () =>
+            spectator.service.available_groups().map((_) => _.name);
+        spectator.service.setOptions({ zone: 'zone-old' });
+        names();
+        await vi.waitFor(() => {
+            TestBed.tick();
+            expect(ts_client.asset_types.query).toHaveBeenCalledWith(
+                expect.objectContaining({ zone_id: 'zone-old' }),
+                expect.anything(),
+            );
+        });
+
+        spectator.service.setOptions({ zone: 'zone-new' });
+        await vi.waitFor(() => {
+            TestBed.tick();
+            expect(names()).toEqual(['Mic']);
+        });
+        // The load of the old options ends after the new one
+        resolve_old({
+            data: [{ id: 't1', name: 'Speaker', category_id: 'c1' }],
+            total: 1,
+            next: () => null,
+        });
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        TestBed.tick();
+
+        expect(names()).toEqual(['Mic']);
+    });
+
     it('should clear loading when the availability request fails', async () => {
         const log = vi.spyOn(console, 'error').mockImplementation(() => {});
         vi.mocked(ts_client.asset_types.query).mockRejectedValue(

@@ -20,7 +20,7 @@ import { VisitorsStateService } from '../../app/visitors/visitors-state.service'
 vi.mock('@placeos/ts-client/staff', { spy: true });
 
 import { Dialog, DialogRef } from '@angular/cdk/dialog';
-import { mockData } from '@placeos/common/tests';
+import { httpFailure, mockData } from '@placeos/common/tests';
 import { mockPage, mockReply } from '@placeos/ts-client/compat';
 import {
     bookings,
@@ -264,6 +264,86 @@ describe('VisitorStateService', () => {
 
         expect(bookings.approve).not.toHaveBeenCalled();
         expect(checkIns()).toEqual([[1, true]]);
+    });
+
+    describe('with visitor inductions on', () => {
+        /** The input of each induction update, as `[id, induction]` */
+        const inductions = () =>
+            vi
+                .mocked(bookings.updateInduction)
+                .mock.calls.map(([{ id, induction }]) => [id, induction]);
+
+        beforeEach(() => {
+            const settings = spectator.inject(SettingsService);
+            vi.spyOn(settings, 'get').mockImplementation(
+                (name: string) =>
+                    ({
+                        'app.induction_enabled': true,
+                        'app.induction_details': 'Wear a hard hat',
+                    })[name],
+            );
+        });
+
+        it('should check in only after the accepted induction is saved', async () => {
+            let saveInduction: () => void = () => undefined;
+            vi.mocked(bookings.updateInduction).mockReturnValueOnce(
+                new Promise((resolve) => {
+                    saveInduction = () =>
+                        resolve(mockReply(mockData(StaffBooking, { id: 1 })));
+                }),
+            );
+
+            const checking_in = spectator.service.setCheckinState(
+                new Booking({ id: '1', approved: true }),
+            );
+            await wait(0);
+            expect(inductions()).toEqual([[1, 'accepted']]);
+            expect(bookings.checkIn).not.toHaveBeenCalled();
+
+            saveInduction();
+            await checking_in;
+            expect(checkIns()).toEqual([[1, true]]);
+        });
+
+        it('should not check in the visitor when the accepted induction cannot be saved', async () => {
+            vi.mocked(bookings.updateInduction).mockResolvedValueOnce(
+                httpFailure(500),
+            );
+
+            await expect(
+                spectator.service.setCheckinState(
+                    new Booking({ id: '1', approved: true }),
+                ),
+            ).rejects.toThrow();
+
+            expect(inductions()).toEqual([[1, 'accepted']]);
+            expect(bookings.checkIn).not.toHaveBeenCalled();
+        });
+
+        it('should record a declined induction and not check in the visitor', async () => {
+            vi.mocked(spectator.inject(Dialog).open).mockReturnValueOnce({
+                closed: of(false),
+            } as unknown as DialogRef);
+
+            await expect(
+                spectator.service.setCheckinState(
+                    new Booking({ id: '1', approved: true }),
+                ),
+            ).rejects.toBe('User declined');
+
+            expect(inductions()).toEqual([[1, 'declined']]);
+            expect(bookings.checkIn).not.toHaveBeenCalled();
+        });
+
+        it('should not ask for the induction on check-out', async () => {
+            await spectator.service.setCheckinState(
+                new Booking({ id: '1' }),
+                false,
+            );
+
+            expect(spectator.inject(Dialog).open).not.toHaveBeenCalled();
+            expect(checkIns()).toEqual([[1, false]]);
+        });
     });
 
     it('should allow checking out visitors', async () => {

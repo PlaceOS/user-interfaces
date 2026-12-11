@@ -1,4 +1,7 @@
-import { AuthorisedUserGuard } from '@placeos/components';
+import {
+    AuthorisedUserGuard,
+    UnauthorisedComponent,
+} from '@placeos/components';
 
 import { routes } from '../app/app.routes';
 
@@ -9,6 +12,13 @@ describe('routes', () => {
         for (const page of pages) {
             expect(page.canActivate).toContain(AuthorisedUserGuard);
         }
+    });
+
+    it('should keep the unauthorised page open to every user', () => {
+        // The guard sends denied users to this page, so a guard here would loop
+        const page = routes.find((route) => route.path === 'unauthorised');
+        expect(page?.component).toBe(UnauthorisedComponent);
+        expect(page?.canActivate ?? []).not.toContain(AuthorisedUserGuard);
     });
 
     it('should send unknown paths to the setup page', () => {

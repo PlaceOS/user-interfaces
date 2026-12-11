@@ -157,6 +157,41 @@ describe('KioskComponent', () => {
         expect(polling.start).toHaveBeenLastCalledWith(kiosk.objects(), '');
     });
 
+    it('goes back to the start floor after a minute with no activity', async () => {
+        const kiosk = await open();
+        kiosk.pickFloor(first);
+        await vi.waitFor(() =>
+            expect(labels(kiosk.objects())).toEqual([
+                'Board Room',
+                'Board Zone',
+            ]),
+        );
+        kiosk.search.set('board');
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+        try {
+            kiosk.onActivity();
+            vi.advanceTimersByTime(59_000);
+            // A touch restarts the minute
+            kiosk.onActivity();
+            vi.advanceTimersByTime(59_000);
+            expect(kiosk.search()).toBe('board');
+            expect(kiosk.floorplan_id()).toBe(first);
+
+            vi.advanceTimersByTime(1_000);
+        } finally {
+            vi.useRealTimers();
+        }
+
+        expect(kiosk.search()).toBe('');
+        expect(kiosk.floorplan_id()).toBe(second);
+        await vi.waitFor(() =>
+            expect(labels(kiosk.objects())).toEqual([
+                'Board Desk',
+                'Quiet Room',
+            ]),
+        );
+    });
+
     it('keeps the floor picked last when an earlier pick loads slowly', async () => {
         const kiosk = await open();
         const load = store.getFloorplan.bind(store);

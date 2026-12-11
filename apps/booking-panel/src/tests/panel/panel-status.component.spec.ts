@@ -22,7 +22,7 @@ describe('PanelViewStatusComponent', () => {
     const setting = vi.fn<(name: string) => unknown>((name) => {
         if (name === 'show_timeline') return show_timeline();
         if (name === 'timeline_position') return timeline_position();
-        return panel_settings()[name] ?? false;
+        return panel_settings()[name];
     });
     const createComponent = createComponentFactory({
         component: PanelViewStatusComponent,
@@ -240,8 +240,10 @@ describe('PanelViewStatusComponent', () => {
 
         it.each<[string, Record<string, unknown>, string | null]>([
             ['pending', { show_qr_code: true }, 'CHECKIN_INPUT'],
-            ['pending', {}, 'CHECKIN_INPUT_NOSCAN'],
-            ['free', { show_qr_code: true }, 'BOOKING_INPUT'],
+            ['pending', { show_qr_code: false }, 'CHECKIN_INPUT_NOSCAN'],
+            // The QR code shows unless show_qr_code is false
+            ['free', {}, 'BOOKING_INPUT'],
+            ['free', { show_qr_code: false }, 'BOOKING_INPUT_NOSCAN'],
             ['busy', { enable_end_meeting_button: true }, 'END_INPUT'],
             ['busy', {}, null],
         ])('should prompt a %s room with %o to %s', (state, settings, key) => {

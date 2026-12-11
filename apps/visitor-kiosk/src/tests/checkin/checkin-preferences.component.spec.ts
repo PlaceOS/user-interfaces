@@ -58,6 +58,8 @@ function mockMenu(items: { id: string; tags: string[] }[]) {
 describe('CheckinPreferencesComponent', () => {
     let spectator: SpectatorRouting<CheckinPreferencesComponent>;
     const active_building = signal<{ id: string } | null>(null);
+    /** Visit of the visitor. Shared, so reset before each test */
+    const event = signal<unknown>(null);
     const createComponent = createRoutingFactory({
         component: CheckinPreferencesComponent,
         detectChanges: false,
@@ -65,7 +67,7 @@ describe('CheckinPreferencesComponent', () => {
             {
                 provide: CheckinStateService,
                 useValue: {
-                    event: signal({ id: 'event-1', asset_id: 'v@b.com' }),
+                    event,
                     loadGuestAndEvent: vi.fn(async () => null),
                     setError: vi.fn(),
                 },
@@ -85,6 +87,8 @@ describe('CheckinPreferencesComponent', () => {
     beforeEach(() => {
         catering_get.mockReset().mockReturnValue(null);
         catering_set.mockReset().mockReturnValue(null);
+        event.set({ id: 'event-1', asset_id: 'v@b.com' });
+        clearToasts();
         api = startStubApi();
         api.on('GET', CATERING_PATH, catering_get);
         api.on('PATCH', CATERING_PATH, (request) => catering_set(request.body));
@@ -167,6 +171,25 @@ describe('CheckinPreferencesComponent', () => {
             ]);
         });
 
+        it('does not save a beverage when no visit is loaded', async () => {
+            spectator = createComponent();
+            event.set(null);
+            spectator.component.beverage.set(
+                new CateringItem({ id: 'tea', name: 'Tea' }),
+            );
+
+            await spectator.component.update();
+
+            expect(catering_set).not.toHaveBeenCalled();
+            expect(toasts()).toContainEqual(
+                expect.objectContaining({
+                    type: 'error',
+                    message: 'APP.VISITOR_KIOSK.LOAD_ERROR',
+                }),
+            );
+            expect(spectator.inject(Router).navigate).not.toHaveBeenCalled();
+        });
+
         it('loads the visitor from the token in the link', async () => {
             const jwt = visitorJwt();
             spectator = createComponent({ queryParams: { token: jwt } });
@@ -231,6 +254,33 @@ describe('CheckinPreferencesComponent', () => {
                 expect(spectator.component.has_beverage()).toBe(true),
             );
             expect(spectator.component.beverage().id).toBe('coffee');
+        });
+
+        it.each([
+            ['allows a beverage when the visitor has none saved', null, false],
+            [
+                'blocks a second beverage when the visitor saved one before',
+                { id: 'coffee', name: 'Coffee' },
+                true,
+            ],
+        ])('%s', async (_, saved, disabled) => {
+            catering_get.mockReturnValue(saved);
+            spectator = createComponent();
+            spectator.detectChanges();
+            spectator.component.menu.set([new CateringItem({ name: 'Tea' })]);
+
+            await vi.waitFor(() =>
+                expect(spectator.component.loading()).toBe(false),
+            );
+            // The visitor picks a drink, so the button saves it
+            spectator.component.beverage.set(
+                new CateringItem({ id: 'tea', name: 'Tea' }),
+            );
+            spectator.detectChanges();
+
+            expect(
+                spectator.query<HTMLButtonElement>('button[btn]').disabled,
+            ).toBe(disabled);
         });
 
         it('uses the building from the token in the link', async () => {

@@ -90,10 +90,14 @@ describe('LockersReportComponent', () => {
         expect(spectator.component.total_count()).toBe(2);
     });
 
-    it('should delegate generate and download actions to the service', () => {
-        spectator.component.generateReport();
-        spectator.component.downloadReport();
-        expect(generate_report).toHaveBeenCalled();
-        expect(download_report).toHaveBeenCalled();
+    it('should generate and download the report from the report options', () => {
+        // The mocked child, so the test sends its real outputs
+        const options = () => spectator.query(ReportsOptionsComponent)!;
+        options().generate.emit();
+        expect(generate_report).toHaveBeenCalledTimes(1);
+        expect(download_report).not.toHaveBeenCalled();
+
+        options().download.emit();
+        expect(download_report).toHaveBeenCalledTimes(1);
     });
 });

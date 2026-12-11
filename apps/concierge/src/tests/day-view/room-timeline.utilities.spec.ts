@@ -1,5 +1,6 @@
 import { CalendarEvent, Space } from '@placeos/common';
-import { setHours, startOfDay } from 'date-fns';
+import { format, setHours, startOfDay } from 'date-fns';
+import { fromZonedTime } from 'date-fns-tz';
 
 import {
     groupRoomTimelineEvents,
@@ -7,6 +8,7 @@ import {
     timelineEvents,
     timelineLength,
     timelineOffset,
+    timelineWindow,
 } from '../../app/day-view/room-timeline.utilities';
 
 describe('room-timeline.utilities', () => {
@@ -184,5 +186,38 @@ describe('room-timeline.utilities', () => {
             expect(timelineLength(120, 8)).toBe(25);
             expect(timelineLength(24 * 60, 8)).toBe(100);
         });
+    });
+
+    describe('in the building timezone', () => {
+        // Noon on a day with no daylight saving change in common host zones,
+        // as the helper takes the offset at the current time
+        const now = new Date(2026, 5, 15, 12);
+        const day = startOfDay(now).valueOf();
+
+        beforeEach(() => {
+            vi.useFakeTimers({ toFake: ['Date'] });
+            vi.setSystemTime(now);
+        });
+
+        afterEach(() => vi.useRealTimers());
+
+        /** `time` on the date of `day`, as wall-clock time in `timezone` */
+        const at = (time: string, timezone: string) =>
+            fromZonedTime(
+                `${format(day, 'yyyy-MM-dd')}T${time}:00`,
+                timezone,
+            ).valueOf();
+
+        // Two zones far apart, so one differs from the local zone of the
+        // test. Neither has daylight saving, so the offset is the same all day.
+        it.each(['America/Phoenix', 'Asia/Tokyo'])(
+            'should show the hours of the day in %s',
+            (timezone) => {
+                expect(timelineWindow(day, 8, 18, timezone)).toEqual({
+                    start: at('08:00', timezone),
+                    end: at('18:00', timezone),
+                });
+            },
+        );
     });
 });

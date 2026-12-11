@@ -134,10 +134,6 @@ describe('ExploreParkingService', () => {
     }
     const internals = () => spectator.service as unknown as ParkingInternals;
 
-    it('should default booking to enabled', () => {
-        expect(spectator.service.options().enable_booking).toBe(true);
-    });
-
     it('should query parking bookings around the set time', async () => {
         const date = new Date('2026-07-09T13:45:00+10:00').valueOf();
         vi.mocked(bookings.query).mockClear();

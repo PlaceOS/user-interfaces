@@ -189,6 +189,43 @@ describe('validateAssetRequestsForResource', () => {
         expect(selected.conflict).toBe(false);
     });
 
+    it('should give two new requests for the same unit different units', async () => {
+        vi.spyOn(ts_client.assets, 'query').mockResolvedValue(
+            mockPage({
+                total: 2,
+                next: null,
+                data: [
+                    { id: 'unit-1', asset_type_id: 'group-1' },
+                    { id: 'unit-2', asset_type_id: 'group-1' },
+                ],
+            } as never),
+        );
+        const select_unit_1 = (id: string) =>
+            new AssetRequest({
+                id,
+                items: [{ ...request.items[0], item_ids: ['unit-1'] }],
+            });
+
+        // Group results are cached per zone, so use a zone of its own
+        const create = await validateAssetRequestsForResource(
+            {},
+            { ...period, zones: ['zone-4'] },
+            [select_unit_1('request-a'), select_unit_1('request-b')],
+        );
+        await create();
+
+        const units_by_request = Object.fromEntries(
+            vi.mocked(bookings.create).mock.calls.map(([input]) => {
+                const body = input.body as unknown as Booking;
+                return [body.extension_data.request_id, body.asset_ids];
+            }),
+        );
+        expect(units_by_request).toEqual({
+            'request-a': ['unit-1'],
+            'request-b': ['unit-2'],
+        });
+    });
+
     describe('with saved asset bookings for the event', () => {
         const event = { id: 'event-1', ical_uid: 'event-1@example.com' };
         const two_units = {
