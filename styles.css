@@ -158,9 +158,7 @@
   --container-xl: 36rem;
   --container-2xl: 42rem;
   --container-3xl: 48rem;
-  --container-4xl: 56rem;
   --container-5xl: 64rem;
-  --container-6xl: 72rem;
   --container-7xl: 80rem;
   --text-xs: 0.75rem;
   --text-xs--line-height: calc(1 / 0.75);
@@ -185,7 +183,6 @@
   --text-8xl: 6rem;
   --text-8xl--line-height: 1;
   --font-weight-thin: 100;
-  --font-weight-light: 300;
   --font-weight-normal: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
@@ -630,9 +627,6 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .-left-2 {
   left: calc(var(--spacing) * -2);
 }
-#placeos .-left-4 {
-  left: calc(var(--spacing) * -4);
-}
 #placeos .-left-7 {
   left: calc(var(--spacing) * -7);
 }
@@ -808,9 +802,6 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .-mx-3 {
   margin-inline: calc(var(--spacing) * -3);
 }
-#placeos .-mx-8 {
-  margin-inline: calc(var(--spacing) * -8);
-}
 #placeos .-mx-px {
   margin-inline: -1px;
 }
@@ -909,9 +900,6 @@ input:where([type=button], [type=reset], [type=submit]),
 }
 #placeos .mr-1 {
   margin-right: calc(var(--spacing) * 1);
-}
-#placeos .mr-1\! {
-  margin-right: calc(var(--spacing) * 1) !important;
 }
 #placeos .mr-2 {
   margin-right: calc(var(--spacing) * 2);
@@ -1033,6 +1021,9 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .inline-flex {
   display: inline-flex;
 }
+#placeos .list-item {
+  display: list-item;
+}
 #placeos .table {
   display: table;
 }
@@ -1055,9 +1046,17 @@ input:where([type=button], [type=reset], [type=submit]),
   width: calc(var(--spacing) * 7);
   height: calc(var(--spacing) * 7);
 }
+#placeos .size-8 {
+  width: calc(var(--spacing) * 8);
+  height: calc(var(--spacing) * 8);
+}
 #placeos .size-40 {
   width: calc(var(--spacing) * 40);
   height: calc(var(--spacing) * 40);
+}
+#placeos .size-full {
+  width: 100%;
+  height: 100%;
 }
 #placeos .\!h-auto {
   height: auto !important;
@@ -1290,9 +1289,6 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .max-h-13 {
   max-height: calc(var(--spacing) * 13);
 }
-#placeos .max-h-24 {
-  max-height: calc(var(--spacing) * 24);
-}
 #placeos .max-h-40 {
   max-height: calc(var(--spacing) * 40);
 }
@@ -1367,6 +1363,9 @@ input:where([type=button], [type=reset], [type=submit]),
 }
 #placeos .max-h-screen {
   max-height: 100vh;
+}
+#placeos .min-h-\(--table-row-height\) {
+  min-height: var(--table-row-height);
 }
 #placeos .min-h-0 {
   min-height: calc(var(--spacing) * 0);
@@ -1512,9 +1511,6 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .w-16 {
   width: calc(var(--spacing) * 16);
 }
-#placeos .w-18 {
-  width: calc(var(--spacing) * 18);
-}
 #placeos .w-20 {
   width: calc(var(--spacing) * 20);
 }
@@ -1523,9 +1519,6 @@ input:where([type=button], [type=reset], [type=submit]),
 }
 #placeos .w-28 {
   width: calc(var(--spacing) * 28);
-}
-#placeos .w-30 {
-  width: calc(var(--spacing) * 30);
 }
 #placeos .w-32 {
   width: calc(var(--spacing) * 32);
@@ -1659,12 +1652,6 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .w-\[calc\(100\%\+1rem\)\] {
   width: calc(100% + 1rem);
 }
-#placeos .w-\[calc\(100\%\+2px\)\] {
-  width: calc(100% + 2px);
-}
-#placeos .w-\[calc\(100\%\+2rem\)\] {
-  width: calc(100% + 2rem);
-}
 #placeos .w-\[calc\(100\%-0\.5rem\)\] {
   width: calc(100% - 0.5rem);
 }
@@ -1718,6 +1705,9 @@ input:where([type=button], [type=reset], [type=submit]),
 }
 #placeos .max-w-48 {
   max-width: calc(var(--spacing) * 48);
+}
+#placeos .max-w-80 {
+  max-width: calc(var(--spacing) * 80);
 }
 #placeos .max-w-96 {
   max-width: calc(var(--spacing) * 96);
@@ -1821,23 +1811,17 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .min-w-3xl {
   min-width: var(--container-3xl);
 }
-#placeos .min-w-4xl {
-  min-width: var(--container-4xl);
-}
 #placeos .min-w-5 {
   min-width: calc(var(--spacing) * 5);
 }
-#placeos .min-w-5xl {
-  min-width: var(--container-5xl);
-}
-#placeos .min-w-6xl {
-  min-width: var(--container-6xl);
-}
-#placeos .min-w-7xl {
-  min-width: var(--container-7xl);
+#placeos .min-w-7 {
+  min-width: calc(var(--spacing) * 7);
 }
 #placeos .min-w-8 {
   min-width: calc(var(--spacing) * 8);
+}
+#placeos .min-w-9 {
+  min-width: calc(var(--spacing) * 9);
 }
 #placeos .min-w-10 {
   min-width: calc(var(--spacing) * 10);
@@ -1853,9 +1837,6 @@ input:where([type=button], [type=reset], [type=submit]),
 }
 #placeos .min-w-24 {
   min-width: calc(var(--spacing) * 24);
-}
-#placeos .min-w-30 {
-  min-width: calc(var(--spacing) * 30);
 }
 #placeos .min-w-32 {
   min-width: calc(var(--spacing) * 32);
@@ -1884,32 +1865,8 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .min-w-160 {
   min-width: calc(var(--spacing) * 160);
 }
-#placeos .min-w-208 {
-  min-width: calc(var(--spacing) * 208);
-}
-#placeos .min-w-220 {
-  min-width: calc(var(--spacing) * 220);
-}
-#placeos .min-w-240 {
-  min-width: calc(var(--spacing) * 240);
-}
-#placeos .min-w-248 {
-  min-width: calc(var(--spacing) * 248);
-}
-#placeos .min-w-272 {
-  min-width: calc(var(--spacing) * 272);
-}
-#placeos .min-w-288 {
-  min-width: calc(var(--spacing) * 288);
-}
-#placeos .min-w-328 {
-  min-width: calc(var(--spacing) * 328);
-}
 #placeos .min-w-336 {
   min-width: calc(var(--spacing) * 336);
-}
-#placeos .min-w-372 {
-  min-width: calc(var(--spacing) * 372);
 }
 #placeos .min-w-\[14\%\] {
   min-width: 14%;
@@ -1922,9 +1879,6 @@ input:where([type=button], [type=reset], [type=submit]),
 }
 #placeos .min-w-\[24rem\] {
   min-width: 24rem;
-}
-#placeos .min-w-\[32rem\] {
-  min-width: 32rem;
 }
 #placeos .min-w-\[40\%\] {
   min-width: 40%;
@@ -1955,6 +1909,9 @@ input:where([type=button], [type=reset], [type=submit]),
 }
 #placeos .min-w-md {
   min-width: var(--container-md);
+}
+#placeos .min-w-min {
+  min-width: min-content;
 }
 #placeos .min-w-xl {
   min-width: var(--container-xl);
@@ -2145,6 +2102,9 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .grid-cols-\[repeat\(auto-fill\,minmax\(9rem\,1fr\)\)\] {
   grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
 }
+#placeos .grid-cols-\[repeat\(auto-fill\,minmax\(12rem\,1fr\)\)\] {
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+}
 #placeos .grid-rows-7 {
   grid-template-rows: repeat(7, minmax(0, 1fr));
 }
@@ -2156,6 +2116,9 @@ input:where([type=button], [type=reset], [type=submit]),
 }
 #placeos .flex-row {
   flex-direction: row;
+}
+#placeos .flex-row-reverse {
+  flex-direction: row-reverse;
 }
 #placeos .flex-wrap {
   flex-wrap: wrap;
@@ -2243,11 +2206,17 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .gap-x-1 {
   column-gap: calc(var(--spacing) * 1);
 }
+#placeos .gap-x-2 {
+  column-gap: calc(var(--spacing) * 2);
+}
 #placeos .gap-x-3 {
   column-gap: calc(var(--spacing) * 3);
 }
 #placeos .gap-x-4 {
   column-gap: calc(var(--spacing) * 4);
+}
+#placeos .gap-x-6 {
+  column-gap: calc(var(--spacing) * 6);
 }
 :where(#placeos .space-x-1 > :not(:last-child)) {
   --tw-space-x-reverse: 0;
@@ -2516,6 +2485,9 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .border-solid {
   --tw-border-style: solid;
   border-style: solid;
+}
+#placeos .border-\(--table-border\) {
+  border-color: var(--table-border);
 }
 #placeos .border-\[\#0B421D\] {
   border-color: #0B421D;
@@ -3046,8 +3018,14 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .pb-8 {
   padding-bottom: calc(var(--spacing) * 8);
 }
+#placeos .pb-12 {
+  padding-bottom: calc(var(--spacing) * 12);
+}
 #placeos .pb-16 {
   padding-bottom: calc(var(--spacing) * 16);
+}
+#placeos .pb-20 {
+  padding-bottom: calc(var(--spacing) * 20);
 }
 #placeos .pb-36 {
   padding-bottom: calc(var(--spacing) * 36);
@@ -3082,6 +3060,9 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .pl-10 {
   padding-left: calc(var(--spacing) * 10);
 }
+#placeos .pl-18 {
+  padding-left: calc(var(--spacing) * 18);
+}
 #placeos .pl-28 {
   padding-left: calc(var(--spacing) * 28);
 }
@@ -3096,9 +3077,6 @@ input:where([type=button], [type=reset], [type=submit]),
 }
 #placeos .text-right {
   text-align: right;
-}
-#placeos .align-top {
-  vertical-align: top;
 }
 #placeos .font-mono {
   font-family: var(--font-mono);
@@ -3154,6 +3132,9 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .text-\[0\.6rem\] {
   font-size: 0.6rem;
 }
+#placeos .text-\[0\.8rem\] {
+  font-size: 0.8rem;
+}
 #placeos .text-\[0\.65rem\] {
   font-size: 0.65rem;
 }
@@ -3201,10 +3182,6 @@ input:where([type=button], [type=reset], [type=submit]),
 #placeos .font-bold {
   --tw-font-weight: var(--font-weight-bold);
   font-weight: var(--font-weight-bold);
-}
-#placeos .font-light {
-  --tw-font-weight: var(--font-weight-light);
-  font-weight: var(--font-weight-light);
 }
 #placeos .font-medium {
   --tw-font-weight: var(--font-weight-medium);
@@ -3367,6 +3344,10 @@ input:where([type=button], [type=reset], [type=submit]),
 }
 #placeos .italic {
   font-style: italic;
+}
+#placeos .tabular-nums {
+  --tw-numeric-spacing: tabular-nums;
+  font-variant-numeric: var(--tw-ordinal,) var(--tw-slashed-zero,) var(--tw-numeric-figure,) var(--tw-numeric-spacing,) var(--tw-numeric-fraction,);
 }
 #placeos .line-through {
   text-decoration-line: line-through;
@@ -4526,6 +4507,16 @@ input:where([type=button], [type=reset], [type=submit]),
   }
 }
 @media print {
+  #placeos .print\:visible {
+    visibility: visible;
+  }
+}
+@media print {
+  #placeos .print\:static {
+    position: static;
+  }
+}
+@media print {
   #placeos .print\:block {
     display: block;
   }
@@ -4533,6 +4524,11 @@ input:where([type=button], [type=reset], [type=submit]),
 @media print {
   #placeos .print\:hidden {
     display: none;
+  }
+}
+@media print {
+  #placeos .print\:inline {
+    display: inline;
   }
 }
 @media print {
@@ -4551,8 +4547,8 @@ input:where([type=button], [type=reset], [type=submit]),
   }
 }
 @media print {
-  #placeos .print\:min-w-0 {
-    min-width: calc(var(--spacing) * 0);
+  #placeos .print\:flex-wrap {
+    flex-wrap: wrap;
   }
 }
 @media print {
@@ -4564,6 +4560,11 @@ input:where([type=button], [type=reset], [type=submit]),
   #placeos .print\:border-none {
     --tw-border-style: none;
     border-style: none;
+  }
+}
+@media print {
+  #placeos .print\:py-1 {
+    padding-block: calc(var(--spacing) * 1);
   }
 }
 #placeos .\[\&_ul\]\:my-2 ul {
@@ -4765,6 +4766,11 @@ body {
 @property --tw-leading { syntax: "*"; inherits: false; }
 @property --tw-font-weight { syntax: "*"; inherits: false; }
 @property --tw-tracking { syntax: "*"; inherits: false; }
+@property --tw-ordinal { syntax: "*"; inherits: false; }
+@property --tw-slashed-zero { syntax: "*"; inherits: false; }
+@property --tw-numeric-figure { syntax: "*"; inherits: false; }
+@property --tw-numeric-spacing { syntax: "*"; inherits: false; }
+@property --tw-numeric-fraction { syntax: "*"; inherits: false; }
 @property --tw-shadow { syntax: "*"; inherits: false; initial-value: 0 0 #0000; }
 @property --tw-shadow-color { syntax: "*"; inherits: false; }
 @property --tw-shadow-alpha { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
@@ -4846,6 +4852,11 @@ body {
       --tw-leading: initial;
       --tw-font-weight: initial;
       --tw-tracking: initial;
+      --tw-ordinal: initial;
+      --tw-slashed-zero: initial;
+      --tw-numeric-figure: initial;
+      --tw-numeric-spacing: initial;
+      --tw-numeric-fraction: initial;
       --tw-shadow: 0 0 #0000;
       --tw-shadow-color: initial;
       --tw-shadow-alpha: 100%;
@@ -5980,6 +5991,105 @@ app-chip-list {
   min-height: 2rem;
   background: none;
   outline: none;
+}
+[status-chip] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 1.5rem;
+  padding: 0 0.25rem 0 0.625rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  background-color: color-mix(in srgb, var(--chip) 15%, transparent);
+  color: color-mix(in srgb, var(--chip) 50%, var(--base-content));
+  border: 1px solid transparent;
+}
+[status-chip]:is(button):enabled {
+  cursor: pointer;
+  border-color: color-mix(in srgb, var(--chip) 45%, transparent);
+  box-shadow: 0 1px 1px color-mix(in srgb, var(--base-content) 8%, transparent);
+  transition: background-color var(--motion-fast), border-color var(--motion-fast);
+}
+[status-chip]:is(button):enabled:hover,
+[status-chip][aria-expanded=true] {
+  background-color: color-mix(in srgb, var(--chip) 28%, transparent);
+  border-color: var(--chip);
+}
+[status-chip]:focus-visible {
+  outline: 2px solid var(--chip);
+  outline-offset: 2px;
+}
+[status-chip]:not(button),
+[status-chip]:disabled {
+  padding-right: 0.625rem;
+}
+[status-chip]:disabled {
+  opacity: 0.7;
+}
+[status-chip] [dot] {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 999px;
+  background-color: var(--chip);
+}
+[status-chip] icon {
+  font-size: 1.125rem;
+}
+[status-chip] icon.filled {
+  font-size: 1rem;
+  font-variation-settings: "FILL" 1;
+}
+[status-chip] [chevron] {
+  margin-left: -0.125rem;
+  padding-left: 0.125rem;
+  border-left: 1px solid color-mix(in srgb, var(--chip) 35%, transparent);
+}
+#placeos simple-table.wrap :is([role=cell], [role=columnheader]) .truncate {
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+#placeos simple-table.wrap [role=columnheader] {
+  height: auto;
+  min-height: 2rem;
+  padding-block: 0.25rem;
+}
+#placeos simple-table.wrap [role=columnheader]:not(.active) icon {
+  display: none;
+}
+@media print {
+  #placeos simple-table :is([role=cell], [role=rowheader]) {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  #placeos simple-table .truncate {
+    overflow: visible;
+    white-space: normal;
+    text-overflow: clip;
+  }
+  #placeos simple-table [role=columnheader] {
+    height: auto;
+    min-height: 2rem;
+  }
+  #placeos simple-table :is(.sticky-start, .sticky-end) {
+    position: static;
+  }
+}
+[row-actions] {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-inline-start: auto;
+  padding: 0.25rem 0.5rem;
+  opacity: 0.5;
+  transition: opacity var(--motion-fast);
+}
+[table-row]:hover [row-actions],
+[row-actions]:focus-within {
+  opacity: 1;
 }
 input:is([type=checkbox], [type=radio]) {
   --toggle-color: var(--info);
