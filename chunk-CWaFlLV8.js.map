@@ -1,0 +1,1 @@
+{"version":3,"file":"chunk-CWaFlLV8.js","names":["mocksInit","log"],"sources":["../libs/mocks/src/empty.ts"],"sourcesContent":["import { log } from '@placeos/common';\n\nexport function mocksInit() {\n    log('MOCKS', 'No mocks available in production');\n}\n"],"mappings":"gGAEM,SAAUA,GAAS,CACrBC,GAAI,QAAS,kCAAkC,CACnD","debugId":"b8c43df3-b55b-5e67-8176-a84d67524281"}
