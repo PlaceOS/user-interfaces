@@ -51,7 +51,7 @@ export const NOTIFICATION_SETTINGS_TITLE_ID = 'notification-settings-title';
                 } @else if (push.permission() === 'denied') {
                     <app-inline-note type="error" icon="block">
                         Notifications have been blocked. Please enable them in
-                        your browser settings.
+                        your {{ push.native ? 'device' : 'browser' }} settings.
                     </app-inline-note>
                 } @else if (!push.enabled()) {
                     <div class="flex flex-col items-center space-y-4 py-4">
@@ -59,8 +59,13 @@ export const NOTIFICATION_SETTINGS_TITLE_ID = 'notification-settings-title';
                             >notifications_off</icon
                         >
                         <p class="stagehand-subtle text-center text-sm">
-                            Enable push notifications to receive alerts even
-                            when the app is in the background.
+                            @if (push.native) {
+                                Enable notifications to receive alerts while
+                                Stagehand is open.
+                            } @else {
+                                Enable push notifications to receive alerts even
+                                when the app is in the background.
+                            }
                         </p>
                         <button
                             btn

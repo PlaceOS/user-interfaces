@@ -122,7 +122,7 @@ describe('AlertNotificationService', () => {
     it('should not build a notification for a suppressed severity', () => {
         build();
         service.permission.set('granted');
-        const notify = vi.spyOn(service, 'notify').mockReturnValue({} as any);
+        const notify = vi.spyOn(service, 'notify').mockReturnValue(true);
         service.config.set({
             critical: false,
             high: false,
@@ -136,14 +136,14 @@ describe('AlertNotificationService', () => {
             severity: 'critical',
         });
 
-        expect(result).toBeNull();
+        expect(result).toBe(false);
         expect(notify).not.toHaveBeenCalled();
     });
 
     it('should format the alert title and append location/device', () => {
         build();
         service.permission.set('granted');
-        const notify = vi.spyOn(service, 'notify').mockReturnValue({} as any);
+        const notify = vi.spyOn(service, 'notify').mockReturnValue(true);
 
         service.notifyAlert({
             subject: 'Projector down',
@@ -166,7 +166,7 @@ describe('AlertNotificationService', () => {
     it('should not require interaction for non-critical alerts', () => {
         build();
         service.permission.set('granted');
-        const notify = vi.spyOn(service, 'notify').mockReturnValue({} as any);
+        const notify = vi.spyOn(service, 'notify').mockReturnValue(true);
         service.config.set({
             critical: false,
             high: true,

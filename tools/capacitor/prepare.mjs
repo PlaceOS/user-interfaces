@@ -46,6 +46,8 @@ export async function ensureWorkspace(app_name) {
     // ManagedConfigurations exposes the MDM-pushed app config to JS.
     // StatusBar lets the app hide the OS status bar for fullscreen rendering.
     // IntuneMAM provides the Microsoft Intune enrolled account and MS token.
+    // LocalNotifications posts OS notifications for apps with `notifications`
+    // in apps.json, because the web view has no browser Notification API.
     const package_json = {
         name: `${app_name}-capacitor`,
         private: true,
@@ -57,6 +59,9 @@ export async function ensureWorkspace(app_name) {
             '@capacitor/status-bar': '8.0.2',
             '@capawesome/capacitor-managed-configurations': '8.0.1',
             '@capgo/capacitor-intune': '8.1.2',
+            ...(app_config.notifications
+                ? { '@capacitor/local-notifications': '8.3.1' }
+                : {}),
         },
     };
     writeFileSync(

@@ -34,6 +34,7 @@ interface NativePluginHandle {
  */
 interface CapacitorBridge {
     isNativePlatform?: () => boolean;
+    isPluginAvailable?: (name: string) => boolean;
     registerPlugin?: (name: string) => Record<string, unknown>;
     Plugins?: Record<string, Record<string, unknown> | undefined>;
     addListener?: (
@@ -104,21 +105,26 @@ function listenToNativeEvent(
     return null;
 }
 
-/** Call a native plugin method. Returns null when no bridge is found. */
+/**
+ * Call a native plugin method. Returns null when no bridge is found.
+ * Set `bounded` to false only for a call that waits for the user, such as a
+ * permission prompt. Other calls fail after `NATIVE_CALL_TIMEOUT_MS`.
+ */
 function callNativeMethod(
     plugin_name: string,
     method_name: string,
     options?: Record<string, unknown>,
+    bounded = true,
 ): Promise<any> | null {
+    const limit = <T>(promise: Promise<T>) =>
+        bounded ? boundedNativeCall(promise) : promise;
     const proxy = nativePluginProxy(plugin_name);
     if (typeof proxy?.[method_name] === 'function') {
-        return boundedNativeCall(Promise.resolve(proxy[method_name](options)));
+        return limit(Promise.resolve(proxy[method_name](options)));
     }
     const cap = capacitor();
     if (cap?.nativePromise) {
-        return boundedNativeCall(
-            cap.nativePromise(plugin_name, method_name, options),
-        );
+        return limit(cap.nativePromise(plugin_name, method_name, options));
     }
     return null;
 }
@@ -130,6 +136,94 @@ function callNativeMethod(
  */
 export function isNativeApp(): boolean {
     return !!capacitor()?.isNativePlatform?.();
+}
+
+/** Returns true when the native shell includes the named Capacitor plugin. */
+export function hasNativePlugin(name: string): boolean {
+    return isNativeApp() && !!capacitor()?.isPluginAvailable?.(name);
+}
+
+/** Native notification permission, as `LocalNotifications` reports it. */
+type NativeNotificationPermission =
+    | 'prompt'
+    | 'prompt-with-rationale'
+    | 'granted'
+    | 'denied';
+
+function toNotificationPermission(
+    result: { display?: NativeNotificationPermission } | null,
+): NotificationPermission {
+    const display = result?.display;
+    if (display === 'granted' || display === 'denied') return display;
+    return 'default';
+}
+
+/**
+ * Read the notification permission of the native app.
+ * Call only when `hasNativePlugin('LocalNotifications')` is true.
+ */
+export async function checkNativeNotificationPermission(): Promise<NotificationPermission> {
+    return toNotificationPermission(
+        await callNativeMethod('LocalNotifications', 'checkPermissions'),
+    );
+}
+
+/**
+ * Ask the user to let the native app show notifications. Waits with no time
+ * limit, because the OS prompt stays open until the user answers.
+ * Call only when `hasNativePlugin('LocalNotifications')` is true.
+ */
+export async function requestNativeNotificationPermission(): Promise<NotificationPermission> {
+    return toNotificationPermission(
+        await callNativeMethod(
+            'LocalNotifications',
+            'requestPermissions',
+            undefined,
+            false,
+        ),
+    );
+}
+
+/** Largest notification ID. Native IDs must fit in a 32-bit signed integer. */
+const MAX_NATIVE_NOTIFICATION_ID = 2147483647;
+let _native_notification_id = Date.now() % MAX_NATIVE_NOTIFICATION_ID;
+
+/**
+ * Show an OS notification now through the `LocalNotifications` plugin.
+ * Call only when `hasNativePlugin('LocalNotifications')` is true.
+ */
+export async function showNativeNotification(
+    title: string,
+    body: string,
+): Promise<void> {
+    _native_notification_id =
+        (_native_notification_id % MAX_NATIVE_NOTIFICATION_ID) + 1;
+    // An exact notification makes Android 12+ open the alarm settings when
+    // the app has no exact alarm access. A notification shown now needs none.
+    await callNativeMethod('LocalNotifications', 'schedule', {
+        notifications: [
+            {
+                id: _native_notification_id,
+                title,
+                body,
+                isExactNotification: false,
+            },
+        ],
+    });
+}
+
+/**
+ * Call `listener` each time the native app becomes active. This occurs when
+ * the user comes back from the device settings or closes a permission prompt.
+ */
+export function onNativeAppActive(listener: () => void): void {
+    listenToNativeEvent(
+        'App',
+        'appStateChange',
+        (event: { isActive?: boolean }) => {
+            if (event?.isActive) listener();
+        },
+    )?.catch(() => null);
 }
 
 export async function getNativeAppId(app_name?: string): Promise<string> {

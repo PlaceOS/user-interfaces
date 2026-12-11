@@ -78,6 +78,7 @@ export class AlertNotificationService extends BasePushNotificationService {
 
     /**
      * Send notification for an alert object
+     * @returns Whether the notification was sent
      */
     public notifyAlert(alert: {
         subject: string;
@@ -85,11 +86,11 @@ export class AlertNotificationService extends BasePushNotificationService {
         severity: AlertSeverity;
         location?: string;
         device?: string;
-    }): Notification | null {
+    }): boolean {
         log('PUSH', `notifyAlert called with:`, alert);
 
         if (!this.shouldNotify(alert.severity)) {
-            return null;
+            return false;
         }
 
         const title = `[${alert.severity.toUpperCase()}] ${alert.subject}`;
