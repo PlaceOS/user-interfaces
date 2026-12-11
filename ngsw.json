@@ -1,6 +1,6 @@
 {
   "configVersion": 1,
-  "timestamp": 1796955036650,
+  "timestamp": 1796956416077,
   "index": "./index.html",
   "assetGroups": [
     {
@@ -581,7 +581,7 @@
     "./keyboard-shortcuts-modal.component-Dk6IHII2.js": "05b1eb2776c318d79cb800cf48e9517916e4941c",
     "./lockers-report.component-B2yx_-4p.js": "f3c5092525aa0ea7e7d9d6fee919347f0adec9ef",
     "./lockers.routes-Bwhhvocv.js": "020e203a115f5793485bc27553436a9a834118f4",
-    "./main.js": "c92d9875fe87bdd766b6fd8bb2020427d1f48d9a",
+    "./main.js": "6ff0196ad25272f123fd22e9021c8102efa9961d",
     "./manifest.webmanifest": "8fb029e2b745a70817e4200920c410daf0425443",
     "./map-3d-page.component-BGRxwkq8.js": "d80c95061bbf338363f3abd49be36a98612921ad",
     "./map-editor-page.component-HGSgG6fL.js": "e3965cf7745067dd92528073d457faa72684fa57",
