@@ -1,10 +1,17 @@
-import { signal } from '@angular/core';
+import {
+    createEnvironmentInjector,
+    EnvironmentInjector,
+    OutputEmitterRef,
+    runInInjectionContext,
+    signal,
+} from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
-import { SettingsService, User } from '@placeos/common';
+import { DialogEvent, SettingsService, User } from '@placeos/common';
 import { generateMockUser } from 'libs/users/src/lib/user.utilities';
 import { MockComponent, MockProvider } from 'ng-mocks';
-import { NEVER, Observable, of } from 'rxjs';
+import { config, NEVER, Observable, of } from 'rxjs';
 
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { UserAvatarComponent } from 'libs/components/src/lib/user-avatar.component';
@@ -391,6 +398,46 @@ describe('UserListFieldComponent', () => {
                 'cat@visitor.com',
             ]);
         });
+    });
+
+    it('should make one valid guest email for a CSV row with no email', async () => {
+        vi.spyOn(spectator.component, 'confirmCsvImport').mockResolvedValue(
+            true,
+        );
+        await spectator.component['processCsvData']('name,email\nJane Doe,\n');
+        const [user] = spectator.component.active_list();
+        expect(user.email).toMatch(/^jane_doe\+[^@]+@guest\.[^@]+$/);
+    });
+
+    it('should do nothing when the new contact modal closes without a contact', async () => {
+        // The modal output completes when the modal is destroyed
+        const modal_injector = createEnvironmentInjector(
+            [],
+            TestBed.inject(EnvironmentInjector),
+        );
+        const event = runInInjectionContext(
+            modal_injector,
+            () => new OutputEmitterRef<DialogEvent>(),
+        );
+        const close = vi.fn();
+        vi.mocked(spectator.inject(Dialog).open).mockReturnValue({
+            componentInstance: { event },
+            close,
+        } as any);
+        const on_error = vi.fn();
+        const previous_handler = config.onUnhandledError;
+        config.onUnhandledError = on_error;
+        try {
+            spectator.component.openNewUserModal();
+            modal_injector.destroy();
+            // RxJS reports unhandled errors in a timeout
+            await new Promise((resolve) => setTimeout(resolve));
+        } finally {
+            config.onUnhandledError = previous_handler;
+        }
+        expect(on_error).not.toHaveBeenCalled();
+        expect(spectator.component.active_list()).toHaveLength(0);
+        expect(close).not.toHaveBeenCalled();
     });
 
     describe('CSV import preview', () => {

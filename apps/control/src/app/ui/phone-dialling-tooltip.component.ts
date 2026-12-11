@@ -1,12 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { getModule } from '@placeos/common';
 import {
     FormFieldComponent,
     IconComponent,
     TranslatePipe,
 } from '@placeos/components';
 import { ControlStateService } from '../control-state.service';
+import { execCommand } from '../exec-command';
 import { DialpadComponent } from './dialpad.component';
 
 @Component({
@@ -60,14 +60,14 @@ export class PhoneDiallingTooltipComponent {
 
     public readonly system = this._state.system;
 
-    public async handleInput(char: string) {
-        const mod = getModule(this._state.id, 'System');
-        await mod.execute('qsc_dial_pad', [char]);
+    /** Send a dialpad key. A failure shows an error and does not reject. */
+    public handleInput(char: string) {
+        return execCommand(this._state.id, 'System', 'qsc_dial_pad', [char]);
     }
 
-    public async action(method: string) {
-        const mod = getModule(this._state.id, 'System');
-        await mod.execute(method);
+    /** Run a phone method. A failure shows an error and does not reject. */
+    public action(method: string) {
+        return execCommand(this._state.id, 'System', method);
     }
 
     public readonly dialPhone = () => this.action('qsc_dial_makecall');

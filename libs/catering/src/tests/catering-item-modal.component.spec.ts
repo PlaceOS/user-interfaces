@@ -53,6 +53,7 @@ describe('CateringItemModalComponent', () => {
     beforeEach(() => (data = { item: new CateringItem() }));
 
     it('should submit the name typed in the form', async () => {
+        data = { item: new CateringItem({ category: 'Drinks' }) };
         spectator = createComponent();
         const emitted = new Promise<any>((resolve) => {
             spectator.component.event.subscribe((e) => resolve(e));
@@ -66,6 +67,19 @@ describe('CateringItemModalComponent', () => {
         const e = await emitted;
         expect(e.reason).toBe('done');
         expect(e.metadata.item.name).toBe('Test');
+    });
+
+    it('should not save an item without a category', () => {
+        spectator = createComponent();
+        const name_input = spectator.queryAll<HTMLInputElement>(
+            'app-form-field input',
+        )[0];
+        spectator.typeInElement('Test', name_input);
+        spectator.detectChanges();
+
+        expect(
+            spectator.query<HTMLButtonElement>('footer button').disabled,
+        ).toBe(true);
     });
 
     it('should keep the ID and other fields of an edited item', () => {

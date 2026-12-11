@@ -299,6 +299,21 @@ describe('AppTimetableComponent', () => {
             expect(component.current_page()).toBe(0);
         });
 
+        it('should change page on e-ink panels at each interval of 60 s', async () => {
+            // Ticks land a little after the minute, as on a real panel
+            vi.setSystemTime(new Date(2026, 0, 1, 10, 0, 30, 500));
+            settings = { 'app.page_interval': 60 };
+            space_list = [new Space({ id: 'a' }), new Space({ id: 'b' })];
+            const component = await init({ eink: 'true', sys_ids: 'a,b' });
+            component.grid_width.set(400);
+
+            // First change at 10:02, as the clock shows 10:01 at 30 s
+            vi.advanceTimersByTime(90_000);
+            expect(component.current_page()).toBe(1);
+            vi.advanceTimersByTime(60_000);
+            expect(component.current_page()).toBe(0);
+        });
+
         it('should not change page at night', async () => {
             settings = {
                 'app.page_interval': 20,
