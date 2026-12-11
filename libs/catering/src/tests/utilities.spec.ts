@@ -165,9 +165,11 @@ describe('catering utilities', () => {
 
         it('should check the hour of day of the event', () => {
             const item = new CateringItem({ category: 'Drinks' });
-            const at = (hour: number) =>
-                makeEvent({ date: new Date(2026, 0, 1, hour).valueOf() });
-            const rule = (type: string, hour: number) =>
+            const at = (hour: number, minute = 0) =>
+                makeEvent({
+                    date: new Date(2026, 0, 1, hour, minute).valueOf(),
+                });
+            const rule = (type: string, hour: number | string) =>
                 [
                     { name: '*', rules: [[type, hour]] },
                 ] as unknown as AttachedResourceRuleset[];
@@ -184,6 +186,31 @@ describe('catering utilities', () => {
             expect(
                 cateringItemAvailable(item, rule('before_hour', 12), at(13)),
             ).toBe(false);
+            // A number and the same clock time give the same result
+            for (const hour of [10, '10:00']) {
+                expect(
+                    cateringItemAvailable(
+                        item,
+                        rule('after_hour', hour),
+                        at(10, 30),
+                    ),
+                ).toBe(true);
+            }
+            // A fractional hour is a time of day
+            expect(
+                cateringItemAvailable(
+                    item,
+                    rule('after_hour', 10.5),
+                    at(10, 15),
+                ),
+            ).toBe(false);
+            expect(
+                cateringItemAvailable(
+                    item,
+                    rule('after_hour', 10.5),
+                    at(10, 45),
+                ),
+            ).toBe(true);
         });
 
         it('should read a clock time as the time of day of an hour rule', () => {

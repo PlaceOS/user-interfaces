@@ -4,7 +4,7 @@ import {
     AttachedResourceRuleset,
     zoneRulesetLoader,
 } from '@placeos/components';
-import { isAfter, isBefore, setHours, subMinutes } from 'date-fns';
+import { isAfter, isBefore, subMinutes } from 'date-fns';
 
 /** Catering rulesets for the zone, cached per zone */
 export const getCateringRulesForZone = zoneRulesetLoader('catering_config');
@@ -44,11 +44,6 @@ export function cateringItemAvailable(
                     typeof value === 'string'
                         ? stringToMinutes(value)
                         : +value * 60;
-                // A clock time applies only to hour of day rules
-                const clock =
-                    type === 'after_hour' || type === 'before_hour'
-                        ? clockMinutes(value)
-                        : null;
                 switch (type) {
                     case 'is_before':
                         matches += isBefore(now, subMinutes(date, v)) ? 1 : 0;
@@ -57,22 +52,16 @@ export function cateringItemAvailable(
                         matches += isAfter(now, subMinutes(date, v)) ? 1 : 0;
                         break;
                     case 'after_hour':
-                        matches += (
-                            clock === null
-                                ? isAfter(date, setHours(date, v / 60))
-                                : minutesOfDay(date) > clock
-                        )
-                            ? 1
-                            : 0;
+                        matches +=
+                            minutesOfDay(date) > (clockMinutes(value) ?? v)
+                                ? 1
+                                : 0;
                         break;
                     case 'before_hour':
-                        matches += (
-                            clock === null
-                                ? isBefore(date, setHours(date, v / 60))
-                                : minutesOfDay(date) < clock
-                        )
-                            ? 1
-                            : 0;
+                        matches +=
+                            minutesOfDay(date) < (clockMinutes(value) ?? v)
+                                ? 1
+                                : 0;
                         break;
                     case 'min_length':
                         matches += event.duration >= v ? 1 : 0;
