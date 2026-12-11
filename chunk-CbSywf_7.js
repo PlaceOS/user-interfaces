@@ -1,0 +1,1 @@
+var e=2;function o(t){return[{originX:t,originY:`bottom`,overlayX:t,overlayY:`top`,offsetY:e},{originX:t,originY:`top`,overlayX:t,overlayY:`bottom`,offsetY:-2}]}var n=[...o(`start`),...o(`end`)];[...o(`end`),...o(`start`)];var P=[n[1],n[0],n[3],n[2]];export{P as t};
