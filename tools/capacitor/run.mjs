@@ -293,6 +293,17 @@ function patchIosPlist(app_root, bundle_id, camera_usage) {
             ['\t<key>UIRequiresFullScreen</key>', '\t<true/>'].join('\n'),
         );
     }
+    // The apps use only the standard encryption of the OS (HTTPS), which is
+    // exempt from export rules. With this key, App Store Connect does not ask
+    // the export compliance question for each build.
+    if (!plist.includes('ITSAppUsesNonExemptEncryption')) {
+        entries.push(
+            [
+                '\t<key>ITSAppUsesNonExemptEncryption</key>',
+                '\t<false/>',
+            ].join('\n'),
+        );
+    }
     if (camera_usage && !plist.includes('NSCameraUsageDescription')) {
         entries.push(
             [
@@ -307,7 +318,7 @@ function patchIosPlist(app_root, bundle_id, camera_usage) {
         `${entries.join('\n')}\n</dict>\n</plist>`,
     );
     writeFileSync(plist_path, plist);
-    console.log('Patched Info.plist with mobile auth settings');
+    console.log('Patched Info.plist with mobile app settings');
 }
 
 // `cap add` creates the project for iOS 15. `cap sync` reads this target from
