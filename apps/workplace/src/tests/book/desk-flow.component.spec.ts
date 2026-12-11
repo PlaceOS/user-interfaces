@@ -111,13 +111,18 @@ describe('NewDeskFlowComponent desk link', () => {
     });
 
     beforeEach(() => {
+        // `ngOnInit` waits 300 ms. `vi.waitFor` moves fake timers on each check
+        vi.useFakeTimers();
         model.set({});
         list_resources.mockClear();
         clearToasts();
     });
 
     // Also stops the timer that hides each toast
-    afterEach(() => clearToasts());
+    afterEach(() => {
+        clearToasts();
+        vi.useRealTimers();
+    });
 
     /** Open the flow with the query param. The route change runs `ngOnInit` */
     function open(asset_id: string) {
