@@ -1,0 +1,1 @@
+import{t as cp}from"./main-WXOXZX4Q.js";function n(){cp(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
