@@ -65,51 +65,74 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                     [inline]="true"
                 />
             </div>
-            <simple-table
-                class="block w-full text-sm"
-                [data]="expired_items()"
-                [columns]="[
-                    {
-                        key: 'purchase_order_number',
-                        name:
-                            'APP.CONCIERGE.ASSETS_PURCHASE_NUMBER' | translate,
-                    },
-                    {
-                        key: 'invoice_number',
-                        name:
-                            'APP.CONCIERGE.ASSETS_PURCHASE_INVOICE' | translate,
-                    },
-                    {
-                        key: 'purchase_date',
-                        name: 'APP.CONCIERGE.ASSETS_PURCHASE_DATE' | translate,
-                        content: date_template,
-                    },
-                    {
-                        key: 'expected_service_start_date',
-                        name: 'APP.CONCIERGE.ASSETS_PURCHASE_START' | translate,
-                        content: date_template,
-                    },
-                    {
-                        key: 'expected_service_end_date',
-                        name: 'APP.CONCIERGE.ASSETS_PURCHASE_END' | translate,
-                        content: date_template,
-                    },
-                ]"
-                [sortable]="true"
-                [page_size]="print() ? 0 : 10"
-                [empty_message]="
-                    'APP.CONCIERGE.REPORTS_ASSETS_EXPIRED_PO_EMPTY' | translate
-                "
-            ></simple-table>
+            <!-- The card border frames the table. Wide tables scroll here. -->
+            <div class="overflow-x-auto">
+                <simple-table
+                    class="text-sm"
+                    [bordered]="false"
+                    [wrap]="true"
+                    [data]="expired_items()"
+                    [columns]="[
+                        {
+                            key: 'purchase_order_number',
+                            name:
+                                'APP.CONCIERGE.ASSETS_PURCHASE_NUMBER'
+                                | translate,
+                            size: 'minmax(6.5rem, auto)',
+                            sticky: 'start',
+                        },
+                        {
+                            key: 'invoice_number',
+                            name:
+                                'APP.CONCIERGE.ASSETS_PURCHASE_INVOICE'
+                                | translate,
+                            size: 'minmax(6.5rem, auto)',
+                        },
+                        {
+                            key: 'purchase_date',
+                            name:
+                                'APP.CONCIERGE.ASSETS_PURCHASE_DATE'
+                                | translate,
+                            content: date_template,
+                            size: 'minmax(6.5rem, auto)',
+                        },
+                        {
+                            key: 'expected_service_start_date',
+                            name:
+                                'APP.CONCIERGE.ASSETS_PURCHASE_START'
+                                | translate,
+                            content: date_template,
+                            size: 'minmax(6.5rem, auto)',
+                        },
+                        {
+                            key: 'expected_service_end_date',
+                            name:
+                                'APP.CONCIERGE.ASSETS_PURCHASE_END' | translate,
+                            content: date_template,
+                            size: 'minmax(6.5rem, auto)',
+                        },
+                    ]"
+                    [sortable]="true"
+                    [page_size]="print() ? 0 : 10"
+                    [empty_message]="
+                        'APP.CONCIERGE.REPORTS_ASSETS_EXPIRED_PO_EMPTY'
+                            | translate
+                    "
+                ></simple-table>
+            </div>
             <ng-template #date_template let-data="data">
-                <div class="p-4">
-                    @if (!data) {
-                        <span class="opacity-70">{{
-                            'COMMON.DATE_EMPTY' | translate
-                        }}</span>
-                    }
-                    {{ data ? (data * 1000 | date: 'mediumDate') : '' }}
-                </div>
+                @if (data) {
+                    <span class="min-w-0 px-3 wrap-break-word tabular-nums">
+                        {{ data * 1000 | date: 'mediumDate' }}
+                    </span>
+                } @else {
+                    <span class="px-3 opacity-50">
+                        <span aria-hidden="true">&mdash;</span>
+                        <span class="sr-only">
+                            {{ 'COMMON.EMPTY' | translate }}
+                        </span>
+                    </span>
+                }
             </ng-template>
         </div>
     `,

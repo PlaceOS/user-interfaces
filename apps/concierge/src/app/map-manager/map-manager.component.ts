@@ -32,7 +32,7 @@ import { MapManagementService } from './map-management.service';
     template: `
         <div class="flex h-px flex-1">
             <app-sidebar></app-sidebar>
-            <main class="flex h-full w-1/2 flex-1 flex-col">
+            <main class="flex h-full w-1/2 min-w-0 flex-1 flex-col">
                 <div class="flex items-center space-x-2 px-8 pt-4">
                     <h2 class="text-2xl font-medium">
                         {{ 'APP.CONCIERGE.MAPS_HEADER' | translate }}
@@ -88,9 +88,14 @@ import { MapManagementService } from './map-management.service';
                     </div>
                 </div>
                 <div class="content-area relative flex-1">
-                    <div class="absolute inset-0 overflow-auto px-8">
+                    <!-- The table fills the page and scrolls itself. Columns
+                         fold into the row details until the rest fit, so it
+                         does not scroll sideways. -->
+                    <div class="absolute inset-0 px-8">
                         <simple-table
-                            class="block min-w-4xl text-sm"
+                            class="pb-20 text-sm"
+                            [fill]="true"
+                            density="comfortable"
                             [data]="rows()"
                             [empty_message]="
                                 'APP.CONCIERGE.MAPS_EMPTY' | translate
@@ -100,7 +105,8 @@ import { MapManagementService } from './map-management.service';
                                     key: 'map_id',
                                     name: ' ',
                                     content: thumbnail_template,
-                                    size: '7rem',
+                                    size: '5.5rem',
+                                    priority: 3,
                                     sortable: false,
                                 },
                                 {
@@ -108,11 +114,14 @@ import { MapManagementService } from './map-management.service';
                                     name:
                                         'APP.CONCIERGE.LEVELS_NAME' | translate,
                                     content: name_template,
+                                    size: 'minmax(14rem, 1.5fr)',
+                                    sticky: 'start',
                                 },
                                 {
                                     key: 'building',
                                     name: 'RESOURCE.BUILDING' | translate,
-                                    size: '14rem',
+                                    size: 'minmax(10rem, 1fr)',
+                                    priority: 1,
                                 },
                                 {
                                     key: 'map_short',
@@ -120,26 +129,27 @@ import { MapManagementService } from './map-management.service';
                                         'APP.CONCIERGE.LEVELS_MAP_URL'
                                         | translate,
                                     content: url_template,
-                                    size: '18rem',
+                                    size: 'minmax(12rem, 1.5fr)',
+                                    priority: 2,
                                 },
                                 {
                                     key: 'actions',
                                     name: ' ',
                                     content: action_template,
-                                    size: '9rem',
+                                    size: actions_size(),
                                     sortable: false,
+                                    sticky: 'end',
                                 },
                             ]"
                             [sortable]="true"
                         ></simple-table>
-                        <div class="h-20 w-full"></div>
                     </div>
                 </div>
             </main>
         </div>
         <ng-template #thumbnail_template let-row="row">
             <div
-                class="bg-base-200 m-2 flex h-14 w-24 items-center justify-center overflow-hidden rounded"
+                class="bg-base-200 mx-3 flex h-10 w-16 items-center justify-center overflow-hidden rounded"
             >
                 @if (thumbnailSrc(row); as src) {
                     <img
@@ -150,71 +160,71 @@ import { MapManagementService } from './map-management.service';
                         (error)="markBroken(row.id)"
                     />
                 } @else {
-                    <icon class="text-2xl opacity-40">map</icon>
+                    <icon class="text-xl opacity-40">map</icon>
                 }
             </div>
         </ng-template>
+        <!-- Name, 3D badge and ID on one line. Click to copy the ID. -->
         <ng-template #name_template let-row="row" let-data="data">
             <button
-                class="px-4 py-2 text-left leading-tight"
+                type="button"
+                class="flex min-w-0 items-center gap-2 px-3 text-left"
                 (click)="copyToClipboard(row.id)"
             >
-                <div class="flex items-center gap-2">
-                    {{ data }}
-                    @if (has_3d().has(row.map_id)) {
-                        <span
-                            badge-3d
-                            class="bg-base-200 text-base-content rounded px-1.5 text-[0.625rem] leading-4 font-semibold"
-                            [title]="'APP.CONCIERGE.MAPS_3D_BADGE' | translate"
-                        >
-                            3D
-                        </span>
-                    }
-                </div>
-                <div class="font-mono text-[0.625rem] opacity-70">
+                <span class="truncate">{{ data }}</span>
+                @if (has_3d().has(row.map_id)) {
+                    <span
+                        badge-3d
+                        class="bg-base-200 text-base-content shrink-0 rounded px-1.5 text-[0.625rem] leading-4 font-semibold"
+                        [title]="'APP.CONCIERGE.MAPS_3D_BADGE' | translate"
+                    >
+                        3D
+                    </span>
+                }
+                <span
+                    class="min-w-0 flex-1 truncate font-mono text-xs opacity-60"
+                >
                     {{ row.id }}
-                </div>
+                </span>
             </button>
         </ng-template>
-        <ng-template #url_template let-row="row" let-data="data">
-            <div class="flex w-full items-center gap-1 px-2">
-                <div
-                    class="flex-1 truncate font-mono text-xs"
+        <ng-template #url_template let-row="row">
+            <div class="flex min-w-0 flex-1 items-center gap-1 px-3">
+                <a
+                    class="text-info min-w-0 flex-1 truncate font-mono text-xs underline"
+                    target="_blank"
+                    [href]="row.map_id"
                     [title]="row.map_id"
                 >
-                    <a
-                        [href]="row.map_id"
-                        target="_blank"
-                        class="text-info underline"
-                    >
-                        {{ row.map_label }}
-                    </a>
-                </div>
+                    {{ row.map_label }}
+                </a>
                 <button
                     icon
                     default
                     ripple
+                    class="shrink-0 text-[0.8rem]"
                     [appTooltip]="'APP.CONCIERGE.MAPS_COPY_URL' | translate"
                     (click)="copyToClipboard(row.map_id)"
                     [attr.aria-label]="
                         'APP.CONCIERGE.MAPS_COPY_URL' | translate
                     "
                 >
-                    <icon>content_copy</icon>
+                    <icon class="text-[1.5em]">content_copy</icon>
                 </button>
             </div>
         </ng-template>
         <ng-template #action_template let-row="row">
-            <div class="flex w-full items-center justify-end gap-2 p-2">
+            <div row-actions>
                 <button
                     icon
                     default
                     ripple
+                    class="text-[0.8rem]"
                     (click)="editMap(row)"
                     [appTooltip]="'APP.CONCIERGE.MAPS_EDIT' | translate"
                     [attr.aria-label]="'APP.CONCIERGE.MAPS_EDIT' | translate"
                 >
-                    <icon>edit</icon>
+                    <icon class="text-[1.5em]">edit</icon>
                 </button>
                 @if (can_convert_3d()) {
                     <button
@@ -222,11 +232,12 @@ import { MapManagementService } from './map-management.service';
                         default
                         ripple
                         convert-3d
+                        class="text-[0.8rem]"
                         (click)="convertTo3D(row)"
                         [appTooltip]="convertLabel(row) | translate"
                         [attr.aria-label]="convertLabel(row) | translate"
                     >
-                        <icon>view_in_ar</icon>
+                        <icon class="text-[1.5em]">view_in_ar</icon>
                     </button>
                 }
                 @if (wayfinding()) {
@@ -235,6 +246,7 @@ import { MapManagementService } from './map-management.service';
                         default
                         ripple
                         wayfinding
+                        class="text-[0.8rem]"
                         (click)="editWayfinding(row)"
                         [appTooltip]="
                             'APP.CONCIERGE.WAYFINDING_EDIT' | translate
@@ -243,17 +255,18 @@ import { MapManagementService } from './map-management.service';
                             'APP.CONCIERGE.WAYFINDING_EDIT' | translate
                         "
                     >
-                        <icon>directions</icon>
+                        <icon class="text-[1.5em]">directions</icon>
                     </button>
                 }
                 <button
                     icon
                     default
                     ripple
+                    class="text-[0.8rem]"
                     [cdkMenuTriggerFor]="menu"
                     [attr.aria-label]="'COMMON.MORE_OPTIONS' | translate"
                 >
-                    <icon>more_vert</icon>
+                    <icon class="text-[1.5em]">more_vert</icon>
                 </button>
                 <ng-template #menu
                     ><div cdkMenu>
@@ -371,6 +384,11 @@ export class MapManagerComponent implements OnDestroy {
     public readonly has_3d = signal<ReadonlySet<string>>(new Set());
 
     public readonly building_count = computed(() => this.buildings().length);
+    /** Width of the actions column for its 2 to 4 buttons */
+    public readonly actions_size = computed(() => {
+        const extra = Number(this.can_convert_3d()) + Number(this.wayfinding());
+        return ['5.5rem', '7.75rem', '10.125rem'][extra];
+    });
     /** Map Studio links use `rel="opener"` so Studio can ask for the token */
     public readonly studio_url = computed(() => this._manager.studioUrl());
 

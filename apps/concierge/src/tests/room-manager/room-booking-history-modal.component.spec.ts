@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { SettingsService } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
@@ -95,16 +96,22 @@ describe('RoomBookingHistoryModalComponent', () => {
     });
 
     it('should load row change history on first expand', async () => {
+        events_data = [
+            mockData(PlaceCalendarEvent, { id: 'e1', ical_uid: '' }),
+        ];
+        await spectator.component.loadHistory();
         // The API sends only `created_at` for a history entry
         history_data = [
             mockData(History, { id: 'c1', created_at: 10 }),
             mockData(History, { id: 'c2', created_at: 30 }),
         ];
 
-        spectator.component.toggleRow({ id: 'e1' });
+        // The table's row expander sets the open rows
+        spectator.component.expanded.set({ e1: true });
+        TestBed.tick();
         await new Promise((r) => setTimeout(r, 5));
 
-        expect(spectator.component.expanded()['e1']).toBe(true);
+        expect(events.history).toHaveBeenCalledTimes(1);
         expect(events.history).toHaveBeenCalledWith(
             expect.objectContaining({ system_ids: 'sys-1' }),
             expect.anything(),
@@ -113,5 +120,12 @@ describe('RoomBookingHistoryModalComponent', () => {
             'c2',
             'c1',
         ]);
+
+        // Opening the row again uses the loaded changes
+        spectator.component.expanded.set({});
+        TestBed.tick();
+        spectator.component.expanded.set({ e1: true });
+        TestBed.tick();
+        expect(events.history).toHaveBeenCalledTimes(1);
     });
 });

@@ -13,7 +13,7 @@ import {
     ReportMetricGuideComponent,
     ReportMetricGuideItem,
 } from '../report-metric-guide.component';
-import { reportBookingStatus } from '../reports.utilities';
+import { reportBookingStatus, reportStatusColor } from '../reports.utilities';
 import { ParkingReportService } from './parking-report.service';
 
 const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
@@ -76,91 +76,132 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                     [inline]="true"
                 />
             </div>
-            <simple-table
-                class="-mx-px block w-[calc(100%+2px)] text-sm"
-                [data]="parking_bookings()"
-                [columns]="[
-                    {
-                        key: 'asset_id',
-                        name: 'APP.CONCIERGE.PARKING_BAY_NUMBER' | translate,
-                        content: bay_template,
-                    },
-                    {
-                        key: 'date',
-                        name: 'FORM.DATE' | translate,
-                        content: date_template,
-                    },
-                    {
-                        key: 'duration',
-                        name: 'FORM.DURATION' | translate,
-                        content: duration_template,
-                    },
-                    {
-                        key: 'host',
-                        name: 'APP.CONCIERGE.PARKING_RESERVED_FOR' | translate,
-                    },
-                    {
-                        key: 'plate_number',
-                        name: 'BOOKINGS.PARKING_PLATE_NUMBER' | translate,
-                    },
-                    {
-                        key: 'checked_in',
-                        name: 'COMMON.CHECKED_IN' | translate,
-                    },
-                    {
-                        key: 'checked_in_at',
-                        name: 'COMMON.CHECKED_IN_AT' | translate,
-                        content: checked_in_at_template,
-                    },
-                    {
-                        key: 'status',
-                        name: 'COMMON.STATUS' | translate,
-                    },
-                ]"
-                [sortable]="true"
-                [page_size]="print() ? 0 : 10"
-                [empty_message]="
-                    'APP.CONCIERGE.REPORTS_DAILY_EMPTY' | translate
-                "
-            ></simple-table>
+            <!-- The card border frames the table. Wide tables scroll here. -->
+            <div class="overflow-x-auto">
+                <simple-table
+                    class="text-sm"
+                    [bordered]="false"
+                    [wrap]="true"
+                    [data]="parking_bookings()"
+                    [columns]="[
+                        {
+                            key: 'asset_id',
+                            name:
+                                'APP.CONCIERGE.PARKING_BAY_NUMBER' | translate,
+                            content: bay_template,
+                            size: 'minmax(4.75rem, auto)',
+                            sticky: 'start',
+                        },
+                        {
+                            key: 'date',
+                            name: 'FORM.DATE' | translate,
+                            content: date_template,
+                            size: 'minmax(7rem, auto)',
+                        },
+                        {
+                            key: 'duration',
+                            name: 'FORM.DURATION' | translate,
+                            content: duration_template,
+                            size: 'minmax(4.75rem, auto)',
+                            align: 'end',
+                        },
+                        {
+                            key: 'host',
+                            name:
+                                'APP.CONCIERGE.PARKING_RESERVED_FOR'
+                                | translate,
+                            size: 'minmax(5.5rem, auto)',
+                        },
+                        {
+                            key: 'plate_number',
+                            name: 'BOOKINGS.PARKING_PLATE_NUMBER' | translate,
+                            size: 'minmax(6rem, auto)',
+                        },
+                        {
+                            key: 'checked_in',
+                            name: 'COMMON.CHECKED_IN' | translate,
+                            size: 'minmax(5.5rem, auto)',
+                        },
+                        {
+                            key: 'checked_in_at',
+                            name: 'COMMON.CHECKED_IN_AT' | translate,
+                            content: checked_in_at_template,
+                            size: 'minmax(5.5rem, auto)',
+                        },
+                        {
+                            key: 'status',
+                            name: 'COMMON.STATUS' | translate,
+                            content: status_template,
+                            size: 'minmax(6.5rem, auto)',
+                        },
+                    ]"
+                    [sortable]="true"
+                    [page_size]="print() ? 0 : 10"
+                    [empty_message]="
+                        'APP.CONCIERGE.REPORTS_DAILY_EMPTY' | translate
+                    "
+                ></simple-table>
+            </div>
+            <!-- A report shows each value in full, so long values wrap -->
             <ng-template #bay_template let-id="data">
-                <div class="p-4">
-                    @if (id) {
+                @if (id) {
+                    <span class="min-w-0 px-3 py-1 wrap-break-word">
                         {{ (id | parkingSpace | async)?.identifier || id }}
-                    } @else {
-                        <span class="opacity-70">
-                            {{ 'COMMON.EMPTY' | translate }}
-                        </span>
-                    }
-                </div>
+                    </span>
+                } @else {
+                    <ng-container *ngTemplateOutlet="empty_template" />
+                }
             </ng-template>
             <ng-template #date_template let-row="row">
-                <div class="p-4">
-                    <div>{{ row.date | date: 'mediumDate' : timezone }}</div>
-                    <div class="text-xs opacity-70">
-                        {{ row.date | date: time_format : timezone }} -
+                <span
+                    class="flex min-w-0 flex-wrap items-baseline gap-x-2 px-3 py-1 tabular-nums"
+                >
+                    <span class="whitespace-nowrap">
+                        {{ row.date | date: 'mediumDate' : timezone }}
+                    </span>
+                    <span class="text-xs whitespace-nowrap opacity-60">
+                        {{ row.date | date: time_format : timezone }} &ndash;
                         {{ row.date_end | date: time_format : timezone }}
-                    </div>
-                </div>
+                    </span>
+                </span>
             </ng-template>
             <ng-template #checked_in_at_template let-row="row">
-                <div class="p-4">
-                    @if (row.checked_in_at) {
+                @if (row.checked_in_at) {
+                    <span class="min-w-0 px-3 wrap-break-word tabular-nums">
                         {{
                             row.checked_in_at * 1000
                                 | date: 'shortTime' : timezone
                         }}
-                    } @else {
-                        <span class="opacity-70">
-                            {{ 'COMMON.EMPTY' | translate }}
-                        </span>
-                    }
-                </div>
+                    </span>
+                } @else {
+                    <ng-container *ngTemplateOutlet="empty_template" />
+                }
             </ng-template>
             <ng-template #duration_template let-row="row">
-                <div class="p-4">
+                <span class="min-w-0 px-3 wrap-break-word">
                     {{ row.duration | duration: true }}
-                </div>
+                </span>
+            </ng-template>
+            <ng-template #status_template let-status="data">
+                <span class="min-w-0 px-3">
+                    <span
+                        status-chip
+                        class="capitalize"
+                        [style.--chip]="statusColor(status)"
+                    >
+                        <span dot aria-hidden="true"></span>
+                        {{ status }}
+                    </span>
+                </span>
+            </ng-template>
+            <!-- Matches the table's own empty cell -->
+            <ng-template #empty_template>
+                <span class="px-3 opacity-50">
+                    <span aria-hidden="true">&mdash;</span>
+                    <span class="sr-only">{{
+                        'COMMON.EMPTY' | translate
+                    }}</span>
+                </span>
             </ng-template>
         </div>
     `,
@@ -183,6 +224,7 @@ export class ParkingReportListComponent {
 
     public readonly print = input(false);
     public readonly table_metric_guide = TABLE_METRIC_GUIDE;
+    public readonly statusColor = reportStatusColor;
 
     public get timezone() {
         return this._state.timezone;

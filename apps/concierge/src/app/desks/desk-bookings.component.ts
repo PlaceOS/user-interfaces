@@ -28,61 +28,75 @@ import {
 @Component({
     selector: 'desk-bookings',
     template: `
-        <div class="w-fit min-w-full px-8 pb-16">
+        <!-- The table fills the page and scrolls itself. Columns fold into
+             the row details until the rest fit, so it does not scroll sideways. -->
+        <div class="h-full px-8">
             <simple-table
                 [error]="load_error()"
                 [loading]="state_loading()"
                 (retry)="retryLoad()"
-                class="block min-w-288 text-sm"
+                class="pb-16 text-sm"
+                density="comfortable"
+                [fill]="true"
                 [data]="bookings()"
                 [filter]="filters().search"
                 [filter_on]="search_keys"
                 [columns]="[
                     {
                         key: 'date',
-                        name: 'FORM.DATE' | translate,
-                        content: date_template,
-                        size: '4rem',
-                        sortable: false,
+                        name: 'COMMON.TIME' | translate,
+                        content: period_template,
+                        size: '9.5rem',
+                        sticky: 'start',
                     },
                     {
-                        key: 'date',
-                        name: 'FORM.PERIOD' | translate,
-                        content: period_template,
-                        size: '9rem',
+                        key: 'asset_name',
+                        name: 'RESOURCE.DESK' | translate,
+                        size: 'minmax(7rem, 1fr)',
+                        priority: 2,
+                        truncate: 'middle',
                     },
-                    { key: 'asset_name', name: 'RESOURCE.DESK' | translate },
                     {
                         key: 'user_email',
                         name: 'COMMON.PERSON' | translate,
                         content: user_template,
+                        size: 'minmax(12rem, 1.6fr)',
+                        priority: 1,
                     },
                     {
                         key: 'booked_by_email',
                         name: 'COMMON.BOOKED_BY' | translate,
-                        content: user_template,
+                        content: booked_by_template,
+                        size: 'minmax(9rem, 1.2fr)',
+                        priority: 6,
                     },
                     {
                         key: 'title',
                         name: 'FORM.TITLE' | translate,
+                        size: 'minmax(9rem, 1.4fr)',
+                        priority: 5,
                     },
                     {
                         key: 'approver',
                         name: 'APP.CONCIERGE.APPROVER' | translate,
+                        size: 'minmax(8rem, 1fr)',
+                        priority: 7,
                     },
                     {
                         key: 'status',
                         name: 'COMMON.STATUS' | translate,
                         content: status_template,
-                        size: '8.5rem',
+                        size: '7.5rem',
                         sortable: false,
+                        priority: 3,
                     },
                     {
                         key: 'checked_in',
                         name: 'COMMON.CHECKED_IN' | translate,
                         content: option_template,
-                        size: '7rem',
+                        size: '6.5rem',
                         sortable: false,
+                        priority: 4,
                     },
                     {
                         key: 'payment',
@@ -91,13 +105,15 @@ import {
                         size: '6rem',
                         sortable: false,
                         show: payments_enabled(),
+                        priority: 8,
                     },
                     {
                         key: 'actions',
                         name: ' ',
                         content: action_template,
-                        size: can_delete() ? '7rem' : '3.5rem',
+                        size: can_delete() ? '5.5rem' : '3rem',
                         sortable: false,
+                        sticky: 'end',
                     },
                 ]"
                 [empty_message]="
@@ -111,128 +127,95 @@ import {
                 [row_key]="rowKey"
                 [can_select]="canChangeBooking"
                 [(selected)]="selected"
-            ></simple-table>
+            >
+                <!-- Load the next page when the end of the list scrolls into
+                     view. It is inside the table because the table scrolls.
+                     A new sentinel renders after each load, so a short list
+                     keeps loading until it fills the view. -->
+                @if (loading_more()) {
+                    <div class="flex w-full justify-center p-4">
+                        <app-spinner diameter="32" />
+                    </div>
+                } @else if (!state_loading() && has_more_pages()) {
+                    <div
+                        viewport-only
+                        root_margin="400px"
+                        aria-hidden="true"
+                        class="h-px w-full"
+                        (visibleChange)="$event && loadMore()"
+                    ></div>
+                }
+            </simple-table>
             <ng-template #payment_template let-row="row">
                 <booking-payment
-                    class="block px-4"
+                    class="block px-3"
                     [payment_id]="row.extension_data?.payment_id"
                     [reference]="{ type: 'booking', id: row.id }"
                 ></booking-payment>
             </ng-template>
-            <ng-template #date_template let-date="data">
-                <div
-                    class="flex w-full flex-col items-center justify-center py-2"
-                >
-                    <div class="opacity-70">{{ date | date: 'MMM' }}</div>
-                    <div class="text-xl">{{ date | date: 'dd' }}</div>
-                </div>
-            </ng-template>
-            <ng-template #group_template let-row="row">
-                <div class="p-4 font-mono text-[0.625rem]">
-                    {{ row.group || row.extension_data?.group }}
-                    @if (!(row.group || row.extension_data?.group)) {
-                        <span class="opacity-70">
-                            {{ 'APP.CONCIERGE.DESKS_GROUP_EMPTY' | translate }}
-                        </span>
-                    }
-                </div>
-            </ng-template>
             <ng-template #period_template let-row="row">
-                <div class="flex flex-col p-2">
-                    <div>
-                        @if (!row.all_day && row.duration <= 12 * 60) {
-                            {{ row.date | date: time_format }} &ndash;
-                            {{ row.date_end | date: time_format }}
-                        }
-                        @if (row.all_day || row.duration > 12 * 60) {
-                            {{ 'COMMON.ALL_DAY' | translate }}
-                        }
-                    </div>
-                    @if (
-                        row.status === 'declined' ||
-                        row.deleted ||
-                        row.status === 'ended'
-                    ) {
-                        <div class="text-error text-xs">
-                            {{
-                                (row.deleted
-                                    ? 'APP.CONCIERGE.BOOKING_DELETED'
-                                    : row.status === 'ended'
-                                      ? 'APP.CONCIERGE.BOOKING_ENDED'
-                                      : 'APP.CONCIERGE.BOOKING_EXPIRED'
-                                ) | translate
-                            }}
-                        </div>
+                <div class="px-3 py-1 whitespace-nowrap tabular-nums">
+                    @if (!row.all_day && row.duration <= 12 * 60) {
+                        {{ row.date | date: time_format }}&ndash;{{
+                            row.date_end | date: time_format
+                        }}
+                    } @else {
+                        {{ 'COMMON.ALL_DAY' | translate }}
                     }
                 </div>
             </ng-template>
             <ng-template #user_template let-email="data">
+                <ng-container
+                    *ngTemplateOutlet="person; context: { $implicit: email }"
+                />
+            </ng-template>
+            <ng-template #booked_by_template let-email="data" let-row="row">
+                @if (email && email === row.user_email) {
+                    <span class="px-3 opacity-60">
+                        {{ 'APP.CONCIERGE.BOOKED_BY_SELF' | translate }}
+                    </span>
+                } @else {
+                    <ng-container
+                        *ngTemplateOutlet="
+                            person;
+                            context: { $implicit: email }
+                        "
+                    />
+                }
+            </ng-template>
+            <!-- Name and email on one line. The email cuts off first. -->
+            <ng-template #person let-email>
                 @let user = email | user | async;
-                <div class="flex flex-col justify-center px-4 py-2">
-                    <div class="select-all">
+                <div class="flex min-w-0 items-baseline gap-2 px-3 py-1">
+                    <span class="truncate select-all">
                         {{ user?.name || user?.email || email }}
-                    </div>
+                    </span>
                     @if (user?.name) {
-                        <div
-                            class="max-w-48 truncate text-xs opacity-70 select-all"
+                        <span
+                            class="min-w-0 flex-1 truncate text-xs opacity-60 select-all"
+                            [title]="email"
                         >
                             {{ email }}
-                        </div>
+                        </span>
                     }
                 </div>
             </ng-template>
             <ng-template #status_template let-row="row">
+                @let chip = statusChip(row);
                 <div class="px-2">
                     <button
-                        ripple
-                        class="bg-warning text-warning-content h-10 w-30 rounded-3xl border-none"
+                        type="button"
+                        status-chip
+                        [style.--chip]="chip.color"
                         [pulseOnChange]="row?.status"
-                        [class.text-success-content!]="
-                            row?.status === 'approved' && !row.deleted
-                        "
-                        [class.bg-success!]="
-                            row?.status === 'approved' && !row.deleted
-                        "
-                        [class.text-neutral-content!]="row.deleted"
-                        [class.bg-neutral!]="row.deleted"
-                        [class.text-error-content!]="
-                            row?.status === 'declined' && !row.deleted
-                        "
-                        [class.bg-error!]="
-                            row?.status === 'declined' && !row.deleted
-                        "
-                        [class.text-neutral-content!]="
-                            row?.status === 'ended' || row?.has_ended
-                        "
-                        [class.bg-neutral!]="
-                            row?.status === 'ended' || row?.has_ended
-                        "
-                        [class.opacity-30]="
-                            row?.status === 'ended' || row?.has_ended
-                        "
                         [cdkMenuTriggerFor]="menu"
                         [disabled]="!canChangeBooking(row) || !!loading()"
                     >
-                        <div class="flex items-center space-x-2 pr-2 pl-4">
-                            <div class="flex-1 text-left">
-                                {{
-                                    (row.deleted
-                                        ? 'APP.CONCIERGE.BOOKING_STATUS_DELETED'
-                                        : row?.status === 'ended' ||
-                                            row?.has_ended
-                                          ? 'APP.CONCIERGE.BOOKING_STATUS_ENDED'
-                                          : row?.status === 'approved'
-                                            ? 'APP.CONCIERGE.BOOKING_STATUS_APPROVED'
-                                            : row?.status === 'declined'
-                                              ? 'APP.CONCIERGE.BOOKING_STATUS_DECLINED'
-                                              : 'APP.CONCIERGE.BOOKING_STATUS_PENDING'
-                                    ) | translate
-                                }}
-                            </div>
-                            @if (canChangeBooking(row)) {
-                                <icon class="text-2xl"> arrow_drop_down </icon>
-                            }
-                        </div>
+                        <span dot aria-hidden="true"></span>
+                        {{ chip.label | translate }}
+                        @if (canChangeBooking(row)) {
+                            <icon chevron aria-hidden="true">expand_more</icon>
+                        }
                     </button>
                 </div>
                 <ng-template #menu
@@ -273,15 +256,13 @@ import {
             <ng-template #option_template let-data="data" let-row="row">
                 <div class="px-2">
                     <button
-                        ripple
-                        class="bg-warning text-warning-content h-10 w-18 rounded-3xl border-none"
+                        type="button"
+                        status-chip
+                        [style.--chip]="
+                            data ? 'var(--success)' : 'var(--base-content)'
+                        "
                         [pulseOnChange]="data"
                         [cdkMenuTriggerFor]="checkinMenu"
-                        [class.bg-neutral!]="!data"
-                        [class.text-neutral-content!]="!data"
-                        [class.bg-success!]="data"
-                        [class.text-success-content!]="data"
-                        [class.opacity-30]="!canChangeBooking(row)"
                         [disabled]="!canChangeBooking(row) || !!loading()"
                         [appTooltip]="
                             row.status === 'ended'
@@ -289,15 +270,26 @@ import {
                                 : 'Check-in or check-out desk'
                         "
                     >
-                        <div class="flex items-center space-x-2 pr-2 pl-4">
-                            <div class="flex-1 text-left">
-                                {{
-                                    (data ? 'COMMON.YES' : 'COMMON.NO')
-                                        | translate
-                                }}
-                            </div>
-                            <icon class="text-2xl"> arrow_drop_down </icon>
-                        </div>
+                        @if (data) {
+                            <icon aria-hidden="true" class="filled"
+                                >check_circle</icon
+                            >
+                            @if (row.checked_in_at) {
+                                <span class="tabular-nums">
+                                    {{
+                                        row.checked_in_at * 1000
+                                            | date: time_format
+                                    }}
+                                </span>
+                            } @else {
+                                {{ 'COMMON.YES' | translate }}
+                            }
+                        } @else {
+                            {{ 'COMMON.NO' | translate }}
+                        }
+                        @if (canChangeBooking(row)) {
+                            <icon chevron aria-hidden="true">expand_more</icon>
+                        }
                     </button>
                 </div>
                 <ng-template #checkinMenu
@@ -334,11 +326,12 @@ import {
                 >
             </ng-template>
             <ng-template #action_template let-row="row">
-                <div class="mx-auto flex items-center justify-end space-x-2">
+                <div row-actions>
                     <button
                         icon
                         default
                         ripple
+                        class="text-[0.8rem]"
                         data-testid="desk-booking-history"
                         [attr.aria-label]="
                             'APP.CONCIERGE.BOOKING_VIEW_HISTORY' | translate
@@ -348,19 +341,20 @@ import {
                         "
                         (click)="viewBookingHistory(row)"
                     >
-                        <icon>history</icon>
+                        <icon class="text-[1.5em]">history</icon>
                     </button>
                     @if (can_delete() && !isRejected(row)) {
                         <button
                             icon
                             default
                             ripple
+                            class="text-[0.8rem]"
                             [cdkMenuTriggerFor]="actionMenu"
                             [attr.aria-label]="
                                 'COMMON.MORE_OPTIONS' | translate
                             "
                         >
-                            <icon class="text-2xl">more_vert</icon>
+                            <icon class="text-[1.5em]">more_vert</icon>
                         </button>
                         <ng-template #actionMenu
                             ><div cdkMenu>
@@ -400,22 +394,6 @@ import {
                     }
                 </div>
             </ng-template>
-            <!-- Load the next page when the end of the list scrolls into view.
-                 A new sentinel renders after each load, so a short list keeps
-                 loading until it fills the view. -->
-            @if (loading_more()) {
-                <div class="flex w-full justify-center p-4">
-                    <app-spinner diameter="32" />
-                </div>
-            } @else if (!state_loading() && has_more_pages()) {
-                <div
-                    viewport-only
-                    root_margin="400px"
-                    aria-hidden="true"
-                    class="h-px w-full"
-                    (visibleChange)="$event && loadMore()"
-                ></div>
-            }
         </div>
         <div
             class="bg-base-100 border-base-300 fixed right-8 bottom-4 z-30 flex items-center justify-end gap-2 rounded-xl border px-2 py-1 shadow-lg"
@@ -503,6 +481,38 @@ export class DeskBookingsComponent implements OnInit {
             booking.zones?.some((z) => active_zones.includes(z)),
         );
     });
+
+    /** Label and colour of the status chip of a booking */
+    public statusChip(booking: Booking): { label: string; color: string } {
+        if (booking.deleted) {
+            return {
+                label: 'APP.CONCIERGE.BOOKING_STATUS_DELETED',
+                color: 'var(--base-content)',
+            };
+        }
+        if (booking.status === 'ended' || booking.has_ended) {
+            return {
+                label: 'APP.CONCIERGE.BOOKING_STATUS_ENDED',
+                color: 'var(--base-content)',
+            };
+        }
+        if (booking.status === 'approved') {
+            return {
+                label: 'APP.CONCIERGE.BOOKING_STATUS_APPROVED',
+                color: 'var(--success)',
+            };
+        }
+        if (booking.status === 'declined') {
+            return {
+                label: 'APP.CONCIERGE.BOOKING_STATUS_DECLINED',
+                color: 'var(--error)',
+            };
+        }
+        return {
+            label: 'APP.CONCIERGE.BOOKING_STATUS_PENDING',
+            color: 'var(--warn)',
+        };
+    }
 
     public readonly cancel = (b) => this._state.cancelBooking(b);
     public readonly cancelSeries = (b) => this._state.cancelBooking(b, true);

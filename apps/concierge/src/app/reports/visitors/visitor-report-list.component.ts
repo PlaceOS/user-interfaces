@@ -85,49 +85,116 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                     [inline]="true"
                 />
             </div>
-            <simple-table
-                class="block w-full text-sm"
-                [data]="visitor_bookings()"
-                [columns]="[
-                    { key: 'visitor_name', name: 'FORM.NAME' | translate },
-                    {
-                        key: 'date',
-                        name: 'FORM.DATE' | translate,
-                        content: date_template,
-                    },
-                    { key: 'host', name: 'FORM.HOST' | translate },
-                    {
-                        key: 'checked_in',
-                        name: 'COMMON.CHECKED_IN' | translate,
-                    },
-                    {
-                        key: 'self_registered',
-                        name:
-                            'APP.CONCIERGE.REPORTS_VISITORS_SELF_REGISTERED'
-                            | translate,
-                    },
-                    {
-                        key: 'international',
-                        name: 'International',
-                        show: allow_international,
-                    },
-                    {
-                        key: 'visitor_internal_or_external',
-                        name:
-                            'BOOKINGS.VISITOR_INTERNAL_OR_EXTERNAL' | translate,
-                        show: allow_visitor_internal_or_external,
-                    },
-                ]"
-                [sortable]="true"
-                [page_size]="print() ? 0 : 10"
-                [empty_message]="
-                    'APP.CONCIERGE.REPORTS_DAILY_EMPTY' | translate
-                "
-            ></simple-table>
+            <!-- The card border frames the table. Wide tables scroll here. -->
+            <div class="overflow-x-auto">
+                <simple-table
+                    class="text-sm"
+                    [bordered]="false"
+                    [wrap]="true"
+                    [data]="visitor_bookings()"
+                    [columns]="[
+                        {
+                            key: 'visitor_name',
+                            name: 'FORM.NAME' | translate,
+                            content: visitor_template,
+                            size: 'minmax(8rem, auto)',
+                            sticky: 'start',
+                        },
+                        {
+                            key: 'date',
+                            name: 'FORM.DATE' | translate,
+                            content: date_template,
+                            size: 'minmax(6rem, auto)',
+                        },
+                        {
+                            key: 'host',
+                            name: 'FORM.HOST' | translate,
+                            content: host_template,
+                            size: 'minmax(8rem, auto)',
+                        },
+                        {
+                            key: 'checked_in',
+                            name: 'COMMON.CHECKED_IN' | translate,
+                            size: 'minmax(5rem, auto)',
+                        },
+                        {
+                            key: 'self_registered',
+                            name:
+                                'APP.CONCIERGE.REPORTS_VISITORS_SELF_REGISTERED'
+                                | translate,
+                            size: 'minmax(6rem, auto)',
+                        },
+                        {
+                            key: 'international',
+                            name: 'International',
+                            show: allow_international,
+                            size: 'minmax(6rem, auto)',
+                        },
+                        {
+                            key: 'visitor_internal_or_external',
+                            name:
+                                'BOOKINGS.VISITOR_INTERNAL_OR_EXTERNAL'
+                                | translate,
+                            show: allow_visitor_internal_or_external,
+                            size: 'minmax(6.5rem, auto)',
+                        },
+                    ]"
+                    [sortable]="true"
+                    [page_size]="print() ? 0 : 10"
+                    [empty_message]="
+                        'APP.CONCIERGE.REPORTS_DAILY_EMPTY' | translate
+                    "
+                ></simple-table>
+            </div>
+            <ng-template #visitor_template let-row="row">
+                <ng-container
+                    *ngTemplateOutlet="
+                        person;
+                        context: {
+                            name: row.visitor_name,
+                            email: row.visitor_email,
+                        }
+                    "
+                />
+            </ng-template>
+            <ng-template #host_template let-row="row">
+                <ng-container
+                    *ngTemplateOutlet="
+                        person;
+                        context: { name: row.host, email: row.host_email }
+                    "
+                />
+            </ng-template>
+            <!-- Name, then email. The email goes onto a second line when the column is narrow. The email shows only when it adds information. -->
+            <ng-template #person let-name="name" let-email="email">
+                @if (name || email) {
+                    <div
+                        class="flex min-w-0 flex-wrap items-baseline gap-x-2 px-3"
+                    >
+                        <span class="min-w-0 wrap-break-word">{{
+                            name || email
+                        }}</span>
+                        @if (name && email && email !== name) {
+                            <span
+                                class="min-w-0 text-xs wrap-break-word opacity-60"
+                            >
+                                {{ email }}
+                            </span>
+                        }
+                    </div>
+                } @else {
+                    <span class="px-3 opacity-50">
+                        <span aria-hidden="true">&mdash;</span>
+                        <span class="sr-only">
+                            {{ 'COMMON.EMPTY' | translate }}
+                        </span>
+                    </span>
+                }
+            </ng-template>
             <ng-template #date_template let-row="row">
-                <div class="p-4">
+                <span class="min-w-0 px-3 wrap-break-word tabular-nums">
                     {{ row.date | date: 'mediumDate' }}
-                </div>
+                </span>
             </ng-template>
         </div>
     `,

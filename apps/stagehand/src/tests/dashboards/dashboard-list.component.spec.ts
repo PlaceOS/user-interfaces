@@ -92,6 +92,55 @@ describe('DashboardListComponent', () => {
         });
     });
 
+    it('should open the row while the row expander loads its alerts', () => {
+        service.loadDashboardAlerts.mockReturnValue(
+            new Promise<void>(() => {}),
+        );
+        build();
+
+        spectator.component.onExpand({ 'dash-2': true });
+
+        expect(service.loadDashboardAlerts).toHaveBeenCalledWith('dash-2');
+        expect(spectator.component.show_children()).toEqual({ 'dash-2': true });
+    });
+
+    it('should keep a dashboard loading until its own alerts load', async () => {
+        const finish: Record<string, () => void> = {};
+        service.loadDashboardAlerts.mockImplementation(
+            (id: string) => new Promise<void>((done) => (finish[id] = done)),
+        );
+        build();
+
+        spectator.component.toggleChildren({ id: 'dash-1' } as any);
+        const second = spectator.component.toggleChildren({
+            id: 'dash-2',
+        } as any);
+        finish['dash-1']();
+        await vi.waitFor(() =>
+            expect(spectator.component.alerts_loading()).toEqual(['dash-2']),
+        );
+        finish['dash-2']();
+        await second;
+        expect(spectator.component.alerts_loading()).toEqual([]);
+    });
+
+    it('should keep a reopened dashboard loading until its last load ends', async () => {
+        const finish: (() => void)[] = [];
+        service.loadDashboardAlerts.mockImplementation(
+            () => new Promise<void>((done) => finish.push(done)),
+        );
+        build();
+        const dashboard = { id: 'dash-1' } as any;
+
+        const first = spectator.component.toggleChildren(dashboard);
+        spectator.component.toggleChildren(dashboard);
+        spectator.component.toggleChildren(dashboard);
+        finish[0]();
+        await first;
+        expect(spectator.component.alerts_loading()).toEqual(['dash-1']);
+        expect(spectator.component.show_children()).toEqual({ 'dash-1': true });
+    });
+
     it('should show the progress bar only while loading', () => {
         build();
         expect(spectator.query('app-progress-bar')?.classList).toContain(

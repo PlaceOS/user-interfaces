@@ -337,53 +337,73 @@ const PEOPLE_TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                                 [inline]="true"
                             />
                         </div>
-                        <simple-table
-                            class="block w-full text-sm"
-                            [data]="report().hosts"
-                            [columns]="[
-                                {
-                                    key: 'name',
-                                    name: 'FORM.HOST' | translate,
-                                    content: person_template,
-                                },
-                                {
-                                    key: 'events',
-                                    name: 'RESOURCE.ROOMS' | translate,
-                                    show: hasResource('events'),
-                                },
-                                {
-                                    key: 'desks',
-                                    name: 'RESOURCE.DESKS' | translate,
-                                    show: hasResource('desks'),
-                                },
-                                {
-                                    key: 'parking',
-                                    name: 'RESOURCE.PARKING' | translate,
-                                    show: hasResource('parking'),
-                                },
-                                {
-                                    key: 'lockers',
-                                    name: 'RESOURCE.LOCKERS' | translate,
-                                    show: hasResource('lockers'),
-                                },
-                                {
-                                    key: 'visitors',
-                                    name: 'RESOURCE.VISITORS' | translate,
-                                    show: hasResource('visitors'),
-                                },
-                                {
-                                    key: 'total',
-                                    name:
-                                        'APP.CONCIERGE.REPORTS_TOTAL_BOOKINGS'
-                                        | translate,
-                                },
-                            ]"
-                            [page_size]="printing() ? 0 : 10"
-                            [sortable]="true"
-                            [empty_message]="
-                                'APP.CONCIERGE.REPORTS_DAILY_EMPTY' | translate
-                            "
-                        ></simple-table>
+                        <!-- The card border frames the table. Wide tables scroll here. -->
+                        <div class="overflow-x-auto">
+                            <simple-table
+                                class="text-sm"
+                                [bordered]="false"
+                                [wrap]="true"
+                                [data]="report().hosts"
+                                [columns]="[
+                                    {
+                                        key: 'name',
+                                        name: 'FORM.HOST' | translate,
+                                        content: person_template,
+                                        size: 'minmax(10rem, auto)',
+                                        sticky: 'start',
+                                    },
+                                    {
+                                        key: 'events',
+                                        name: 'RESOURCE.ROOMS' | translate,
+                                        show: hasResource('events'),
+                                        size: 'minmax(5rem, auto)',
+                                        align: 'end',
+                                    },
+                                    {
+                                        key: 'desks',
+                                        name: 'RESOURCE.DESKS' | translate,
+                                        show: hasResource('desks'),
+                                        size: 'minmax(5rem, auto)',
+                                        align: 'end',
+                                    },
+                                    {
+                                        key: 'parking',
+                                        name: 'RESOURCE.PARKING' | translate,
+                                        show: hasResource('parking'),
+                                        size: 'minmax(5rem, auto)',
+                                        align: 'end',
+                                    },
+                                    {
+                                        key: 'lockers',
+                                        name: 'RESOURCE.LOCKERS' | translate,
+                                        show: hasResource('lockers'),
+                                        size: 'minmax(5rem, auto)',
+                                        align: 'end',
+                                    },
+                                    {
+                                        key: 'visitors',
+                                        name: 'RESOURCE.VISITORS' | translate,
+                                        show: hasResource('visitors'),
+                                        size: 'minmax(5rem, auto)',
+                                        align: 'end',
+                                    },
+                                    {
+                                        key: 'total',
+                                        name:
+                                            'APP.CONCIERGE.REPORTS_TOTAL_BOOKINGS'
+                                            | translate,
+                                        size: 'minmax(5rem, auto)',
+                                        align: 'end',
+                                    },
+                                ]"
+                                [page_size]="printing() ? 0 : 10"
+                                [sortable]="true"
+                                [empty_message]="
+                                    'APP.CONCIERGE.REPORTS_DAILY_EMPTY'
+                                        | translate
+                                "
+                            ></simple-table>
+                        </div>
                     </div>
                 </div>
 
@@ -403,68 +423,93 @@ const PEOPLE_TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                                 [inline]="true"
                             />
                         </div>
-                        <simple-table
-                            class="block w-full text-sm"
-                            [data]="report().attendees"
-                            [columns]="[
-                                {
-                                    key: 'name',
-                                    name:
-                                        'CALENDAR_EVENT.ATTENDEES' | translate,
-                                    content: person_template,
-                                },
-                                {
-                                    key: 'events',
-                                    name: 'RESOURCE.ROOMS' | translate,
-                                    show: hasResource('events'),
-                                },
-                                {
-                                    key: 'desks',
-                                    name: 'RESOURCE.DESKS' | translate,
-                                    show: hasResource('desks'),
-                                },
-                                {
-                                    key: 'parking',
-                                    name: 'RESOURCE.PARKING' | translate,
-                                    show: hasResource('parking'),
-                                },
-                                {
-                                    key: 'lockers',
-                                    name: 'RESOURCE.LOCKERS' | translate,
-                                    show: hasResource('lockers'),
-                                },
-                                {
-                                    key: 'visitors',
-                                    name: 'RESOURCE.VISITORS' | translate,
-                                    show: hasResource('visitors'),
-                                },
-                                {
-                                    key: 'total',
-                                    name:
-                                        'APP.CONCIERGE.REPORTS_TOTAL_BOOKINGS'
-                                        | translate,
-                                },
-                            ]"
-                            [page_size]="printing() ? 0 : 10"
-                            [sortable]="true"
-                            [empty_message]="
-                                'APP.CONCIERGE.REPORTS_DAILY_EMPTY' | translate
-                            "
-                        ></simple-table>
+                        <!-- The card border frames the table. Wide tables scroll here. -->
+                        <div class="overflow-x-auto">
+                            <simple-table
+                                class="text-sm"
+                                [bordered]="false"
+                                [wrap]="true"
+                                [data]="report().attendees"
+                                [columns]="[
+                                    {
+                                        key: 'name',
+                                        name:
+                                            'CALENDAR_EVENT.ATTENDEES'
+                                            | translate,
+                                        content: person_template,
+                                        size: 'minmax(10rem, auto)',
+                                        sticky: 'start',
+                                    },
+                                    {
+                                        key: 'events',
+                                        name: 'RESOURCE.ROOMS' | translate,
+                                        show: hasResource('events'),
+                                        size: 'minmax(5rem, auto)',
+                                        align: 'end',
+                                    },
+                                    {
+                                        key: 'desks',
+                                        name: 'RESOURCE.DESKS' | translate,
+                                        show: hasResource('desks'),
+                                        size: 'minmax(5rem, auto)',
+                                        align: 'end',
+                                    },
+                                    {
+                                        key: 'parking',
+                                        name: 'RESOURCE.PARKING' | translate,
+                                        show: hasResource('parking'),
+                                        size: 'minmax(5rem, auto)',
+                                        align: 'end',
+                                    },
+                                    {
+                                        key: 'lockers',
+                                        name: 'RESOURCE.LOCKERS' | translate,
+                                        show: hasResource('lockers'),
+                                        size: 'minmax(5rem, auto)',
+                                        align: 'end',
+                                    },
+                                    {
+                                        key: 'visitors',
+                                        name: 'RESOURCE.VISITORS' | translate,
+                                        show: hasResource('visitors'),
+                                        size: 'minmax(5rem, auto)',
+                                        align: 'end',
+                                    },
+                                    {
+                                        key: 'total',
+                                        name:
+                                            'APP.CONCIERGE.REPORTS_TOTAL_BOOKINGS'
+                                            | translate,
+                                        size: 'minmax(5rem, auto)',
+                                        align: 'end',
+                                    },
+                                ]"
+                                [page_size]="printing() ? 0 : 10"
+                                [sortable]="true"
+                                [empty_message]="
+                                    'APP.CONCIERGE.REPORTS_DAILY_EMPTY'
+                                        | translate
+                                "
+                            ></simple-table>
+                        </div>
                     </div>
                 </div>
 
                 <ng-template #person_template let-row="row">
-                    <div class="p-4">
-                        <div class="font-medium">
-                            {{ row.name }}
-                        </div>
+                    <span
+                        class="flex min-w-0 flex-wrap items-baseline gap-x-2 px-3"
+                    >
+                        <span class="min-w-0 font-medium wrap-break-word">{{
+                            row.name
+                        }}</span>
                         @if (row.name !== row.id) {
-                            <div class="text-xs opacity-70">
+                            <span
+                                class="min-w-0 text-xs wrap-break-word opacity-60"
+                            >
                                 {{ row.id }}
-                            </div>
+                            </span>
                         }
-                    </div>
+                    </span>
                 </ng-template>
             </ng-template>
         </report-page>

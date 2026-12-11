@@ -71,65 +71,86 @@ const TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
                     [inline]="true"
                 />
             </div>
-            <simple-table
-                class="block w-full text-sm"
-                [data]="daily_stats()"
-                [columns]="[
-                    {
-                        key: 'date',
-                        name: 'FORM.DATE' | translate,
-                        content: date_template,
-                    },
-                    {
-                        key: 'booking_count',
-                        name: 'APP.CONCIERGE.REPORTS_UNIQUE_HEADER' | translate,
-                    },
-                    {
-                        key: 'host_count',
-                        name:
-                            'APP.CONCIERGE.REPORTS_HOST_COUNT_HEADER'
-                            | translate,
-                    },
-                    {
-                        key: 'active_count',
-                        name: 'Active',
-                    },
-                    {
-                        key: 'cancelled_count',
-                        name: 'Rejected',
-                        content: booking_percent_template,
-                    },
-                    {
-                        key: 'deleted_count',
-                        name: 'Cancelled',
-                        content: booking_percent_template,
-                    },
-                    {
-                        key: 'booked_count',
-                        name:
-                            'APP.CONCIERGE.REPORTS_BOOKING_COUNT_HEADER'
-                            | translate,
-                    },
-                ]"
-                [sortable]="true"
-                [page_size]="print() ? 0 : 10"
-                [empty_message]="
-                    'APP.CONCIERGE.REPORTS_DAILY_EMPTY' | translate
-                "
-            ></simple-table>
+            <!-- The card border frames the table. Wide tables scroll here. -->
+            <div class="overflow-x-auto">
+                <simple-table
+                    class="text-sm"
+                    [bordered]="false"
+                    [wrap]="true"
+                    [data]="daily_stats()"
+                    [columns]="[
+                        {
+                            key: 'date',
+                            name: 'FORM.DATE' | translate,
+                            content: date_template,
+                            size: 'minmax(6.5rem, auto)',
+                            sticky: 'start',
+                        },
+                        {
+                            key: 'booking_count',
+                            name:
+                                'APP.CONCIERGE.REPORTS_UNIQUE_HEADER'
+                                | translate,
+                            size: 'minmax(5rem, auto)',
+                            align: 'end',
+                        },
+                        {
+                            key: 'host_count',
+                            name:
+                                'APP.CONCIERGE.REPORTS_HOST_COUNT_HEADER'
+                                | translate,
+                            size: 'minmax(5rem, auto)',
+                            align: 'end',
+                        },
+                        {
+                            key: 'active_count',
+                            name: 'Active',
+                            size: 'minmax(5rem, auto)',
+                            align: 'end',
+                        },
+                        {
+                            key: 'cancelled_count',
+                            name: 'Rejected',
+                            content: booking_percent_template,
+                            size: 'minmax(5rem, auto)',
+                            align: 'end',
+                        },
+                        {
+                            key: 'deleted_count',
+                            name: 'Cancelled',
+                            content: booking_percent_template,
+                            size: 'minmax(5rem, auto)',
+                            align: 'end',
+                        },
+                        {
+                            key: 'booked_count',
+                            name:
+                                'APP.CONCIERGE.REPORTS_BOOKING_COUNT_HEADER'
+                                | translate,
+                            size: 'minmax(5rem, auto)',
+                            align: 'end',
+                        },
+                    ]"
+                    [sortable]="true"
+                    [page_size]="print() ? 0 : 10"
+                    [empty_message]="
+                        'APP.CONCIERGE.REPORTS_DAILY_EMPTY' | translate
+                    "
+                ></simple-table>
+            </div>
             <ng-template #date_template let-row="row">
-                <div class="p-4">
+                <span class="min-w-0 px-3 wrap-break-word tabular-nums">
                     {{ row.date | date: 'mediumDate' }}
-                </div>
+                </span>
             </ng-template>
             <ng-template
                 #booking_percent_template
                 let-data="data"
                 let-row="row"
             >
-                <div class="p-4">
+                <span class="px-3">
                     {{ formatPercent(data, row.booked_count) }}
-                </div>
+                </span>
             </ng-template>
         </div>
     `,

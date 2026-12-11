@@ -34,6 +34,20 @@ import {
     statusList,
 } from './catering.vars';
 
+/**
+ * Theme colour of each order status chip. Keeps the hues of the status
+ * colours: grey pending, blue accepted, red preparing, yellow ready,
+ * green delivered and grey cancelled.
+ */
+const STATUS_CHIP_COLOURS: Record<CateringOrderStatus, string> = {
+    pending: 'var(--base-content)',
+    accepted: 'var(--info)',
+    preparing: 'var(--error)',
+    ready: 'var(--warn)',
+    delivered: 'var(--success)',
+    cancelled: 'var(--base-content)',
+};
+
 /** Option for a status filter chip */
 interface StatusFilterOption {
     id: CateringStatusFilter;
@@ -44,10 +58,10 @@ interface StatusFilterOption {
 @Component({
     selector: 'catering-order-list',
     template: `
-        <div class="flex h-full w-full flex-col overflow-auto">
+        <div class="flex h-full w-full flex-col">
             <app-progress-bar
                 [class.opacity-0]="!loading()"
-                class="sticky top-0 left-0 w-full"
+                class="w-full"
             ></app-progress-bar>
             @if (load_error()) {
                 <div
@@ -123,77 +137,96 @@ interface StatusFilterOption {
                     }}
                 </button>
             </div>
-            <div class="w-fit min-w-full" [class.px-8]="edge_to_edge()">
-                <simple-table
-                    class="block w-full min-w-6xl text-sm"
-                    [data]="order_list()"
-                    [columns]="[
-                        {
-                            key: 'state',
-                            name: ' ',
-                            size: '4rem',
-                            sortable: false,
-                            content: state_template,
-                        },
-                        {
-                            key: 'caterer',
-                            name: 'CATERING.CATERER' | translate,
-                            show: !filters()?.caterer && caterers().length > 1,
-                        },
-                        {
-                            key: 'deliver_at',
-                            name: 'COMMON.TIME' | translate,
-                            content: time_template,
-                        },
-                        {
-                            key: 'event',
-                            name: 'COMMON.LOCATION' | translate,
-                            content: location_template,
-                            sortable: false,
-                        },
-                        {
-                            key: 'event',
-                            name: 'FORM.HOST' | translate,
-                            content: host_template,
-                            sortable: false,
-                        },
-                        {
-                            key: 'charge_code',
-                            name: 'CATERING.CHARGE_CODE' | translate,
-                        },
-                        {
-                            key: 'invoice_number',
-                            name: 'CATERING.INVOICE_NUMBER' | translate,
-                            empty: 'CATERING.ORDERS_INVOICE_EMPTY' | translate,
-                        },
-                        {
-                            key: 'status',
-                            name: 'COMMON.STATUS' | translate,
-                            content: status_template,
-                            size: '15rem',
-                        },
-                        {
-                            key: 'actions',
-                            name: ' ',
-                            size: can_print() ? '9rem' : '6.5rem',
-                            content: actions_template,
-                            sortable: false,
-                        },
-                    ]"
-                    [sortable]="true"
-                    [selectable]="bulk_actions()"
-                    [(selected)]="selected"
-                    [show_children]="show_children()"
-                    [child_template]="child_template"
-                    [empty_message]="'CATERING.ORDERS_EMPTY' | translate"
-                >
-                </simple-table>
-            </div>
+            <!-- The table fills the rest of the height and scrolls itself.
+                 Columns fold into the row details until the rest fit, so it
+                 does not scroll sideways. -->
+            <simple-table
+                class="min-h-0 flex-1 text-sm"
+                [class.mx-8]="edge_to_edge()"
+                [fill]="true"
+                [data]="order_list()"
+                [columns]="[
+                    {
+                        key: 'state',
+                        name: ' ',
+                        size: '2.5rem',
+                        sortable: false,
+                        content: state_template,
+                        sticky: 'start',
+                    },
+                    {
+                        key: 'deliver_at',
+                        name: 'COMMON.TIME' | translate,
+                        content: time_template,
+                        size: 'minmax(17rem, 1.3fr)',
+                        sticky: 'start',
+                    },
+                    {
+                        key: 'caterer',
+                        name: 'CATERING.CATERER' | translate,
+                        show: !filters()?.caterer && caterers().length > 1,
+                        size: 'minmax(8rem, 1fr)',
+                        priority: 4,
+                    },
+                    {
+                        key: 'event',
+                        name: 'COMMON.LOCATION' | translate,
+                        content: location_template,
+                        sortable: false,
+                        size: 'minmax(9rem, 1.4fr)',
+                        priority: 1,
+                    },
+                    {
+                        key: 'event',
+                        name: 'FORM.HOST' | translate,
+                        content: host_template,
+                        sortable: false,
+                        size: 'minmax(12rem, 1.6fr)',
+                        priority: 3,
+                    },
+                    {
+                        key: 'charge_code',
+                        name: 'CATERING.CHARGE_CODE' | translate,
+                        size: 'minmax(7rem, 1fr)',
+                        priority: 5,
+                    },
+                    {
+                        key: 'invoice_number',
+                        name: 'CATERING.INVOICE_NUMBER' | translate,
+                        empty: 'CATERING.ORDERS_INVOICE_EMPTY' | translate,
+                        size: 'minmax(7rem, 1fr)',
+                        priority: 6,
+                    },
+                    {
+                        key: 'status',
+                        name: 'COMMON.STATUS' | translate,
+                        content: status_template,
+                        size: 'minmax(10.5rem, max-content)',
+                        priority: 2,
+                    },
+                    {
+                        key: 'actions',
+                        name: ' ',
+                        size: can_print() ? '5.5rem' : '3rem',
+                        content: actions_template,
+                        sortable: false,
+                        sticky: 'end',
+                    },
+                ]"
+                [sortable]="true"
+                [selectable]="bulk_actions()"
+                [(selected)]="selected"
+                [(show_children)]="show_children"
+                [expand_children]="true"
+                [child_template]="child_template"
+                [empty_message]="'CATERING.ORDERS_EMPTY' | translate"
+            >
+            </simple-table>
             <ng-template #state_template let-row="row">
                 @let urgency = urgencyOf(row);
-                <div class="p-2">
+                <div class="flex w-full justify-center">
                     <div
-                        class="flex items-center justify-center rounded-full p-2 text-2xl"
+                        class="flex size-6 items-center justify-center rounded-full text-base"
                         [class.bg-base-200]="!urgency"
                         [class.bg-error]="urgency === 'overdue'"
                         [class.text-error-content]="urgency === 'overdue'"
@@ -204,31 +237,29 @@ interface StatusFilterOption {
                     </div>
                 </div>
             </ng-template>
+            <!-- Delivery time, urgency, then the event period. The period cuts off first. -->
             <ng-template #time_template let-data="data" let-row="row">
-                <div class="p-4">
-                    <div>
+                @let urgency = urgencyOf(row);
+                <div
+                    class="flex min-w-0 items-center gap-2 px-3 py-1 whitespace-nowrap tabular-nums"
+                >
+                    <span class="shrink-0">
                         {{
                             'CATERING.ORDERS_DELIVER_TIME'
                                 | translate
                                     : { time: data | date: time_format() }
                         }}
-                    </div>
-                    <div class="text-xs opacity-30">
-                        {{ row?.event?.date | date: 'MMM d' }},
-                        {{ row?.event?.date | date: time_format() }}
-                        -
-                        {{ row?.event?.date_end | date: 'MMM d' }},
-                        {{ row?.event?.date_end | date: time_format() }}
-                    </div>
-                    @let urgency = urgencyOf(row);
+                    </span>
                     @if (urgency) {
-                        <div
+                        <span
                             urgency
-                            class="mt-1 w-fit rounded-sm px-2 py-0.5 text-xs font-medium"
-                            [class.bg-error]="urgency === 'overdue'"
-                            [class.text-error-content]="urgency === 'overdue'"
-                            [class.bg-warning]="urgency === 'soon'"
-                            [class.text-warning-content]="urgency === 'soon'"
+                            status-chip
+                            class="shrink-0"
+                            [style.--chip]="
+                                urgency === 'overdue'
+                                    ? 'var(--error)'
+                                    : 'var(--warn)'
+                            "
                         >
                             @if (urgency === 'overdue') {
                                 {{ 'CATERING.ORDERS_OVERDUE' | translate }}
@@ -239,55 +270,76 @@ interface StatusFilterOption {
                                             : { minutes: minutesUntil(row) }
                                 }}
                             }
-                        </div>
+                        </span>
                     }
+                    <span
+                        class="min-w-0 truncate text-xs opacity-60"
+                        [title]="
+                            (row?.event?.date | date: 'MMM d') +
+                            ', ' +
+                            (row?.event?.date | date: time_format()) +
+                            ' - ' +
+                            (row?.event?.date_end | date: 'MMM d') +
+                            ', ' +
+                            (row?.event?.date_end | date: time_format())
+                        "
+                    >
+                        {{ row?.event?.date | date: time_format() }}&ndash;{{
+                            row?.event?.date_end | date: time_format()
+                        }}
+                    </span>
                 </div>
             </ng-template>
             <ng-template #location_template let-data="data" let-row="row">
                 @let space = row?.space || data?.system;
-                @if (space || !data?.location) {
-                    <div class="px-4 py-2">
-                        {{ space?.display_name || space?.name || '' }}
-                        @if (!(space?.display_name || space?.name)) {
-                            <span class="opacity-30">
-                                {{
-                                    'CATERING.ORDERS_LOCATION_EMPTY' | translate
-                                }}
-                            </span>
-                        }
-                    </div>
-                } @else {
-                    <div class="px-4 py-2">{{ data?.location }}</div>
-                }
+                @let name =
+                    space || !data?.location
+                        ? space?.display_name || space?.name
+                        : data?.location;
+                <div class="min-w-0 truncate px-3 py-1" [title]="name || ''">
+                    @if (name) {
+                        {{ name }}
+                    } @else {
+                        <span class="opacity-50">
+                            {{ 'CATERING.ORDERS_LOCATION_EMPTY' | translate }}
+                        </span>
+                    }
+                </div>
             </ng-template>
+            <!-- Name and email on one line. The email cuts off first. -->
             <ng-template #host_template let-data="data">
-                <div class="px-4 py-2">
-                    <div>
-                        {{ data?.organiser?.name || data?.host || '' }}
-                        @if (!(data?.organiser?.name || data?.host)) {
-                            <span class="opacity-30">
-                                {{ 'CATERING.ORDERS_HOST_EMPTY' | translate }}
+                @let name = data?.organiser?.name || data?.host;
+                @let email = data?.organiser?.email || data?.host;
+                <div class="flex min-w-0 items-baseline gap-2 px-3 py-1">
+                    @if (name) {
+                        <span class="truncate select-all">{{ name }}</span>
+                        @if (email && email !== name) {
+                            <span
+                                class="min-w-0 flex-1 truncate text-xs opacity-60 select-all"
+                                [title]="email"
+                            >
+                                {{ email }}
                             </span>
                         }
-                    </div>
-                    <div class="text-xs opacity-30">
-                        {{ data?.organiser?.email || data?.host }}
-                    </div>
+                    } @else {
+                        <span class="truncate opacity-50">
+                            {{ 'CATERING.ORDERS_HOST_EMPTY' | translate }}
+                        </span>
+                    }
                 </div>
             </ng-template>
             <ng-template #status_template let-row="row" let-data="data">
-                <div class="flex items-center gap-2 px-4 py-2">
+                <div class="flex items-center gap-1 px-2">
                     <button
+                        type="button"
                         status
-                        ripple
-                        class="flex h-10 w-36 items-center rounded-3xl border-none px-4 text-base text-white"
-                        [style.background]="status(data)?.colour"
+                        status-chip
+                        [style.--chip]="statusColour(data)"
                         [cdkMenuTriggerFor]="menu"
                     >
-                        <div class="mx-2 flex text-center capitalize">
-                            {{ status(data)?.name }}
-                        </div>
-                        <icon class="pl-2">arrow_drop_down</icon>
+                        <span dot aria-hidden="true"></span>
+                        {{ status(data)?.name }}
+                        <icon chevron aria-hidden="true">expand_more</icon>
                     </button>
                     @let next = nextStatus(data);
                     @if (next) {
@@ -299,15 +351,15 @@ interface StatusFilterOption {
                             icon
                             ripple
                             next-status
-                            class="h-10 w-10 border-2"
-                            [style.border-color]="status(next)?.colour"
+                            class="text-[0.8rem]"
+                            [style.color]="statusColour(next)"
                             [appTooltip]="
                                 'CATERING.ORDERS_NEXT_STATUS'
                                     | translate: { status: status(next)?.name }
                             "
                             (click)="updateStatus(row, next)"
                         >
-                            <icon>
+                            <icon class="text-[1.5em]">
                                 {{
                                     next === 'delivered'
                                         ? 'done_all'
@@ -340,7 +392,7 @@ interface StatusFilterOption {
                 >
             </ng-template>
             <ng-template #actions_template let-row="row">
-                <div class="mx-auto flex items-center space-x-2 p-2">
+                <div row-actions>
                     <!-- Hover shows a preview. Click opens the row, which also works on touch screens. -->
                     <button
                         [attr.aria-label]="'FORM.NOTES' | translate"
@@ -348,6 +400,7 @@ interface StatusFilterOption {
                         icon
                         notes
                         ripple
+                        class="text-[0.8rem]"
                         customTooltip
                         [hover]="true"
                         xPosition="end"
@@ -357,7 +410,7 @@ interface StatusFilterOption {
                         [class.text-warning]="row.notes"
                         (click)="toggleExpanded(row.id)"
                     >
-                        <icon>description</icon>
+                        <icon class="text-[1.5em]">description</icon>
                     </button>
                     <ng-template #notes_template>
                         <div
@@ -379,27 +432,13 @@ interface StatusFilterOption {
                             icon
                             ripple
                             print-docket
+                            class="text-[0.8rem]"
                             [appTooltip]="'CATERING.DOCKET_PRINT' | translate"
                             (click)="printDocket(row)"
                         >
-                            <icon>print</icon>
+                            <icon class="text-[1.5em]">print</icon>
                         </button>
                     }
-                    <button
-                        [attr.aria-label]="'COMMON.DETAILS' | translate"
-                        [attr.aria-expanded]="isExpanded(row.id)"
-                        icon
-                        ripple
-                        (click)="toggleExpanded(row.id)"
-                    >
-                        <icon>
-                            {{
-                                isExpanded(row.id)
-                                    ? 'keyboard_arrow_down'
-                                    : 'chevron_right'
-                            }}
-                        </icon>
-                    </button>
                 </div>
             </ng-template>
             <ng-template #child_template let-row="row">
@@ -466,6 +505,8 @@ interface StatusFilterOption {
                 flex-direction: column;
                 height: 100%;
                 width: 100%;
+                /* The table scrolls inside, so the host must not grow sideways */
+                min-width: 0;
             }
         `,
     ],
@@ -494,8 +535,8 @@ export class CateringOrderListComponent extends AsyncHandler implements OnInit {
     /** Whether orders can be selected to change their status in bulk */
     public readonly bulk_actions = input(true);
     /**
-     * Whether the table scrolls to the edges of the host. The list adds the
-     * page side padding inside the scroll area, so the host must not pad it.
+     * Whether the list fills the host to its edges. The list then adds the
+     * page side margin itself, so the host must not pad it.
      */
     public readonly edge_to_edge = input(false);
 
@@ -551,6 +592,11 @@ export class CateringOrderListComponent extends AsyncHandler implements OnInit {
 
     public status(value: string) {
         return this.statuses().find((i) => i.id === value);
+    }
+
+    /** Colour of the status chip for an order status */
+    public statusColour(status: CateringOrderStatus) {
+        return STATUS_CHIP_COLOURS[status] ?? 'var(--base-content)';
     }
 
     constructor() {

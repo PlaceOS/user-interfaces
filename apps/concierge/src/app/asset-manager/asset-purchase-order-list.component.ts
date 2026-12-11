@@ -8,69 +8,75 @@ import { AssetManagerStateService } from './asset-manager-state.service';
 @Component({
     selector: 'app-asset-purchase-order-list',
     template: `
-        <div
-            class="relative -left-4 mt-4 flex h-[calc(100%-1rem)] w-[calc(100%+2rem)] flex-col"
-        >
-            <div class="h-1/2 w-full flex-1 overflow-auto p-4">
-                <simple-table
-                    class="block min-w-208 text-sm"
-                    purchase-orders
-                    [data]="purchase_orders()"
-                    [columns]="[
-                        {
-                            key: 'purchase_order_number',
-                            name:
-                                'APP.CONCIERGE.ASSETS_PURCHASE_NUMBER'
-                                | translate,
-                        },
-                        {
-                            key: 'invoice_number',
-                            name:
-                                'APP.CONCIERGE.ASSETS_PURCHASE_INVOICE'
-                                | translate,
-                        },
-                        {
-                            key: 'purchase_date',
-                            name:
-                                'APP.CONCIERGE.ASSETS_PURCHASE_DATE'
-                                | translate,
-                            content: date_template,
-                        },
-                        {
-                            key: 'expected_service_start_date',
-                            name:
-                                'APP.CONCIERGE.ASSETS_PURCHASE_START'
-                                | translate,
-                            content: date_template,
-                        },
-                        {
-                            key: 'expected_service_end_date',
-                            name:
-                                'APP.CONCIERGE.ASSETS_PURCHASE_END' | translate,
-                            content: date_template,
-                        },
-                    ]"
-                    [empty_message]="
-                        (filters().search
-                            ? 'APP.CONCIERGE.ASSETS_PURCHASE_SEARCH_EMPTY'
-                            : 'APP.CONCIERGE.ASSETS_PURCHASE_EMPTY'
-                        ) | translate
-                    "
-                    [filter]="filters().search"
-                    [sortable]="true"
-                    (rowClicked)="editOrder($event)"
-                ></simple-table>
-            </div>
+        <!-- The table fills the page and scrolls itself. Columns fold into
+             the row details until the rest fit, so it does not scroll sideways. -->
+        <div class="mt-4 h-[calc(100%-1rem)]">
+            <simple-table
+                class="pb-4 text-sm"
+                [fill]="true"
+                purchase-orders
+                [data]="purchase_orders()"
+                [columns]="[
+                    {
+                        key: 'purchase_order_number',
+                        name:
+                            'APP.CONCIERGE.ASSETS_PURCHASE_NUMBER' | translate,
+                        size: 'minmax(9rem, 1.2fr)',
+                        sticky: 'start',
+                    },
+                    {
+                        key: 'invoice_number',
+                        name:
+                            'APP.CONCIERGE.ASSETS_PURCHASE_INVOICE' | translate,
+                        size: 'minmax(9rem, 1fr)',
+                        priority: 1,
+                    },
+                    {
+                        key: 'purchase_date',
+                        name: 'APP.CONCIERGE.ASSETS_PURCHASE_DATE' | translate,
+                        content: date_template,
+                        size: '9rem',
+                        priority: 2,
+                    },
+                    {
+                        key: 'expected_service_start_date',
+                        name: 'APP.CONCIERGE.ASSETS_PURCHASE_START' | translate,
+                        content: date_template,
+                        size: '9rem',
+                        priority: 3,
+                    },
+                    {
+                        key: 'expected_service_end_date',
+                        name: 'APP.CONCIERGE.ASSETS_PURCHASE_END' | translate,
+                        content: date_template,
+                        size: '9rem',
+                        priority: 4,
+                    },
+                ]"
+                [empty_message]="
+                    (filters().search
+                        ? 'APP.CONCIERGE.ASSETS_PURCHASE_SEARCH_EMPTY'
+                        : 'APP.CONCIERGE.ASSETS_PURCHASE_EMPTY'
+                    ) | translate
+                "
+                [filter]="filters().search"
+                [sortable]="true"
+                (rowClicked)="editOrder($event)"
+            ></simple-table>
         </div>
         <ng-template #date_template let-data="data">
-            <div class="p-4">
-                @if (!data) {
-                    <span class="opacity-70">{{
-                        'COMMON.DATE_EMPTY' | translate
+            @if (data) {
+                <span class="truncate px-3 tabular-nums">
+                    {{ data * 1000 | date: 'mediumDate' }}
+                </span>
+            } @else {
+                <span class="px-3 opacity-50">
+                    <span aria-hidden="true">&mdash;</span>
+                    <span class="sr-only">{{
+                        'COMMON.EMPTY' | translate
                     }}</span>
-                }
-                {{ data ? (data * 1000 | date: 'mediumDate') : '' }}
-            </div>
+                </span>
+            }
         </ng-template>
     `,
     styles: [

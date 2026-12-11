@@ -1,8 +1,15 @@
 import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import {
+    Component,
+    computed,
+    effect,
+    inject,
+    signal,
+    untracked,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { SettingsService } from '@placeos/common';
+import { CalendarEvent, SettingsService } from '@placeos/common';
 import {
     DialogCloseDirective,
     FormFieldComponent,
@@ -93,52 +100,55 @@ type HistoryPeriod = 'week' | 'month' | '3_months' | '12_months';
                         <app-spinner diameter="32"></app-spinner>
                     </div>
                 }
+                <!-- The dialog has no frame, so the table keeps its own border -->
                 <div class="relative z-0 h-full w-full overflow-auto px-4 pb-4">
                     <simple-table
-                        class="block min-w-3xl text-sm"
+                        class="text-sm"
                         [data]="bookings()"
                         [columns]="[
-                            {
-                                key: '_expand',
-                                name: ' ',
-                                content: expand_template,
-                                size: '3rem',
-                                sortable: false,
-                            },
                             {
                                 key: 'date',
                                 name: 'FORM.DATE' | translate,
                                 content: date_template,
-                                size: '5rem',
+                                size: '7.5rem',
                                 sortable: true,
+                                sticky: 'start',
                             },
                             {
                                 key: 'date',
                                 name: 'FORM.PERIOD' | translate,
                                 content: period_template,
-                                size: '9rem',
+                                size: '9.5rem',
                                 sortable: false,
+                                priority: 4,
                             },
                             {
                                 key: 'title',
                                 name: 'FORM.TITLE' | translate,
+                                size: 'minmax(10rem, 1.4fr)',
+                                priority: 1,
                             },
                             {
                                 key: 'host',
                                 name: 'FORM.HOST' | translate,
                                 content: user_template,
+                                size: 'minmax(12rem, 1.6fr)',
+                                priority: 2,
                             },
                             {
                                 key: 'attendee_count',
                                 name: 'CALENDAR_EVENT.ATTENDEES' | translate,
-                                size: '6rem',
+                                size: '6.5rem',
+                                align: 'end',
+                                priority: 5,
                             },
                             {
                                 key: 'status',
                                 name: 'COMMON.STATUS' | translate,
                                 content: status_template,
-                                size: '7rem',
+                                size: '7.5rem',
                                 sortable: false,
+                                priority: 3,
                             },
                         ]"
                         [empty_message]="
@@ -146,72 +156,42 @@ type HistoryPeriod = 'week' | 'month' | '3_months' | '12_months';
                         "
                         [sortable]="true"
                         [child_template]="history_template"
-                        [show_children]="expanded()"
+                        [expand_children]="true"
+                        [(show_children)]="expanded"
                     ></simple-table>
                 </div>
             </div>
             <ng-template #date_template let-date="data">
-                <div
-                    class="flex w-full flex-col items-center justify-center py-2"
-                >
-                    <div class="opacity-70">{{ date | date: 'MMM' }}</div>
-                    <div class="text-xl">{{ date | date: 'dd' }}</div>
-                    <div class="text-xs opacity-70">
-                        {{ date | date: 'yyyy' }}
-                    </div>
-                </div>
+                <span class="truncate px-3 tabular-nums">
+                    {{ date | date: 'mediumDate' }}
+                </span>
             </ng-template>
             <ng-template #period_template let-row="row">
-                <div class="p-2">
+                <span class="truncate px-3 tabular-nums">
                     @if (!row.all_day && row.duration <= 12 * 60) {
-                        <div class="p-2">
-                            {{ row.date | date: time_format }} &ndash;
-                            {{ row.date_end | date: time_format }}
-                        </div>
+                        {{ row.date | date: time_format }}&ndash;{{
+                            row.date_end | date: time_format
+                        }}
                     } @else {
-                        <div class="p-2">
-                            {{ 'COMMON.ALL_DAY' | translate }}
-                        </div>
+                        {{ 'COMMON.ALL_DAY' | translate }}
                     }
-                </div>
+                </span>
             </ng-template>
+            <!-- Name and email on one line. The email cuts off first. -->
             <ng-template #user_template let-email="data">
                 @let user = email | user | async;
-                <div class="flex flex-col justify-center px-4 py-2">
-                    <div class="select-all">
+                <div class="flex min-w-0 items-baseline gap-2 px-3">
+                    <span class="truncate select-all">
                         {{ user?.name || user?.email || email }}
-                    </div>
+                    </span>
                     @if (user?.name) {
-                        <div
-                            class="max-w-48 truncate text-xs opacity-70 select-all"
+                        <span
+                            class="min-w-0 flex-1 truncate text-xs opacity-60 select-all"
+                            [title]="email"
                         >
                             {{ email }}
-                        </div>
+                        </span>
                     }
-                </div>
-            </ng-template>
-            <ng-template #expand_template let-row="row">
-                <div class="flex h-full w-full items-center justify-center">
-                    <button
-                        icon
-                        default
-                        ripple
-                        [attr.aria-label]="
-                            (expanded()[row.id]
-                                ? 'APP.CONCIERGE.ROOMS_HISTORY_COLLAPSE'
-                                : 'APP.CONCIERGE.ROOMS_HISTORY_EXPAND'
-                            ) | translate
-                        "
-                        (click)="toggleRow(row)"
-                    >
-                        <icon>
-                            {{
-                                expanded()[row.id]
-                                    ? 'expand_less'
-                                    : 'expand_more'
-                            }}
-                        </icon>
-                    </button>
                 </div>
             </ng-template>
             <ng-template #history_template let-row="row">
@@ -300,36 +280,13 @@ type HistoryPeriod = 'week' | 'month' | '3_months' | '12_months';
                 </div>
             </ng-template>
             <ng-template #status_template let-row="row">
-                <div class="px-4 py-2">
-                    <div
-                        class="bg-success text-success-content inline-flex rounded-full px-3 py-1 text-xs"
-                        [class.bg-error]="
-                            row.status === 'declined' && !row.deleted
-                        "
-                        [class.text-error-content]="
-                            row.status === 'declined' && !row.deleted
-                        "
-                        [class.bg-neutral]="row.deleted"
-                        [class.text-neutral-content]="row.deleted"
-                        [class.bg-warning]="
-                            row.status === 'tentative' && !row.deleted
-                        "
-                        [class.text-warning-content]="
-                            row.status === 'tentative' && !row.deleted
-                        "
-                    >
-                        {{
-                            (row.deleted
-                                ? 'APP.CONCIERGE.BOOKING_STATUS_DELETED'
-                                : row.status === 'declined'
-                                  ? 'APP.CONCIERGE.BOOKING_STATUS_DECLINED'
-                                  : row.status === 'tentative'
-                                    ? 'APP.CONCIERGE.BOOKING_STATUS_PENDING'
-                                    : 'APP.CONCIERGE.BOOKING_STATUS_APPROVED'
-                            ) | translate
-                        }}
-                    </div>
-                </div>
+                @let chip = statusChip(row);
+                <span class="min-w-0 px-3">
+                    <span status-chip [style.--chip]="chip.color">
+                        <span dot aria-hidden="true"></span>
+                        {{ chip.label | translate }}
+                    </span>
+                </span>
             </ng-template>
         </main>
     `,
@@ -366,12 +323,13 @@ export class RoomBookingHistoryModalComponent {
     public readonly room: System = this._data.room;
     public readonly period = signal<HistoryPeriod>('week');
     public readonly loading = signal(false);
+    /** Rows that show their changes, by booking ID. The table's row expander sets it. */
     public readonly expanded = signal<Record<string, boolean>>({});
     public readonly histories = signal<Record<string, CalendarEventChange[]>>(
         {},
     );
     public readonly history_loading = signal<Record<string, boolean>>({});
-    private readonly _events = signal<any[]>([]);
+    private readonly _events = signal<CalendarEvent[]>([]);
 
     public readonly bookings = computed(() =>
         [...this._events()]
@@ -384,6 +342,46 @@ export class RoomBookingHistoryModalComponent {
 
     constructor() {
         this.loadHistory();
+        // Load the changes of a booking the first time its row opens
+        effect(() => {
+            const open = this.expanded();
+            untracked(() => {
+                for (const row of this.bookings()) {
+                    if (!open[row.id] || this.histories()[row.id]) continue;
+                    if (this.history_loading()[row.id]) continue;
+                    this.loadRowHistory(row);
+                }
+            });
+        });
+    }
+
+    /** Label and colour of the status chip of a booking */
+    public statusChip(booking: Pick<CalendarEvent, 'deleted' | 'status'>): {
+        label: string;
+        color: string;
+    } {
+        if (booking.deleted) {
+            return {
+                label: 'APP.CONCIERGE.BOOKING_STATUS_DELETED',
+                color: 'var(--base-content)',
+            };
+        }
+        if (booking.status === 'declined') {
+            return {
+                label: 'APP.CONCIERGE.BOOKING_STATUS_DECLINED',
+                color: 'var(--error)',
+            };
+        }
+        if (booking.status === 'tentative') {
+            return {
+                label: 'APP.CONCIERGE.BOOKING_STATUS_PENDING',
+                color: 'var(--warn)',
+            };
+        }
+        return {
+            label: 'APP.CONCIERGE.BOOKING_STATUS_APPROVED',
+            color: 'var(--success)',
+        };
     }
 
     public get time_format() {
@@ -407,21 +405,9 @@ export class RoomBookingHistoryModalComponent {
             period_start: getUnixTime(start),
             period_end: getUnixTime(end),
             include_cancelled: true,
-        }).catch(() => []);
+        }).catch((): CalendarEvent[] => []);
         this._events.set(events || []);
         this.loading.set(false);
-    }
-
-    public toggleRow(row: { id: string; ical_uid?: string }) {
-        if (!row?.id) return;
-        const is_expanded = !!this.expanded()[row.id];
-        this.expanded.update((state) => ({
-            ...state,
-            [row.id]: !is_expanded,
-        }));
-        if (!is_expanded && !this.histories()[row.id]) {
-            this.loadRowHistory(row);
-        }
     }
 
     public actionIcon(action: string): string {

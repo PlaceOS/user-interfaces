@@ -15,9 +15,12 @@ import {
 @Component({
     selector: 'region-list',
     template: `
-        <div class="absolute inset-0 overflow-auto px-8">
+        <!-- The table fills the page and scrolls itself. Columns fold into
+             the row details until the rest fit, so it does not scroll sideways. -->
+        <div class="absolute inset-0 px-8">
             <simple-table
-                class="block min-w-lg text-sm"
+                class="pb-20 text-sm"
+                [fill]="true"
                 [data]="regions()"
                 [empty_message]="'APP.CONCIERGE.REGIONS_EMPTY' | translate"
                 [columns]="[
@@ -25,45 +28,54 @@ import {
                         key: 'display_name',
                         name: 'APP.CONCIERGE.REGIONS_NAME' | translate,
                         content: name_template,
+                        size: 'minmax(14rem, 1fr)',
+                        sticky: 'start',
                     },
                     {
                         key: 'building_count',
                         name: 'APP.CONCIERGE.REGIONS_BUILDINGS' | translate,
-                        size: '8rem',
+                        size: '7rem',
+                        priority: 1,
+                        align: 'end',
                     },
                     {
                         key: 'actions',
                         name: ' ',
                         content: action_template,
-                        size: '3.5rem',
+                        size: '3rem',
                         sortable: false,
+                        sticky: 'end',
                     },
                 ]"
                 [sortable]="true"
             ></simple-table>
-            <div class="h-20 w-full"></div>
         </div>
+        <!-- Name and ID on one line. Click to copy the ID. -->
         <ng-template #name_template let-row="row" let-data="data">
             <button
-                class="px-4 py-2 text-left leading-tight"
+                type="button"
+                class="flex min-w-0 items-baseline gap-2 px-3 text-left"
                 (click)="copyToClipboard(row.id)"
             >
-                <div class="">{{ data }}</div>
-                <div class="font-mono text-[0.625rem] opacity-70">
+                <span class="truncate">{{ data }}</span>
+                <span
+                    class="min-w-0 flex-1 truncate font-mono text-xs opacity-60"
+                >
                     {{ row.id }}
-                </div>
+                </span>
             </button>
         </ng-template>
         <ng-template #action_template let-row="row">
-            <div class="flex w-full justify-end space-x-2 p-1">
+            <div row-actions>
                 <button
                     icon
                     default
                     ripple
+                    class="text-[0.8rem]"
                     [cdkMenuTriggerFor]="menu"
                     [attr.aria-label]="'COMMON.MORE_OPTIONS' | translate"
                 >
-                    <icon>more_vert</icon>
+                    <icon class="text-[1.5em]">more_vert</icon>
                 </button>
                 <ng-template #menu
                     ><div cdkMenu>

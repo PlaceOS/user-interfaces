@@ -61,137 +61,168 @@ import {
                 <icon class="text-2xl">add</icon>
             </a>
         </div>
-        <div class="relative h-1/2 w-full flex-1 overflow-y-auto px-8">
-            <div class="min-h-full w-full overflow-x-auto">
-                <simple-table
-                    class="block w-full min-w-4xl text-sm"
-                    [data]="templates()"
-                    [empty_message]="
-                        'APP.CONCIERGE.EMAIL_TEMPLATES_EMPTY' | translate
-                    "
-                    [columns]="[
-                        { key: 'subject', name: 'FORM.TITLE' | translate },
-                        {
-                            key: 'category',
-                            name: 'COMMON.CATEGORY' | translate,
-                            show: !filters()?.category && false,
-                        },
-                        {
-                            key: 'trigger',
-                            name: 'COMMON.TRIGGER' | translate,
-                            content: trigger_template,
-                        },
-                        {
-                            key: 'zone_id',
-                            name: 'RESOURCE.BUILDING' | translate,
-                            content: bld_template,
-                        },
-                        {
-                            key: 'created_at',
-                            name: 'COMMON.CREATED_AT' | translate,
-                            size: '8rem',
-                            content: date_template,
-                        },
-                        {
-                            key: 'actions',
-                            name: ' ',
-                            size: '3.5rem',
-                            content: actions_template,
-                            sortable: false,
-                        },
-                    ]"
-                    [sortable]="true"
-                >
-                </simple-table>
-                <ng-template #date_template let-data="data">
-                    <div class="p-4 opacity-70">
-                        {{ data * 1000 | date: 'mediumDate' }}
-                    </div>
-                </ng-template>
-                <ng-template #bld_template let-data="data">
-                    <div class="p-4">
-                        {{ (data | building)?.display_name }}
-                        @if (!(data | building)) {
-                            <span class="opacity-70">
-                                {{ 'RESOURCE.BUILDING_EMPTY' | translate }}
+        <!-- The table fills the page and scrolls itself. Columns fold into
+             the row details until the rest fit, so it does not scroll sideways. -->
+        <div class="min-h-0 min-w-0 flex-1 px-8">
+            <simple-table
+                class="text-sm"
+                [fill]="true"
+                [data]="templates()"
+                [empty_message]="
+                    'APP.CONCIERGE.EMAIL_TEMPLATES_EMPTY' | translate
+                "
+                [columns]="[
+                    {
+                        key: 'subject',
+                        name: 'FORM.TITLE' | translate,
+                        size: 'minmax(12rem, 2fr)',
+                        sticky: 'start',
+                    },
+                    {
+                        key: 'category',
+                        name: 'COMMON.CATEGORY' | translate,
+                        size: 'minmax(8rem, 1fr)',
+                        priority: 4,
+                        show: !filters()?.category && false,
+                    },
+                    {
+                        key: 'trigger',
+                        name: 'COMMON.TRIGGER' | translate,
+                        content: trigger_template,
+                        size: 'minmax(12rem, 2fr)',
+                        priority: 1,
+                    },
+                    {
+                        key: 'zone_id',
+                        name: 'RESOURCE.BUILDING' | translate,
+                        content: bld_template,
+                        size: 'minmax(8rem, 1fr)',
+                        priority: 2,
+                    },
+                    {
+                        key: 'created_at',
+                        name: 'COMMON.CREATED_AT' | translate,
+                        content: date_template,
+                        size: '8rem',
+                        priority: 3,
+                    },
+                    {
+                        key: 'actions',
+                        name: ' ',
+                        content: actions_template,
+                        size: '3rem',
+                        sortable: false,
+                        sticky: 'end',
+                    },
+                ]"
+                [sortable]="true"
+            >
+            </simple-table>
+            <ng-template #date_template let-data="data">
+                <span class="min-w-0 truncate px-3 tabular-nums opacity-70">
+                    {{ data * 1000 | date: 'mediumDate' }}
+                </span>
+            </ng-template>
+            <ng-template #bld_template let-data="data">
+                @let building = data | building;
+                @if (building) {
+                    <span class="min-w-0 truncate px-3">
+                        {{ building.display_name || building.name }}
+                    </span>
+                } @else {
+                    <ng-container *ngTemplateOutlet="empty_template" />
+                }
+            </ng-template>
+            <!-- Trigger name, then its description in muted text on the same line -->
+            <ng-template #trigger_template let-data="data">
+                @if (data) {
+                    @let description = triggerDescription(data);
+                    <span
+                        class="flex min-w-0 items-baseline gap-2 px-3"
+                        [attr.title]="description || null"
+                    >
+                        <span class="truncate">{{ triggerName(data) }}</span>
+                        @if (description) {
+                            <span
+                                class="min-w-0 flex-1 truncate text-xs opacity-60"
+                            >
+                                {{ description }}
                             </span>
                         }
-                    </div>
-                </ng-template>
-                <ng-template #trigger_template let-data="data">
-                    <div class="px-4 py-2 text-sm leading-tight">
-                        {{ triggerName(data) }}
-                        @if (!data) {
-                            <span class="opacity-70">
-                                {{ 'COMMON.TRIGGER_EMPTY' | translate }}
-                            </span>
-                        }
-                        @if (triggerDescription(data)) {
-                            <div class="text-xs opacity-70">
-                                {{ triggerDescription(data) }}
-                            </div>
-                        }
-                    </div>
-                </ng-template>
-                <ng-template #actions_template let-row="row">
+                    </span>
+                } @else {
+                    <ng-container *ngTemplateOutlet="empty_template" />
+                }
+            </ng-template>
+            <!-- Matches the table's own empty cell -->
+            <ng-template #empty_template>
+                <span class="px-3 opacity-50">
+                    <span aria-hidden="true">&mdash;</span>
+                    <span class="sr-only">{{
+                        'COMMON.EMPTY' | translate
+                    }}</span>
+                </span>
+            </ng-template>
+            <ng-template #actions_template let-row="row">
+                <div row-actions>
                     <button
                         icon
                         default
                         ripple
+                        class="text-[0.8rem]"
                         [cdkMenuTriggerFor]="menu"
-                        class="mx-auto"
                         [attr.aria-label]="'COMMON.MORE_OPTIONS' | translate"
                     >
-                        <icon>more_vert</icon>
+                        <icon class="text-[1.5em]">more_vert</icon>
                     </button>
-                    <ng-template #menu
-                        ><div cdkMenu>
-                            <button cdkMenuItem (click)="sendTestEmail(row)">
-                                <div class="flex items-center space-x-2">
-                                    <icon class="text-2xl">send</icon>
-                                    <div>
-                                        {{
-                                            'APP.CONCIERGE.EMAIL_TEMPLATES_SEND_TEST'
-                                                | translate
-                                        }}
-                                    </div>
+                </div>
+                <ng-template #menu
+                    ><div cdkMenu>
+                        <button cdkMenuItem (click)="sendTestEmail(row)">
+                            <div class="flex items-center space-x-2">
+                                <icon class="text-2xl">send</icon>
+                                <div>
+                                    {{
+                                        'APP.CONCIERGE.EMAIL_TEMPLATES_SEND_TEST'
+                                            | translate
+                                    }}
                                 </div>
-                            </button>
-                            <a
-                                cdkMenuItem
-                                [routerLink]="[
-                                    '/email-templates',
-                                    'manage',
-                                    row.id,
-                                ]"
-                            >
-                                <div class="flex items-center space-x-2">
-                                    <icon class="text-2xl">edit</icon>
-                                    <div>
-                                        {{
-                                            'APP.CONCIERGE.EMAIL_TEMPLATES_EDIT'
-                                                | translate
-                                        }}
-                                    </div>
+                            </div>
+                        </button>
+                        <a
+                            cdkMenuItem
+                            [routerLink]="[
+                                '/email-templates',
+                                'manage',
+                                row.id,
+                            ]"
+                        >
+                            <div class="flex items-center space-x-2">
+                                <icon class="text-2xl">edit</icon>
+                                <div>
+                                    {{
+                                        'APP.CONCIERGE.EMAIL_TEMPLATES_EDIT'
+                                            | translate
+                                    }}
                                 </div>
-                            </a>
-                            <button cdkMenuItem (click)="removeTemplate(row)">
-                                <div class="flex items-center space-x-2">
-                                    <icon class="text-error text-2xl">
-                                        delete
-                                    </icon>
-                                    <div>
-                                        {{
-                                            'APP.CONCIERGE.EMAIL_TEMPLATES_REMOVE'
-                                                | translate
-                                        }}
-                                    </div>
+                            </div>
+                        </a>
+                        <button cdkMenuItem (click)="removeTemplate(row)">
+                            <div class="flex items-center space-x-2">
+                                <icon class="text-error text-2xl">
+                                    delete
+                                </icon>
+                                <div>
+                                    {{
+                                        'APP.CONCIERGE.EMAIL_TEMPLATES_REMOVE'
+                                            | translate
+                                    }}
                                 </div>
-                            </button>
-                        </div></ng-template
-                    >
-                </ng-template>
-            </div>
+                            </div>
+                        </button>
+                    </div></ng-template
+                >
+            </ng-template>
         </div>
     </div>`,
     styles: [``],

@@ -14,71 +14,84 @@ import { UrlManagementService } from './url-management.service';
 @Component({
     selector: 'short-url-list',
     template: `
-        <div class="absolute inset-0 overflow-auto px-8">
+        <!-- The table fills the page and scrolls itself. Columns fold into
+             the row details until the rest fit, so it does not scroll sideways. -->
+        <div class="absolute inset-0 px-8">
             <simple-table
-                class="block min-w-5xl text-sm"
+                class="pb-12 text-sm"
+                [fill]="true"
                 [data]="features()"
                 [empty_message]="'APP.CONCIERGE.URLS_EMPTY' | translate"
                 [columns]="[
-                    { key: 'name', name: 'FORM.NAME' | translate },
+                    {
+                        key: 'name',
+                        name: 'FORM.NAME' | translate,
+                        size: 'minmax(10rem, 1.5fr)',
+                        sticky: 'start',
+                    },
                     {
                         key: 'uri',
                         name: 'APP.CONCIERGE.URLS_URI' | translate,
                         content: url_template,
-                        size: '24rem',
+                        size: 'minmax(14rem, 2fr)',
+                        priority: 1,
                     },
                     {
                         key: 'user_name',
                         name: 'APP.CONCIERGE.URLS_USER_NAME' | translate,
+                        size: 'minmax(8rem, 1fr)',
+                        priority: 3,
                     },
                     {
                         key: 'description',
                         name: 'COMMON.DESCRIPTION' | translate,
-                        content: desc_template,
+                        size: 'minmax(10rem, 2fr)',
+                        priority: 2,
                     },
                     {
                         key: 'actions',
                         name: ' ',
                         content: action_template,
-                        size: '6rem',
+                        size: '5.5rem',
                         sortable: false,
+                        sticky: 'end',
                     },
                 ]"
                 [sortable]="true"
             ></simple-table>
-            <div class="h-12 w-full"></div>
         </div>
         <ng-template #url_template let-data="data">
-            <a
-                link
-                [href]="data"
-                class="w-full overflow-hidden p-4 text-xs wrap-break-word"
-            >
-                {{ data }}
-            </a>
-        </ng-template>
-        <ng-template #desc_template let-data="data">
-            <div class="p-4 text-xs">
-                {{ data }}
-                @if (!data) {
-                    <span class="opacity-70">
-                        {{ 'COMMON.NO_DESCRIPTION' | translate }}
-                    </span>
-                }
-            </div>
+            @if (data) {
+                <a
+                    link
+                    [href]="data"
+                    [title]="data"
+                    class="min-w-0 truncate px-3 font-mono text-xs"
+                >
+                    {{ data }}
+                </a>
+            } @else {
+                <span class="px-3 opacity-50">
+                    <span aria-hidden="true">&mdash;</span>
+                    <span class="sr-only">{{
+                        'COMMON.EMPTY' | translate
+                    }}</span>
+                </span>
+            }
         </ng-template>
         <ng-template #action_template let-row="row">
-            <div class="mx-auto flex gap-2 p-2">
+            <div row-actions>
                 <button
                     icon
                     default
                     ripple
+                    class="text-[0.8rem]"
                     customTooltip
                     [content]="qr_menu"
                     [attr.aria-label]="'COMMON.SHOW_QR_CODE' | translate"
                     (click)="loadQrCode(row)"
                 >
-                    <icon>qr_code</icon>
+                    <icon class="text-[1.5em]">qr_code</icon>
                 </button>
                 <ng-template #qr_menu>
                     <div class="bg-base-100 rounded-sm py-2 shadow-sm">
@@ -122,14 +135,14 @@ import { UrlManagementService } from './url-management.service';
                     </div>
                 </ng-template>
                 <button
-                    btn
                     icon
                     default
                     ripple
+                    class="text-[0.8rem]"
                     [cdkMenuTriggerFor]="menu"
                     [attr.aria-label]="'COMMON.MORE_OPTIONS' | translate"
                 >
-                    <icon>more_vert</icon>
+                    <icon class="text-[1.5em]">more_vert</icon>
                 </button>
                 <ng-template #menu
                     ><div cdkMenu>

@@ -168,10 +168,14 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                     ]"
                     [(selectedIndex)]="tab"
                 />
+                <!-- The specifications scroll here. The tables fill the panel
+                     and scroll themselves, so their headers stick. -->
                 <div role="tabpanel" class="h-px flex-1 overflow-auto">
                     @switch (tab()) {
                         @case (0) {
-                            <div class="mx-auto max-w-[768px] px-8 py-4">
+                            <div
+                                class="mx-auto flex h-full max-w-[768px] flex-col px-8 py-4"
+                            >
                                 <div
                                     class="mb-2 flex w-full items-center space-x-2"
                                 >
@@ -213,7 +217,8 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                                     </a>
                                 </div>
                                 <simple-table
-                                    class="block min-w-160 text-sm"
+                                    class="min-h-0 flex-1 text-sm"
+                                    [fill]="true"
                                     [data]="asset_list()"
                                     [columns]="[
                                         {
@@ -221,17 +226,24 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                                             name:
                                                 'APP.CONCIERGE.ASSETS_ITEM_ASSET_ID'
                                                 | translate,
+                                            size: 'minmax(10rem, 1.2fr)',
+                                            sticky: 'start',
+                                            truncate: 'middle',
                                         },
                                         {
                                             key: 'identifier',
                                             name:
                                                 'FORM.DISPLAY_NAME' | translate,
+                                            size: 'minmax(8rem, 1fr)',
+                                            priority: 1,
                                         },
                                         {
                                             key: 'serial_number',
                                             name:
                                                 'APP.CONCIERGE.ASSETS_ITEM_ASSET_SERIAL'
                                                 | translate,
+                                            size: 'minmax(8rem, 1fr)',
+                                            priority: 2,
                                         },
                                         {
                                             key: 'actions',
@@ -239,6 +251,7 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                                             content: action_template,
                                             size: '5.5rem',
                                             sortable: false,
+                                            sticky: 'end',
                                         },
                                     ]"
                                     [empty_message]="
@@ -248,13 +261,12 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                                     [sortable]="true"
                                 ></simple-table>
                                 <ng-template #action_template let-row="row">
-                                    <div
-                                        class="flex w-full items-center justify-end p-2"
-                                    >
+                                    <div row-actions>
                                         <a
                                             icon
                                             default
                                             ripple
+                                            class="text-[0.8rem]"
                                             [routerLink]="[
                                                 base_route,
                                                 'manage',
@@ -273,13 +285,16 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                                                     | translate
                                             "
                                         >
-                                            <icon>edit</icon>
+                                            <icon class="text-[1.5em]"
+                                                >edit</icon
+                                            >
                                         </a>
                                         <button
                                             icon
                                             default
                                             ripple
                                             error
+                                            class="text-[0.8rem]"
                                             (click)="removeAsset(row)"
                                             [appTooltip]="
                                                 'APP.CONCIERGE.ASSETS_ITEM_ASSET_REMOVE'
@@ -290,7 +305,9 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                                                     | translate
                                             "
                                         >
-                                            <icon>delete</icon>
+                                            <icon class="text-[1.5em]"
+                                                >delete</icon
+                                            >
                                         </button>
                                     </div>
                                 </ng-template>
@@ -327,7 +344,9 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                             </div>
                         }
                         @case (2) {
-                            <div class="mx-auto max-w-[768px] px-8 py-4">
+                            <div
+                                class="mx-auto flex h-full max-w-[768px] flex-col items-start px-8 py-4"
+                            >
                                 <a
                                     btn
                                     ripple
@@ -347,8 +366,9 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                                     }}
                                 </a>
                                 <simple-table
-                                    class="block min-w-160 text-sm"
+                                    class="min-h-0 w-full flex-1 text-sm"
                                     asset-purchases
+                                    [fill]="true"
                                     [data]="item()?.purchase_orders || []"
                                     [columns]="[
                                         {
@@ -356,12 +376,16 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                                             name:
                                                 'APP.CONCIERGE.ASSETS_PURCHASE_NUMBER'
                                                 | translate,
+                                            size: 'minmax(9rem, 1.2fr)',
+                                            sticky: 'start',
                                         },
                                         {
                                             key: 'invoice_number',
                                             name:
                                                 'APP.CONCIERGE.ASSETS_PURCHASE_INVOICE'
                                                 | translate,
+                                            size: 'minmax(8rem, 1fr)',
+                                            priority: 1,
                                         },
                                         {
                                             key: 'expected_service_start_date',
@@ -369,6 +393,8 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                                                 'APP.CONCIERGE.ASSETS_PURCHASE_START'
                                                 | translate,
                                             content: date_template,
+                                            size: '9rem',
+                                            priority: 3,
                                         },
                                         {
                                             key: 'expected_service_end_date',
@@ -376,6 +402,8 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                                                 'APP.CONCIERGE.ASSETS_PURCHASE_END'
                                                 | translate,
                                             content: date_template,
+                                            size: '9rem',
+                                            priority: 2,
                                         },
                                         {
                                             key: 'actions',
@@ -383,6 +411,7 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                                             content: po_action_template,
                                             size: '5.5rem',
                                             sortable: false,
+                                            sticky: 'end',
                                         },
                                     ]"
                                     [empty_message]="
@@ -392,13 +421,12 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                                     [sortable]="true"
                                 ></simple-table>
                                 <ng-template #po_action_template let-row="row">
-                                    <div
-                                        class="flex w-full items-center justify-end p-2"
-                                    >
+                                    <div row-actions>
                                         <a
                                             icon
                                             default
                                             ripple
+                                            class="text-[0.8rem]"
                                             [routerLink]="[
                                                 base_route,
                                                 'manage',
@@ -412,19 +440,24 @@ import { confirmAction, errorText } from '../ui/modal-actions';
                                                 'COMMON.EDIT' | translate
                                             "
                                         >
-                                            <icon class="text-lg">edit</icon>
+                                            <icon class="text-[1.5em]"
+                                                >edit</icon
+                                            >
                                         </a>
                                         <button
                                             icon
                                             default
                                             ripple
                                             error
+                                            class="text-[0.8rem]"
                                             (click)="removePurchaseOrder(row)"
                                             [attr.aria-label]="
                                                 'COMMON.DELETE' | translate
                                             "
                                         >
-                                            <icon class="text-lg">delete</icon>
+                                            <icon class="text-[1.5em]"
+                                                >delete</icon
+                                            >
                                         </button>
                                     </div>
                                 </ng-template>
@@ -442,14 +475,18 @@ import { confirmAction, errorText } from '../ui/modal-actions';
             </div>
         }
         <ng-template #date_template let-data="data">
-            <div class="p-4">
-                {{ data * 1000 | date: 'mediumDate' }}
-                @if (!data) {
-                    <span class="opacity-70">
-                        {{ 'COMMON.DATE_EMPTY' | translate }}
-                    </span>
-                }
-            </div>
+            @if (data) {
+                <span class="truncate px-3 tabular-nums">
+                    {{ data * 1000 | date: 'mediumDate' }}
+                </span>
+            } @else {
+                <span class="px-3 opacity-50">
+                    <span aria-hidden="true">&mdash;</span>
+                    <span class="sr-only">{{
+                        'COMMON.EMPTY' | translate
+                    }}</span>
+                </span>
+            }
         </ng-template>
         <ng-template #delete_tooltip>
             @if (!deleting()) {

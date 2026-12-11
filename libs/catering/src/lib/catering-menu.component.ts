@@ -41,39 +41,60 @@ import { CateringStateService } from './catering-state.service';
                 {{ 'CATERING.MENU_STOP_ALL' | translate }}
             </button>
         </div>
+        <!-- The table fills the rest of the height and scrolls itself.
+             Columns fold into the row details until the rest fit, so it does
+             not scroll sideways. -->
         <simple-table
-            class="block w-full min-w-lg text-sm"
+            class="min-h-0 flex-1 text-sm"
+            [fill]="true"
             [data]="menu()"
             [columns]="[
                 {
                     key: 'active',
                     name: ' ',
                     content: active_template,
-                    size: '3.5rem',
+                    size: '2.5rem',
                     sortable: false,
+                    sticky: 'start',
                 },
-                { key: 'name', name: 'FORM.NAME' | translate },
-                { key: 'category', name: 'COMMON.CATEGORY' | translate },
+                {
+                    key: 'name',
+                    name: 'FORM.NAME' | translate,
+                    size: 'minmax(12rem, 2fr)',
+                    sticky: 'start',
+                },
+                {
+                    key: 'category',
+                    name: 'COMMON.CATEGORY' | translate,
+                    size: 'minmax(8rem, 1fr)',
+                    priority: 1,
+                },
                 {
                     key: 'caterer',
                     name: 'CATERING.CATERER' | translate,
                     show: !filters()?.caterer && caterers().length > 1,
+                    size: 'minmax(8rem, 1fr)',
+                    priority: 3,
                 },
                 {
                     key: 'unit_price',
                     name: 'CATERING.ITEM_PRICE' | translate,
                     content: price_template,
-                    size: '6rem',
+                    size: '7rem',
+                    align: 'end',
+                    priority: 2,
                 },
                 {
                     key: 'actions',
                     name: ' ',
                     content: actions_template,
-                    size: '6.5rem',
+                    size: '3rem',
                     sortable: false,
+                    sticky: 'end',
                 },
             ]"
-            [show_children]="show_children()"
+            [(show_children)]="show_children"
+            [expand_children]="hasOptions"
             [child_template]="child_template"
             [sortable]="true"
             [empty_message]="'CATERING.ITEM_LIST_EMPTY' | translate"
@@ -90,23 +111,22 @@ import { CateringStateService } from './catering-state.service';
             />
         </ng-template>
         <ng-template #price_template let-data="data">
-            <div
-                class="bg-secondary text-secondary-content mx-auto flex items-center rounded-sm px-2 py-1 font-mono text-xs"
-            >
+            <span class="truncate px-3">
                 {{ data / 100 | currency: currency_code() }}
-            </div>
+            </span>
         </ng-template>
         <ng-template #actions_template let-row="row">
-            <div class="mx-auto flex items-center space-x-2 p-2">
+            <div row-actions>
                 <button
                     [attr.aria-label]="'COMMON.MORE_OPTIONS' | translate"
                     icon
                     ripple
+                    class="text-[0.8rem]"
                     [disabled]="!can_edit()"
                     [class.opacity-0]="!can_edit()"
                     [cdkMenuTriggerFor]="menu"
                 >
-                    <icon>more_vert</icon>
+                    <icon class="text-[1.5em]">more_vert</icon>
                 </button>
                 <ng-template #menu
                     ><div cdkMenu>
@@ -158,80 +178,54 @@ import { CateringStateService } from './catering-state.service';
                         </button>
                     </div></ng-template
                 >
-                <button
-                    [attr.aria-label]="
-                        (isExpanded(row.id)
-                            ? 'CATERING.ITEM_OPTION_HIDE'
-                            : 'CATERING.ITEM_OPTION_SHOW'
-                        ) | translate
-                    "
-                    icon
-                    ripple
-                    [disabled]="!row.options?.length"
-                    [appTooltip]="
-                        row.options?.length
-                            ? ((isExpanded(row.id)
-                                  ? 'CATERING.ITEM_OPTION_HIDE'
-                                  : 'CATERING.ITEM_OPTION_SHOW'
-                              ) | translate)
-                            : ''
-                    "
-                    (click)="toggleExpanded(row.id)"
-                >
-                    <icon>
-                        {{
-                            isExpanded(row.id)
-                                ? 'keyboard_arrow_down'
-                                : 'chevron_right'
-                        }}
-                    </icon>
-                </button>
             </div>
         </ng-template>
+        <!-- Options of an item, one per line. The left padding lines the
+             names up with the item name column. -->
         <ng-template #child_template let-row="row">
             @for (option of row.options; track option) {
                 <div
-                    class="border-base-200 relative flex items-center space-x-2 border-b border-solid p-2"
+                    class="border-base-200 flex min-h-8 items-center gap-1 border-b pr-1 pl-18 last:border-b-0"
                 >
-                    <div
-                        class="absolute inset-y-0 left-0 w-2 bg-black opacity-10"
-                    ></div>
-                    <div class="flex-1 pr-2 pl-4">
-                        <div class="text">{{ option.name }}</div>
-                        <div class="text-xs opacity-60">
+                    <div class="flex min-w-0 flex-1 items-baseline gap-2 px-3">
+                        <span class="truncate">{{ option.name }}</span>
+                        <span class="min-w-0 truncate text-xs opacity-60">
                             {{ option.group }}
-                        </div>
+                        </span>
                     </div>
                     @if (can_edit()) {
-                        <button
-                            [attr.aria-label]="
-                                'CATERING.ITEM_OPTION_EDIT' | translate
-                            "
-                            icon
-                            ripple
-                            [appTooltip]="
-                                'CATERING.ITEM_OPTION_EDIT' | translate
-                            "
-                            (click)="editOption(row, option)"
-                        >
-                            <icon>edit</icon>
-                        </button>
-                    }
-                    @if (can_edit()) {
-                        <button
-                            [attr.aria-label]="
-                                'CATERING.ITEM_OPTION_REMOVE' | translate
-                            "
-                            icon
-                            ripple
-                            class="mr-1!"
-                            [appTooltip]="
-                                'CATERING.ITEM_OPTION_REMOVE' | translate
-                            "
-                            (click)="removeOption(row, option)"
-                        >
-                            <icon class="text-error">delete</icon>
-                        </button>
+                        <div row-actions>
+                            <button
+                                [attr.aria-label]="
+                                    'CATERING.ITEM_OPTION_EDIT' | translate
+                                "
+                                icon
+                                ripple
+                                class="text-[0.8rem]"
+                                [appTooltip]="
+                                    'CATERING.ITEM_OPTION_EDIT' | translate
+                                "
+                                (click)="editOption(row, option)"
+                            >
+                                <icon class="text-[1.5em]">edit</icon>
+                            </button>
+                            <button
+                                [attr.aria-label]="
+                                    'CATERING.ITEM_OPTION_REMOVE' | translate
+                                "
+                                icon
+                                ripple
+                                class="text-[0.8rem]"
+                                [appTooltip]="
+                                    'CATERING.ITEM_OPTION_REMOVE' | translate
+                                "
+                                (click)="removeOption(row, option)"
+                            >
+                                <icon class="text-error text-[1.5em]"
+                                    >delete</icon
+                                >
+                            </button>
+                        </div>
                     }
                 </div>
             }
@@ -244,6 +238,7 @@ import { CateringStateService } from './catering-state.service';
                 flex-direction: column;
                 height: 90%;
                 width: 100%;
+                min-width: 0;
             }
         `,
     ],
@@ -265,7 +260,10 @@ export class CateringMenuComponent {
 
     public readonly currency_code = this._catering.currency;
 
+    /** Items that show their options, by item `id`. The table's row expander sets it. */
     public readonly show_children = signal<Record<string, boolean>>({});
+    /** Only items with options get a row expander */
+    public readonly hasOptions = (item: CateringItem) => !!item.options?.length;
     public readonly filters = this._orders.order_filters;
     private readonly _menu = this._catering.menu;
     /** Menu items that match the caterer and search filters */
@@ -316,14 +314,6 @@ export class CateringMenuComponent {
     public readonly caterers = computed(() =>
         unique(this._menu().map((i) => i.caterer)),
     );
-
-    public isExpanded(id: string) {
-        return !!this.show_children()[id];
-    }
-
-    public toggleExpanded(id: string) {
-        this.show_children.update((state) => ({ ...state, [id]: !state[id] }));
-    }
 
     public isEnabled(item: CateringItem) {
         return !item.hide_for_zones.includes(this._catering.zone);

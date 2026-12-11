@@ -50,29 +50,48 @@ import { SurveyService } from './survey.service';
                 <icon class="text-xl">add</icon>
             </a>
         </div>
-        <div class="flex h-1/2 w-full flex-1 overflow-auto px-8">
+        <!-- The table fills the page and scrolls itself. Columns fold into
+             the row details until the rest fit, so it does not scroll sideways. -->
+        <div class="min-h-0 min-w-0 flex-1 px-8">
             <simple-table
-                class="block w-full min-w-xl text-sm"
+                class="text-sm"
+                [fill]="true"
                 [data]="surveys()"
                 [columns]="[
-                    { key: 'title', name: 'FORM.TITLE' | translate },
+                    {
+                        key: 'title',
+                        name: 'FORM.TITLE' | translate,
+                        size: 'minmax(12rem, 2fr)',
+                        sticky: 'start',
+                    },
                     {
                         key: 'zone_id',
                         name: 'RESOURCE.LEVEL' | translate,
                         content: level_template,
+                        size: 'minmax(8rem, 1fr)',
+                        priority: 1,
                     },
                     {
                         key: 'trigger',
                         name: 'COMMON.TRIGGER' | translate,
                         content: trigger_template,
+                        size: 'minmax(8rem, 1fr)',
+                        priority: 2,
                     },
-                    { key: 'id', name: 'Link', show: false },
+                    {
+                        key: 'id',
+                        name: 'Link',
+                        size: '8rem',
+                        priority: 3,
+                        show: false,
+                    },
                     {
                         key: 'actions',
                         name: ' ',
                         content: action_template,
-                        size: '3.25rem',
+                        size: '3rem',
                         sortable: false,
+                        sticky: 'end',
                     },
                 ]"
                 [sortable]="true"
@@ -80,30 +99,42 @@ import { SurveyService } from './survey.service';
             ></simple-table>
         </div>
         <ng-template #level_template let-data="data">
-            <div class="p-4">
-                {{ (data | level)?.display_name || (data | level)?.name }}
-                @if (!(data | level)) {
-                    <span class="opacity-70">
-                        {{ 'COMMON.LEVEL_ALL' | translate }}
-                    </span>
-                }
-            </div>
+            @let level = data | level;
+            @if (level) {
+                <span class="min-w-0 truncate px-3">
+                    {{ level.display_name || level.name }}
+                </span>
+            } @else {
+                <span class="min-w-0 truncate px-3 opacity-60">
+                    {{ 'COMMON.LEVEL_ALL' | translate }}
+                </span>
+            }
         </ng-template>
         <ng-template #trigger_template let-data="data">
-            <div class="p-4 capitalize">
-                {{ data }}
-            </div>
+            @if (data) {
+                <span class="min-w-0 truncate px-3 capitalize">
+                    {{ data }}
+                </span>
+            } @else {
+                <span class="px-3 opacity-50">
+                    <span aria-hidden="true">&mdash;</span>
+                    <span class="sr-only">{{
+                        'COMMON.EMPTY' | translate
+                    }}</span>
+                </span>
+            }
         </ng-template>
         <ng-template #action_template let-row="row">
-            <div class="mx-auto flex items-center p-2">
+            <div row-actions>
                 <button
                     icon
                     default
                     ripple
+                    class="text-[0.8rem]"
                     [cdkMenuTriggerFor]="actionsMenu"
                     [attr.aria-label]="'COMMON.MORE_OPTIONS' | translate"
                 >
-                    <icon>more_vert</icon>
+                    <icon class="text-[1.5em]">more_vert</icon>
                 </button>
                 <ng-template #actionsMenu
                     ><div cdkMenu>

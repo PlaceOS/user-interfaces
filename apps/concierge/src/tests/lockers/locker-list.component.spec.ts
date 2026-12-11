@@ -1,6 +1,7 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 import { signal } from '@angular/core';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
+import { Locker, LockerBank } from '@placeos/bookings';
 import { IconComponent, SimpleTableComponent } from '@placeos/components';
 import { MockComponent, MockProvider } from 'ng-mocks';
 
@@ -41,14 +42,13 @@ describe('LockerListComponent', () => {
         });
     });
 
-    it('should toggle child visibility for a bank id', () => {
-        expect(spectator.component.show_children()['bank-1']).toBeFalsy();
+    it('should give only banks with lockers a row expander', () => {
+        const bank = (lockers: Locker[]) => ({ lockers }) as LockerBank;
 
-        spectator.component.toggleChildren('bank-1');
-        expect(spectator.component.show_children()['bank-1']).toBe(true);
-
-        spectator.component.toggleChildren('bank-1');
-        expect(spectator.component.show_children()['bank-1']).toBe(false);
+        expect(spectator.component.hasLockers(bank([]))).toBe(false);
+        expect(
+            spectator.component.hasLockers(bank([{ id: 'l1' } as Locker])),
+        ).toBe(true);
     });
 
     it('should copy the provided value to the clipboard', () => {

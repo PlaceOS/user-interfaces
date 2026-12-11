@@ -65,9 +65,10 @@ test.describe('Locker Management Page', () => {
             .locator('.cdk-dialog-container')
             .waitFor({ state: 'detached', timeout: 10000 });
 
+        // The table's row expander shows the lockers of a bank
         await page
             .getByRole('row', { name: new RegExp(bank_name) })
-            .getByRole('button', { name: 'Show lockers' })
+            .getByRole('button', { name: 'Show details' })
             .click();
         await expect(page.getByText(locker_name)).toBeVisible();
     });
