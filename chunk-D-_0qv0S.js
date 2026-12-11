@@ -1,0 +1,1 @@
+import{t as cp}from"./main-CQ5EDOP3.js";function n(){cp(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
