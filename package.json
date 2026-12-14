@@ -100,6 +100,7 @@
         "@capacitor/browser": "8.0.3",
         "@capacitor/cli": "8.5.3",
         "@capacitor/ios": "8.5.3",
+        "@capacitor/local-notifications": "8.3.1",
         "@capacitor/status-bar": "8.0.2",
         "@capawesome/capacitor-managed-configurations": "8.0.1",
         "@capgo/capacitor-intune": "8.1.2",

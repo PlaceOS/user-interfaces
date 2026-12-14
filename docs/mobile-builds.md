@@ -112,6 +112,7 @@ Artifacts uploaded by CI:
 
 - Native folders are generated from `tools/capacitor/apps.json`
 - An application that uses the camera sets `camera_usage` in `tools/capacitor/apps.json`. This text is the reason that iOS shows when it asks for the camera. The setting also adds the Android camera permission. Stagehand uses the camera to scan room QR codes
+- An application that shows alert notifications sets `notifications` to `true` in `tools/capacitor/apps.json`. This adds the `@capacitor/local-notifications` plugin to the native project, because the web view does not have the browser Notification API. `PushNotificationService` in `libs/common` uses the plugin when the native project has it. Notifications show only while the app runs. iOS stops the app soon after it goes to the background. Stagehand uses notifications for alerts
 - Stagehand live alerts need a user sign in (OAuth or Intune). The MQTT broker accepts only user tokens, so a native app that signs in with an API key from the managed configuration does not get live alerts. Alerts then shows that live alerts are not connected. Room control pages still sign in with the API key
 - The iOS `Info.plist` sets `ITSAppUsesNonExemptEncryption` to `false`. The apps use only the standard encryption of the OS (HTTPS), thus App Store Connect does not ask the export compliance question for each build. If an app adds its own encryption, change this setting
 - Native assets are generated from the app `favicon.svg`, rendered to a 1024px PNG in `.capacitor/<app>/resources/`

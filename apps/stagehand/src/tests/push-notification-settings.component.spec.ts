@@ -57,6 +57,16 @@ describe('PushNotificationSettingsComponent', () => {
         );
     });
 
+    it('should point to the device settings in the mobile app', () => {
+        push.native = true;
+        push.enabled.set(false);
+        push.permission.set('denied');
+        spectator.detectChanges();
+        expect(spectator.query('[content]')).toHaveText(
+            'enable them in your device settings',
+        );
+    });
+
     it('should offer an enable button while permission is not yet granted', () => {
         push.enabled.set(false);
         push.permission.set('default');
