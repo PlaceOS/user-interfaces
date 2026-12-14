@@ -1,5 +1,25 @@
 import { computed, type Signal } from '@angular/core';
-import { Booking, CalendarEvent, SettingsService, User } from '@placeos/common';
+import {
+    Booking,
+    CalendarEvent,
+    SettingsService,
+    User,
+    zonedDayStart,
+} from '@placeos/common';
+import { addDays, startOfDay } from 'date-fns';
+import { formatInTimeZone } from 'date-fns-tz';
+
+/** Last selectable instant on the booking calendar, including its final day. */
+export function meetingDateLimit(days: number, timezone = '') {
+    const next_day = timezone
+        ? zonedDayStart(
+              formatInTimeZone(Date.now(), timezone, 'yyyy-MM-dd'),
+              timezone,
+              days + 1,
+          )
+        : startOfDay(addDays(Date.now(), days + 1));
+    return next_day.valueOf() - 1;
+}
 
 /** Whether the current settings allow one event to use multiple spaces. */
 export function multipleSpacesEnabled(settings: SettingsService): boolean {

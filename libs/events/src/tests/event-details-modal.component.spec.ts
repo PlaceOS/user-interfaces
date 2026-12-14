@@ -92,6 +92,7 @@ describe('EventDetailsModalComponent', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         spectator = createComponent();
+        spectator.inject(DIALOG_DATA).allow_delete = true;
     });
 
     it('should show images', () => {
@@ -103,6 +104,19 @@ describe('EventDetailsModalComponent', () => {
         );
         spectator.detectChanges();
         expect('image-carousel').toExist();
+    });
+
+    it('blocks single and series cancellation when Concierge deletion is disabled', () => {
+        const data = spectator.inject(DIALOG_DATA);
+        data.allow_delete = false;
+        const event = new CalendarEvent({
+            date: Date.now() + 3600000,
+            duration: 60,
+        });
+        spectator.component.event.set(event);
+        expect(spectator.component.can_cancel).toBe(false);
+        spectator.component.remove(event, true);
+        expect(remove_fn).not.toHaveBeenCalled();
     });
 
     it('should not delete ended events', () => {

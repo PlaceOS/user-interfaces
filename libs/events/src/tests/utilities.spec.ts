@@ -9,6 +9,7 @@ import {
 } from '../lib/event-form';
 import { generateSystemsFormFields } from '../lib/space.utilities';
 import {
+    meetingDateLimit,
     multipleSpacesEnabled,
     newCalendarEventFromBooking,
     organiserTimezone,
@@ -19,6 +20,18 @@ describe('utilities', () => {
 
     beforeEach(() => {
         injector = TestBed.inject(Injector);
+    });
+
+    it('includes the repeated last hour of the final meeting day', () => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        try {
+            vi.setSystemTime(Date.parse('2026-04-03T14:00:00Z'));
+            expect(meetingDateLimit(1, 'America/Santiago')).toBe(
+                Date.parse('2026-04-05T03:59:59.999Z'),
+            );
+        } finally {
+            vi.useRealTimers();
+        }
     });
 
     describe('generateEventForm', () => {

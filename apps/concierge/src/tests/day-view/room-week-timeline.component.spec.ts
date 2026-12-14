@@ -10,7 +10,7 @@ import {
     User,
 } from '@placeos/common';
 import { UserPipe } from '@placeos/users';
-import { setHours, startOfDay, subWeeks } from 'date-fns';
+import { setHours, startOfDay } from 'date-fns';
 import { MockPipe, MockProvider } from 'ng-mocks';
 import { Subscription } from 'rxjs';
 
@@ -55,7 +55,6 @@ describe('RoomWeekBookingsTimelineComponent', () => {
                     options: signal({}),
                     newBooking: vi.fn(),
                     setDate: vi.fn(),
-                    removeBooking: vi.fn(),
                     poll: vi.fn(() => new Subscription()),
                     replace: vi.fn(),
                     viewEvent: vi.fn(),
@@ -81,17 +80,6 @@ describe('RoomWeekBookingsTimelineComponent', () => {
         date.set(startOfDay(Date.now()).valueOf());
         spectator = createComponent();
         spectator.detectChanges();
-    });
-
-    it('should remove bookings through the events state service', () => {
-        const state = spectator.inject(EventsStateService);
-        const event = new CalendarEvent({ id: 'evt-1' });
-
-        spectator.component.remove(event);
-
-        // Called on the service, so `this` inside removeBooking is the service.
-        expect(state.removeBooking).toHaveBeenCalledWith(event);
-        expect(vi.mocked(state.removeBooking).mock.contexts[0]).toBe(state);
     });
 
     it('should generate a full week of day columns', () => {
@@ -204,20 +192,10 @@ describe('RoomWeekBookingsTimelineComponent', () => {
         expect(spectator.component.typeColor('unknown')).toBe('#EEE');
     });
 
-    it('should report whether the selected date is in the current week', () => {
-        date.set(startOfDay(Date.now()).valueOf());
-        expect(spectator.component.this_week()).toBe(true);
-        date.set(subWeeks(Date.now(), 2).valueOf());
-        expect(spectator.component.this_week()).toBe(false);
-    });
-
     it('should open booking details through the events state service', () => {
         const state = spectator.inject(EventsStateService);
         const event = { id: 'e1' } as any;
         spectator.component.viewEvent(event);
-        expect(state.viewEvent).toHaveBeenCalledWith(
-            event,
-            expect.any(Function),
-        );
+        expect(state.viewEvent).toHaveBeenCalledWith(event);
     });
 });

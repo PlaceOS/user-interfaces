@@ -20,6 +20,44 @@ export function localToTimezone(
     return addMilliseconds(date, offset_diff).valueOf();
 }
 
+/** First instant of a calendar day, even when midnight is skipped or repeated. */
+export function zonedDayStart(day: string, timezone: string, offset_days = 0) {
+    return zonedHourStart(day, timezone, offset_days * 24);
+}
+
+/**
+ * Resolve a calendar date and clock hour without passing through the browser
+ * clock. Take the first occurrence of a repeated hour. If the requested time
+ * does not exist, start at the transition that skips it.
+ */
+export function zonedHourStart(day: string, timezone: string, hour: number) {
+    const minute = 60_000;
+    const wall = Date.parse(day) / minute + Math.round(hour * 60);
+    const offset = (time: number) =>
+        getTimezoneOffsetInMinutes(
+            timezone || LOCAL_TIMEZONE,
+            new Date(time * minute),
+        );
+    const before = offset(wall - 1440);
+    const after = offset(wall + 1440);
+    const first = wall - before;
+    if (before === after || offset(first) === before)
+        return new Date(first * minute);
+    const second = wall - after;
+    if (offset(second) === after) return new Date(second * minute);
+
+    // Neither offset maps back to the requested minute. The two candidates
+    // bracket a forward clock change. Find its first valid minute.
+    let low = second;
+    let high = first;
+    while (high - low > 1) {
+        const mid = Math.floor((low + high) / 2);
+        if (offset(mid) === before) low = mid;
+        else high = mid;
+    }
+    return new Date(high * minute);
+}
+
 export function startOfDayInTimezone(
     date: Date | number,
     tz: string = LOCAL_TIMEZONE,
@@ -62,7 +100,8 @@ export function getTimezoneOffsetInMinutes(timeZone, date = new Date()) {
     };
     let formatter: Intl.DateTimeFormat;
     try {
-        formatter = new Intl.DateTimeFormat([], options);
+        // The parser below expects the English GMT prefix and ASCII digits.
+        formatter = new Intl.DateTimeFormat('en-US', options);
     } catch (e) {
         if (e instanceof RangeError) {
             return getTimezoneOffset(timeZone, date) / 60 / 1000;

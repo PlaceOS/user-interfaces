@@ -38,8 +38,11 @@ import {
     UserListFieldComponent,
 } from '@placeos/form-fields';
 
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+import { DIALOG_DATA, Dialog, DialogRef } from '@angular/cdk/dialog';
+import { CdkScrollable } from '@angular/cdk/scrolling';
 import { MeetingFormDetailsComponent } from 'libs/events/src/lib/meeting-form-details.component';
+import { checkMeetingDate } from '../ui/building-time';
+import { confirmDiscard } from '../ui/unsaved-changes.guard';
 
 @Component({
     selector: 'event-book-modal',
@@ -52,9 +55,15 @@ import { MeetingFormDetailsComponent } from 'libs/events/src/lib/meeting-form-de
                 ) | translate
             "
             [loading]="loading() ? ('CALENDAR_EVENT.LOADING' | translate) : ''"
+            [confirm_text]="
+                (model().id
+                    ? 'COMMON.SAVE'
+                    : 'APP.WORKPLACE.COLLEAGUE_NEW_MEETING'
+                ) | translate
+            "
             (confirm)="save()"
         >
-            <form>
+            <form cdkScrollable>
                 <section class="p-2">
                     <h3 class="flex items-center space-x-2">
                         <div
@@ -90,11 +99,77 @@ import { MeetingFormDetailsComponent } from 'libs/events/src/lib/meeting-form-de
                     <div
                         class="contract-expand"
                         [class.contract-collapsed]="hide_block().details"
+                        [inert]="hide_block().details"
                     >
                         <meeting-form-details
                             class="mt-4"
                             [form]="form"
                         ></meeting-form-details>
+                    </div>
+                </section>
+                <section class="p-2">
+                    <h3 class="flex items-center space-x-2">
+                        <div
+                            class="bg-base-200 flex h-6 w-6 items-center justify-center rounded-full"
+                        >
+                            2
+                        </div>
+                        <div class="text-xl">
+                            {{ 'RESOURCE.ROOM' | translate }}
+                        </div>
+                        @if (
+                            hide_block().resources && model().resources?.length
+                        ) {
+                            <span class="truncate text-sm opacity-70">{{
+                                room_names()
+                            }}</span>
+                        }
+                        <div class="w-px flex-1"></div>
+                        <button
+                            type="button"
+                            icon
+                            name="toggle-spaces-meeting"
+                            ripple
+                            [attr.aria-label]="'RESOURCE.ROOM' | translate"
+                            [attr.aria-expanded]="!hide_block().resources"
+                            (click)="
+                                hide_block.update((b) => ({
+                                    ...b,
+                                    resources: !b.resources,
+                                }))
+                            "
+                        >
+                            <icon>{{
+                                hide_block().resources
+                                    ? 'expand_more'
+                                    : 'expand_less'
+                            }}</icon>
+                        </button>
+                    </h3>
+                    <div
+                        class="contract-expand flex flex-col items-center"
+                        [class.contract-collapsed]="hide_block().resources"
+                        [inert]="hide_block().resources"
+                    >
+                        @if (
+                            !strict_capacity_check &&
+                            total_capacity &&
+                            total_capacity <= model().attendees?.length
+                        ) {
+                            <div
+                                class="bg-warning text-warning-content mx-auto my-2 inline-flex rounded-sm p-2 text-xs shadow-sm"
+                            >
+                                {{
+                                    'CALENDAR_EVENT.CAPACITY_WARNING'
+                                        | translate
+                                }}
+                            </div>
+                        }
+                        <space-list-field
+                            class="w-full"
+                            [formField]="form.resources"
+                            [multiday]="allow_multiday"
+                        ></space-list-field>
                     </div>
                 </section>
                 @if (!hide_attendees) {
@@ -103,11 +178,19 @@ import { MeetingFormDetailsComponent } from 'libs/events/src/lib/meeting-form-de
                             <div
                                 class="bg-base-200 flex h-6 w-6 items-center justify-center rounded-full"
                             >
-                                2
+                                3
                             </div>
                             <div class="text-xl">
                                 {{ 'CALENDAR_EVENT.ATTENDEES' | translate }}
                             </div>
+                            @if (
+                                hide_block().attendees &&
+                                model().attendees?.length
+                            ) {
+                                <span class="truncate text-sm opacity-70">{{
+                                    model().attendees.length
+                                }}</span>
+                            }
                             <div class="w-px flex-1"></div>
                             <button
                                 type="button"
@@ -135,6 +218,7 @@ import { MeetingFormDetailsComponent } from 'libs/events/src/lib/meeting-form-de
                         <div
                             class="contract-expand"
                             [class.contract-collapsed]="hide_block().attendees"
+                            [inert]="hide_block().attendees"
                         >
                             <a-user-list-field
                                 class="mt-4"
@@ -159,63 +243,6 @@ import { MeetingFormDetailsComponent } from 'libs/events/src/lib/meeting-form-de
                         </div>
                     </section>
                 }
-                <section class="p-2">
-                    <h3 class="flex items-center space-x-2">
-                        <div
-                            class="bg-base-200 flex h-6 w-6 items-center justify-center rounded-full"
-                        >
-                            3
-                        </div>
-                        <div class="text-xl">
-                            {{ 'RESOURCE.ROOM' | translate }}
-                        </div>
-                        <div class="w-px flex-1"></div>
-                        <button
-                            type="button"
-                            icon
-                            name="toggle-spaces-meeting"
-                            ripple
-                            [attr.aria-label]="'RESOURCE.ROOM' | translate"
-                            [attr.aria-expanded]="!hide_block().resources"
-                            (click)="
-                                hide_block.update((b) => ({
-                                    ...b,
-                                    resources: !b.resources,
-                                }))
-                            "
-                        >
-                            <icon>{{
-                                hide_block().resources
-                                    ? 'expand_more'
-                                    : 'expand_less'
-                            }}</icon>
-                        </button>
-                    </h3>
-                    <div
-                        class="contract-expand flex flex-col items-center"
-                        [class.contract-collapsed]="hide_block().resources"
-                    >
-                        @if (
-                            !strict_capacity_check &&
-                            total_capacity &&
-                            total_capacity <= model().attendees?.length
-                        ) {
-                            <div
-                                class="bg-warning text-warning-content mx-auto my-2 inline-flex rounded-sm p-2 text-xs shadow-sm"
-                            >
-                                {{
-                                    'CALENDAR_EVENT.CAPACITY_WARNING'
-                                        | translate
-                                }}
-                            </div>
-                        }
-                        <space-list-field
-                            class="w-full"
-                            [formField]="form.resources"
-                            [multiday]="allow_multiday"
-                        ></space-list-field>
-                    </div>
-                </section>
                 @if (has_catering()) {
                     <section class="p-2">
                         <h3 class="flex items-center space-x-2">
@@ -227,6 +254,14 @@ import { MeetingFormDetailsComponent } from 'libs/events/src/lib/meeting-form-de
                             <div class="text-xl">
                                 {{ 'RESOURCE.CATERING' | translate }}
                             </div>
+                            @if (
+                                hide_block().catering &&
+                                model().catering?.length
+                            ) {
+                                <span class="truncate text-sm opacity-70">{{
+                                    model().catering.length
+                                }}</span>
+                            }
                             <div class="w-px flex-1"></div>
                             <button
                                 type="button"
@@ -254,6 +289,7 @@ import { MeetingFormDetailsComponent } from 'libs/events/src/lib/meeting-form-de
                         <div
                             class="contract-expand"
                             [class.contract-collapsed]="hide_block().catering"
+                            [inert]="hide_block().catering"
                         >
                             <catering-list-field
                                 [formField]="form.catering"
@@ -344,6 +380,13 @@ import { MeetingFormDetailsComponent } from 'libs/events/src/lib/meeting-form-de
                             <div class="text-xl">
                                 {{ 'RESOURCE.ASSETS' | translate }}
                             </div>
+                            @if (
+                                hide_block().assets && model().assets?.length
+                            ) {
+                                <span class="truncate text-sm opacity-70">{{
+                                    model().assets.length
+                                }}</span>
+                            }
                             <div class="w-px flex-1"></div>
                             <button
                                 type="button"
@@ -371,6 +414,7 @@ import { MeetingFormDetailsComponent } from 'libs/events/src/lib/meeting-form-de
                         <div
                             class="contract-expand"
                             [class.contract-collapsed]="hide_block().assets"
+                            [inert]="hide_block().assets"
                         >
                             <asset-list-field
                                 [options]="{
@@ -404,8 +448,32 @@ import { MeetingFormDetailsComponent } from 'libs/events/src/lib/meeting-form-de
                             <div class="text-xl">
                                 {{ 'FORM.NOTES' | translate }}
                             </div>
+                            <div class="flex-1"></div>
+                            <button
+                                type="button"
+                                icon
+                                ripple
+                                [attr.aria-label]="'FORM.NOTES' | translate"
+                                [attr.aria-expanded]="!hide_block().notes"
+                                (click)="
+                                    hide_block.update((b) => ({
+                                        ...b,
+                                        notes: !b.notes,
+                                    }))
+                                "
+                            >
+                                <icon>{{
+                                    hide_block().notes
+                                        ? 'expand_more'
+                                        : 'expand_less'
+                                }}</icon>
+                            </button>
                         </h3>
-                        <div class="flex w-full flex-col">
+                        <div
+                            class="flex w-full flex-col"
+                            [class.hidden]="hide_block().notes"
+                            [inert]="hide_block().notes"
+                        >
                             <label
                                 for="event-book-modal-notes"
                                 id="event-book-modal-notes-label"
@@ -426,9 +494,18 @@ import { MeetingFormDetailsComponent } from 'libs/events/src/lib/meeting-form-de
             </form>
         </fullscreen-modal-shell>
     `,
-    styles: [``],
+    styles: [
+        `
+            /* Let the form scroll between the shell header and its fixed actions. */
+            form {
+                max-height: calc(100dvh - 10.5rem);
+                overflow-y: auto;
+            }
+        `,
+    ],
     imports: [
         FullscreenModalShellComponent,
+        CdkScrollable,
         RichTextInputComponent,
         SpaceListFieldComponent,
         AssetListFieldComponent,
@@ -448,6 +525,10 @@ export class EventBookModalComponent implements OnInit {
     private _data = inject<{
         event: CalendarEvent;
     }>(DIALOG_DATA);
+    private readonly _dialog = inject(Dialog);
+    private _initial_body = '';
+    private _closing = false;
+    private _confirming = false;
     private _event_form = inject(EventFormService);
     private _settings = inject(SettingsService);
     private _catering = inject(CateringOrderStateService);
@@ -456,7 +537,11 @@ export class EventBookModalComponent implements OnInit {
 
     public readonly event = output<DialogEvent>();
     public readonly loading = signal(false);
-    public readonly hide_block = signal<Record<string, boolean>>({});
+    public readonly hide_block = signal<Record<string, boolean>>({
+        catering: !this._data.event?.extension_data?.catering?.length,
+        notes: !this._data.event?.body,
+        assets: !this._data.event?.extension_data?.assets?.length,
+    });
     public readonly code_filter = signal('');
     public readonly can_notify_new_attendees_only =
         this._event_form.can_notify_new_attendees_only;
@@ -507,6 +592,12 @@ export class EventBookModalComponent implements OnInit {
         return this._settings.get('app.events.strict_capacity_check');
     }
 
+    public readonly room_names = computed(() =>
+        this.model()
+            .resources.map((room) => room.display_name || room.name)
+            .join(', '),
+    );
+
     public get total_capacity() {
         return this.model().resources?.reduce((c, i) => c + i.capacity, 0) || 0;
     }
@@ -531,8 +622,57 @@ export class EventBookModalComponent implements OnInit {
         return count;
     }
 
+    /** CDK checks this for the close button, Escape and backdrop clicks. */
+    public canClose() {
+        if (this._closing) return true;
+        if (this.loading() || this._confirming) return false;
+        if (!this.hasUnsavedChanges()) return true;
+        void this.requestClose();
+        return false;
+    }
+
+    public hasUnsavedChanges() {
+        // The rich-text editor can mark an empty body dirty on initialisation.
+        const value = this.model();
+        const keys = Object.keys(value) as (keyof typeof value)[];
+        return (
+            this.notify_new_attendees_only() ||
+            keys.some((key) =>
+                key === 'body'
+                    ? value.body !== this._initial_body
+                    : this.form[key]?.().dirty(),
+            )
+        );
+    }
+
+    /** Wait for the decision before navigation can reset the shared form. */
+    public async requestClose() {
+        if (this.loading() || this._confirming) return false;
+        this._confirming = true;
+        try {
+            if (
+                this.hasUnsavedChanges() &&
+                !(await confirmDiscard(this._dialog))
+            )
+                return false;
+            this._close();
+            return true;
+        } catch (error) {
+            notifyError(error);
+            return false;
+        } finally {
+            this._confirming = false;
+        }
+    }
+
+    private _close() {
+        this._closing = true;
+        this._dialog_ref.close();
+    }
+
     public ngOnInit() {
         this._event_form.newForm(this._data.event);
+        this._initial_body = this.model().body;
     }
 
     /**
@@ -540,6 +680,13 @@ export class EventBookModalComponent implements OnInit {
      * The template calls this without a handler, so it must not reject.
      */
     public async save() {
+        const { id, date, date_end, timezone } = this.model();
+        // An end at midnight belongs to the preceding booking day.
+        const last_instant = Math.max(date, (date_end || date) - 1);
+        if (!id && !checkMeetingDate(last_instant, this._settings, timezone)) {
+            this.hide_block.update((blocks) => ({ ...blocks, details: false }));
+            return;
+        }
         this.loading.set(true);
         if (!this.model().host) {
             this.model.update((m) => ({
@@ -551,13 +698,14 @@ export class EventBookModalComponent implements OnInit {
         try {
             event = await this._event_form.postForm();
         } catch (e) {
+            this.hide_block.set({});
             notifyError(e);
             this.loading.set(false);
             return;
         }
         this.event.emit({ reason: 'done', metadata: event });
         notifySuccess(i18n('CALENDAR_EVENT.SUCCESS'));
-        this._dialog_ref.close();
+        this._close();
         this.loading.set(false);
     }
 }

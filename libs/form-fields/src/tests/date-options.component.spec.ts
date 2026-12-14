@@ -1,9 +1,17 @@
-import { convertToParamMap } from '@angular/router';
+import { Location } from '@angular/common';
+import { TestBed } from '@angular/core/testing';
+import {
+    ActivatedRoute,
+    convertToParamMap,
+    NavigationEnd,
+    provideRouter,
+    Router,
+} from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/vitest';
 import { MockProvider } from 'ng-mocks';
-import { defer, of } from 'rxjs';
+import { EMPTY, filter, firstValueFrom } from 'rxjs';
 
-import { ActivatedRoute, Router } from '@angular/router';
 import { DateOptionsComponent } from '../lib/date-options.component';
 
 describe('DateOptionsComponent', () => {
@@ -14,14 +22,23 @@ describe('DateOptionsComponent', () => {
         providers: [
             MockProvider(Router, {
                 navigate: vi.fn(),
+                events: EMPTY,
             }),
-            MockProvider(ActivatedRoute, {
-                queryParamMap: defer(() => of(convertToParamMap(query_params))),
-            }),
+            {
+                provide: ActivatedRoute,
+                useValue: {
+                    get snapshot() {
+                        return {
+                            queryParamMap: convertToParamMap(query_params),
+                        };
+                    },
+                },
+            },
         ],
     });
 
     beforeEach(() => {
+        vi.clearAllMocks();
         vi.useFakeTimers();
         vi.setSystemTime(new Date(2026, 3, 22, 12));
         query_params = {};
@@ -55,7 +72,10 @@ describe('DateOptionsComponent', () => {
         });
         spectator.detectChanges();
 
-        expect(spectator.query('.display')).toHaveText('Apr 20 - 26, 2026');
+        expect(spectator.query('.display')).toContainText('Apr 20 - 26, 2026');
+        expect(spectator.component.this_week()).toBe(true);
+        spectator.setInput('date', new Date(2026, 3, 19).valueOf());
+        expect(spectator.component.this_week()).toBe(false);
     });
 
     it.each([
@@ -105,32 +125,97 @@ describe('DateOptionsComponent', () => {
 
     it('should not emit again when the URL shows the day already set', () => {
         query_params = { date: '2026-04-22' };
-        spectator = createComponent();
+        spectator = createComponent({ detectChanges: false });
         const emitted = vi.fn();
         spectator.output('dateChange').subscribe(emitted);
-        vi.runOnlyPendingTimers();
+        spectator.detectChanges();
         expect(emitted).not.toHaveBeenCalled();
     });
 
-    it('should take a different day from the URL', () => {
+    it('applies an incoming date over a retained input without rewriting the URL', () => {
         query_params = { date: '2026-04-25' };
-        spectator = createComponent();
+        spectator = createComponent({ detectChanges: false });
+        spectator.fixture.componentRef.setInput(
+            'date',
+            new Date(2026, 3, 23).valueOf(),
+        );
         const emitted = vi.fn();
         spectator.output('dateChange').subscribe(emitted);
-        vi.runOnlyPendingTimers();
+        spectator.detectChanges();
+        expect(spectator.inject(Router).navigate).not.toHaveBeenCalled();
         expect(emitted).toHaveBeenCalledTimes(1);
         expect(new Date(emitted.mock.calls[0][0]).getDate()).toBe(25);
     });
 
     it('should ignore invalid date query params', () => {
         query_params = { date: 'invalid' };
-        spectator = createComponent();
+        spectator = createComponent({ detectChanges: false });
         const date = spectator.component.date();
         const emitted = vi.fn();
         spectator.output('dateChange').subscribe(emitted);
-        vi.runOnlyPendingTimers();
+        spectator.detectChanges();
 
         expect(emitted).not.toHaveBeenCalled();
         expect(spectator.component.date()).toBe(date);
     });
+});
+
+describe('date picker history', () => {
+    it.each([false, true])(
+        'restores the undated Map day after List → Map → Next → Back (reopen page: %s)',
+        async (reopen) => {
+            TestBed.configureTestingModule({
+                providers: [
+                    provideRouter([
+                        {
+                            path: 'parking/:view',
+                            component: DateOptionsComponent,
+                        },
+                        { path: 'visitors', children: [] },
+                    ]),
+                ],
+            });
+            const harness = await RouterTestingHarness.create();
+            const router = TestBed.inject(Router);
+            router.setUpLocationChangeListener();
+            const navigation = () =>
+                firstValueFrom(
+                    router.events.pipe(
+                        filter((event) => event instanceof NavigationEnd),
+                    ),
+                );
+            const picker = await harness.navigateByUrl(
+                '/parking/list',
+                DateOptionsComponent,
+            );
+            const original = picker.date();
+            expect(
+                await harness.navigateByUrl(
+                    '/parking/map',
+                    DateOptionsComponent,
+                ),
+            ).toBe(picker);
+
+            const next = navigation();
+            picker.nextDay();
+            await next;
+            expect(picker.date()).not.toBe(original);
+
+            const back = async () => {
+                const done = navigation();
+                TestBed.inject(Location).back();
+                await done;
+                harness.detectChanges();
+            };
+            if (reopen) {
+                await harness.navigateByUrl('/visitors');
+                await back();
+            }
+            await back();
+            expect(router.url).toBe('/parking/map');
+            const current =
+                harness.routeDebugElement.injector.get(DateOptionsComponent);
+            expect(current.date()).toBe(original);
+        },
+    );
 });

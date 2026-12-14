@@ -18,14 +18,7 @@ import {
     SettingsService,
     User,
 } from '@placeos/common';
-import {
-    addDays,
-    addMinutes,
-    differenceInMinutes,
-    endOfDay,
-    format,
-    startOfDay,
-} from 'date-fns';
+import { addMinutes, differenceInMinutes, format, startOfDay } from 'date-fns';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { SettingsToggleComponent } from 'libs/components/src/lib/settings-toggle.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
@@ -41,7 +34,11 @@ import { OptionComponent } from 'libs/components/src/lib/controls/option.compone
 import { SelectComponent } from 'libs/components/src/lib/controls/select.component';
 import { queryCalendarPermission } from './calendar.fn';
 import { EventFormService } from './event-form.service';
-import { multipleSpacesSignal, organiserTimezone } from './utilities';
+import {
+    meetingDateLimit,
+    multipleSpacesSignal,
+    organiserTimezone,
+} from './utilities';
 
 const ALLOWED_CALENDAR_ROLES = [
     'write',
@@ -159,7 +156,8 @@ const ALLOWED_CALENDAR_ROLES = [
                                     model.update((m) => ({
                                         ...m,
                                         date: $event,
-                                    }))
+                                    }));
+                                    form().date().markAsDirty()
                                 "
                                 [ngModelOptions]="{ standalone: true }"
                                 [disabled]="form().date().disabled()"
@@ -182,7 +180,8 @@ const ALLOWED_CALENDAR_ROLES = [
                                         model.update((m) => ({
                                             ...m,
                                             date_end: $event,
-                                        }))
+                                        }));
+                                        form().date_end().markAsDirty()
                                     "
                                     [ngModelOptions]="{ standalone: true }"
                                     [from]="model()?.date + 30 * 60 * 1000"
@@ -320,7 +319,8 @@ const ALLOWED_CALENDAR_ROLES = [
                                 meeting_provider: $event
                                     ? 'teamsForBusiness'
                                     : null,
-                            }))
+                            }));
+                            form().meeting_provider().markAsDirty()
                         "
                         [ngModelOptions]="{ standalone: true }"
                     >
@@ -583,7 +583,7 @@ export class MeetingFormDetailsComponent extends AsyncHandler {
     }
 
     public readonly end_date = computed(() =>
-        endOfDay(addDays(Date.now(), this._allowed_future_days())).valueOf(),
+        meetingDateLimit(this._allowed_future_days(), this.timezone()),
     );
     public readonly use_24hr = this._use_24hr;
     public readonly allowed_future_days = this._allowed_future_days;

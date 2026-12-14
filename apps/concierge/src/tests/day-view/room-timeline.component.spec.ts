@@ -6,9 +6,8 @@ import {
 import { OrganisationService, SettingsService } from '@placeos/common';
 import { setHours, startOfDay, subDays } from 'date-fns';
 import { MockProvider } from 'ng-mocks';
-import { Subject, Subscription } from 'rxjs';
+import { Subscription } from 'rxjs';
 
-import { Dialog } from '@angular/cdk/dialog';
 import { EventsStateService } from '../../app/day-view/events-state.service';
 import { RoomBookingsTimelineComponent } from '../../app/day-view/room-timeline.component';
 
@@ -18,7 +17,6 @@ describe('RoomBookingsTimelineComponent', () => {
     const spaces = signal<unknown[]>([]);
     const date = signal<number>(startOfDay(Date.now()).valueOf());
     const settings_values: Record<string, any> = {};
-    let dialog_open: any;
 
     const createComponent = createRoutingFactory({
         component: RoomBookingsTimelineComponent,
@@ -59,16 +57,7 @@ describe('RoomBookingsTimelineComponent', () => {
         filtered.set([]);
         spaces.set([]);
         date.set(startOfDay(Date.now()).valueOf());
-        dialog_open = vi.fn(() => ({
-            componentInstance: {
-                hide_edit: signal(false),
-                action: new Subject(),
-            },
-            closed: new Subject(),
-        }));
-        spectator = createComponent({
-            providers: [MockProvider(Dialog, { open: dialog_open })],
-        });
+        spectator = createComponent();
         spectator.detectChanges();
     });
 
@@ -126,6 +115,8 @@ describe('RoomBookingsTimelineComponent', () => {
     it('should derive the block range from the configured window', () => {
         settings_values['app.events.block_start'] = 9;
         settings_values['app.events.block_end'] = 17;
+        // The settings mock does not emit changes. Load a day with these hours.
+        date.set(new Date(2030, 0, 15).valueOf());
         expect(spectator.component.block_start).toBe(9);
         expect(spectator.component.block_end).toBe(17);
         expect(spectator.component.block_range).toBe(8);
@@ -140,9 +131,17 @@ describe('RoomBookingsTimelineComponent', () => {
 
     it('should format hours based on the 24 hour setting', () => {
         settings_values['app.use_24_hour_time'] = true;
-        expect(spectator.component.formatHour(9)).toBe('09:00');
+        expect(
+            spectator.component.formatHour(
+                setHours(startOfDay(Date.now()), 9).valueOf(),
+            ),
+        ).toBe('09:00');
         settings_values['app.use_24_hour_time'] = false;
-        expect(spectator.component.formatHour(9)).toBe('9 AM');
+        expect(
+            spectator.component.formatHour(
+                setHours(startOfDay(Date.now()), 9).valueOf(),
+            ),
+        ).toBe('9 AM');
     });
 
     it('should reflect whether the selected date is today', () => {
@@ -156,9 +155,6 @@ describe('RoomBookingsTimelineComponent', () => {
         const state = spectator.inject(EventsStateService);
         const event = { id: 'e1' } as any;
         spectator.component.viewEvent(event, 'sp1');
-        expect(state.viewEvent).toHaveBeenCalledWith(
-            event,
-            expect.any(Function),
-        );
+        expect(state.viewEvent).toHaveBeenCalledWith(event, 'sp1');
     });
 });

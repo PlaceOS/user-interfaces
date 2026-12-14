@@ -47,7 +47,12 @@ import {
 
 import { Dialog } from '@angular/cdk/dialog';
 import { openConfirmModal } from '@placeos/components';
-import { buildingDayEnd, buildingDayStart } from '../ui/building-time';
+import {
+    bookingStart,
+    buildingDayEnd,
+    buildingDayStart,
+    checkMeetingDate,
+} from '../ui/building-time';
 import { EventBookModalComponent } from './event-book-modal.component';
 
 export type BookingType =
@@ -248,25 +253,19 @@ export class EventsStateService extends AsyncHandler {
         },
     );
 
-    private readonly _load_error = signal(false);
-    /** Whether the latest load of bookings from the API failed */
-    public readonly load_error = this._load_error.asReadonly();
-    /** Calendars that the API could not read in the latest load */
-    private readonly _failed_calendars = signal<string[]>([]);
-
-    /** Bookings fetched from the API for spaces without a booking driver */
+    /** Keep the load status with its bookings so switching rooms clears both. */
     private readonly _api_events = resource({
         params: () => this._api_events_params_debounced.value(),
-        defaultValue: [] as CalendarEvent[],
+        defaultValue: null,
         loader: async ({ params, abortSignal }) => {
-            if (!params) return [];
+            if (!params) return null;
             const { period, date, spaces } = params;
             const zones = this._active_zone_ids(params.zones);
-            if (!period || !zones.length) return [];
+            if (!period || !zones.length) return null;
             const spaces_without_driver = spaces.filter(
                 (space) => !space.room_booking_url,
             );
-            if (!spaces_without_driver.length) return [];
+            if (!spaces_without_driver.length) return null;
             const { start, end } = periodFor(
                 period,
                 date,
@@ -286,28 +285,32 @@ export class EventsStateService extends AsyncHandler {
                 failed = true;
                 return { events: [], failed_calendars: [] };
             });
-            // A newer load replaced this one, so keep its error state
-            if (abortSignal.aborted) return [];
-            this._load_error.set(failed);
-            this._failed_calendars.set(failed_calendars);
-            return events.filter((event) =>
-                event.resources?.some((resource) =>
-                    spaces_without_driver.some(
-                        (space) =>
-                            space.id === resource.id ||
-                            space.email === resource.email,
+            return {
+                failed,
+                failed_calendars,
+                events: events.filter((event) =>
+                    event.resources?.some((resource) =>
+                        spaces_without_driver.some(
+                            (space) =>
+                                space.id === resource.id ||
+                                space.email === resource.email,
+                        ),
                     ),
                 ),
-            );
+            };
         },
     });
+
+    public readonly load_error = computed(
+        () => !!this._api_events.value()?.failed,
+    );
 
     /**
      * Shown rooms whose bookings did not load from the API.
      * Ignores other calendars in the zones, such as group event calendars.
      */
     public readonly failed_spaces: Signal<Space[]> = computed(() => {
-        const failed = this._failed_calendars();
+        const failed = this._api_events.value()?.failed_calendars ?? [];
         if (!failed.length) return [];
         return this.spaces().filter(
             (space) =>
@@ -318,7 +321,7 @@ export class EventsStateService extends AsyncHandler {
 
     /** Combined list of bookings from the API and booking drivers */
     public readonly event_list: Signal<CalendarEvent[]> = computed(() => {
-        const api = this._api_events.value() || [];
+        const api = this._api_events.value()?.events ?? [];
         const driver = flatten<CalendarEvent>(
             Object.values(this._driver_events()),
         );
@@ -512,7 +515,7 @@ export class EventsStateService extends AsyncHandler {
     /** Load the bookings from the API again */
     public reload() {
         this._manual_reload.set(true);
-        this._api_events.reload();
+        if (!this._api_events.reload()) this._poll.set(Date.now());
     }
 
     public stopPolling() {
@@ -521,8 +524,23 @@ export class EventsStateService extends AsyncHandler {
     }
 
     public async newBooking(event?: CalendarEvent) {
+        if (!event) {
+            const timezone = this.timezone;
+            const date = bookingStart(
+                this.date(),
+                'events',
+                this._settings,
+                timezone,
+            );
+            if (!checkMeetingDate(date, this._settings, timezone)) return;
+            event = new CalendarEvent({ timezone, date });
+        }
         const ref = this._dialog.open(EventBookModalComponent, {
             data: { event },
+            closeOnNavigation: false,
+            closePredicate: (_result, _config, component) =>
+                !(component instanceof EventBookModalComponent) ||
+                component.canClose(),
         });
         const details = await Promise.race([
             new Promise<DialogEvent>((resolve) => {
@@ -541,20 +559,16 @@ export class EventsStateService extends AsyncHandler {
         this.replace(details.metadata);
     }
 
-    /**
-     * Open the details modal for a booking. `remove` runs when the user
-     * removes the booking from the modal. Ignores system events.
-     */
-    public viewEvent(
-        event: CalendarEvent,
-        remove: (event: CalendarEvent) => unknown,
-    ) {
+    /** Keep the room selected on the timeline for single and series actions. */
+    public viewEvent(event: CalendarEvent, space_id?: string) {
         if (event.is_system_event) return;
         const ref = this._dialog.open(EventDetailsModalComponent, {
             data: {
                 event,
                 edit_fn: (e: CalendarEvent) => this.newBooking(e),
-                remove_fn: (e: CalendarEvent) => remove(e),
+                allow_delete: !!this._settings.get('app.events.allow_deleting'),
+                remove_fn: (e: CalendarEvent, series = false) =>
+                    this.removeBooking(e, series, space_id),
             },
         });
         ref.componentInstance.hide_edit.set(
@@ -576,9 +590,21 @@ export class EventsStateService extends AsyncHandler {
         );
     }
 
-    public async removeBooking(event: CalendarEvent, series = false) {
+    public async removeBooking(
+        event: CalendarEvent,
+        series = false,
+        space_id?: string,
+    ) {
         const time = `${format(event.date, 'dd MMM yyyy ' + this.time_format)}`;
-        const resource_name = event.space?.display_name || event.location;
+        const space = space_id
+            ? (this.spaces().find((room) => room.id === space_id) ??
+              event.resources?.find((room) => room.id === space_id))
+            : undefined;
+        const resource_name =
+            space?.display_name ||
+            space?.name ||
+            event.space?.display_name ||
+            event.location;
         const details = await openConfirmModal(
             {
                 title: i18n(
@@ -604,7 +630,7 @@ export class EventsStateService extends AsyncHandler {
             series ? event.recurring_event_id || event.id : event.id,
             {
                 calendar: event.calendar || event.mailbox || event.host,
-                system_id: event.system?.id,
+                system_id: space_id || event.system?.id,
             },
         ).catch((e) => {
             this.restore(event);
@@ -612,6 +638,7 @@ export class EventsStateService extends AsyncHandler {
             details.close();
             throw e;
         });
+        if (series) this.reload();
         notifySuccess(i18n('BOOKINGS.REMOVE_SUCCESS'));
         this._dialog.closeAll();
         return true;

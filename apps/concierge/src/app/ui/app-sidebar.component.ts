@@ -72,7 +72,25 @@ const ADMIN_GROUPS = ['placeos_admin', 'placeos_support'];
  * Collapsed state of each group, by group ID. Each page makes its own
  * sidebar, so all sidebars share this state to keep it between pages.
  */
-const collapsed_groups = signal<Record<string, boolean>>({});
+const GROUPS_KEY = 'PLACEOS.concierge.sidebar_groups';
+const collapsed_groups = signal(readCollapsedGroups());
+
+function readCollapsedGroups(): Record<string, boolean> {
+    const groups: Record<string, boolean> = { facilities: true, devices: true };
+    try {
+        const saved: unknown = JSON.parse(
+            localStorage.getItem(GROUPS_KEY) || '{}',
+        );
+        if (saved && typeof saved === 'object') {
+            for (const [id, collapsed] of Object.entries(saved)) {
+                if (typeof collapsed === 'boolean') groups[id] = collapsed;
+            }
+        }
+    } catch {
+        /* Keep the defaults if storage is unavailable or invalid. */
+    }
+    return groups;
+}
 
 const RAIL_KEY = 'PLACEOS.concierge.sidebar_rail';
 
@@ -409,7 +427,7 @@ const SIDEBAR_GROUPS: readonly SidebarGroup[] = [
                     <button
                         ripple
                         class="hover:bg-base-200 flex w-full items-center rounded-r-full py-1 pr-1 pl-3 text-xs font-medium uppercase opacity-70 not-first:mt-3"
-                        [attr.aria-expanded]="!collapsed()[group.id]"
+                        [attr.aria-expanded]="!isCollapsed(group.id)"
                         [attr.aria-controls]="'nav-group-' + group.id"
                         (click)="toggleGroup(group.id)"
                     >
@@ -421,7 +439,7 @@ const SIDEBAR_GROUPS: readonly SidebarGroup[] = [
                         </div>
                         <icon
                             class="text-xl transition-transform"
-                            [class.-rotate-90]="collapsed()[group.id]"
+                            [class.-rotate-90]="isCollapsed(group.id)"
                             aria-hidden="true"
                         >
                             arrow_drop_down
@@ -433,20 +451,23 @@ const SIDEBAR_GROUPS: readonly SidebarGroup[] = [
                     class="contract-expand w-full"
                     [id]="'nav-group-' + group.id"
                     [class.contract-collapsed]="
-                        !rail() && collapsed()[group.id]
+                        !rail() && isCollapsed(group.id)
                     "
-                    [inert]="!rail() && collapsed()[group.id]"
+                    [inert]="!rail() && isCollapsed(group.id)"
                 >
                     @for (link of group.children; track link.id) {
                         <a
                             ripple
-                            class="hover:bg-base-200 my-0.5 flex w-full items-center gap-2 py-1 text-sm"
+                            class="my-0.5 flex w-full items-center gap-2 py-1 text-sm"
                             [class.rounded-r-full]="!rail()"
                             [class.pr-2]="!rail()"
                             [class.pl-3]="!rail()"
                             [class.justify-center]="rail()"
                             [routerLink]="link.route"
                             routerLinkActive="active"
+                            (isActiveChange)="
+                                $event && revealed_group.set(group.id)
+                            "
                             ariaCurrentWhenActive="page"
                             [routerLinkActiveOptions]="{
                                 paths: link.exact ? 'exact' : 'subset',
@@ -557,9 +578,8 @@ const SIDEBAR_GROUPS: readonly SidebarGroup[] = [
                 color: var(--secondary-content);
             }
 
-            a.active:hover {
-                color: var(--base-content);
-                opacity: 0.75;
+            a:not(.active):hover {
+                background-color: var(--base-200);
             }
         `,
     ],
@@ -652,8 +672,22 @@ export class ApplicationSidebarComponent
         }
     }
 
+    /** Direct links reveal their section without changing saved preferences. */
+    public readonly revealed_group = signal('');
+
+    public isCollapsed(id: string) {
+        return this.revealed_group() !== id && !!this.collapsed()[id];
+    }
+
     public toggleGroup(id: string) {
-        this.collapsed.update((state) => ({ ...state, [id]: !state[id] }));
+        const collapsed = !this.isCollapsed(id);
+        if (this.revealed_group() === id) this.revealed_group.set('');
+        this.collapsed.update((state) => ({ ...state, [id]: collapsed }));
+        try {
+            localStorage.setItem(GROUPS_KEY, JSON.stringify(this.collapsed()));
+        } catch {
+            /* Keep the choice for this session. */
+        }
     }
 
     /** Whether one of the features of the link is on for the current user */

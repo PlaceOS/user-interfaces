@@ -286,6 +286,22 @@ describe('ParkingStateService', () => {
         vi.useRealTimers();
     });
 
+    it('finds the assigned bay ID before and after its identifier loads', () => {
+        const booking = new Booking({
+            asset_id: 'bay-P1-603',
+            asset_name: 'North',
+        });
+        const lookup = vi
+            .spyOn(spectator.service, 'bayNumber')
+            .mockReturnValue('');
+        const search = (term: string) =>
+            spectator.service.filterEventSearch([booking], term);
+        expect(search('p1-603')).toEqual([booking]);
+        lookup.mockReturnValue('Blue 7');
+        expect(search('p1-603')).toEqual([booking]);
+        expect(search('blue 7')).toEqual([booking]);
+    });
+
     it('should search bookings by building and level in the region scope', () => {
         const settings = vi.mocked(spectator.inject(SettingsService).signal);
         const calls = settings.mock.calls as unknown[][];

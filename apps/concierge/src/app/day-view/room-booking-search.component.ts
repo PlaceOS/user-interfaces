@@ -1,57 +1,56 @@
 import { CommonModule } from '@angular/common';
 import {
+    afterRenderEffect,
     Component,
     computed,
     ElementRef,
     inject,
+    input,
     OnInit,
     output,
     signal,
     viewChild,
+    viewChildren,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { CalendarEvent, i18n, SettingsService } from '@placeos/common';
 import {
-    AsyncHandler,
-    CalendarEvent,
-    i18n,
-    SettingsService,
-} from '@placeos/common';
-import { IconComponent, TranslatePipe } from '@placeos/components';
+    FormFieldComponent,
+    IconComponent,
+    TranslatePipe,
+} from '@placeos/components';
 import { UserPipe } from '@placeos/users';
 import { EventsStateService } from './events-state.service';
 
 @Component({
     selector: 'room-booking-search',
     template: `
-        <div class="relative">
-            <button
-                icon
-                ripple
-                data-shortcut="search"
-                [attr.aria-label]="'COMMON.SEARCH' | translate"
-                (click)="showSearch()"
-            >
-                <icon>search</icon>
-            </button>
-            <input
-                #input_el
-                [class.opacity-0]="!show()"
-                [class.pointer-events-none]="!show()"
-                class="border-base-300 bg-base-100 absolute top-1/2 right-0 w-[20rem] -translate-y-1/2 rounded-full border py-3 pr-4 pl-10 shadow-sm"
-                [(ngModel)]="search"
-                (blur)="hideSearch()"
-                [placeholder]="'APP.CONCIERGE.ROOMS_SEARCH' | translate"
-            />
-            @if (show()) {
-                <icon
-                    class="absolute top-1/2 right-70 -translate-y-1/2 text-2xl"
-                >
-                    search
-                </icon>
-            }
+        <div
+            class="relative z-40"
+            (focusout)="leaveSearch($event)"
+            (keydown.escape)="dismiss($event)"
+            (keydown.arrowdown)="move($event, 1)"
+            (keydown.arrowup)="move($event, -1)"
+        >
+            <app-form-field class="no-subscript">
+                <input
+                    #input_el
+                    data-shortcut="search"
+                    [(ngModel)]="search"
+                    (focus)="showSearch(); focused_booking = null"
+                    (click)="showSearch()"
+                    (input)="show.set(true)"
+                    (keydown.enter)="selectFirst($event)"
+                    [attr.aria-label]="
+                        'APP.CONCIERGE.ROOM_BOOKINGS' | translate
+                    "
+                    [placeholder]="'COMMON.SEARCH' | translate"
+                />
+                <icon class="text-xl" suffix>search</icon>
+            </app-form-field>
             @if (show()) {
                 <div
-                    class="border-base-300 bg-base-100 absolute top-full right-4 max-h-[65vh] w-[18rem] translate-y-2 overflow-auto rounded-sm border shadow-sm"
+                    class="border-base-300 bg-base-100 absolute top-full right-0 max-h-[65vh] w-[26rem] translate-y-2 overflow-auto rounded-sm border shadow-sm"
                     animate.enter="motion-drop-in"
                 >
                     <div class="bg-base-100 sticky top-0 z-10 rounded-sm p-4">
@@ -70,20 +69,34 @@ import { EventsStateService } from './events-state.service';
                         <div
                             class="flex items-center justify-center p-4 text-center text-sm opacity-70"
                         >
-                            {{
-                                (events().length
-                                    ? 'APP.CONCIERGE.ROOMS_SEARCH_EMPTY'
-                                    : 'APP.CONCIERGE.ROOMS_EMPTY'
-                                ) | translate
-                            }}
+                            @if (loading()) {
+                                {{ 'COMMON.LOADING' | translate }}
+                            } @else if (load_error()) {
+                                {{ 'COMMON.LOAD_ERROR' | translate }}
+                            } @else if (failed_rooms()) {
+                                {{
+                                    'APP.CONCIERGE.BOOKINGS_CALENDAR_ERROR'
+                                        | translate: { names: failed_rooms() }
+                                }}
+                            } @else {
+                                {{
+                                    (events().length
+                                        ? 'APP.CONCIERGE.ROOMS_SEARCH_EMPTY'
+                                        : 'APP.CONCIERGE.ROOMS_EMPTY'
+                                    ) | translate
+                                }}
+                            }
                         </div>
                     }
                     <div class="-mt-2 px-2 pb-2">
-                        @for (event of filtered(); track event) {
+                        @for (event of filtered(); track bookingKey(event)) {
                             <button
                                 ripple
                                 class="hover:bg-base-200 relative z-0 flex w-full items-center space-x-2 rounded-sm p-2 text-left"
-                                (click)="selected.emit(event)"
+                                #result
+                                [attr.data-booking]="bookingKey(event)"
+                                (focus)="focused_booking = result"
+                                (click)="select(event)"
                             >
                                 <div
                                     class="h-10 w-1 rounded-full"
@@ -140,13 +153,14 @@ import { EventsStateService } from './events-state.service';
     styles: [``],
     imports: [
         CommonModule,
+        FormFieldComponent,
         UserPipe,
         FormsModule,
         IconComponent,
         TranslatePipe,
     ],
 })
-export class RoomBookingSearchComponent extends AsyncHandler implements OnInit {
+export class RoomBookingSearchComponent implements OnInit {
     private _state = inject(EventsStateService);
     private _settings = inject(SettingsService);
 
@@ -154,6 +168,14 @@ export class RoomBookingSearchComponent extends AsyncHandler implements OnInit {
     public readonly show = signal(false);
     public readonly search = signal('');
     public readonly events = this._state.filtered;
+    public readonly failed_rooms = input('');
+    public focused_booking: HTMLButtonElement | null = null;
+    public readonly loading = this._state.loading;
+    public readonly load_error = this._state.load_error;
+
+    public bookingKey(event: CalendarEvent) {
+        return `${event.id || event.ical_uid}:${event.date}:${event.system?.id || event.calendar}`;
+    }
 
     public types: any[] = [
         { id: 'internal', name: 'Internal', color: '#D81B60' },
@@ -166,16 +188,16 @@ export class RoomBookingSearchComponent extends AsyncHandler implements OnInit {
         return this.events().filter((e) => {
             return (
                 !e.is_system_event &&
-                (e.title.toLowerCase().includes(search) ||
+                ((e.title || '').toLowerCase().includes(search) ||
                     e.organiser?.name?.toLowerCase().includes(search) ||
-                    e.host.toLowerCase().includes(search) ||
+                    e.host?.toLowerCase().includes(search) ||
                     e.system?.display_name?.toLowerCase().includes(search) ||
                     e.system?.name?.toLowerCase().includes(search) ||
-                    e.resources[0]?.display_name
+                    e.resources?.[0]?.display_name
                         ?.toLowerCase()
                         ?.includes(search) ||
-                    e.resources[0]?.name?.toLowerCase()?.includes(search) ||
-                    e.resources[0]?.email?.toLowerCase()?.includes(search))
+                    e.resources?.[0]?.name?.toLowerCase()?.includes(search) ||
+                    e.resources?.[0]?.email?.toLowerCase()?.includes(search))
             );
         });
     });
@@ -212,13 +234,79 @@ export class RoomBookingSearchComponent extends AsyncHandler implements OnInit {
         ];
     }
 
-    public showSearch() {
-        this.show.set(true);
-        this._input_element()?.nativeElement.focus();
+    private readonly _results =
+        viewChildren<ElementRef<HTMLButtonElement>>('result');
+
+    constructor() {
+        afterRenderEffect(() => {
+            // WebKit can remove the focused result without sending focusout.
+            const results = this._results();
+            if (
+                this.show() &&
+                this.focused_booking &&
+                !results.some(
+                    (item) => item.nativeElement === this.focused_booking,
+                )
+            ) {
+                this._input_element()?.nativeElement.focus();
+            }
+        });
     }
 
-    public hideSearch() {
-        if (!this.show()) return;
-        this.timeout('hide', () => this.show.set(false));
+    public showSearch() {
+        this.show.set(true);
+    }
+
+    public leaveSearch(event: FocusEvent) {
+        if (
+            !event.relatedTarget &&
+            this.focused_booking &&
+            this.show() &&
+            !this.filtered().some(
+                (item) =>
+                    this.bookingKey(item) ===
+                    this.focused_booking?.dataset.booking,
+            )
+        )
+            return;
+        if (
+            !(event.currentTarget as HTMLElement).contains(
+                event.relatedTarget as Node | null,
+            )
+        ) {
+            this.show.set(false);
+            this.search.set('');
+        }
+    }
+
+    public dismiss(event: Event) {
+        event.preventDefault();
+        this._input_element()?.nativeElement.focus();
+        this.show.set(false);
+        this.search.set('');
+    }
+
+    public move(event: Event, step: number) {
+        event.preventDefault();
+        this.show.set(true);
+        const results = this._results();
+        const index = results.findIndex(
+            (item) => item.nativeElement === event.target,
+        );
+        if (index + step < 0) this._input_element()?.nativeElement.focus();
+        else results[index + step]?.nativeElement.focus();
+    }
+
+    public selectFirst(event: Event) {
+        event.preventDefault();
+        const first = this.filtered()[0];
+        if (this.show() && first) this.select(first);
+    }
+
+    public select(event: CalendarEvent) {
+        this._input_element()?.nativeElement.focus();
+        this.show.set(false);
+        this.search.set('');
+        this.selected.emit(event);
     }
 }

@@ -17,6 +17,7 @@ import { FormField } from '@angular/forms/signals';
 import {
     alignDateToBookableHours,
     AsyncHandler,
+    Booking,
     currentUser,
     getInvalidSignalFields,
     i18n,
@@ -91,7 +92,10 @@ import {
                     <label for="date">
                         {{ 'FORM.DATE' | translate }}<span>*</span>
                     </label>
-                    <a-date-field [formField]="form.date"></a-date-field>
+                    <a-date-field
+                        [formField]="form.date"
+                        [timezone]="timezone()"
+                    ></a-date-field>
                 </div>
                 @if (allow_all_day()) {
                     <div class="-mt-2 mb-2 flex justify-end">
@@ -861,7 +865,12 @@ export class VisitorInviteFormComponent
         await this._org.waitUntilInitialised();
         this._service.loadForm('visitor');
         this._service.setOptions({ type: 'visitor' });
-        if (!this.model().id) this._service.newForm('visitor');
+        if (!this.model().id) {
+            this._service.newForm(
+                'visitor',
+                new Booking({ date: this.date() }),
+            );
+        }
         this.model.update((m) => ({ ...m, booking_type: 'visitor' }));
         if (!this.model().zones?.length) {
             this.model.update((m) => ({

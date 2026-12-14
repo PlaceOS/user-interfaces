@@ -14,6 +14,8 @@ import {
     IconComponent,
 } from '@placeos/components';
 import {
+    BarController,
+    BarElement,
     CategoryScale,
     Chart,
     Legend,
@@ -35,6 +37,8 @@ const SERIES = [
 ] as const;
 
 Chart.register(
+    BarController,
+    BarElement,
     LineController,
     LineElement,
     PointElement,
@@ -102,7 +106,7 @@ export class SiteAttendanceReportChartCanvasComponent
         );
         this._chart?.destroy();
         this._chart = new Chart(el, {
-            type: 'line',
+            type: rows.length === 1 ? 'bar' : 'line',
             data: {
                 labels: rows.map((row) =>
                     format(parse(row.date, 'yyyy-MM-dd', Date.now()), 'dd MMM'),

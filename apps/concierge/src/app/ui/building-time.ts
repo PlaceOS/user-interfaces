@@ -1,45 +1,21 @@
-import { endOfDay, format, startOfDay } from 'date-fns';
-import { formatInTimeZone, fromZonedTime } from 'date-fns-tz';
-
-/** Step and most steps used to find where a building day starts */
-const DAY_START_STEP_MS = 15 * 60 * 1000;
-const DAY_START_MAX_STEPS = 8;
-
-/** Calendar date `days` after a `yyyy-MM-dd` date */
-function addCalendarDays(day: string, days: number) {
-    const [year, month, date] = day.split('-').map(Number);
-    return new Date(Date.UTC(year, month - 1, date + days))
-        .toISOString()
-        .slice(0, 10);
-}
-
-/**
- * First moment of a `yyyy-MM-dd` date in a timezone. Midnight can be
- * skipped or repeated on a daylight saving change, so look near it for the
- * earliest moment of the date.
- */
-function zonedDayStart(day: string, timezone: string) {
-    const dayOf = (time: number) =>
-        formatInTimeZone(time, timezone, 'yyyy-MM-dd');
-    let time = fromZonedTime(`${day}T00:00:00`, timezone).valueOf();
-    // A skipped midnight can resolve to the evening before
-    for (
-        let step = 0;
-        step < DAY_START_MAX_STEPS && dayOf(time) < day;
-        step++
-    ) {
-        time += DAY_START_STEP_MS;
-    }
-    // A repeated midnight can resolve to its second time
-    for (
-        let step = 0;
-        step < DAY_START_MAX_STEPS && dayOf(time - DAY_START_STEP_MS) === day;
-        step++
-    ) {
-        time -= DAY_START_STEP_MS;
-    }
-    return new Date(time);
-}
+import {
+    type BookableHoursRange,
+    getNextBookableTime,
+    i18n,
+    notifyWarn,
+    type SettingsService,
+    zonedDayStart,
+} from '@placeos/common';
+import {
+    addMinutes,
+    endOfDay,
+    format,
+    roundToNearestMinutes,
+    set,
+    startOfDay,
+} from 'date-fns';
+import { fromZonedTime, toZonedTime } from 'date-fns-tz';
+import { meetingDateLimit } from 'libs/events/src/lib/utilities';
 
 /**
  * First moment of the calendar day of `date` in a building's timezone. The
@@ -58,6 +34,84 @@ export function buildingDayStart(date: Date | number, timezone?: string) {
  */
 export function buildingDayEnd(date: Date | number, timezone?: string) {
     if (!timezone) return endOfDay(date);
-    const next_day = addCalendarDays(format(date, 'yyyy-MM-dd'), 1);
-    return new Date(zonedDayStart(next_day, timezone).valueOf() - 1);
+    return new Date(
+        zonedDayStart(format(date, 'yyyy-MM-dd'), timezone, 1).valueOf() - 1,
+    );
+}
+
+/** A calendar can show later dates than the meeting form allows. */
+export function checkMeetingDate(
+    date: number,
+    settings: SettingsService,
+    timezone = '',
+) {
+    const limit = meetingDateLimit(
+        settings.get<number>('app.events.allowed_future_days') ?? 180,
+        timezone,
+    );
+    if (date <= limit) return true;
+    notifyWarn(
+        i18n('APP.CONCIERGE.MEETING_DATE_LIMIT', {
+            date: new Intl.DateTimeFormat(undefined, {
+                timeZone: timezone || undefined,
+                dateStyle: 'long',
+            }).format(limit),
+        }),
+    );
+    return false;
+}
+
+/** Seed a future booking at opening time in the timezone of its form. */
+export function bookingStart(
+    day: number | undefined,
+    type: 'events' | 'desks' | 'visitors',
+    settings: SettingsService,
+    building_timezone = '',
+) {
+    const setting = <T>(name: string) =>
+        settings.get<T>(`app.${type}.${name}`) ??
+        (type === 'events'
+            ? undefined
+            : settings.get<T>(`app.bookings.${name}`));
+    const timezone = setting<boolean>('use_building_timezone')
+        ? building_timezone
+        : '';
+    const next = roundToNearestMinutes(addMinutes(Date.now(), 3), {
+        nearestTo: 5,
+    });
+    if (!day) return next.valueOf();
+    const now = timezone ? toZonedTime(Date.now(), timezone) : new Date();
+    const hours = setting<BookableHoursRange>('bookable_hours');
+    if (startOfDay(day) <= startOfDay(now)) {
+        const custom = setting<number[]>('custom_duration_options');
+        const durations = (Array.isArray(custom) ? custom : [])
+            .map((duration) => Math.round(duration))
+            .filter((duration) => duration > 0);
+        const slot =
+            getNextBookableTime(
+                hours,
+                next.valueOf(),
+                timezone,
+                Math.min(setting<number>('min_duration') ?? 30, ...durations),
+            ) ?? next.valueOf();
+        const local_slot = timezone
+            ? toZonedTime(slot, timezone)
+            : new Date(slot);
+        if (hours && startOfDay(day) < startOfDay(local_slot)) {
+            notifyWarn(i18n('COMMON.BOOKABLE_HOURS_ERROR'));
+        }
+        return slot;
+    }
+    const clock = timezone ? toZonedTime(next, timezone) : next;
+    const start = hours?.start;
+    const local = set(day, {
+        hours: start == null ? clock.getHours() : Math.floor(start),
+        minutes:
+            start == null ? clock.getMinutes() : Math.round((start % 1) * 60),
+        seconds: 0,
+        milliseconds: 0,
+    });
+    return timezone
+        ? fromZonedTime(local, timezone).valueOf()
+        : local.valueOf();
 }

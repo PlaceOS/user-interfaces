@@ -6,9 +6,8 @@ import {
 import { OrganisationService, SettingsService } from '@placeos/common';
 import { setHours, startOfDay } from 'date-fns';
 import { MockProvider } from 'ng-mocks';
-import { Subject, Subscription } from 'rxjs';
+import { Subscription } from 'rxjs';
 
-import { Dialog } from '@angular/cdk/dialog';
 import { EventsStateService } from '../../app/day-view/events-state.service';
 import { RoomBookingsInvertedTimelineComponent } from '../../app/day-view/room-timeline-inverted.component';
 
@@ -18,7 +17,6 @@ describe('RoomBookingsInvertedTimelineComponent', () => {
     const spaces = signal<unknown[]>([]);
     const date = signal<number>(startOfDay(Date.now()).valueOf());
     const settings_values: Record<string, any> = {};
-    let dialog_open: any;
 
     const createComponent = createRoutingFactory({
         component: RoomBookingsInvertedTimelineComponent,
@@ -59,16 +57,7 @@ describe('RoomBookingsInvertedTimelineComponent', () => {
         filtered.set([]);
         spaces.set([]);
         date.set(startOfDay(Date.now()).valueOf());
-        dialog_open = vi.fn(() => ({
-            componentInstance: {
-                hide_edit: signal(false),
-                action: new Subject(),
-            },
-            closed: new Subject(),
-        }));
-        spectator = createComponent({
-            providers: [MockProvider(Dialog, { open: dialog_open })],
-        });
+        spectator = createComponent();
         spectator.detectChanges();
     });
 
@@ -113,9 +102,6 @@ describe('RoomBookingsInvertedTimelineComponent', () => {
         const state = spectator.inject(EventsStateService);
         const event = { id: 'e1' } as any;
         spectator.component.viewEvent(event, 'sp1');
-        expect(state.viewEvent).toHaveBeenCalledWith(
-            event,
-            expect.any(Function),
-        );
+        expect(state.viewEvent).toHaveBeenCalledWith(event, 'sp1');
     });
 });

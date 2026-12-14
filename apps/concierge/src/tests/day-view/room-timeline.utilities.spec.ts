@@ -6,12 +6,24 @@ import {
     groupRoomTimelineEvents,
     isActiveRoomTimelineEvent,
     timelineEvents,
+    timelineHourLabel,
+    timelineHours,
+    timelineLayout,
     timelineLength,
     timelineOffset,
+    timelineRange,
+    timelineTime,
     timelineWindow,
 } from '../../app/day-view/room-timeline.utilities';
 
 describe('room-timeline.utilities', () => {
+    it('uses the building offset at each end of a daylight saving transition', () => {
+        const time = (date: string) =>
+            timelineTime(Date.parse(date), 'HH:mm', 'America/New_York');
+        expect(time('2026-03-08T06:30Z')).toBe('01:30');
+        expect(time('2026-03-08T07:30Z')).toBe('03:30');
+    });
+
     describe('isActiveRoomTimelineEvent', () => {
         const base = () => ({
             deleted: false,
@@ -137,14 +149,63 @@ describe('room-timeline.utilities', () => {
         });
     });
 
+    it('stacks clashes, clips the visible time and reuses a free track', () => {
+        const minute = 60_000;
+        const at = (start: number, duration: number) =>
+            new CalendarEvent({ date: start * minute, duration });
+        const layout = timelineLayout(
+            [{ id: 'a' }, { id: 'b' }],
+            {
+                a: [at(25, 20), at(5, 20), at(15, 30)],
+            },
+            { start: 10 * minute, end: 40 * minute },
+        );
+        expect(
+            layout.rooms[0].items.map((item) => [item.track, item.duration]),
+        ).toEqual([
+            [0, 15],
+            [1, 25],
+            [0, 15],
+        ]);
+        expect(layout.rooms[1].offset).toBe(2);
+        expect(layout.size).toBe(3);
+    });
+
+    it('aligns the 11 am marker and card on a 23-hour day', () => {
+        const zone = 'America/New_York';
+        const window = timelineWindow(+new Date(2026, 2, 8), 0, 24, zone);
+        const hours = timelineHours(window);
+        expect(hours).toHaveLength(23);
+        expect(timelineTime(hours[10], 'HH:mm', zone)).toBe('11:00');
+        expect(
+            timelineOffset(Date.parse('2026-03-08T15:00Z'), window),
+        ).toBeCloseTo(1000 / 23);
+    });
+
+    it('aligns ticks and card lengths on a 23.5-hour day', () => {
+        const zone = 'Australia/Lord_Howe';
+        const window = timelineWindow(+new Date(2026, 9, 4), 0, 24, zone);
+        const hours = timelineHours(window);
+        expect(timelineRange(window)).toBe(23.5);
+        expect(timelineHourLabel(hours[12], false, zone)).toBe('12:30 PM');
+        expect(timelineOffset(hours[12], window)).toBe(
+            timelineLength(12 * 60, timelineRange(window)),
+        );
+    });
+
     describe('timelineOffset and timelineLength', () => {
         const day = startOfDay(Date.now()).valueOf();
 
         it('should clamp a start before the shown hours to zero', () => {
             const before = setHours(day, 7).valueOf();
-            expect(timelineOffset(before, day, 9, 8, '')).toBe(0);
+            expect(timelineOffset(before, timelineWindow(day, 9, 17, ''))).toBe(
+                0,
+            );
             expect(
-                timelineOffset(setHours(day, 13).valueOf(), day, 9, 8, ''),
+                timelineOffset(
+                    setHours(day, 13).valueOf(),
+                    timelineWindow(day, 9, 17, ''),
+                ),
             ).toBe(50);
         });
 
@@ -157,6 +218,37 @@ describe('room-timeline.utilities', () => {
                 else process.env.TZ = original_timezone;
             });
 
+            it.each(['UTC', 'Asia/Tokyo'])(
+                'resolves skipped and repeated New York bounds in a %s browser',
+                (browser) => {
+                    process.env.TZ = browser;
+                    const zone = 'America/New_York';
+                    expect(
+                        timelineWindow(+new Date(2026, 2, 8), 2, 6, zone).start,
+                    ).toBe(Date.parse('2026-03-08T07:00Z'));
+                    expect(
+                        timelineWindow(+new Date(2026, 10, 1), 1, 6, zone)
+                            .start,
+                    ).toBe(Date.parse('2026-11-01T05:00Z'));
+                },
+            );
+
+            it('shows a Tokyo hour that the browser skips for daylight saving', () => {
+                process.env.TZ = 'America/Los_Angeles';
+                const day = new Date(2026, 2, 8).valueOf();
+                expect(timelineWindow(day, 2, 24, 'Asia/Tokyo')).toEqual({
+                    start: Date.parse('2026-03-07T17:00Z'),
+                    end: Date.parse('2026-03-08T15:00Z'),
+                });
+                expect(
+                    timelineTime(
+                        Date.parse('2026-03-07T17:00Z'),
+                        'HH:mm',
+                        'Asia/Tokyo',
+                    ),
+                ).toBe('02:00');
+            });
+
             it('should keep a half hour difference between host and building', () => {
                 // Sydney is UTC+10 and Adelaide is UTC+9:30 in July
                 process.env.TZ = 'Australia/Sydney';
@@ -164,7 +256,10 @@ describe('room-timeline.utilities', () => {
                 // 13:00 in Adelaide, 4 of the 8 hours after 09:00 Adelaide
                 const date = Date.parse('2026-07-15T03:30:00Z');
                 expect(
-                    timelineOffset(date, shown_day, 9, 8, 'Australia/Adelaide'),
+                    timelineOffset(
+                        date,
+                        timelineWindow(shown_day, 9, 17, 'Australia/Adelaide'),
+                    ),
                 ).toBe(50);
             });
 
@@ -177,7 +272,10 @@ describe('room-timeline.utilities', () => {
                 // 13:00 in Sydney, 4 of the 8 hours after 09:00 Sydney
                 const date = Date.parse('2026-01-15T02:00:00Z');
                 expect(
-                    timelineOffset(date, shown_day, 9, 8, 'Australia/Sydney'),
+                    timelineOffset(
+                        date,
+                        timelineWindow(shown_day, 9, 17, 'Australia/Sydney'),
+                    ),
                 ).toBe(50);
             });
         });

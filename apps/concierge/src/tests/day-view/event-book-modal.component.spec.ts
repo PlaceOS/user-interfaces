@@ -5,11 +5,7 @@ import {
     SpectatorRouting,
 } from '@ngneat/spectator/vitest';
 import { CateringOrderStateService } from '@placeos/catering';
-import {
-    clearToasts,
-    SettingsService,
-    toasts,
-} from '@placeos/common';
+import { clearToasts, SettingsService, toasts } from '@placeos/common';
 import { EventFormService, generateEventForm } from '@placeos/events';
 import { MockComponent, MockProvider } from 'ng-mocks';
 
@@ -87,6 +83,18 @@ describe('EventBookModalComponent', () => {
         expect(new_form).toHaveBeenCalled();
     });
 
+    it('distinguishes automatic time rounding from a user edit', () => {
+        const modal = spectator.component;
+        modal.ngOnInit();
+        modal.model.update((event) => ({
+            ...event,
+            date_end: event.date_end + 180000,
+        }));
+        expect(modal.hasUnsavedChanges()).toBe(false);
+        modal.form.date().markAsDirty();
+        expect(modal.hasUnsavedChanges()).toBe(true);
+    });
+
     it('should show the notification option beside attendee edits', () => {
         (spectator.component.can_notify_new_attendees_only as any).set(true);
         spectator.detectChanges();
@@ -113,6 +121,20 @@ describe('EventBookModalComponent', () => {
             resources: [{ capacity: 4 }, { capacity: 6 }],
         }));
         expect(spectator.component.total_capacity).toBe(10);
+    });
+
+    it('keeps the form open if a new meeting passes the booking limit', async () => {
+        settings_values['app.events.allowed_future_days'] = 1;
+        const date = Date.now() + 3 * 86400000;
+        spectator.component.model.update((m) => ({
+            ...m,
+            date,
+            date_end: date + 3600000,
+        }));
+        await spectator.component.save();
+        expect(post_form).not.toHaveBeenCalled();
+        expect(spectator.inject(DialogRef).close).not.toHaveBeenCalled();
+        expect(toasts()).toHaveLength(1);
     });
 
     it('should post the form and close the dialog on save', async () => {

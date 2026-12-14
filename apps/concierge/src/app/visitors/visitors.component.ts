@@ -6,14 +6,17 @@ import { OrganisationService, SettingsService } from '@placeos/common';
 import {
     BuildingPipe,
     FormFieldComponent,
+    IconComponent,
     OptionComponent,
     ProgressBarComponent,
     SelectComponent,
+    TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
 import { DateOptionsComponent } from '@placeos/form-fields';
 import { parse } from 'date-fns';
 import { ApplicationSidebarComponent } from '../ui/app-sidebar.component';
+import { bookingStart } from '../ui/building-time';
 import { queryParamsWriter } from '../ui/page-transitions';
 import { SearchbarComponent } from '../ui/searchbar.component';
 import { GuestListingComponent } from './guest-listing.component';
@@ -32,9 +35,25 @@ import { VisitorsStateService } from './visitors-state.service';
                     </h2>
                     <div class="w-2 flex-1"></div>
                     <searchbar
+                        [model]="search"
                         class="mr-2"
                         (modelChange)="setSearch($event)"
                     ></searchbar>
+                    <button
+                        icon
+                        default
+                        ripple
+                        [appTooltip]="
+                            'APP.CONCIERGE.VISITORS_DOWNLOAD' | translate
+                        "
+                        (click)="downloadVisitors()"
+                        [disabled]="!guests().length || loading()"
+                        [attr.aria-label]="
+                            'APP.CONCIERGE.VISITORS_DOWNLOAD' | translate
+                        "
+                    >
+                        <icon>download</icon>
+                    </button>
                     <button
                         btn
                         ripple
@@ -78,7 +97,10 @@ import { VisitorsStateService } from './visitors-state.service';
                         </app-select>
                     </app-form-field>
                     <div class="w-2 flex-1"></div>
-                    <date-options (dateChange)="setDate($event)"></date-options>
+                    <date-options
+                        class="whitespace-nowrap"
+                        (dateChange)="setDate($event)"
+                    ></date-options>
                 </div>
                 <div class="min-h-0 flex-1 overflow-hidden">
                     <guest-listings></guest-listings>
@@ -107,6 +129,8 @@ import { VisitorsStateService } from './visitors-state.service';
         `,
     ],
     imports: [
+        IconComponent,
+        TooltipDirective,
         ProgressBarComponent,
         FormFieldComponent,
         SelectComponent,
@@ -130,6 +154,11 @@ export class VisitorsComponent implements OnInit, OnDestroy {
     private _settings = inject(SettingsService);
 
     public readonly loading = this._state.loading;
+    public readonly guests = this._state.filtered_bookings;
+    public get search() {
+        return this._state.search;
+    }
+    public readonly downloadVisitors = () => this._state.downloadVisitorsList();
     public readonly filters = this._state.filters;
     /** List of levels for the active building */
     public readonly levels = computed(() => {
@@ -162,7 +191,12 @@ export class VisitorsComponent implements OnInit, OnDestroy {
     public async inviteVisitor() {
         const ref = this._dialog.open(InviteVisitorModalComponent, {
             data: {
-                date: this.filters()?.date || Date.now(),
+                date: bookingStart(
+                    this.filters()?.date,
+                    'visitors',
+                    this._settings,
+                    this._org.building?.timezone,
+                ),
             },
         });
         // The modal can invite several visitors, so reload once it closes

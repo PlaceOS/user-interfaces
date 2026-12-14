@@ -19,7 +19,11 @@ describe('RoomBookingSearchComponent', () => {
         providers: [
             {
                 provide: EventsStateService,
-                useValue: { filtered },
+                useValue: {
+                    filtered,
+                    loading: signal(false),
+                    load_error: signal(false),
+                },
             },
             MockProvider(SettingsService, {
                 time_format: 'shortTime',
@@ -61,7 +65,7 @@ describe('RoomBookingSearchComponent', () => {
                 is_system_event: false,
             },
             {
-                title: 'Lunch',
+                title: null,
                 host: 'bob@b.com',
                 resources: [],
                 is_system_event: false,
@@ -72,8 +76,8 @@ describe('RoomBookingSearchComponent', () => {
             'Board Meeting',
         ]);
         spectator.component.search.set('bob');
-        expect(spectator.component.filtered().map((e) => e.title)).toEqual([
-            'Lunch',
+        expect(spectator.component.filtered().map((e) => e.host)).toEqual([
+            'bob@b.com',
         ]);
     });
 
@@ -83,14 +87,29 @@ describe('RoomBookingSearchComponent', () => {
         expect(spectator.component.show()).toBe(true);
     });
 
-    it('should hide the search field after a delay', () => {
-        vi.useFakeTimers();
-        spectator.component.show.set(true);
-        spectator.component.hideSearch();
+    it('keeps results open on Tab and returns focus on Escape', () => {
+        filtered.set([
+            {
+                title: 'Planning',
+                host: 'host@example.org',
+                resources: [],
+                date: Date.now(),
+            },
+        ]);
+        const input = spectator.query<HTMLInputElement>('input');
+        input.focus();
+        spectator.detectChanges();
+        const result = spectator.query<HTMLButtonElement>('button');
+        result.focus();
         expect(spectator.component.show()).toBe(true);
-        vi.advanceTimersByTime(1000);
+        filtered.set([Object.assign({}, filtered()[0])]);
+        spectator.detectChanges();
+        expect(document.activeElement).toBe(result);
+        result.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+        );
         expect(spectator.component.show()).toBe(false);
-        vi.useRealTimers();
+        expect(document.activeElement).toBe(input);
     });
 
     it('should resolve type colours with a fallback', () => {
