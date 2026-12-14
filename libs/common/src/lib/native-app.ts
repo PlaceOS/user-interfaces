@@ -200,12 +200,14 @@ export async function showNativeNotification(
         (_native_notification_id % MAX_NATIVE_NOTIFICATION_ID) + 1;
     // An exact notification makes Android 12+ open the alarm settings when
     // the app has no exact alarm access. A notification shown now needs none.
+    // Android shows `body` on one line. `largeBody` shows all of its lines.
     await callNativeMethod('LocalNotifications', 'schedule', {
         notifications: [
             {
                 id: _native_notification_id,
                 title,
                 body,
+                largeBody: body,
                 isExactNotification: false,
             },
         ],

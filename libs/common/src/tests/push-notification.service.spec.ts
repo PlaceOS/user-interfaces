@@ -79,7 +79,15 @@ describe('PushNotificationService', () => {
                 requestPermissions: vi.fn(async () => ({
                     display: requested,
                 })),
-                schedule: vi.fn(async () => ({})),
+                schedule: vi.fn(
+                    async (_: {
+                        notifications: {
+                            id: number;
+                            title: string;
+                            body: string;
+                        }[];
+                    }) => ({}),
+                ),
             };
             vi.stubGlobal('Capacitor', {
                 isNativePlatform: () => true,
@@ -171,12 +179,13 @@ describe('PushNotificationService', () => {
             expect(service.notify('Title', { body: 'Body' })).toBe(true);
             expect(service.notify('Next', { body: 'More' })).toBe(true);
 
-            const [[first], [second]] = plugin.schedule.mock.calls as any;
+            const [[first], [second]] = plugin.schedule.mock.calls;
             expect(first.notifications).toEqual([
                 {
                     id: expect.any(Number),
                     title: 'Title',
                     body: 'Body',
+                    largeBody: 'Body',
                     isExactNotification: false,
                 },
             ]);
