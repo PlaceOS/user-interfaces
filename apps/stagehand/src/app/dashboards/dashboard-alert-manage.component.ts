@@ -215,6 +215,7 @@ export type AlertType = 'threshold' | 'status' | 'custom';
                                     [columns]="[
                                         {
                                             key: 'operator',
+                                            value: comparison_text,
                                             name:
                                                 'TRIGGERS.FIELD_VAR_COMPARE'
                                                 | translate,
@@ -239,14 +240,16 @@ export type AlertType = 'threshold' | 'status' | 'custom';
                                 ></simple-table>
                             </div>
                             <!-- Left value, operator and right value on one line. The full text shows on hover. -->
-                            <ng-template #comparison_template let-row="row">
+                            <ng-template
+                                #comparison_template
+                                let-row="row"
+                                let-text="data"
+                            >
                                 @let left = row.left | json;
                                 @let right = row.right | json;
                                 <div
                                     class="mono flex min-w-0 items-center gap-2 px-3 text-xs"
-                                    [title]="
-                                        left + ' ' + row.operator + ' ' + right
-                                    "
+                                    [title]="text"
                                 >
                                     <span class="min-w-0 truncate">{{
                                         left
@@ -346,6 +349,12 @@ export class DashboardAlertManageComponent
 
     public readonly severity_options = ['medium', 'high', 'critical'];
     public readonly type_options = ['threshold', 'status', 'custom'];
+    public readonly comparison_text = ({
+        left,
+        operator,
+        right,
+    }: TriggerComparison) =>
+        `${JSON.stringify(left)} ${operator} ${JSON.stringify(right)}`;
 
     public readonly loading = signal('');
     public readonly template_system = signal(null);

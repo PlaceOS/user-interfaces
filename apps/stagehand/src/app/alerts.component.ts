@@ -24,6 +24,7 @@ import {
 } from '@placeos/components';
 import { systems } from '@placeos/ts-client';
 import { orThrow } from '@placeos/ts-client/compat';
+import type { Alert } from './dashboards/broker-alerts';
 import { DashboardsService } from './dashboards/dashboards.service';
 import { afterPageTransition } from './page-transitions';
 import { LinkRoom, RoomLinksService } from './room-links.service';
@@ -262,20 +263,21 @@ const SEVERITY_CHIP: Record<string, string> = {
                                 {
                                     key: 'severity',
                                     name: 'Severity',
+                                    value: severity_rank,
                                     content: severity_template,
                                     size: '7rem',
                                     show: !below_sm(),
                                     priority: 1,
                                 },
                                 {
-                                    key: 'issue',
+                                    key: 'subject',
                                     name: 'Issue',
                                     content: issue_template,
                                     size: 'minmax(14rem, 2fr)',
                                     sticky: 'start',
                                 },
                                 {
-                                    key: 'type',
+                                    key: 'device',
                                     name: 'Device',
                                     content: device_template,
                                     size: 'minmax(10rem, 1fr)',
@@ -284,6 +286,7 @@ const SEVERITY_CHIP: Record<string, string> = {
                                 {
                                     key: 'location',
                                     name: 'Location',
+                                    value: location_label,
                                     content: location_template,
                                     size: 'minmax(10rem, 1.2fr)',
                                     show: !below_sm(),
@@ -355,7 +358,8 @@ const SEVERITY_CHIP: Record<string, string> = {
                             </span>
                         </div>
                     </ng-template>
-                    <ng-template #severity_template let-data="data">
+                    <ng-template #severity_template let-row="row">
+                        @let data = row.severity;
                         <div class="px-2">
                             <span
                                 status-chip
@@ -403,13 +407,17 @@ const SEVERITY_CHIP: Record<string, string> = {
                         </div>
                     </ng-template>
                     <!-- System name, then its muted id -->
-                    <ng-template #location_template let-data="data">
-                        @let name = locationName(data);
+                    <ng-template
+                        #location_template
+                        let-row="row"
+                        let-label="data"
+                    >
+                        @let data = row.location;
                         <div
                             class="flex min-w-0 flex-1 items-baseline gap-2 px-3"
                         >
-                            <span class="truncate">{{ name || data }}</span>
-                            @if (name) {
+                            <span class="truncate">{{ label }}</span>
+                            @if (label !== data) {
                                 <span
                                     class="min-w-0 flex-1 truncate text-xs opacity-60 select-all"
                                     [title]="data"
@@ -544,6 +552,10 @@ export class AlertsComponent extends AsyncHandler implements OnInit {
      */
     public readonly below_sm = widthBelow('sm');
     public readonly severity_types = ALERT_SEVERITY_DISPLAY;
+    public readonly severity_rank = (alert: Alert) =>
+        this.severity_types[alert.severity]?.rank;
+    public readonly location_label = (alert: Alert) =>
+        this.locationName(alert.location) || alert.location;
     public readonly severity_chip = SEVERITY_CHIP;
     public readonly device_types = {
         display: { icon: 'devices', text: 'Display' },

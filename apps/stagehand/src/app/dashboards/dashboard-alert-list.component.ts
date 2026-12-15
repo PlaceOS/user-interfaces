@@ -9,6 +9,7 @@ import {
     TooltipDirective,
     TranslatePipe,
 } from '@placeos/components';
+import type { Alert } from '@placeos/ts-client';
 import { DashboardsService } from './dashboards.service';
 
 @Component({
@@ -46,6 +47,7 @@ import { DashboardsService } from './dashboards.service';
                     {
                         key: 'conditions',
                         name: 'Conditions',
+                        value: condition_count,
                         content: conditions_template,
                         size: '7.5rem',
                         priority: 2,
@@ -83,7 +85,8 @@ import { DashboardsService } from './dashboards.service';
                 </span>
             </ng-template>
             <!-- Counts of the comparison and time dependent conditions -->
-            <ng-template #conditions_template let-list="data">
+            <ng-template #conditions_template let-alert="row">
+                @let list = alert.conditions;
                 <div class="flex min-w-0 items-center gap-3 px-3 tabular-nums">
                     <span
                         class="flex items-center gap-1"
@@ -193,6 +196,9 @@ export class DashboardAlertListComponent
     public readonly alert_list = this._service.alerts_list;
     public readonly search_term = signal('');
     public readonly loading = this._service.loading;
+    public readonly condition_count = ({ conditions }: Alert) =>
+        (conditions?.comparisons?.length || 0) +
+        (conditions?.time_dependents?.length || 0);
 
     public readonly remove = (d) => this._service.removeDashboardAlert(d);
 

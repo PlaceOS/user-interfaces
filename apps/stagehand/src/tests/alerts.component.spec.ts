@@ -9,6 +9,7 @@ import { MockComponent, MockProvider } from 'ng-mocks';
 import type { Mock } from 'vitest';
 
 import { AlertsComponent } from '../app/alerts.component';
+import type { Alert } from '../app/dashboards/broker-alerts';
 import { DashboardsService } from '../app/dashboards/dashboards.service';
 import { StagehandPageComponent } from '../app/ui/stagehand-page.component';
 
@@ -42,7 +43,6 @@ describe('AlertsComponent', () => {
         detectChanges: false,
         declarations: [
             MockComponent(StagehandPageComponent),
-            MockComponent(SimpleTableComponent),
             MockComponent(IconComponent),
         ],
     });
@@ -138,6 +138,40 @@ describe('AlertsComponent', () => {
         ]);
     });
 
+    it('sorts issues by subject, devices by name and severity by rank', () => {
+        spectator = build();
+        dashboard_alerts.set([
+            make_alert({
+                id: '1',
+                subject: 'Warm',
+                device: 'Amp',
+                severity: 'high',
+            }),
+            make_alert({
+                id: '2',
+                subject: 'Audio',
+                device: 'Zoom',
+                severity: 'low',
+            }),
+            make_alert({
+                id: '3',
+                subject: 'Offline',
+                device: 'Mic',
+                severity: 'critical',
+            }),
+        ]);
+        spectator.detectChanges();
+        const table = spectator.query(SimpleTableComponent<Alert>);
+        const subjects = () => table.data_view().map((row) => row.subject);
+
+        spectator.click('#column-subject button');
+        expect(subjects()).toEqual(['Audio', 'Offline', 'Warm']);
+        spectator.click('#column-device button');
+        expect(subjects()).toEqual(['Warm', 'Offline', 'Audio']);
+        spectator.click('#column-severity button');
+        expect(subjects()).toEqual(['Audio', 'Warm', 'Offline']);
+    });
+
     it('should show the loading state until the first alert arrives', () => {
         spectator = build();
         // waiting for first alert and empty list -> loading
@@ -146,14 +180,14 @@ describe('AlertsComponent', () => {
         expect(spectator.component.show_alert_list_loading()).toBe(false);
     });
 
-    it("should name each alert's location after its system", async () => {
+    it('updates the location sort when system names arrive', async () => {
         spectator = build();
         vi.mocked(systems.show).mockImplementation(
             fromV1Mock(
                 (id: string) =>
                     Promise.resolve(
                         id === 'sys-1'
-                            ? { id, name: 'room-1', display_name: 'Room 1' }
+                            ? { id, name: 'room-1', display_name: 'Studio' }
                             : { id, name: 'room-2' },
                     ),
                 ['sys_id', '...'],
@@ -164,11 +198,15 @@ describe('AlertsComponent', () => {
             make_alert({ id: 'a-2', location: 'sys-2' }),
         ]);
         expect(spectator.component.locationName('sys-1')).toBe('');
-        TestBed.tick();
+        spectator.detectChanges();
+        spectator.click('#column-location button');
+        const table = spectator.query(SimpleTableComponent<Alert>);
+        expect(table.data_view()[0].location).toBe('sys-1');
         await vi.waitFor(() =>
-            expect(spectator.component.locationName('sys-1')).toBe('Room 1'),
+            expect(spectator.component.locationName('sys-1')).toBe('Studio'),
         );
         expect(spectator.component.locationName('sys-2')).toBe('room-2');
+        expect(table.data_view()[0].location).toBe('sys-2');
     });
 
     it('should link each alert to the control page of its system', async () => {

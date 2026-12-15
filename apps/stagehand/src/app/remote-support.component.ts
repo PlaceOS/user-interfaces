@@ -48,6 +48,8 @@ import { PulseOnChangeDirective } from './ui/pulse-on-change.directive';
 import { widthBelow } from './ui/screen-width';
 import { StagehandPageComponent } from './ui/stagehand-page.component';
 
+type SupportRoom = Space & { camera_feeds?: CameraFeed[] };
+
 @Component({
     selector: 'stagehand-remote-support',
     template: `
@@ -188,6 +190,7 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                             {
                                 key: 'available',
                                 name: 'Schedule',
+                                value: schedule_label,
                                 content: status_template,
                                 size: '7.5rem',
                                 show: !below_sm(),
@@ -195,6 +198,7 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                             },
                             {
                                 key: 'current_event',
+                                value: current_start,
                                 name: is_eduction()
                                     ? 'Current Class'
                                     : 'Current Event',
@@ -204,6 +208,7 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                             },
                             {
                                 key: 'next_event',
+                                value: next_start,
                                 name: is_eduction()
                                     ? 'Next Class'
                                     : 'Next Event',
@@ -212,7 +217,7 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                                 priority: 5,
                             },
                             {
-                                key: 'camera',
+                                key: 'has_feed',
                                 name: 'Feed',
                                 content: feed_template,
                                 size: '5rem',
@@ -281,14 +286,18 @@ import { StagehandPageComponent } from './ui/stagehand-page.component';
                             }
                         </div>
                     </ng-template>
-                    <ng-template #status_template let-space="row">
+                    <ng-template
+                        #status_template
+                        let-space="row"
+                        let-label="data"
+                    >
                         <div class="px-2">
                             <span
                                 status-chip
                                 [style.--chip]="statusChip(space.id)"
                             >
                                 <span dot aria-hidden="true"></span>
-                                {{ statusText(space.id) }}
+                                {{ label }}
                             </span>
                         </div>
                     </ng-template>
@@ -526,6 +535,12 @@ export class RemoteSupportComponent extends AsyncHandler implements OnInit {
     public readonly status = signal<Record<string, string>>({});
     public readonly current = signal<Record<string, CalendarEvent>>({});
     public readonly next = signal<Record<string, CalendarEvent>>({});
+    public readonly schedule_label = (room: Pick<Space, 'id'>) =>
+        this.statusText(room.id);
+    public readonly current_start = (room: Pick<Space, 'id'>) =>
+        this.current()[room.id]?.event_start;
+    public readonly next_start = (room: Pick<Space, 'id'>) =>
+        this.next()[room.id]?.event_start;
     public readonly state = signal('');
     private _query_checks = effect(() => {
         const search = this.search_term();
@@ -554,7 +569,7 @@ export class RemoteSupportComponent extends AsyncHandler implements OnInit {
         );
     });
 
-    public readonly room_list = signal<Space[]>([]);
+    public readonly room_list = signal<SupportRoom[]>([]);
     public readonly zone_rooms = computed(() => {
         const r_id = this._dashboard.region_id();
         const bld_id = this._dashboard.building_id();
@@ -581,6 +596,8 @@ export class RemoteSupportComponent extends AsyncHandler implements OnInit {
         }
         return this.zone_rooms().map((rm) => ({
             ...rm,
+            display_name: rm.display_name || rm.name,
+            has_feed: !!this.cameraSnapshotFeed(rm),
             issues: issues.get(rm.id) || [],
         }));
     });
@@ -686,7 +703,7 @@ export class RemoteSupportComponent extends AsyncHandler implements OnInit {
     }
 
     private readonly _room_list_sync = effect(() => {
-        this.room_list.set(this._support.space_list() as Space[]);
+        this.room_list.set(this._support.space_list());
     });
 
     public setCurrentBooking(space: Space, event: CalendarEvent) {
@@ -756,7 +773,7 @@ export class RemoteSupportComponent extends AsyncHandler implements OnInit {
         }
     }
 
-    public openCameraSnapshot(space: Space & { camera_feeds?: CameraFeed[] }) {
+    public openCameraSnapshot(space: SupportRoom) {
         this._dialog.open(CameraSnapshotModalComponent, {
             ariaLabelledBy: CAMERA_SNAPSHOT_TITLE_ID,
             data: {

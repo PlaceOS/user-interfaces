@@ -74,6 +74,7 @@ import { DashboardsService } from './dashboards.service';
                  have their own expander in place of the padding. The alert
                  columns are not pinned, as pinned cells hide the tint. -->
             <ng-template #child_template let-dash="row">
+                @let rows = alert_map()?.[dash.id] || [];
                 <div
                     animate.enter="stagehand-fade-in"
                     class="bg-info-light absolute inset-0 z-0 opacity-30"
@@ -84,7 +85,7 @@ import { DashboardsService } from './dashboards.service';
                     class="block"
                     [class.pl-8]="!alerts.expandable()"
                     [bordered]="false"
-                    [data]="alert_map()?.[dash.id] || []"
+                    [data]="rows"
                     [loading]="alerts_loading().includes(dash.id)"
                     [filter]="search_term()"
                     [columns]="[
@@ -114,7 +115,7 @@ import { DashboardsService } from './dashboards.service';
                             size: below_sm() ? '5.5rem' : '7.75rem',
                         },
                     ]"
-                    [show_header]="false"
+                    [show_header]="rows.length > 1"
                     [sortable]="true"
                     empty_message="No alerts have been created"
                 />
