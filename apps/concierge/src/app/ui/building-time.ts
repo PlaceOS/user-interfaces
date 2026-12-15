@@ -5,16 +5,16 @@ import {
     notifyWarn,
     type SettingsService,
     zonedDayStart,
+    zonedHourStart,
 } from '@placeos/common';
 import {
     addMinutes,
     endOfDay,
     format,
     roundToNearestMinutes,
-    set,
     startOfDay,
 } from 'date-fns';
-import { fromZonedTime, toZonedTime } from 'date-fns-tz';
+import { toZonedTime } from 'date-fns-tz';
 import { meetingDateLimit } from 'libs/events/src/lib/utilities';
 
 /**
@@ -103,15 +103,6 @@ export function bookingStart(
         return slot;
     }
     const clock = timezone ? toZonedTime(next, timezone) : next;
-    const start = hours?.start;
-    const local = set(day, {
-        hours: start == null ? clock.getHours() : Math.floor(start),
-        minutes:
-            start == null ? clock.getMinutes() : Math.round((start % 1) * 60),
-        seconds: 0,
-        milliseconds: 0,
-    });
-    return timezone
-        ? fromZonedTime(local, timezone).valueOf()
-        : local.valueOf();
+    const start = hours?.start ?? clock.getHours() + clock.getMinutes() / 60;
+    return zonedHourStart(format(day, 'yyyy-MM-dd'), timezone, start).valueOf();
 }

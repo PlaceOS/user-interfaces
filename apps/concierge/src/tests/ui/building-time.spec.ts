@@ -8,19 +8,31 @@ import {
 describe('building day', () => {
     const utc = (iso: string) => new Date(iso).valueOf();
 
-    it('seeds the selected future day at opening time in the building timezone', () => {
-        const settings = {
-            get: (key: string) =>
-                key.endsWith('bookable_hours') ? { start: 9, end: 17 } : true,
-        } as unknown as SettingsService;
-        const start = bookingStart(
-            new Date(2035, 4, 19).valueOf(),
-            'events',
-            settings,
-            'Pacific/Auckland',
-        );
-        expect(start).toBe(utc('2035-05-18T21:00:00Z'));
-    });
+    it.each([
+        ['Pacific/Auckland', '2035-05-19', 9, '2035-05-18T21:00:00Z'],
+        ['America/Santiago', '2027-09-05', 0, '2027-09-05T04:00:00Z'],
+        ['Asia/Tokyo', '2027-03-14', 2, '2027-03-13T17:00:00Z'],
+    ] as const)(
+        'opens at the first valid time in %s on %s',
+        (timezone, day, opening, expected) => {
+            const settings = {
+                get: (key: string) =>
+                    key.endsWith('bookable_hours')
+                        ? { start: opening, end: 17 }
+                        : true,
+            } as unknown as SettingsService;
+            vi.useFakeTimers({ toFake: ['Date'] });
+            try {
+                vi.setSystemTime(utc('2027-01-15T12:00:00Z'));
+                const selected = new Date(day + 'T12:00:00').valueOf();
+                expect(
+                    bookingStart(selected, 'events', settings, timezone),
+                ).toBe(utc(expected));
+            } finally {
+                vi.useRealTimers();
+            }
+        },
+    );
 
     it('keeps the last slot when a shorter custom duration fits', () => {
         const settings = {

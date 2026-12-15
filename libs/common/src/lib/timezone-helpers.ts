@@ -5,7 +5,12 @@ import {
     startOfDay,
     startOfMinute,
 } from 'date-fns';
-import { fromZonedTime, getTimezoneOffset, toZonedTime } from 'date-fns-tz';
+import {
+    formatInTimeZone,
+    fromZonedTime,
+    getTimezoneOffset,
+    toZonedTime,
+} from 'date-fns-tz';
 import { padLength } from './general';
 
 export const LOCAL_TIMEZONE =
@@ -153,8 +158,10 @@ export function getTimeInTimezone(
         const d = new Date(date);
         return { hours: d.getHours(), minutes: d.getMinutes() };
     }
-    const zoned = toZonedTime(date, tz);
-    return { hours: zoned.getHours(), minutes: zoned.getMinutes() };
+    const [hours, minutes] = formatTimeInTimezone(date, tz)
+        .split(':')
+        .map(Number);
+    return { hours, minutes };
 }
 
 /**
@@ -177,13 +184,31 @@ export function sameDayInTimezone(
     return fromZonedTime(noon, to_tz || LOCAL_TIMEZONE).valueOf();
 }
 
+// Reuse one formatter while building a menu of times for the same zone.
+let clock: { zone: string; formatter: Intl.DateTimeFormat };
+
 /**
  * Format a date's time as 'HH:mm' in a target timezone.
  * If no timezone is provided, uses the local timezone.
  */
 export function formatTimeInTimezone(date: Date | number, tz?: string): string {
-    const { hours, minutes } = getTimeInTimezone(date, tz);
-    return `${padLength(hours, 2)}:${padLength(minutes, 2)}`;
+    if (!tz) {
+        const local = new Date(date);
+        return `${padLength(local.getHours(), 2)}:${padLength(local.getMinutes(), 2)}`;
+    }
+    // A browser-local Date cannot represent times in the browser's DST gap.
+    if (clock?.zone !== tz) {
+        clock = {
+            zone: tz,
+            formatter: new Intl.DateTimeFormat('en-GB', {
+                timeZone: tz,
+                hourCycle: 'h23',
+                hour: '2-digit',
+                minute: '2-digit',
+            }),
+        };
+    }
+    return clock.formatter.format(date);
 }
 
 /**
@@ -201,10 +226,6 @@ export function setTimeInTimezone(
         const d = set(new Date(date), { hours, minutes });
         return startOfMinute(d).valueOf();
     }
-    // Convert the date to the target timezone's wall-clock representation
-    const zoned = toZonedTime(date, tz);
-    // Set the desired hours and minutes on the zoned representation
-    const adjusted = set(zoned, { hours, minutes });
-    // Convert back from the target timezone's wall-clock to UTC epoch
-    return startOfMinute(fromZonedTime(adjusted, tz)).valueOf();
+    const day = formatInTimeZone(date, tz, 'yyyy-MM-dd');
+    return zonedHourStart(day, tz, hours + minutes / 60).valueOf();
 }

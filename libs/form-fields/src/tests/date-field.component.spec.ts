@@ -152,6 +152,24 @@ describe('DateFieldComponent', () => {
         expect(spectator.component.date()).toBe(to);
     });
 
+    it('starts the calendar at the first valid instant when Santiago skips midnight', () => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        try {
+            vi.setSystemTime(Date.parse('2027-09-05T16:00:00Z'));
+            spectator = createComponent();
+            spectator.setInput('timezone', 'America/Santiago');
+            const first = Date.parse('2027-09-05T04:00:00Z');
+            expect(spectator.component.from().valueOf()).toBe(first);
+            expect(spectator.component.calendar_from()).toBe(
+                new Date(2027, 8, 5).valueOf(),
+            );
+            spectator.component.setValue(new Date(2027, 8, 4).valueOf());
+            expect(spectator.component.date()).toBe(first);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
     it('should not set a date before the minimum', () => {
         const from = new Date(2030, 3, 10, 12).valueOf();
         const on_change = vi.fn();
