@@ -1,0 +1,4 @@
+import{ui as Y,ur as Ce,wi as ds}from"./main.js";function k(i,t,e){let r=Ce(),d=e?.weekStartsOn??e?.locale?.options?.weekStartsOn??r.weekStartsOn??r.locale?.options?.weekStartsOn??0,o=Y(i,e?.in),a=o.getDay(),l=(t%7+7)%7,n=7-d;return ds(o,t<0||t>6?t-(a+n)%7:(l+n)%7-(a+n)%7,e)}export{k as t};
+;!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="24717afe-18fb-55f8-8e06-8bc3f9655a47")}catch(e){}}();
+//# debugId=24717afe-18fb-55f8-8e06-8bc3f9655a47
+//# sourceMappingURL=chunk-CiPS64Ih.js.map

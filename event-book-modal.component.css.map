@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["event-book-modal.component.ts"],
+  "sourcesContent": ["\n            /* Let the form scroll between the shell header and its fixed actions. */\n            form {\n                max-height: calc(100dvh - 10.5rem);\n                overflow-y: auto;\n            }\n        "],
+  "mappings": "AAEY,KACI,WAAA,KAAA,OAAA,EAAA,SACA,WAAA,IACJ",
+  "names": []
+}

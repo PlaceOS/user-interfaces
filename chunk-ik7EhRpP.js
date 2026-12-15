@@ -1,4 +1,0 @@
-import{Hi as y,Jn as at}from"./chunk-BoEr78FU.js";import{L as Oe}from"./main.js";var u=(()=>{class i{constructor(){this._org=y(Oe)}transform(r){return this._org.buildings.find(t=>r instanceof Array?r.includes(t.id):t.id===r)}static{this.ɵfac=function(t){return new(t||i)}}static{this.ɵpipe=at({name:`building`,type:i,pure:!0})}}return i})();export{u as t};
-;!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="dea7cdce-deab-51b1-8290-b4ab4fac5abe")}catch(e){}}();
-//# debugId=dea7cdce-deab-51b1-8290-b4ab4fac5abe
-//# sourceMappingURL=chunk-ik7EhRpP.js.map
