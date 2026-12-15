@@ -346,6 +346,19 @@ describe('General Methods', () => {
             ).toBe(date);
         });
 
+        it('aligns the clock and day in the booking timezone', () => {
+            const zone = 'America/New_York';
+            const hours = { start: 9, end: 17 };
+            const start = Date.parse('2035-05-19T13:00:00Z');
+            const early = Date.parse('2035-05-19T10:00:00Z');
+            expect(alignDateToBookableHours(start, hours, start, zone)).toBe(
+                start,
+            );
+            expect(alignDateToBookableHours(early, hours, early, zone)).toBe(
+                start,
+            );
+        });
+
         it('should return the date unchanged when no bookable hours', () => {
             const date = new Date(2028, 5, 10, 3, 0).valueOf();
             expect(alignDateToBookableHours(date, null)).toBe(date);

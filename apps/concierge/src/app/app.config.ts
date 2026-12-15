@@ -16,6 +16,7 @@ import {
     TitleStrategy,
     withHashLocation,
     withNavigationErrorHandler,
+    withRouterConfig,
     withViewTransitions,
 } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
@@ -47,6 +48,8 @@ export const appConfig: ApplicationConfig = {
         provideRouter(
             routes,
             withHashLocation(),
+            // Keep the previous history entry when a user cancels a Back navigation.
+            withRouterConfig({ canceledNavigationResolution: 'computed' }),
             withNavigationErrorHandler((e) => reloadOnChunkLoadError(e.error)),
             // Page change animations are in styles.css
             withViewTransitions({

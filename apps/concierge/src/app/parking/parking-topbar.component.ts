@@ -58,9 +58,14 @@ import {
                 }}
             </h2>
             <div class="w-px flex-1"></div>
+            <searchbar
+                [model]="options().search"
+                (modelChange)="setSearch($event)"
+            ></searchbar>
             @if (section() === 'events' && view() !== 'map') {
                 <app-form-field class="no-subscript w-32">
                     <app-select
+                        [placeholder]="'FORM.PERIOD' | translate"
                         [ngModel]="period()"
                         (ngModelChange)="setPeriod($event)"
                     >
@@ -73,10 +78,6 @@ import {
                     </app-select>
                 </app-form-field>
             }
-            <searchbar
-                [model]="options().search"
-                (modelChange)="setSearch($event)"
-            ></searchbar>
             @if (view() === 'spaces') {
                 <button
                     btn
@@ -342,8 +343,13 @@ import {
                 </div>
             }
             @if (view() === 'list' || view() === 'map') {
+                @let weekly = view() === 'list' && period() === 'week';
                 <date-options
-                    [step]="period() === 'week' ? 7 : 1"
+                    class="whitespace-nowrap"
+                    [display_mode]="weekly ? 'week' : 'day'"
+                    [date]="options().date"
+                    [week_start]="week_start"
+                    [step]="weekly ? 7 : 1"
                     (dateChange)="setDate($event)"
                 ></date-options>
             }
@@ -438,6 +444,9 @@ export class ParkingTopbarComponent extends AsyncHandler implements OnInit {
         this._state.activeBookings(this._state.bookings()),
     );
     public readonly period = this._state.period;
+    public get week_start() {
+        return this._state.week_start;
+    }
     public get filter_options(): ReadonlyArray<{
         label: string;
         value: ParkingRequestFilter;

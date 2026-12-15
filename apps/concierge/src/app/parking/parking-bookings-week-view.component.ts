@@ -411,12 +411,19 @@ import {
                                 </div>
                             </div>
                         }
-                        @if (!grouped_bookings()[day]?.length) {
+                        @if (
+                            !loading().includes('[BOOKINGS]') &&
+                            !grouped_bookings()[day]?.length
+                        ) {
                             <div class="p-4 text-center text-xs opacity-70">
                                 {{
-                                    (isRequestFilter(options().request_filter)
-                                        ? 'APP.CONCIERGE.PARKING_REQUESTS_EMPTY'
-                                        : 'APP.CONCIERGE.PARKING_BOOKINGS_EMPTY'
+                                    (options().search
+                                        ? 'COMMON.SEARCH_EMPTY'
+                                        : isRequestFilter(
+                                                options().request_filter
+                                            )
+                                          ? 'APP.CONCIERGE.PARKING_REQUESTS_EMPTY'
+                                          : 'APP.CONCIERGE.PARKING_BOOKINGS_EMPTY'
                                     ) | translate
                                 }}
                             </div>

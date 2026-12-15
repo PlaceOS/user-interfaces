@@ -51,6 +51,12 @@ import { VisitorsStateService } from './visitors-state.service';
             class="z-0 mx-8 block min-w-0 text-sm print:hidden"
             density="comfortable"
             [data]="guests()"
+            [empty_message]="
+                (search
+                    ? 'COMMON.SEARCH_EMPTY'
+                    : 'APP.CONCIERGE.VISITORS_EMPTY'
+                ) | translate
+            "
             [virtual_scroll]="true"
             [columns]="[
                 {
@@ -91,7 +97,7 @@ import { VisitorsStateService } from './visitors-state.service';
                     content: time_template,
                     show: !hide_field('checked_in_at'),
                     size: time_size(),
-                    priority: 4,
+                    priority: 5,
                 },
                 {
                     key: 'checked_out_at',
@@ -99,7 +105,7 @@ import { VisitorsStateService } from './visitors-state.service';
                     content: time_template,
                     show: !hide_field('checked_out_at'),
                     size: time_size(),
-                    priority: 5,
+                    priority: 6,
                 },
                 {
                     key: 'induction',
@@ -150,7 +156,7 @@ import { VisitorsStateService } from './visitors-state.service';
                     content: status_template,
                     show: !hide_field('status'),
                     size: '7.5rem',
-                    priority: 6,
+                    priority: 4,
                 },
                 {
                     key: 'notes',
@@ -170,7 +176,6 @@ import { VisitorsStateService } from './visitors-state.service';
                     sticky: 'end',
                 },
             ]"
-            [filter]="search"
             [sortable]="true"
         />
         <ng-template #state_template let-row="row">
@@ -733,21 +738,6 @@ import { VisitorsStateService } from './visitors-state.service';
                 </button>
             </div>
         </ng-template>
-        @if (guests().length) {
-            <button
-                class="bg-secondary absolute right-4 bottom-4 z-20 h-12 w-12 text-white shadow-sm hover:shadow-lg print:hidden"
-                [appTooltip]="'APP.CONCIERGE.VISITORS_DOWNLOAD' | translate"
-                appTooltipPosition="left"
-                icon
-                ripple
-                (click)="downloadVisitorList()"
-                [attr.aria-label]="
-                    'APP.CONCIERGE.VISITORS_DOWNLOAD' | translate
-                "
-            >
-                <icon>download</icon>
-            </button>
-        }
         @if (printing()) {
             <div class="print-only fixed top-0 left-0">
                 <user-label
@@ -795,7 +785,9 @@ export class GuestListingComponent extends AsyncHandler {
     public readonly load_error = this._state.load_error;
     public readonly loading = this._state.loading;
     public readonly retryLoad = () => this._state.poll();
-    public readonly search = this._state.search;
+    public get search() {
+        return this._state.search;
+    }
     public readonly filters = this._state.filters;
     public readonly inductions_enabled = signal(false);
     public readonly qr_code = signal('');
@@ -876,9 +868,6 @@ export class GuestListingComponent extends AsyncHandler {
             'visitor_internal_or_external',
         );
     }
-
-    public readonly downloadVisitorList = () =>
-        this._state.downloadVisitorsList();
 
     public readonly approveVisitor = (u) => this._state.approveVisitor(u);
     public readonly declineVisitor = (u) => this._state.declineVisitor(u);

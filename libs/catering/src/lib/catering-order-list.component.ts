@@ -145,6 +145,7 @@ interface StatusFilterOption {
                 [class.mx-8]="edge_to_edge()"
                 [fill]="true"
                 [data]="order_list()"
+                [loading]="loading()"
                 [columns]="[
                     {
                         key: 'state',
@@ -219,7 +220,16 @@ interface StatusFilterOption {
                 [(show_children)]="show_children"
                 [expand_children]="true"
                 [child_template]="child_template"
-                [empty_message]="'CATERING.ORDERS_EMPTY' | translate"
+                [empty_message]="
+                    load_error()
+                        ? ''
+                        : ((filters()?.search ||
+                          status_filter() !== 'all' ||
+                          (filters()?.caterer && !locked_caterer())
+                              ? 'COMMON.SEARCH_EMPTY'
+                              : 'CATERING.ORDERS_EMPTY'
+                          ) | translate)
+                "
             >
             </simple-table>
             <ng-template #state_template let-row="row">
@@ -552,6 +562,7 @@ export class CateringOrderListComponent extends AsyncHandler implements OnInit {
     public readonly filters = this._orders.order_filters;
 
     public readonly caterers = this._orders.caterers;
+    public readonly locked_caterer = this._orders.locked_caterer;
 
     /** Status options. Updates when the translations load or change. */
     public readonly statuses = computed(() => statusList());

@@ -169,6 +169,11 @@ export class CateringOrdersService extends AsyncHandler {
         );
     });
 
+    /** A single assigned caterer is selected automatically. */
+    public readonly locked_caterer = computed(
+        () => this._user_caterers()?.length === 1,
+    );
+
     /** Caterers the user can filter orders on */
     public readonly caterers = computed(
         () =>

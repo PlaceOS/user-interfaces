@@ -1,7 +1,91 @@
-import { buildingDayEnd, buildingDayStart } from '../../app/ui/building-time';
+import { clearToasts, SettingsService, toasts } from '@placeos/common';
+import {
+    bookingStart,
+    buildingDayEnd,
+    buildingDayStart,
+} from '../../app/ui/building-time';
 
 describe('building day', () => {
     const utc = (iso: string) => new Date(iso).valueOf();
+
+    it.each([
+        ['Pacific/Auckland', '2035-05-19', 9, '2035-05-18T21:00:00Z'],
+        ['America/Santiago', '2027-09-05', 0, '2027-09-05T04:00:00Z'],
+        ['Asia/Tokyo', '2027-03-14', 2, '2027-03-13T17:00:00Z'],
+    ] as const)(
+        'opens at the first valid time in %s on %s',
+        (timezone, day, opening, expected) => {
+            const settings = {
+                get: (key: string) =>
+                    key.endsWith('bookable_hours')
+                        ? { start: opening, end: 17 }
+                        : true,
+            } as unknown as SettingsService;
+            vi.useFakeTimers({ toFake: ['Date'] });
+            try {
+                vi.setSystemTime(utc('2027-01-15T12:00:00Z'));
+                const selected = new Date(day + 'T12:00:00').valueOf();
+                expect(
+                    bookingStart(selected, 'events', settings, timezone),
+                ).toBe(utc(expected));
+            } finally {
+                vi.useRealTimers();
+            }
+        },
+    );
+
+    it('keeps the last slot when a shorter custom duration fits', () => {
+        const settings = {
+            get: (key: string) =>
+                ({
+                    'app.events.use_building_timezone': true,
+                    'app.events.bookable_hours': { start: 9, end: 17 },
+                    'app.events.min_duration': 30,
+                    'app.events.custom_duration_options': [15],
+                })[key],
+        } as unknown as SettingsService;
+        vi.useFakeTimers();
+        try {
+            vi.setSystemTime(new Date('2035-05-19T04:41:00Z'));
+            expect(
+                bookingStart(
+                    new Date(2035, 4, 19).valueOf(),
+                    'events',
+                    settings,
+                    'Pacific/Auckland',
+                ),
+            ).toBe(utc('2035-05-19T04:45:00Z'));
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it('warns before moving past a fully elapsed building day', () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date('2035-05-19T05:01:00Z'));
+        clearToasts();
+        try {
+            const settings = {
+                get: (key: string) =>
+                    key.endsWith('bookable_hours')
+                        ? { start: 9, end: 17 }
+                        : key.endsWith('min_duration')
+                          ? 30
+                          : key.endsWith('use_building_timezone'),
+            } as unknown as SettingsService;
+            const start = bookingStart(
+                new Date(2035, 4, 19).valueOf(),
+                'events',
+                settings,
+                'Pacific/Auckland',
+            );
+            expect(start).toBe(utc('2035-05-19T21:00:00Z'));
+            expect(toasts()).toHaveLength(1);
+        } finally {
+            clearToasts();
+            vi.useRealTimers();
+        }
+    });
 
     it('uses the building offset of the selected date', () => {
         // New York is UTC-5 in January and UTC-4 in July

@@ -19,7 +19,6 @@ import {
     EventDetailsModalComponent,
     SetupBreakdownModalComponent,
 } from '@placeos/events';
-import { DateOptionsComponent } from '@placeos/form-fields';
 import { BookingPaymentComponent, PaymentsService } from '@placeos/payments';
 import { UserPipe } from '@placeos/users';
 import { format } from 'date-fns';
@@ -29,22 +28,9 @@ import { EventsStateService } from './events-state.service';
     selector: 'room-bookings-list',
     template: `
         <div class="flex h-full w-full flex-col">
-            <div
-                class="border-base-200 bg-base-100 flex items-center justify-center border-b p-2"
-            >
-                <date-options
-                    [date]="date()"
-                    [step]="period() === 'week' ? 7 : 1"
-                    [display_mode]="period() === 'week' ? 'week' : 'day'"
-                    [week_start]="week_start"
-                    (dateChange)="setDate($event)"
-                    [is_new]="true"
-                    [hide_today]="true"
-                ></date-options>
-            </div>
             <!-- The table fills the page and scrolls itself. Columns fold into
                  the row details until the rest fit, so it does not scroll sideways. -->
-            <div class="min-h-0 flex-1 px-8">
+            <div class="min-h-0 flex-1 px-8 pt-3">
                 <simple-table
                     [error]="load_error()"
                     (retry)="retryLoad()"
@@ -66,14 +52,14 @@ import { EventsStateService } from './events-state.service';
                             key: 'room_name',
                             name: 'RESOURCE.ROOM' | translate,
                             size: 'minmax(8rem, 1.2fr)',
-                            priority: 2,
+                            priority: 1,
                         },
                         {
                             key: 'host',
                             name: 'FORM.HOST' | translate,
                             content: user_template,
-                            size: 'minmax(12rem, 1.6fr)',
-                            priority: 1,
+                            size: 'minmax(10rem, 1.6fr)',
+                            priority: 2,
                         },
                         {
                             key: 'title',
@@ -121,7 +107,7 @@ import { EventsStateService } from './events-state.service';
             </div>
             @if (loading()) {
                 <div
-                    class="absolute top-14 right-0 bottom-0 left-0 z-30 flex flex-col items-center justify-center space-y-2 p-2"
+                    class="absolute top-0 right-0 bottom-0 left-0 z-30 flex flex-col items-center justify-center space-y-2 p-2"
                 >
                     <div
                         class="bg-base-100 absolute inset-0 z-0 opacity-80"
@@ -165,7 +151,7 @@ import { EventsStateService } from './events-state.service';
             <!-- Host name and email on one line. The email cuts off first. -->
             <ng-template #user_template let-email="data" let-row="row">
                 @let user = email | user: 'email-prefix' | async;
-                @let name = user?.name || hostAttendeeName(row.source_event);
+                @let name = hostAttendeeName(row.source_event) || user?.name;
                 <div class="flex min-w-0 items-baseline gap-2 px-3 py-1">
                     <span class="truncate select-all">
                         {{ name || user?.email || email }}
@@ -330,7 +316,6 @@ import { EventsStateService } from './events-state.service';
         SpinnerComponent,
         IconComponent,
         SimpleTableComponent,
-        DateOptionsComponent,
         UserPipe,
         BookingPaymentComponent,
     ],
@@ -353,7 +338,6 @@ export class RoomBookingsListComponent {
     }
 
     public readonly events = this._state.filtered;
-    public readonly date = this._state.date;
     public readonly period = this._state.period;
     public readonly spaces = this._state.spaces;
     public readonly loading = this._state.loading;
@@ -404,7 +388,6 @@ export class RoomBookingsListComponent {
         };
     }
 
-    public readonly setDate = (date) => this._state.setDate(date);
     public readonly edit = (event) =>
         this._state.newBooking(event?.source_event || event);
     public readonly cancel = (event, series = false) =>
@@ -432,6 +415,7 @@ export class RoomBookingsListComponent {
             data: {
                 event: event?.source_event || event,
                 edit_fn: this.edit,
+                allow_delete: this.can_delete(),
                 remove_fn: this.cancel,
             },
         });
@@ -454,10 +438,6 @@ export class RoomBookingsListComponent {
 
     public get time_format() {
         return this._settings.time_format;
-    }
-
-    public get week_start() {
-        return this._settings.get('app.week_start');
     }
 
     public hostAttendeeName(event: CalendarEvent) {

@@ -1,12 +1,5 @@
-import { DatePipe } from '@angular/common';
-import { CalendarEvent, getTimezoneDifferenceInHours } from '@placeos/common';
-import {
-    addHours,
-    differenceInMinutes,
-    format,
-    setHours,
-    startOfDay,
-} from 'date-fns';
+import { CalendarEvent, i18n, zonedHourStart } from '@placeos/common';
+import { format } from 'date-fns';
 
 export function isActiveRoomTimelineEvent(event: CalendarEvent): boolean {
     const state = (event as any).state;
@@ -84,18 +77,10 @@ export function timelineWindow(
     block_end: number,
     timezone: string,
 ): TimelineWindow {
-    const day = startOfDay(date);
-    // Offset on the shown day, so a daylight saving change is respected
-    const offset = timezone
-        ? getTimezoneDifferenceInHours(
-              timezone,
-              undefined,
-              setHours(day, block_start),
-          )
-        : 0;
+    const day = format(date, 'yyyy-MM-dd');
     return {
-        start: addHours(setHours(day, block_start), -offset).valueOf(),
-        end: addHours(setHours(day, block_end), -offset).valueOf(),
+        start: zonedHourStart(day, timezone, block_start).valueOf(),
+        end: zonedHourStart(day, timezone, block_end).valueOf(),
     };
 }
 
@@ -116,34 +101,59 @@ export function timelineEvents(
     );
 }
 
-/** Hours of the day from `block_start` up to, but not including, `block_end`. */
-export function timelineHours(block_start: number, block_end: number) {
-    return Array.from({ length: 24 }, (_, i) => i).filter(
-        (hour) => hour >= block_start && hour < block_end,
+/** Each concurrent booking needs its own track. Reuse it as soon as it ends. */
+export function timelineLayout<T extends TimelineSpace>(
+    spaces: T[],
+    events: Record<string, CalendarEvent[]>,
+    window: TimelineWindow,
+) {
+    let size = 0;
+    const rooms = spaces.map((space) => {
+        const offset = size;
+        const ends: number[] = [];
+        const items = [...(events[space.id] || [])]
+            .filter((e) => e.date_end > window.start && e.date < window.end)
+            .sort((a, b) => a.date - b.date)
+            .map((event) => {
+                const start = Math.max(window.start, event.date);
+                const end = Math.min(window.end, event.date_end);
+                const free = ends.findIndex((time) => time <= start);
+                const track = free < 0 ? ends.length : free;
+                ends[track] = end;
+                return {
+                    event,
+                    track: offset + track,
+                    start,
+                    duration: (end - start) / 60_000,
+                };
+            });
+        const count = Math.max(1, ends.length);
+        size += count;
+        return { space, offset, items, count };
+    });
+    return { rooms, size };
+}
+
+const HOUR_MS = 3600000;
+
+/** Some clock changes produce a partial final hour. */
+export function timelineRange(window: TimelineWindow) {
+    return (
+        Math.max(0, Math.min(25, (window.end - window.start) / HOUR_MS)) || 1
     );
 }
 
-/**
- * Position of `date` as a percent of the shown hours on the day of `day`.
- * When `timezone` is set, the hours are in that timezone.
- */
-export function timelineOffset(
-    date: number,
-    day: number,
-    block_start: number,
-    block_range: number,
-    timezone: string,
-): number {
-    const current_tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const shown_start = setHours(startOfDay(day), block_start);
-    // Offset on the shown day, so a daylight saving change is respected
-    const offset = timezone
-        ? getTimezoneDifferenceInHours(timezone, current_tz, shown_start)
-        : 0;
-    // addHours keeps a half hour offset, setHours drops the fraction
-    const start_time = addHours(shown_start, -offset);
-    const diff = differenceInMinutes(date, start_time);
-    return +((Math.max(0, diff / 60) / block_range) * 100).toFixed(2);
+/** Use elapsed hours so the grid skips or repeats a daylight-saving hour. */
+export function timelineHours(window: TimelineWindow) {
+    const length = Math.ceil(timelineRange(window));
+    return Array.from({ length }, (_, i) => window.start + i * HOUR_MS);
+}
+
+export function timelineOffset(date: number, window: TimelineWindow): number {
+    const elapsed = Math.max(0, date - window.start);
+    return +((elapsed / Math.max(1, window.end - window.start)) * 100).toFixed(
+        2,
+    );
 }
 
 /** Length of `duration` minutes as a percent of the shown hours. */
@@ -154,19 +164,60 @@ export function timelineLength(duration: number, block_range: number): number {
     ).toFixed(2);
 }
 
-/** Label for an hour on the timeline axis, such as "09:00" or "9 AM". */
-export function timelineHourLabel(hour: number, use_24_hour: boolean): string {
-    return format(setHours(Date.now(), hour), use_24_hour ? 'HH:00' : 'h a');
+// The ticks, cards and tooltips all use the same clock on each render.
+let clock: { timezone: string; format: string; formatter: Intl.DateTimeFormat };
+
+/** Format the instant directly so a gap in the browser clock cannot shift it. */
+export function timelineTime(date: number, format: string, timezone: string) {
+    if (clock?.timezone !== timezone || clock?.format !== format) {
+        const use_24_hours = format === 'HH:mm';
+        clock = {
+            timezone,
+            format,
+            formatter: new Intl.DateTimeFormat('en-US', {
+                timeZone: timezone || undefined,
+                hourCycle: use_24_hours ? 'h23' : 'h12',
+                hour: use_24_hours ? '2-digit' : 'numeric',
+                minute: '2-digit',
+            }),
+        };
+    }
+    return clock.formatter.format(date).replace(/\s/, ' ');
 }
 
-const DATE_PIPE = new DatePipe('en');
+/** A half-hour clock change can put later ticks on the half hour. */
+export function timelineHourLabel(
+    hour: number,
+    use_24_hours: boolean,
+    timezone: string,
+) {
+    const label = timelineTime(
+        hour,
+        use_24_hours ? 'HH:mm' : 'h:mm a',
+        timezone,
+    );
+    return use_24_hours ? label : label.replace(':00 ', ' ');
+}
 
 /** Tooltip text for a booking on the timeline. */
 export function timelineTooltip(
     event: CalendarEvent,
     time_format: string,
+    timezone = '',
 ): string {
-    return `Start: ${event.all_day ? 'All Day' : DATE_PIPE.transform(event.date, time_format)}
-Title:  ${event.title}
-Host:  ${event.organiser?.name || event.host}`;
+    const time = (date: number) => timelineTime(date, time_format, timezone);
+    const when = event.all_day
+        ? i18n('COMMON.ALL_DAY')
+        : `${time(event.date)}–${time(event.date_end)}`;
+    const status = i18n(
+        event.status === 'tentative'
+            ? 'APP.CONCIERGE.BOOKING_STATUS_PENDING'
+            : 'APP.CONCIERGE.BOOKING_STATUS_APPROVED',
+    );
+    return [
+        event.title,
+        when,
+        event.organiser?.name || event.host,
+        status,
+    ].join(' · ');
 }

@@ -47,7 +47,7 @@ import {
                     animate.enter="motion-fade-in"
                 >
                     <p class="opacity-70">
-                        {{ 'APP.CONCIERGE.REPORTS_EMPTY' | translate }}
+                        {{ empty_message() | translate }}
                     </p>
                 </div>
             }
@@ -73,6 +73,7 @@ import {
 export class ReportPageComponent {
     /** Translation key of the report title */
     public readonly header = input.required<string>();
+    public readonly empty_message = input('APP.CONCIERGE.REPORTS_EMPTY');
     public readonly loading = input(false);
     public readonly has_data = input(false);
 

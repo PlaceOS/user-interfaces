@@ -1,10 +1,16 @@
-import { DialogRef } from '@angular/cdk/dialog';
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject, OnInit, output, signal } from '@angular/core';
 import {
     BookingFormService,
     NewDeskFormDetailsComponent,
 } from '@placeos/bookings';
-import { DialogEvent, i18n, notifyError, notifySuccess } from '@placeos/common';
+import {
+    Booking,
+    DialogEvent,
+    i18n,
+    notifyError,
+    notifySuccess,
+} from '@placeos/common';
 import {
     FullscreenModalShellComponent,
     TranslatePipe,
@@ -38,6 +44,7 @@ import {
     ],
 })
 export class DeskBookModalComponent implements OnInit {
+    private readonly _data = inject<{ date: number }>(DIALOG_DATA);
     private _booking_form = inject(BookingFormService);
     private _dialog_ref =
         inject<DialogRef<unknown, DeskBookModalComponent>>(DialogRef);
@@ -54,7 +61,10 @@ export class DeskBookModalComponent implements OnInit {
     }
 
     public ngOnInit() {
-        this._booking_form.newForm('desk');
+        this._booking_form.newForm(
+            'desk',
+            new Booking({ date: this._data.date }),
+        );
     }
 
     /**

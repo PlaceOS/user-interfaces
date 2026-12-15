@@ -47,6 +47,7 @@ import { DateOptionsComponent } from '@placeos/form-fields';
 import { showMetadata } from '../metadata';
 import { ApplicationSidebarComponent } from '../ui/app-sidebar.component';
 import { BookingRulesModalComponent } from '../ui/booking-rules-modal.component';
+import { bookingStart } from '../ui/building-time';
 import { queryParamsWriter } from '../ui/page-transitions';
 import { SearchbarComponent } from '../ui/searchbar.component';
 import {
@@ -143,9 +144,6 @@ import { DesksStateService } from './desks-state.service';
                     </app-form-field>
                     <div class="w-px flex-1"></div>
                     @if (path() === 'events') {
-                        <date-options
-                            (dateChange)="setDate($event)"
-                        ></date-options>
                         <button
                             icon
                             default
@@ -184,6 +182,11 @@ import { DesksStateService } from './desks-state.service';
                                 }
                             </button>
                         }
+                        <date-options
+                            [date]="filters().date ?? today"
+                            class="whitespace-nowrap"
+                            (dateChange)="setDate($event)"
+                        ></date-options>
                     }
                     @if (path() === 'manage') {
                         <button
@@ -345,6 +348,7 @@ export class DesksComponent extends AsyncHandler implements OnInit {
     public readonly path = signal('');
     public readonly manage = computed(() => this.path() === 'manage');
     public readonly print_desk = this._state.print_desk;
+    public readonly today = Date.now();
     /** Signal for filters */
     public readonly filters = this._state.filters;
     public readonly hide_user_list_download = settingSignal(
@@ -483,7 +487,16 @@ export class DesksComponent extends AsyncHandler implements OnInit {
     }
 
     public newDeskBooking() {
-        const ref = this._dialog.open(DeskBookModalComponent, {});
+        const ref = this._dialog.open(DeskBookModalComponent, {
+            data: {
+                date: bookingStart(
+                    this.filters().date,
+                    'desks',
+                    this._settings,
+                    this._org.building?.timezone,
+                ),
+            },
+        });
         ref.closed.subscribe((_) => {
             this._state.refresh();
         });

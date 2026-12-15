@@ -13,14 +13,17 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NgControl } from '@angular/forms';
 import {
+    endOfDayInTimezone,
     getTimeInTimezone,
     getTimezoneOffsetString,
     markUserDateChange,
     setTimeInTimezone,
+    zonedDayStart,
+    zonedHourStart,
 } from '@placeos/common';
 import { provideValueAccessor } from '@placeos/common/value-accessor';
-import { addYears, endOfDay, set, startOfDay, startOfMinute } from 'date-fns';
-import { fromZonedTime, toZonedTime } from 'date-fns-tz';
+import { addYears, endOfDay, format, startOfDay } from 'date-fns';
+import { formatInTimeZone, toZonedTime } from 'date-fns-tz';
 import { AsyncHandler } from 'libs/common/src/lib/async-handler.class';
 import { CustomTooltipComponent } from 'libs/components/src/lib/custom-tooltip.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
@@ -52,7 +55,7 @@ export enum TimezoneDiffRange {
                 >
                     <div class="text-base font-normal">
                         @if (date() !== null && date() !== undefined) {
-                            {{ date() | date: date_format() }}
+                            {{ calendar_date() | date: date_format() }}
                         } @else {
                             <span class="opacity-30">{{
                                 'FORM.DATE_EMPTY' | translate
@@ -108,9 +111,9 @@ export enum TimezoneDiffRange {
         <ng-template #calendar_picker>
             <div class="bg-base-100 relative w-[18rem] rounded-sm px-2 py-4">
                 <date-calendar
-                    [ngModel]="date() || now"
-                    [from]="from().valueOf()"
-                    [to]="until().valueOf()"
+                    [ngModel]="calendar_date()"
+                    [from]="calendar_from()"
+                    [to]="calendar_until()"
                     [offset_weekday]="week_start()"
                     (ngModelChange)="setValue($event)"
                 ></date-calendar>
@@ -141,10 +144,7 @@ export class DateFieldComponent
     private _injector = inject(Injector);
 
     /** Earliest date available the user is allowed to pick */
-    public readonly from_date = input<number>(
-        startOfDay(Date.now()).valueOf(),
-        { alias: 'from' },
-    );
+    public readonly from_date = input<number>(undefined, { alias: 'from' });
     /** Latest date available the user is allowed to pick */
     public readonly to_date = input<number>(undefined, { alias: 'to' });
     /** Index of the day to start the week on when displaying the calendar */
@@ -160,6 +160,14 @@ export class DateFieldComponent
     public readonly date = signal<number | null>(null);
 
     public readonly now = Date.now();
+
+    /** The picker works in local calendar days, even for a zoned booking. */
+    public readonly calendar_date = computed(() => {
+        const date = this.date() ?? this.now;
+        return this.timezone()
+            ? toZonedTime(date, this.timezone()).valueOf()
+            : date;
+    });
 
     /** Form control on change handler */
     private _onChange: (_: number | null) => void;
@@ -178,30 +186,34 @@ export class DateFieldComponent
     private _date_pipe = new DatePipe(inject(LOCALE_ID));
 
     public readonly start_of_day = computed(() => {
-        const start = startOfDay(this.date() || Date.now()).valueOf();
+        const start = this._dayStart(this.date() ?? this.now);
         const format = `MMM d, ${this.time_format()}${this.range() === 1 ? ' (z)' : ''}`;
-        return this._date_pipe.transform(start, format, this.tz());
+        return this._date_pipe.transform(start, format);
     });
 
     public readonly end_of_day = computed(() => {
-        const end = endOfDay(this.date() || Date.now()).valueOf();
+        const end = endOfDayInTimezone(
+            this.date() ?? this.now,
+            this.timezone(),
+        );
         const format = `MMM d, ${this.time_format()}${this.range() === 1 ? ' (z)' : ''}`;
-        return this._date_pipe.transform(end, format, this.tz());
+        return this._date_pipe.transform(end, format);
     });
 
     public get has_error(): boolean {
         return this._control?.invalid && this._control?.touched;
     }
 
-    private _local_tz = getTimezoneOffsetString(
-        Intl.DateTimeFormat().resolvedOptions().timeZone,
-    );
-
     public readonly tz = computed(() => {
         const tz = this.timezone();
         if (!tz) return '';
-        const tz_offset = getTimezoneOffsetString(tz);
-        return tz_offset === this._local_tz ? '' : tz_offset;
+        const date = new Date(this.date() ?? this.now);
+        const tz_offset = getTimezoneOffsetString(tz, date);
+        const local = getTimezoneOffsetString(
+            Intl.DateTimeFormat().resolvedOptions().timeZone,
+            date,
+        );
+        return tz_offset === local ? '' : tz_offset;
     });
 
     private readonly _tooltip = viewChild(CustomTooltipComponent);
@@ -214,7 +226,7 @@ export class DateFieldComponent
     public readonly from = computed((): Date => {
         return this.from_date()
             ? new Date(this.from_date())
-            : startOfDay(new Date());
+            : this._dayStart(this.now);
     });
     /** Current date value */
     public readonly until = computed((): Date => {
@@ -222,6 +234,26 @@ export class DateFieldComponent
             ? new Date(this.to_date())
             : addYears(endOfDay(new Date()), 1);
     });
+
+    // Calendar cells represent whole days. Keep exact bounds for time validation.
+    public readonly calendar_from = computed(() =>
+        this._calendarDay(this.from()),
+    );
+    public readonly calendar_until = computed(() =>
+        this._calendarDay(this.until()),
+    );
+
+    private _dayStart(date: number) {
+        const zone = this.timezone();
+        return zone
+            ? zonedDayStart(formatInTimeZone(date, zone, 'yyyy-MM-dd'), zone)
+            : startOfDay(date);
+    }
+
+    private _calendarDay(date: Date) {
+        const zone = this.timezone();
+        return startOfDay(zone ? toZonedTime(date, zone) : date).valueOf();
+    }
 
     public ngOnInit() {
         this._control = this._injector.get(NgControl);
@@ -238,29 +270,17 @@ export class DateFieldComponent
             this.date() || Date.now(),
             timezone,
         );
-        let new_date = setTimeInTimezone(new_value, hours, minutes, timezone);
-        if (timezone) {
-            const selected_date = new Date(new_value);
-            const zoned_date = toZonedTime(this.date() || Date.now(), timezone);
-            new_date = startOfMinute(
-                fromZonedTime(
-                    set(zoned_date, {
-                        year: selected_date.getFullYear(),
-                        month: selected_date.getMonth(),
-                        date: selected_date.getDate(),
-                        hours,
-                        minutes,
-                        seconds: 0,
-                        milliseconds: 0,
-                    }),
-                    timezone,
-                ),
-            ).valueOf();
-        }
-        // Check that new date is not before the configured minimum.
-        if (new_date < this.from().valueOf()) {
-            new_date = this.from().valueOf();
-        }
+        let new_date = timezone
+            ? zonedHourStart(
+                  format(new_value, 'yyyy-MM-dd'),
+                  timezone,
+                  hours + minutes / 60,
+              ).valueOf()
+            : setTimeInTimezone(new_value, hours, minutes);
+        // The boundary days can contain times outside the allowed range.
+        new_date = Math.max(new_date, this.from().valueOf());
+        const to = this.to_date();
+        if (to != null) new_date = Math.min(new_date, to);
         this.date.set(new_date);
         markUserDateChange();
         if (this._onChange) this._onChange(new_date);

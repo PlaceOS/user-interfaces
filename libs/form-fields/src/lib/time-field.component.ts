@@ -14,13 +14,13 @@ import {
 import { ControlValueAccessor } from '@angular/forms';
 import {
     AsyncHandler,
-    endOfDayInTimezone,
     formatTimeInTimezone,
     getTimeInTimezone,
     getTimezoneOffsetString,
     markUserDateChange,
     setTimeInTimezone,
-    startOfDayInTimezone,
+    zonedDayStart,
+    zonedHourStart,
 } from '@placeos/common';
 import { provideValueAccessor } from '@placeos/common/value-accessor';
 import {
@@ -32,6 +32,7 @@ import {
 } from 'date-fns';
 
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
+import { formatInTimeZone } from 'date-fns-tz';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
 
@@ -104,12 +105,9 @@ function toHourOfDay(value: unknown): number | null {
                     <div class="truncate">
                         {{ active_time() | date: time_format() }}
                     </div>
-                    @if (timezone() && tz()) {
+                    @if (building_clock(); as clock) {
                         <div class="truncate text-xs opacity-30">
-                            {{
-                                active_time()
-                                    | date: time_format() + ' (z)' : tz()
-                            }}
+                            {{ clock.format(active_time()) }}
                         </div>
                     }
                 </div>
@@ -134,14 +132,9 @@ function toHourOfDay(value: unknown): number | null {
                                     {{ option.date | date: time_format() }}
                                     {{ extra_info_fn()(option.date) }}
                                 </div>
-                                @if (timezone() && tz()) {
+                                @if (building_clock(); as clock) {
                                     <div class="text-xs opacity-30">
-                                        {{
-                                            option.date
-                                                | date
-                                                    : time_format() + ' (z)'
-                                                    : tz()
-                                        }}
+                                        {{ clock.format(option.date) }}
                                     </div>
                                 }
                             </div>
@@ -247,15 +240,23 @@ export class TimeFieldComponent
         this.use_24hr() ? 'HH : mm' : 'h : mm a',
     );
 
-    private _local_tz = getTimezoneOffsetString(
-        Intl.DateTimeFormat().resolvedOptions().timeZone,
-    );
-
-    public readonly tz = computed(() => {
-        const tz = this.timezone();
-        if (!tz) return '';
-        const tz_offset = getTimezoneOffsetString(tz);
-        return tz_offset === this._local_tz ? '' : tz_offset;
+    public readonly building_clock = computed(() => {
+        const zone = this.timezone();
+        if (!zone) return null;
+        const date = new Date(this.active_time());
+        const local = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        if (
+            getTimezoneOffsetString(zone, date) ===
+            getTimezoneOffsetString(local, date)
+        )
+            return null;
+        return new Intl.DateTimeFormat('en-US', {
+            timeZone: zone,
+            hourCycle: this.use_24hr() ? 'h23' : 'h12',
+            hour: this.use_24hr() ? '2-digit' : 'numeric',
+            minute: '2-digit',
+            timeZoneName: 'short',
+        });
     });
 
     public ngOnInit(): void {
@@ -509,33 +510,27 @@ export class TimeFieldComponent
         const time_range = this._range();
         const tz = this.timezone() || undefined;
 
-        // Use timezone-aware day boundaries when a building timezone is set
+        const day = tz ? formatInTimeZone(datestamp, tz, 'yyyy-MM-dd') : '';
         const day_start = tz
-            ? startOfDayInTimezone(datestamp, tz)
+            ? zonedDayStart(day, tz).valueOf()
             : startOfDay(datestamp).valueOf();
         const day_end = tz
-            ? endOfDayInTimezone(datestamp, tz)
+            ? zonedDayStart(day, tz, 1).valueOf() - 1
             : endOfDay(datestamp).valueOf();
-        const min_dur = this.min_duration() || 0;
-        const start_minutes = time_range ? time_range.start * 60 : undefined;
-        const end_minutes = time_range ? time_range.end * 60 : undefined;
-        const effective_end =
-            end_minutes != null && min_dur > 0
-                ? end_minutes - min_dur
-                : end_minutes;
+        const bound = (hour: number) =>
+            tz
+                ? zonedHourStart(day, tz, hour).valueOf()
+                : day_start + hour * 3_600_000;
         const range_start = Math.max(
-            day_start,
             min_date,
-            start_minutes != null
-                ? day_start + start_minutes * 60 * 1000
-                : day_start,
+            time_range ? bound(time_range.start) : day_start,
         );
-        const range_end = Math.min(
-            day_end,
-            effective_end != null
-                ? day_start + effective_end * 60 * 1000
-                : day_end,
-        );
+        const range_end = time_range
+            ? Math.min(
+                  day_end,
+                  bound(time_range.end) - (this.min_duration() || 0) * 60_000,
+              )
+            : day_end;
 
         if (range_start > range_end) {
             return blocks;

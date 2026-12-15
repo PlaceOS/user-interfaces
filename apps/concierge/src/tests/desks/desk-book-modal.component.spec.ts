@@ -4,7 +4,7 @@ import { BookingFormService, generateBookingForm } from '@placeos/bookings';
 import { clearToasts, toasts } from '@placeos/common';
 import { MockProvider } from 'ng-mocks';
 
-import { DialogRef } from '@angular/cdk/dialog';
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { DeskBookModalComponent } from '../../app/desks/desk-book-modal.component';
 
 describe('DeskBookModalComponent', () => {
@@ -14,6 +14,7 @@ describe('DeskBookModalComponent', () => {
         component: DeskBookModalComponent,
         shallow: true,
         providers: [
+            { provide: DIALOG_DATA, useValue: { date: 1900000000000 } },
             {
                 provide: BookingFormService,
                 useFactory: () => {
@@ -45,7 +46,10 @@ describe('DeskBookModalComponent', () => {
     it('should initialise a desk booking form', () => {
         createComponent();
 
-        expect(newForm).toHaveBeenCalledWith('desk');
+        expect(newForm).toHaveBeenCalledWith(
+            'desk',
+            expect.objectContaining({ date: 1900000000000 }),
+        );
     });
 
     it('should show invalid fields without rejecting or closing', async () => {

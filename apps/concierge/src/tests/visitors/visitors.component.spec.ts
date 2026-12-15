@@ -27,6 +27,7 @@ describe('VisitorsComponent', () => {
         providers: [
             MockProvider(VisitorsStateService, {
                 loading: signal(false),
+                filtered_bookings: signal([]),
                 filters: signal({}),
                 poll: vi.fn(),
                 setFilters: vi.fn(),

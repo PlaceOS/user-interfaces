@@ -17,6 +17,7 @@ import {
 import {
     CustomTooltipComponent,
     IconComponent,
+    LoadErrorComponent,
     ProgressBarComponent,
     SimpleTableComponent,
     SpinnerComponent,
@@ -129,8 +130,14 @@ interface ParkingBookingColumnTemplates {
                 </button>
             </div>
             @if (period() === 'week') {
-                <parking-bookings-week-view animate.enter="motion-fade-in" />
-                <ng-container *ngTemplateOutlet="load_more" />
+                @if (load_error() && !loading().includes('[BOOKINGS]')) {
+                    <load-error (retry)="retryLoad()" />
+                } @else {
+                    <parking-bookings-week-view
+                        animate.enter="motion-fade-in"
+                    />
+                    <ng-container *ngTemplateOutlet="load_more" />
+                }
             } @else {
                 <app-progress-bar
                     [class.opacity-0]="!loading().includes('[BOOKINGS]')"
@@ -192,9 +199,11 @@ interface ParkingBookingColumnTemplates {
                     [filter]="options().search"
                     [sortable]="true"
                     [empty_message]="
-                        (isRequestFilter(options().request_filter)
-                            ? 'APP.CONCIERGE.PARKING_REQUESTS_EMPTY'
-                            : 'APP.CONCIERGE.PARKING_BOOKINGS_EMPTY'
+                        (options().search
+                            ? 'COMMON.SEARCH_EMPTY'
+                            : isRequestFilter(options().request_filter)
+                              ? 'APP.CONCIERGE.PARKING_REQUESTS_EMPTY'
+                              : 'APP.CONCIERGE.PARKING_BOOKINGS_EMPTY'
                         ) | translate
                     "
                 >
@@ -354,10 +363,13 @@ interface ParkingBookingColumnTemplates {
                     }
                 </ng-template>
                 <ng-template #bay_template let-row="row">
-                    @let id = row.asset_id;
-                    @if (id && !isRequestId(id)) {
-                        <span class="min-w-0 truncate px-3 py-1">
-                            {{ row.bay_number || id }}
+                    @if (row.bay_number) {
+                        <span
+                            class="min-w-0 truncate px-3 py-1"
+                            [title]="row.bay_number"
+                            dir="rtl"
+                        >
+                            <bdi>{{ row.bay_number }}</bdi>
                         </span>
                     } @else {
                         <ng-container *ngTemplateOutlet="empty" />
@@ -722,6 +734,7 @@ interface ParkingBookingColumnTemplates {
         CommonModule,
         ProgressBarComponent,
         SpinnerComponent,
+        LoadErrorComponent,
         SimpleTableComponent,
         BookingApprovalBarComponent,
         TranslatePipe,
@@ -1014,10 +1027,6 @@ export class ParkingBookingsListComponent
         );
     }
 
-    public isRequestId(id?: string) {
-        return !!id?.startsWith('unallocated');
-    }
-
     public isAssignedBooking(booking: Booking) {
         return !!booking?.extension_data?.is_assigned;
     }
@@ -1116,7 +1125,7 @@ export class ParkingBookingsListComponent
                 content: templates.state_template,
                 size: '4.5rem',
                 sortable: false,
-                priority: 4,
+                priority: 5,
             },
             {
                 key: 'vehicle_type',
@@ -1130,14 +1139,14 @@ export class ParkingBookingsListComponent
                 key: 'date',
                 name: templates.time_label,
                 content: templates.date_template,
-                size: '10.5rem',
+                size: '10rem',
                 sticky: 'start',
             },
             {
                 key: 'bay_number',
                 name: templates.bay_number_label,
                 content: templates.bay_template,
-                size: 'minmax(7rem, 0.8fr)',
+                size: 'minmax(8.5rem, 1fr)',
                 show: !this.hide_bay_number_column(),
                 priority: 2,
             },
@@ -1153,7 +1162,7 @@ export class ParkingBookingsListComponent
                 key: 'user_name',
                 name: templates.reserved_for_label,
                 content: templates.person_template,
-                size: 'minmax(12rem, 1.6fr)',
+                size: 'minmax(10rem, 1.6fr)',
                 priority: 1,
             },
             {
@@ -1167,8 +1176,8 @@ export class ParkingBookingsListComponent
                 key: 'plate_number',
                 name: templates.plate_number_label,
                 content: templates.plate_template,
-                size: '8.5rem',
-                priority: 5,
+                size: '8rem',
+                priority: 3,
             },
             {
                 key: 'notes',
@@ -1189,8 +1198,8 @@ export class ParkingBookingsListComponent
                 key: 'status',
                 name: templates.status_label,
                 content: templates.status_template,
-                size: '9.5rem',
-                priority: 3,
+                size: '8.5rem',
+                priority: 4,
             },
             {
                 key: 'created_at',

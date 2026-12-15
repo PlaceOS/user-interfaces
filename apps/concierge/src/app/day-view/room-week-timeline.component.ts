@@ -10,18 +10,15 @@ import {
     SettingsService,
 } from '@placeos/common';
 import { TranslatePipe } from '@placeos/components';
-import { DateOptionsComponent } from '@placeos/form-fields';
 import { UserPipe } from '@placeos/users';
 import {
     addDays,
     isSameDay,
-    isSameWeek,
     setHours,
     startOfMinute,
     startOfWeek,
 } from 'date-fns';
 import { EventsStateService } from './events-state.service';
-import { RoomBookingSearchComponent } from './room-booking-search.component';
 import { isActiveRoomTimelineEvent } from './room-timeline.utilities';
 
 @Component({
@@ -34,31 +31,7 @@ import { isActiveRoomTimelineEvent } from './room-timeline.utilities';
                 {{ 'APP.CONCIERGE.TIMEZONE_DIFF' | translate }}
             </div>
         }
-        <div
-            class="border-base-200 relative z-20 flex items-center justify-center space-x-2 border-b p-2"
-        >
-            <date-options
-                [date]="date()"
-                [step]="7"
-                display_mode="week"
-                [week_start]="week_start"
-                (dateChange)="setDate($event)"
-                [is_new]="true"
-                [hide_today]="true"
-            ></date-options>
-            @if (this_week()) {
-                <div
-                    class="text-info absolute top-1/2 left-10 -translate-y-1/2 text-sm"
-                >
-                    {{ 'COMMON.WEEK_THIS' | translate }}
-                </div>
-            }
-            <div class="absolute top-1/2 right-8 -translate-y-1/2">
-                <room-booking-search
-                    (selected)="viewEvent($event)"
-                ></room-booking-search>
-            </div>
-        </div>
+
         <div timeline class="z-0 grid h-1/2 w-full flex-1 overflow-auto">
             <div
                 timezone
@@ -188,13 +161,7 @@ import { isActiveRoomTimelineEvent } from './room-timeline.utilities';
             }
         `,
     ],
-    imports: [
-        CommonModule,
-        RoomBookingSearchComponent,
-        DateOptionsComponent,
-        TranslatePipe,
-        UserPipe,
-    ],
+    imports: [CommonModule, TranslatePipe, UserPipe],
 })
 export class RoomWeekBookingsTimelineComponent
     extends AsyncHandler
@@ -208,9 +175,6 @@ export class RoomWeekBookingsTimelineComponent
     private _zones = this._state.zones;
 
     public readonly date = this._state.date;
-
-    public readonly remove = (event: CalendarEvent) =>
-        this._state.removeBooking(event);
 
     public readonly types = signal([
         { id: 'internal', name: 'Internal', color: '#D81B60' },
@@ -233,11 +197,6 @@ export class RoomWeekBookingsTimelineComponent
                 ).valueOf(),
             );
     });
-    public readonly this_week = computed(() =>
-        isSameWeek(this.date(), Date.now(), {
-            weekStartsOn: this._week_start,
-        }),
-    );
 
     private _data_pipe = new DatePipe('en');
 
@@ -291,10 +250,6 @@ export class RoomWeekBookingsTimelineComponent
         return this._settings.get('app.week_start');
     }
 
-    public get week_start() {
-        return this._week_start;
-    }
-
     private _local_tz = getTimezoneOffsetString(
         Intl.DateTimeFormat().resolvedOptions().timeZone,
     );
@@ -325,8 +280,6 @@ export class RoomWeekBookingsTimelineComponent
     public isToday(date: number) {
         return isSameDay(date, Date.now());
     }
-
-    public readonly setDate = (d) => this._state.setDate(d);
 
     public get time_format() {
         return this._settings.time_format;
@@ -368,6 +321,6 @@ export class RoomWeekBookingsTimelineComponent
 
     /** Open the details of a booking */
     public viewEvent(event: CalendarEvent) {
-        this._state.viewEvent(event, this.remove);
+        this._state.viewEvent(event);
     }
 }

@@ -33,6 +33,7 @@ describe('ApplicationSidebarComponent', () => {
         detectChanges: false,
         providers: [
             provideRouter([
+                { path: 'reports/attendance', component: BlankComponent },
                 { path: 'users/staff', component: BlankComponent },
                 {
                     path: 'users/staff/emergency-contacts',
@@ -78,6 +79,28 @@ describe('ApplicationSidebarComponent', () => {
         expect(spectator.component.collapsed()['reports']).toBe(true);
         spectator.component.toggleGroup('reports');
         expect(spectator.component.collapsed()['reports']).toBe(false);
+    });
+
+    it('keeps a direct link visible without saving its group as expanded', async () => {
+        app_settings['app.features'] = ['attendance-report', 'desks'];
+        const sidebar = spectator.component;
+        sidebar.toggleGroup('reports');
+        sidebar.toggleRail();
+        spectator.detectChanges();
+        await spectator.inject(Router).navigateByUrl('/reports/attendance');
+        await spectator.fixture.whenStable();
+        sidebar.toggleRail();
+        spectator.detectChanges();
+        expect(spectator.query('#nav-group-reports')).not.toHaveClass(
+            'contract-collapsed',
+        );
+        sidebar.toggleGroup('bookings');
+        const saved = JSON.parse(
+            localStorage.getItem('PLACEOS.concierge.sidebar_groups'),
+        );
+        expect(saved.reports).toBe(true);
+        sidebar.toggleGroup('reports');
+        expect(sidebar.isCollapsed('reports')).toBe(true);
     });
 
     it('should keep the collapsed state for the next sidebar', () => {

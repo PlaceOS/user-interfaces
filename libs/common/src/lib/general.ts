@@ -863,19 +863,22 @@ export function alignDateToBookableHours(
     const end_minutes = end * 60;
     const effective_end =
         min_duration > 0 ? end_minutes - min_duration : end_minutes;
-    const base_date = new Date(date);
+    const base_date = timezone ? toZonedTime(date, timezone) : new Date(date);
+    const timestamp = (local: Date) =>
+        timezone ? fromZonedTime(local, timezone).valueOf() : local.valueOf();
     const reference = timezone
         ? toZonedTime(fallback_date || date, timezone)
         : new Date(fallback_date || date);
-    let adjusted_date = set(base_date, {
+    const adjusted_time = set(base_date, {
         hours: reference.getHours(),
         minutes: reference.getMinutes(),
         seconds: reference.getSeconds(),
         milliseconds: reference.getMilliseconds(),
-    }).valueOf();
-    const adjusted_time = timezone
-        ? toZonedTime(adjusted_date, timezone)
-        : new Date(adjusted_date);
+    });
+    const adjusted_date =
+        !fallback_date || fallback_date === date
+            ? date
+            : timestamp(adjusted_time);
     const adjusted_minutes =
         adjusted_time.getHours() * 60 + adjusted_time.getMinutes();
 
@@ -899,13 +902,14 @@ export function alignDateToBookableHours(
         );
     }
 
-    adjusted_date = set(base_date, {
-        hours: start,
-        minutes: 0,
-        seconds: 0,
-        milliseconds: 0,
-    }).valueOf();
-    return adjusted_date;
+    return timestamp(
+        set(base_date, {
+            hours: Math.floor(start),
+            minutes: Math.round(start_minutes % 60),
+            seconds: 0,
+            milliseconds: 0,
+        }),
+    );
 }
 
 export function isWithinBookableHours(
@@ -1341,20 +1345,11 @@ export function setupFormTimeSync<T extends TimeSyncModel>(
             timezone,
             effective_min_duration(),
         );
-        if (next && next !== date) {
-            if (_user_date_change) {
-                notifyWarn(i18n('COMMON.BOOKABLE_HOURS_ERROR'));
-                _user_date_change = false;
-            }
-            return next;
+        if (next != null && next !== date && _user_date_change) {
+            notifyWarn(i18n('COMMON.BOOKABLE_HOURS_ERROR'));
+            _user_date_change = false;
         }
-        return alignDateToBookableHours(
-            date,
-            bookable_hours,
-            date,
-            timezone,
-            effective_min_duration(),
-        );
+        return next ?? date;
     };
 
     /** Check whether date and date_end fall on different calendar days. */

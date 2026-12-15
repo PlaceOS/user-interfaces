@@ -25,6 +25,32 @@ describe('TimeFieldComponent', () => {
         expect(spectator.component.active_time()).toBe(date);
     });
 
+    it.each([
+        ['Asia/Tokyo', '2027-03-13T17:00Z', '02:00'],
+        ['America/Santiago', '2027-09-05T04:00Z', '01:00'],
+    ])(
+        'keeps the first available time in %s when clocks skip an hour',
+        (timezone, instant, time) => {
+            const date = Date.parse(instant);
+            spectator.setInput({
+                timezone,
+                from: 0,
+                no_past_times: false,
+                range: { start: timezone === 'Asia/Tokyo' ? 2 : 0, end: 17 },
+            });
+            spectator.component.writeValue(date);
+            expect(spectator.component.time_options()[0]).toEqual({
+                id: time,
+                date,
+            });
+            expect(spectator.component.time()).toBe(time);
+            const on_change = vi.fn();
+            spectator.component.registerOnChange(on_change);
+            spectator.component.setValue(time);
+            expect(on_change).toHaveBeenCalledWith(date);
+        },
+    );
+
     it('should accept a typed time within the allowed hours', () => {
         const on_change = vi.fn();
         spectator.setInput({

@@ -1,9 +1,7 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, PlatformLocation } from '@angular/common';
 import {
     Component,
-    OnChanges,
     OnInit,
-    SimpleChanges,
     computed,
     inject,
     input,
@@ -11,7 +9,7 @@ import {
     output,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { AsyncHandler } from '@placeos/common';
 import {
     addDays,
@@ -19,6 +17,7 @@ import {
     format,
     isSameDay,
     isSameMonth,
+    isSameWeek,
     isSameYear,
     isValid,
     parse,
@@ -30,6 +29,7 @@ import { TooltipDirective } from 'libs/components/src/lib/controls/tooltip.direc
 import { CustomTooltipComponent } from 'libs/components/src/lib/custom-tooltip.component';
 import { IconComponent } from 'libs/components/src/lib/icon.component';
 import { TranslatePipe } from 'libs/components/src/lib/translate.pipe';
+import { filter, startWith } from 'rxjs';
 import { DateCalendarComponent } from './date-calendar.component';
 
 type DayOfWeek = 0 | 1 | 2 | 3 | 4 | 5 | 6;
@@ -85,14 +85,20 @@ type DayOfWeek = 0 | 1 | 2 | 3 | 4 | 5 | 6;
             [class.w-36]="display_mode() === 'day'"
             [class.w-48]="display_mode() === 'week'"
         >
-            @if (is_today()) {
+            @if (is_today() || this_week()) {
                 <div
                     class="text-info absolute top-1 left-1/2 -translate-x-1/2 text-xs"
                 >
-                    {{ 'COMMON.TODAY' | translate }}
+                    {{
+                        (this_week() ? 'COMMON.WEEK_THIS' : 'COMMON.TODAY')
+                            | translate
+                    }}
                 </div>
             }
-            <div class="relative px-1" [class.top-2]="is_today()">
+            <div
+                class="relative px-1"
+                [class.top-2]="is_today() || this_week()"
+            >
                 @if (display_mode() === 'day') {
                     {{ display_date() | date: 'E, MMM d, y' }}
                 } @else {
@@ -176,11 +182,9 @@ type DayOfWeek = 0 | 1 | 2 | 3 | 4 | 5 | 6;
         TooltipDirective,
     ],
 })
-export class DateOptionsComponent
-    extends AsyncHandler
-    implements OnInit, OnChanges
-{
+export class DateOptionsComponent extends AsyncHandler implements OnInit {
     private _router = inject(Router);
+    private readonly _location = inject(PlatformLocation);
     private _route = inject(ActivatedRoute);
 
     public readonly is_new = input(false);
@@ -209,6 +213,14 @@ export class DateOptionsComponent
             isSameDay(this.date(), Date.now()) &&
             !this.hide_today(),
     );
+    public readonly this_week = computed(
+        () =>
+            this.display_mode() === 'week' &&
+            !this.hide_today() &&
+            isSameWeek(this.date(), Date.now(), {
+                weekStartsOn: this._week_start,
+            }),
+    );
     public readonly display_date = computed(() => this._validDate(this.date()));
     public readonly display_period = computed(() => {
         const date = this.display_date();
@@ -230,35 +242,29 @@ export class DateOptionsComponent
     });
 
     public ngOnInit() {
+        // List and Map can reuse this control with identical query parameters.
         this.subscription(
-            'route.query',
-            this._route.queryParamMap.subscribe((params) => {
-                if (params.has('date')) {
-                    this.timeout('set-date', () => {
-                        const date = parse(
-                            params.get('date') || '',
-                            'yyyy-MM-dd',
-                            new Date(),
-                        ).valueOf();
-                        // Our own navigation comes back as the day already shown. Skip it,
-                        // or the date would reset to midnight and emit a second time
-                        if (!isValid(date) || isSameDay(date, this.date()))
-                            return;
-                        this.date.set(date);
-                        this.dateChange.emit(this.date());
-                    });
-                }
-            }),
+            'route.date',
+            this._router.events
+                .pipe(
+                    filter((event) => event instanceof NavigationEnd),
+                    startWith(null),
+                )
+                .subscribe(() => {
+                    const value =
+                        this._route.snapshot.queryParamMap.get('date');
+                    const date = value
+                        ? parse(value, 'yyyy-MM-dd', new Date()).valueOf()
+                        : this._undatedEntry();
+                    // Keep the selected time when our own navigation comes back.
+                    if (!isValid(date) || isSameDay(date, this.date())) return;
+                    this.date.set(date);
+                    this.dateChange.emit(date);
+                }),
         );
     }
 
-    public ngOnChanges(changes: SimpleChanges) {
-        if (changes.date) {
-            this.setDate(this._validDate(this.date()), false);
-        }
-    }
-
-    public setDate(date: number = Date.now(), emit = true) {
+    public setDate(date: number = Date.now()) {
         date = startOfMinute(this._validDate(date)).valueOf();
         this.date.set(date);
         this._router.navigate([], {
@@ -266,7 +272,23 @@ export class DateOptionsComponent
             queryParams: { date: format(date, 'yyyy-MM-dd') },
             queryParamsHandling: 'merge',
         });
-        if (emit) this.dateChange.emit(this.date());
+        this.dateChange.emit(date);
+    }
+
+    /** Keep the original day with the URL even if the picker is recreated. */
+    private _undatedEntry(): number {
+        const state = this._location.getState() as {
+            dateOptionsDay?: number;
+        } | null;
+        const saved = state?.dateOptionsDay;
+        if (typeof saved === 'number' && isValid(saved)) return saved;
+        const date = this._validDate(this.date());
+        this._location.replaceState(
+            { ...state, dateOptionsDay: date },
+            '',
+            this._location.href,
+        );
+        return date;
     }
 
     private get _week_start() {

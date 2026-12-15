@@ -128,6 +128,7 @@ const PEOPLE_TABLE_METRIC_GUIDE: ReportMetricGuideItem[] = [
         />
         <report-page
             header="APP.CONCIERGE.REPORTS_SITE_ATTENDANCE_HEADER"
+            empty_message="APP.CONCIERGE.REPORTS_SITE_ATTENDANCE_EMPTY"
             [loading]="loading()"
             [has_data]="has_data()"
         >

@@ -1,33 +1,24 @@
-import { Dialog } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject } from '@angular/core';
 import {
     AsyncHandler,
     CalendarEvent,
-    HashMap,
     OrganisationService,
     SettingsService,
     getTimezoneOffsetString,
-    notifyError,
-    notifyInfo,
-    notifySuccess,
 } from '@placeos/common';
-import {
-    TooltipDirective,
-    TranslatePipe,
-    openConfirmModal,
-} from '@placeos/components';
-import { declineEvent } from '@placeos/events';
-import { DateOptionsComponent } from '@placeos/form-fields';
-import { format, isSameDay, startOfMinute } from 'date-fns';
+import { TooltipDirective, TranslatePipe } from '@placeos/components';
+import { isSameDay, startOfMinute } from 'date-fns';
 import { EventsStateService } from './events-state.service';
-import { RoomBookingSearchComponent } from './room-booking-search.component';
 import {
     timelineEvents,
     timelineHourLabel,
     timelineHours,
+    timelineLayout,
     timelineLength,
     timelineOffset,
+    timelineRange,
+    timelineTime,
     timelineTooltip,
     timelineWindow,
 } from './room-timeline.utilities';
@@ -42,28 +33,7 @@ import {
                 {{ 'APP.CONCIERGE.TIMEZONE_DIFF' | translate }}
             </div>
         }
-        <div
-            class="border-base-200 relative z-20 flex items-center justify-center space-x-2 border-b p-2"
-        >
-            <date-options
-                [date]="date()"
-                (dateChange)="setDate($event)"
-                [is_new]="true"
-                [hide_today]="true"
-            ></date-options>
-            @if (is_today()) {
-                <div
-                    class="text-info absolute top-1/2 left-10 -translate-y-1/2 text-sm"
-                >
-                    {{ 'COMMON.TODAY' | translate }}
-                </div>
-            }
-            <div class="absolute top-1/2 right-8 -translate-y-1/2">
-                <room-booking-search
-                    (selected)="viewEvent($event, $event.system?.id)"
-                ></room-booking-search>
-            </div>
-        </div>
+
         <div timeline class="z-0 grid h-1/2 w-full flex-1 overflow-auto">
             <div
                 timezone
@@ -82,11 +52,13 @@ import {
             <div
                 space-headers
                 class="border-base-300 bg-base-100 sticky top-0 z-20 flex items-center border-b"
-                [style.width]="spaces().length * block_width + 'rem'"
+                [style.width]="layout().size * block_width + 'rem'"
             >
-                @for (space of spaces(); track space) {
+                @for (row of layout().rooms; track row.space.id) {
+                    @let space = row.space;
                     <div
-                        class="relative flex h-full w-56 items-center justify-center px-4"
+                        [style.width.rem]="row.count * block_width"
+                        class="relative flex h-full shrink-0 items-center justify-center px-4"
                     >
                         <div class="truncate px-4">
                             {{ space.display_name || space.name }}
@@ -105,7 +77,9 @@ import {
                 @for (hour of hours(); track hour; let i = $index) {
                     <div
                         class="relative w-full"
-                        [style.height]="block_height + 'rem'"
+                        [style.height.rem]="
+                            block_height * ($last ? block_range - i : 1)
+                        "
                     >
                         <div
                             class="bg-base-300 absolute -top-px right-0 h-px w-2"
@@ -126,22 +100,32 @@ import {
                     ></div>
                 }
             </div>
-            <div space-blocks class="relative overflow-hidden">
+            <div
+                space-blocks
+                class="relative overflow-hidden"
+                [style.width.rem]="layout().size * block_width"
+            >
                 @for (hour of hours(); track hour; let i = $index) {
                     <div
                         class="border-base-200 relative w-full border-b"
-                        [style.height]="block_height + 'rem'"
+                        [style.height.rem]="
+                            block_height * ($last ? block_range - i : 1)
+                        "
                     ></div>
                 }
-                @for (space of spaces(); track space; let i = $index) {
+                @for (row of layout().rooms; track row.space.id) {
                     <div
                         class="bg-base-200 absolute top-0 h-full w-px"
-                        [style.left]="'calc(' + i * block_width + 'rem - 1px)'"
+                        [style.left]="
+                            'calc(' + row.offset * block_width + 'rem - 1px)'
+                        "
                     ></div>
                 }
 
-                @for (space of spaces(); track space.id; let i = $index) {
-                    @for (event of events()[space.id] || []; track event.id) {
+                @for (row of layout().rooms; track row.space.id) {
+                    @let space = row.space;
+                    @for (item of row.items; track item.event) {
+                        @let event = item.event;
                         @if (
                             !event.is_system_event || ui_options().show_overflow
                         ) {
@@ -149,10 +133,12 @@ import {
                                 event
                                 ripple
                                 class="absolute w-52 text-left hover:opacity-90"
-                                [style.left]="i * block_width + 0.25 + 'rem'"
-                                [style.top]="timeToOffset(event.date) + '%'"
+                                [style.left]="
+                                    item.track * block_width + 0.25 + 'rem'
+                                "
+                                [style.top]="timeToOffset(item.start) + '%'"
                                 [style.height]="
-                                    endToOffset(event.duration) + '%'
+                                    endToOffset(item.duration) + '%'
                                 "
                                 (click)="viewEvent(event, space.id)"
                                 [appTooltip]="eventTooltip(event)"
@@ -176,33 +162,38 @@ import {
                                         <div
                                             class="absolute inset-y-0 left-0 w-1"
                                             [class.bg-secondary]="
-                                                event.status !== 'cancelled'
+                                                event.status !== 'tentative'
                                             "
-                                            [class.bg-error]="
-                                                event.status === 'cancelled'
+                                            [class.bg-warning]="
+                                                event.status === 'tentative'
                                             "
                                         ></div>
-                                        <p
-                                            class="truncate"
-                                            [class.opacity-60]="
-                                                event.status === 'cancelled'
-                                            "
-                                        >
+                                        <p class="truncate font-medium">
+                                            {{
+                                                event.title ||
+                                                    event.organiser?.name ||
+                                                    event.host
+                                            }}
+                                        </p>
+                                        <p class="truncate opacity-80">
+                                            @if (event.status === 'tentative') {
+                                                {{
+                                                    'APP.CONCIERGE.BOOKING_STATUS_PENDING'
+                                                        | translate
+                                                }}
+                                                ·
+                                            }
                                             {{
                                                 event.all_day
-                                                    ? 'All Day'
-                                                    : (event.date
-                                                      | date: time_format : tz)
+                                                    ? ('COMMON.ALL_DAY'
+                                                      | translate)
+                                                    : timelineTime(
+                                                          event.date,
+                                                          time_format,
+                                                          timezone
+                                                      )
                                             }}
-                                            &ndash;
-                                            {{ event.title }}
-                                        </p>
-                                        <p
-                                            class="truncate"
-                                            [class.opacity-60]="
-                                                event.status === 'cancelled'
-                                            "
-                                        >
+                                            ·
                                             {{
                                                 event.organiser?.name ||
                                                     event.host
@@ -237,20 +228,13 @@ import {
             }
         `,
     ],
-    imports: [
-        CommonModule,
-        DateOptionsComponent,
-        TranslatePipe,
-        RoomBookingSearchComponent,
-        TooltipDirective,
-    ],
+    imports: [CommonModule, TranslatePipe, TooltipDirective],
 })
 export class RoomBookingsTimelineComponent
     extends AsyncHandler
     implements OnInit
 {
     private _state = inject(EventsStateService);
-    private _dialog = inject(Dialog);
     private _settings = inject(SettingsService);
     private _org = inject(OrganisationService);
     private _building = this._org.active_building;
@@ -274,31 +258,26 @@ export class RoomBookingsTimelineComponent
         );
         return isSameDay(this.date(), now) && now >= start && now <= end;
     });
-    public readonly events = computed(() => {
-        const window = timelineWindow(
+    private readonly _window = computed(() =>
+        timelineWindow(
             this.date(),
             this.block_start,
             this.block_end,
             this.timezone,
-        );
-        // HashMap keeps the loose template types of the old `{}` map
-        const event_map: HashMap = timelineEvents(
-            this.spaces(),
-            this._filtered(),
-            window,
-        );
-        return event_map;
-    });
-
-    public readonly hours = computed(() =>
-        timelineHours(this.block_start, this.block_end),
+        ),
     );
+    public readonly events = computed(() =>
+        timelineEvents(this.spaces(), this._filtered(), this._window()),
+    );
+    public readonly layout = computed(() =>
+        timelineLayout(this.spaces(), this.events(), this._window()),
+    );
+
+    public readonly hours = computed(() => timelineHours(this._window()));
 
     public get now() {
         return startOfMinute(Date.now()).valueOf();
     }
-
-    public readonly setDate = (d) => this._state.setDate(d);
 
     private _local_tz = getTimezoneOffsetString(
         Intl.DateTimeFormat().resolvedOptions().timeZone,
@@ -326,7 +305,7 @@ export class RoomBookingsTimelineComponent
     }
 
     public get block_range() {
-        return Math.min(24, Math.max(this.block_end - this.block_start, 1));
+        return timelineRange(this._window());
     }
 
     public get block_height() {
@@ -341,11 +320,14 @@ export class RoomBookingsTimelineComponent
         return timelineHourLabel(
             hour,
             !!this._settings.get('app.use_24_hour_time'),
+            this.timezone,
         );
     }
 
+    public readonly timelineTime = timelineTime;
+
     public eventTooltip(event: CalendarEvent) {
-        return timelineTooltip(event, this.time_format);
+        return timelineTooltip(event, this.time_format, this.timezone);
     }
 
     public ngOnInit() {
@@ -353,13 +335,7 @@ export class RoomBookingsTimelineComponent
     }
 
     public timeToOffset(date: number) {
-        return timelineOffset(
-            date,
-            this._state.getDate(),
-            this.block_start,
-            this.block_range,
-            this.timezone,
-        );
+        return timelineOffset(date, this._window());
     }
 
     public endToOffset(duration: number) {
@@ -368,33 +344,6 @@ export class RoomBookingsTimelineComponent
 
     /** Open the details of a booking shown in the column of `space_id` */
     public viewEvent(event: CalendarEvent, space_id: string) {
-        this._state.viewEvent(event, (e) => this.remove(e, space_id));
-    }
-
-    public async remove(item: CalendarEvent, space_id: string) {
-        const time = `${format(item.date, 'dd MMM yyyy ' + this.time_format)}`;
-        const resource_name = item.space?.display_name;
-        const content = `Cancel the booking for ${resource_name} at ${time}`;
-        const resp = await openConfirmModal(
-            { title: `Cancel booking`, content, icon: { content: 'delete' } },
-            this._dialog,
-        );
-        if (resp.reason !== 'done') return;
-        if (item.status === 'declined') {
-            return notifyInfo('Booking has already been cancelled');
-        }
-        resp.loading('Requesting booking cancellation...');
-        this._state.remove(item);
-        await declineEvent(item.id, {
-            calendar: item.calendar || item.mailbox || item.host,
-            system_id: space_id,
-        }).catch((e) => {
-            this._state.restore(item);
-            notifyError(`Unable to cancel booking. ${e}`);
-            resp.close();
-            throw e;
-        });
-        notifySuccess('Successfully cancelled booking.');
-        this._dialog.closeAll();
+        this._state.viewEvent(event, space_id);
     }
 }

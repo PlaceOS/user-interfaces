@@ -755,7 +755,9 @@ const EMPTY_ACTIONS: { id: string; name: string; icon: string }[] = [];
                         </button>
                     }
                     @if (
-                        event().state !== 'done' && event().recurring_event_id
+                        can_delete &&
+                        event().state !== 'done' &&
+                        event().recurring_event_id
                     ) {
                         <button cdkMenuItem (click)="remove(event(), true)">
                             <div
@@ -810,6 +812,7 @@ export class EventDetailsModalComponent implements OnInit {
     private _data = inject<{
         event: CalendarEvent;
         edit_fn: (i) => void;
+        allow_delete?: boolean;
         remove_fn: (i, s) => void;
     }>(DIALOG_DATA);
     private _org = inject(OrganisationService);
@@ -844,14 +847,19 @@ export class EventDetailsModalComponent implements OnInit {
     ]);
 
     public remove(event: CalendarEvent, remove_series?: boolean) {
-        if (event?.state === 'done') return;
+        if (!this.can_delete || event?.state === 'done') return;
         if (!remove_series && !this.can_cancel) return;
         this._data.remove_fn(event, remove_series);
+    }
+
+    public get can_delete() {
+        return this._data.allow_delete !== false;
     }
 
     public get can_cancel() {
         const event = this.event();
         return (
+            this.can_delete &&
             event.state !== 'done' &&
             !(
                 this.is_concierge &&

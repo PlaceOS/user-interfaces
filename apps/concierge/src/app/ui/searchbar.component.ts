@@ -11,12 +11,27 @@ import {
     template: `
         <app-form-field class="no-subscript">
             <input
+                #field
                 data-shortcut="search"
+                [attr.aria-label]="'COMMON.SEARCH' | translate"
+                (keydown.escape)="setValue('')"
                 [placeholder]="'COMMON.SEARCH' | translate"
                 [ngModel]="value()"
                 (ngModelChange)="setValue($event)"
             />
-            <icon class="text-xl" suffix>search</icon>
+            @if (value()) {
+                <button
+                    type="button"
+                    suffix
+                    icon
+                    [attr.aria-label]="'COMMON.CLEAR' | translate"
+                    (click)="setValue(''); field.focus()"
+                >
+                    <icon>close</icon>
+                </button>
+            } @else {
+                <icon class="text-xl" suffix>search</icon>
+            }
         </app-form-field>
     `,
     styles: [``],

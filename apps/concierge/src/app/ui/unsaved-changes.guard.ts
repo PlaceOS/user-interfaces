@@ -19,6 +19,10 @@ export const unsavedChangesGuard: CanDeactivateFn<HasUnsavedChanges> = async (
     component,
 ) => {
     if (!component?.hasUnsavedChanges()) return true;
+    return confirmDiscard(inject(Dialog));
+};
+
+export async function confirmDiscard(dialog: Dialog) {
     const ref = await openConfirmModal(
         {
             title: i18n('APP.CONCIERGE.UNSAVED_CHANGES_TITLE'),
@@ -26,8 +30,8 @@ export const unsavedChangesGuard: CanDeactivateFn<HasUnsavedChanges> = async (
             icon: { content: 'warning' },
             confirm_text: i18n('APP.CONCIERGE.UNSAVED_CHANGES_DISCARD'),
         },
-        inject(Dialog),
+        dialog,
     );
     ref.close();
     return ref.reason === 'done';
-};
+}

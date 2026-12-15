@@ -10,6 +10,7 @@ import {
     SpacesService,
 } from '@placeos/events';
 import {
+    addDays,
     endOfDay,
     endOfMonth,
     endOfWeek,
@@ -94,7 +95,7 @@ describe('EventsStateService', () => {
             } as any),
             MockProvider(SettingsService, {
                 get: ((name: string) =>
-                    name === 'app.week_start' ? week_start : false) as any,
+                    name === 'app.week_start' ? week_start : undefined) as any,
                 time_format: 'h:mm a',
             } as Partial<SettingsService>),
             MockProvider(SpacesService, { find: vi.fn() }),
@@ -389,27 +390,26 @@ describe('EventsStateService', () => {
             },
         };
         vi.mocked(dialog.open).mockReturnValue(ref as any);
-        const remove = vi.fn();
+        const remove = vi
+            .spyOn(spectator.service, 'removeBooking')
+            .mockResolvedValue(true);
         const event = new CalendarEvent({ id: 'booking' });
 
-        spectator.service.viewEvent(event, remove);
+        spectator.service.viewEvent(event);
 
         expect(dialog.open).toHaveBeenCalledWith(EventDetailsModalComponent, {
-            data: expect.objectContaining({ event }),
+            data: expect.objectContaining({ event, allow_delete: false }),
         });
         const data = vi.mocked(dialog.open).mock.calls[0][1].data as {
             remove_fn: (event: CalendarEvent) => void;
         };
         data.remove_fn(event);
-        expect(remove).toHaveBeenCalledWith(event);
+        expect(remove).toHaveBeenCalledWith(event, false, undefined);
     });
 
     it('should not open details for system events', () => {
         const dialog = spectator.inject(Dialog);
-        spectator.service.viewEvent(
-            { is_system_event: true } as CalendarEvent,
-            vi.fn(),
-        );
+        spectator.service.viewEvent({ is_system_event: true } as CalendarEvent);
         expect(dialog.open).not.toHaveBeenCalled();
     });
 
@@ -424,7 +424,7 @@ describe('EventsStateService', () => {
             } as any)
             .mockReturnValueOnce({ closed: of(saved) } as any);
         const replace = vi.spyOn(spectator.service, 'replace');
-        spectator.service.viewEvent(event, vi.fn());
+        spectator.service.viewEvent(event);
 
         action.next('edit');
         expect(dialog.open).toHaveBeenCalledTimes(1);
@@ -463,10 +463,30 @@ describe('EventsStateService', () => {
 
             expect(spectator.inject(Dialog).open).toHaveBeenCalledWith(
                 EventBookModalComponent,
-                { data: { event } },
+                expect.objectContaining({ data: { event } }),
             );
             expect(replace).toHaveBeenCalledTimes(1);
             expect(replace).toHaveBeenCalledWith(saved);
+        });
+
+        it('opens new meetings on the selected calendar day', async () => {
+            const day = addDays(Date.now(), 3);
+            spectator.service.setDate(day.valueOf());
+            const done = spectator.service.newBooking();
+            const data = vi
+                .mocked(spectator.inject(Dialog).open)
+                .mock.calls.at(-1)?.[1]?.data as { event: CalendarEvent };
+            expect(new Date(data.event.date).toDateString()).toBe(
+                day.toDateString(),
+            );
+            closed.next(undefined);
+            await done;
+        });
+
+        it('does not open a new booking beyond the allowed days', () => {
+            spectator.service.setDate(addDays(Date.now(), 181).valueOf());
+            void spectator.service.newBooking();
+            expect(spectator.inject(Dialog).open).not.toHaveBeenCalled();
         });
 
         it('should change nothing when the modal closes without saving', async () => {
@@ -614,6 +634,51 @@ describe('EventsStateService', () => {
                 closed: NEVER,
                 close: vi.fn(),
             } as any);
+        });
+
+        it('declines the selected room and series and refreshes all occurrences', async () => {
+            const occurrences = ['one', 'two'].map((id) =>
+                mockData(PlaceCalendarEvent, {
+                    id,
+                    ical_uid: id,
+                    recurring_event_id: 'series',
+                    event_start: booking().event_start,
+                    event_end: booking().event_end,
+                    host: 'host@place.tech',
+                    attendees: [{ email: '1', resource: true }],
+                }),
+            );
+            vi.mocked(events.query).mockResolvedValue(eventsReply(occurrences));
+            vi.mocked(events.decline).mockResolvedValue(mockReply(''));
+            spectator.service.startPolling('week');
+            await settle();
+            expect(listed_ids()).toHaveLength(2);
+            vi.mocked(events.query).mockResolvedValue(eventsReply([]));
+            const dialog = spectator.inject(Dialog);
+            vi.mocked(dialog.open).mockReturnValueOnce({
+                componentInstance: {
+                    hide_edit: signal(false),
+                    action: new Subject<string>(),
+                },
+            } as ReturnType<Dialog['open']>);
+            const event = spectator.service.filtered()[0];
+            spectator.service.viewEvent(event, 'selected-room');
+            const data = vi.mocked(dialog.open).mock.calls[0][1].data as {
+                remove_fn: (
+                    event: CalendarEvent,
+                    series: boolean,
+                ) => Promise<boolean>;
+            };
+            await data.remove_fn(event, true);
+            expect(events.decline).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    id: 'series',
+                    system_id: 'selected-room',
+                }),
+            );
+            await settle();
+            expect(listed_ids()).toEqual([]);
+            spectator.service.stopPolling();
         });
 
         it('should decline the event and drop it from the list', async () => {

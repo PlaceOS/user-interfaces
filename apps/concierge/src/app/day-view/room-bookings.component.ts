@@ -17,6 +17,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import {
     AsyncHandler,
+    CalendarEvent,
     downloadFile,
     jsonEqual,
     jsonToCsv,
@@ -38,6 +39,7 @@ import {
     TranslatePipe,
 } from '@placeos/components';
 import { requestSpacesForZone } from '@placeos/events';
+import { DateOptionsComponent } from '@placeos/form-fields';
 import { UserPipe } from '@placeos/users';
 import { format } from 'date-fns';
 import { queryParamsWriter } from '../ui/page-transitions';
@@ -48,6 +50,7 @@ import {
 } from '../ui/zone-persistence';
 import { EventsStateService } from './events-state.service';
 import { RoomBookingsApprovalsComponent } from './room-approvals.component';
+import { RoomBookingSearchComponent } from './room-booking-search.component';
 import { RoomBookingsListComponent } from './room-bookings-list.component';
 import { RoomBookingsInvertedTimelineComponent } from './room-timeline-inverted.component';
 import { RoomBookingsTimelineComponent } from './room-timeline.component';
@@ -58,13 +61,18 @@ const EMPTY = [];
     selector: 'room-bookings',
     template: `
         <div class="absolute inset-0 flex flex-col overflow-hidden">
-            <div class="flex w-full items-center gap-2 px-8 py-4">
+            <div class="flex w-full flex-wrap items-center gap-2 px-8 py-4">
                 <h2 class="text-2xl font-medium">
                     {{ 'APP.CONCIERGE.ROOM_BOOKINGS' | translate }}
                 </h2>
                 <div class="w-px flex-1"></div>
-                <app-form-field class="no-subscript w-32">
+                <room-booking-search
+                    [failed_rooms]="failed_space_names()"
+                    (selected)="viewEvent($event)"
+                />
+                <app-form-field class="no-subscript w-28">
                     <app-select
+                        [placeholder]="'FORM.PERIOD' | translate"
                         [ngModel]="period()"
                         (ngModelChange)="setPeriod($event)"
                     >
@@ -95,18 +103,6 @@ const EMPTY = [];
                         <icon class="text-2xl">download</icon>
                     }
                 </button>
-                <button
-                    btn
-                    ripple
-                    class="space-x-2"
-                    data-shortcut="new"
-                    (click)="newBooking()"
-                >
-                    <div class="pl-2">
-                        {{ 'APP.CONCIERGE.ROOMS_BOOK_ADD' | translate }}
-                    </div>
-                    <icon class="text-2xl">add</icon>
-                </button>
                 <div
                     class="border-base-300 bg-base-100 flex overflow-hidden rounded-lg border"
                 >
@@ -119,6 +115,7 @@ const EMPTY = [];
                         [class.opacity-70]="view() !== 'timeline'"
                         [appTooltip]="'APP.CONCIERGE.VIEW_TIMELINE' | translate"
                         (click)="setView('timeline')"
+                        [attr.aria-pressed]="view() === 'timeline'"
                         [attr.aria-label]="
                             'APP.CONCIERGE.VIEW_TIMELINE' | translate
                         "
@@ -134,14 +131,27 @@ const EMPTY = [];
                         [class.opacity-70]="view() !== 'list'"
                         [appTooltip]="'COMMON.LIST' | translate"
                         (click)="setView('list')"
+                        [attr.aria-pressed]="view() === 'list'"
                         [attr.aria-label]="'COMMON.LIST' | translate"
                     >
                         <icon class="text-2xl">view_list</icon>
                     </button>
                 </div>
+                <button
+                    btn
+                    ripple
+                    class="space-x-2"
+                    data-shortcut="new"
+                    (click)="newBooking()"
+                >
+                    <div class="pl-2">
+                        {{ 'APP.CONCIERGE.ROOMS_BOOK_ADD' | translate }}
+                    </div>
+                    <icon class="text-2xl">add</icon>
+                </button>
             </div>
-            <div class="flex w-full items-center gap-2 px-8">
-                <app-form-field class="no-subscript w-52">
+            <div class="flex w-full flex-wrap items-center gap-2 px-8">
+                <app-form-field class="no-subscript w-48">
                     <app-select
                         [ngModel]="zones()"
                         (ngModelChange)="updateZones($event)"
@@ -179,7 +189,7 @@ const EMPTY = [];
                         }}</settings-toggle
                     >
                 }
-                <div class="flex flex-1 justify-end">
+                <div class="flex min-w-48 flex-1">
                     <div
                         class="border-base-300 bg-base-200 flex max-w-lg flex-1 items-center rounded-full border"
                     >
@@ -192,7 +202,7 @@ const EMPTY = [];
                                         class="border-base-300 bg-base-100 flex items-center rounded-full border"
                                     >
                                         <div
-                                            class="m-2 h-4 w-4 rounded-full"
+                                            class="mx-1.5 h-3 w-3 shrink-0 rounded-full"
                                             [style.background-color]="
                                                 type.color
                                             "
@@ -203,10 +213,12 @@ const EMPTY = [];
                                         <button
                                             icon
                                             ripple
-                                            class="text-base-300 hover:text-base-content"
+                                            class="text-base-content h-7 w-7 opacity-60 hover:opacity-100"
                                             (click)="setFilter(type.id, true)"
                                             [attr.aria-label]="
-                                                'COMMON.REMOVE' | translate
+                                                ('COMMON.REMOVE' | translate) +
+                                                ' ' +
+                                                (type.name | translate)
                                             "
                                         >
                                             <icon class="text-xl">close</icon>
@@ -222,7 +234,7 @@ const EMPTY = [];
                             [cdkMenuTriggerFor]="menu"
                         >
                             <icon>filter_list</icon>
-                            <div class="mx-2">
+                            <div class="ml-1">
                                 {{ 'COMMON.FILTERS' | translate }}
                             </div>
                         </button>
@@ -253,6 +265,14 @@ const EMPTY = [];
                         </div>
                     </ng-template>
                 </div>
+                <date-options
+                    class="ml-auto shrink-0 whitespace-nowrap"
+                    [date]="date()"
+                    [step]="period() === 'week' ? 7 : 1"
+                    [display_mode]="period() === 'week' ? 'week' : 'day'"
+                    [week_start]="week_start()"
+                    (dateChange)="setDate($event)"
+                />
             </div>
             @if (load_error() && view() === 'timeline') {
                 <load-error
@@ -334,6 +354,8 @@ const EMPTY = [];
         RoomBookingsTimelineComponent,
         RoomWeekBookingsTimelineComponent,
         RoomBookingsListComponent,
+        DateOptionsComponent,
+        RoomBookingSearchComponent,
         RoomBookingsApprovalsComponent,
         SettingsToggleComponent,
         BuildingPipe,
@@ -355,6 +377,13 @@ export class RoomBookingsComponent extends AsyncHandler implements OnInit {
 
     public readonly zones = this._state.zones;
     public readonly period = this._state.period;
+    public readonly date = this._state.date;
+    public readonly setDate = (value: string | number) =>
+        this._state.setDate(Number(value));
+    public readonly week_start = settingSignal('week_start', 0);
+    public viewEvent(event: CalendarEvent) {
+        this._state.viewEvent(event);
+    }
     public readonly load_error = this._state.load_error;
     /** Names of shown rooms whose bookings did not load */
     public readonly failed_space_names = computed(() =>

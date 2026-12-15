@@ -632,7 +632,11 @@ export class ParkingStateService extends AsyncHandler {
         if (this._spaces_resource.isLoading()) list.push('spaces');
         if (this._users_resource.isLoading()) list.push('users');
         if (this._fleet_resource.isLoading()) list.push('fleet');
-        if (this._bookings_loading()) list.push('[BOOKINGS]');
+        if (
+            this._bookings_loading() ||
+            this._bookings_params_debounced.isLoading()
+        )
+            list.push('[BOOKINGS]');
         return list;
     });
 
@@ -766,6 +770,8 @@ export class ParkingStateService extends AsyncHandler {
                 booking.booked_by_name?.toLowerCase().includes(search_term) ||
                 booking.booked_by_email?.toLowerCase().includes(search_term) ||
                 booking.asset_name?.toLowerCase().includes(search_term) ||
+                (!this.isRequest(booking) &&
+                    booking.asset_id?.toLowerCase().includes(search_term)) ||
                 booking.extension_data?.plate_number
                     ?.toLowerCase()
                     .includes(search_term) ||
@@ -779,14 +785,14 @@ export class ParkingStateService extends AsyncHandler {
         );
     }
 
-    /** Resolve the bay number (parking space identifier) for a booking */
+    /** Use the space ID if the bay identifier is unavailable. */
     public bayNumber(booking: Booking, spaces = this.spaces()) {
         const asset_id = booking?.asset_id;
         if (!asset_id || asset_id.startsWith('unallocated')) return '';
         const resolved = this._bay_identifiers()[asset_id];
         if (resolved) return resolved;
         const space = spaces.find((_) => _.id === asset_id);
-        return space?.identifier || '';
+        return space?.identifier || asset_id;
     }
 
     /**
