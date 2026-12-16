@@ -1,4 +1,0 @@
-import{Ui as y}from"./chunk-DmBOPR1y.js";import{fa as vt}from"./main.js";import{l as pe}from"./chunk-virItznP.js";import{t as he}from"./chunk-BWLC_bZZ.js";var m=async o=>o?.hasUnsavedChanges()?a(y(pe)):!0;async function a(o){let r=await he({title:vt(`APP.CONCIERGE.UNSAVED_CHANGES_TITLE`),content:vt(`APP.CONCIERGE.UNSAVED_CHANGES_MSG`),icon:{content:`warning`},confirm_text:vt(`APP.CONCIERGE.UNSAVED_CHANGES_DISCARD`)},o);return r.close(),r.reason===`done`}export{m as n,a as t};
-;!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="9b387101-7ee5-582e-bfdc-7b846c19b4c0")}catch(e){}}();
-//# debugId=9b387101-7ee5-582e-bfdc-7b846c19b4c0
-//# sourceMappingURL=chunk-2BYMKAJS.js.map

@@ -1,0 +1,4 @@
+import{Kn as at}from"./chunk-DmBOPR1y.js";import{ii as Wk}from"./main.js";var p=(()=>{class r{transform(t,e=!1){let i=Wk({hours:Math.floor(t/60),minutes:t%60});return e&&(i=i.replace(/ hours?\b/,`h`).replace(/ minutes?\b/,`m`)),i}static{this.ɵfac=function(e){return new(e||r)}}static{this.ɵpipe=at({name:`duration`,type:r,pure:!0})}}return r})();export{p as t};
+;!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="d5efb1ec-26a8-52c7-a054-e69bd40c7ac3")}catch(e){}}();
+//# debugId=d5efb1ec-26a8-52c7-a054-e69bd40c7ac3
+//# sourceMappingURL=chunk-4zdUW61X.js.map

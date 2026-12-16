@@ -1,0 +1,4 @@
+import{Ui as y}from"./chunk-DmBOPR1y.js";import{pa as vt}from"./main.js";import{l as pe}from"./chunk-virItznP.js";import{t as he}from"./chunk-Cn5lj1Zq.js";var m=async o=>o?.hasUnsavedChanges()?a(y(pe)):!0;async function a(o){let r=await he({title:vt(`APP.CONCIERGE.UNSAVED_CHANGES_TITLE`),content:vt(`APP.CONCIERGE.UNSAVED_CHANGES_MSG`),icon:{content:`warning`},confirm_text:vt(`APP.CONCIERGE.UNSAVED_CHANGES_DISCARD`)},o);return r.close(),r.reason===`done`}export{m as n,a as t};
+;!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="9efd19c0-a6c8-5202-8d84-18d6aa103d7e")}catch(e){}}();
+//# debugId=9efd19c0-a6c8-5202-8d84-18d6aa103d7e
+//# sourceMappingURL=chunk-DrWgTcPE.js.map
