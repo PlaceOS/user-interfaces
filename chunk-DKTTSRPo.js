@@ -1,1 +1,0 @@
-import{t as Wm}from"./main-J5TJRGID.js";function n(){Wm(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
