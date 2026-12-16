@@ -346,15 +346,18 @@ export class OrganisationService implements OnDestroy {
         );
     }
 
-    /** Get binding value from the building/organisation */
-    public binding(name: string) {
-        return (
-            this.building?.bindings[name] || this._organisation?.bindings[name]
-        );
+    /** Get binding value from the building (default: active), else the organisation */
+    public binding(name: string, building: Building = this.building) {
+        return building?.bindings[name] || this._organisation?.bindings[name];
     }
 
-    public module(name: string, default_mod_id = 'System') {
-        const binding: any = this.binding(name);
+    /** Module of a binding from the building (default: active), else the organisation */
+    public module(
+        name: string,
+        default_mod_id = 'System',
+        building: Building = this.building,
+    ) {
+        const binding: any = this.binding(name, building);
         const system_id =
             binding instanceof Object
                 ? binding.id || binding.system_id

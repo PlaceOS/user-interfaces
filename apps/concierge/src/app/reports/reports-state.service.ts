@@ -14,7 +14,7 @@ import {
     queryLockerBankAssetsForZones,
     queryParkingSpacesForZones,
 } from '@placeos/assets';
-import { queryAllBookingsOrThrow } from '@placeos/bookings';
+import { isParkingBlockout, queryAllBookingsOrThrow } from '@placeos/bookings';
 import {
     AsyncHandler,
     BookableHoursRange,
@@ -584,6 +584,13 @@ export class ReportsStateService extends AsyncHandler {
             notifyError('No bookings for the selected levels and period');
         }
         list = list.filter((bkn) => {
+            // Bay blockouts are not parking use. Leave them out of the tables and totals.
+            if (
+                options.type === 'parking' &&
+                isParkingBlockout(bkn as Booking)
+            ) {
+                return false;
+            }
             return !this._ignore_days.includes(
                 DAYS_OF_WEEK_INDEX[new Date(bkn.date).getDay()],
             );

@@ -867,4 +867,63 @@ describe('ParkingBookingsListComponent', () => {
                 .some((icon) => icon.textContent?.includes('expand_more')),
         ).toBe(false);
     });
+
+    it('should show bay blockouts with only the bay, booker, status and actions', () => {
+        bookings = [
+            new Booking({
+                id: 'blockout-1',
+                asset_id: 'bay-1',
+                user_name: 'Lexie Morris',
+                booked_by_name: 'Lexie Morris',
+                booking_start: Math.floor(Date.now() / 1000),
+                booking_end: Math.floor(Date.now() / 1000) + 3600,
+                approved: true,
+                timezone,
+                extension_data: {
+                    request_type: 'blockout',
+                    plate_number: 'ABC123',
+                },
+            }),
+        ];
+        spectator = createComponent();
+        spectator.component.can_edit.set(false);
+        spectator.detectChanges();
+
+        const text = spectator.element.textContent || '';
+        expect(
+            spectator.query('[data-testid="parking-blockout-status"]'),
+        ).toBeTruthy();
+        expect(text).not.toContain('ABC123');
+        // The booker name shows once, in the reserved by column
+        expect(text.split('Lexie Morris').length - 1).toBe(1);
+        const icons = spectator
+            .queryAll('icon')
+            .map((icon) => icon.textContent?.trim());
+        expect(icons).toContain('do_not_disturb_on');
+        expect(icons).toEqual(
+            expect.arrayContaining(['history', 'edit', 'delete']),
+        );
+        // Blockouts cannot be approved or rejected
+        expect(icons).not.toContain('arrow_drop_down');
+    });
+
+    it('should not show a deleted bay blockout as blocked', () => {
+        bookings = [
+            new Booking({
+                id: 'blockout-1',
+                asset_id: 'bay-1',
+                booking_start: Math.floor(Date.now() / 1000),
+                booking_end: Math.floor(Date.now() / 1000) + 3600,
+                deleted: true,
+                timezone,
+                extension_data: { request_type: 'blockout' },
+            }),
+        ];
+        spectator = createComponent();
+        spectator.detectChanges();
+
+        expect(
+            spectator.query('[data-testid="parking-blockout-status"]'),
+        ).toBeFalsy();
+    });
 });
