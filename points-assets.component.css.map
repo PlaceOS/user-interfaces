@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["points-assets.component.ts"],
+  "sourcesContent": ["\n            /* Fill the page box, so the table can fill it and scroll itself */\n            :host {\n                display: block;\n                height: 100%;\n            }\n        "],
+  "mappings": ";AAEY;AACI,WAAA;AACA,UAAA;AACJ;",
+  "names": []
+}

@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["parking-blockout-map-modal.component.ts"],
+  "sourcesContent": ["\n            .blockout-clash {\n                color: color-mix(\n                    in oklab,\n                    var(--error) 70%,\n                    var(--base-content)\n                );\n            }\n        "],
+  "mappings": ";AACY,CAAA;AACI,SAAA;AAKJ;",
+  "names": []
+}

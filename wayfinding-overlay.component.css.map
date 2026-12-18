@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["wayfinding-overlay.component.ts"],
+  "sourcesContent": ["\n            :host {\n                position: absolute;\n                inset: 0;\n            }\n            [nav-point] {\n                pointer-events: auto;\n                touch-action: none;\n            }\n            [input-layer] {\n                touch-action: none;\n            }\n        "],
+  "mappings": ";AACY;AACI,YAAA;AACA,SAAA;AACJ;AACA,CAAA;AACI,kBAAA;AACA,gBAAA;AACJ;AACA,CAAA;AACI,gBAAA;AACJ;",
+  "names": []
+}

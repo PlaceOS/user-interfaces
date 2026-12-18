@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["parking-blockout-modal.component.ts"],
+  "sourcesContent": ["\n            /* Red that stays readable on the light and the dark theme */\n            .blockout-clash {\n                color: color-mix(\n                    in oklab,\n                    var(--error) 70%,\n                    var(--base-content)\n                );\n            }\n        "],
+  "mappings": ";AAEY,CAAA;AACI,SAAA;AAKJ;",
+  "names": []
+}

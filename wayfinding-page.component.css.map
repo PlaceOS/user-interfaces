@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["wayfinding-page.component.ts"],
+  "sourcesContent": ["\n            .selected-tool,\n            .selected-row {\n                background-color: color-mix(\n                    in srgb,\n                    var(--info) 18%,\n                    transparent\n                );\n                box-shadow: inset 0 0 0 1px var(--info);\n            }\n        "],
+  "mappings": ";AACY,CAAA;;AAEI,oBAAA;AAKA,cAAA,MAAA,EAAA,EAAA,EAAA,IAAA,IAAA;AACJ;",
+  "names": []
+}
