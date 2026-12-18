@@ -1,0 +1,4 @@
+import{B as T0}from"./chunk-DK4IKFir.js";import{F as Vl}from"./chunk-tf07r7qB.js";function p(e){return T0(e)?.href??null}function o(e){return!!T0(e)}function l(e){return o(e)?e:`about:blank`}function i(e){return`/api/engine/v2/uploads/${encodeURIComponent(e)}/url`}function d(e){return e?.media_id?i(e.media_id):e?.media_uri||``}function g(e){return`${Vl()}/signage/media/${encodeURIComponent(e)}/thumbnail`}function m(e,a){return`${(e&&T0(e,document.baseURI)?e:`/signage`).replace(/\/$/,``)}/#/${a}?debug=true`}export{m as a,l as i,g as n,o,i as r,p as s,d as t};
+;!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="42250a61-5285-54fe-8f2f-d08c9a1323d1")}catch(e){}}();
+//# debugId=42250a61-5285-54fe-8f2f-d08c9a1323d1
+//# sourceMappingURL=chunk-DhRdDrHb.js.map
