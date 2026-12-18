@@ -465,4 +465,30 @@ describe('getModule', () => {
             expect.any(Error),
         );
     });
+
+    it('uses the index of a module slug when an index is also given', async () => {
+        startMockPlaceClient();
+        registerSystem('sys-1', {
+            Camera: [{ presets: ['Wide'] }, { presets: ['Lectern'] }],
+        });
+
+        // The binding directive always passes its default index of 1
+        const camera = getModule('sys-1', 'Camera_2', 1);
+        const presets = vi.fn();
+        camera.variable('presets').subscribe(presets);
+
+        expect(camera).toMatchObject({ mod: 'Camera', index: 2 });
+        await vi.waitFor(() =>
+            expect(presets).toHaveBeenCalledWith(['Lectern']),
+        );
+    });
+
+    it('uses the given index when the module name has no index', () => {
+        startMockPlaceClient();
+
+        expect(getModule('sys-1', 'Camera', 2)).toMatchObject({
+            mod: 'Camera',
+            index: 2,
+        });
+    });
 });

@@ -64,19 +64,20 @@ export interface ModuleHandle {
  * A module of a system, for realtime calls and bindings on the realtime
  * client of `setupPlace`.
  * @param sys ID of the system
- * @param mod Name of the module, such as `Bookings`. A slug, such as
- * `Display_2`, gives the index when `index` is not given.
- * @param index Index of the module. The default is `1`.
+ * @param mod Name of the module, such as `Bookings`, or a slug, such as
+ * `Display_2`. The index of a slug is used and `index` is ignored, as in
+ * ts-client 6.
+ * @param index Index of the module when `mod` is not a slug. The default
+ * is `1`.
  */
 export function getModule(
     sys: string,
     mod: string,
     index?: number,
 ): ModuleHandle {
-    const slug =
-        index === undefined && /_\d+$/.test(mod)
-            ? splitModuleSlug(mod)
-            : { mod, index: index ?? 1 };
+    const slug = /_\d+$/.test(mod)
+        ? splitModuleSlug(mod)
+        : { mod, index: index ?? 1 };
     const target = (name: string): RealtimeTarget => ({
         sys,
         mod: slug.mod,
