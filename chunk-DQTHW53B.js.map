@@ -1,0 +1,12 @@
+{
+  "version": 3,
+  "sources": [
+    "libs/form-fields/src/lib/escape-html.ts"
+  ],
+  "sourcesContent": [
+    "/** Escape text for use in HTML content or a quoted attribute */\nexport function escapeHtml(text: string) {\n    return `${text ?? ''}`\n        .replace(/&/g, '&amp;')\n        .replace(/</g, '&lt;')\n        .replace(/>/g, '&gt;')\n        .replace(/\"/g, '&quot;')\n        .replace(/'/g, '&#39;');\n}\n"
+  ],
+  "mappings": ";AACM,SAAU,WAAW,MAAY;AACnC,SAAO,GAAG,QAAQ,EAAE,GACf,QAAQ,MAAM,OAAO,EACrB,QAAQ,MAAM,MAAM,EACpB,QAAQ,MAAM,MAAM,EACpB,QAAQ,MAAM,QAAQ,EACtB,QAAQ,MAAM,OAAO;AAC9B;",
+  "names": [],
+  "debugId": "660caac7-7b28-50ab-bc04-0f0d8a5a09eb"
+}

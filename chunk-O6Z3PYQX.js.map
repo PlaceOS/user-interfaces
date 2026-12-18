@@ -1,0 +1,12 @@
+{
+  "version": 3,
+  "sources": [
+    "libs/components/src/lib/controls/progress-bar.component.ts"
+  ],
+  "sourcesContent": [
+    "import { Component, input } from '@angular/core';\nimport { i18n } from 'libs/common/src/lib/locale.service';\n\n/**\n * Linear progress indicator for work of unknown length. The bar loops.\n */\n@Component({\n    selector: 'app-progress-bar',\n    template: `<div class=\"progress-loop\"></div>`,\n    host: {\n        role: 'progressbar',\n        '[attr.aria-label]': 'label() || default_label',\n    },\n})\nexport class ProgressBarComponent {\n    /** Accessible name. It defaults to \"Loading\" */\n    public readonly label = input<string | null | undefined>(undefined);\n    /** Read on each check, as translations can load after the first render */\n    public get default_label() {\n        return i18n('COMMON.LOADING');\n    }\n}\n"
+  ],
+  "mappings": ";;;;;;;;;;;;;;;AAcM,IAAO,uBAAP,MAAO,sBAAoB;EARjC,cAAA;AAUoB,SAAA,QAAQ;MAAiC;;;;;;;;EAEzD,IAAW,gBAAa;AACpB,WAAO,KAAK,gBAAgB;EAChC;;;uCANS,uBAAoB;IAAA;EAAA;;yEAApB,uBAAoB,WAAA,CAAA,CAAA,kBAAA,CAAA,GAAA,WAAA,CAAA,QAAA,aAAA,GAAA,UAAA,GAAA,cAAA,SAAA,kCAAA,IAAA,KAAA;AAAA,UAAA,KAAA,GAAA;4CAApB,IAAA,MAAA,KAAO,IAAA,aAAA;;;;AANL,QAAA,uBAAA,GAAA,OAAA,CAAA;;;;;;sEAMF,sBAAoB,CAAA;UARhC;WAAU;MACP,UAAU;MACV,UAAU;MACV,MAAM;QACF,MAAM;QACN,qBAAqB;;KAE5B;;;;6EACY,sBAAoB,EAAA,WAAA,wBAAA,UAAA,8DAAA,YAAA,GAAA,CAAA;AAAA,GAAA;",
+  "names": [],
+  "debugId": "f3e380e9-d02c-5fc9-801f-3654465c0fc8"
+}
