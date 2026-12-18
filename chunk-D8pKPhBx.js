@@ -1,0 +1,4 @@
+import{_ as Gd,en as or,t as $p}from"./chunk-BhiViidd.js";var s=`/api/staff/v1/guests`;var i=t=>Gd(t);async function m(t,c={}){let a=$p({q:t});return(await Gd(`${s}${t?`?`+a:``}`,{signal:c.signal})).map(r=>new or(r))}async function g(t){return new or(await i(`${s}/${encodeURIComponent(t)}`))}export{m as n,g as t};
+;!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="a96f6c82-6e03-5235-baab-3809d80c29be")}catch(e){}}();
+//# debugId=a96f6c82-6e03-5235-baab-3809d80c29be
+//# sourceMappingURL=chunk-D8pKPhBx.js.map
