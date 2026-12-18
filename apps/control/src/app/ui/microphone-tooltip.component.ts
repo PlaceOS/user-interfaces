@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import {
     BindingDirective,
     CustomTooltipData,
@@ -12,6 +12,51 @@ import { ControlStateService } from '../control-state.service';
 import { execCommand } from '../exec-command';
 import { popupColumnClasses } from './popup-columns';
 
+/** Delay before a change goes to the other microphones of a control */
+const SEND_DELAY = 100;
+
+/**
+ * One microphone control. Microphones that have the same name share a
+ * control. The control shows the state of `mic`, and sends its changes to
+ * `mic` and to `others`.
+ */
+interface MicGroup {
+    /** Key of the control in the `volume` and `mute` maps */
+    key: string | number;
+    /** First microphone that has the name */
+    mic: any;
+    /** Later microphones that have the same name */
+    others: any[];
+    /** Whether the microphones are mixer channels of the `microphones` list */
+    mixer: boolean;
+}
+
+/**
+ * Group microphones by name, in list order. A microphone without a name
+ * keeps its own control.
+ * @param list Microphones to group
+ * @param mixer Whether the list is the `microphones` list of the system
+ */
+function groupMicrophones(list: any[] | null, mixer: boolean): MicGroup[] {
+    const groups: MicGroup[] = [];
+    const by_name = new Map<string, MicGroup>();
+    for (const [index, mic] of (list ?? []).entries()) {
+        const group = mic?.name ? by_name.get(mic.name) : undefined;
+        if (group) {
+            group.others.push(mic);
+            continue;
+        }
+        // Mixer channels have no ID, and their name is unique in the groups
+        const key = mixer
+            ? `mixer:${mic?.name || index}`
+            : (mic?.id ?? `input:${index}`);
+        const next = { key, mic, others: [], mixer };
+        if (mic?.name) by_name.set(mic.name, next);
+        groups.push(next);
+    }
+    return groups;
+}
+
 @Component({
     selector: 'microphone-tooltip',
     template: `
@@ -23,9 +68,10 @@ import { popupColumnClasses } from './popup-columns';
             >
                 {{ 'APP.CONTROL.ACTION_MICS' | translate }}
             </h3>
-            @if (mic_list()?.length || microphones()?.length) {
+            @if (mic_groups().length || mixer_groups().length) {
                 <div class="grid w-full gap-x-2 gap-y-5" [class]="columns()">
-                    @for (mic of mic_list(); track mic) {
+                    @for (group of mic_groups(); track group.key) {
+                        @let mic = group.mic;
                         <div
                             class="border-base-300 relative max-w-md min-w-[20rem] rounded-sm border p-2 max-sm:w-full max-sm:max-w-none max-sm:min-w-0"
                         >
@@ -78,7 +124,7 @@ import { popupColumnClasses } from './popup-columns';
                                             | translate: { name: mic.name }
                                     "
                                     [attr.aria-pressed]="!!mute[mic.id]"
-                                    (click)="mute[mic.id] = !mute[mic.id]"
+                                    (click)="toggleMute(mic.id)"
                                 >
                                     <icon aria-hidden="true">{{
                                         mute[mic.id]
@@ -129,7 +175,9 @@ import { popupColumnClasses } from './popup-columns';
                             }
                         </div>
                     }
-                    @for (mic of microphones(); track mic; let i = $index) {
+                    @for (group of mixer_groups(); track group.key) {
+                        @let mic = group.mic;
+                        @let key = group.key;
                         <div
                             class="border-base-300 relative max-w-md min-w-[20rem] rounded-sm border p-2 max-sm:w-full max-sm:max-w-none max-sm:min-w-0"
                         >
@@ -182,13 +230,13 @@ import { popupColumnClasses } from './popup-columns';
                                         'APP.CONTROL.MUTE_NAME'
                                             | translate: { name: mic.name }
                                     "
-                                    [attr.aria-pressed]="!!mute[i]"
-                                    (click)="mute[i] = !mute[i]"
+                                    [attr.aria-pressed]="!!mute[key]"
+                                    (click)="toggleMute(key)"
                                 >
                                     <icon aria-hidden="true">{{
-                                        mute[i]
+                                        mute[key]
                                             ? 'volume_off'
-                                            : volume[i] > 0
+                                            : volume[key] > 0
                                               ? 'volume_up'
                                               : 'volume_mute'
                                     }}</icon>
@@ -204,9 +252,9 @@ import { popupColumnClasses } from './popup-columns';
                                         'APP.CONTROL.VOLUME_NAME'
                                             | translate: { name: mic.name }
                                     "
-                                    [ngModel]="!mute[i] ? volume[i] : 0"
+                                    [ngModel]="!mute[key] ? volume[key] : 0"
                                     (ngModelChange)="
-                                        setVolume(i, $event); onChange()
+                                        setVolume(key, $event); onChange()
                                     "
                                 />
                             </div>
@@ -219,8 +267,8 @@ import { popupColumnClasses } from './popup-columns';
                                         [bind]="mic.level_feedback"
                                         exec="fader"
                                         [ignore]="changing()"
-                                        [params]="[mic.level_id, volume[i]]"
-                                        [(model)]="volume[i]"
+                                        [params]="[mic.level_id, volume[key]]"
+                                        [(model)]="volume[key]"
                                     ></i>
                                     <i
                                         binding
@@ -228,8 +276,8 @@ import { popupColumnClasses } from './popup-columns';
                                         [mod]="mic.module_id"
                                         [bind]="mic.mute_feedback"
                                         exec="mute"
-                                        [params]="[mic.mute_id, mute[i]]"
-                                        [(model)]="mute[i]"
+                                        [params]="[mic.mute_id, mute[key]]"
+                                        [(model)]="mute[key]"
                                     ></i>
                                 </div>
                             }
@@ -257,15 +305,20 @@ export class MicrophoneTooltipComponent {
     private _tooltip = inject(CustomTooltipData);
 
     private _change_timeout: any;
+    private _send_timeouts: Record<string, ReturnType<typeof setTimeout>> = {};
 
-    /** List of microphone inputs */
-    public readonly mic_list = computed<any[]>(() => this._state.mic_list());
-    /** List of microphones */
-    public readonly microphones = this._state.microphones;
-    /** Grid column classes. One column for each 3 microphones, up to 3 */
+    /** Controls of the microphone inputs. Inputs with the same name share one */
+    public readonly mic_groups = computed(() =>
+        groupMicrophones(this._state.mic_list(), false),
+    );
+    /** Controls of the mixer microphones. The same name shares one control */
+    public readonly mixer_groups = computed(() =>
+        groupMicrophones(this._state.microphones(), true),
+    );
+    /** Grid column classes. One column for each 3 controls, up to 3 */
     public readonly columns = computed(() =>
         popupColumnClasses(
-            (this.mic_list()?.length ?? 0) + (this.microphones()?.length ?? 0),
+            this.mic_groups().length + this.mixer_groups().length,
             3,
         ),
     );
@@ -282,6 +335,15 @@ export class MicrophoneTooltipComponent {
         return this._state.id;
     }
 
+    constructor() {
+        inject(DestroyRef).onDestroy(() => {
+            clearTimeout(this._change_timeout);
+            for (const key in this._send_timeouts) {
+                clearTimeout(this._send_timeouts[key]);
+            }
+        });
+    }
+
     public setRoomMute(mic_name: string, room_name: string, state: boolean) {
         return execCommand(this.id, 'System', 'mic_room_selection', [
             mic_name,
@@ -290,9 +352,52 @@ export class MicrophoneTooltipComponent {
         ]);
     }
 
-    public setVolume(idx: number | string, value: number) {
-        this.volume[idx] = value;
-        this.mute[idx] = false;
+    /** Set the level of a control. This unmutes the control */
+    public setVolume(key: number | string, value: number) {
+        const was_muted = !!this.mute[key];
+        this.volume[key] = value;
+        this.mute[key] = false;
+        this._sendToOthers(key, 'volume');
+        if (was_muted) this._sendToOthers(key, 'mute');
+    }
+
+    public toggleMute(key: number | string) {
+        this.mute[key] = !this.mute[key];
+        this._sendToOthers(key, 'mute');
+    }
+
+    /**
+     * Send the level or mute state of a control to its other microphones.
+     * The binding of the first microphone sends the change to that one.
+     * Changes within the delay send once, with the last value, to the
+     * microphones that share the control at that time.
+     */
+    private _sendToOthers(key: number | string, state: 'volume' | 'mute') {
+        const name = `${state}:${key}`;
+        if (this._send_timeouts[name]) return;
+        this._send_timeouts[name] = setTimeout(() => {
+            delete this._send_timeouts[name];
+            const group = [...this.mic_groups(), ...this.mixer_groups()].find(
+                (_) => _.key === key,
+            );
+            const value =
+                state === 'volume' ? this.volume[key] : this.mute[key];
+            for (const mic of group?.others ?? []) {
+                if (!group.mixer) {
+                    if (mic?.mod) execCommand(this.id, mic.mod, state, [value]);
+                    continue;
+                }
+                const control_id =
+                    state === 'volume' ? mic?.level_id : mic?.mute_id;
+                if (!mic?.module_id || !control_id?.length) continue;
+                execCommand(
+                    this.id,
+                    mic.module_id,
+                    state === 'volume' ? 'fader' : 'mute',
+                    [control_id, value],
+                );
+            }
+        }, SEND_DELAY);
     }
 
     public onChange() {
