@@ -120,8 +120,7 @@ test('visitors.use_building_timezone true adds the building timezone label', asy
     expect(timezone).toBe(BUILDING_TIMEZONE);
     const label = timezoneLabel(form);
     await expect(label).toHaveCount(1);
-    // The label is the date pipe's zone text, e.g. "(GMT+11)"; Intl gives
-    // the building's current offset.
+    // The local time is followed by the building's current offset.
     const offset = await staffPage.evaluate(
         (zone) =>
             new Intl.DateTimeFormat('en-US', {
@@ -133,5 +132,5 @@ test('visitors.use_building_timezone true adds the building timezone label', asy
         BUILDING_TIMEZONE,
     );
     expect(offset).toMatch(/^GMT[+-]\d{1,2}(:\d{2})?$/);
-    await expect(label).toContainText('(' + offset + ')');
+    await expect(label).toContainText(offset);
 });

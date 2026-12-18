@@ -14,7 +14,7 @@
  * So "the token is in localStorage" is true of a seeded storageState and false of
  * a real login. Assert on the token exchange or on `/users/current`, not on the key.
  */
-import { Page, expect } from '@playwright/test';
+import { type APIResponse, Page, expect } from '@playwright/test';
 import { APP_URL, Role } from './env';
 
 /** One request the browser made to /auth/*, as observed on the wire. */
@@ -54,9 +54,8 @@ export interface LoginResult {
  * `loginOnAppOrigin`), so the helper moves it to the app's origin first.
  */
 export async function loginViaUI(page: Page, role: Role): Promise<LoginResult> {
-    let token: LoginResult['token'] = {};
     const requests: AuthRequest[] = [];
-    page.on('response', async (res) => {
+    page.on('response', (res) => {
         const url = res.url();
         if (!url.includes('/auth/')) return;
         const req = res.request();
@@ -66,14 +65,20 @@ export async function loginViaUI(page: Page, role: Role): Promise<LoginResult> {
             status: res.status(),
             postData: req.postData(),
         });
-        if (url.includes('/oauth/token') && res.status() === 200) {
-            try {
-                token = await res.json();
-            } catch {
-                /* not JSON — leave token empty and let the caller's assert fail */
-            }
-        }
     });
+
+    // Chromium can discard the body before a response listener reads it.
+    // Keep the real exchange response and pass it through unchanged.
+    const origin = new URL(APP_URL).origin;
+    let exchange: APIResponse | undefined;
+    await page.route(
+        (url) => url.origin === origin && url.pathname === '/auth/oauth/token',
+        async (route) => {
+            exchange = await route.fetch({ maxRedirects: 0 });
+            await route.fulfill({ response: exchange });
+        },
+        { times: 1 },
+    );
 
     await loginOnAppOrigin(page);
     await page.goto('/#/');
@@ -96,6 +101,8 @@ export async function loginViaUI(page: Page, role: Role): Promise<LoginResult> {
     });
     await expect(page.locator('topbar')).toBeVisible({ timeout: 30_000 });
 
+    if (!exchange) throw new Error('Login completed without a token exchange');
+    const token: LoginResult['token'] = await exchange.json();
     return { token, requests };
 }
 

@@ -11,6 +11,7 @@
 // Shell sockets are blocked as a safety guard; no WebSocket data is simulated.
 // Each scenario creates a fresh context/document and checks effective settings.
 import type { Page } from '@playwright/test';
+import { clientId, redirectUriFor } from '../../../../../e2e/support/auth';
 import {
     APP_URL,
     assertLocalOnly,
@@ -68,17 +69,26 @@ async function openSchedule(page: Page, minute: number) {
         'app.parking.waitlist_week_start': boundary,
     };
     await useSettings(page, settings);
-    await page.addInitScript(() => {
-        localStorage.setItem('APP.locale', 'en-AU');
-        for (const key of Object.keys(localStorage)) {
-            if (
-                key.startsWith('PLACEOS.org') ||
-                ['PLACEOS.region', 'PLACEOS.building'].includes(key)
-            )
-                localStorage.removeItem(key);
-        }
-        sessionStorage.removeItem('PLACEOS.building');
-    });
+    await page.addInitScript(
+        ({ origin, cid }) => {
+            if (location.origin !== origin) return;
+            // The guard blocks interactive login. Use the seeded staff session.
+            localStorage.setItem(cid + '_trust', 'true');
+            localStorage.setItem('APP.locale', 'en-AU');
+            for (const key of Object.keys(localStorage)) {
+                if (
+                    key.startsWith('PLACEOS.org') ||
+                    ['PLACEOS.region', 'PLACEOS.building'].includes(key)
+                )
+                    localStorage.removeItem(key);
+            }
+            sessionStorage.removeItem('PLACEOS.building');
+        },
+        {
+            origin: new URL(APP_URL).origin,
+            cid: clientId(redirectUriFor(APP_URL)),
+        },
+    );
     await getOnly(
         page,
         (url) =>
@@ -340,17 +350,16 @@ async function openSchedule(page: Page, minute: number) {
                     type: 'parking',
                     title: BOOKING_TITLE,
                     asset_id: 'e2e-waitlist-bay',
-                    asset_name: 'Waitlist fixture bay',
                     user_name: 'Waitlist fixture user',
-                    date: start.valueOf(),
-                    duration: 60,
+                    booking_start: start.valueOf() / 1000,
+                    booking_end: start.valueOf() / 1000 + 3600,
                     approved: false,
                     rejected: false,
                     deleted: false,
                     all_day: false,
                     checked_in: false,
                     zones: [BUILDING],
-                    extension_data: {},
+                    extension_data: { asset_name: 'Waitlist fixture bay' },
                 },
             ];
         },
