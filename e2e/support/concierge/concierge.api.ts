@@ -38,6 +38,7 @@ import {
     readBack,
     zonesWithTag,
 } from '../api';
+import { deskFor } from '../env';
 
 /** The three zone tags a booking must carry to be visible in concierge. */
 const ZONE_TAGS = ['org', 'building', 'level'] as const;
@@ -145,18 +146,26 @@ export async function cleanUpBookings(
 export async function seededDesks(
     api: APIRequestContext,
 ): Promise<Array<{ id: string; name: string }>> {
-    const [building] = await zonesWithTag(api, 'building');
-    if (!building)
-        throw new Error('No building zone — the stack is not seeded.');
+    // Other suites can create temporary buildings. Only the seeded building
+    // has the first worker's desk.
+    const first = deskFor(0);
+    for (const building of await zonesWithTag(api, 'building')) {
+        const desks = await buildingDesks(api, building.id);
+        if (desks.some((desk) => desk.id === first.id)) return desks;
+    }
+    throw new Error(`No building contains the seeded desk ${first.id}.`);
+}
+
+async function buildingDesks(api: APIRequestContext, building_id: string) {
     const res = await api.get(
-        `/api/engine/v2/metadata/${building.id}/children`,
+        `/api/engine/v2/metadata/${building_id}/children`,
         {
             params: { name: 'desks' },
         },
     );
     if (!res.ok()) {
         throw new Error(
-            `Could not read desk metadata for ${building.id}: HTTP ${res.status()}`,
+            `Could not read desk metadata for ${building_id}: HTTP ${res.status()}`,
         );
     }
     const body = (await res.json()) as Array<{
@@ -164,23 +173,12 @@ export async function seededDesks(
             desks?: { details?: Array<{ id: string; name: string }> };
         };
     }>;
-    // DEDUPE BY ID, and do not remove this.
-    //
-    // The stack seeds TWO level zones under the building, and the same five
-    // desks are listed on both — so this endpoint returns ten entries with five
-    // distinct ids (measured 2026-09-17). Booking "the second desk" off a
-    // non-deduped list would silently pick a duplicate of the first.
+    // The same desk can appear in the metadata of more than one level.
     const seen = new Set<string>();
     const desks = body
         .flatMap((entry) => entry?.metadata?.desks?.details ?? [])
         .filter((d) => d && d.id)
         .filter((d) => (seen.has(d.id) ? false : (seen.add(d.id), true)));
-    if (!desks.length) {
-        throw new Error(
-            `No desks in the "desks" metadata under ${building.id}. The stack seeds ` +
-                `five (\`e2e-desk-0\` … \`e2e-desk-4\`) — run e2e/stack/up.sh.`,
-        );
-    }
     return desks.map((d) => ({ id: d.id, name: d.name ?? d.id }));
 }
 

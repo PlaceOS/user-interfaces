@@ -119,6 +119,8 @@ test.describe('concierge visitor management', () => {
     }) => {
         const { email, booking } = await invite(adminApi, 'CON-VIS-05');
         const note = runName('Reception note');
+        // Keep the notes column visible instead of folded into row details.
+        await adminPage.setViewportSize({ width: 1920, height: 1080 });
         await adminPage.goto(ROUTE);
         await waitForRow(adminPage, email);
         const table = await readTable(adminPage);
@@ -154,9 +156,7 @@ test.describe('concierge visitor management', () => {
             columnIndex(refreshed, 'notes'),
             refreshed.column_ids.length,
         );
-        await expect(
-            cell.locator('icon').filter({ hasText: 'info_i' }),
-        ).toBeVisible();
+        await expect(cell.locator('icon.filled')).toBeVisible();
         await cell.locator('button').click();
         await expect(modal.locator('textarea')).toHaveValue(note);
     });

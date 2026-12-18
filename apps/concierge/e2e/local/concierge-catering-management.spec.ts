@@ -43,7 +43,7 @@ test('CON-CAT-03: an item created in concierge is stored and offered on the work
     await adminPage.goto('/#/book/catering/menu');
     await adminPage
         .locator('catering-topbar')
-        .getByRole('button', { name: 'add', exact: true })
+        .getByRole('button', { name: 'Add Item', exact: true })
         .click();
     const modal = adminPage.locator('catering-item-modal');
     await modal.locator('input[name$=".name"]').fill(name);

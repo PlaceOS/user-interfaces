@@ -437,7 +437,6 @@ async function syntheticGets(
                         booking_type: 'desk',
                         type: 'desk',
                         asset_id: booking.asset_id,
-                        asset_name: booking.name,
                         title: booking.name,
                         booking_start: booking.start / 1000,
                         booking_end: booking.end / 1000,
@@ -448,7 +447,7 @@ async function syntheticGets(
                         rejected: false,
                         deleted: false,
                         zones: [ORGANISATION, REGION, BUILDING, LEVEL],
-                        extension_data: {},
+                        extension_data: { asset_name: booking.name },
                     })),
             });
         },

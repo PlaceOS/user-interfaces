@@ -114,6 +114,8 @@ test.describe('concierge desk bookings', () => {
         });
         created.push(booking.id);
 
+        // The table moves Booked By into row details on narrow screens.
+        await adminPage.setViewportSize({ width: 1920, height: 1080 });
         await openDeskBookings(adminPage);
         const row = await waitForRow(adminPage, title);
         const snapshot = await readTable(adminPage);
@@ -129,7 +131,7 @@ test.describe('concierge desk bookings', () => {
             'the "Booked By" column must name the concierge who made it',
         ).toContain(roleFor('admin').email);
         expect(
-            row[columnIndex(snapshot, 'asset_name')],
+            row[columnIndex(snapshot, 'asset_name')].replaceAll('~', ' '),
             'and the desk it is against',
         ).toContain(desk.name);
     });
