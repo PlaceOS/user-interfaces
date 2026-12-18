@@ -1,0 +1,1 @@
+import{t as Wm}from"./main-JHJC7WH3.js";function n(){Wm(`MOCKS`,`No mocks available in production`)}export{n as mocksInit};
