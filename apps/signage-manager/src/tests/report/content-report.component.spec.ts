@@ -10,7 +10,7 @@ describe('ContentReportComponent', () => {
     const preview_media = vi.fn();
     const inventory_key = signal({ group_id: 'g-1', change: 1 });
 
-    async function make() {
+    async function make(check?: string) {
         TestBed.configureTestingModule({
             providers: [
                 {
@@ -28,9 +28,9 @@ describe('ContentReportComponent', () => {
         }).overrideComponent(ContentReportComponent, {
             set: { template: '' },
         });
-        const component = TestBed.createComponent(
-            ContentReportComponent,
-        ).componentInstance;
+        const fixture = TestBed.createComponent(ContentReportComponent);
+        fixture.componentRef.setInput('check', check);
+        const component = fixture.componentInstance;
         TestBed.tick();
         await flush();
         return component;
@@ -162,5 +162,54 @@ describe('ContentReportComponent', () => {
         expect(expired_media?.note).toBe(
             'The report did not check 3 more expired media items.',
         );
+    });
+
+    it('opens the first check that needs attention, or the picked one', async () => {
+        const component = await make();
+        expect(component.chosen_section()).toBeUndefined();
+        expect(component.active_section()?.id).toBe('conflicts');
+
+        TestBed.resetTestingModule();
+        load_report.mockResolvedValue({
+            ...(await load_report()),
+            conflicts: [],
+        });
+        const without_conflicts = await make();
+        expect(without_conflicts.active_section()?.id).toBe('empty-displays');
+
+        TestBed.resetTestingModule();
+        const picked = await make('expired-media');
+        expect(picked.active_section()?.id).toBe('expired-media');
+    });
+
+    it('marks a check with no rows as clear only when it checked everything', async () => {
+        load_report.mockResolvedValue({
+            ...(await load_report()),
+            expired_media: [],
+            expired_media_unchecked: 3,
+        });
+        const component = await make();
+        const states = Object.fromEntries(
+            component.sections().map(({ id, state }) => [id, state]),
+        );
+
+        expect(states['conflicts']).toBe('attention');
+        expect(states['never-played']).toBe('clear');
+        expect(states['expired-media']).toBe('unchecked');
+    });
+
+    it('shows 50 rows until the user asks for all of them', async () => {
+        load_report.mockResolvedValue({
+            ...(await load_report()),
+            empty_displays: Array.from({ length: 60 }, (_, index) => ({
+                id: `d${index}`,
+                name: `Display ${index}`,
+            })),
+        });
+        const component = await make('empty-displays');
+
+        expect(component.visible_rows()).toHaveLength(50);
+        component.show_all.set(true);
+        expect(component.visible_rows()).toHaveLength(60);
     });
 });

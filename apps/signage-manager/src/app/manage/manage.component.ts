@@ -13,12 +13,12 @@ import { ImageGenService } from '../image-gen/image-gen.service';
         <div class="bg-base-200 absolute inset-0 flex flex-col">
             <div class="bg-base-100 flex min-h-0 min-w-0 flex-1 flex-col">
                 <nav
-                    class="border-base-300 flex shrink-0 gap-2 border-b px-4"
+                    class="border-base-300 flex shrink-0 gap-2 border-b px-2"
                     [attr.aria-label]="'SIGNAGE_MANAGER.NAV_MANAGE' | translate"
                 >
                     @for (tab of tabs(); track tab.route) {
                         <a
-                            class="aria-[current=page]:border-primary aria-[current=page]:text-primary -mb-px border-b-2 border-transparent px-4 py-3 text-sm font-medium opacity-60 aria-[current=page]:opacity-100"
+                            class="aria-[current=page]:border-primary aria-[current=page]:text-primary hover:text-base-content text-base-content/70 -mb-px border-b-2 border-transparent px-4 py-3 text-sm font-medium transition-colors"
                             routerLinkActive
                             ariaCurrentWhenActive="page"
                             queryParamsHandling="merge"

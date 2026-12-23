@@ -18,6 +18,8 @@ These stories cover the current app workflows:
 - Displays: search, direct selection, player link when available, schedule tab, playlist tab, zone tab, and add playlist.
 - Schedules: display and zone timeline tabs, previous day, next day, today, search, clear search, empty states, row links, and takeover conflict warnings.
 - Content report: takeover conflicts, displays with no playlists, unassigned playlists, expired playlists that are still assigned, expired media in playlists, and playlists that are not approved, with or without an approval request.
+- Content report layout: a list of checks with their state and count, and the rows of one check. The URL keeps the open check, so Back from a row returns to it.
+- Branding: organisation name, colours, font, and logos, with a sample poster that follows unsaved changes.
 - Signage groups: searchable group tree, create, edit, delete entry point, user assignment, user permission editing, zone assignment, zone permission editing, deny-state editing, group feature flags, default permissions, and AD group sync.
 - Responsive workflows: compact media add menu and mobile footer navigation.
 

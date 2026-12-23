@@ -1,7 +1,10 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
     Component,
     computed,
     inject,
+    input,
+    linkedSignal,
     LOCALE_ID,
     resource,
 } from '@angular/core';
@@ -27,7 +30,7 @@ import {
 import { SignageInventoryService } from '../signage-inventory.service';
 import { playlistEndsAt, playlistExpiredAt } from '../signage-playlist.util';
 
-/** Most rows shown in each report section */
+/** Most rows shown in a section before the user asks for all of them */
 const MAX_ROWS = 50;
 
 /** One row of a report section */
@@ -44,12 +47,25 @@ interface ReportRow {
 /** A report section: a heading, a hint and the rows that need attention */
 interface ReportSection {
     id: string;
-    icon: string;
     title: string;
     hint: string;
     rows: ReportRow[];
     /** Warning that the section is not complete */
     note?: string;
+}
+
+/** Whether a section has rows, has none, or could not check everything */
+type SectionState = 'attention' | 'clear' | 'unchecked';
+
+const STATE_ICONS: Record<SectionState, string> = {
+    attention: 'error',
+    clear: 'check_circle',
+    unchecked: 'help',
+};
+
+function sectionState({ rows, note }: ReportSection): SectionState {
+    if (rows.length) return 'attention';
+    return note ? 'unchecked' : 'clear';
 }
 
 /**
@@ -61,13 +77,15 @@ interface ReportSection {
 @Component({
     selector: 'content-report',
     template: `
-        <div class="absolute inset-0 flex flex-col overflow-auto p-6">
-            <div class="mb-6 flex items-start gap-4">
-                <div class="flex-1">
-                    <h1 class="mb-1 text-2xl">
+        <div class="absolute inset-0 flex flex-col">
+            <header
+                class="border-base-300 flex shrink-0 items-center gap-4 border-b px-6 pt-6 pb-4"
+            >
+                <div class="min-w-0 flex-1">
+                    <h1 class="text-2xl">
                         {{ 'SIGNAGE_MANAGER.REPORT_HEADER' | translate }}
                     </h1>
-                    <p class="text-base-content/60 text-sm">
+                    <p class="text-base-content/70 mt-1 text-sm">
                         {{ 'SIGNAGE_MANAGER.REPORT_HINT' | translate }}
                     </p>
                 </div>
@@ -82,10 +100,10 @@ interface ReportSection {
                 >
                     <icon>refresh</icon>
                 </button>
-            </div>
+            </header>
             @if (report.isLoading()) {
                 <div
-                    class="flex flex-1 flex-col items-center justify-center gap-3 opacity-70"
+                    class="text-base-content/70 flex flex-1 flex-col items-center justify-center gap-3"
                     role="status"
                 >
                     <app-spinner diameter="32" aria-hidden="true" />
@@ -95,141 +113,196 @@ interface ReportSection {
                 </div>
             } @else if (report.error()) {
                 <p
-                    class="border-error text-error rounded border p-3 text-sm"
+                    class="border-error text-error m-6 rounded-lg border p-4 text-sm"
                     role="alert"
                 >
                     {{ 'SIGNAGE_MANAGER.REPORT_ERROR' | translate }}
                 </p>
-            } @else {
-                <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                    @for (section of sections(); track section.id) {
-                        <section
-                            class="border-base-300 min-w-0 rounded-lg border"
-                            [attr.aria-labelledby]="'report-' + section.id"
+            } @else if (active_section(); as active) {
+                <!-- On small screens, the list and the open check each take
+                     the full width. The list shows until a check is picked. -->
+                <div class="flex min-h-0 flex-1">
+                    <nav
+                        class="border-base-300 w-full shrink-0 overflow-y-auto p-2 md:w-80 md:border-r"
+                        [class.max-md:hidden]="chosen_section()"
+                        [attr.aria-label]="
+                            'SIGNAGE_MANAGER.REPORT_HEADER' | translate
+                        "
+                    >
+                        <ul class="flex flex-col gap-1">
+                            @for (section of sections(); track section.id) {
+                                <li>
+                                    <a
+                                        ripple
+                                        class="hover:bg-base-200 md:aria-[current=true]:bg-base-200 flex min-h-11 items-center gap-3 rounded-lg px-4 py-2 text-sm transition-colors md:aria-[current=true]:font-medium"
+                                        [routerLink]="[]"
+                                        [queryParams]="{ check: section.id }"
+                                        queryParamsHandling="merge"
+                                        [attr.aria-current]="
+                                            section.id === active.id
+                                                ? 'true'
+                                                : null
+                                        "
+                                    >
+                                        <icon
+                                            class="shrink-0 text-lg"
+                                            [class.text-warning]="
+                                                section.state === 'attention'
+                                            "
+                                            [class.text-success]="
+                                                section.state === 'clear'
+                                            "
+                                            [class.text-base-content/60]="
+                                                section.state === 'unchecked'
+                                            "
+                                            [attr.data-check-state]="
+                                                section.state
+                                            "
+                                            >{{ state_icons[section.state] }}
+                                        </icon>
+                                        <span class="min-w-0 flex-1">{{
+                                            section.title | translate
+                                        }}</span>
+                                        @if (section.rows.length) {
+                                            <span class="tabular-nums">{{
+                                                section.rows.length
+                                            }}</span>
+                                        } @else {
+                                            <span class="sr-only">{{
+                                                section.note ||
+                                                    ('SIGNAGE_MANAGER.REPORT_ALL_CLEAR'
+                                                        | translate)
+                                            }}</span>
+                                        }
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                    <section
+                        class="min-w-0 flex-1 overflow-y-auto p-6"
+                        aria-labelledby="report-check-title"
+                        [class.max-md:hidden]="!chosen_section()"
+                    >
+                        <a
+                            ripple
+                            class="hover:bg-base-200 mb-4 -ml-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm md:hidden"
+                            [routerLink]="[]"
+                            [queryParams]="{ check: null }"
+                            queryParamsHandling="merge"
                         >
-                            <header
-                                class="border-base-300 flex items-center gap-2 border-b px-4 py-3"
+                            <icon class="text-lg">arrow_back</icon>
+                            {{ 'COMMON.BACK' | translate }}
+                        </a>
+                        <h2 id="report-check-title" class="text-xl font-medium">
+                            {{ active.title | translate }}
+                        </h2>
+                        <p class="text-base-content/70 mt-1 max-w-2xl text-sm">
+                            {{ active.hint | translate: { days: window_days } }}
+                        </p>
+                        @if (active.note) {
+                            <p
+                                class="mt-4 flex max-w-2xl items-center gap-2 text-sm"
                             >
-                                <icon class="text-xl opacity-60">{{
-                                    section.icon
-                                }}</icon>
-                                <h2
-                                    class="min-w-0 flex-1 font-medium"
-                                    [id]="'report-' + section.id"
+                                <icon class="text-warning shrink-0 text-lg"
+                                    >warning</icon
                                 >
-                                    {{ section.title | translate }}
-                                </h2>
-                                <span
-                                    class="rounded-full px-2 text-sm tabular-nums"
-                                    [class.bg-warning]="section.rows.length"
-                                    [class.text-warning-content]="
-                                        section.rows.length
+                                {{ active.note }}
+                            </p>
+                        }
+                        @if (active.rows.length) {
+                            <ul
+                                #row_list
+                                tabindex="-1"
+                                class="divide-base-300/60 border-base-300/60 -mx-2 mt-6 max-w-4xl divide-y border-y outline-none"
+                            >
+                                @for (row of visible_rows(); track row.key) {
+                                    <li>
+                                        @if (row.route) {
+                                            <a
+                                                ripple
+                                                class="hover:bg-base-200 flex min-h-12 flex-col justify-center px-2 py-2 transition-colors"
+                                                [routerLink]="row.route"
+                                                [queryParams]="{ check: null }"
+                                                queryParamsHandling="merge"
+                                            >
+                                                <ng-container
+                                                    [ngTemplateOutlet]="
+                                                        row_text
+                                                    "
+                                                    [ngTemplateOutletContext]="{
+                                                        $implicit: row,
+                                                    }"
+                                                />
+                                            </a>
+                                        } @else if (row.media) {
+                                            <button
+                                                type="button"
+                                                ripple
+                                                class="hover:bg-base-200 flex min-h-12 w-full flex-col justify-center px-2 py-2 text-left transition-colors"
+                                                (click)="preview(row.media)"
+                                            >
+                                                <ng-container
+                                                    [ngTemplateOutlet]="
+                                                        row_text
+                                                    "
+                                                    [ngTemplateOutletContext]="{
+                                                        $implicit: row,
+                                                    }"
+                                                />
+                                            </button>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                            @if (visible_rows().length < active.rows.length) {
+                                <button
+                                    btn
+                                    ripple
+                                    type="button"
+                                    class="inverse mt-4"
+                                    (click)="
+                                        show_all.set(true);
+                                        row_list.focus({ preventScroll: true })
                                     "
-                                    [class.bg-base-200]="!section.rows.length"
                                 >
-                                    {{ section.rows.length }}
-                                </span>
-                            </header>
-                            <p class="px-4 pt-2 text-xs opacity-60">
+                                    {{
+                                        'SIGNAGE_MANAGER.REPORT_SHOW_ALL'
+                                            | translate
+                                                : { count: active.rows.length }
+                                    }}
+                                </button>
+                            }
+                        } @else if (!active.note) {
+                            <p class="mt-6 flex items-center gap-2 text-sm">
+                                <icon class="text-success text-lg"
+                                    >check_circle</icon
+                                >
                                 {{
-                                    section.hint
-                                        | translate: { days: window_days }
+                                    'SIGNAGE_MANAGER.REPORT_ALL_CLEAR'
+                                        | translate
                                 }}
                             </p>
-                            @if (section.note) {
-                                <p
-                                    class="text-warning flex items-center gap-2 px-4 pt-2 text-xs"
-                                >
-                                    <icon>warning</icon>
-                                    {{ section.note }}
-                                </p>
-                            }
-                            @if (section.rows.length) {
-                                <ul class="p-2">
-                                    @for (
-                                        row of visibleRows(section);
-                                        track row.key
-                                    ) {
-                                        <li>
-                                            @if (row.route) {
-                                                <a
-                                                    ripple
-                                                    class="hover:bg-base-200 block rounded px-2 py-1.5"
-                                                    [routerLink]="row.route"
-                                                    queryParamsHandling="merge"
-                                                >
-                                                    <div
-                                                        class="flex items-center gap-2"
-                                                    >
-                                                        <span
-                                                            class="min-w-0 truncate"
-                                                        >
-                                                            {{ row.label }}
-                                                        </span>
-                                                        <playlist-status-badge
-                                                            [status]="
-                                                                row.status ||
-                                                                null
-                                                            "
-                                                        />
-                                                    </div>
-                                                    @if (row.detail) {
-                                                        <div
-                                                            class="truncate text-xs opacity-60"
-                                                        >
-                                                            {{ row.detail }}
-                                                        </div>
-                                                    }
-                                                </a>
-                                            } @else if (row.media) {
-                                                <button
-                                                    type="button"
-                                                    ripple
-                                                    class="hover:bg-base-200 block w-full rounded px-2 py-1.5 text-left"
-                                                    (click)="preview(row.media)"
-                                                >
-                                                    <div class="truncate">
-                                                        {{ row.label }}
-                                                    </div>
-                                                    <div
-                                                        class="truncate text-xs opacity-60"
-                                                    >
-                                                        {{ row.detail }}
-                                                    </div>
-                                                </button>
-                                            }
-                                        </li>
-                                    }
-                                    @if (section.rows.length > max_rows) {
-                                        <li
-                                            class="px-2 py-1.5 text-xs opacity-60"
-                                        >
-                                            +{{
-                                                section.rows.length - max_rows
-                                            }}
-                                        </li>
-                                    }
-                                </ul>
-                            } @else if (!section.note) {
-                                <p
-                                    class="flex items-center gap-2 px-4 py-3 text-sm opacity-60"
-                                >
-                                    <icon class="text-success"
-                                        >check_circle</icon
-                                    >
-                                    {{
-                                        'SIGNAGE_MANAGER.REPORT_ALL_CLEAR'
-                                            | translate
-                                    }}
-                                </p>
-                            }
-                        </section>
-                    }
+                        }
+                    </section>
                 </div>
             }
         </div>
+
+        <ng-template #row_text let-row>
+            <span class="flex w-full items-center gap-2">
+                <span class="min-w-0 truncate">{{ row.label }}</span>
+                <playlist-status-badge [status]="row.status || null" />
+            </span>
+            @if (row.detail) {
+                <span class="text-base-content/70 w-full truncate text-sm">{{
+                    row.detail
+                }}</span>
+            }
+        </ng-template>
     `,
     imports: [
+        NgTemplateOutlet,
         SpinnerComponent,
         RouterLink,
         IconComponent,
@@ -242,7 +315,10 @@ export class ContentReportComponent {
     private readonly _media_preview = inject(MediaPreviewService);
     private readonly _locale = inject(LOCALE_ID);
 
-    public readonly max_rows = MAX_ROWS;
+    /** Section to show, from the `check` query parameter */
+    public readonly check = input<string>();
+
+    public readonly state_icons = STATE_ICONS;
     public readonly window_days = CONFLICT_WINDOW_DAYS;
     // Loads when the page opens, when the group changes and after a save.
     // The refresh button loads it again.
@@ -252,7 +328,7 @@ export class ContentReportComponent {
             this._inventory_service.loadContentReport(Date.now(), abortSignal),
     });
 
-    public readonly sections = computed<ReportSection[]>(() => {
+    private readonly _sections = computed<ReportSection[]>(() => {
         const report = this.report.value();
         if (!report) return [];
         // Use the time that the report checked, so rows match its choices
@@ -260,7 +336,6 @@ export class ContentReportComponent {
         return [
             {
                 id: 'conflicts',
-                icon: 'warning',
                 title: 'SIGNAGE_MANAGER.REPORT_CONFLICTS',
                 hint: 'SIGNAGE_MANAGER.REPORT_CONFLICTS_HINT',
                 rows: report.conflicts.map((conflict) => ({
@@ -272,7 +347,6 @@ export class ContentReportComponent {
             },
             {
                 id: 'empty-displays',
-                icon: 'tv_off',
                 title: 'SIGNAGE_MANAGER.REPORT_EMPTY_DISPLAYS',
                 hint: 'SIGNAGE_MANAGER.REPORT_EMPTY_DISPLAYS_HINT',
                 rows: report.empty_displays.map((display) => ({
@@ -284,7 +358,6 @@ export class ContentReportComponent {
             },
             {
                 id: 'offline-displays',
-                icon: 'cloud_off',
                 title: 'SIGNAGE_MANAGER.REPORT_OFFLINE_DISPLAYS',
                 hint: 'SIGNAGE_MANAGER.REPORT_OFFLINE_DISPLAYS_HINT',
                 rows: report.offline_displays.map((display) => ({
@@ -305,7 +378,6 @@ export class ContentReportComponent {
             },
             {
                 id: 'unassigned-playlists',
-                icon: 'playlist_remove',
                 title: 'SIGNAGE_MANAGER.REPORT_UNASSIGNED_PLAYLISTS',
                 hint: 'SIGNAGE_MANAGER.REPORT_UNASSIGNED_PLAYLISTS_HINT',
                 rows: report.unassigned_playlists.map((playlist) => ({
@@ -317,7 +389,6 @@ export class ContentReportComponent {
             },
             {
                 id: 'expired-playlists',
-                icon: 'event_busy',
                 title: 'SIGNAGE_MANAGER.REPORT_EXPIRED_PLAYLISTS',
                 hint: 'SIGNAGE_MANAGER.REPORT_EXPIRED_PLAYLISTS_HINT',
                 rows: report.expired_playlists.map((playlist) => ({
@@ -332,7 +403,6 @@ export class ContentReportComponent {
             },
             {
                 id: 'expiring-playlists',
-                icon: 'schedule',
                 title: 'SIGNAGE_MANAGER.REPORT_EXPIRING_PLAYLISTS',
                 hint: 'SIGNAGE_MANAGER.REPORT_EXPIRING_PLAYLISTS_HINT',
                 rows: report.expiring_playlists.map((playlist) => ({
@@ -347,7 +417,6 @@ export class ContentReportComponent {
             },
             {
                 id: 'never-played',
-                icon: 'play_disabled',
                 title: 'SIGNAGE_MANAGER.REPORT_NEVER_PLAYED',
                 hint: 'SIGNAGE_MANAGER.REPORT_NEVER_PLAYED_HINT',
                 rows: report.never_played.map((playlist) => ({
@@ -359,7 +428,6 @@ export class ContentReportComponent {
             },
             {
                 id: 'awaiting-review',
-                icon: 'pending_actions',
                 title: 'SIGNAGE_MANAGER.REPORT_AWAITING_REVIEW',
                 hint: 'SIGNAGE_MANAGER.REPORT_AWAITING_REVIEW_HINT',
                 // Requested reviews first, as someone is waiting for them
@@ -389,7 +457,6 @@ export class ContentReportComponent {
             },
             {
                 id: 'expired-media',
-                icon: 'hide_image',
                 title: 'SIGNAGE_MANAGER.REPORT_EXPIRED_MEDIA',
                 hint: 'SIGNAGE_MANAGER.REPORT_EXPIRED_MEDIA_HINT',
                 rows: report.expired_media.map(({ media, playlists }) => ({
@@ -409,9 +476,36 @@ export class ContentReportComponent {
         ];
     });
 
-    public visibleRows(section: ReportSection) {
-        return section.rows.slice(0, MAX_ROWS);
-    }
+    public readonly sections = computed(() =>
+        this._sections().map((section) => ({
+            ...section,
+            state: sectionState(section),
+        })),
+    );
+
+    /** Section that the user picked. Small screens show the list without one. */
+    public readonly chosen_section = computed(() =>
+        this.sections().find(({ id }) => id === this.check()),
+    );
+
+    /** Section on screen: the picked one, or the first that needs attention */
+    public readonly active_section = computed(
+        () =>
+            this.chosen_section() ||
+            this.sections().find(({ state }) => state === 'attention') ||
+            this.sections()[0],
+    );
+
+    /** Whether to show every row. Each section starts with `MAX_ROWS`. */
+    public readonly show_all = linkedSignal({
+        source: () => this.active_section()?.id,
+        computation: () => false,
+    });
+
+    public readonly visible_rows = computed(() => {
+        const rows = this.active_section()?.rows || [];
+        return this.show_all() ? rows : rows.slice(0, MAX_ROWS);
+    });
 
     public preview(media: PlaylistItem) {
         void this._media_preview.previewMedia(media);
