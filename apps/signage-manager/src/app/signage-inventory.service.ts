@@ -64,7 +64,9 @@ export interface ContentReport {
     never_played: Playlist[];
     /** Playlists whose approval was requested and not given yet */
     awaiting_review: Playlist[];
-    /** Playlists not checked for review, because the report checks at most 100 */
+    /** Playlists that are not approved and whose approval was not requested */
+    awaiting_approval: Playlist[];
+    /** Playlists not checked for approval, because the report checks at most 100 */
     awaiting_review_unchecked: number;
     /** Takeover playlists that overlap on a display in the coming weeks */
     conflicts: TakeoverConflict[];
@@ -207,10 +209,7 @@ export class SignageInventoryService {
                 this.loadSignageInventory(),
                 this._expiredMediaInPlaylists(now, signal),
             ]);
-        const review_check = await this._playlistsAwaitingReview(
-            playlists,
-            signal,
-        );
+        const review_check = await this._unapprovedPlaylists(playlists, signal);
         const zone_playlists = new Map(
             zones.map((zone) => [zone.id, zone.playlists || []]),
         );
@@ -277,7 +276,8 @@ export class SignageInventoryService {
                     (playlist.valid_from || 0) * 1000 <= now &&
                     playlist.created_at * 1000 <= now - NEW_PLAYLIST_MS,
             ),
-            awaiting_review: review_check.items,
+            awaiting_review: review_check.requested,
+            awaiting_approval: review_check.not_requested,
             awaiting_review_unchecked: review_check.unchecked,
             expired_media: expired_media_check.items,
             expired_media_unchecked: expired_media_check.unchecked,
@@ -286,20 +286,20 @@ export class SignageInventoryService {
     }
 
     /**
-     * Playlists whose approval was requested and not given, read from each
-     * playlist's media list. Checks at most `MAX_REVIEW_CHECKS` playlists, a
+     * Playlists that are not approved, split by whether approval was
+     * requested, read from each playlist's media list. Checks at most `MAX_REVIEW_CHECKS` playlists, a
      * few at a time, each bounded by `REVIEW_CHECK_TIMEOUT_MS`.
      * @returns The playlists, and the number of playlists not checked: over
      * the limit, failed, late, or cancelled by `signal`
      */
-    private async _playlistsAwaitingReview(
+    private async _unapprovedPlaylists(
         playlists: Playlist[],
         signal?: AbortSignal,
     ) {
         const checked = playlists.slice(0, MAX_REVIEW_CHECKS);
         // A late read is still open, so start no more reads after one
         let timed_out = false;
-        // True or false when read, null when not read
+        // Approval state when read, null when not read
         const states = await mapWithLimit(
             checked,
             EXPIRED_MEDIA_CONCURRENCY,
@@ -314,13 +314,22 @@ export class SignageInventoryService {
                           'timeout',
                           () => (timed_out = true),
                       ).then(
-                          (media) =>
-                              media.approval_requested && !media.approved,
+                          ({ approved, approval_requested }) =>
+                              approved
+                                  ? 'approved'
+                                  : approval_requested
+                                    ? 'requested'
+                                    : 'not_requested',
                           () => null,
                       ),
         );
         return {
-            items: checked.filter((_, index) => states[index] === true),
+            requested: checked.filter(
+                (_, index) => states[index] === 'requested',
+            ),
+            not_requested: checked.filter(
+                (_, index) => states[index] === 'not_requested',
+            ),
             unchecked:
                 playlists.length -
                 states.filter((state) => state !== null).length,

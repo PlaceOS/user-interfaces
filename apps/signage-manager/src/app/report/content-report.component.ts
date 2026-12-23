@@ -20,6 +20,10 @@ import {
 } from '../displays/display-status.util';
 import { MediaPreviewService } from '../media/media-preview.service';
 import { CONFLICT_WINDOW_DAYS } from '../schedules/schedule-conflicts.util';
+import {
+    type PlaylistBadgeStatus,
+    PlaylistStatusBadgeComponent,
+} from '../shared/playlist-status-badge.component';
 import { SignageInventoryService } from '../signage-inventory.service';
 import { playlistEndsAt, playlistExpiredAt } from '../signage-playlist.util';
 
@@ -33,6 +37,8 @@ interface ReportRow {
     detail: string;
     route?: string[];
     media?: PlaylistItem;
+    /** Status badge shown next to the label */
+    status?: PlaylistBadgeStatus;
 }
 
 /** A report section: a heading, a hint and the rows that need attention */
@@ -50,7 +56,7 @@ interface ReportSection {
  * Report of content that needs attention: displays with nothing to play,
  * offline displays, playlists that play nowhere, expired content that is
  * still in use, playlists that expire soon, playlists that never played,
- * playlists awaiting review, and takeover conflicts.
+ * playlists awaiting review or approval, and takeover conflicts.
  */
 @Component({
     selector: 'content-report',
@@ -152,8 +158,20 @@ interface ReportSection {
                                                     [routerLink]="row.route"
                                                     queryParamsHandling="merge"
                                                 >
-                                                    <div class="truncate">
-                                                        {{ row.label }}
+                                                    <div
+                                                        class="flex items-center gap-2"
+                                                    >
+                                                        <span
+                                                            class="min-w-0 truncate"
+                                                        >
+                                                            {{ row.label }}
+                                                        </span>
+                                                        <playlist-status-badge
+                                                            [status]="
+                                                                row.status ||
+                                                                null
+                                                            "
+                                                        />
                                                     </div>
                                                     @if (row.detail) {
                                                         <div
@@ -211,7 +229,13 @@ interface ReportSection {
             }
         </div>
     `,
-    imports: [SpinnerComponent, RouterLink, IconComponent, TranslatePipe],
+    imports: [
+        SpinnerComponent,
+        RouterLink,
+        IconComponent,
+        TranslatePipe,
+        PlaylistStatusBadgeComponent,
+    ],
 })
 export class ContentReportComponent {
     private readonly _inventory_service = inject(SignageInventoryService);
@@ -338,11 +362,22 @@ export class ContentReportComponent {
                 icon: 'pending_actions',
                 title: 'SIGNAGE_MANAGER.REPORT_AWAITING_REVIEW',
                 hint: 'SIGNAGE_MANAGER.REPORT_AWAITING_REVIEW_HINT',
-                rows: report.awaiting_review.map((playlist) => ({
+                // Requested reviews first, as someone is waiting for them
+                rows: [
+                    ...report.awaiting_review.map((playlist) => ({
+                        playlist,
+                        status: 'awaiting_review' as const,
+                    })),
+                    ...report.awaiting_approval.map((playlist) => ({
+                        playlist,
+                        status: 'awaiting_approval' as const,
+                    })),
+                ].map(({ playlist, status }) => ({
                     key: playlist.id,
                     label: playlist.name,
                     detail: playlist.description || '',
                     route: ['/playlists', playlist.id],
+                    status,
                 })),
                 note: report.awaiting_review_unchecked
                     ? i18n(

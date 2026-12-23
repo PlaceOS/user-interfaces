@@ -43,6 +43,7 @@ describe('ContentReportComponent', () => {
             expired_media_unchecked: 0,
             never_played: [],
             awaiting_review: [{ id: 'p2', name: 'Launch', description: '' }],
+            awaiting_approval: [{ id: 'p3', name: 'Menu', description: '' }],
             awaiting_review_unchecked: 0,
             checked_at: new Date(2026, 8, 20).valueOf(),
             empty_displays: [
@@ -103,7 +104,7 @@ describe('ContentReportComponent', () => {
             'expired-playlists': [],
             'expiring-playlists': ['Sale | 22 Sep 2026'],
             'never-played': [],
-            'awaiting-review': ['Launch | '],
+            'awaiting-review': ['Launch | ', 'Menu | '],
             'expired-media': ['Poster | News, Cafe'],
         });
     });
@@ -124,6 +125,18 @@ describe('ContentReportComponent', () => {
             id: 'm1',
             name: 'Poster',
         });
+    });
+
+    it('lists requested reviews before playlists with no request', async () => {
+        const component = await make();
+        const section = component
+            .sections()
+            .find(({ id }) => id === 'awaiting-review');
+
+        expect(section?.rows.map(({ key, status }) => [key, status])).toEqual([
+            ['p2', 'awaiting_review'],
+            ['p3', 'awaiting_approval'],
+        ]);
     });
 
     it('loads again when the group changes', async () => {

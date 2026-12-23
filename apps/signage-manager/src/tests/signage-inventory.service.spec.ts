@@ -229,6 +229,9 @@ describe('SignageInventoryService', () => {
             expect(report.awaiting_review.map(({ id }) => id)).toEqual([
                 'asked',
             ]);
+            expect(report.awaiting_approval.map(({ id }) => id)).toEqual([
+                'none',
+            ]);
             expect(report.awaiting_review_unchecked).toBe(0);
         });
 
@@ -258,6 +261,7 @@ describe('SignageInventoryService', () => {
             const report = await loading;
 
             expect(report.awaiting_review).toEqual([]);
+            expect(report.awaiting_approval).toEqual([]);
             expect(report.awaiting_review_unchecked).toBe(2);
             vi.useRealTimers();
         });
